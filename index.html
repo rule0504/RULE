@@ -4442,6 +4442,7 @@ const job2 = () => G.save.job2 && G.save.lvl >= D.JOB2_LVL ? G.save.job2 : null;
 const healMul = () => ((job() || {}).healMul || 1) * healIn() * (G.save.doct === 'mercy' ? 1.3 : G.save.doct === 'judge' ? 0.8 : 1);
 const job3 = () => { const k = G.save.job3, J3 = D.JOB3[k]; return k && J3 && G.save.lvl >= D.JOB3_LVL && job2() === J3.from && (!J3.base || J3.base === G.save.job) ? k : null; };
 const j3J = () => { const k = job3(); return k ? D.JOB3[k] : {}; };
+const j2J = () => { const k = job2(); return k ? D.JOB2[k] : {}; };
 const spAvail = () => (G.save.lvl - 1) - spSpent();
 const profN = id => G.save.prof[id] || 0;
 const profRank = id => D.profRank(profN(id));
@@ -4449,7 +4450,7 @@ const kpv = () => info().kpv || D.KILLS_PER_VL;
 const flowRegen = () => lv('flow') ? SK.flow.regen[lv('flow') - 1] : 0;
 const flowOrb = () => lv('flow') ? SK.flow.orb[lv('flow') - 1] : 0;
 const regen = () => D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + flowRegen() + (info().regen || 0) + (eqs().regen || 0) / 100 + (G.p && G.p.hymnT > 0 ? 0.5 : 0)) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (apoOn() ? 0.7 : 1) : 1);
-const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
+const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
 // 지금 레벨·숙련도·캐릭터를 반영한 실제 숫자
 function eff(id, lvOverride) {
   const s = SK[id], L = lvOverride != null ? lvOverride : lv(id);
@@ -4473,9 +4474,9 @@ function eff(id, lvOverride) {
   const pcut = s.pri ? [0, 0.1, 0.2, 0.3][((G.save.eq || {}).staff || {}).t || 0] + 0.015 * fTier() : 0;
   const cost = s.cost ? Math.round(s.cost[l] * (1 - Math.min(0.6, cr + pcut)) * 10) / 10 : 0;
   let dr2 = dr + (info().cdAll || 0);
-  if (s.war) { if (id === 'slash' || id === 'rapid') dr2 += (info().aspd || 0) + (J.aspd || 0) + (rageFx() === 'aspd' ? 0.2 : 0) + (wMatch() && G.save.job === 'sword' ? 0.1 : 0); if (id === 'roll') dr2 += info().rollCd || 0; }
+  if (s.war) { if (id === 'slash' || id === 'rapid') dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (rageFx() === 'aspd' ? 0.2 : 0) + (wMatch() && G.save.job === 'sword' ? 0.1 : 0); if (id === 'roll') dr2 += info().rollCd || 0; }
   if (s.bow) { if (id === 'shot' || id === 'quickshot') dr2 += (info().aspd || 0) + (J.aspd || 0) + (E.aspd || 0) / 100; if (id === 'tumble') dr2 += info().rollCd || 0; }
-  if (s.rog) { if (id === 'stab' || id === 'fanblade') dr2 += (info().aspd || 0) + (J.aspd || 0) + (E.aspd || 0) / 100; if (id === 'dodge') dr2 += info().rollCd || 0; }
+  if (s.rog) { if (id === 'stab' || id === 'fanblade') dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (E.aspd || 0) / 100; if (id === 'dodge') dr2 += info().rollCd || 0; }
   const cd = s.cd ? Math.round(s.cd[l] * (1 - Math.min(0.6, dr2)) * 100) / 100 : 0;
   return { l, r, dm: dm2, cost, cd, d: v => Math.round(v * dm2) };
 }
@@ -4613,7 +4614,7 @@ function start(save) {
   G.p = { x: 0, y: 0, r: 5, hp: maxHP(), mp: maxMP(), face: 1, aimX: 1, aimY: 0, moving: 0, anim: 0, castT: 0, inv: 0, shield: 0, shieldRate: 1, dead: 0, dustT: 0 };
   toVillage('start');
 }
-function resetLayer() { if (G.p) { G.p.chan = null; G.p.dash = null; } G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; if (G.p) G.p.slowT = 0; }
+function resetLayer() { if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; } G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; if (G.p) G.p.slowT = 0; }
 function toVillage(why) {
   if (G.arena) { arenaEnd(); why = 'arena'; }
   resetLayer(); G.floor = 0; G.fe = 0; G.map = W.village();
@@ -6294,8 +6295,8 @@ function hurt(m, dmg, o) {
   if (m.shock > 0) mult *= 1.15;
   mult *= 1 + codexBonus();
   if (!o.dot && !o.react && !G.curOw) {
-    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (E.crit || 0) / 100 + (o.critPlus || 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (descG() === 'veratia' ? 1 : 0);
-    if (rnd() < cc) { mult *= D.CRIT_MUL + (info().critD || 0) + (E.critd || 0) / 100; o.crit = 1; if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
+    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (o.critPlus || 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (descG() === 'veratia' ? 1 : 0);
+    if (rnd() < cc) { mult *= D.CRIT_MUL + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (E.critd || 0) / 100; o.crit = 1; if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
   }
   if (!G.curOw && !o.react) {   // 장비 축복·사제 효과
     const E = eqs(), p = G.p;
@@ -6405,7 +6406,7 @@ function hurtPlayer(dmg, from) {
   if (isPri()) { if (p.beastT > 0) dmg *= 0.85; if (p.blessT > 0 && !evilPri()) dmg *= 1 - p.blessP / 200; if (apoOn()) dmg *= 1.1; if (descG() === 'aurela') dmg *= 0.5; if (p.rebT > 0) dmg *= 0.4; }
   if (G.curse && G.curse.take) dmg *= G.curse.take;
   if (p.aegisT > 0) dmg *= 1 - Math.min(60, p.aegisG || 0) / 100;
-  dmg = Math.max(1, Math.round(dmg * (1 - Math.min(50, (eqs().def || 0) + (info().def || 0) + ((job() || {}).def || 0) + (isWar() ? D.WAR_BASE.def : 0) + (p.tauntT > 0 ? p.tauntG : 0) + (G.ents.some(n => n.k === 'golem' && !n.ow) ? 15 : 0) + turtleGuard()) / 100)));
+  dmg = Math.max(1, Math.round(dmg * (1 - Math.min(50, (eqs().def || 0) + (info().def || 0) + ((job() || {}).def || 0) + (j2J().def || 0) + (isWar() ? D.WAR_BASE.def : 0) + (p.tauntT > 0 ? p.tauntG : 0) + (G.ents.some(n => n.k === 'golem' && !n.ow) ? 15 : 0) + turtleGuard()) / 100)));
   if (p.aegisT > 0 && from && from.hp != null && !from.dead) {
     const back = Math.max(1, Math.round(dmg * (p.aegisR || 0.5)));
     hurt(from, back, { el: 'phys', src: 'aegis', react: 1, kx: from.x - p.x, ky: from.y - p.y, kb: 40, col: '#8fc8ff' });
