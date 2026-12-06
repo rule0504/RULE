@@ -4491,7 +4491,7 @@ function canLearn(id, atTeacher) {
   else if (!l && s.job2) { const J2 = D.JOB2[s.job2]; if (job2() !== s.job2) return { ok: 0, why: `${J2.ic} ${J2.n}(2차 전직, 레벨 ${D.JOB2_LVL}) 전용 마법이에요`, job: 1 }; }
   else if (!l && D.isAdv(id) && !s.pri) { const j = D.jobOfSkill(id); if (G.save.job !== j && !(G.save.unl || {})[id]) { const u = canUnlock(id); return { ok: 0, why: G.save.job ? (u.ok ? `${D.JOBS[j].n} 마법이에요 · 스킬 포인트 ${u.cost}개로 열 수 있어요` : `${D.JOBS[j].n} 마법이에요 · ${u.why}`) : `${D.JOBS[j].n}로 전직하면 배울 수 있어요(레벨 ${D.JOB_LVL})`, job: 1, unlock: u.ok ? u.cost : 0 }; } }
   if (s.req && lv(s.req[0]) < s.req[1]) return { ok: 0, why: `${SK[s.req[0]].n} ${s.req[1]}레벨이 먼저 필요해요` };
-  if (!l && G.save.vl < s.vl) return { ok: 0, why: `마나 그릇 ${s.vl}레벨이 필요해요` };
+  if (!l && G.save.vl < s.vl) return { ok: 0, why: `${isPri() ? '신성력' : '마나 그릇'} ${s.vl}레벨이 필요해요` };
   if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' };
   if (!l && !atTeacher) return { ok: 0, why: isWar() ? '처음 배우는 기술은 기사 단테에게서 배워요' : isPri() ? '처음 배우는 기술은 마을 신전의 신상 앞에서 배워요' : isBow() ? '처음 배우는 사격술은 광장 오른쪽 사냥꾼 세라에게서 배워요' : isRogue() ? '처음 배우는 기술은 마을 오른쪽 그림자 길드의 베일에게서 배워요' : '처음 배우는 마법은 스승 루멘에게서 배워요', teacher: 1 };
   return { ok: 1 };
@@ -8727,7 +8727,7 @@ const tFace = () => isWar() ? face('dante', 0) : isBow() ? face('sera', 0) : isR
 const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
-const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성 그릇').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : t;   // 전사·사제에게 보이는 말
+const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : t;   // 전사·사제에게 보이는 말
 let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false;
 
 RD.setup($('#cv'));
@@ -9242,7 +9242,7 @@ function tabHas(c) { let pts = 0, can = false; for (const id of D.SKILL_ORDER) {
 function renderTree() {
   const sp = GM.spAvail(), s = G.save, J = GM.job();
   let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
-  h += `<div class="note">${wd(treeAtTeacher ? '스승 루멘 곁이에요. 새 마법을 배울 수 있어요.' : '아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 마을의 스승 루멘에게서.')}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성 그릇' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 마나 ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  h += `<div class="note">${wd(treeAtTeacher ? '스승 루멘 곁이에요. 새 마법을 배울 수 있어요.' : '아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 마을의 스승 루멘에게서.')}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
   if (treeTab === 12) { for (let i = col.length - 1; i >= 0; i--) if (SK[col[i]].god && SK[col[i]].god !== s.god) col.splice(i, 1); }
@@ -9766,8 +9766,8 @@ function openMenu() {
   $('#panel').innerHTML = `<div class="pn menu"><div class="ph"><b>☰ 내 정보</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>
   ${saveBadgeHTML()}
   <div class="me"><img src="${face(s.char, s.color, s.gender, GM.lookOf(s))}" alt=""><div>${GM.acc().title ? `<i class="ttl">🎖️ ${D.TITLES[GM.acc().title]}</i>` : ''}<b>${esc(s.name)}</b><span>${esc(ci.n)} · ${GM.job() ? `<b style="display:inline;font-size:inherit;color:${GM.job().c}">${GM.job().ic} ${GM.job().n}</b>` : `${D.CLASSES[s.cls || 'mage'].start} <span class="muted">(레벨 ${D.JOB_LVL}에 전직)</span>`}</span><small>★ ${esc(ci.perk)}</small>${GM.job() ? `<small>★ ${GM.job().perk}</small>` : ''}</div></div>
-  <div class="kv"><div><span>레벨</span><b class="gold">${s.lvl} <small>(${Math.floor(s.exp)}/${need})</small></b></div><div><span>마나 그릇</span><b class="mp">${s.vl}레벨 · 최대 마나 ${GM.maxMP()}</b></div><div><span>던전 마나 회복</span><b>초당 ${GM.regen().toFixed(2)}</b></div>
-  <div><span>다음 그릇 성장</span><b>${s.cls === 'war' ? '기술' : '마법'} ${s.vlUses}/${D.USES_PER_VL} · 사냥 ${s.vlKills}/${GM.kpv()}</b></div>
+  <div class="kv"><div><span>레벨</span><b class="gold">${s.lvl} <small>(${Math.floor(s.exp)}/${need})</small></b></div><div><span>${isPri() ? '신성력' : '마나 그릇'}</span><b class="mp">${s.vl}레벨 · 최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}</b></div><div><span>${isPri() ? '던전 신성력 회복' : '던전 마나 회복'}</span><b>초당 ${GM.regen().toFixed(2)}</b></div>
+  <div><span>${isPri() ? '다음 신성력 성장' : '다음 그릇 성장'}</span><b>${s.cls === 'war' || s.cls === 'pri' || s.cls === 'rogue' ? '기술' : s.cls === 'bow' ? '사격' : '마법'} ${s.vlUses}/${D.USES_PER_VL} · 사냥 ${s.vlKills}/${GM.kpv()}</b></div>
   <div><span>5레벨 보너스</span><b>최대 마나 +${D.LVL5_MP * GM.lvl5()} · 회복 +${Math.round(D.LVL5_REGEN * 100 * GM.lvl5())}% <small>(다음 ${(GM.lvl5() + 1) * 5}레벨)</small></b></div>
   <div><span>골드 · 물약</span><b class="gold">🪙 ${s.gold} <small>· 체력 ${s.pots.hp} · 마나 ${s.pots.mp}</small></b></div>
   <div><span>마력(레벨 보너스)</span><b>피해 +${Math.round((D.powFor(s.lvl) - 1) * 100)}%</b></div>
@@ -10127,7 +10127,7 @@ function onEvents() {
         if (e.lvl === D.JOB_LVL && !G.save.job) setTimeout(() => toast('🎓 <b>전직</b>할 수 있어요! 마을의 스승 루멘에게 가 보세요', 3600), e.big ? 5600 : 2600);
         G.save.firstSP = 1; $('#bTree').classList.add('pulse'); setTimeout(() => $('#bTree').classList.remove('pulse'), 3000); store.save(); break;
       }
-      case 'vl': toast(`🫙 마나 그릇 ${e.vl}레벨! <span class="muted">${SRC[e.src] || ''}</span> · 최대 마나 +${D.MP_PER_VL}`, 2200); break;
+      case 'vl': toast(`${isPri() ? '✨ 신성력' : '🫙 마나 그릇'} ${e.vl}레벨! <span class="muted">${SRC[e.src] || ''}</span> · 최대 ${isPri() ? '신성력' : '마나'} +${D.MP_PER_VL}`, 2200); break;
       case 'loot': {
         const it = e.it; toast(`🎁 <b style="color:${IT.color(it)}">${esc(IT.name(it))}</b> <span class="muted">${IT.RAR[it.r].n} ${IT.SLOT_N[it.s]} · Lv ${it.L}</span>${G.save.tutBag ? '' : '<br><span class="muted">오른쪽 위 🎒 가방에서 장착해요</span>'}`, G.save.tutBag ? 2200 : 3400);
         G.save.tutBag = 1; const bb = $('#bBag'); bb.classList.remove('pulse2'); void bb.offsetWidth; bb.classList.add('pulse2'); break;
@@ -10277,7 +10277,7 @@ function toTitle() {
   if (creating) return newCharForm();
   const c0 = A.chars[A.cur] || A.chars[0]; pick = c0.char; pickV = c0.color || 0; pickG = c0.gender || CH.genderOf(pick);
   let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>/${A.slots}</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div><div class="clist">`;
-  A.chars.forEach((c, i) => { const ci = D.CHARS[c.char] || D.CHARS.luna, J = c.job ? D.JOBS[c.job] : null; h += `<div class="card cont cs${i === A.cur ? ' on' : ''}" data-cs="${i}"><img src="${face(c.char, c.color, c.gender, GM.lookOf(c))}" alt=""><div><b>${esc(c.name)}</b><span>${esc(ci.n)} · ${J ? `${J.ic} ${J.n}` : D.CLASSES[c.cls || 'mage'].start}</span><span>Lv <b class="gold">${c.lvl}</b> · 그릇 <b class="mp">${c.vl}</b> · ${c.deepest}층</span></div><button class="btn pri sm" data-play="${i}">▶</button><button class="btn sm del" data-del="${i}" aria-label="지우기">🗑</button></div>`; });
+  A.chars.forEach((c, i) => { const ci = D.CHARS[c.char] || D.CHARS.luna, J = c.job ? D.JOBS[c.job] : null; h += `<div class="card cont cs${i === A.cur ? ' on' : ''}" data-cs="${i}"><img src="${face(c.char, c.color, c.gender, GM.lookOf(c))}" alt=""><div><b>${esc(c.name)}</b><span>${esc(ci.n)} · ${J ? `${J.ic} ${J.n}` : D.CLASSES[c.cls || 'mage'].start}</span><span>Lv <b class="gold">${c.lvl}</b> · ${c.cls === 'pri' ? '신성력' : '그릇'} <b class="mp">${c.vl}</b> · ${c.deepest}층</span></div><button class="btn pri sm" data-play="${i}">▶</button><button class="btn sm del" data-del="${i}" aria-label="지우기">🗑</button></div>`; });
   h += '</div>';
   if (A.chars.length < A.slots) h += `<button class="btn" id="tNew">✨ 새 캐릭터 만들기</button>`;
   if (A.slots < SLOT_MAX) { const pr = SLOT_PRICE[A.slots - SLOT_BASE]; h += `<button class="btn" id="tSlot"${A.gold < pr ? ' disabled' : ''}>🔓 캐릭터 칸 늘리기 · 🪙 ${pr}</button>`; }
@@ -10335,7 +10335,7 @@ function newCharForm() {
   };
   $('#tPrev').hidden = false;
 }
-function setHudName() { const s = G.save, J = s && s.job ? D.JOBS[s.job] : null, G2 = s && s.cls === 'pri' && s.god ? D.GODS[s.god] : null; $('#hName').textContent = (G2 ? G2.ic : J ? J.ic : '') + s.name; }
+function setHudName() { const s = G.save, J = s && s.job ? D.JOBS[s.job] : null, G2 = s && s.cls === 'pri' && s.god ? D.GODS[s.god] : null; $('#hName').textContent = (G2 ? G2.ic : J ? J.ic : '') + s.name; const v = $('#hVL'); if (v && v.parentElement) v.parentElement.title = s && s.cls === 'pri' ? '신성력 레벨' : '마나 그릇 레벨'; }
 function begin(save) {
   AU.resume(); AU.setOpt({ sfx: save.opt.sound, music: save.opt.music });
   $('#title').hidden = true; $('#hud').hidden = false; $('#ctl').hidden = false;
