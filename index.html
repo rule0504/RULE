@@ -602,7 +602,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
 </div>
 <div id="hud" hidden>
   <div id="stat">
-    <div class="nm"><img id="hFace" alt=""><span id="hName"></span><b id="hLv">Lv 1</b><span class="ves" title="마나 그릇 레벨">🫙<b id="hVL">1</b></span></div>
+    <div class="nm"><img id="hFace" alt=""><span id="hName"></span><b id="hLv">Lv 1</b><span class="ves" title="마나 그릇 레벨"><span id="hVIcon">🫙</span><b id="hVL">1</b></span></div>
     <div class="bar hp"><i id="hHp"></i><span id="hHpT"></span></div>
     <div class="bar mp"><i id="hMp"></i><span id="hMpT"></span></div>
     <div class="bar rage" id="hRageB" hidden><i id="hRage"></i><span id="hRageT"></span></div>
@@ -10127,7 +10127,7 @@ function onEvents() {
         if (e.lvl === D.JOB_LVL && !G.save.job) setTimeout(() => toast('🎓 <b>전직</b>할 수 있어요! 마을의 스승 루멘에게 가 보세요', 3600), e.big ? 5600 : 2600);
         G.save.firstSP = 1; $('#bTree').classList.add('pulse'); setTimeout(() => $('#bTree').classList.remove('pulse'), 3000); store.save(); break;
       }
-      case 'vl': toast(`${isPri() ? '✨ 신성력' : '🫙 마나 그릇'} ${e.vl}레벨! <span class="muted">${SRC[e.src] || ''}</span> · 최대 ${isPri() ? '신성력' : '마나'} +${D.MP_PER_VL}`, 2200); break;
+      case 'vl': { const gIc = isPri() ? ((G.save.god && D.GODS[G.save.god] && D.GODS[G.save.god].ic) || '🙏') : '🫙'; toast(`${gIc} ${isPri() ? '신성력' : '마나 그릇'} ${e.vl}레벨! <span class="muted">${SRC[e.src] || ''}</span> · 최대 ${isPri() ? '신성력' : '마나'} +${D.MP_PER_VL}`, 2200); break; }
       case 'loot': {
         const it = e.it; toast(`🎁 <b style="color:${IT.color(it)}">${esc(IT.name(it))}</b> <span class="muted">${IT.RAR[it.r].n} ${IT.SLOT_N[it.s]} · Lv ${it.L}</span>${G.save.tutBag ? '' : '<br><span class="muted">오른쪽 위 🎒 가방에서 장착해요</span>'}`, G.save.tutBag ? 2200 : 3400);
         G.save.tutBag = 1; const bb = $('#bBag'); bb.classList.remove('pulse2'); void bb.offsetWidth; bb.classList.add('pulse2'); break;
@@ -10335,7 +10335,7 @@ function newCharForm() {
   };
   $('#tPrev').hidden = false;
 }
-function setHudName() { const s = G.save, J = s && s.job ? D.JOBS[s.job] : null, G2 = s && s.cls === 'pri' && s.god ? D.GODS[s.god] : null; $('#hName').textContent = (G2 ? G2.ic : J ? J.ic : '') + s.name; const v = $('#hVL'); if (v && v.parentElement) v.parentElement.title = s && s.cls === 'pri' ? '신성력 레벨' : '마나 그릇 레벨'; }
+function setHudName() { const s = G.save, J = s && s.job ? D.JOBS[s.job] : null, G2 = s && s.cls === 'pri' && s.god ? D.GODS[s.god] : null; $('#hName').textContent = (G2 ? G2.ic : J ? J.ic : '') + s.name; const v = $('#hVL'), vi = $('#hVIcon'); if (vi) vi.textContent = s && s.cls === 'pri' ? (G2 ? G2.ic : '🙏') : '🫙'; if (v && v.parentElement) v.parentElement.title = s && s.cls === 'pri' ? (G2 ? `${G2.n} 신성력 레벨` : '신성력 레벨') : '마나 그릇 레벨'; }
 function begin(save) {
   AU.resume(); AU.setOpt({ sfx: save.opt.sound, music: save.opt.music });
   $('#title').hidden = true; $('#hud').hidden = false; $('#ctl').hidden = false;
