@@ -13761,7 +13761,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       ACCT.daily = { day: 1, last: new Date().toISOString().slice(0, 10) };
       ACCT.achN = ACCT.achN || {}; ACCT.ach = ACCT.ach || {};
       R.store.load(Q.get('restore') ? ORIG : ACCT);
-      if (Q.get('restore')) { document.title = 'restored'; return; }
+      if (Q.get('restore')) { try { R.store.save(); } catch (e) { } document.title = 'restored'; return; }
       [900, 1500, 2200, 3000, 3800, 4600].forEach(function (ms) { setTimeout(function () { try { var d = document.getElementById('dlg'); if (d && !d.hidden) { var b = d.querySelector('.btn.pri') || d.querySelector('.btn'); if (b) b.click(); } } catch (e) { } }, ms); });
       if (Q.get('seq')) {
         var steps = JSON.parse(Q.get('seq')), si = 0, stepMs = +(Q.get('step') || 2600);
