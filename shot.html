@@ -10170,25 +10170,25 @@ function godArtFx(n, t) {
   if (n.k === 'wingShield') {   // 여명의 방패: 금빛 날개 방패가 몸을 감싸고 태양이 숨 쉬어요
     const p = GM.G.p; if (!p) return;
     const fade = Math.min(1, n.t / 0.25, (n.life - n.t) / 0.35) || 0; if (fade <= 0) return;
-    const x = p.x, y = p.y - 15 + Math.sin(t * 3) * 1.2, rot = Math.sin(t * 1.6) * 0.1;
+    const x = p.x, y = p.y - 33 + Math.sin(t * 3) * 1.4;
     // 날개(좌우 3단, 살짝 펄럭)
     for (const sgn of [-1, 1]) for (let i = 0; i < 3; i++) {
-      const off = 8 + i * 4.2, ph = Math.sin(t * 4 + i * 1.3) * 1.4;
+      const off = 6 + i * 3, ph = Math.sin(t * 4 + i * 1.3) * 1.2;
       ctx.globalAlpha = fade * (0.8 - i * 0.16); ctx.fillStyle = i % 2 ? '#ffd166' : '#fff2a8';
-      ctx.beginPath(); ctx.ellipse(q(x + sgn * off - camX), q(y - 4 + i * 3.6 + ph - camY), 10 - i * 2.2, 3.4 - i * 0.6, sgn * (0.2 + i * 0.16), 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(q(x + sgn * off - camX), q(y - 3 + i * 2.6 + ph - camY), 7 - i * 1.5, 2.5 - i * 0.45, sgn * (0.2 + i * 0.16), 0, 6.283); ctx.fill();
     }
-    ctx.globalAlpha = fade * 0.3; ell(x, y, 15, 15, 'rgba(255,224,138,.55)');
+    ctx.globalAlpha = fade * 0.24; ell(x, y, 11, 11, 'rgba(255,224,138,.55)');
     // 방패판 + 태양
     const X = q(x - camX), Y = q(y - camY);
     ctx.globalAlpha = fade; ctx.fillStyle = '#8a6a20';
-    ctx.beginPath(); ctx.moveTo(X - 7.4, Y - 8.4); ctx.lineTo(X + 7.4, Y - 8.4); ctx.lineTo(X + 7.4, Y + 1.6); ctx.quadraticCurveTo(X, Y + 11.4, X - 7.4, Y + 1.6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X - 5, Y - 5.8); ctx.lineTo(X + 5, Y - 5.8); ctx.lineTo(X + 5, Y + 1.2); ctx.quadraticCurveTo(X, Y + 8, X - 5, Y + 1.2); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ffd166';
-    ctx.beginPath(); ctx.moveTo(X - 5.8, Y - 6.8); ctx.lineTo(X + 5.8, Y - 6.8); ctx.lineTo(X + 5.8, Y + 1); ctx.quadraticCurveTo(X, Y + 9.2, X - 5.8, Y + 1); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(X, Y - 2.6, 3.2, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(X, Y - 2.6, 1.5, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(X - 3.9, Y - 4.7); ctx.lineTo(X + 3.9, Y - 4.7); ctx.lineTo(X + 3.9, Y + 0.7); ctx.quadraticCurveTo(X, Y + 6.4, X - 3.9, Y + 0.7); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(X, Y - 1.8, 2.2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(X, Y - 1.8, 1.1, 0, 6.283); ctx.fill();
     // 도는 성광
-    ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 0.9;
-    for (let i = 0; i < 8; i++) { const a = t * 1.3 + i * 0.785; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 10, Y + Math.sin(a) * 10); ctx.lineTo(X + Math.cos(a) * 14.5, Y + Math.sin(a) * 14.5); ctx.stroke(); }
+    ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = '#fff2a8'; ctx.lineWidth = 0.8;
+    for (let i = 0; i < 8; i++) { const a = t * 1.3 + i * 0.785; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * 7, Y + Math.sin(a) * 7); ctx.lineTo(X + Math.cos(a) * 10.5, Y + Math.sin(a) * 10.5); ctx.stroke(); }
     // 떠오르는 깃털
     for (let i = 0; i < 3; i++) { const ph = ((t * 0.45 + i / 3) % 1); ctx.globalAlpha = fade * (1 - ph) * 0.85; F(x - 8 + i * 8 + Math.sin(t * 2 + i * 2) * 3, y - 12 - ph * 20, 1.5, 1, '#fff2a8'); }
     ctx.globalAlpha = 1; return;
