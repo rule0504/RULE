@@ -5393,7 +5393,7 @@ function segDist(px, py, x0, y0, x1, y1) {
 }
 function thrustFx(x, y, ax, ay, reach, w, col, big, gold, noTip) {
   const a = Math.atan2(ay, ax), ty = y - 8;
-  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: gold == null ? (G.save && G.save.cls === 'war' ? 1 : 0) : gold });
+  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: gold == null ? (G.save && G.save.cls === 'war' ? 1 : 0) : gold, noTip: noTip ? 1 : 0 });
   // 끝점: 동그란 충격파 없이 날카로운 잔상 파편만(다크 플래시 없이)
   if (!G.curOw && !noTip) {
     const tx = x + ax * reach, tyy = ty + ay * reach, cc = col || '#efe8ff';
@@ -8656,8 +8656,8 @@ function draw(G, dt) {
       ctx.globalAlpha = fade * 0.5; ctx.fillStyle = edge; blade(1.9);
       ctx.globalAlpha = fade * 0.95; ctx.fillStyle = body; blade(1);
       ctx.globalAlpha = fade; ctx.fillStyle = '#ffffff'; blade(0.42);
-      if (k < 0.8) {
-        // 도적 2-A: 끝점 주변의 작은 마름모 파편 3개
+      if (k < 0.8 && !sl.noTip) {
+        // 도적 2-A: 끝점 주변의 작은 마름모 파편 3개(끝 가시 없는 세검은 noTip으로 끔)
         const fl = 1 - k / 0.8;
         for (let i = 0; i < 3; i++) {
           const a2 = -0.7 + i * 0.7, px3 = tip - 1 + Math.cos(a2) * (4 + i * 1.6) + fl * 3, py3 = Math.sin(a2) * (4 + i * 1.6);
