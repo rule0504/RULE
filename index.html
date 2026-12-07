@@ -4031,7 +4031,9 @@ function make(L, r, slot, rnd, uniq) {
   if (r === 4 && !uniq) { const pool = (CLS === 'war' ? UNIQ_WAR : CLS === 'bow' ? UNIQ_BOW : CLS === 'rogue' ? UNIQ_ROGUE : UNIQ_MAGE).filter(u => !slot || UNIQ[u].slot === slot); uniq = pool[Math.floor(rnd() * pool.length)] || 'spring'; }
   if (uniq) slot = UNIQ[uniq].slot;
   slot = slot || slotsFor(rnd)[Math.floor(rnd() * 3)];
-  if (slot === 'holy') return makeHoly(G.save && G.save.cls === 'pri' && G.save.god && rnd() < 0.55 ? G.save.god : D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)], L, r, rnd);
+  // 이 모듈에는 G가 없어요(예전엔 여기서 G.save를 읽다가 사제 상점이 통째로 죽었어요)
+  const gsv = (typeof GM !== 'undefined' && GM.G) ? GM.G.save : null;
+  if (slot === 'holy') return makeHoly(gsv && gsv.cls === 'pri' && gsv.god && rnd() < 0.55 ? gsv.god : D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)], L, r, rnd);
   const it = { s: slot, b: baseIdx(slot, L), r, L, m: 0, a: [] };
   const mk = MAIN[slot]; it.m = Math.max(1, Math.round(ST[mk].v(L) * RAR[r].mul * (MAIN_MUL[slot] || 1) * (0.92 + rnd() * 0.16)));
   if (uniq) { it.u = uniq; it.a = UNIQ[uniq].aff.map(k => [k, roll(k, L, rnd, 1.1)]); }
@@ -4499,10 +4501,12 @@ function lightIcon(t, u) {
 function icon(it) {
   const k = it.s + it.b + (it.u || '') + (it.race || '') + (it.g || '') + (it.t || ''); if (icCache[k]) return icCache[k];
   const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : charmIcon(it.b, it.u);
-  p.outline(OUT); return (icCache[k] = p.canvas());
+  // 성유물·성물 아이콘은 이미 완성된 그림(canvas)을 돌려줘요 — 사제 상점·가방이 여기서 죽었어요
+  if (p && p.outline) { p.outline(OUT); return (icCache[k] = p.canvas()); }
+  return (icCache[k] = p);
 }
 // 빈 칸 그림(흐릿한 실루엣)
-function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = p.canvas()); }
+function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
 function potIcon(k) {
   const key = 'pot-' + k; if (icCache[key]) return icCache[key];
   const P = k === 'hp' ? ['#ff5d6c', '#c8343f', '#ffb3bb'] : k === 'holy' ? ['#ffe08a', '#c8a040', '#fff6d0'] : ['#5aa9ff', '#2f6fc8', '#c8e6ff'];
@@ -6825,12 +6829,16 @@ function offerValue(gold, items, f) {
   for (const it of items) { let k = 0.5; if (lk === 'item') k *= 1.3; if (lk === 'high' && it.r >= 2) k *= 1.6; if (lk === 'old' && it.L < f - 2) k *= 1.6; v += IT.price(it) * k; }
   return Math.round(v);
 }
+// 성유물·룬은 일괄/자동 바치기에서 절대 빠지지 않아요(개별로 직접 누를 때만 바쳐져요)
+function offerKeep(it) { return !!(it && (it.s === 'holy' || it.s === 'rune')); }
 function offerResolve(ch) {
   const o = G.offer; if (!o) return null; G.offer = null;
   const s = G.save, p = G.p, set = s.offerSet;
-  if (!ch) ch = { gold: set.gold, give: o.items.map(it => IT.clsOf(it) ? !!set.gear : !set.keep) };
-  else if (ch.save) s.offerSet = { gold: ch.gold, gear: ch.give.some((g, i) => g && IT.clsOf(o.items[i])) ? 1 : 0, keep: ch.give.some((g, i) => !g && !IT.clsOf(o.items[i])) ? 1 : 0, auto: ch.auto ? 1 : 0 };
-  const gOff = Math.round(o.gold * Math.max(0, Math.min(100, ch.gold)) / 100), gives = o.items.filter((_, i) => ch.give[i]), keeps = o.items.filter((_, i) => !ch.give[i]);
+  if (!ch) ch = { gold: set.gold, give: o.items.map(it => offerKeep(it) ? false : (IT.clsOf(it) ? !!set.gear : !set.keep)) };
+  else if (ch.save) s.offerSet = { gold: ch.gold, gear: ch.give.some((g, i) => g && !offerKeep(o.items[i]) && IT.clsOf(o.items[i])) ? 1 : 0, keep: ch.give.some((g, i) => !g && !offerKeep(o.items[i]) && !IT.clsOf(o.items[i])) ? 1 : 0, auto: ch.auto ? 1 : 0 };
+  // 자동·일괄이든 성유물·룬은 바치지 않고 가방에 남겨요
+  const giveArr = o.items.map((it, i) => offerKeep(it) ? false : !!ch.give[i]);
+  const gOff = Math.round(o.gold * Math.max(0, Math.min(100, ch.gold)) / 100), gives = o.items.filter((_, i) => giveArr[i]), keeps = o.items.filter((_, i) => !giveArr[i]);
   const val = offerValue(gOff, gives, o.f), xp = Math.round(val * D.PRI_BASE.offerExp);
   s.gold += o.gold - gOff; G.goldAcc = (G.goldAcc || 0) + (o.gold - gOff);
   for (const it of keeps) { if (s.bag.length < IT.BAG_MAX) addItem(it); else dropLoot(o.x, o.y, { k: 'item', it }); }
@@ -9439,7 +9447,7 @@ function interact() {
 }
 function revive() { G.deadShown = 0; toVillage('dead'); emit('save'); }
 
-return { ART_MAP, artSpawn, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookWeapon, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookWeapon, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -12855,7 +12863,7 @@ const store = {
       acct = c; GM.setAcct(acct); RANK.push(acct); store.flush(); return { ok: 1 };
     } catch (e) { return { ok: 0, why: '불러오는 중 문제가 생겼어요: ' + (e && e.message ? e.message : e) }; }
   },
-  save() { if (!acct) return; if (G.save && acct.chars[acct.cur] !== G.save && acct.chars.includes(G.save)) acct.cur = acct.chars.indexOf(G.save); if (G.save) { acct.best.gold = Math.max(acct.best.gold || 0, acct.gold); } store.flush(); RANK.push(acct); },
+  save() { if (!acct) return; if (!acct.best) acct.best = { gold: 0 }; if (G.save && acct.chars[acct.cur] !== G.save && acct.chars.includes(G.save)) acct.cur = acct.chars.indexOf(G.save); if (G.save) { acct.best.gold = Math.max(acct.best.gold || 0, acct.gold); } store.flush(); RANK.push(acct); },
   old() { try { const s = JSON.parse(localStorage.getItem(OLDKEY) || 'null'); return s && s.v === 1 ? s : null; } catch (e) { return null; } },
   bind(save) { Object.defineProperty(save, 'gold', { get() { return store.acct().gold; }, set(v) { const A = store.acct(), nv = Math.max(0, Math.round(v)); if (nv > A.gold) GM.addStat('goldEarned', nv - A.gold); A.gold = nv; }, enumerable: false, configurable: true }); return save; }
 };
@@ -13538,7 +13546,8 @@ $('#panel').addEventListener('click', e => {
 let OF = null;
 function openOffer() {
   const o = G.offer; if (!o) return; const set = G.save.offerSet || { gold: 100, gear: 1, keep: 0 };
-  OF = { gold: set.gold, give: o.items.map(it => IT.clsOf(it) ? !!set.gear : !set.keep), save: 0, auto: 0 };
+  // 성유물(성물)·종족 룬은 일괄 바치기에서 빼요(가방에 그대로) — 하나씩 직접 누를 때만 바쳐져요
+  OF = { gold: set.gold, give: o.items.map(it => offerKeep(it) ? false : (IT.clsOf(it) ? !!set.gear : !set.keep)), save: 0, auto: 0 };
   panel = 'offer'; $('#panel').hidden = false; renderOffer(); pause(); AU.sfx('ui');
 }
 function offerCalc() { const o = G.offer, g = Math.round(o.gold * OF.gold / 100), gives = o.items.filter((_, i) => OF.give[i]), v = GM.offerValue(g, gives, o.f); return { g, v, xp: Math.round(v * D.PRI_BASE.offerExp) }; }
@@ -14710,7 +14719,7 @@ function openGuide(tab) {
       + `${done ? ' <span class="up">✔ 완료</span>' : here ? ' <span class="up" style="color:#ffd166">◀ 지금 여기</span>' : ''}`
       + `<div style="font-size:12px;line-height:1.55;margin-top:3px">`
       + `📍 <b>${esc(st.at)}</b><br>`
-      + `🧙 스승 <b>${esc(st.who)}</b><br>`
+      + `🧙 <b>${esc(st.who)}</b><br>`
       + `✔ 조건 ${esc(st.cond)}${mine && !done ? ` <small class="muted">(지금 ${s.lvl}레벨${okLv ? '' : ' · 레벨이 모자라요'})</small>` : ''}<br>`
       + `🗡 무기 ${esc(st.wp)}`
       + `</div><div style="font-size:12px;line-height:1.5;margin-top:3px;color:#e4dcf4">${esc(st.list)}</div></div>`;
@@ -15278,7 +15287,7 @@ function newCharForm() {
 }
 function setHudName() { const s = G.save, J = s && s.job ? D.JOBS[s.job] : null, G2 = s && s.cls === 'pri' && s.god ? D.GODS[s.god] : null; $('#hName').textContent = (G2 ? G2.ic : J ? J.ic : '') + s.name; const v = $('#hVL'), vi = $('#hVIcon'); if (vi) vi.textContent = s && s.cls === 'pri' ? (G2 ? G2.ic : '🙏') : '🫙'; if (v && v.parentElement) v.parentElement.title = s && s.cls === 'pri' ? (G2 ? `${G2.n} 신성력 레벨` : '신성력 레벨') : '마나 그릇 레벨'; }
 function begin(save) {
-  AU.resume(); AU.setOpt({ sfx: save.opt.sound, music: save.opt.music });
+  AU.resume(); AU.setOpt({ sfx: (save.opt || {}).sound, music: (save.opt || {}).music });
   $('#title').hidden = true; $('#hud').hidden = false; $('#ctl').hidden = false;
   store.bind(save); IT.setCls(save.cls, save.job3 || save.job2 || save.job); GM.start(save); store.save();
   if (typeof NET !== 'undefined' && NET.townStart) setTimeout(() => { try { NET.townStart(); } catch (e) { } }, 900);
@@ -15314,7 +15323,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-window.__rpg = { D, CH, props: () => SP.props(), mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
+window.__rpg = { D, CH, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
