@@ -1688,17 +1688,17 @@ function props() {
     p.outline(OUT);
     return p.canvas();
   }
-  function godRingP(col) {   // 신전 앞 바닥의 부드러운 빛 고리
-    const p = new Px(72, 34), d = tintc(col, -0.22), l = tintc(col, 0.45);
-    const ring = (cx2, rx, ry, c, th) => {
-      for (let a = 0; a < 6.2832; a += 0.009) {
-        const x = cx2 + Math.cos(a) * rx, y = 17 + Math.sin(a) * ry;
-        for (let i = 0; i < th; i++) for (let j = 0; j < th; j++) p.set(x + i - th / 2, y + j - th / 2, c);
+  function godRingP(col) {   // 신전 앞 바닥의 부드러운 빛 고리(점선 빛무리)
+    const p = new Px(72, 30), d = tintc(col, 0.1), l = tintc(col, 0.55);
+    const dots = (n, rx, ry, c, sz, ph) => {
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 6.2832 + (ph || 0);
+        p.disc(36 + Math.cos(a) * rx, 15 + Math.sin(a) * ry, sz, i % 3 === 0 ? l : c);
       }
     };
-    ring(36, 31, 13, d, 2); ring(36, 29.5, 12, l, 1); ring(36, 18, 7.4, d, 1);
-    for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; p.disc(36 + Math.cos(a) * 29, 17 + Math.sin(a) * 12, 1.6, l); }
-    p.disc(36, 17, 2.6, d); p.disc(36, 17, 1.4, l);
+    dots(26, 30, 11.5, d, 1.5, 0); dots(13, 19.5, 7.4, d, 1.1, 0.24);
+    for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; p.set(36 + Math.cos(a) * 25, 15 + Math.sin(a) * 9.6, l); }
+    p.disc(36, 15, 1.8, d); p.set(36, 15, l); p.set(35, 15, l); p.set(37, 15, l); p.set(36, 14, l); p.set(36, 16, l);
     return p.canvas();
   }
   function godSigilP(col) {   // 신 색 바닥 문양(성도 신전 앞)
@@ -1829,9 +1829,9 @@ function godIdolP(g) {   // 9신 우상: 대신전 지붕 위에 얹히는 64×4
 }
 
   function shrineB2(col, g) {   // 대신전 + 지붕 위 신의 우상(한 장으로 합성)
-    const base = shrineB(col), c = cv(64, 104), x = c.getContext('2d');
+    const base = shrineB(col), c = cv(64, 100), x = c.getContext('2d');
     x.imageSmoothingEnabled = false;
-    x.drawImage(base, 0, 38);
+    x.drawImage(base, 0, 34);
     x.drawImage(godIdolP(g), 0, 0);
     return c;
   }
@@ -4892,7 +4892,7 @@ function holyCity() {
     m.objs.push({ img: P.ringOf(G2.c), x: (gx + (AC.cx - gx) * 0.05) * T, y: (gy + (AC.cy - gy) * 0.09 + 1.35) * T, flat: 1 });
     obj(P.shrineOf(G2.c, g), tx, ty, 4, [[0, 0], [1, 0], [2, 0], [3, 0], [0, -1], [1, -1], [2, -1], [3, -1]]);
     for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) set(tx + a, ty + 1 + b, PLAZA);   // 신전 앞마당
-    m.idols.push({ g, x: cx2, y: by - 84 });   // 지붕 위 우상(빛무리·불꽃 연출)
+    m.idols.push({ g, x: cx2, y: by - 80 });   // 지붕 위 우상(빛무리·불꽃 연출)
     m.inter.push({ k: 'shrine', g, x: cx2, y: by + 12, r: 26, label: `${G2.ic} ${G2.n} 대신전` });
   });
   // 신전 사이를 밝히는 아치 길 등불
