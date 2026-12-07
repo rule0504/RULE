@@ -15608,7 +15608,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function drawChar(ch, col, x, y) {
         try {
           var fr = R.CH.get(ch, col || 0), c0 = fr.r[0], iw = c0.width, ih = c0.height;
-          x.drawImage(c0, (x - iw / 2) * sc, (y - ih) * sc, iw * sc, ih * sc);
+          // 캐릭터 그림은 이미 2배 해상도(40x48): 월드 크기는 절반이에요
+          x.drawImage(c0, (x - iw / 4) * sc, (y - ih / 2) * sc, iw, ih);
         } catch (e) { }
       }
       (m.npcs || []).forEach(function (np) {
