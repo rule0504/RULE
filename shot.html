@@ -1689,12 +1689,20 @@ function props() {
     return p.canvas();
   }
   function godSigilP(col) {   // 신 색 바닥 문양(성도 신전 앞)
-    const p = new Px(96, 56), d = tintc(col, -0.45);
-    const ring = (rx, ry, c) => { for (let a = 0; a < 6.283; a += 0.035) p.set(48 + Math.cos(a) * rx, 28 + Math.sin(a) * ry, c); };
-    ring(44, 25, d); ring(38, 21.5, col); ring(22, 12.5, d);
-    for (let i = 0; i < 12; i++) { const a = i * 0.5236; p.line(48 + Math.cos(a) * 24, 28 + Math.sin(a) * 13.5, 48 + Math.cos(a) * 37, 28 + Math.sin(a) * 21, col); }
-    for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2; p.line(48, 28, 48 + Math.cos(a) * 20, 28 + Math.sin(a) * 11, d); }
-    p.disc(48, 28, 3, col); p.disc(48, 28, 1.4, '#ffffff');
+    const p = new Px(96, 56), d = tintc(col, -0.18), l = tintc(col, 0.4);
+    const ring = (rx, ry, c, th) => {
+      for (let a = 0; a < 6.283; a += 0.012) {
+        const x = 48 + Math.cos(a) * rx, y = 28 + Math.sin(a) * ry;
+        for (let i = 0; i < (th || 2); i++) for (let j = 0; j < (th || 2); j++) p.set(x + i - (th || 2) / 2, y + j - (th || 2) / 2, c);
+      }
+    };
+    ring(44, 25, d, 2); ring(40, 22.5, l, 1); ring(22, 12.5, d, 2); ring(19, 11, l, 1);
+    for (let i = 0; i < 12; i++) {
+      const a = i * 0.5236, x0 = 48 + Math.cos(a) * 23, y0 = 28 + Math.sin(a) * 13, x1 = 48 + Math.cos(a) * 39, y1 = 28 + Math.sin(a) * 22;
+      for (let t2 = 0; t2 <= 1; t2 += 0.02) { p.set(x0 + (x1 - x0) * t2, y0 + (y1 - y0) * t2, col); p.set(x0 + (x1 - x0) * t2 + 1, y0 + (y1 - y0) * t2, col); }
+    }
+    for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2; for (let t2 = 0.2; t2 <= 1; t2 += 0.04) p.set(48 + Math.cos(a) * 20 * t2, 28 + Math.sin(a) * 11 * t2, l); }
+    p.disc(48, 28, 4, col); p.disc(48, 28, 2, '#ffffff');
     return p.canvas();
   }
   propS = { trees: [1, 2, 3].map(tree), runeCircle: runeCircle(), crystal: crystal(), rack: rack(), banner: banner(), duelMat: duelMat(), crates: crates(), guildSign: guildSign(), darkLantern: darkLantern(), darkMat: darkMat(), house: house(), house2: house(['#4f6fb8', '#3a548f', '#7091d6'], 1), tower: tower(), magetower: magetower(), fountain: [fountain(0), fountain(1)], sign: sign(), cave: cave(), temple: temple(), torch: torchFrames(), stairs: stairs(), portal: portalFrames(), orb: orbFrames(), heart: heart(), bones: bones(), shrine: {}, hall: {}, sigil: {} };
