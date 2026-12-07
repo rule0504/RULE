@@ -5254,6 +5254,7 @@ function meleeArc(x, y, ax, ay, reach, half, dmg, o) {
   for (const m of G.mons) { if (m.dead) continue; const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d > reach + m.r + 3) continue; if (half < 3 && d > 8 && (dx * ax + dy * ay) / d < Math.cos(half)) continue; hits.push(m); }
   for (const m of hits) {
     credit(o.rec); hurt(m, dmg, { el: 'phys', src: o.src, kx: m.x - x, ky: m.y - y, kb: o.kb || 35, stun: o.stun || 0, melee: 1, war: 1, gs: o.gs, critPlus: o.critPlus, col: '#ffffff' });
+    if (o.onHit && !G.curOw) o.onHit(m);
     if (!G.curOw) {
       burst(m.x, m.y - 6, o.big ? 8 : 5, o.col || '#ffffff', 24, 110, 0.35);
       if (G.rings.length < 50) G.rings.push({ x: m.x, y: m.y - 2, t: 0, life: o.big ? 0.26 : 0.18, rad: (o.big ? 16 : 11) + m.r, col: o.col || '#ffffff' });
@@ -5264,6 +5265,11 @@ function meleeArc(x, y, ax, ay, reach, half, dmg, o) {
   const dn = G.curOw ? 0 : dummyHit(x, y, ax, ay, reach, half, dmg);
   if ((hits.length || dn) && !G.curOw) { G.hitStop = Math.max(G.hitStop || 0, o.stop || (o.big ? 0.07 : 0.045)); G.shake = Math.max(G.shake, o.big ? 3.5 : 1.5); rageAdd(Math.min(12, 5 * (hits.length + dn))); sfx('hit'); }
   return hits.length + dn;
+}
+// 전사 찌르기 명중 흔적: 창날 끝이 아니라 '맞은 적 몸통'에 한순간 팍! 뜨는 X자 칼자국
+function hitX(x, y, a, big) {
+  if (G.curOw || !G.slashes) return;
+  G.slashes.push({ xh: 1, x, y, a: (a == null ? rnd() * 6.283 : a) + (rnd() - 0.5) * 0.5, t: 0, life: 0.16, sc: big ? 1.12 : 1 });
 }
 function swing(x, y, ax, ay, reach, half, big, col) { G.slashes.push({ x, y: y - 8, a: Math.atan2(ay, ax), r: reach, half, t: 0, life: big ? 0.2 : 0.15, big, col: col || '#ffffff' }); }
 // 찌르기: 휘두르는 호가 아니라 곧게 뻗는 칼날 한 줄기
@@ -6316,7 +6322,8 @@ const CAST = {
   thundercloud(e, rec) {
     const s = SK.thundercloud; ultFx('thundercloud', '#ffe14a');
     for (const n of G.ents) if (n.k === 'tcloud' && n.ow === G.curOw) n.life = Math.min(n.life, n.t + 0.05);
-    G.ents.push({ k: 'tcloud', x: G.p.x, y: G.p.y, t: 0, life: s.dur[e.l], tick: 0.3, dmg: s.dmg[e.l] * e.dm, rec });
+    // 소환 즉시 첫 번개가 떨어지도록 tick 0에서 시작해요(이후 0.45초마다)
+    G.ents.push({ k: 'tcloud', x: G.p.x, y: G.p.y, t: 0, life: s.dur[e.l], tick: 0, dmg: s.dmg[e.l] * e.dm, rec });
   },
   eye(e, rec) {
     const s = SK.eye, sp = spotAt(160); ultFx('eye', '#7fe0b0');
@@ -6581,7 +6588,7 @@ function updEnts(dt) {
       if (n.t >= 0.18 && !n.hit) { n.hit = 1; swing(p.x, p.y, -1, 0, n.r, 3.2, 1, '#e8d0a0'); meleeArc(p.x, p.y - 2, 1, 0, n.r, 9, n.dmg, { src: 'whirl', rec: n.rec, kb: 55, big: 1 }); }
     } else if (n.k === 'rapid') {
       if (n.i < n.n && (n.tick -= dt) <= 0) { n.tick = 0.07; n.i++; const j = (rnd() - 0.5) * 0.4, ax = n.ax * Math.cos(j) - n.ay * Math.sin(j), ay = n.ax * Math.sin(j) + n.ay * Math.cos(j);
-        thrustFx(p.x, p.y, ax, ay, 42, 2.0, '#ffe9a8', n.i >= n.n); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02 }); p.castT = 0.1; }
+        thrustFx(p.x, p.y, ax, ay, 42, 2.0, '#ffe9a8', n.i >= n.n); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02, onHit: m => hitX(m.x, m.y - 6, Math.atan2(ay, ax), n.i >= n.n) }); p.castT = 0.1; }
     } else if (n.k === 'rapidbow') {
       if (n.i < n.n && (n.tick -= dt) <= 0) {
         n.tick = 0.08; n.i++;
@@ -8250,6 +8257,22 @@ function draw(G, dt) {
   }
   ctx.globalAlpha = 1;
   for (const sl of G.slashes || []) { const k = sl.t / sl.life, cx = q(sl.x - camX), cy = q(sl.y - camY), sw = sl.half > 3 ? 3.14 : sl.half;
+    if (sl.xh) {   // 전사 찌르기 명중 흔적: 맞은 적 몸통 위에 한순간 팍! 뜨는 곡선 X자 칼자국(갈색 외곽 + 황금 날 + 백색 심선)
+      const fade = 1 - k, pop = Math.min(1, k / 0.18), sc = (sl.sc || 1) * (0.55 + 0.45 * pop);
+      const edge = '#4b2410', body = '#ffcd5f';
+      const cut = (a1, bend, L, lw, c) => {
+        const dx2 = Math.cos(sl.a + a1), dy2 = Math.sin(sl.a + a1), nx = -dy2, ny = dx2;
+        const x0 = -dx2 * L * 0.5 * sc, y0 = -dy2 * L * 0.5 * sc, x2 = dx2 * L * 0.5 * sc, y2 = dy2 * L * 0.5 * sc;
+        ctx.strokeStyle = c; ctx.lineWidth = lw * Math.max(0.7, sc); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(nx * bend * sc, ny * bend * sc, x2, y2); ctx.stroke();
+      };
+      ctx.save(); ctx.translate(cx, cy);
+      ctx.globalAlpha = fade * 0.85; cut(0.42, 3.4, 16, 2.3, edge); cut(-0.3, -2.6, 13, 2.1, edge);
+      ctx.globalAlpha = fade; cut(0.42, 3.4, 16, 1.5, body); cut(-0.3, -2.6, 13, 1.35, body);
+      ctx.globalAlpha = Math.min(1, fade * 1.15); cut(0.42, 3.4, 16, 0.86, '#ffffff'); cut(-0.3, -2.6, 13, 0.76, '#ffffff');
+      ctx.restore(); ctx.globalAlpha = 1; continue;
+    }
     if (sl.th) {   // 찌르기 창날(도적 2-A 보라 / 전사 X-2 황금): 가늘게 출발해 75~82%가 가장 굵고 끝은 뾰족
       const grow = Math.min(1, k * 4.5), len = sl.r * (0.45 + 0.55 * grow), w = sl.w || 2.2, fade = 1 - k;
       const gold = !!sl.gold, edge = gold ? '#4b2410' : '#461c78', body = gold ? '#ffcd5f' : sl.col;
@@ -8276,30 +8299,7 @@ function draw(G, dt) {
       ctx.globalAlpha = fade * 0.5; ctx.fillStyle = edge; blade(1.9);
       ctx.globalAlpha = fade * 0.95; ctx.fillStyle = body; blade(1);
       ctx.globalAlpha = fade; ctx.fillStyle = '#ffffff'; blade(0.42);
-      if (gold) {
-        // 전사 X-2: 끝점에서 살짝 휘어지며 교차하는 비대칭 곡선 칼자국 X자(동그란 충격파 링 없음)
-        if (k < 0.85) {
-          const fl = 1 - k / 0.85, g2 = (grow - 0.35) / 0.65;
-          // 끝점을 중심으로 앞뒤로 뻗어 교차하는 두 줄기(뒤로도 조금 남아 X자가 돼요)
-          const cut = (a1, bend, L, lw, c) => {
-            const dx2 = Math.cos(a1), dy2 = Math.sin(a1), nx = -dy2, ny = dx2;
-            const x0 = tip - dx2 * L * 0.4, y0 = -dy2 * L * 0.4, x2 = tip + dx2 * L * 0.6, y2 = dy2 * L * 0.6;
-            ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(x0, y0);
-            ctx.quadraticCurveTo((x0 + x2) / 2 + nx * bend, (y0 + y2) / 2 + ny * bend, x2, y2);
-            ctx.stroke();
-          };
-          const L1 = (sl.big ? 16 : 13) * (0.55 + fl * 0.65) * Math.max(0.45, g2), L2 = L1 * 0.8;
-          // 두께 약 55%: 갈색 외곽은 얇게, 황금 몸통과 백색 심선이 또렷한 예리한 칼자국
-          ctx.save(); ctx.globalAlpha = fade * 0.82;
-          cut(0.42, 2.8, L1, 2.3, edge); cut(-0.3, -2.2, L2, 2.1, edge);
-          ctx.globalAlpha = fade;
-          cut(0.42, 2.8, L1, 1.5, body); cut(-0.3, -2.2, L2, 1.35, body);
-          ctx.globalAlpha = Math.min(1, fade * 1.15);
-          cut(0.42, 2.8, L1, 0.86, '#ffffff'); cut(-0.3, -2.2, L2, 0.76, '#ffffff');
-          ctx.restore();
-        }
-      } else if (k < 0.8) {
+      if (k < 0.8) {
         // 도적 2-A: 끝점 주변의 작은 마름모 파편 3개
         const fl = 1 - k / 0.8;
         for (let i = 0; i < 3; i++) {
