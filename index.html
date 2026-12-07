@@ -6048,7 +6048,7 @@ const PRI_CAST = {
   },
   bless(e, rec) {
     const s = SK.bless, p = G.p, g = godK(); p.blessGod = g;
-    if (evilPri()) { for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 80 + m.r) { m.weakT = buffDur(s.dur[e.l]); m.weakP = s.pow[e.l]; } G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 80, col: godCol() }); word(p.x, p.y - 34, '저주!', godCol()); }
+    if (evilPri()) { for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 80 + m.r) { m.weakT = buffDur(s.dur[e.l]); m.weakP = s.pow[e.l]; } p.blessT = buffDur(s.dur[e.l]); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 80, col: godCol() }); word(p.x, p.y - 34, '저주!', godCol()); }
     else { p.blessT = buffDur(s.dur[e.l]); p.blessP = buffPow(s.pow[e.l]); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 30, col: godCol() }); word(p.x, p.y - 34, '축복!', godCol()); }
     // 신별 축복 효과
     p.blessHeal = g === 'aurela' ? 1.5 : g === 'tana' ? 0.8 : 0;
@@ -7409,6 +7409,11 @@ function hurt(m, dmg, o) {
   if (!G.curOw && ((o.war && info().drainAll) || eqs().drainAll)) { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * ((o.war ? info().drainAll || 0 : 0) + (eqs().drainAll || 0) / 100) * healIn()); }
   if (!G.curOw && descG() === 'sargas') { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * 0.3 * healIn()); }
   if (!G.curOw && dtx().steal) { const p = G.p; if (p && !p.dead) p.hp = Math.min(maxHP(), p.hp + dmg * dtx().steal * healIn()); }
+  if (!G.curOw && G.p && G.p.blessT > 0) { const bp = G.p;
+    if (bp.blessLeech) bp.hp = Math.min(maxHP(), bp.hp + dmg * bp.blessLeech * healIn());
+    if (bp.blessPoi && !o.dot && !m.dead) poison(m, Math.max(1, dmg * 0.12), 3 * (dtx().dotDur || 1), 1);
+    if (bp.blessMad && !o.dot && !m.dead && rnd() < 0.15) madden(m, 3);
+  }
   if (!G.curOw && !o.dot && el === 'holy' && dtx().burn && !m.dead) { m.burn = Math.max(m.burn || 0, 3); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(dmg * 0.08))); }
   if (!G.curOw && G.p && G.p.frenzyT > 0 && o.melee) { const p2 = G.p; p2.hp = Math.min(maxHP(), p2.hp + dmg * 0.22 * healIn()); }
   if (!G.curOw && !m.boss && m.hp > 0 && (eqs().execute || o.exec || descG() === 'tana' || dtx().execute) && m.hp < m.mhp * Math.max(eqs().execute || 0, o.exec || 0, descG() === 'tana' ? 30 : 0, dtx().execute || 0) / 100) { m.hp = 0; word(m.x, m.y - 22, '거둠!', '#b8c0d0'); if (o.exec) { priFaith('tana', 3); G.p.souls = Math.min(5, (G.p.souls || 0) + 1); } }
