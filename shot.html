@@ -15314,7 +15314,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-window.__rpg = { D, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
+window.__rpg = { D, CH, props: () => SP.props(), mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
@@ -15604,6 +15604,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       objs.filter(function (o) { return o.flat; }).forEach(drawObj);
       objs.filter(function (o) { return !o.flat; }).sort(function (a, b) { return a.y - b.y; }).forEach(drawObj);
+      // 사람(스승·NPC)과 횃불·별빛 문도 같이 그려요
+      function drawChar(ch, col, x, y) {
+        try {
+          var fr = R.CH.get(ch, col || 0), c0 = fr.r[0], iw = c0.width, ih = c0.height;
+          x.drawImage(c0, (x - iw / 2) * sc, (y - ih) * sc, iw * sc, ih * sc);
+        } catch (e) { }
+      }
+      (m.npcs || []).forEach(function (np) {
+        shadowMark(np.x, np.y);
+        drawChar(np.char, 0, np.x, np.y);
+      });
+      ['teacher', 'merchant', 'smith', 'knight', 'archer', 'rogue', 'tailor', 'sage'].forEach(function (k) {
+        var e = m[k]; if (e && e.x) { shadowMark(e.x, e.y); drawChar(k === 'merchant' ? 'pipo' : k === 'smith' ? 'musoe' : k === 'tailor' ? 'silk' : k === 'knight' ? 'dante' : k === 'archer' ? 'sera' : k === 'rogue' ? 'veil' : k === 'sage' ? 'sage' : 'teacher', 0, e.x, e.y); }
+      });
+      function shadowMark(x0, y0) { x.globalAlpha = 0.3; x.fillStyle = '#120e1a'; x.beginPath(); x.ellipse(x0 * sc, y0 * sc, 12, 5, 0, 0, 6.283); x.fill(); x.globalAlpha = 1; }
+      (m.torches || []).forEach(function (tc) {
+        try { var t0 = R.props().torch[0]; x.drawImage(t0, (tc.x - 4) * sc, (tc.y - 10) * sc, t0.width * sc, t0.height * sc); } catch (e) { }
+      });
+      if (m.warp) { try { var po = R.props().portal[0]; x.drawImage(po, (m.warp.x - 9) * sc, (m.warp.y - 20) * sc, po.width * sc, po.height * sc); } catch (e) { } }
       (m.glowStatues || []).forEach(function (s) {
         var G2 = R.D.GODS[s.g]; if (!G2) return;
         x.globalAlpha = 0.35; x.fillStyle = G2.c;
