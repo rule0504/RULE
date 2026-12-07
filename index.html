@@ -150,7 +150,9 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .sl i{font-style:normal;font-size:10px;color:#6d6390;line-height:26px}
 .sl small{font-size:9px;color:#a89cc8;white-space:nowrap}
 .sl.pick{box-shadow:inset 0 0 0 2px #ffd166;animation:pulse .8s infinite}
-.detail{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom));z-index:3;max-height:50vh;overflow-y:auto;padding:10px;background:rgba(22,16,34,.98);border:2px solid #0d0a14;box-shadow:inset 0 0 0 2px #4a3d73;border-radius:8px}
+.detail{position:sticky;bottom:calc(6px + env(safe-area-inset-bottom));z-index:3;max-height:50vh;overflow-y:auto;transition:max-height .18s;padding:10px;background:rgba(22,16,34,.98);border:2px solid #0d0a14;box-shadow:inset 0 0 0 2px #4a3d73;border-radius:8px}
+.detail.mini{max-height:80px;overflow:hidden}
+.detail .dtog{flex:none;margin-left:auto;min-height:30px;padding:3px 9px;font-size:11px}
 .dh{display:flex;gap:10px;align-items:center}
 .dh img{width:48px;height:48px;background:#2c2236;border-radius:6px;padding:2px}
 .dh b{display:block;font-size:16px}
@@ -9500,7 +9502,7 @@ const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
 const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : t;   // 직업마다 자기 스승으로
-let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null;
+let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false;
 
 RD.setup($('#cv'));
 window.addEventListener('resize', () => { RD.resize(); if (panel === 'tree') drawLines(); });
@@ -10072,7 +10074,7 @@ function renderTree() {
     h += `<button class="node2 ${st}${other ? ' oth' : ''}${isRoot ? ' root' : ''}${sel === id ? ' sel' : ''}" data-id="${id}"><img src="${icon(id)}" alt=""><span class="nt"><b>${k.n}</b><span class="pips">${pips(id)}</span></span>${r ? `<span class="pr">숙련 ${r}</span>` : ''}${st === 'lock' ? '<em>🔒</em>' : st === 'tch' ? '<em>🧙</em>' : ''}${st === 'can' || st === 'up' ? '<em class="new">＋</em>' : ''}</button>`;
   });
   h += '</div>';
-  h += `<div class="detail">${detailHTML(sel)}</div>`;
+  h += `<div class="detail${detailOpen ? '' : ' mini'}">${detailHTML(sel)}</div>`;
   $('#panel').innerHTML = `<div class="pn pn-tree">${wd(h)}</div>`;
   const on = $('#panel .tt.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
@@ -10098,7 +10100,7 @@ function detailHTML(id) {
   else if (!mx) btns += `<button class="btn pri" data-learn="1"${c.ok ? '' : ' disabled'}>${l ? '⬆ 강화' : '✨ 배우기'} · 1포인트</button>`;
   if (l && !s.passive) btns += `<button class="btn" data-slotpick="1">${inSlot ? '슬롯 옮기기' : '슬롯에 넣기'}</button>`;
   const why = !c.ok && !mx ? c.why : '';
-  return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${D.COLS[s.col][1]}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div></div>
+  return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${D.COLS[s.col][1]}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
   <p>${s.d}</p>
   <div class="cmp">${e ? `<div><span>지금</span>${fmtE(e)}</div>` : ''}${first ? `<div class="nx"><span>배우면</span>${fmtE(first)}</div>` : ''}${en ? `<div class="nx"><span>강화하면</span>${fmtE(en)}</div>` : ''}${mx ? '<div><span>최고 강화!</span></div>' : ''}</div>
   ${!s.passive && s.cost ? '<div class="hintline">강화할수록 세지지만 마나가 더 들어요 · 숙련도가 오르면 마나와 재사용 시간이 줄어요</div>' : ''}
@@ -10119,6 +10121,7 @@ $('#panel').addEventListener('click', e => {
     slotPick = true; slotSel = null; treeRe(); slotMsg('자리가 다 찼어요 · 바꿀 칸을 눌러요');
     return;
   }
+  if (b.dataset.dtoggle) { detailOpen = !detailOpen; AU.sfx('ui'); treeRe(); return; }
   if (b.dataset.slotauto) {
     const sl = G.save.slots, cand = D.SKILL_ORDER.filter(id => GM.lv(id) > 0 && !SK[id].passive && !sl.includes(id));
     let f = 0; for (let i = 0; i < sl.length && cand.length; i++) if (!sl[i]) { sl[i] = cand.shift(); f++; }
