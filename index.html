@@ -8918,7 +8918,7 @@ const NET = (() => {
         list.push({ peer: p.peer, pr });
       }
       GM.arenaSync(list);
-      if ((A.presT -= dt) <= 0) { A.presT = 1 / 15; A.room.presence(GM.arenaPres()).catch(() => { }); }
+      if ((A.presT -= dt) <= 0) { A.presT = 1 / 6; A.room.presence(GM.arenaPres()).catch(() => { }); }   // 프레즌스는 초당 6번까지만(서버 제한)
     }
     // 마을·필드: 파티·투기장이 아닐 때 같은 자리(loc)의 사람들을 보여 줘요
     if (T.room && G.map && !G.arena && !P.room) {
@@ -8932,7 +8932,7 @@ const NET = (() => {
       }
       T.list = list;
       GM.arenaSync(list);
-      if ((T.presT -= dt) <= 0) { T.presT = 1 / 10; T.room.presence(GM.arenaPres()).catch(() => { }); }
+      if ((T.presT -= dt) <= 0) { T.presT = 1 / 4; T.room.presence(GM.arenaPres()).catch(() => { }); }   // 초당 4번(서버 프레즌스 제한보다 넉넉히 아래)
     }
     if (P.room && G.map) {
       const me = GM.locKey(), list = [], mem = [];
@@ -8946,7 +8946,7 @@ const NET = (() => {
       }
       P.members = mem; G.pt.size = mem.length + 1;
       if (!G.arena) { G.ar.send = G.pt.send; GM.arenaSync(list); }
-      if ((P.presT -= dt) <= 0) { P.presT = 1 / 10; P.room.presence(GM.arenaPres()).catch(() => { }); }
+      if ((P.presT -= dt) <= 0) { P.presT = 1 / 4; P.room.presence(GM.arenaPres()).catch(() => { }); }
     }
   }
   const people = () => { let n = 0; const r = A.room || T.room; if (r) n = r.peers().filter(p => p.kind === 'viewer' && p.presence && p.presence.v === 1).length; return Math.max(1, n); };
