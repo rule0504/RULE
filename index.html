@@ -6978,8 +6978,13 @@ function fxTier(id) {
     G.hitStop = Math.max(G.hitStop || 0, 0.03); G.shake = Math.max(G.shake, 1.8);
   } else {
     if (offensive) {
-      const L = 150;
-      G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ux * 22, y0: p.y - 10 - uy * 22, x1: p.x + ux * L, y1: p.y - 10 + uy * L, t: 0, life: 0.32, w: 4.4, cur: 6, al: 1 });
+      const L = 150, melee = !!(s.war || s.rog);
+      if (melee) G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ux * 22, y0: p.y - 10 - uy * 22, x1: p.x + ux * L, y1: p.y - 10 + uy * L, t: 0, life: 0.32, w: 4.4, cur: 6, al: 1 });
+      else {
+        // 마법사·사제·궁수: 검광 대신 원소/신성 파동만(부채꼴 3줄)
+        for (let i = -1; i <= 1; i++) { const a2 = ang + i * 0.22, cx2 = p.x + Math.cos(a2) * 10, cy2 = p.y - 8 + Math.sin(a2) * 10;
+          G.beams.push({ x0: cx2, y0: cy2, x1: cx2 + Math.cos(a2) * (i ? 86 : 120), y1: cy2 + Math.sin(a2) * (i ? 86 : 120), t: 0, delay: i ? 0.02 : 0, life: i ? 0.16 : 0.2, col, w: i ? 3 : 6 }); }
+      }
       G.beams.push({ x0: p.x + ux * 10, y0: p.y - 8 + uy * 10, x1: p.x + ux * 120, y1: p.y - 8 + uy * 120, t: 0, delay: 0.03, life: 0.18, col, w: 6 });
     }
     G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.32, rad: 26, col: '#ffffff' });
