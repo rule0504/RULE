@@ -9173,19 +9173,19 @@ function drawChunji(b) {
   chunjiTaper(b.x0, b.y0, b.x1, b.y1, 3.4, '#ffd269', 0.4 * al, 0.5);
   chunjiTaper(b.x0, b.y0, b.x1, b.y1, 1.7, '#9fe6ff', 0.95 * al, 0.5);
   chunjiTaper(b.x0, b.y0, b.x1, b.y1, 0.8, '#ffffff', al, 0.5);
-  // 4) 타격점을 가로 · 세로로 찢는 금빛 + 백색 십자 참격(+)
-  const cross = (x0, y0, x1, y1) => { chunjiTaper(x0, y0, x1, y1, 6.2, '#ffd269', 0.3 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 3.2, '#ffe9a8', 0.9 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 1.5, '#ffffff', al, 0.7); };
-  cross(cx - 140, cy, cx + 140, cy);
-  cross(cx, cy - 100, cx, cy + 100);
-  // 5) 타격점을 감싸며 얽히는 촘촘한 난참 14줄
+  // 4) 타격점을 감싸며 얽히는 촘촘한 난참 14줄
   for (const n of b.nan) {
     const t0 = b.t - n.d; if (t0 <= 0) continue;
     const na = Math.min(1, t0 / 0.07) * fd, cu = Math.cos(n.a2), su = Math.sin(n.a2);
     const x0 = n.ox - cu * n.hl, y0 = n.oy - su * n.hl, x1 = n.ox + cu * n.hl, y1 = n.oy + su * n.hl;
     chunjiTaper(x0, y0, x1, y1, n.w * 1.8, n.col, 0.07 * na, 0.72);
     chunjiTaper(x0, y0, x1, y1, n.w, n.col, 0.6 * na, 0.72);
-    chunjiTaper(x0, y0, x1, y1, n.w * 0.32, n.core, 0.95 * na, 0.72);
+    chunjiTaper(x0, y0, x1, y1, n.w * 0.26, n.core, 0.8 * na, 0.72);
   }
+  // 5) 타격점을 가로 · 세로로 찢는 금빛 + 백색 십자 참격(+) — 난참 위에 또렷하게
+  const cross = (x0, y0, x1, y1) => { chunjiTaper(x0, y0, x1, y1, 5.0, '#ffd269', 0.26 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 2.6, '#ffe9a8', 0.92 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 1.2, '#ffffff', al, 0.7); };
+  cross(cx - 140, cy, cx + 140, cy);
+  cross(cx, cy - 100, cx, cy + 100);
   // 6) 타격점 중앙의 ✦ 초신성 섬광
   const pulse = 0.82 + 0.18 * Math.sin(Math.min(1, b.t / 0.12) * 1.5708);
   chunjiStar(cx, cy, 46 * pulse, '#ffd269', 0.32 * al);
