@@ -6983,9 +6983,9 @@ function fxTier(id) {
       else {
         // 마법사·사제·궁수: 검광 대신 원소/신성 파동만(부채꼴 3줄)
         for (let i = -1; i <= 1; i++) { const a2 = ang + i * 0.22, cx2 = p.x + Math.cos(a2) * 10, cy2 = p.y - 8 + Math.sin(a2) * 10;
-          G.beams.push({ x0: cx2, y0: cy2, x1: cx2 + Math.cos(a2) * (i ? 86 : 120), y1: cy2 + Math.sin(a2) * (i ? 86 : 120), t: 0, delay: i ? 0.02 : 0, life: i ? 0.16 : 0.2, col, w: i ? 3 : 6 }); }
+          G.beams.push({ tint: 1, x0: cx2, y0: cy2, x1: cx2 + Math.cos(a2) * (i ? 86 : 120), y1: cy2 + Math.sin(a2) * (i ? 86 : 120), t: 0, delay: i ? 0.02 : 0, life: i ? 0.16 : 0.2, col, w: i ? 3 : 6 }); }
       }
-      G.beams.push({ x0: p.x + ux * 10, y0: p.y - 8 + uy * 10, x1: p.x + ux * 120, y1: p.y - 8 + uy * 120, t: 0, delay: 0.03, life: 0.18, col, w: 6 });
+      G.beams.push({ tint: melee ? 0 : 1, x0: p.x + ux * 10, y0: p.y - 8 + uy * 10, x1: p.x + ux * 120, y1: p.y - 8 + uy * 120, t: 0, delay: 0.03, life: 0.18, col, w: 6 });
     }
     G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.32, rad: 26, col: '#ffffff' });
     G.rings.push({ x: p.x, y: p.y - 2, t: 0.03, life: 0.5, rad: 62, col });
@@ -8698,7 +8698,7 @@ function drawCurtain(b) {
 function drawBeam(b) {
   if (b.k === 'fslash') return drawFlashSlash(b);
   if (b.k === 'curtain') return drawCurtain(b);
-  const k = b.t / b.life; ctx.globalAlpha = 1 - k; ctx.lineCap = 'round'; ctx.strokeStyle = b.col === '#ffe14a' ? 'rgba(255,225,74,.55)' : 'rgba(255,242,168,.5)'; ctx.lineWidth = (b.w || 7) * (1 - k * 0.5); ctx.beginPath(); ctx.moveTo(q(b.x0 - camX), q(b.y0 - camY)); ctx.lineTo(q(b.x1 - camX), q(b.y1 - camY)); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; }
+  const k = b.t / b.life; ctx.globalAlpha = 1 - k; ctx.lineCap = 'round'; ctx.strokeStyle = b.tint && b.col ? b.col : b.col === '#ffe14a' ? 'rgba(255,225,74,.55)' : 'rgba(255,242,168,.5)'; ctx.lineWidth = (b.w || 7) * (1 - k * 0.5); ctx.beginPath(); ctx.moveTo(q(b.x0 - camX), q(b.y0 - camY)); ctx.lineTo(q(b.x1 - camX), q(b.y1 - camY)); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; }
 // 보스 예고: 시간이 갈수록 진해져요
 function drawHz(h, t) {
   const k = Math.min(1, h.t / h.warn), done = h.t >= h.warn, col = h.col || '#ff5d5d';
