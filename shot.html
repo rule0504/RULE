@@ -15479,6 +15479,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var G = R.G, p = G.p, ms = G.mons.filter(function (m) { return !m.dead; });
     for (var i = 0; i < Math.min(n, ms.length); i++) { var a = -0.6 + i * 0.6; ms[i].x = p.x + Math.cos(a) * rad; ms[i].y = p.y + Math.sin(a) * rad * 0.7; }
   }
+  var NAMES = { phoenix: '불사조', volcano: '화산 분출', spear: '뇌신의 창', golem: '바위 골렘', bladedance: '월영검무', frenzy: '광폭화', colossus: '거인의 일격', bulwark: '수호막', galeshot: '질풍 사격', skyfall: '천공 사격', cloneStrike: '분신 연격', finale: '그랜드 피날레', zero: '절대 영도', tempest: '회오리 칼날', fist: '대지 골렘 주먹', starfall: '유성우', permafrost: '영구동토' };
   var SHEETS = {};
   function sheet(name, cols, rows, tw, th, title, sub) {
     var pad = 18, head = sub ? 84 : 62;
@@ -15497,9 +15498,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var S2 = SHEETS[name], i = S2.i++;
     var col = i % S2.cols, row = Math.floor(i / S2.cols);
     var dx = S2.pad + col * (S2.tw + S2.pad), dy = S2.head + row * (S2.th + 26);
-    // 게임 화면 가운데(플레이어 근처)를 잘라 담아요
-    var cw = CV.width, ch = CV.height, sw = Math.min(cw, 620), sh = Math.min(ch, 520);
-    S2.ctx.drawImage(CV, (cw - sw) / 2, (ch - sh) / 2, sw, sh, dx, dy, S2.tw, S2.th);
+    // 플레이어가 화면 어디에 있든 그 자리를 중심으로 잘라요
+    var G = R.G, p = G.p, m = G.map, cw = CV.width, ch = CV.height, VW = cw / 2, VH = ch / 2;
+    var mw = m.w * 16, mh = m.h * 16;
+    var cx = mw <= VW ? (mw - VW) / 2 : Math.max(0, Math.min(mw - VW, G.cam.x - VW / 2));
+    var cy = mh <= VH ? (mh - VH) / 2 : Math.max(0, Math.min(mh - VH, G.cam.y - VH / 2));
+    var px = (p.x - cx) * 2, py = (p.y - 10 - cy) * 2;
+    var sw = Math.min(cw, 760), sh = Math.min(ch, 520);
+    var sx = Math.max(0, Math.min(cw - sw, px - sw / 2 + 40)), sy = Math.max(0, Math.min(ch - sh, py - sh / 2));
+    S2.ctx.drawImage(CV, sx, sy, sw, sh, dx, dy, S2.tw, S2.th);
     S2.ctx.fillStyle = '#f2ecff'; S2.ctx.font = 'bold 16px sans-serif';
     S2.ctx.fillText(label, dx + 2, dy + S2.th + 19);
   }
@@ -15525,13 +15532,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     opt = opt || {};
     start(cls);
     if (opt.map === 'holy') R.GM.toHolyCity('warp');
-    else R.GM.enterFloor(opt.floor || 3, 'cave', null);
+    else R.GM.enterField();          // 밝은 들판: 연출이 잘 보여요
     var G = R.G, p = G.p;
-    if (opt.spot) { p.x = opt.spot[0] * 16; p.y = opt.spot[1] * 16; G.cam.x = p.x; G.cam.y = p.y; }
-    frame(6); crowd(70, 3); frame(4);
+    G.cam.x = p.x; G.cam.y = p.y - 10;
+    ['slime', 'bat', 'skel'].forEach(function (k, i) {
+      try { var m = R.GM.spawnMon(k, p.x + 46 + i * 8, p.y + 10 - i * 16); if (m) { m.aggro = 0; m.stun = 0.1; } } catch (e) { }
+    });
+    frame(10); crowd(62, 3); frame(3);
     castAt(id, aim || { x: 1, y: 0 });
-    var until = opt.frames || 16;
-    for (var i = 0; i < until; i++) frame(1);
+    var until = opt.frames || 18;
+    for (var i = 0; i < until; i++) frame(1, function () { crowd(62, 3); });
   }
   window.SHOT = {
     ready: function () { return !!R; },
@@ -15539,7 +15549,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     skill: function (cls, id, ax, ay, opt) { stopLoop(); skillScene(cls, id, { x: ax == null ? 1 : ax, y: ay || 0 }, opt || {}); return 'skill ' + id; },
     sheet4: function () {
       stopLoop();
-      var S2 = sheet('four', 4, 3, 340, 290, '마법사 · 전사 · 궁수 · 도적 — 2·3차 스킬 조형물',
+      var S2 = sheet('four', 4, 3, 380, 260, '마법사 · 전사 · 궁수 · 도적 — 2·3차 스킬 조형물',
         '스킬마다 고유 조형: 불사조 날개 · 화산 기둥 · 뇌신의 창 · 월영검무 · 광폭화 뿔 · 거인의 검 · 바람 용 · 용살 탄두 · 분신 · 거대 수리검 · 카드 피날레');
       var CASES = [
         ['mage', 'phoenix', [1, 0], {}], ['mage', 'volcano', [1, 0.2], {}], ['mage', 'spear', [0.6, 0.3], {}], ['mage', 'golem', [1, 0], {}],
@@ -15549,13 +15559,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       for (var i = 0; i < CASES.length; i++) {
         var c = CASES[i];
         skillScene(c[0], c[1], { x: c[2][0], y: c[2][1] }, c[3]);
-        put('four', c[0] === 'mage' ? '마법사 · ' + c[1] : c[0] === 'war' ? '전사 · ' + c[1] : c[0] === 'bow' ? '궁수 · ' + c[1] : '도적 · ' + c[1]);
+        put('four', (c[0] === 'mage' ? '마법사 · ' : c[0] === 'war' ? '전사 · ' : c[0] === 'bow' ? '궁수 · ' : '도적 · ') + (NAMES[c[1]] || c[1]));
       }
       return show(S2.cv);
     },
     sheetBoss: function () {
       stopLoop();
-      var S2 = sheet('boss', 4, 2, 340, 290, '신규 보스 4종 + 예고 장판·탄막·2페이즈',
+      var S2 = sheet('boss', 4, 2, 380, 260, '신규 보스 4종 + 예고 장판·탄막·2페이즈',
         '심연의 크라켄(kraken) · 폭풍 와이번(wyvern) · 그림자 사신(reaper) · 혹한의 여왕(queen) — 빨간 원 예고 뒤 폭발, 부채꼴·360도 탄막');
       var BS = [['kraken', 25], ['wyvern', 30], ['reaper', 35], ['queen', 40]];
       for (var i = 0; i < BS.length; i++) {
