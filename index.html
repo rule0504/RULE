@@ -566,6 +566,8 @@ em.cnt{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;borde
 .clb span{font-size:22px}.clb b{font-size:14px}.clb small{font-size:10.5px;color:#b8a8d8;line-height:1.35}.clb.on{background:#3a2a5a;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #ffd166}
 .bar.rage{height:8px;margin-top:2px}.bar.rage i{background:linear-gradient(90deg,#e86a12,#ff9a2e)}.bar.rage span{font-size:9px;line-height:8px}.bar.rage.on i{background:linear-gradient(90deg,#ff5e1a,#ff2a2a);animation:rg .4s infinite alternate}@keyframes rg{to{filter:brightness(1.4)}}
 
+#bSwap.swp{width:44px;height:44px;font-size:20px;border:2px solid #e0a8ff;background:rgba(62,32,92,.92);box-shadow:0 0 12px rgba(224,168,255,.55),inset 0 0 10px rgba(224,168,255,.25);position:relative}
+#bSwap.swp::after{content:'전환';position:absolute;left:0;right:0;bottom:1px;font-size:9px;letter-spacing:1px;color:#f0dcff;text-shadow:0 1px 0 #1a1024}
 .bar.rage.pri i{background:linear-gradient(90deg,#c8a040,#fff2a8)}.bar.rage.pri.on i{background:linear-gradient(90deg,#5a4a6a,#8a7a9a);animation:none}
 .bar.rage.rog i{background:linear-gradient(90deg,#6a44b0,#c9a8ff)}.bar.rage.rog.on i{background:linear-gradient(90deg,#8a5ad8,#f1e6ff);animation:rg .4s infinite alternate}
 .bar.rage.bow i{background:linear-gradient(90deg,#2f8a3a,#7fe07a)}.bar.rage.bow.on i{background:linear-gradient(90deg,#4fd06a,#c8ffd8);animation:rg .4s infinite alternate}
@@ -626,7 +628,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div class="nx" id="hNext"></div>
   </div>
   <div id="tr">
-    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bSwap" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
+    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bSwap" class="swp" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
     <div id="hLoc">🏠 마을</div>
     <div id="hGold">🪙 <b id="hG">0</b></div>
     <button id="hQuest" hidden></button>
@@ -2994,29 +2996,29 @@ const SKILLS = {
     cost: [25, 26, 28, 29, 30], cd: [10, 9.5, 9, 8.5, 8], dmg: [26, 31, 37, 44, 51], cnt: [4, 5, 5, 6, 6],
     d: '강화한 인술로 표창을 연달아 던지고 불을 붙여요. 맞은 적은 불타요. (상급닌자 전용)',
     st: (l, e) => { const s = SKILLS.ninpo; return [`${s.cnt[l]}개 × ${e.d(s.dmg[l])}`, '불태우기']; } },
-  toss: { n: '카드·세검 평타', el: '검', ic: 'toss', col: 19, row: 0, rog: 1, max: 5, req: null, vl: 1,
+  toss: { n: '트릭 엣지', el: '검', ic: 'toss', col: 19, row: 0, rog: 1, max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0.46, 0.44, 0.42, 0.4, 0.38], dmg: [9, 11, 13, 15, 18],
-    d: '카드 모드에서는 회전하는 트럼프 카드를 던지고, 레이피어 모드에서는 길게 찔러요. 맞히면 콤보가 1 쌓여요. 마나를 쓰지 않아요.',
-    st: (l, e) => { const s = SKILLS.toss, w = G.save && G.save.wm === 'rapier'; return [`피해 ${e.d(s.dmg[l] * (w ? 1.05 : 1))}`, w ? '레이피어 · 긴 찌르기' : '카드 · 원거리', '콤보 +1']; } },
-  cardtrick: { n: '카드 트릭', el: '검', ic: 'cardtrick', col: 19, row: 1, rog: 1, max: 5, req: ['toss', 1], vl: 3,
+    d: '카드 모드에서는 트럼프 카드를 던지고(3타째는 카드 3장 부채꼴), 레이피어 모드에서는 길게 찔러요. 맞히면 콤보가 1 쌓여요. 마나를 쓰지 않아요.',
+    st: (l, e) => { const s = SKILLS.toss, w = G.save && G.save.wm === 'rapier'; return [`피해 ${e.d(s.dmg[l] * (w ? 1.05 : 1))}`, w ? '레이피어 · 긴 찌르기' : '카드 1장 · 3타 3장', '콤보 +1']; } },
+  cardtrick: { n: '트리플 딜', el: '검', ic: 'cardtrick', col: 19, row: 1, rog: 1, max: 5, req: ['toss', 1], vl: 3,
     cost: [10, 11, 12, 14, 15], cd: [4.8, 4.5, 4.2, 3.9, 3.6], dmg: [14, 17, 20, 24, 28], boom: [1.6, 1.65, 1.7, 1.75, 1.8],
     d: '붉은 카드와 검은 카드 세 장을 부채꼴로 던져요. 붉은 카드는 맞으면 폭발하고, 검은 카드는 적을 꿰뚫고 늦춰요.',
     st: (l, e) => { const s = SKILLS.cardtrick; return [`카드 ${e.d(s.dmg[l])} ×3`, `붉은 카드 폭발 ${e.d(s.dmg[l] * s.boom[l])}`, '검은 카드 관통·둔화']; } },
-  fleuret: { n: '플뢰레 난무', el: '검', ic: 'fleuret', col: 19, row: 2, rog: 1, max: 5, req: ['cardtrick', 1], vl: 6,
+  fleuret: { n: '팬텀 플뢰레', el: '검', ic: 'fleuret', col: 19, row: 2, rog: 1, max: 5, req: ['cardtrick', 1], vl: 6,
     cost: [12, 14, 15, 16, 18], cd: [7, 6.7, 6.4, 6.1, 5.8], dmg: [15, 19, 23, 28, 33], cnt: [5, 5, 5, 5, 5],
     d: '레이피어로 앞 직선을 금빛·장미빛으로 초고속 5연속 찌르기. 한 줄로 선 적을 꿰뚫어요.',
     st: (l, e) => { const s = SKILLS.fleuret; return [`${s.cnt[l]}연속 × ${e.d(s.dmg[l])}`, '직선 관통', '콤보 +1']; } },
-  decoy: { n: '환영 모자', el: '검', ic: 'decoy', col: 19, row: 3, rog: 1, max: 5, req: ['fleuret', 1], vl: 10,
+  decoy: { n: '실크햇 트릭', el: '검', ic: 'decoy', col: 19, row: 3, rog: 1, max: 5, req: ['fleuret', 1], vl: 10,
     cost: [18, 19, 20, 22, 23], cd: [13, 12.5, 12, 11.5, 11], dmg: [34, 41, 49, 58, 68], rad: [40, 43, 46, 49, 52], dur: [2, 2, 2, 2, 2],
-    d: '제자리에 모자와 망토 미끼를 남기고 뒤로 도약해요. 미끼가 어그로를 끌다 2초 뒤 섬광처럼 터지며 주변을 혼란시켜요. 2초 안에 몬스터가 먼저 때리면 바로 터져요.',
-    st: (l, e) => { const s = SKILLS.decoy; return [`폭발 ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '2초 뒤 자동 폭발 · 혼란']; } },
-  pilfer: { n: '약점 강탈', el: '검', ic: 'pilfer', col: 19, row: 5, rog: 1, job2: 'trickster', max: 5, vl: 25,
+    d: '제자리에 실크햇 미끼를 남기고 뒤로 도약해요. 미끼가 어그로를 끌다 2초 뒤 섬광처럼 터지며 주변을 혼란시켜요. 터질 때 트럼프 카드 4장이 사방으로 튀어 주변 적을 베요.',
+    st: (l, e) => { const s = SKILLS.decoy; return [`폭발 ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '카드 4장 비산 · 혼란']; } },
+  pilfer: { n: '예고장 스틸', el: '검', ic: 'pilfer', col: 19, row: 5, rog: 1, job2: 'trickster', max: 5, vl: 25,
     cost: [20, 21, 22, 24, 25], cd: [9, 8.5, 8, 7.5, 7], dmg: [42, 50, 60, 71, 83], weak: [12, 15, 18, 21, 24], dur: [5, 5.5, 6, 6.5, 7], aspd: [10, 12, 14, 16, 18], crit: [5, 6, 7, 8, 9], gold: [6, 8, 10, 12, 14],
-    d: '적의 약점을 찌르며 방어를 훔쳐요. 잠시 그 적이 받는 피해가 커지고, 내 공속·치명이 올라요. 콤보를 2칸 얻고, 그 적을 처치하면 추가 골드를 챙겨요. (트릭스터 전용)',
-    st: (l, e) => { const s = SKILLS.pilfer; return [`피해 ${e.d(s.dmg[l])}`, `받는 피해 +${s.weak[l]}%`, `공속 +${s.aspd[l]}% · 치명 +${s.crit[l]}%`, '콤보 +2 · 처치 시 골드']; } },
+    d: '적의 약점을 찌르며 방어를 훔쳐요. 맞은 적에게 5초짜리 예고장을 남겨 다음 공격 1회에 피해 +25%가 터지고, 잠시 그 적이 받는 피해가 커지고 내 공속·치명이 올라요. 콤보를 2칸 얻고, 그 적을 처치하면 추가 골드를 챙겨요. (트릭스터 전용)',
+    st: (l, e) => { const s = SKILLS.pilfer; return [`피해 ${e.d(s.dmg[l])}`, '예고장 5초 · 다음 타격 +25%', `받는 피해 +${s.weak[l]}%`, `공속 +${s.aspd[l]}% · 치명 +${s.crit[l]}%`]; } },
   finale: { n: '그랜드 피날레', el: '검', ic: 'finale', col: 19, row: 6, rog: 1, job3: 'phantom', max: 5, vl: 35,
     cost: [52, 56, 60, 64, 68], cd: [24, 23, 22, 21, 20], dmg: [45, 54, 64, 75, 88], cnt: [12, 13, 14, 15, 16], rad: [100, 106, 113, 120, 128],
-    d: '무대의 막이 오르듯 사방에서 트럼프 카드와 레이피어 찌르기 잔상이 쏟아진 뒤, 붉은 커튼과 금빛 섬광과 함께 일제히 터져요. (환영괴도 전용)',
+    d: '무대의 막이 오르듯 사방에서 트럼프 카드와 레이피어 찌르기 잔상이 쏟아진 뒤, 붉은 커튼과 금빛 섬광과 함께 일제히 터져요. (팬텀 전용)',
     st: (l, e) => { const s = SKILLS.finale; return [`${s.cnt[l]}연타 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '마지막 일제 폭발']; } },
   cloneStorm: { n: '표창 폭풍', el: '검', ic: 'cloneStorm', col: 18, row: 6, rog: 1, job3: 'mirage', max: 5, vl: 35,
     cost: [50, 54, 58, 61, 65], cd: [22, 21, 20, 19, 18], dmg: [30, 36, 43, 50, 58], cnt: [10, 11, 12, 13, 15],
@@ -3080,7 +3082,7 @@ const JOB2 = {
   // 🗡️ 도적 2차
   tracker: { n: '추적자', ic: '🎯', c: '#c08ae8', from: 'assassin', who: '암살자', spell: 'mark', rog: 1, d: '표적을 찍고 끝까지 쫓아가는 그림자. 도망쳐도 소용없어요.', perk: '표적 지정(받는 피해 +) · 돌진 추격 베기 · 치명타 확률 +5% · 레벨 50에 그림자살수로 3차 전직', crit: 0.05 },
   jounin: { n: '상급닌자', ic: '🌀', c: '#7fe0c0', from: 'ninja', who: '닌자', spell: 'ninpo', rog: 1, d: '인술을 극한까지 익힌 닌자. 표창이 폭풍처럼 이어져요.', perk: '강화 인술 · 표창 연타 · 공격 속도 +10% · 레벨 50에 환영닌자로 3차 전직', aspd: 0.1 },
-  trickster: { n: '트릭스터', ic: '🎩', c: '#e0a8ff', from: 'trick', who: '괴도', spell: 'pilfer', rog: 1, d: '카드와 세검을 속임수처럼 바꿔 드는 괴도. 적의 약점을 훔쳐 내 힘으로 바꿔요.', perk: '약점 강탈(방어 약화 + 내 공속·치명 상승) · 처치하면 추가 골드 · 치명타 확률 +5% · 레벨 50에 환영괴도로 3차 전직', crit: 0.05 },
+  trickster: { n: '트릭스터', ic: '🎩', c: '#e0a8ff', from: 'trick', who: '괴도', spell: 'pilfer', rog: 1, d: '카드와 세검을 속임수처럼 바꿔 드는 괴도. 적의 약점을 훔쳐 내 힘으로 바꿔요.', perk: '약점 강탈(방어 약화 + 내 공속·치명 상승) · 처치하면 추가 골드 · 치명타 확률 +5% · 레벨 50에 팬텀으로 3차 전직', crit: 0.05 },
 };
 const job2For = j => !j ? null : j === 'sword' ? 'swift' : j === 'gsword' ? 'berserk' : j === 'assassin' ? 'tracker' : j === 'ninja' ? 'jounin' : j === 'trick' ? 'trickster' : j === 'marks' ? 'gale' : j === 'xbow' ? 'ballista' : j === 'arc' ? 'arch' : j === 'holy' ? 'lumen' : j === 'dark' ? 'warlock' : 'sage';
 // 1차 전직마다 2차 전직 길이 하나 또는 둘(전사·도적은 둘 중에 골라요)
@@ -3105,7 +3107,7 @@ const JOB3 = {
   bastion: { n: '성벽기사', ic: '🏰', c: '#8fc8ff', from: 'guard', who: '수호기사', spell: 'aegis', d: '움직이는 성벽. 나에게 오는 피해를 그대로 돌려줘요.', perk: '절대 방패 · 피해 반사 · 최대 체력 +20%', hpPct: 0.2, def: 10 },
   shadsin: { n: '그림자살수', ic: '🌑', c: '#9a5ad8', from: 'tracker', who: '추적자', spell: 'cloneStrike', rog: 1, d: '그림자 분신과 함께 급소를 찌르는 살수. 둘이 찌르면 하나도 못 막아요.', perk: '분신이 같이 치명타를 넣어요 · 치명타 피해 +30%', critd: 0.3 },
   mirage: { n: '환영닌자', ic: '🌫️', c: '#7fd8e8', from: 'jounin', who: '상급닌자', spell: 'cloneStorm', rog: 1, d: '수많은 환영과 함께 표창을 퍼붓는 닌자. 어느 쪽이 진짜인지 알 수 없어요.', perk: '분신 다수를 소환해 표창 폭풍 · 표창이 적을 쫓아가요' },
-  phantom: { n: '환영괴도', ic: '🎭', c: '#f0b8ff', from: 'trickster', who: '트릭스터', spell: 'finale', rog: 1, d: '무대의 막이 오르면 사방에서 카드와 세검이 쏟아지는 괴도. 마지막 한 수는 언제나 피날레예요.', perk: '그랜드 피날레(사방 카드·찌르기 잔상 뒤 일제 폭발) · 전환 버프 강화' }
+  phantom: { n: '팬텀', ic: '🎭', c: '#f0b8ff', from: 'trickster', who: '트릭스터', spell: 'finale', rog: 1, d: '무대의 막이 오르면 사방에서 카드와 세검이 쏟아지는 괴도. 마지막 한 수는 언제나 피날레예요.', perk: '그랜드 피날레(사방 카드·찌르기 잔상 뒤 일제 폭발) · 전환 버프 강화' }
 };
 const JOB3_ELEM = { fire: 'lava', ice: 'glacier', thunder: 'cloud', wind: 'typhoon', earth: 'titan' };
 const job3For = (j2, j1) => j2 === 'lumen' ? 'sun' : j2 === 'arch' ? 'star' : j2 === 'warlock' ? 'necro' : j2 === 'gale' ? 'sky' : j2 === 'ballista' ? 'wyrm' : j2 === 'swift' ? 'blader' : j2 === 'ronin' ? 'kensei' : j2 === 'berserk' ? 'crusher' : j2 === 'guard' ? 'bastion' : j2 === 'tracker' ? 'shadsin' : j2 === 'jounin' ? 'mirage' : j2 === 'trickster' ? 'phantom' : j2 === 'sage' ? JOB3_ELEM[j1] || null : null;
@@ -5386,11 +5388,11 @@ function segDist(px, py, x0, y0, x1, y1) {
   let t = ((px - x0) * dx + (py - y0) * dy) / L2; t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
 }
-function thrustFx(x, y, ax, ay, reach, w, col, big, gold) {
+function thrustFx(x, y, ax, ay, reach, w, col, big, gold, noTip) {
   const a = Math.atan2(ay, ax), ty = y - 8;
   G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: gold == null ? (G.save && G.save.cls === 'war' ? 1 : 0) : gold });
   // 끝점: 동그란 충격파 없이 날카로운 잔상 파편만(다크 플래시 없이)
-  if (!G.curOw) {
+  if (!G.curOw && !noTip) {
     const tx = x + ax * reach, tyy = ty + ay * reach, cc = col || '#efe8ff';
     if (G.fx.length < 560) for (let i = 0; i < (big ? 7 : 4); i++) {
       const sp = 40 + rnd() * 95, aa = a + Math.PI + (rnd() - 0.5) * 1.5;
@@ -5412,6 +5414,9 @@ function decoyBoom(n) {
   G.rings.push({ x: cx, y: cy, t: 0, life: 0.42, rad, col: '#ffffff' });
   G.rings.push({ x: cx, y: cy, t: 0.05, life: 0.34, rad: rad * 0.62, col: '#ffd166' });
   burst(cx, cy, 8, '#ffffff', 20, 110, 0.5); burst(cx, cy, 6, '#ff8fa8', 10, 70, 0.45);
+  // 트럼프 카드 4장이 사방으로 튀며 주변을 베요
+  for (let i = 0; i < 4; i++) { const ca = i * 1.5708 + 0.42;
+    G.shots.push({ k: 'card', own: 'p', src: 'decoy', face: i % 2 ? 'red' : 'black', x: cx, y: cy, vx: Math.cos(ca) * 185, vy: Math.sin(ca) * 185, spd: 185, dmg: (n.dmg || 0) * 0.45, life: 0.5, r: 5, z: 10, rec: n.rec, spin: 1 }); }
   for (const m of G.mons) if (!m.dead && Math.hypot(m.x - cx, m.y - cy) < rad + m.r) {
     credit(n.rec); hurt(m, n.dmg, { el: 'phys', src: 'decoy', kx: m.x - cx, ky: m.y - cy, kb: 70, melee: 1, critPlus: 0.1, col: '#fff2b8' });
     if (!m.dead) madden(m, 3);
@@ -6306,7 +6311,7 @@ const ROG_CAST = {
     const wp2 = wProf(), second = p.combo === 1, reach = s.reach[e.l] * wp2.reach * (second ? 1.14 : 1), half = (second ? 1.7 : 1.25) * wp2.half;
     const amb = (p.ambush || 0) > 0; if (amb) p.ambush = 0;
     const dmg = s.dmg[e.l] * e.dm * (second ? 1.3 : 1) * (amb ? 1.6 : 1);
-    thrustFx(p.x, p.y, ax, ay, reach, second || amb ? 3.2 : 2.2, amb ? '#e2c8ff' : '#efe8ff', second || amb);
+    thrustFx(p.x, p.y, ax, ay, reach, (second || amb) ? 1.4 : 1.1, amb ? '#e2c8ff' : '#efe8ff', second || amb, undefined, 1);
     const hits = meleeArc(p.x, p.y - 2, ax, ay, reach, half, dmg, { src: 'stab', rec, kb: second ? 40 : 20, critPlus: amb ? 1 : 0.03 });
     if (hits && !G.curOw) {
       cpAdd(second ? 2 : 1);
@@ -6447,7 +6452,7 @@ const ROG_CAST = {
   toss(e, rec) {
     const s = SK.toss, p = G.p, rap = wMode() === 'rapier', wp2 = wProf();
     p.combo = (p.comboT > 0 ? (p.combo || 0) + 1 : 0) % 2; p.comboT = 0.9;
-    if (rap) {
+    if (rap) { p.cardCombo = 0;
       const { ax, ay } = aimAt(85), second = p.combo === 1;
       const reach = 38 * wp2.reach * (second ? 1.1 : 1), dmg = s.dmg[e.l] * e.dm * wp2.dmg * 1.05 * (second ? 1.25 : 1);
       thrustFx(p.x, p.y, ax, ay, reach, second ? 2.8 : 2.0, second ? '#ffffff' : '#ffe08a', 1);
@@ -6455,8 +6460,14 @@ const ROG_CAST = {
       if (hits > 0 && !G.curOw) { cpAdd(second ? 2 : 1); }
       sfx('zap');
     } else {
-      const { ax, ay, tg } = aimAt(190);
-      cardShot({ ax, ay, dmg: s.dmg[e.l] * e.dm * wp2.dmg, src: 'toss', face: 'red', tg, rec, spd: 260, life: 0.8 });
+      const { ax, ay, tg } = aimAt(190), b = Math.atan2(ay, ax), dmg = s.dmg[e.l] * e.dm * wp2.dmg;
+      p.cardCombo = ((p.cardCombo || 0) + 1) % 3; const third = p.cardCombo === 0;   // 3번째 타격
+      const n = third ? 3 : 1;
+      for (let i = 0; i < n; i++) {
+        const a = third ? b + (i - 1) * 0.16 : b;
+        cardShot({ ax: Math.cos(a), ay: Math.sin(a), dmg, src: 'toss', face: third ? (i === 1 ? 'black' : 'red') : 'red', tg: third ? null : tg, rec, spd: 260, life: 0.8 });
+      }
+      if (third) { word(p.x, p.y - 30, '3연 카드!', '#ff8fa8'); G.rings.push({ x: p.x, y: p.y - 8, t: 0, life: 0.22, rad: 14, col: '#ff8fa8' }); }
       swing(p.x, p.y, ax, ay, 16, 1.0, 0, '#ffd166'); sfx('arrow');
       if (G.map.kind === 'dungeon') credit(rec);
     }
@@ -6468,7 +6479,7 @@ const ROG_CAST = {
       const a = b + (i - 1) * 0.17;
       cardShot({ ax: Math.cos(a), ay: Math.sin(a), dmg, boom: dmg * s.boom[e.l], src: 'cardtrick', face: faces[i], tg: i === 1 ? tg : null, rec, spd: 255, life: 0.85, pierceLeft: faces[i] === 'black' ? 2 : 0 });
     }
-    burst(p.x, p.y - 10, 10, '#ff8fa8', 8, 50, 0.35); word(p.x, p.y - 32, '카드 트릭!', '#ff8fa8'); sfx('arrow');
+    burst(p.x, p.y - 10, 10, '#ff8fa8', 8, 50, 0.35); word(p.x, p.y - 32, '트리플 딜!', '#ff8fa8'); sfx('arrow');
   },
   fleuret(e, rec) {
     const s = SK.fleuret, p = G.p, { ax, ay } = aimAt(185), n = s.cnt[e.l], dmg = s.dmg[e.l] * e.dm;
@@ -6481,7 +6492,7 @@ const ROG_CAST = {
       total += meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), w, 0.36, dmg, { src: 'fleuret', rec, kb: 10, critPlus: 0.06, stop: 0.02 });
     }
     if (total > 0) { cpAdd(1); G.hitStop = Math.max(G.hitStop || 0, 0.08); G.shake = Math.max(G.shake, 3.4); }
-    word(p.x, p.y - 34, '플뢰레!', '#ffb3d9'); sfx('zap'); sfx('blink');
+    word(p.x, p.y - 34, '팬텀 플뢰레!', '#ffb3d9'); sfx('zap'); sfx('blink');
   },
   decoy(e, rec) {
     const s = SK.decoy, p = G.p, [dx, dy] = moveDir();
@@ -6492,7 +6503,7 @@ const ROG_CAST = {
     p.face = dx >= 0 ? 1 : -1;
     G.rings.push({ x: node.x, y: node.y - 4, t: 0, life: 0.4, rad: 26, col: '#e8d8f0' });
     burst(node.x, node.y - 8, 8, '#e8d8f0', 12, 60, 0.45);
-    word(p.x, p.y - 34, '환영 모자!', '#e8d8f0'); sfx('blink'); if (G.map.kind === 'dungeon') credit(rec);
+    word(p.x, p.y - 34, '실크햇 트릭!', '#e8d8f0'); sfx('blink'); if (G.map.kind === 'dungeon') credit(rec);
   },
   pilfer(e, rec) {
     const s = SK.pilfer, p = G.p, { ax, ay } = aimAt(95);
@@ -6500,13 +6511,14 @@ const ROG_CAST = {
     const hits = meleeArc(p.x, p.y - 2, ax, ay, 48, 0.75, s.dmg[e.l] * e.dm, { src: 'pilfer', rec, kb: 26, critPlus: 0.12, big: 1 });
     let n = 0;
     for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 54 + m.r) {
-      m.weakT = Math.max(m.weakT || 0, s.dur[e.l]); m.weakP = Math.max(m.weakP || 0, s.weak[e.l]); m.pilfer = Math.max(m.pilfer || 0, s.gold[e.l]); n++;
+      m.weakT = Math.max(m.weakT || 0, s.dur[e.l]); m.weakP = Math.max(m.weakP || 0, s.weak[e.l]); m.pilfer = Math.max(m.pilfer || 0, s.gold[e.l]);
+      m.callingCard = 5; m.callingCardP = 25; n++;
       burst(m.x, m.y - 6, 8, '#ffd166', 8, 50, 0.35);
     }
     if (n || hits) {
       p.pilT = s.dur[e.l]; p.pilAspd = s.aspd[e.l] / 100; p.pilCrit = s.crit[e.l] / 100;
       cpAdd(2); G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.32, rad: 24, col: '#ffd166' });
-      word(p.x, p.y - 36, '약점 강탈!', '#ffd166');
+      word(p.x, p.y - 36, '예고장 스틸!', '#ffd166');
     }
     sfx('zap');
   },
@@ -7391,6 +7403,7 @@ function hurt(m, dmg, o) {
     if (E.meleeDmg && o.melee) mult *= 1 + E.meleeDmg / 100;
     if (m.mad > 0 && E.madDmg) mult *= 1 + E.madDmg / 100;
     if (m.weakT > 0) mult *= 1 + (m.weakP || 0) / 100;
+    if (m.callingCard > 0 && !o.dot) { mult *= 1 + (m.callingCardP || 25) / 100; m.callingCard = 0; if (G.p) { word(m.x, m.y - 28, '예고장!', '#ff8fa8'); burst(m.x, m.y - 8, 8, '#ff8fa8', 8, 70, 0.3); } }
     if (p.hymnT > 0) mult *= 1 + (p.hymnP || 0) / 100;
     if (p.blessT > 0 && !evilPri()) mult *= 1 + (p.blessP || 0) / 100;
     if (p.altarT > 0) mult *= 1 + (p.altarP || 0) / 100;
@@ -7814,6 +7827,7 @@ function updMon(m, dt) {
   if (m.chainT > 0) m.chainT -= dt;
   if (m.poison > 0) { m.poison -= dt; if ((m.poisTk = (m.poisTk || 0) - dt) <= 0) { m.poisTk = 0.5; hurt(m, m.poisonD || 1, { el: null, dot: 1, tick: 1, col: '#8fbf4a', src: 'plague' }); if (m.dead) return; } if (rnd() < 0.2) G.fx.push({ x: m.x + (rnd() - 0.5) * 8, y: m.y, z: 4 + rnd() * 6, vx: 0, vy: 0, vz: 14, col: rnd() < 0.5 ? '#8fbf4a' : '#c8e07a', t: 0, life: 0.5, g: 0 }); }
   if (m.weakT > 0) m.weakT -= dt;
+  if (m.callingCard > 0) m.callingCard -= dt;
   if (m.mad > 0 && !m.boss) { m.mad -= dt; if (madTick(m, dt)) return; }
   if (D.MON[m.k].nofreeze) m.frz = 0;
   if (m.frz > 0) { m.frz -= dt; m.kx *= 0.8; m.ky *= 0.8; return; }
@@ -8848,6 +8862,7 @@ function drawMon(mo, t, M) {
   if (mo.chainT > 0) { F(mo.x - 3, mo.y - 22, 2, 2, '#cfe0ff'); F(mo.x + 1, mo.y - 22, 2, 2, '#cfe0ff'); F(mo.x - 1, mo.y - 21.5, 2, 1, '#8a96b8'); }
   if (mo.mad > 0) for (let k = 0; k < 3; k++) { const a = t * 6 + k * 2.1; F(mo.x + Math.cos(a) * 5 - 0.5, mo.y - 18 + Math.sin(a) * 2, 1, 1, '#c06aff'); }
   if (mo.weakT > 0 && Math.floor(t * 4) % 2) F(mo.x - 1, mo.y - 20, 2, 2, '#b48ae8');
+  if (mo.callingCard > 0 && Math.floor(t * 3) % 2) { F(mo.x - 2.5, mo.y - 30, 5, 6, '#f6f1e6'); F(mo.x - 2.5, mo.y - 30, 1.5, 6, '#c8102e'); }
   const white = mo.hit > 0, fr = (white ? S.w : (right ? S.r : S.l))[i];
   const w = fr.width * sc, h = fr.height * sc;
   if (mo.frz > 0) alpha = 0.9;
