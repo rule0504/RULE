@@ -3101,11 +3101,11 @@ const GODS = {
   lyra: { n: '리라', t: '찬가의 여신', ic: '📯', al: 'good', c: '#ffb3d9', dom: '용기와 노래', title: '찬가', prop: 'harp', relic: ['찬가의 하프', '빛나는 찬가의 하프', '찬가의 유물'], skill: 'hymn',
     vow: '찬가를 부르며 싸우기', taboo: '던전에서 12초 넘게 침묵하기(아무 기술도 안 씀)', bless: { spd: 10, allDmg: 5 }, blessD: '이동 속도 +{spd}% · 피해 +{allDmg}%', likes: 'item' },
   nahgar: { n: '나흐가르', t: '심연에 잠든 자', ic: '🐙', al: 'evil', c: '#7a5ab8', dom: '광기', title: '심연', prop: 'idol', relic: ['심연의 눈 우상', '깨어나는 심연의 우상', '심연의 유물'], skill: 'tentacle',
-    vow: '적을 미치게 하기', taboo: '체력 물약 마시기(정신이 맑아져요)', bless: { madCh: 15, madDmg: 15, hpNeg: 8 }, blessD: '공격 {madCh}%가 적을 미치게 함 · 미친 적에게 피해 +{madDmg}% / 대가: 최대 체력 −{hpNeg}%', likes: 'high' },
+    vow: '적을 미치게 하기 · 층마다 한 번은 광기를 퍼뜨리기', taboo: '물약 마시기(정신이 맑아져요)', bless: { madCh: 15, madDmg: 15, hpNeg: 8 }, blessD: '공격 {madCh}%가 적을 미치게 함 · 미친 적에게 피해 +{madDmg}% / 대가: 최대 체력 −{hpNeg}%', likes: 'high' },
   pesta: { n: '페스타', t: '역병의 어머니', ic: '☣️', al: 'evil', c: '#8fbf4a', dom: '역병', title: '역병', prop: 'censer', relic: ['역병 향로', '썩어 가는 역병 향로', '역병의 유물'], skill: 'plague',
     vow: '병을 옮기고 병든 적을 쓰러뜨리기 · 층마다 한 번은 역병을 퍼뜨리기', taboo: '물약 마시기(병을 맑히는 약을 싫어해요 · 샘물은 괜찮아요)', bless: { poisonOn: 1, poisonDmg: 30, healRecv: 15 }, blessD: '공격에 역병이 붙고 옮겨 감 · 역병 피해 +{poisonDmg}% / 대가: 받는 치유 −{healRecv}%', likes: 'old' },
   sargas: { n: '사르가스', t: '피의 계약자', ic: '🩸', al: 'evil', c: '#d8404f', dom: '희생', title: '피', prop: 'bdagger', relic: ['피의 단검', '굶주린 피의 단검', '피의 유물'], skill: 'bloodpact',
-    vow: '내 체력을 바치기', taboo: '체력이 가득한 채 10초 넘게 있기(바치지 않음)', bless: { drainAll: 9, lowHpDmg: 15, potMul: 25 }, blessD: '준 피해의 {drainAll}% 흡수 · 체력 50% 아래면 피해 +{lowHpDmg}% / 대가: 물약 효과 −{potMul}%', likes: 'gold' },
+    vow: '내 체력을 바치기 · 층마다 한 번은 피의 저주를 퍼뜨리기', taboo: '물약 마시기 · 체력이 가득한 채 10초 넘게 있기(바치지 않음)', bless: { drainAll: 9, lowHpDmg: 15, potMul: 25 }, blessD: '준 피해의 {drainAll}% 흡수 · 체력 50% 아래면 피해 +{lowHpDmg}% / 대가: 물약 효과 −{potMul}%', likes: 'gold' },
   veratia: { n: '베라티아', t: '운명의 실', ic: '🎲', al: 'neutral', c: '#9ad0ff', dom: '운명', title: '운명', prop: 'dice', relic: ['운명의 주사위', '빛나는 운명의 주사위', '운명의 유물'], skill: 'dice',
     vow: '주사위에서 큰 수 내기', taboo: '같은 기술만 6번 넘게 이어 쓰기(운을 피함)', bless: { crit: 8, dblGold: 10 }, blessD: '치명타 확률 +{crit}% · {dblGold}% 확률로 골드 두 배', likes: 'gold' },
   tana: { n: '타나', t: '죽음의 안내자', ic: '💀', al: 'neutral', c: '#b8c0d0', dom: '죽음과 균형', title: '안내자', prop: 'lantern', relic: ['영혼 랜턴', '빛나는 영혼 랜턴', '안내자의 유물'], skill: 'reap',
@@ -4860,13 +4860,30 @@ function fieldKill(m) {
 }
 // 던전 종류(zone): cave 지하 던전 / sky 하늘정원 / plain 평야 — 하늘정원·평야는 30층 열쇠가 있어야 하고, 난이도는 30층부터 이어져요
 const zdeep = (z) => z === 'cave' || !z ? G.save.deepest : ((G.save.deepZ || {})[z] || 0);
-// 층을 떠나기 전: 페스타 사제는 층마다 한 번은 역병을 퍼뜨려야 해요
+// 악신마다 자기 몫의 상태이상이 있어요 — 층마다 한 번은 퍼뜨려야 해요
+const EVIL_SPREAD = {
+  nahgar: { n: '광기', ic: '🐙', keys: { mad: 1, curse: 0 }, c: '#7a5ab8' },
+  pesta: { n: '역병(독)', ic: '☣️', keys: { poison: 1 }, c: '#8fbf4a' },
+  sargas: { n: '피의 저주', ic: '🩸', keys: { curse: 1, burn: 1 }, c: '#d8404f' }
+};
+const evilGod = () => { const g = godK(); return g && D.GODS[g] && D.GODS[g].al === 'evil' ? g : null; };
+// 내 공격이 악신의 상태이상을 퍼뜨렸다고 표시해요
+function markSpread(kind) {
+  if (!isPri() || G.curOw || G.arena) return;
+  const g = evilGod(), E = g && EVIL_SPREAD[g];
+  if (!E || !E.keys[kind]) return;
+  if (!G.godF) { word(G.p.x, G.p.y - 40, `${E.ic} ${E.n} 전파!`, E.c); G.rings.push({ x: G.p.x, y: G.p.y, t: 0, life: 0.35, rad: 26, col: E.c }); }
+  G.godF = 1;
+}
+// 층을 떠나기 전: 악신 사제는 층마다 한 번은 자기 상태이상을 퍼뜨려야 해요
 function plagueCheck() {
-  if (!isPri() || godK() !== 'pesta' || G.curOw || G.arena) return false;
+  if (!isPri() || G.curOw || G.arena) return false;
+  const g = evilGod(); if (!g) return false;
   if (!G.map || G.map.kind !== 'dungeon' || !(G.floor > 0)) return false;
-  if (G.plagueF) return false;
-  sinAdd(35, `${G.floor}층에서 역병을 퍼뜨리지 않았어요`);
-  emit('toast', { msg: `☣️ ${G.floor}층을 역병 없이 지나왔어요 · 신의 불쾌가 쌓였어요`, ms: 2600 });
+  if (G.godF) return false;
+  const E = EVIL_SPREAD[g] || { n: '상태이상', c: '#b48ae8' };
+  sinAdd(35, `${G.floor}층에서 ${E.n}을(를) 퍼뜨리지 않았어요`);
+  emit('toast', { msg: `${E.ic || '☠️'} ${G.floor}층을 ${E.n} 없이 지나왔어요 · 신의 불쾌가 쌓였어요`, ms: 2600 });
   return true;
 }
 function enterFloor(f, zone, net) {
@@ -4878,8 +4895,9 @@ function enterFloor(f, zone, net) {
   if (!D.ZONES[zone]) zone = 'cave';
   const Z = D.ZONES[zone];
   resetLayer(); G.floor = f; G.zone = zone; G.fe = f + Z.add; G.phoenixUsed = 0;
-  G.plagueF = 0;   // 이 층에서 역병을 퍼뜨렸는지
-  if (isPri() && godK() === 'pesta' && f > 0) setTimeout(() => { if (G.map && G.map.kind === 'dungeon' && G.floor === f && !G.plagueF) emit('toast', { msg: `☣️ ${f}층 · 역병을 한 번은 퍼뜨려야 해요(안 그러면 불쾌가 쌓여요)`, ms: 2800 }); }, 1200);
+  G.godF = 0;   // 이 층에서 내 신의 상태이상을 퍼뜨렸는지
+  { const g0 = isPri() ? evilGod() : null, E0 = g0 && EVIL_SPREAD[g0];
+    if (E0 && f > 0) setTimeout(() => { if (G.map && G.map.kind === 'dungeon' && G.floor === f && !G.godF) emit('toast', { msg: `${E0.ic} ${f}층 · ${E0.n}을(를) 한 번은 퍼뜨려야 해요(안 그러면 불쾌가 쌓여요)`, ms: 2800 }); }, 1200); }
   G.seed = net && net.seed ? net.seed >>> 0 : (Date.now() ^ (f * 7919) ^ (Z.add * 131)) >>> 0;
   G.map = W.dungeon(f, G.seed, Z.theme);
   G.curse = !G.map.boss && D.isCursed(f) ? D.curseNow() : null;
@@ -5501,7 +5519,7 @@ function breakStealth(m) {
   burst(p.x, p.y - 8, 8, '#b48ae8', 12, 60, 0.35);
   if (m) { m.aggro = 1; word(m.x, m.y - 22, '!', '#ff8a96'); }
 }
-function madden(m, t) { if (m.boss || m.pv) return; if (!(m.mad > 0)) { word(m.x, m.y - 22, '광기!', '#b48ae8'); priFaith('nahgar', 2); } m.mad = Math.max(m.mad || 0, t); }
+function madden(m, t) { if (m.boss || m.pv) return; if (!G.curOw) markSpread('mad'); if (!(m.mad > 0)) { word(m.x, m.y - 22, '광기!', '#b48ae8'); priFaith('nahgar', 2); } m.mad = Math.max(m.mad || 0, t); }
 function madTick(m, dt) {
   let tg = null, bd = 120; for (const o of G.mons) { if (o === m || o.dead || o.pv) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; tg = o; } }
   if (!tg) return false;
@@ -5512,7 +5530,7 @@ function madTick(m, dt) {
 }
 // 역병: 0.5초마다 피해, 걸린 채 쓰러지면 둘레로 옮겨 가요
 function poison(m, d, t, spread) {
-  if (!G.curOw && isPri() && godK() === 'pesta') { if (!G.plagueF) { word(m.x, m.y - 26, '역병 전파!', '#8fbf4a'); } G.plagueF = 1; }
+  if (!G.curOw && !m.dead && !m.pv) markSpread('poison');
   if (m.dead || m.pv) return; m.poison = Math.max(m.poison || 0, t); m.poisonD = Math.max(m.poisonD || 0, d); if (spread) m.poisonS = 1; }
 function spreadPoison(m) {
   const near2 = G.mons.filter(o => !o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < 44).slice(0, 2);
@@ -6628,10 +6646,10 @@ function swirl(m, dmg) {
 // 원소가 남기는 상태: 불=화상, 얼음=냉기, 번개=감전, 어둠=저주, 땅=기절(확률은 마법마다)
 function applyStatus(m, el, dmg, o) {
   const J = job() || {}, bm = m.boss ? 0.35 : 1;
-  if (el === 'fire') { m.burn = 3; m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(dmg * 0.06))); }
+  if (el === 'fire') { m.burn = 3; m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(dmg * 0.06))); if (!G.curOw && !o.dot) markSpread('burn'); }
   else if (el === 'ice') m.slow = Math.max(m.slow || 0, 1.2);
   else if (el === 'thunder') m.shock = 3 * (J.shockMul || 1);
-  else if (el === 'dark') { m.curse = 3 * (J.curseMul || 1); m.curseD = Math.max(m.curseD || 0, Math.max(1, Math.round(dmg * 0.08))); }
+  else if (el === 'dark') { if (!G.curOw && !o.dot) markSpread('curse'); m.curse = 3 * (J.curseMul || 1); m.curseD = Math.max(m.curseD || 0, Math.max(1, Math.round(dmg * 0.08))); }
   if (o.stun && !D.MON[m.k].nofreeze) m.stun = Math.max(m.stun || 0, o.stun * (J.stunMul || 1) * (j3J().stunMul || 1) * (wMatch() && G.save.job === 'gsword' ? 1.2 : 1) * bm);
 }
 function hurt(m, dmg, o) {
@@ -6940,7 +6958,10 @@ function rerollQuest(i) { const s = G.save, c = rerollCost(); if (s.gold < c) re
 // ---------- 물약 ----------
 function usePot(k) {
   const s = G.save, p = G.p; if (!G.map || p.dead || G.paused) return false;
-  if (isPri() && k === 'mp') k = 'holy';   // 마나 물약은 신성력에 들지 않아요
+  if (isPri() && k === 'mp') {   // 마나 물약은 신성력에 들지 않아요 — 옛 저장의 마나 물약은 신성력 물약으로 써요
+    if (!(s.pots.holy > 0) && s.pots.mp > 0) { s.pots.mp--; s.pots.holy = (s.pots.holy || 0) + 1; }
+    k = 'holy';
+  }
   if (G.arena) { emit('toast', { msg: '⚔️ 투기장에서는 물약을 쓸 수 없어요' }); return false; }
   if (!s.pots[k]) { emit('toast', { msg: `${IT.POT[k].n}이 없어요 · 마을 상인에게서 살 수 있어요` }); return false; }
   if ((G.potCd || 0) > 0) return false;
@@ -6948,7 +6969,7 @@ function usePot(k) {
   if ((k === 'mp' || k === 'holy') && p.mp >= maxMP()) { emit('toast', { msg: `${k === 'holy' ? '신성력' : '마나'}이 이미 가득해요` }); return false; }
   s.pots[k]--; G.potCd = 0.8;
   if (k === 'hp' && godK() === 'nahgar') sinAdd(35, '체력 물약을 마셨어요');
-  if (godK() === 'pesta') sinAdd(30, '물약을 마셨어요(역병의 어머니는 약을 싫어해요)');
+  if (evilGod()) sinAdd(30, `물약을 마셨어요(${D.GODS[evilGod()].n}은(는) 약을 싫어해요)`);
   if (k === 'hp') { const h = Math.round(maxHP() * 0.45 * healIn() * Math.max(0.2, 1 - (eqs().potMul || 0) / 100)); p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 24, '+' + h, '#ff8fa0'); burst(p.x, p.y, 8, '#ff8fa0', 10, 40, 0.5); }
   else { const v = Math.round(maxMP() * (k === 'holy' ? 0.5 : 0.6)); p.mp = Math.min(maxMP(), p.mp + v); const cc = k === 'holy' ? '#ffe08a' : '#7fd0ff'; txt(p.x, p.y - 24, '+' + v, cc); burst(p.x, p.y, 8, cc, 10, 40, 0.5); }
   sfx('drink'); emit('pot', { k }); emit('save'); return true;
@@ -7476,7 +7497,7 @@ function interact() {
 }
 function revive() { G.deadShown = 0; toVillage('dead'); emit('save'); }
 
-return { setTown, enchant, encCost, encOf, ENC_SRC, rankCheck, priPromote, setDoct, doctCost, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5 };
+return { setTown, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5 };
 })();
 
 </script>
@@ -8907,7 +8928,8 @@ const NET = (() => {
   const people = () => { let n = 0; const r = A.room || T.room; if (r) n = r.peers().filter(p => p.kind === 'viewer' && p.presence && p.presence.v === 1).length; return Math.max(1, n); };
   const party = () => P.room ? { code: P.code, members: P.members, online: P.conn, myPeer: P.myPeer } : null;
   const psend = (t, d) => { if (P.room) P.room.emit(t, d).catch(() => { }); };
-  return { has, web: () => !inClaude(), enter, leave, tick, people, room: () => A.name, online: () => !!A.room && A.conn, codeOf, partyJoin, partyLeave, party, newCode, psend, onParty: f => { onPartyEv = f; }, townStart, townStop, town: () => T.room ? { conn: T.conn, n: T.list.length } : null, realtime: () => !!(typeof RT !== 'undefined' && RT.ok()) };
+  return { has, web: () => !inClaude(), enter, leave, tick, people, room: () => A.name, online: () => !!A.room && A.conn, codeOf, partyJoin, partyLeave, party, newCode, psend, onParty: f => { onPartyEv = f; }, townStart, townStop, town: () => T.room ? { conn: T.conn, n: T.list.length } : null, realtime: () => !!(typeof RT !== 'undefined' && RT.ok()),
+    dbg: () => T.room ? { on: !!GM.G.town, list: T.list.length, peers: T.room.peers().map(p2 => ({ me: p2.isMe, up: Date.now() - (p2.updatedAt || 0), p: p2.presence ? { v: p2.presence.v, n: p2.presence.n, loc: p2.presence.loc } : null })) } : null };
 })();
 
 </script>
@@ -10679,7 +10701,7 @@ function updHUD() {
     }
     else if (rog) {
       const mx = GM.cpMax(), cp = Math.max(0, Math.min(mx, p.cp || 0));
-      const st = p.stealthT > 0 ? ` · 🌑 은신 ${p.stealthT.toFixed(1)}초` : p.evadeT > 0 ? ` · 💨 연막 ${p.evadeT.toFixed(1)}초` : p.absorb > 0 ? ` · 🛡 ${p.absorb}` : (isPri() && GM.godK() === 'pesta' && G.map && G.map.kind === 'dungeon' && G.floor > 0 && !G.plagueF) ? ' · ☣️ 역병 전파 필요' : '';
+      const st = p.stealthT > 0 ? ` · 🌑 은신 ${p.stealthT.toFixed(1)}초` : p.evadeT > 0 ? ` · 💨 연막 ${p.evadeT.toFixed(1)}초` : p.absorb > 0 ? ` · 🛡 ${p.absorb}` : (isPri() && GM.evilSpread && GM.evilSpread() && G.map && G.map.kind === 'dungeon' && G.floor > 0 && !G.godF) ? ` · ${GM.evilSpread().ic} ${GM.evilSpread().n} 전파 필요` : '';
       const tx = `🗡️ 콤보 ${'●'.repeat(cp)}${'○'.repeat(mx - cp)}${st}`;
       if (tx !== hud.cp) { hud.cp = tx; $('#hRage').style.width = (cp / Math.max(1, mx) * 100) + '%'; $('#hRageT').textContent = tx; rb.classList.toggle('on', cp >= mx || p.stealthT > 0); }
     } }
