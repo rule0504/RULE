@@ -8660,7 +8660,7 @@ const RT = (() => {
     const topic = 'realtime:' + PFX + clean(name);
     const url = BASE + '?apikey=' + encodeURIComponent(KEY) + '&vsn=1.0.0';
     const lis = {}, connLis = [];
-    let ws = null, ref = 0, joined = false, connected = false, closed = false, hbT = null, retryT = null, gen = 0, firstDone = null, joinedAt = 0, tries = 0, lastMsg = 0;
+    let ws = null, ref = 0, joined = false, connected = false, closed = false, hbT = null, retryT = null, gen = 0, firstDone = null, joinedAt = 0, tries = 0, lastMsg = 0, msgN = 0;
     let myPres = {}, pres = new Map(), posAt = new Map();   // pres: 접속 정보 / posAt: 브로드캐스트로 받은 최신 위치
     const myId = rid();
     const who = id => ({ peer: id, by: null, isMe: id === myId, sameTab: id === myId, kind: 'viewer', guest: false });
@@ -8688,7 +8688,7 @@ const RT = (() => {
     function onMsg(ev) {
       let m = null; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (!m || typeof m !== 'object') return;
-      lastMsg = Date.now();
+      lastMsg = Date.now(); msgN++;
       if (m.event === 'phx_reply') {
         const st = m.payload && m.payload.status;
         if (!joined && st === 'ok') {
@@ -8775,6 +8775,7 @@ const RT = (() => {
         return Promise.resolve();
       },
       stale: () => !!joined && (Date.now() - (lastMsg || joinedAt) > 70000),
+      stats: () => ({ joined, connected, gen, msg: msgN, last: lastMsg ? Date.now() - lastMsg : -1, closed, id: myId }),
       reconnect,
       // 접속 정보(프레즌스) + 최신 위치(브로드캐스트)를 합쳐서 돌려줘요
       peers() {
@@ -8905,12 +8906,12 @@ const NET = (() => {
     try { T.room = await joinNamed('town-main'); } catch (e) { T.room = null; } finally { joining = false; }
     if (!T.room) { GM.setTown(false); return false; }
     T.room.onConnection(c => { T.conn = c; });
-    T.presT = 0; T.list = [];
+    T.presT = 0; T.list = []; T.loc = null;
     GM.setTown(true);
     return true;
   }
   function townStop() {
-    const r = T.room; T.room = null; T.conn = false; T.list = []; GM.setTown(false);
+    const r = T.room; T.room = null; T.conn = false; T.list = []; T.loc = null; GM.setTown(false);
     if (r) r.leave().catch(() => { });
   }
   function tick(dt) {
@@ -8966,7 +8967,7 @@ const NET = (() => {
   const party = () => P.room ? { code: P.code, members: P.members, online: P.conn, myPeer: P.myPeer } : null;
   const psend = (t, d) => { if (P.room) P.room.emit(t, d).catch(() => { }); };
   return { has, web: () => !inClaude(), enter, leave, tick, people, room: () => A.name, online: () => !!A.room && A.conn, codeOf, partyJoin, partyLeave, party, newCode, psend, onParty: f => { onPartyEv = f; }, townStart, townStop, town: () => T.room ? { conn: T.conn, n: T.list.length } : null, realtime: () => !!(typeof RT !== 'undefined' && RT.ok()),
-    dbg: () => T.room ? { on: !!GM.G.town, list: T.list.length, peers: T.room.peers().map(p2 => ({ me: p2.isMe, up: Date.now() - (p2.updatedAt || 0), p: p2.presence ? { v: p2.presence.v, n: p2.presence.n, loc: p2.presence.loc } : null })) } : null };
+    dbg: () => T.room ? { on: !!GM.G.town, list: T.list.length, loc: T.loc, rt: T.room.stats ? T.room.stats() : null, peers: T.room.peers().map(p2 => ({ me: p2.isMe, up: Date.now() - (p2.updatedAt || 0), p: p2.presence ? { v: p2.presence.v, n: p2.presence.n, loc: p2.presence.loc } : null })) } : null };
 })();
 
 </script>
