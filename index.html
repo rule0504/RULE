@@ -8661,7 +8661,7 @@ const RT = (() => {
     const url = BASE + '?apikey=' + encodeURIComponent(KEY) + '&vsn=1.0.0';
     const lis = {}, connLis = [];
     let ws = null, ref = 0, joined = false, connected = false, closed = false, hbT = null, retryT = null, gen = 0, firstDone = null, joinedAt = 0, tries = 0, lastMsg = 0;
-    let myPres = {}, pres = new Map();   // id -> { presence, updatedAt }
+    let myPres = {}, pres = new Map(), posAt = new Map();   // pres: 접속 정보 / posAt: 브로드캐스트로 받은 최신 위치
     const myId = rid();
     const who = id => ({ peer: id, by: null, isMe: id === myId, sameTab: id === myId, kind: 'viewer', guest: false });
     const fire = (t, m) => (lis[t] || []).slice().forEach(f => { try { f(m); } catch (e) { } });
@@ -8705,6 +8705,7 @@ const RT = (() => {
         if (!t || !d || typeof d !== 'object') return;
         const from = typeof d.p === 'string' ? d.p.slice(0, 24) : '';
         if (from && from === myId) return;   // 내가 보낸 건 이미 내 화면에서 불렀어요
+        if (t === 'pos' && from) { posAt.set(from, { d: d.d || {}, t: Date.now() }); return; }   // 위치는 초당 여러 번 → 브로드캐스트
         fire(t, Object.assign(who(from), { topic: t, data: d.d }));
       }
     }
@@ -8730,7 +8731,7 @@ const RT = (() => {
       sock.onerror = () => { if (my === gen && !closed && !joined) setConn(false); };
       sock.onclose = () => {
         if (my !== gen || closed) return;
-        joined = false; setConn(false); pres.clear(); retry();
+        joined = false; setConn(false); pres.clear(); posAt.clear(); retry();
       };
     }
     function retry() {
@@ -8751,7 +8752,7 @@ const RT = (() => {
     }
     function reconnect() {
       if (closed) return;
-      joined = false; setConn(false); pres.clear(); tries = 0;
+      joined = false; setConn(false); pres.clear(); posAt.clear(); tries = 0;
       if (retryT) { clearTimeout(retryT); retryT = null; }
       gen++;
       try { if (ws) { ws.onclose = null; ws.onerror = null; ws.onmessage = null; ws.close(); } } catch (e) { }
@@ -8775,14 +8776,20 @@ const RT = (() => {
       },
       stale: () => !!joined && (Date.now() - (lastMsg || joinedAt) > 70000),
       reconnect,
+      // 접속 정보(프레즌스) + 최신 위치(브로드캐스트)를 합쳐서 돌려줘요
       peers() {
         const out = [Object.assign(who(myId), { presence: myPres, updatedAt: Date.now() })];
-        for (const [id, v] of pres) { if (id === myId) continue; out.push(Object.assign(who(id), { presence: v.presence, updatedAt: v.updatedAt })); }
+        for (const [id, v] of pres) {
+          if (id === myId) continue;
+          const pc = posAt.get(id), fresh = pc && Date.now() - pc.t < 9000;
+          out.push(Object.assign(who(id), { presence: Object.assign({}, v.presence, fresh ? pc.d : null), updatedAt: fresh ? pc.t : v.updatedAt }));
+        }
         return out;
       },
+      pos(d) { if (!connected) return Promise.resolve(); raw('broadcast', { type: 'broadcast', event: 'pos', payload: { p: myId, d } }); return Promise.resolve(); },
       onPeers() { return () => { }; },
       leave() {
-        closed = true; gen++; clearInterval(hbT);
+        closed = true; gen++; clearInterval(hbT); posAt.clear();
         try { if (ws && ws.readyState === 1) { raw('presence', { type: 'presence', event: 'untrack', payload: myPres }); ref++; ws.send(JSON.stringify({ topic, event: 'phx_leave', payload: {}, ref: String(ref) })); } } catch (e) { }
         try { if (ws) ws.close(); } catch (e) { }
         ws = null; joined = false; setConn(false); pres.clear();
@@ -8918,7 +8925,9 @@ const NET = (() => {
         list.push({ peer: p.peer, pr });
       }
       GM.arenaSync(list);
-      if ((A.presT -= dt) <= 0) { A.presT = 1 / 6; A.room.presence(GM.arenaPres()).catch(() => { }); }   // 프레즌스는 초당 6번까지만(서버 제한)
+      const meA = GM.locKey();
+      if (A.loc !== meA) { A.loc = meA; A.room.presence(GM.arenaPres()).catch(() => { }); }
+      if ((A.presT -= dt) <= 0) { A.presT = 1 / 12; if (A.room.pos) A.room.pos(GM.arenaPres()); else A.room.presence(GM.arenaPres()).catch(() => { }); }
     }
     // 마을·필드: 파티·투기장이 아닐 때 같은 자리(loc)의 사람들을 보여 줘요
     if (T.room && G.map && !G.arena && !P.room) {
@@ -8932,7 +8941,9 @@ const NET = (() => {
       }
       T.list = list;
       GM.arenaSync(list);
-      if ((T.presT -= dt) <= 0) { T.presT = 1 / 4; T.room.presence(GM.arenaPres()).catch(() => { }); }   // 초당 4번(서버 프레즌스 제한보다 넉넉히 아래)
+      const meT = GM.locKey();
+      if (T.loc !== meT) { T.loc = meT; T.room.presence(GM.arenaPres()).catch(() => { }); }   // 프레즌스는 접속·자리 이동 때만(서버 5회/30초 제한)
+      if ((T.presT -= dt) <= 0) { T.presT = 1 / 8; if (T.room.pos) T.room.pos(GM.arenaPres()); else T.room.presence(GM.arenaPres()).catch(() => { }); }   // 위치는 브로드캐스트로 초당 8번
     }
     if (P.room && G.map) {
       const me = GM.locKey(), list = [], mem = [];
@@ -8946,7 +8957,9 @@ const NET = (() => {
       }
       P.members = mem; G.pt.size = mem.length + 1;
       if (!G.arena) { G.ar.send = G.pt.send; GM.arenaSync(list); }
-      if ((P.presT -= dt) <= 0) { P.presT = 1 / 4; P.room.presence(GM.arenaPres()).catch(() => { }); }
+      const meP = GM.locKey();
+      if (P.loc !== meP) { P.loc = meP; P.room.presence(GM.arenaPres()).catch(() => { }); }
+      if ((P.presT -= dt) <= 0) { P.presT = 1 / 10; if (P.room.pos) P.room.pos(GM.arenaPres()); else P.room.presence(GM.arenaPres()).catch(() => { }); }
     }
   }
   const people = () => { let n = 0; const r = A.room || T.room; if (r) n = r.peers().filter(p => p.kind === 'viewer' && p.presence && p.presence.v === 1).length; return Math.max(1, n); };
