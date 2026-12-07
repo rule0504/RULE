@@ -6588,7 +6588,7 @@ function updEnts(dt) {
       if (n.t >= 0.18 && !n.hit) { n.hit = 1; swing(p.x, p.y, -1, 0, n.r, 3.2, 1, '#e8d0a0'); meleeArc(p.x, p.y - 2, 1, 0, n.r, 9, n.dmg, { src: 'whirl', rec: n.rec, kb: 55, big: 1 }); }
     } else if (n.k === 'rapid') {
       if (n.i < n.n && (n.tick -= dt) <= 0) { n.tick = 0.07; n.i++; const j = (rnd() - 0.5) * 0.4, ax = n.ax * Math.cos(j) - n.ay * Math.sin(j), ay = n.ax * Math.sin(j) + n.ay * Math.cos(j);
-        thrustFx(p.x, p.y, ax, ay, 42, 2.0, '#ffe9a8', n.i >= n.n); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02, onHit: m => hitX(m.x, m.y - 5, Math.atan2(ay, ax), n.i >= n.n) }); p.castT = 0.1; }
+        thrustFx(p.x, p.y, ax, ay, 42, 2.0, '#ffe9a8', n.i >= n.n); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02, onHit: m => hitX(m.x, m.y - Math.max(5, Math.min(12, m.r || 6)), Math.atan2(ay, ax), n.i >= n.n) }); p.castT = 0.1; }
     } else if (n.k === 'rapidbow') {
       if (n.i < n.n && (n.tick -= dt) <= 0) {
         n.tick = 0.08; n.i++;
