@@ -2552,21 +2552,17 @@ const SKILLS = {
 
 
   // ===================== 사제 기술(1.6) — pri: 1, 1.3·1.25배 보정 없음 =====================
-  hbolt: { n: '신성 화살', el: '신성', ic: 'hbolt', col: 11, row: 0, pri: 1, max: 5, req: null, vl: 1,
+  hbolt: { get n() { return priSkin('hbolt').n; }, get d() { return priSkin('hbolt').d; }, el: '신성', ic: 'hbolt', col: 11, row: 0, pri: 1, max: 5, req: null, vl: 1,
     cost: [5, 6, 7, 8, 10], cd: [0.5, 0.49, 0.48, 0.47, 0.46], dmg: [9, 11, 9, 11, 10], cnt: [1, 1, 2, 2, 3],
-    d: '모시는 신의 힘을 화살로 쏴요. 가까운 적을 쫓아가고, 신에 따라 색과 속성이 바뀌어요(선신 빛 · 악신 어둠 · 중립 비전).',
     st: (l, e) => { const s = SKILLS.hbolt; return [`피해 ${e.d(s.dmg[l])}`, `화살 ${s.cnt[l]}개`]; } },
-  pray: { n: '기도', el: '신성', ic: 'pray', col: 11, row: 0, pri: 1, max: 5, req: null, vl: 1,
+  pray: { get n() { return priSkin('pray').n; }, get d() { return priSkin('pray').d; }, el: '신성', ic: 'pray', col: 11, row: 0, pri: 1, max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [12, 11, 10, 9, 8], gain: [36, 42, 48, 55, 62],
-    d: '두 손을 모아 기도해요. 2초 동안 신성력이 차올라요. 움직이면 기도가 끊겨요.',
     st: (l, e) => { const s = SKILLS.pray; return [`신성력 +${s.gain[l]}%`, '2초']; } },
-  bless: { n: '축복', el: '신성', ic: 'bless', col: 11, row: 1, pri: 1, max: 5, req: ['hbolt', 2], vl: 3,
+  bless: { get n() { return priSkin('bless').n; }, get d() { return priSkin('bless').d; }, el: '신성', ic: 'bless', col: 11, row: 1, pri: 1, max: 5, req: ['hbolt', 2], vl: 3,
     cost: [10, 10, 11, 11, 12], cd: [20, 19, 18, 17, 16], pow: [10, 13, 16, 18, 20], dur: [10, 10, 11, 11, 12],
-    d: '선신·중립 사제는 나를 축복해 피해와 방어를 올리고, 악신 사제는 둘레 적에게 저주를 걸어 받는 피해를 늘려요.',
     st: (l, e) => { const s = SKILLS.bless; return [`+${s.pow[l]}%`, `${s.dur[l]}초`]; } },
-  hzone: { n: '성역', el: '신성', ic: 'hzone', col: 11, row: 1, pri: 1, max: 5, req: ['hbolt', 2], vl: 3,
+  hzone: { get n() { return priSkin('hzone').n; }, get d() { return priSkin('hzone').d; }, el: '신성', ic: 'hzone', col: 11, row: 1, pri: 1, max: 5, req: ['hbolt', 2], vl: 3,
     cost: [14, 15, 16, 17, 18], cd: [12, 11.5, 11, 10.5, 10], tick: [8, 10, 12, 14, 17], dur: [5, 5, 5.5, 6, 6.5], rad: [40, 41, 42, 44, 46],
-    d: '정한 자리를 신의 땅으로 만들어요. 0.5초마다 적을 태우고, 선신은 그 안의 나를 치유하고, 악신은 적을 느리게 하고, 중립은 피해가 20% 더 세요.',
     st: (l, e) => { const s = SKILLS.hzone; return [`0.5초마다 ${e.d(s.tick[l])}`, `${s.dur[l]}초`, `반경 ${s.rad[l]}`]; } },
   // 신마다 첫 기술(신앙 1단계에 열려요)
   dawn: { n: '새벽의 손길', el: '신성', ic: 'dawn', col: 12, row: 1, pri: 1, god: 'aurela', ft: 1, max: 5, vl: 3,
@@ -3190,7 +3186,86 @@ const AL_N = { good: '선신', evil: '악신', neutral: '중립' };
 const FAITH_T = [60, 150, 280, 450, 650, 900, 1200, 1550, 1950, 2400];   // 신앙 1~10단계(5단계: 대사제 · 8단계: 대신관)
 // 사제 등급: 0 사제 · 1 대사제(2차) · 2 대신관(3차). trial = 신의 시련(서약을 지켜 얻은 점수)
 const PRI_RANK = [{ n: '사제' }, { n: '대사제', lvl: 30, ft: 5, trial: 150 }, { n: '대신관', lvl: 50, ft: 8, trial: 500, b50: 1 }];
-const DOCT = { mercy: { n: '자비의 길', ic: '🕊️', d: '치유 +30% · 버프 30% 오래 감 · 성역이 적 감속·정화 · 강림 시 초당 회복 / 신의 기술 피해 −10%' }, judge: { n: '심판의 길', ic: '⚔️', d: '신의 기술 피해 +20% · 신성 화살 +1개·1회 관통 · 신의 시선 충전↑ · 강림 시 심판 낙뢰 / 치유 −20%' } };
+// 9신 × 2갈래 = 18가지 2차 전직(대사제) 교리. god = 모시는 신, k = 0(첫째 갈래)/1(둘째 갈래)
+const DOCT = {
+  aurela_dawn: { god: 'aurela', k: 0, n: '새벽빛의 길', ic: '🌅', c: '#ffe08a', d: '광역 치유 +30% · 치유할 때 보호막 · 성역이 나를 정화해요 / 신의 기술 피해 −10%', heal: 1.3, dmg: 0.9, buff: 1.15, shield: 8, zonePurge: 1, desc: 'heal' },
+  aurela_lance: { god: 'aurela', k: 1, n: '여명창의 길', ic: '🌠', c: '#ffd166', d: '신의 기술 피해 +20% · 성광 화상 · 신성 화살 1회 관통 / 치유 −15%', dmg: 1.2, heal: 0.85, burn: 1, pierce: 1, desc: 'bolt' },
+  asteron_guard: { god: 'asteron', k: 0, n: '수호의 맹세', ic: '🛡️', c: '#cfe0ff', d: '방어 +10 · 받는 피해 −12% · 파티원이 받는 피해를 덜어 줘요', heal: 1.1, dmg: 0.95, def: 10, taken: 0.88, buff: 1.2, party: 1, desc: 'heal' },
+  asteron_condemn: { god: 'asteron', k: 1, n: '단죄의 맹세', ic: '⚖️', c: '#e8f0ff', d: '보스·언데드 피해 +30% · 신성 화살 +1개·1회 관통', dmg: 1.15, boss: 30, arrows: 1, pierce: 1, desc: 'bolt' },
+  lyra_solace: { god: 'lyra', k: 0, n: '위안의 선율', ic: '🎼', c: '#ffb3d9', d: '치유 +25% · 재사용 12% 빨리 · 치유할 때 나쁜 기운을 씻어요', heal: 1.25, dmg: 0.95, cdr: 0.12, cleanse: 1, buff: 1.25, desc: 'heal' },
+  lyra_anthem: { god: 'lyra', k: 1, n: '전장의 군가', ic: '📯', c: '#ff8ac4', d: '이동·공격 속도 +15% · 피해 +15%', dmg: 1.15, heal: 0.9, spd: 0.15, cdr: 0.15, buff: 1.15, desc: 'bolt' },
+  nahgar_whisper: { god: 'nahgar', k: 0, n: '속삭임의 길', ic: '🐙', c: '#7a5ab8', d: '광기 확률 +15% · 광기 지속 +50% · 상태이상이 옮겨 가요', heal: 1.1, dmg: 0.95, madCh: 0.15, madDur: 1.5, spread: 1, buff: 1.25, desc: 'heal' },
+  nahgar_eye: { god: 'nahgar', k: 1, n: '심연의 눈', ic: '👁️', c: '#b48ae8', d: '어둠·신의 기술 피해 +25% · 화살 관통 · 신의 시선 충전 +50%', dmg: 1.25, pierce: 1, gaze: 1.5, desc: 'bolt' },
+  pesta_spread: { god: 'pesta', k: 0, n: '만연의 길', ic: '☣️', c: '#8fbf4a', d: '역병 지속 +60% · 전이 · 장판 반경 +30%', heal: 1.1, dmg: 0.95, dotDur: 1.6, spread: 1, zoneRad: 1.3, buff: 1.3, desc: 'heal' },
+  pesta_rot: { god: 'pesta', k: 1, n: '부식의 길', ic: '🦠', c: '#a8d86a', d: '적 방어를 깎고 · 역병이 즉시 터져요', dmg: 1.12, rot: 1, desc: 'bolt' },
+  sargas_altar: { god: 'sargas', k: 0, n: '피의 제단', ic: '🩸', c: '#d8404f', d: '흡혈 +6% · 피 소모 25% 덜 · 적을 쓰러뜨리면 2% 회복', heal: 1.1, dmg: 0.95, steal: 0.06, bloodCut: 0.25, soulHeal: 0.02, buff: 1.15, desc: 'heal' },
+  sargas_frenzy: { god: 'sargas', k: 1, n: '피의 광기', ic: '💢', c: '#ff6a7a', d: '체력 희생 시 피해 +30% · 치명타 +10%', dmg: 1.1, hpSac: 0.3, crit: 0.1, desc: 'bolt' },
+  veratia_order: { god: 'veratia', k: 0, n: '순리의 길', ic: '🎲', c: '#9ad0ff', d: '치명타 +12% · 재사용 10% 빨리 · 주사위 최소 3', heal: 1.05, dmg: 0.95, crit: 0.12, cdr: 0.1, diceMin: 3, buff: 1.15, desc: 'heal' },
+  veratia_chaos: { god: 'veratia', k: 1, n: '변수의 길', ic: '🎰', c: '#c8b0ff', d: '치명타 피해 +35% · 확률로 기술이 두 번 발동', dmg: 1.1, crit: 0.05, critD: 0.35, multi: 0.25, desc: 'bolt' },
+  tana_rest: { god: 'tana', k: 0, n: '안식의 길', ic: '💀', c: '#b8c0d0', d: '거둘 때 체력 회복 · 금기 −20% · 최대 체력 +10%', heal: 1.15, dmg: 0.95, soulHeal: 0.03, sinMul: 0.8, hpPct: 0.1, buff: 1.2, desc: 'heal' },
+  tana_reap: { god: 'tana', k: 1, n: '수확의 길', ic: '🌾', c: '#cfd6e0', d: '처형 기준 +10% · 적이 쓰러지면 영혼이 터져요', dmg: 1.12, execute: 10, soulBurst: 1, desc: 'bolt' },
+  ursa_pack: { god: 'ursa', k: 0, n: '무리의 길', ic: '🐺', c: '#c8925a', d: '야수 동료를 부르고 회복이 +30% 빨라요', heal: 1.1, dmg: 0.95, summon: 1, regen: 0.3, buff: 1.2, desc: 'heal' },
+  ursa_roar: { god: 'ursa', k: 1, n: '포효의 길', ic: '🐻', c: '#e0a86a', d: '야수 변신 강화 · 근접 피해 +25% · 광역 경직', dmg: 1.15, beastDmg: 1.25, melee: 0.25, stun: 1, desc: 'bolt' }
+};
+const DOCT_BY_GOD = { aurela: ['aurela_dawn', 'aurela_lance'], asteron: ['asteron_guard', 'asteron_condemn'], lyra: ['lyra_solace', 'lyra_anthem'], nahgar: ['nahgar_whisper', 'nahgar_eye'], pesta: ['pesta_spread', 'pesta_rot'], sargas: ['sargas_altar', 'sargas_frenzy'], veratia: ['veratia_order', 'veratia_chaos'], tana: ['tana_rest', 'tana_reap'], ursa: ['ursa_pack', 'ursa_roar'] };
+const DOCT_LEGACY = { mercy: 0, judge: 1 };   // 옛 세이브 호환: 자비 → 첫째 갈래, 심판 → 둘째 갈래
+// ---------- 모시는 신별 기본 신성 기술(4종) 이름·설명 ----------
+const PRI_DEF = {
+  hbolt: { n: '신성 화살', d: '모시는 신의 힘을 화살로 쏴요. 가까운 적을 쫓아가고, 신에 따라 색과 속성이 바뀌어요(선신 빛 · 악신 어둠 · 중립 비전).' },
+  pray: { n: '기도', d: '두 손을 모아 기도해요. 2초 동안 신성력이 차올라요. 움직이면 기도가 끊겨요.' },
+  bless: { n: '축복', d: '선신·중립 사제는 나를 축복해 피해와 방어를 올리고, 악신 사제는 둘레 적에게 저주를 걸어 받는 피해를 늘려요.' },
+  hzone: { n: '성역', d: '정한 자리를 신의 땅으로 만들어요. 0.5초마다 적을 태우고, 선신은 그 안의 나를 치유하고, 악신은 적을 느리게 하고, 중립은 피해가 20% 더 세요.' }
+};
+const PRI_SKIN = {
+  aurela: { c: '#ffe08a',
+    hbolt: { n: '새벽 화살', d: '새벽빛 화살을 쏴요. 맞힌 적에게서 최대 체력의 1%를 되찾아요.' },
+    pray: { n: '새벽의 기도', d: '기도하는 동안 새벽빛이 감싸 초마다 체력을 조금씩 채워요.' },
+    bless: { n: '새벽 축복', d: '새벽의 축복으로 피해·방어가 오르고, 축복이 이어지는 동안 체력이 차올라요.' },
+    hzone: { n: '여명의 성역', d: '여명이 내린 자리에 서 있으면 체력이 차고 나쁜 기운이 씻겨요.' } },
+  asteron: { c: '#cfe0ff',
+    hbolt: { n: '정의의 화살', d: '정의의 화살을 쏴요. 보스와 언데드에게 피해가 20% 더 들어가요.' },
+    pray: { n: '맹세의 기도', d: '맹세를 새기며 기도해요. 기도를 마치면 잠깐 단단해져요.' },
+    bless: { n: '결의의 축복', d: '결의의 축복으로 피해·방어가 오르고 받는 피해가 줄어요.' },
+    hzone: { n: '심판의 성역', d: '심판의 성역 안의 적은 보스라도 더 아파해요.' } },
+  lyra: { c: '#ffb3d9',
+    hbolt: { n: '선율의 화살', d: '선율의 화살을 쏴요. 쏘는 순간 잠깐 발과 손이 가벼워져요.' },
+    pray: { n: '찬가의 기도', d: '찬가를 부르며 기도해요. 신성력이 더 빨리 차고 몸이 가벼워져요.' },
+    bless: { n: '용기의 축복', d: '용기의 축복으로 피해·방어와 이동 속도가 함께 올라요.' },
+    hzone: { n: '공명의 성역', d: '공명의 성역 안에서는 기술이 빨리 돌아와요.' } },
+  nahgar: { c: '#7a5ab8',
+    hbolt: { n: '심연의 화살', d: '심연의 화살을 쏴요. 12% 확률로 적을 미치게 해요.' },
+    pray: { n: '속삭임의 기도', d: '속삭임을 들으며 기도해요. 기도하는 동안 둘레 적이 미쳐요.' },
+    bless: { n: '광기의 축복', d: '광기의 축복으로 피해가 오르고, 축복 중엔 적이 미치기 쉬워요.' },
+    hzone: { n: '심연의 균열', d: '심연의 균열에서 촉수가 솟아 적을 붙잡아요.' } },
+  pesta: { c: '#8fbf4a',
+    hbolt: { n: '역병의 화살', d: '역병을 묻힌 화살을 쏴요. 맞은 적이 병에 걸려 계속 아파해요.' },
+    pray: { n: '역병의 기도', d: '역병을 품고 기도해요. 기도하는 동안 둘레에 병이 번져요.' },
+    bless: { n: '오염의 축복', d: '오염의 축복으로 피해·방어가 오르고, 축복 중엔 적이 병들어요.' },
+    hzone: { n: '역병의 늪', d: '역병의 늪이 적을 병들게 하고 발을 묶어요.' } },
+  sargas: { c: '#d8404f',
+    hbolt: { n: '피의 화살', d: '피의 화살을 쏴요. 준 피해의 8%를 체력으로 되찾아요.' },
+    pray: { n: '피의 서약', d: '체력 일부를 바쳐 기도해요. 신성력이 크게 차올라요.' },
+    bless: { n: '갈증의 축복', d: '갈증의 축복으로 피해·방어가 오르고, 축복 중엔 피를 빨아요.' },
+    hzone: { n: '핏빛 제단', d: '핏빛 제단이 적의 피를 빨아 나를 채워요.' } },
+  veratia: { c: '#9ad0ff',
+    hbolt: { n: '운명의 화살', d: '운명의 화살을 쏴요. 치명타가 터질 확률이 20% 높아요.' },
+    pray: { n: '주사위 기도', d: '주사위를 굴리며 기도해요. 신성력이 운에 따라 차올라요.' },
+    bless: { n: '행운의 축복', d: '행운의 축복으로 피해·방어와 치명타 확률이 올라요.' },
+    hzone: { n: '운명의 성역', d: '운명의 성역 안에서는 치명타가 잘 터져요.' } },
+  tana: { c: '#b8c0d0',
+    hbolt: { n: '영혼의 화살', d: '영혼의 화살을 쏴요. 체력 40% 아래 적에게 피해가 25% 더 들어가요.' },
+    pray: { n: '진혼의 기도', d: '죽은 이의 넋을 달래며 기도해요. 기도하는 동안 둘레 적이 무거워져요.' },
+    bless: { n: '균형의 축복', d: '균형의 축복으로 피해·방어가 오르고 체력이 고르게 채워져요.' },
+    hzone: { n: '안식의 성역', d: '안식의 성역 안에서 체력이 낮은 적은 그대로 잠들어요.' } },
+  ursa: { c: '#c8925a',
+    hbolt: { n: '야수의 발톱탄', d: '짧은 사거리 대신 넓게 할퀴어요. 맞은 적은 잠깐 굳어요.' },
+    pray: { n: '포효의 기도', d: '포효하며 기도해요. 기도가 끝나면 둘레 적이 굳어요.' },
+    bless: { n: '야성의 축복', d: '야성의 축복으로 근접 피해와 이동 속도가 올라요.' },
+    hzone: { n: '사냥터 영역', d: '사냥터 안의 적은 느려지고 처리하기 쉬워져요.' } }
+};
+// 모시는 신이 없으면 기본(노란 신성) 이름을 써요. (데이터 블록은 G를 직접 못 봐서 window.__rpg를 거쳐요)
+const priGodNow = () => { try { const r = typeof window !== 'undefined' && window.__rpg; const s = r && r.G && r.G.save; return s && s.cls === 'pri' && s.god ? s.god : null; } catch (e) { return null; } };
+const priSkin = id => { const g = priGodNow(); const S = g && PRI_SKIN[g] ? PRI_SKIN[g] : null; return (S && S[id]) || PRI_DEF[id] || { n: id, d: '' }; };
 // 3차 부제(성별)
 const SUB3 = { aurela: ['새벽의 성녀', '새벽의 성자'], asteron: ['심판관', '심판관'], lyra: ['천상의 가객', '천상의 가객'], nahgar: ['심연의 예언자', '심연의 예언자'], pesta: ['역병의 전도사', '역병의 전도사'], sargas: ['피의 사도', '피의 사도'], veratia: ['운명의 점성가', '운명의 점성가'], tana: ['명계의 인도자', '명계의 인도자'], ursa: ['태고의 주술사', '태고의 주술사'] };
 // 신앙 단계마다: 선신 버프↑, 악신 대가↓, 중립 너그러움(금기 불쾌↓·신의 시선↑)
@@ -3396,7 +3471,7 @@ const ZONES = {
 ZONES.field = { n: '바람의 언덕', ic: '🌾', add: 0, theme: 5, field: 1 };   // 마을 밖 들판(던전 고르기 탭에는 안 나와요)
 const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
-return { PRI_RANK, DOCT, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
 if (typeof module !== 'undefined') module.exports = D;
 
@@ -4474,7 +4549,15 @@ function setLook(d) {
 function fixSave(s) {
   if (s.cls !== 'war' && s.cls !== 'pri' && s.cls !== 'bow' && s.cls !== 'rogue') s.cls = 'mage';
   if (s.cls === 'rogue' && s.job && D.ROGUE_ORDER.indexOf(s.job) < 0) s.job = null;
-  if (s.cls === 'pri') { if (s.faith == null) s.faith = 0; if (s.sin == null) s.sin = 0; if (!s.offerSet) s.offerSet = { gold: 100, gear: 1, keep: 0, auto: 0 }; if (s.prk == null) s.prk = 0; if (s.trial == null) s.trial = 0; if (s.gaze == null) s.gaze = 0; }
+  if (s.cls === 'pri') { if (s.faith == null) s.faith = 0; if (s.sin == null) s.sin = 0; if (!s.offerSet) s.offerSet = { gold: 100, gear: 1, keep: 0, auto: 0 }; if (s.prk == null) s.prk = 0; if (s.trial == null) s.trial = 0; if (s.gaze == null) s.gaze = 0;
+    // 1.7: 교리가 9신 × 2갈래로 나뉘었어요 — 옛 mercy/judge와 신을 바꾼 세이브를 지금 신의 갈래로 맞춰요
+    if (s.doct) {
+      const list = D.DOCT_BY_GOD[s.god] || [];
+      const old = D.DOCT[s.doct];
+      const k = old ? old.k : D.DOCT_LEGACY[s.doct];
+      if (list.length && (k != null) && (!old || old.god !== s.god)) s.doct = list[k];
+      else if (s.doct && !old && k == null) s.doct = null;
+    } }
   if (s.cls === 'war' && !s.gearV) {   // 1.5.1: 전사가 갖고 있던 지팡이·로브는 같은 등급의 도검(대검)·갑옷으로 바꿔 줘요
     s.gearV = 1; const conv = it => { if (!it) return; if (it.s === 'staff') { it.s = s.job === 'gsword' ? 'gsword' : 'sword'; if (it.u === 'meteor') it.u = 'windcut'; } else if (it.s === 'robe') { it.s = 'armor'; if (it.u === 'phoenix') it.u = 'unyield'; } else return; it.a = (it.a || []).map(([k, v]) => [k === 'dmg' || IT.ELEM_KEYS.includes(k) ? 'atk' : k, v]); };
     (s.bag || []).forEach(conv); if (s.eq) { conv(s.eq.staff); conv(s.eq.robe); }
@@ -4693,10 +4776,23 @@ const godJ = () => godK() ? D.GODS[godK()] : null;
 const fTier = () => isPri() ? D.faithTier(G.save.faith) : 0;
 const evilPri = () => !!(godJ() && godJ().al === 'evil');
 const alK = () => godJ() ? godJ().al : null;
+// ---------- 2차 전직(대사제) 교리 — 9신 × 2갈래 ----------
+// save.doct에는 새 교리 키가 들어가고, 옛 세이브의 mercy/judge는 지금 신의 첫째/둘째 갈래로 읽어요
+function doctE() {
+  const s = G.save; if (!s || !s.doct || !isPri()) return null;
+  const g = godK(), d = D.DOCT[s.doct];
+  if (!d) { const li = D.DOCT_LEGACY[s.doct]; const list = g && D.DOCT_BY_GOD[g]; return (li != null && list) ? D.DOCT[list[li]] : null; }
+  if (!g || d.god === g) return d;
+  const list = D.DOCT_BY_GOD[g];
+  return list ? D.DOCT[list[d.k]] : d;
+}
+const doctK = () => { const d = doctE(); return d ? d.k : -1; };
+const dtx = () => doctE() || {};
+const dN = k => { const d = doctE(); return d && d[k] ? d[k] : 0; };
 const prk = () => isPri() ? (G.save.prk || 0) : 0;
-const buffDur = d => d * (G.save.doct === 'mercy' ? 1.3 : 1) * (alK() === 'good' ? 1 + D.AL_STEP.good.buff * fTier() : 1);   // 자비 · 선신 단계
+const buffDur = d => d * (dtx().buff || 1) * (alK() === 'good' ? 1 + D.AL_STEP.good.buff * fTier() : 1);   // 교리 버프 지속 · 선신 단계
 const buffPow = v => v * (alK() === 'good' ? 1 + D.AL_STEP.good.buff * fTier() : 1);
-const bloodCost = v => v * (alK() === 'evil' ? Math.max(0.3, 1 - D.AL_STEP.evil.cost * fTier()) : 1) * (1 - Math.min(60, eqs().bloodCut || 0) / 100);   // 악신·성유물: 기술의 피 값이 줄어요
+const bloodCost = v => v * (alK() === 'evil' ? Math.max(0.3, 1 - D.AL_STEP.evil.cost * fTier()) : 1) * (1 - Math.min(60, eqs().bloodCut || 0) / 100) * (1 - (dtx().bloodCut || 0));   // 악신·성유물·교리: 기술의 피 값이 줄어요
 const descG = () => G.p && G.p.descT > 0 ? godK() : null;
 const apoOn = () => !!(isPri() && G.save.apo && G.save.apo.n > 0);
 // 종족 특성: 전사는 WAR_PERK로 바뀌어요(이름·설명은 그대로)
@@ -4709,11 +4805,11 @@ const maxMP = () => {
   if (isPri()) return Math.round(base * (D.PRI_BASE.holyMul || 1) + (eqs().hmp || 0) + (info().holyPlus || 0));
   return Math.round((base + (info().mp || 0) + (eqs().mp || 0)) * (isWar() ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : 1));
 };
-const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0))) + (eqs().hp || 0);
+const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (dtx().hpPct || 0))) + (eqs().hp || 0);
 const lv = id => G.save.skills[id] || 0;
 const spSpent = () => Object.values(G.save.skills).reduce((a, b) => a + b, 0) - 1 + Object.values(G.save.unl || {}).reduce((a, b) => a + b, 0);
 const job2 = () => G.save.job2 && G.save.lvl >= D.JOB2_LVL ? G.save.job2 : null;
-const healMul = () => ((job() || {}).healMul || 1) * healIn() * (G.save.doct === 'mercy' ? 1.3 : G.save.doct === 'judge' ? 0.8 : 1);
+const healMul = () => ((job() || {}).healMul || 1) * healIn() * (dtx().heal || 1);
 const job3 = () => { const k = G.save.job3, J3 = D.JOB3[k]; return k && J3 && G.save.lvl >= D.JOB3_LVL && job2() === J3.from && (!J3.base || J3.base === G.save.job) ? k : null; };
 const j3J = () => { const k = job3(); return k ? D.JOB3[k] : {}; };
 const j2J = () => { const k = job2(); return k ? D.JOB2[k] : {}; };
@@ -4723,14 +4819,14 @@ const profRank = id => D.profRank(profN(id));
 const kpv = () => info().kpv || D.KILLS_PER_VL;
 const flowRegen = () => lv('flow') ? SK.flow.regen[lv('flow') - 1] : 0;
 const flowOrb = () => lv('flow') ? SK.flow.orb[lv('flow') - 1] : 0;
-const regen = () => D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) : 1);
-const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
+const regen = () => D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) * (1 + (dtx().regen || 0)) : 1);
+const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (dtx().spd || 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
 // 지금 레벨·숙련도·캐릭터를 반영한 실제 숫자
 function eff(id, lvOverride) {
   const s = SK[id], L = lvOverride != null ? lvOverride : lv(id);
   if (!L) return null;
   const l = L - 1, r = profRank(id), ci = info(), E = eqs(), J = job() || {};
-  const dm = (1 + D.PROF.dmg * r) * D.powFor(G.save.lvl) * (1 + ((ci.elem || {})[s.el] || 0) + ((J.elem || {})[s.el] || 0)) * (1 + ((s.war || s.bow || s.rog ? E.atk || 0 : s.pri ? E.pdmg || 0 : E.dmg || 0) + (E[IT.ELEM[s.el]] || 0)) / 100) * (s.pri ? (1 + 0.04 * fTier() * (s.god || s.prk ? 1 : 0)) * (evilPri() ? 1.2 * (1 + (info().evilDmg || 0)) : 1) * (G.save.doct === 'judge' ? 1.2 : G.save.doct === 'mercy' ? 0.9 : 1) : 1);
+  const dm = (1 + D.PROF.dmg * r) * D.powFor(G.save.lvl) * (1 + ((ci.elem || {})[s.el] || 0) + ((J.elem || {})[s.el] || 0)) * (1 + ((s.war || s.bow || s.rog ? E.atk || 0 : s.pri ? E.pdmg || 0 : E.dmg || 0) + (E[IT.ELEM[s.el]] || 0)) / 100) * (s.pri ? (1 + 0.04 * fTier() * (s.god || s.prk ? 1 : 0)) * (evilPri() ? 1.2 * (1 + (info().evilDmg || 0)) : 1) * (dtx().dmg || 1) : 1);
   const j2 = job2(); let j2d = 0, j2c = 0;
   if (j2 === 'sage') { if (D.ELEM5[s.el]) j2d += 0.1; if ((J.elem || {})[s.el]) j2d += 0.2; }
   if (j2 === 'arch' && s.el === '비전') { j2d += 0.3; j2c = 0.15; }
@@ -4749,6 +4845,7 @@ function eff(id, lvOverride) {
   const pcut = s.pri ? [0, 0.1, 0.2, 0.3][((G.save.eq || {}).staff || {}).t || 0] + 0.015 * fTier() : 0;
   const cost = s.cost ? Math.round(s.cost[l] * (1 - Math.min(0.6, cr + pcut)) * 10) / 10 : 0;
   let dr2 = dr + (info().cdAll || 0);
+  if (isPri()) dr2 += dtx().cdr || 0;
   if (s.war) { if (id === 'slash' || id === 'rapid') dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (rageFx() === 'aspd' ? 0.2 : 0) + (wMatch() && G.save.job === 'sword' ? 0.1 : 0) + (id === 'slash' ? wProf().aspd : wProf().aspd * 0.5); if (id === 'roll') dr2 += info().rollCd || 0; }
   if (s.bow) { if (id === 'shot' || id === 'quickshot') dr2 += (info().aspd || 0) + (J.aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.windT > 0 ? (G.p.windAspd || 0) : 0); if (id === 'tumble') dr2 += info().rollCd || 0; }
   if (s.rog) { if (id === 'stab' || id === 'fanblade' || id === 'toss' || id === 'cardtrick' || id === 'fleuret' || id === 'pilfer') dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swAspd || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilAspd || 0) : 0) + (id === 'stab' || id === 'toss' ? wProf().aspd : wProf().aspd * 0.5); if (id === 'dodge') dr2 += info().rollCd || 0; }
@@ -5666,6 +5763,27 @@ const BOW_CAST = {
 const dayKey = () => new Date().toISOString().slice(0, 10);
 const godCol = () => godJ() ? godJ().c : '#fff2a8';
 const godEl = () => { const G2 = godJ(); return !G2 ? 'holy' : G2.al === 'evil' ? 'dark' : G2.al === 'neutral' ? 'arc' : 'holy'; };
+// 신별 시전 연출 — 같은 화살이라도 신마다 다르게 반짝여요
+function priFlair(g, x, y, c) {
+  if (!g) return;
+  const P = (vx, vy, col) => G.fx.push({ x, y, z: 8, vx, vy, vz: 18, col, t: 0, life: 0.45, g: 0 });
+  if (g === 'aurela') { G.rings.push({ x, y, t: 0, life: 0.45, rad: 11, col: '#fff6c8' }); for (let i = 0; i < 6; i++) { const a = rnd() * 6.283; P(Math.cos(a) * 40, Math.sin(a) * 24, i % 2 ? '#ffe08a' : '#ffffff'); } }
+  else if (g === 'asteron') { G.beams.push({ x0: x - 13, y0: y - 6, x1: x + 13, y1: y + 6, t: 0, life: 0.16, col: '#cfe0ff', w: 2 }); G.beams.push({ x0: x + 13, y0: y - 6, x1: x - 13, y1: y + 6, t: 0, life: 0.16, col: '#ffffff', w: 1 }); }
+  else if (g === 'lyra') { for (let i = 0; i < 5; i++) { const a = rnd() * 6.283; G.fx.push({ x: x + Math.cos(a) * 8, y: y + Math.sin(a) * 4, z: 8, vx: Math.cos(a) * 10, vy: -10 - rnd() * 16, vz: 26, col: i % 2 ? '#ffb3d9' : '#ff8ac4', t: 0, life: 0.6, g: 0, sz: 1.4 }); } }
+  else if (g === 'nahgar') { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; P(Math.cos(a) * 34, Math.sin(a) * 20, i % 2 ? '#7a5ab8' : '#c06aff'); } G.rings.push({ x, y, t: 0, life: 0.4, rad: 14, col: '#7a5ab8' }); }
+  else if (g === 'pesta') { for (let i = 0; i < 7; i++) { const a = rnd() * 6.283, r = rnd() * 14; G.fx.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, z: 4, vx: Math.cos(a) * 24, vy: Math.sin(a) * 16, vz: 10, col: i % 2 ? '#8fbf4a' : '#c8f07a', t: 0, life: 0.55, g: 0 }); } }
+  else if (g === 'sargas') { for (let i = 0; i < 6; i++) { const a = -0.6 - rnd() * 1.9; P(Math.cos(a) * 40, Math.sin(a) * 30 + 30, i % 2 ? '#d8404f' : '#ff6a7a'); } }
+  else if (g === 'veratia') { for (let i = 0; i < 4; i++) { const a = rnd() * 6.283; G.fx.push({ x, y, z: 8, vx: Math.cos(a) * 26, vy: Math.sin(a) * 16, vz: 30, col: i % 2 ? '#9ad0ff' : '#ffffff', t: 0, life: 0.4, g: 1, sz: 1.6 }); } G.rings.push({ x, y, t: 0, life: 0.4, rad: 12, col: '#9ad0ff' }); }
+  else if (g === 'tana') { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; P(Math.cos(a) * 20, -Math.abs(Math.sin(a)) * 24, i % 2 ? '#b8c0d0' : '#e8ecf0'); } }
+  else if (g === 'ursa') { G.rings.push({ x, y, t: 0, life: 0.3, rad: 16, col: '#c8925a' }); }
+}
+// 무리의 길: 야수 동료(늑대 혼) 소환
+function summonAlly(rec) {
+  const p = G.p;
+  if (G.ents.filter(n => n.k === 'ally').length >= 2) return;
+  G.ents.push({ k: 'ally', x: p.x - 10, y: p.y + 4, t: 0, life: 14, dmg: Math.round(SK.hbolt.dmg[4] * D.powFor(G.save.lvl) * 1.2), tick: 0, rec, face: 1, anim: 0 });
+  burst(p.x, p.y, 6, '#c8925a', 12, 60, 0.5); word(p.x, p.y - 34, '늑대 동료!', '#e0a86a'); sfx('learn');
+}
 function addFaith(v) {
   const s = G.save; if (!isPri() || !godK() || G.curOw || G.arena) return;
   const t0 = D.faithTier(s.faith); s.faith = (s.faith || 0) + v * (1 + (info().faithMul || 0));
@@ -5679,7 +5797,7 @@ function priFaith(g, v) {
 // 금기: '신의 불쾌'가 쌓이고, 가득 차면 신앙이 깎이고 잠깐 신의 침묵(하루에 깎이는 양은 90까지)
 function sinAdd(v, why) {
   const s = G.save, p = G.p; if (!godK() || G.curOw || G.arena) return;
-  s.sin = (s.sin || 0) + v * (info().sinMul || 1) * (alK() === 'neutral' ? Math.max(0.5, 1 - D.AL_STEP.neutral.sin * fTier()) : 1) * (prk() >= 2 ? 1.3 : 1); emit('sin', { why, v: Math.round(v) });
+  s.sin = (s.sin || 0) + v * (info().sinMul || 1) * (dtx().sinMul || 1) * (alK() === 'neutral' ? Math.max(0.5, 1 - D.AL_STEP.neutral.sin * fTier()) : 1) * (prk() >= 2 ? 1.3 : 1); emit('sin', { why, v: Math.round(v) });
   if (s.sin >= 100) {
     s.sin = 0; const d = dayKey(); if (!s.sinLoss || s.sinLoss.d !== d) s.sinLoss = { d, n: 0 };
     const loss = Math.max(0, Math.min(prk() >= 2 ? 50 : 30, 90 - s.sinLoss.n)); s.sinLoss.n += loss; s.faith = Math.max(0, (s.faith || 0) - loss);
@@ -5688,20 +5806,20 @@ function sinAdd(v, why) {
 }
 function priCastTrack(id) {
   const p = G.p; p.silentT = 0;
-  if (G.save.doct === 'judge' && prk() >= 2 && p.descT <= 0 && !G.curOw && !G.arena && id !== 'descend' && id !== 'pray') {
-    const g0 = G.save.gaze || 0; G.save.gaze = Math.min(100, g0 + 1.5); if (g0 < 100 && G.save.gaze >= 100) emit('gaze');
+  if (dtx().desc === 'bolt' && prk() >= 2 && p.descT <= 0 && !G.curOw && !G.arena && id !== 'descend' && id !== 'pray') {
+    const g0 = G.save.gaze || 0; G.save.gaze = Math.min(100, g0 + 1.5 * (dtx().gaze || 1)); if (g0 < 100 && G.save.gaze >= 100) emit('gaze');
   }
   if (godK() === 'veratia') { if (G.lastSk === id) G.skRep = (G.skRep || 0) + 1; else { G.lastSk = id; G.skRep = 1; } if (G.skRep > 6) { G.skRep = 0; sinAdd(25, '같은 기술만 이어 썼어요'); } }
 }
 function priTick(dt) {
   const p = G.p, s = G.save, dun = G.map && G.map.kind === 'dungeon';
-  for (const k of ['silT', 'hymnT', 'blessT', 'dawnT', 'marchT', 'fateT', 'altarT', 'roarT', 'rebT', 'lifeT']) if (p[k] > 0) p[k] -= dt;
+  for (const k of ['silT', 'hymnT', 'blessT', 'dawnT', 'marchT', 'fateT', 'altarT', 'roarT', 'rebT', 'lifeT', 'hasteT']) if (p[k] > 0) p[k] -= dt;
   if (p.descT > 0) { p.descT -= dt; const dg = godK();
     if (dg === 'aurela') { p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.04 * dt); if ((p.descTk = (p.descTk || 0) - dt) <= 0) { p.descTk = 0.5; nearM(p.x, p.y, 50).forEach(m => hurt(m, SK.hbolt.dmg[4] * D.powFor(G.save.lvl) * 0.8, { el: 'holy', src: 'descend', dot: 1, col: '#ffe08a' })); } }
     if (dg === 'pesta' && (p.descTk = (p.descTk || 0) - dt) <= 0) { p.descTk = 0.5; nearM(p.x, p.y, 60).forEach(m => poison(m, SK.plague.dps[4] * D.powFor(G.save.lvl) * 0.5, 4, true)); }
     if (dg === 'nahgar' && !G.curOw) p.hp = Math.max(1, p.hp - maxHP() * bloodCost(0.015) * dt);
-    if (s.doct === 'mercy') { p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.03 * dt); p.slowT = 0; p.slow = 0; }
-    if (s.doct === 'judge' && (p.descJdgTk = (p.descJdgTk || 0) - dt) <= 0) {
+    if (dtx().desc === 'heal') { p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.03 * dt); p.slowT = 0; p.slow = 0; }
+    if (dtx().desc === 'bolt' && (p.descJdgTk = (p.descJdgTk || 0) - dt) <= 0) {
       p.descJdgTk = 1.2;
       const jtg = nearestN(p.x, p.y, 115, 2);
       for (const m of jtg) {
@@ -5712,7 +5830,26 @@ function priTick(dt) {
     }
     if (p.descT <= 0) { p.descT = 0; if (p.giant) { p.giant = 0; p.beastT = 0; clampHM(); } emit('toast', { msg: '👁️ 신께서 떠나셨어요' }); } }
   if (p.beastT > 0) { p.beastT -= dt; if (p.beastT <= 0) { p.wolf = 0; p.giant = 0; clampHM(); burst(p.x, p.y - 8, 10, '#c8925a', 14, 60, 0.4); } }
-  if (p.prayT > 0) { if (p.moving) { p.prayT = 0; emit('toast', { msg: '🙏 움직여서 기도가 끊겼어요' }); } else { p.prayT -= dt; p.mp = Math.min(maxMP(), p.mp + maxMP() * p.prayG / 100 / 2 * dt); if (rnd() < 0.5) G.fx.push({ x: p.x + (rnd() - 0.5) * 14, y: p.y, z: 4, vx: 0, vy: 0, vz: 28, col: godCol(), t: 0, life: 0.6, g: 0 }); } }
+  if (p.blessT > 0 && p.blessHeal) p.hp = Math.min(maxHP(), p.hp + maxHP() * p.blessHeal / 100 * dt * healIn());
+  if (p.prayT > 0) {
+    if (p.moving) { p.prayT = 0; emit('toast', { msg: '🙏 움직여서 기도가 끊겼어요' }); }
+    else {
+      const pg = p.prayGod || godK();
+      p.prayT -= dt; p.mp = Math.min(maxMP(), p.mp + maxMP() * p.prayG / 100 / 2 * dt);
+      if (rnd() < 0.5) G.fx.push({ x: p.x + (rnd() - 0.5) * 14, y: p.y, z: 4, vx: 0, vy: 0, vz: 28, col: godCol(), t: 0, life: 0.6, g: 0 });
+      if (pg === 'aurela') p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.008 * dt * healIn());
+      else if (pg === 'tana' || pg === 'asteron') { if ((p.prayAura = (p.prayAura || 0) - dt) <= 0) { p.prayAura = 0.5; nearM(p.x, p.y, 66).forEach(m => { m.slow = Math.max(m.slow || 0, 1.2); }); } }
+      else if (pg === 'nahgar') { if ((p.prayAura = (p.prayAura || 0) - dt) <= 0) { p.prayAura = 0.5; nearM(p.x, p.y, 70).forEach(m => { if (rnd() < 0.35) madden(m, 2 * (dtx().madDur || 1)); }); } }
+      else if (pg === 'pesta') { if ((p.prayAura = (p.prayAura || 0) - dt) <= 0) { p.prayAura = 0.5; nearM(p.x, p.y, 70).forEach(m => poison(m, Math.max(1, SK.plague.dps[0] * D.powFor(G.save.lvl) * 0.3), 4 * (dtx().dotDur || 1), dtx().spread ? 1 : 0)); } }
+      if (p.prayT <= 0) {
+        p.prayT = 0;
+        if (pg === 'asteron') { p.inv = Math.max(p.inv, 0.8); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: 26, col: '#cfe0ff' }); }
+        if (pg === 'lyra') { p.hasteT = Math.max(p.hasteT || 0, 3); p.hasteP = 0.15; }
+        if (pg === 'ursa') { nearM(p.x, p.y, 80).forEach(m => { m.stun = Math.max(m.stun || 0, 1); }); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.45, rad: 80, col: '#c8925a' }); word(p.x, p.y - 34, '크아앙!', '#c8925a'); G.shake = Math.max(G.shake, 4); sfx('boom'); }
+        priFlair(pg, p.x, p.y - 8, godCol());
+      }
+    }
+  }
   if (p.dawnT > 0) { const h = maxHP() * 0.02 * dt * healMul(); p.hp = Math.min(maxHP(), p.hp + h); priFaith('aurela', h / 10); }
   if (s.sin > 0) s.sin = Math.max(0, s.sin - 0.5 * dt);
   if (p.hymnT > 0 && (p.hymnFt = (p.hymnFt || 0) + dt) >= 5) { p.hymnFt = 0; priFaith('lyra', 1); }
@@ -5788,7 +5925,7 @@ function breakStealth(m) {
   burst(p.x, p.y - 8, 8, '#b48ae8', 12, 60, 0.35);
   if (m) { m.aggro = 1; word(m.x, m.y - 22, '!', '#ff8a96'); }
 }
-function madden(m, t) { if (m.boss || m.pv) return; if (!G.curOw) markSpread('mad'); if (!(m.mad > 0)) { word(m.x, m.y - 22, '광기!', '#b48ae8'); priFaith('nahgar', 2); } m.mad = Math.max(m.mad || 0, t); }
+function madden(m, t) { if (m.boss || m.pv) return; if (!G.curOw) markSpread('mad'); if (!(m.mad > 0)) { word(m.x, m.y - 22, '광기!', '#b48ae8'); priFaith('nahgar', 2); } m.mad = Math.max(m.mad || 0, t * (dtx().madDur || 1)); }
 function madTick(m, dt) {
   let tg = null, bd = 120; for (const o of G.mons) { if (o === m || o.dead || o.pv) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; tg = o; } }
   if (!tg) return false;
@@ -5800,7 +5937,14 @@ function madTick(m, dt) {
 // 역병: 0.5초마다 피해, 걸린 채 쓰러지면 둘레로 옮겨 가요
 function poison(m, d, t, spread) {
   if (!G.curOw && !m.dead && !m.pv) markSpread('poison');
-  if (m.dead || m.pv) return; m.poison = Math.max(m.poison || 0, t); m.poisonD = Math.max(m.poisonD || 0, d); if (spread) m.poisonS = 1; }
+  if (m.dead || m.pv) return;
+  const first = !(m.poison > 0);
+  m.poison = Math.max(m.poison || 0, t); m.poisonD = Math.max(m.poisonD || 0, d); if (spread) m.poisonS = 1;
+  if (dtx().rot) {
+    m.weakT = Math.max(m.weakT || 0, 4); m.weakP = Math.max(m.weakP || 0, 12);
+    if (first && !G.curOw) { hurt(m, Math.max(1, Math.round(d * 0.8)), { el: 'dark', src: 'rot', dot: 1, col: '#a8d86a' }); burst(m.x, m.y - 4, 5, '#a8d86a', 10, 50, 0.4); }
+  }
+}
 function spreadPoison(m) {
   const near2 = G.mons.filter(o => !o.dead && o !== m && Math.hypot(o.x - m.x, o.y - m.y) < 44).slice(0, 2);
   for (const o of near2) { poison(o, m.poisonD, 4, true); priFaith('pesta', 1); G.beams.push({ x0: m.x, y0: m.y - 6, x1: o.x, y1: o.y - 6, t: 0, life: 0.2, col: '#8fbf4a', w: 1 }); }
@@ -5866,24 +6010,61 @@ function beastClaw(aim) {
   const p = G.p, e = eff('hbolt'); if (!e || (G.cds.hbolt || 0) > 0 || p.dead) return;
   G.aimOv = aim && (aim.x || aim.y) ? aim : null; const { ax, ay } = aimAt(60); G.aimOv = null;
   p.combo = (p.comboT > 0 ? (p.combo || 0) + 1 : 0) % 3; p.comboT = 0.9;
-  const rr = p.giant ? 40 : 26, wc = p.wolf ? '#b8c0d0' : '#c8925a'; swing(p.x, p.y, ax, ay, rr, p.giant ? 1.8 : 1.3, p.combo === 2, wc); const ursaScale = godK() === 'ursa' ? (1 + 0.06 * fTier()) : 1; meleeArc(p.x, p.y - 2, ax, ay, rr, p.giant ? 1.8 : 1.3, SK.hbolt.dmg[e.l] * e.dm * ursaScale * (p.combo === 2 ? 3.4 : 2.4) * (p.wolf ? 0.8 : 1), { src: 'beast', kb: 45, big: p.combo === 2, melee: 1 });
+  const rr = p.giant ? 40 : 26, wc = p.wolf ? '#b8c0d0' : '#c8925a'; swing(p.x, p.y, ax, ay, rr, p.giant ? 1.8 : 1.3, p.combo === 2, wc); const ursaScale = (godK() === 'ursa' ? (1 + 0.06 * fTier()) : 1) * (dtx().beastDmg || 1); meleeArc(p.x, p.y - 2, ax, ay, rr, p.giant ? 1.8 : 1.3, SK.hbolt.dmg[e.l] * e.dm * ursaScale * (p.combo === 2 ? 3.4 : 2.4) * (p.wolf ? 0.8 : 1), { src: 'beast', kb: 45, big: p.combo === 2, melee: 1 });
   G.cds.hbolt = p.wolf ? 0.3 : 0.45; p.castT = 0.18; p.silentT = 0; sfx('zap');
 }
 const PRI_CAST = {
   hbolt(e, rec) {
-    const s = SK.hbolt, { tg, ax, ay } = aimAt(150), n = s.cnt[e.l] + (info().hboltPlus || 0) + (G.save.doct === 'judge' ? 1 : 0), base = Math.atan2(ay, ax), c = godCol(), col = [c, '#ffffff', c], el = godEl();
-    const jdg = G.save.doct === 'judge'; for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.35; G.shots.push({ k: 'hbolt', x: G.p.x + ax * 5, y: G.p.y + ay * 5, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, spd: 150, dmg: s.dmg[e.l] * e.dm, life: 1.2, r: 3, tg, home: 6, z: 12, own: 'p', col, el, rec, pierceLeft: jdg ? 1 : 0, pierce: jdg ? new Set() : null }); }
+    const s = SK.hbolt, p = G.p, g = godK();
+    // 🐻 우르사: 야수의 발톱탄 — 짧은 사거리 대신 넓은 호 + 짧은 경직
+    if (g === 'ursa') {
+      const { ax, ay } = aimAt(64);
+      swing(p.x, p.y, ax, ay, 30, 1.5, false, '#c8925a');
+      meleeArc(p.x, p.y - 2, ax, ay, 30, 1.5, s.dmg[e.l] * e.dm * 1.15 * (dtx().beastDmg || 1), { src: 'hbolt', rec, kb: 45, stun: 0.35 + (dtx().stun || 0) * 0.2, melee: 1, col: '#c8925a' });
+      G.rings.push({ x: p.x + ax * 14, y: p.y - 4 + ay * 8, t: 0, life: 0.22, rad: 18, col: '#e0a86a' });
+      priFlair(g, p.x + ax * 14, p.y - 6 + ay * 10, '#c8925a');
+      sfx('zap'); return;
+    }
+    const { tg, ax, ay } = aimAt(150), n = s.cnt[e.l] + (info().hboltPlus || 0) + (dtx().arrows || 0), base = Math.atan2(ay, ax), c = godCol(), col = [c, '#ffffff', c], el = godEl();
+    let pierce = dtx().pierce || 0, crit = dtx().crit || 0, boss = dtx().boss || 0, low = 0, steal = 0, mad = 0, poin = 0, heal = 0;
+    if (g === 'asteron') boss += 20; else if (g === 'veratia') crit += 0.2; else if (g === 'tana') low += 25;
+    else if (g === 'sargas') steal += 0.08; else if (g === 'nahgar') mad += 0.12; else if (g === 'pesta') poin = 1; else if (g === 'aurela') heal = 0.01;
+    mad += dtx().madCh || 0;
+    if (g === 'lyra') { p.hasteT = Math.max(p.hasteT || 0, 2); p.hasteP = 0.15; }
+    const mods = { heal, mad, poison: poin, madDur: dtx().madDur || 1, burn: dtx().burn || 0 };
+    for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.35; G.shots.push({ k: 'hbolt', skin: g, mods, x: p.x + ax * 5, y: p.y + ay * 5, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, spd: 150, dmg: s.dmg[e.l] * e.dm, life: 1.2, r: 3, tg, home: 6, z: 12, own: 'p', col, el, rec, bossDmg: boss, lowDmg: low, critPlus: crit, steal, pierceLeft: pierce, pierce: pierce ? new Set() : null }); }
+    priFlair(g, p.x + ax * 10, p.y - 10 + ay * 6, c);
     sfx('mm');
   },
-  pray(e, rec) { const p = G.p; p.prayT = 2; p.prayG = SK.pray.gain[e.l]; p.inv = Math.max(p.inv, 0); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 20, col: godCol() }); sfx('heal'); if (G.map.kind === 'dungeon') credit(rec); },
+  pray(e, rec) {
+    const p = G.p, g = godK(); let gain = SK.pray.gain[e.l];
+    if (g === 'sargas') { if (!G.curOw) { const c = p.hp * bloodCost(0.06); p.hp = Math.max(1, p.hp - c); txt(p.x, p.y - 24, '-' + Math.round(c), '#d8404f'); } gain *= 1.5; }
+    if (g === 'veratia') gain *= 0.55 + rnd() * 1.1;
+    if (g === 'lyra') gain *= 1.25;
+    if (dtx().heal) gain *= Math.min(1.3, dtx().heal);
+    p.prayT = 2; p.prayG = gain; p.prayGod = g; p.inv = Math.max(p.inv, 0);
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 20, col: godCol() }); priFlair(g, p.x, p.y - 8, godCol());
+    sfx('heal'); if (G.map.kind === 'dungeon') credit(rec);
+  },
   bless(e, rec) {
-    const s = SK.bless, p = G.p;
+    const s = SK.bless, p = G.p, g = godK(); p.blessGod = g;
     if (evilPri()) { for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 80 + m.r) { m.weakT = buffDur(s.dur[e.l]); m.weakP = s.pow[e.l]; } G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 80, col: godCol() }); word(p.x, p.y - 34, '저주!', godCol()); }
     else { p.blessT = buffDur(s.dur[e.l]); p.blessP = buffPow(s.pow[e.l]); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 30, col: godCol() }); word(p.x, p.y - 34, '축복!', godCol()); }
+    // 신별 축복 효과
+    p.blessHeal = g === 'aurela' ? 1.5 : g === 'tana' ? 0.8 : 0;
+    p.blessLeech = g === 'sargas' ? 0.05 : 0;
+    p.blessMad = g === 'nahgar' ? 0.15 : 0;
+    p.blessPoi = g === 'pesta' ? 1 : 0;
+    if (g === 'lyra') { p.hasteT = Math.max(p.hasteT || 0, 3); p.hasteP = 0.15; }
+    if (g === 'asteron') p.absorb = Math.max(p.absorb || 0, maxHP() * (0.10 + (dtx().shield || 0) / 100));
+    if (g === 'aurela' && dtx().shield) p.absorb = Math.max(p.absorb || 0, maxHP() * dtx().shield / 100);
+    if (g === 'nahgar' || g === 'pesta') for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 90 + m.r) { if (g === 'nahgar') madden(m, 3.5 * (dtx().madDur || 1)); else poison(m, Math.max(1, s.pow[e.l] * 0.6 * D.powFor(G.save.lvl)), 4 * (dtx().dotDur || 1), dtx().spread ? 1 : 0); }
+    if (dtx().summon) summonAlly(rec);
+    priFlair(g, p.x, p.y - 10, godCol());
     sfx('shield'); if (G.map.kind === 'dungeon') credit(rec);
   },
-  hzone(e, rec) { const s = SK.hzone, sp = spotAt(150); G.ents.push({ k: 'hzone', x: sp.x, y: sp.y, t: 0, life: s.dur[e.l], tick: 0, ht: 0, rad: s.rad[e.l] * (1 + (info().zoneMul || 0) * 0.5), dmg: s.tick[e.l] * e.dm * (godJ() && godJ().al === 'neutral' ? 1.2 : 1) * (1 + (info().zoneMul || 0)), al: godJ() ? godJ().al : 'good', col: godCol(), el: godEl(), rec }); sfx('holy'); },
-  dawn(e, rec) { const s = SK.dawn, p = G.p, h = Math.round(maxHP() * s.heal[e.l] / 100 * healMul()); p.hp = Math.min(maxHP(), p.hp + h); p.dawnT = 5; txt(p.x, p.y - 26, '+' + h, '#ffe08a'); priFaith('aurela', h / 10); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.7, rad: 34, col: '#ffe08a' }); G.ents.push({ k: 'pillar', x: p.x, y: p.y, t: 0, life: 0.85, col: '#fff2a8', hw: 11, h: 74 }); burst(p.x, p.y - 8, 10, '#fff6c8', 20, 60, 0.6); sfx('heal'); if (G.map.kind === 'dungeon') credit(rec); },
+  hzone(e, rec) { const s = SK.hzone, sp = spotAt(150), g = godK(), p = G.p; G.ents.push({ k: 'hzone', god: g, x: sp.x, y: sp.y, t: 0, life: s.dur[e.l], tick: 0, ht: 0, rad: s.rad[e.l] * (dtx().zoneRad || 1) * (1 + (info().zoneMul || 0) * 0.5), dmg: s.tick[e.l] * e.dm * (godJ() && godJ().al === 'neutral' ? 1.2 : 1) * (1 + (info().zoneMul || 0)), al: godJ() ? godJ().al : 'good', col: godCol(), el: godEl(), rec }); priFlair(g, sp.x, sp.y - 8, godCol()); if (g === 'nahgar' && !G.curOw) { const c = p.hp * bloodCost(0.03); p.hp = Math.max(1, p.hp - c); txt(p.x, p.y - 24, '-' + Math.round(c), '#7a5ab8'); } sfx('holy'); },
+  dawn(e, rec) { const s = SK.dawn, p = G.p, h = Math.round(maxHP() * s.heal[e.l] / 100 * healMul()); p.hp = Math.min(maxHP(), p.hp + h); p.dawnT = 5; if (dtx().shield) p.absorb = Math.max(p.absorb || 0, maxHP() * dtx().shield / 100); if (dtx().cleanse) { p.slowT = 0; p.slow = 0; p.silT = 0; } txt(p.x, p.y - 26, '+' + h, '#ffe08a'); priFaith('aurela', h / 10); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.7, rad: 34, col: '#ffe08a' }); G.ents.push({ k: 'pillar', x: p.x, y: p.y, t: 0, life: 0.85, col: '#fff2a8', hw: 11, h: 74 }); burst(p.x, p.y - 8, 10, '#fff6c8', 20, 60, 0.6); sfx('heal'); if (G.map.kind === 'dungeon') credit(rec); },
   judgehammer(e, rec) { const s = SK.judgehammer, sp = spotAt(150); G.ents.push({ k: 'jhammer', x: sp.x, y: sp.y, t: 0, life: 0.6, rad: s.rad[e.l], dmg: s.dmg[e.l] * e.dm, rec }); sfx('holy'); },
   hymn(e, rec) { const s = SK.hymn, p = G.p; p.hymnT = buffDur(s.dur[e.l]); p.hymnP = buffPow(s.pow[e.l]); p.hymnFt = 0; G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.7, rad: 40, col: '#ffb3d9' }); word(p.x, p.y - 34, '♪ 용기의 찬가', '#ffb3d9'); sfx('learn'); if (G.map.kind === 'dungeon') credit(rec); },
   tentacle(e, rec) {
@@ -5901,7 +6082,7 @@ const PRI_CAST = {
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: r, col: '#d8404f' }); burst(p.x, p.y - 6, 10, '#d8404f', 30, 110, 0.6); G.shake = Math.max(G.shake, 5); sfx('boom');
   },
   dice(e, rec) {
-    const s = SK.dice, p = G.p, n = descG() === 'veratia' ? 6 : 1 + Math.floor(rnd() * 6), mul = [0.3, 0.8, 1, 1.3, 1.6, 3][n - 1], r = 46;
+    const s = SK.dice, p = G.p, roll = 1 + Math.floor(rnd() * 6), n = descG() === 'veratia' ? 6 : Math.max(dtx().diceMin || 1, roll), mul = [0.3, 0.8, 1, 1.3, 1.6, 3][n - 1], r = 46;
     word(p.x, p.y - 36, `🎲 ${n}${n === 6 ? ' 대박!' : n === 1 ? ' 꽝…' : ''}`, n === 6 ? '#ffd166' : n === 1 ? '#9a95b0' : '#9ad0ff');
     for (const m of G.mons) { if (m.dead || Math.hypot(m.x - p.x, m.y - p.y) > r + m.r) continue; credit(rec); hurt(m, s.dmg[e.l] * e.dm * mul, { el: 'arc', src: 'dice', kx: m.x - p.x, ky: m.y - p.y, kb: 20 + n * 10, critPlus: n === 6 ? 1 : 0, col: '#9ad0ff' }); }
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.45, rad: r * (0.5 + n * 0.1), col: n === 6 ? '#ffd166' : '#9ad0ff' });
@@ -5943,18 +6124,18 @@ function rankCheck() {
 }
 function priPromote(doct) {
   const s = G.save, k = rankCheck(); if (!k) return { ok: 0, why: '더 오를 등급이 없어요' }; if (!k.ok) return { ok: 0, why: '아직 서품 조건을 다 채우지 못했어요' };
-  if (k.r === 1) { if (!D.DOCT[doct]) return { ok: 0, why: '교리를 골라요' }; s.doct = doct; }
+  if (k.r === 1) { const list = D.DOCT_BY_GOD[s.god] || []; if (list.indexOf(doct) < 0) return { ok: 0, why: '이 신의 두 갈래 중 하나를 골라요' }; s.doct = doct; }
   s.prk = k.r; s.trial = 0; if (k.r === 2) s.gaze = 50;
   refreshRelic(); const p = G.p, c = godCol(); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.9, rad: 56, col: c }); burst(p.x, p.y, 10, c, 40, 110, 1);
   sfx('level'); emit('prank', { r: k.r }); emit('save'); return { ok: 1, r: k.r };
 }
 const doctCost = () => 50 * G.save.lvl;
-function setDoct(d) { const s = G.save; if (!D.DOCT[d] || prk() < 1) return { ok: 0, why: '대사제부터 교리를 정해요' }; if (s.doct === d) return { ok: 0, why: '이미 그 길이에요' }; const c = doctCost(); if (s.gold < c) return { ok: 0, why: `골드가 ${c - s.gold} 모자라요` }; s.gold -= c; s.doct = d; sfx('learn'); emit('save'); return { ok: 1, c }; }
+function setDoct(d) { const s = G.save, list = D.DOCT_BY_GOD[s.god] || []; if (list.indexOf(d) < 0 || prk() < 1) return { ok: 0, why: '대사제부터 이 신의 갈래를 정해요' }; if (s.doct === d) return { ok: 0, why: '이미 그 길이에요' }; const c = doctCost(); if (s.gold < c) return { ok: 0, why: `골드가 ${c - s.gold} 모자라요` }; s.gold -= c; s.doct = d; sfx('learn'); emit('save'); return { ok: 1, c }; }
 const pTitle = s => { s = s || G.save; const G2 = D.GODS[s.god]; if (!G2) return '견습 사제'; return `${G2.n}의 ${D.PRI_RANK[s.prk || 0].n}`; };
 const pSub = s => { s = s || G.save; return (s.prk || 0) >= 2 && D.SUB3[s.god] ? D.SUB3[s.god][s.gender === 'm' ? 1 : 0] : ''; };
 function nearestN(x, y, r, n, by) { return nearM(x, y, r).sort(by || ((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))).slice(0, n); }
 const PRI2_CAST = {
-  purify(e, rec) { const s = SK.purify, p = G.p, h = Math.round(maxHP() * s.heal[e.l] / 100 * healMul()); p.hp = Math.min(maxHP(), p.hp + h); p.inv = Math.max(p.inv, 1.5); p.slowT = 0; p.slow = 0; if (G.save.sin > 0) G.save.sin = Math.max(0, G.save.sin - 15); txt(p.x, p.y - 26, '+' + h, '#fff2a8'); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.7, rad: 30, col: '#ffffff' }); burst(p.x, p.y - 8, 12, '#ffffff', 22, 70, 0.6); sfx('heal'); if (G.map.kind === 'dungeon') credit(rec); },
+  purify(e, rec) { const s = SK.purify, p = G.p, h = Math.round(maxHP() * s.heal[e.l] / 100 * healMul()); p.hp = Math.min(maxHP(), p.hp + h); p.inv = Math.max(p.inv, 1.5); p.slowT = 0; p.slow = 0; p.silT = 0; if (dtx().shield) p.absorb = Math.max(p.absorb || 0, maxHP() * dtx().shield / 100); if (G.save.sin > 0) G.save.sin = Math.max(0, G.save.sin - 15); txt(p.x, p.y - 26, '+' + h, '#fff2a8'); G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.7, rad: 30, col: '#ffffff' }); burst(p.x, p.y - 8, 12, '#ffffff', 22, 70, 0.6); sfx('heal'); if (G.map.kind === 'dungeon') credit(rec); },
   vowlife(e, rec) { const s = SK.vowlife, p = G.p; p.lifeT = s.dur[e.l]; p.lifeP = s.hp[e.l]; G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.8, rad: 36, col: '#fff2a8' }); word(p.x, p.y - 34, '생명의 서약', '#fff2a8'); sfx('shield'); if (G.map.kind === 'dungeon') credit(rec); },
   spring(e, rec) { const s = SK.spring, sp = spotAt(150); G.ents.push({ k: 'hzone', spring: 1, x: sp.x, y: sp.y, t: 0, life: buffDur(s.dur[e.l]), tick: 0, ht: 0, hp1: 0.5, healP: s.heal[e.l] / 200, rad: 44, dmg: s.tick[e.l] * e.dm, al: 'good', col: '#ffe08a', el: 'holy', rec }); sfx('heal'); },
   chain(e, rec) {
@@ -6564,7 +6745,27 @@ function updEnts(dt) {
       if (n.hitT > 0) n.hitT -= dt; if (n.walk) n.anim += dt * 8;
       if (n.t + dt >= n.life && !n.gone) { n.gone = 1; burst(n.x, n.y, 4, '#cfe8c0', 8, 50, 0.4); }
     } else if (n.k === 'hzone') {
-      if ((n.tick -= dt) <= 0) { n.tick = 0.5; if (G.save.doct === 'mercy' && Math.hypot(G.p.x - n.x, G.p.y - n.y) < n.rad) { G.p.slowT = 0; G.p.slow = 0; } near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: n.el, src: n.spring ? 'spring' : n.altar ? 'altar' : 'hzone', dot: 1, col: n.col }); if (!m.dead && ((n.al === 'evil' && !n.altar) || G.save.doct === 'mercy')) m.slow = Math.max(m.slow || 0, 1.0); }); }
+      if ((n.tick -= dt) <= 0) {
+        n.tick = 0.5; const p = G.p, gh = n.god, inZ = Math.hypot(p.x - n.x, p.y - n.y) < n.rad;
+        if (dtx().zonePurge && inZ) { p.slowT = 0; p.slow = 0; }
+        if (inZ) {
+          if (gh === 'aurela') p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.008 * healIn());
+          if (gh === 'lyra') { p.hasteT = Math.max(p.hasteT || 0, 1); p.hasteP = 0.15; }
+          if (gh === 'tana' && p.hp < maxHP() * 0.5) p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.005 * healIn());
+        }
+        near(n.x, n.y, n.rad).forEach(m => {
+          credit(n.rec); let dd = n.dmg;
+          if (gh === 'asteron' && m.boss) dd *= 1.3;
+          if (gh === 'veratia') dd *= 1.1;
+          hurt(m, dd, { el: n.el, src: n.spring ? 'spring' : n.altar ? 'altar' : 'hzone', dot: 1, col: n.col, exec: gh === 'tana' ? 10 : 0 });
+          if (!G.curOw && gh === 'sargas' && !p.dead) p.hp = Math.min(maxHP(), p.hp + dd * 0.05 * healIn());
+          if (!m.dead) {
+            if ((n.al === 'evil' && !n.altar) || dtx().zonePurge || gh === 'ursa') m.slow = Math.max(m.slow || 0, 1.0);
+            if (gh === 'nahgar' && rnd() < 0.2) madden(m, 3 * (dtx().madDur || 1));
+            if (gh === 'pesta') poison(m, Math.max(1, dd * 0.4), 4 * (dtx().dotDur || 1), dtx().spread ? 1 : 0);
+          }
+        });
+      }
       if (n.altar && !G.curOw && !p.dead && Math.hypot(p.x - n.x, p.y - n.y) < n.rad) { p.altarT = 0.3; p.altarP = n.pow; }
       if (n.al === 'good' && (n.ht -= dt) <= 0) { n.ht = n.hp1 || 1; if (!p.dead && !G.curOw && Math.hypot(p.x - n.x, p.y - n.y) < n.rad && p.hp < maxHP()) { const h = maxHP() * (n.healP || 0.02) * healMul(); p.hp = Math.min(maxHP(), p.hp + h); priFaith('aurela', h / 10); } }
     } else if (n.k === 'jhammer') {
@@ -6572,6 +6773,17 @@ function updEnts(dt) {
       if (n.t >= 0.45 && !n.hit) { n.hit = 1; if (n.miss && n.tgt && !n.tgt.dead && !G.curOw) hurt(n.tgt, (n.tgt.mhp - n.tgt.hp) * n.miss, { el: 'holy', src: 'finaljudge', dot: 1, col: '#ffffff' }); bigBoom(n.x, n.y, n.rad, n.dmg, 'holy', '#cfe0ff', n.miss != null ? 'finaljudge' : 'judgehammer', n.rec, { stun: 1, kb: 50, shake: 6 }); G.beams.push({ x0: n.x, y0: n.y - 80, x1: n.x, y1: n.y, t: 0, life: 0.2, col: '#ffffff', w: 4 }); }
     } else if (n.k === 'tent') {
       if ((n.tick -= dt) <= 0) { n.tick = 0.4; for (const [tx, ty] of n.pts) near(tx, ty, 16).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'dark', src: 'tentacle', kx: m.x - tx, ky: m.y - ty, kb: 20, col: '#b48ae8' }); if (!m.dead && rnd() < 0.25) madden(m, 3); }); }
+    } else if (n.k === 'ally') {
+      let tg = null, bd = 200; for (const m of G.mons) { if (m.dead || m.pv) continue; const d = Math.hypot(m.x - n.x, m.y - n.y); if (d < bd) { bd = d; tg = m; } }
+      n.anim += dt * 10;
+      if (tg) {
+        n.face = tg.x >= n.x ? 1 : -1;
+        if (bd > tg.r + 4) { n.x += (tg.x - n.x) / bd * 120 * dt; n.y += (tg.y - n.y) / bd * 120 * dt; }
+        else if ((n.tick -= dt) <= 0) { n.tick = 0.7; credit(n.rec); hurt(tg, n.dmg, { el: 'phys', src: 'ally', kx: tg.x - n.x, ky: tg.y - n.y, kb: 35, melee: 1, col: '#e0a86a' }); burst(tg.x, tg.y - 4, 5, '#e0a86a', 8, 50, 0.3); }
+      } else {
+        const dx = G.p.x - n.x, dy = G.p.y - n.y, d = Math.hypot(dx, dy) || 1;
+        if (d > 22) { n.x += dx / d * 90 * dt; n.y += dy / d * 90 * dt; n.face = dx >= 0 ? 1 : -1; }
+      }
     } else if (n.k === 'rat') {
       let tg = null, bd = 160; for (const m of G.mons) { if (m.dead || m.pv) continue; const d = Math.hypot(m.x - n.x, m.y - n.y); if (d < bd) { bd = d; tg = m; } }
       n.anim += dt * 12;
@@ -6922,6 +7134,7 @@ function partyHit(peer, d) {
   for (const e of d.h) {
     if (!Array.isArray(e)) continue; const m = G.byUid[e[0] | 0], v = Number(e[1]);
     if (!m || m.dead || !(v > 0 && v < 1e7)) continue;
+    if (isPri() && dtx().party) { const cut = v * 0.12; v -= cut; if (d.ox != null) { const dx = m.x - d.ox, dy = m.y - d.oy, l = Math.hypot(dx, dy) || 1; txt(G.p.x + dx / l * 14, G.p.y - 26, '🛡', '#cfe0ff'); } }
     m.hp -= v; m.hit = 0.09; m.aggro = 1;
     if (m.lt2 && m.lt2.t < 0.2 && G.texts.includes(m.lt2)) { m.lt2.n += Math.round(v); m.lt2.s = String(m.lt2.n); } else { txt(m.x + (rnd() - 0.5) * 8, m.y - (m.boss ? 30 : 16) - 6, Math.round(v), '#9fe0ff'); m.lt2 = G.texts[G.texts.length - 1]; m.lt2.n = Math.round(v); }
     if (m.hp <= 0) kill(m);
@@ -7067,6 +7280,11 @@ function doCast(id, e, aim, slot) {
   G.castRng = !!(G.save && !G.curOw && !s.war && !s.rog);   // 마법·사제·궁수 기술만 사거리 배율
   let r; try { r = CAST[id](e, rec); } finally { G.aimOv = null; G.castRng = 0; }
   if (r === false) return;
+  // 변수의 길: 운이 크게 터지면 기술이 한 번 더 발동해요
+  if (s.pri && !G.curOw && !G.multiX && dtx().multi && id !== 'descend' && id !== 'pray' && rnd() < dtx().multi) {
+    G.multiX = 1; try { CAST[id](e, { id, done: 0 }); } catch (e2) {} G.multiX = 0;
+    word(G.p.x, G.p.y - 40, '운명이 두 번!', '#c8b0ff');
+  }
   // 끌어서 거리를 정했으면 투사체도 그 거리까지만 날아가요(0번 기본 공격은 그대로)
   if (aim && slot !== 0 && isFinite(aim.k)) {
     const kk = Math.max(0, Math.min(1, aim.k));
@@ -7148,12 +7366,16 @@ function hurt(m, dmg, o) {
   if (m.shock > 0) mult *= 1.15;
   mult *= 1 + codexBonus();
   if (!o.dot && !o.react && !G.curOw) {
-    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (descG() === 'veratia' ? 1 : 0);
-    if (rnd() < cc) { mult *= D.CRIT_MUL + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (E.critd || 0) / 100; o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
+    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
+    if (rnd() < cc) { mult *= D.CRIT_MUL + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0); o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
   }
   if (!G.curOw && !o.react) {   // 장비 축복·사제 효과
     const E = eqs(), p = G.p;
     if (E.bossDmg && (m.boss || B.undead)) mult *= 1 + E.bossDmg / 100;
+    if (dtx().boss && (m.boss || B.undead)) mult *= 1 + dtx().boss / 100;
+    if (dtx().low && m.hp < m.mhp * 0.4) mult *= 1 + dtx().low / 100;
+    if (dtx().hpSac && p.hp < maxHP() * 0.6) mult *= 1 + dtx().hpSac;
+    if (dtx().melee && o.melee) mult *= 1 + dtx().melee;
     if (E.allDmg) mult *= 1 + E.allDmg / 100;
     if (E.lowHpDmg && p.hp < maxHP() * 0.5) mult *= 1 + E.lowHpDmg / 100;
     if (E.meleeDmg && o.melee) mult *= 1 + E.meleeDmg / 100;
@@ -7186,8 +7408,10 @@ function hurt(m, dmg, o) {
   if (!o.dot && !o.react && o.src && dmg > (G.save.best || 0)) { G.save.best = dmg; G.save.bestSp = o.src; }
   if (!G.curOw && ((o.war && info().drainAll) || eqs().drainAll)) { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * ((o.war ? info().drainAll || 0 : 0) + (eqs().drainAll || 0) / 100) * healIn()); }
   if (!G.curOw && descG() === 'sargas') { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * 0.3 * healIn()); }
+  if (!G.curOw && dtx().steal) { const p = G.p; if (p && !p.dead) p.hp = Math.min(maxHP(), p.hp + dmg * dtx().steal * healIn()); }
+  if (!G.curOw && !o.dot && el === 'holy' && dtx().burn && !m.dead) { m.burn = Math.max(m.burn || 0, 3); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(dmg * 0.08))); }
   if (!G.curOw && G.p && G.p.frenzyT > 0 && o.melee) { const p2 = G.p; p2.hp = Math.min(maxHP(), p2.hp + dmg * 0.22 * healIn()); }
-  if (!G.curOw && !m.boss && m.hp > 0 && (eqs().execute || o.exec || descG() === 'tana') && m.hp < m.mhp * Math.max(eqs().execute || 0, o.exec || 0, descG() === 'tana' ? 30 : 0) / 100) { m.hp = 0; word(m.x, m.y - 22, '거둠!', '#b8c0d0'); if (o.exec) { priFaith('tana', 3); G.p.souls = Math.min(5, (G.p.souls || 0) + 1); } }
+  if (!G.curOw && !m.boss && m.hp > 0 && (eqs().execute || o.exec || descG() === 'tana' || dtx().execute) && m.hp < m.mhp * Math.max(eqs().execute || 0, o.exec || 0, descG() === 'tana' ? 30 : 0, dtx().execute || 0) / 100) { m.hp = 0; word(m.x, m.y - 22, '거둠!', '#b8c0d0'); if (o.exec) { priFaith('tana', 3); G.p.souls = Math.min(5, (G.p.souls || 0) + 1); } }
   if (el === 'dark') { const J = job(), dr = ((J && J.drain) || 0) + (job2() === 'warlock' ? 0.05 : 0) + (info().drain || 0) + (eqs().drain || 0) / 100; if (dr) { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * dr); } }
   if (!o.col && el) o.col = EL_COL[el];
   if (!o.dot || m.hit < -0.25) m.hit = 0.09;
@@ -7206,6 +7430,12 @@ function kill(m) {
   if (job3() === 'lava' && m.burn > 0) { const bd = Math.round(18 * D.powFor(G.save.lvl)); G.rings.push({ x: m.x, y: m.y, t: 0, life: 0.35, rad: 28, col: '#ff6a2a' }); burst(m.x, m.y, 6, '#ff8a2a', 14, 80, 0.5); for (const o2 of G.mons) if (!o2.dead && o2 !== m && Math.hypot(o2.x - m.x, o2.y - m.y) < 28 + o2.r) { hurt(o2, bd, { el: 'fire', src: 'lava', react: 1, col: '#ff8a2a' }); if (!o2.dead) applyStatus(o2, 'fire', bd, {}); } }
   if (job3() === 'necro' && m.curse > 0 && rnd() < 0.3 && G.ents.filter(n => n.k === 'skel').length < 8) spawnSkel(m.x, m.y, Math.round(12 * D.powFor(G.save.lvl)), 4, null);
   if (isPri()) priKill(m);
+  if (isPri() && dtx().soulHeal && G.p && !G.p.dead) { G.p.hp = Math.min(maxHP(), G.p.hp + maxHP() * dtx().soulHeal * healIn()); }
+  if (isPri() && dtx().soulBurst && !G.curOw && !m.pv) {
+    const sd = Math.round(18 * D.powFor(G.save.lvl) * (dtx().dmg || 1));
+    G.rings.push({ x: m.x, y: m.y - 2, t: 0, life: 0.4, rad: 34, col: '#b8c0d0' }); burst(m.x, m.y - 6, 8, '#cfd6e0', 14, 80, 0.5);
+    for (const o2 of G.mons) if (o2 !== m && !o2.dead && !o2.pv && Math.hypot(o2.x - m.x, o2.y - m.y) < 40 + o2.r) hurt(o2, sd, { el: 'dark', src: 'soulburst', react: 1, col: '#b8c0d0' });
+  }
   { const kh = eqs().killHeal; if (kh && G.p && !G.p.dead) { const h = maxHP() * kh / 100 * healIn(); G.p.hp = Math.min(maxHP(), G.p.hp + h); } }
   if (m.poison > 0 && m.poisonS) spreadPoison(m);
   const s = G.save; s.kills++; s.vlKills++;
@@ -7261,10 +7491,10 @@ function hurtPlayer(dmg, from) {
   if (isBow() && info().dodge && rnd() < info().dodge) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.25; return; }
   if (isRogue()) { const ev = (info().dodge || 0) + (p.evadeT > 0 ? (p.evadeP || 0) : 0); if (ev && rnd() < ev) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.28; burst(p.x, p.y, 6, '#bff5dc', 6, 40, 0.3); return; } }
   if (isWar()) rageAdd(8);
-  if (isPri()) { if (p.beastT > 0) dmg *= 0.85; if (p.blessT > 0 && !evilPri()) dmg *= 1 - p.blessP / 200; if (apoOn()) dmg *= 1.1; if (descG() === 'aurela') dmg *= 0.5; if (p.rebT > 0) dmg *= 0.4; }
+  if (isPri()) { if (p.beastT > 0) dmg *= 0.85; if (p.blessT > 0 && !evilPri()) dmg *= 1 - p.blessP / 200; if (apoOn()) dmg *= 1.1; if (descG() === 'aurela') dmg *= 0.5; if (p.rebT > 0) dmg *= 0.4; if (dtx().taken) dmg *= dtx().taken; }
   if (G.curse && G.curse.take) dmg *= G.curse.take;
   if (p.aegisT > 0) dmg *= 1 - Math.min(60, p.aegisG || 0) / 100;
-  dmg = Math.max(1, Math.round(dmg * (1 - Math.min(50, (eqs().def || 0) + (info().def || 0) + ((job() || {}).def || 0) + (j2J().def || 0) + (isWar() ? D.WAR_BASE.def : 0) + (p.tauntT > 0 ? p.tauntG : 0) + (G.ents.some(n => n.k === 'golem' && !n.ow) ? 15 : 0) + turtleGuard()) / 100)));
+  dmg = Math.max(1, Math.round(dmg * (1 - Math.min(50, (eqs().def || 0) + (info().def || 0) + ((job() || {}).def || 0) + (j2J().def || 0) + (isWar() ? D.WAR_BASE.def : 0) + (p.tauntT > 0 ? p.tauntG : 0) + (G.ents.some(n => n.k === 'golem' && !n.ow) ? 15 : 0) + turtleGuard() + (dtx().def || 0)) / 100)));
   if (p.aegisT > 0 && from && from.hp != null && !from.dead) {
     const back = Math.max(1, Math.round(dmg * (p.aegisR || 0.5)));
     hurt(from, back, { el: 'phys', src: 'aegis', react: 1, kx: from.x - p.x, ky: from.y - p.y, kb: 40, col: '#8fc8ff' });
@@ -7860,7 +8090,20 @@ function updShots(dt) {
         if (m.dead || (s.pierce && s.pierce.has(m))) continue;
         if (Math.hypot(m.x - s.x, m.y - s.y) < m.r + (s.pet || s.k === 'mm' || s.k === 'blade' ? s.r : s.r * 1.3) + 2) {
           credit(s.rec);
-          if (s.k === 'hbolt') { hurt(m, s.dmg, { el: s.el, src: 'hbolt', kx: s.vx, ky: s.vy, kb: 25, col: s.col[0] }); burst(s.x, s.y, s.z, s.col[0], 6, 40, 0.3); if (s.pierceLeft > 0) { s.pierceLeft--; s.pierce = s.pierce || new Set(); s.pierce.add(m); continue; } dead = true; break; }
+          if (s.k === 'hbolt') {
+            const md = s.mods || {};
+            hurt(m, s.dmg, { el: s.el, src: 'hbolt', kx: s.vx, ky: s.vy, kb: 25, col: s.col[0], bossDmg: s.bossDmg || 0, lowDmg: s.lowDmg || 0, critPlus: s.critPlus || 0, steal: s.steal || 0 });
+            if (!m.dead && !G.curOw && G.p && !G.p.dead) {
+              const p2 = G.p;
+              if (md.heal) { const h = maxHP() * md.heal * healIn(); p2.hp = Math.min(maxHP(), p2.hp + h); txt(p2.x, p2.y - 30, '+' + Math.max(1, Math.round(h)), '#ffe08a'); }
+              if (md.mad && rnd() < md.mad) madden(m, 3 * (md.madDur || 1));
+              if (md.poison) poison(m, Math.max(1, s.dmg * 0.3), 4 * (dtx().dotDur || 1), dtx().spread ? 1 : 0);
+            }
+            burst(s.x, s.y, s.z, s.col[0], 6, 40, 0.3);
+            if (s.skin) burst(m.x, m.y - 4, 4, s.col[0], 6, 34, 0.35);
+            if (s.pierceLeft > 0) { s.pierceLeft--; s.pierce = s.pierce || new Set(); s.pierce.add(m); continue; }
+            dead = true; break;
+          }
           if (s.k === 'refl' || s.k === 'swave' || s.k === 'bwave') { s.pierce = s.pierce || new Set(); s.pierce.add(m); hurt(m, s.dmg, { el: 'phys', src: s.k === 'refl' ? 'parry' : s.k === 'bwave' ? 'slash' : 'swordwind', kx: s.vx, ky: s.vy, kb: 40, war: 1, col: '#ffffff' }); burst(s.x, s.y, s.z, '#e9fbff', 5, 50, 0.3); if (s.k === 'refl') { dead = true; break; } continue; }
           if (s.pet) {
             hurt(m, s.dmg, { el: s.el, kx: s.vx, ky: s.vy, kb: s.k === 'prock' ? 60 : 20, stun: s.stunP && rnd() < s.stunP ? 0.6 : 0 });
@@ -8008,7 +8251,7 @@ function interact() {
 }
 function revive() { G.deadShown = 0; toVillage('dead'); emit('save'); }
 
-return { setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookWeapon, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5 };
+return { setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookWeapon, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -8748,6 +8991,7 @@ function drawEntAir(n, t) {
     ctx.fillRect(X - hw * 1.6, Y - 1, hw * 3.2, 2); ctx.fillRect(X - 1, Y - hw * 1.6, 2, hw * 3.2);
     ctx.globalAlpha = 1; return; }
   if (n.k === 'jhammer' && !n.hit) { const k = Math.min(1, n.t / 0.45), y = n.y - 90 * (1 - k) - 10; F(n.x - 1, y - 14, 2, 12, '#8a6a3a'); F(n.x - 6, y - 4, 12, 7, '#cfe0ff'); F(n.x - 6, y - 4, 12, 1, '#ffffff'); F(n.x - 6, y + 2, 12, 1, '#8a96b8'); return; }
+  if (n.k === 'ally') { const x = n.x, y = n.y, f = n.face || 1, st = Math.floor(n.anim) % 2; shadow(x, y, 7, 2); ell(x, y - 4, 7, 3.6, '#8a6a3a', '#1b1424', 0.6); ell(x + f * 5, y - 7, 3, 2.6, '#a8825a', '#1b1424', 0.5); F(x + f * 7 - 1, y - 8, 2, 2, '#ffd166'); F(x - f * 6 - (f > 0 ? 4 : 0), y - 8 - st * 2, 4, 1, '#a8825a'); F(x - 1, y - 11, 2, 1, '#e0a86a'); if (Math.floor(n.anim * 2) % 3 === 0) F(x, y - 15, 1, 1, '#ffe08a'); return; }
   if (n.k === 'rat') { const x = n.x, y = n.y, f = n.face || 1, st = Math.floor(n.anim) % 2; shadow(x, y, 4, 1.5); ell(x, y - 2, 3.5, 2.2, '#6a6a5a', '#1a1a14', 0.6); F(x + f * 3 - 1, y - 3, 2, 2, '#7a7a6a'); F(x + f * 4, y - 3, 1, 1, '#ff5a5a'); F(x - f * 4 - (f > 0 ? 3 : 0), y - 1 - st, 3, 1, '#c8a0a0'); if (Math.floor(n.anim * 2) % 3 === 0) F(x - 1, y - 7, 1, 1, '#8fbf4a'); return; }
   if (n.k === 'gate') { for (const m of n.tg) { if (m.dead) continue; const k = 1 - n.t / n.life; ctx.globalAlpha = 0.6 + Math.sin(t * 12) * 0.3; F(m.x - 2, m.y - 26, 4, 3, '#e8ecf0'); F(m.x - 1, m.y - 25, 1, 1, '#1a1424'); F(m.x + 1, m.y - 25, 1, 1, '#1a1424'); F(m.x - 1, m.y - 23, 3, 1, '#b8c0d0'); ctx.globalAlpha = 1; F(m.x - 5, m.y - 20, 10 * k, 1, '#b8c0d0'); } return; }
   if (n.k === 'tent') { const fade = Math.min(1, n.t / 0.25, (n.life - n.t) / 0.3) || 0; ctx.globalAlpha = fade;
@@ -9291,7 +9535,8 @@ function charJobInfo(c) {
     const g = c.god && D.GODS[c.god];
     const rkObj = c.priRank && D.PRI_RANK && D.PRI_RANK[c.priRank];
     const rk = rkObj ? (typeof rkObj === 'string' ? rkObj : rkObj.n || '') : '';
-    const jn = g ? `${g.n} ${rk || '사제'}` : (rk || C.start || '수련 사제');
+    const dd = (c.priRank || 0) >= 1 && c.doct && D.DOCT[c.doct] && (!c.god || D.DOCT[c.doct].god === c.god) ? D.DOCT[c.doct] : null;
+    const jn = g ? `${g.n} ${rk || '사제'}${dd ? ' · ' + dd.n : ''}` : (rk || C.start || '수련 사제');
     return { cls, n: jn, ic: g ? g.ic : C.ic };
   }
   const J = (c.job3 && D.JOB3[c.job3]) || (c.job2 && D.JOB2[c.job2]) || (c.job && D.JOBS[c.job]);
@@ -10191,7 +10436,35 @@ function retryServerSave() {
   initServerSave();
 }
 
-const ICON = {}; const icon = id => ICON[id] || (ICON[id] = SP.dataURL(HD.of(SP.icons()[SK[id].ic]), 2));
+const ICON = {};
+// 신별 아이콘 색: 기본 신성 아이콘의 금빛을 모시는 신의 색으로 물들여요
+const PRI_ICONS = { hbolt: 1, pray: 1, bless: 1, hzone: 1 };
+const hex2rgb = h => { const v = parseInt(h.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+function tintIcon(c, col) {
+  const w = c.width, h = c.height, o = SP.cv(w, h), x = o.getContext('2d');
+  x.drawImage(c, 0, 0);
+  const img = x.getImageData(0, 0, w, h), a = img.data, rgb = hex2rgb(col);
+  const wht = k => [Math.round(255 + (rgb[0] - 255) * k), Math.round(255 + (rgb[1] - 255) * k), Math.round(255 + (rgb[2] - 255) * k)];
+  const dk = k => [Math.round(rgb[0] * k), Math.round(rgb[1] * k), Math.round(rgb[2] * k)];
+  const map = { '#fff2a8': wht(0.55), '#ffe08a': wht(0.25), '#ffd166': rgb, '#c8a040': dk(0.72), '#5a5030': dk(0.42) };
+  for (let i = 0; i < a.length; i += 4) {
+    if (!a[i + 3]) continue;
+    const k = '#' + [a[i], a[i + 1], a[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
+    const m = map[k]; if (!m) continue;
+    a[i] = m[0]; a[i + 1] = m[1]; a[i + 2] = m[2];
+  }
+  x.putImageData(img, 0, 0);
+  return o;
+}
+const icon = id => {
+  const g = PRI_ICONS[id] && GM.godK() ? GM.godK() : '';
+  const key = id + (g ? '#' + g : '');
+  if (ICON[key]) return ICON[key];
+  let c = SP.icons()[SK[id].ic];
+  if (g) c = tintIcon(c, D.PRI_SKIN[g].c);
+  return (ICON[key] = SP.dataURL(HD.of(c), 2));
+};
+const skCol = id => (PRI_ICONS[id] && GM.godK()) ? D.PRI_SKIN[GM.godK()].c : (D.COLS[SK[id].col] || [0, '#fff2a8'])[1];
 const FACE = {}; const face = (id, v, g, lk) => { const k = id + v + (g || '') + (lk || ''); if (FACE[k]) return FACE[k]; const src = HD.of(CH.get(id, v, g, lk).r[0], HD.CHAR), c = SP.cv(40, 32); c.getContext('2d').drawImage(src, 0, -3); return (FACE[k] = SP.dataURL(c, 2)); };
 const portrait = () => face('teacher', 0);
 const isWar = () => !!(G.save && G.save.cls === 'war');
@@ -10406,7 +10679,7 @@ function talkStatue(g) {
   const mine = s.god === g, turned = s.apo && s.apo.from === g && Date.now() < s.apo.until, btns = [];
   let text = godCard(g);
   if (mine) {
-    const sub = GM.pSub(), D2 = s.doct ? D.DOCT[s.doct] : null, AS = D.AL_STEP[G2.al];
+    const sub = GM.pSub(), D2 = GM.doctE(), AS = D.AL_STEP[G2.al];
     text += `<div class="note2"><b style="color:${G2.c}">${GM.pTitle()}</b>${sub ? ` · <i>${sub}</i>` : ''}${D2 ? ` · ${D2.ic} ${D2.n}` : ''}<br><span class="muted">${D.AL_N[G2.al]}: ${AS.d}</span></div>`;
     text += `<div class="note2">${faithLine()}${s.apo && s.apo.n > 0 ? `<br><span class="evil">버림받은 자: 던전 ${s.apo.n}층을 더 내려가야 풀려요</span>` : ''}</div>`;
     const rc = GM.rankCheck();
@@ -10444,9 +10717,9 @@ function rankDlg(g) {
   dlg({ who, text: `${head}<br>${list}`, btns: [{ t: '🌟 서품 받기', pri: 1, cb: () => { const r = GM.priPromote(); if (!r.ok) toast(r.why); } }, { t: '다음에', cb: () => talkStatue(g) }] });
 }
 function doctDlg(g, change) {
-  const G2 = D.GODS[g], s = G.save, who = `${G2.ic} ${G2.n}의 신상`;
-  dlg({ who, text: `${change ? `교리를 바꾸면 🪙${GM.doctCost()}을 바쳐야 해요.<br>` : `<b>${G2.n}의 대사제</b>로 서품해요. 어떤 길을 걸을까요?<br><span class="muted">교리는 나중에 신전에서 바꿀 수 있어요</span><br>`}${Object.entries(D.DOCT).map(([k, d]) => `<div class="gcard" style="--gc:${k === 'mercy' ? '#9ad0ff' : '#ff8a6a'}"><b>${d.ic} ${d.n}</b>${s.doct === k ? ' <span class="muted">(지금)</span>' : ''}<br>${d.d}</div>`).join('')}`,
-    btns: [...Object.entries(D.DOCT).filter(([k]) => !change || s.doct !== k).map(([k, d]) => ({ t: `${d.ic} ${d.n}`, pri: 1, cb: () => { const r = change ? GM.setDoct(k) : GM.priPromote(k); if (!r.ok) toast(r.why); else if (change) { toast(`${d.ic} ${d.n}(으)로 바꿨어요`); talkStatue(g); } } })), { t: '그만두기', cb: () => talkStatue(g) }] });
+  const G2 = D.GODS[g], s = G.save, who = `${G2.ic} ${G2.n}의 신상`, list = D.DOCT_BY_GOD[g] || [], cur = GM.doctE(), curK = cur ? cur.k : -1;
+  dlg({ who, text: `${change ? `교리를 바꾸면 🪙${GM.doctCost()}을 바쳐야 해요.<br>` : `<b>${G2.n}의 대사제</b>로 서품해요. 어떤 길을 걸을까요?<br><span class="muted">교리는 나중에 신전에서 바꿀 수 있어요</span><br>`}${list.map(kk => { const d = D.DOCT[kk]; return `<div class="gcard" style="--gc:${d.c}"><b>${d.ic} ${d.n}</b>${curK === d.k ? ' <span class="muted">(지금)</span>' : ''}<br>${d.d}</div>`; }).join('')}`,
+    btns: [...list.filter(kk => !change || D.DOCT[kk].k !== curK).map(kk => { const d = D.DOCT[kk]; return { t: `${d.ic} ${d.n}`, pri: 1, cb: () => { const r = change ? GM.setDoct(kk) : GM.priPromote(kk); if (!r.ok) toast(r.why); else if (change) { toast(`${d.ic} ${d.n}(으)로 바꿨어요`); talkStatue(g); } else { talkStatue(g); } } }; }), { t: '그만두기', cb: () => talkStatue(g) }] });
 }
 // 신성 강화(축복)
 let blessG = null, blessSl = null;
@@ -10798,7 +11071,7 @@ function detailHTML(id) {
   else if (!mx) btns += `<button class="btn pri" data-learn="1"${c.ok ? '' : ' disabled'}>${l ? '⬆ 강화' : '✨ 배우기'} · 1포인트</button>`;
   if (l && !s.passive) btns += `<button class="btn" data-slotpick="1">${inSlot ? '슬롯 옮기기' : '슬롯에 넣기'}</button>`;
   const why = !c.ok && !mx ? c.why : '';
-  return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${D.COLS[s.col][1]}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
+  return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${skCol(id)}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
   <p>${s.d}</p>
   <div class="cmp">${e ? `<div><span>지금</span>${fmtE(e)}</div>` : ''}${first ? `<div class="nx"><span>배우면</span>${fmtE(first)}</div>` : ''}${en ? `<div class="nx"><span>강화하면</span>${fmtE(en)}</div>` : ''}${mx ? '<div><span>최고 강화!</span></div>' : ''}</div>
   ${!s.passive && s.cost ? '<div class="hintline">강화할수록 세지지만 마나가 더 들어요 · 숙련도가 오르면 마나와 재사용 시간이 줄어요</div>' : ''}
@@ -11670,7 +11943,7 @@ function onEvents() {
       case 'offered': toast(`⛩️ 제물을 바쳤어요 · 경험치 <b class="gold">+${e.xp}</b>${e.gold ? ` · 🪙${e.gold} 챙김` : ''}${e.kept ? ` · 🎒${e.kept}개 가방에` : ''}`, 2000); break;
       case 'faith': { const G2 = D.GODS[G.save.god]; banner(`${G2 ? G2.ic : '🙏'} 신앙 ${e.tier}단계!`, e.tier === 1 ? `${G2 ? G2.n + '의 기술 ' + SK[G2.skill].n + '을(를)' : '신의 기술을'} 신상 앞에서 배울 수 있어요` : e.tier === 5 ? '대사제 서품 조건 하나를 채웠어요 · 신의 기술 +4%' : e.tier === 8 ? '대신관 서품 조건 하나를 채웠어요 · 신의 기술 +4%' : `신의 기술 +4% · 신성력 −1.5% · ${G2 ? D.AL_STEP[G2.al].d : ''}`, 2800); AU.sfx('level'); break; }
       case 'sin': { const G2 = D.GODS[G.save.god]; if (G2) toast(`😠 ${G2.n}께서 불쾌해하세요 <span class="muted">· ${e.why} · ${Math.round(G.save.sin)}/100</span>`, 1800); break; }
-      case 'prank': { const s = G.save, G2 = D.GODS[s.god], sub = GM.pSub(), D2 = D.DOCT[s.doct]; banner(`${e.r === 1 ? '🎓' : '🌟'} ${GM.pTitle()}`, (sub ? sub + ' · ' : '') + (e.r === 1 ? `${D2.ic} ${D2.n} · 성물 ${G2.relic[1]} · 신상 앞에서 새 기술을 배워요` : `성물 ${G2.relic[2]} · 강림이 열렸어요`), 3800); setHudName(); hud.lk = ''; break; }
+      case 'prank': { const s = G.save, G2 = D.GODS[s.god], sub = GM.pSub(), D2 = GM.doctE(); banner(`${e.r === 1 ? '🎓' : '🌟'} ${GM.pTitle()}`, (sub ? sub + ' · ' : '') + (e.r === 1 ? `${D2 ? D2.ic + ' ' + D2.n + ' · ' : ''}성물 ${G2.relic[1]} · 신상 앞에서 새 기술을 배워요` : `성물 ${G2.relic[2]} · 강림이 열렸어요`), 3800); setHudName(); hud.lk = ''; break; }
       case 'gaze': banner('👁️ 신의 시선이 가득 찼어요', '강림을 쓸 수 있어요', 2200); break;
       case 'descend': banner(`👁️ ${D.GODS[e.g].n} 강림!`, D.DESC[e.g], 2600); break;
       case 'wrath': banner('⚡ 신의 침묵', `신앙 −${e.loss} · 10초 동안 신의 기술을 못 써요 · 신전에서 속죄할 수 있어요`, 3000); break;
