@@ -13752,6 +13752,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       R.store.load(Q.get('restore') ? ORIG : ACCT);
       if (Q.get('restore')) { document.title = 'restored'; return; }
       [900, 1500, 2200, 3000, 3800, 4600].forEach(function (ms) { setTimeout(function () { try { var d = document.getElementById('dlg'); if (d && !d.hidden) { var b = d.querySelector('.btn.pri') || d.querySelector('.btn'); if (b) b.click(); } } catch (e) { } }, ms); });
+      if (Q.get('seq')) {
+        var steps = JSON.parse(Q.get('seq')), si = 0, stepMs = +(Q.get('step') || 2600);
+        function runStep() {
+          if (si >= steps.length) { document.title = 'SEQ DONE'; return; }
+          var st = steps[si++], cc = ACCT.chars[st[0]];
+          try {
+            R.begin(cc);
+            var mp = st[4] || 'field';
+            if (mp === 'field') R.GM.enterField();
+            else if (mp === 'floor') R.GM.enterFloor(st[5] || 3, 'cave', null);
+            else if (mp === 'holy') R.GM.toHolyCity('warp');
+            var ids = st[1].split(',').map(function (x) { return x.split('@')[0]; });
+            ids.forEach(function (id) { R.G.save.skills[id] = 5; });
+            R.G.save.slots = ids.concat([null, null, null, null, null, null, null, null]).slice(0, 8);
+            if (st[6]) { R.G.p.x = st[6] * 16; R.G.p.y = st[7] * 16; }
+            R.G.cam.x = R.G.p.x + (+(st[8]) || 0); R.G.cam.y = R.G.p.y + (+(st[9]) || 0);
+            var tick = setInterval(function () {
+              R.G.cds = {}; R.G.p.chan = null; R.G.p.mp = R.GM.maxMP(); R.G.p.hp = R.GM.maxHP(); R.G.save.gaze = 100;
+              R.GM.tryCast(0, { x: +(st[2] || 1), y: +(st[3] || 0) });
+            }, 420);
+            setTimeout(function () { clearInterval(tick); runStep(); }, stepMs);
+          } catch (e) { document.title = 'SEQERR ' + e.message; }
+        }
+        setTimeout(runStep, 3200);
+        return;
+      }
       var acct = ACCT, idx = +(Q.get('c') || 0), c = acct.chars[idx] || acct.chars[0];
       R.begin(c);
       var map = Q.get('map') || '';
