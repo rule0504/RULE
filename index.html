@@ -8777,13 +8777,18 @@ const RT = (() => {
       stale: () => !!joined && (Date.now() - (lastMsg || joinedAt) > 70000),
       stats: () => ({ joined, connected, gen, msg: msgN, last: lastMsg ? Date.now() - lastMsg : -1, closed, id: myId }),
       reconnect,
-      // 접속 정보(프레즌스) + 최신 위치(브로드캐스트)를 합쳐서 돌려줘요
+      // 접속 정보(프레즌스) + 최신 위치(브로드캐스트)를 합쳐서 돌려줘요.
+      // 위치 브로드캐스트에는 이름·직업·자리까지 다 들어 있어서, 프레즌스가 늦어도 바로 보여요.
       peers() {
         const out = [Object.assign(who(myId), { presence: myPres, updatedAt: Date.now() })];
-        for (const [id, v] of pres) {
-          if (id === myId) continue;
-          const pc = posAt.get(id), fresh = pc && Date.now() - pc.t < 9000;
-          out.push(Object.assign(who(id), { presence: Object.assign({}, v.presence, fresh ? pc.d : null), updatedAt: fresh ? pc.t : v.updatedAt }));
+        const ids = new Set();
+        for (const id of pres.keys()) if (id !== myId) ids.add(id);
+        for (const id of posAt.keys()) if (id !== myId) ids.add(id);
+        for (const id of ids) {
+          const v = pres.get(id), pc = posAt.get(id);
+          const fresh = pc && Date.now() - pc.t < 9000;
+          if (!v && !fresh) continue;
+          out.push(Object.assign(who(id), { presence: Object.assign({}, v ? v.presence : null, fresh ? pc.d : null), updatedAt: fresh ? pc.t : (v ? v.updatedAt : 0) }));
         }
         return out;
       },
