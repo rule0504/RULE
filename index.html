@@ -566,8 +566,11 @@ em.cnt{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;borde
 .clb span{font-size:22px}.clb b{font-size:14px}.clb small{font-size:10.5px;color:#b8a8d8;line-height:1.35}.clb.on{background:#3a2a5a;box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #ffd166}
 .bar.rage{height:8px;margin-top:2px}.bar.rage i{background:linear-gradient(90deg,#e86a12,#ff9a2e)}.bar.rage span{font-size:9px;line-height:8px}.bar.rage.on i{background:linear-gradient(90deg,#ff5e1a,#ff2a2a);animation:rg .4s infinite alternate}@keyframes rg{to{filter:brightness(1.4)}}
 
-#bSwap.swp{width:44px;height:44px;font-size:20px;border:2px solid #e0a8ff;background:rgba(62,32,92,.92);box-shadow:0 0 12px rgba(224,168,255,.55),inset 0 0 10px rgba(224,168,255,.25);position:relative}
-#bSwap.swp::after{content:'전환';position:absolute;left:0;right:0;bottom:1px;font-size:9px;letter-spacing:1px;color:#f0dcff;text-shadow:0 1px 0 #1a1024}
+/* 카드 ↔ 레이피어 전환: 스킬 부채꼴(0번 평타 + 스킬 버튼들) 바로 왼쪽 위 바깥에 붙인다 */
+#skills #bSwap{position:absolute;left:8px;top:13px;width:46px;height:46px;box-sizing:border-box;padding:0 0 9px;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;border:2px solid #e0a8ff;background:radial-gradient(circle at 40% 35%,#4d3678,#2a1c40);box-shadow:inset 0 0 0 2px rgba(224,168,255,.45),0 3px 0 rgba(0,0,0,.45),0 0 12px rgba(224,168,255,.5);font:inherit;font-size:19px;line-height:1;color:#f0dcff}
+#skills #bSwap[hidden]{display:none}
+#skills #bSwap::after{content:'전환';position:absolute;left:0;right:0;bottom:3px;font-size:9px;letter-spacing:.5px;color:#f0dcff;text-shadow:0 1px 0 #1a1024}
+#skills #bSwap:active{transform:scale(.94);box-shadow:inset 0 0 0 2px #ffd166,0 0 14px rgba(224,168,255,.7)}
 .bar.rage.pri i{background:linear-gradient(90deg,#c8a040,#fff2a8)}.bar.rage.pri.on i{background:linear-gradient(90deg,#5a4a6a,#8a7a9a);animation:none}
 .bar.rage.rog i{background:linear-gradient(90deg,#6a44b0,#c9a8ff)}.bar.rage.rog.on i{background:linear-gradient(90deg,#8a5ad8,#f1e6ff);animation:rg .4s infinite alternate}
 .bar.rage.bow i{background:linear-gradient(90deg,#2f8a3a,#7fe07a)}.bar.rage.bow.on i{background:linear-gradient(90deg,#4fd06a,#c8ffd8);animation:rg .4s infinite alternate}
@@ -614,7 +617,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
 <canvas id="cv"></canvas>
 <div id="ctl" hidden>
   <div id="dpad"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><b></b></div>
-  <div id="skills"><button class="sk s0" aria-label="마법 1"></button><button class="sk s1" aria-label="마법 2"></button><button class="sk s2" aria-label="마법 3"></button><button class="sk s3" aria-label="마법 4"></button><button class="sk s4" aria-label="마법 5"></button><button class="sk s5" aria-label="마법 6"></button><button class="sk s6" aria-label="마법 7"></button><button class="sk s7" aria-label="마법 8"></button></div>
+  <div id="skills"><button id="bSwap" class="swp" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button class="sk s0" aria-label="마법 1"></button><button class="sk s1" aria-label="마법 2"></button><button class="sk s2" aria-label="마법 3"></button><button class="sk s3" aria-label="마법 4"></button><button class="sk s4" aria-label="마법 5"></button><button class="sk s5" aria-label="마법 6"></button><button class="sk s6" aria-label="마법 7"></button><button class="sk s7" aria-label="마법 8"></button></div>
   <div id="pots"><button class="pot" id="pHp" aria-label="체력 물약"><img alt=""><b>0</b></button><button class="pot" id="pMp" aria-label="마나 물약"><img alt=""><b>0</b></button></div>
   <button id="act" hidden></button>
 </div>
@@ -628,7 +631,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div class="nx" id="hNext"></div>
   </div>
   <div id="tr">
-    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bSwap" class="swp" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
+    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
     <div id="hLoc">🏠 마을</div>
     <div id="hGold">🪙 <b id="hG">0</b></div>
     <button id="hQuest" hidden></button>
@@ -6455,7 +6458,8 @@ const ROG_CAST = {
     if (rap) { p.cardCombo = 0;
       const { ax, ay } = aimAt(85), second = p.combo === 1;
       const reach = 38 * wp2.reach * (second ? 1.1 : 1), dmg = s.dmg[e.l] * e.dm * wp2.dmg * 1.05 * (second ? 1.25 : 1);
-      thrustFx(p.x, p.y, ax, ay, reach, second ? 2.8 : 2.0, second ? '#ffffff' : '#ffe08a', 1);
+      // 세검 평타: 창날을 얇게(2타도 1.5 이하) · 끝 가시/파편 없음
+      thrustFx(p.x, p.y, ax, ay, reach, second ? 1.5 : 1.15, second ? '#ffffff' : '#ffe08a', 0, undefined, 1);
       const hits = meleeArc(p.x, p.y - 2, ax, ay, reach, 0.36 * wp2.half + 0.36, dmg, { src: 'toss', rec, kb: second ? 30 : 16, critPlus: 0.05 });
       if (hits > 0 && !G.curOw) { cpAdd(second ? 2 : 1); }
       sfx('zap');
@@ -6486,9 +6490,12 @@ const ROG_CAST = {
     p.face = ax >= 0 ? 1 : -1; p.aimX = ax; p.aimY = ay;
     const base = Math.atan2(ay, ax);
     let total = 0;
+    const FC = ['#ffe08a', '#ffb3d9', '#ffffff'];   // 금빛 · 장미빛 · 백색
     for (let i = 0; i < n; i++) {
-      const a = base + Math.sin(i * 2.1) * 0.05, w = 36 + i * 11;
-      thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), w, 1.6 + (i % 2) * 0.6, i % 2 ? '#ffb3d9' : '#ffe08a', i === n - 1);
+      const a = base + Math.sin(i * 2.1) * 0.05, w = 42 + i * 9;
+      // 세검 다단 찌르기: 가늘고 날카로운 직선(1.2~1.45) · 끝 가시/파편 없음
+      thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), w, 1.2 + (i % 2) * 0.25, FC[i % 3], 0, undefined, 1);
+      const sl = G.slashes[G.slashes.length - 1]; if (sl) sl.life = 0.13;
       total += meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), w, 0.36, dmg, { src: 'fleuret', rec, kb: 10, critPlus: 0.06, stop: 0.02 });
     }
     if (total > 0) { cpAdd(1); G.hitStop = Math.max(G.hitStop || 0, 0.08); G.shake = Math.max(G.shake, 3.4); }
