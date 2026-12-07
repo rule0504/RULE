@@ -6252,15 +6252,15 @@ const WAR2_CAST = {
       const aPos = i / 14 * 6.283 + (rnd() - 0.5) * 0.34, rad = 22 + rnd() * 40;
       const ox = cx + Math.cos(aPos) * rad, oy = cy + Math.sin(aPos) * rad * 0.72;
       const cc = pal[i % 3];
-      nan.push({ ox, oy, a2: aPos + 1.5708 + (rnd() - 0.5) * 0.95, hl: 58 + rnd() * 62, w: 2.7 + rnd() * 2.3, col: cc[0], core: cc[1], d: i * 0.013 });
+      nan.push({ ox, oy, a2: aPos + 1.5708 + (rnd() - 0.5) * 0.95, hl: 34 + rnd() * 38, w: 2.0 + rnd() * 1.7, col: cc[0], core: cc[1], d: i * 0.013 });
     }
     G.beams.push({ k: 'chunji', x0: cx - ux * far, y0: cy - uy * far, x1: cx + ux * far, y1: cy + uy * far, t: 0, life: 0.52, cx, cy, ang, nan });
     // 초신성 섬광 자리: 2중 타원 충격파 + ✦ 잔광
     G.rings.push({ x: cx, y: cy, t: 0, life: 0.42, rad: 54, col: '#ffe0a0' });
     G.rings.push({ x: cx, y: cy, t: 0.07, life: 0.36, rad: 32, col: '#ffffff' });
     G.rings.push({ x: cx, y: cy, t: 0.14, life: 0.5, rad: 84, col: '#a878ff' });
-    burst(cx, cy, 6, '#ffe9a8', 10, 80, 0.5);
-    for (let i = 0; i < 12; i++) { const a = rnd() * 6.283, r = 16 + rnd() * 52;
+    burst(cx, cy, 6, '#ffe9a8', 8, 70, 0.5);
+    for (let i = 0; i < 9; i++) { const a = rnd() * 6.283, r = 14 + rnd() * 40;
       G.fx.push({ star: 1, x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.72, z: 2 + rnd() * 26, vx: Math.cos(a) * (20 + rnd() * 30), vy: Math.sin(a) * (14 + rnd() * 20), vz: 14 + rnd() * 30, col: i % 3 ? '#ffe9a8' : '#ffffff', t: 0, life: 0.35 + rnd() * 0.3, g: 0, sz: 1.8 }); }
     G.flash = { x: cx, y: cy, t: 0.4, r: 130 };
     G.shake = Math.max(G.shake, 11); p.inv = Math.max(p.inv, 0.5); sfx('boom');
@@ -9174,7 +9174,7 @@ function drawChunji(b) {
   chunjiTaper(b.x0, b.y0, b.x1, b.y1, 2.6, '#64dcff', 0.95 * al, 0.5);
   chunjiTaper(b.x0, b.y0, b.x1, b.y1, 1.1, '#ffffff', al, 0.5);
   // 4) 타격점을 가로 · 세로로 찢는 금빛 + 백색 십자 참격(+)
-  const cross = (x0, y0, x1, y1) => { chunjiTaper(x0, y0, x1, y1, 6.4, '#ffd269', 0.3 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 3.3, '#ffe9a8', 0.9 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 1.5, '#ffffff', al, 0.7); };
+  const cross = (x0, y0, x1, y1) => { chunjiTaper(x0, y0, x1, y1, 5.6, '#ffd269', 0.26 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 2.9, '#ffe9a8', 0.85 * al, 0.7); chunjiTaper(x0, y0, x1, y1, 1.3, '#ffffff', al, 0.7); };
   cross(cx - 140, cy, cx + 140, cy);
   cross(cx, cy - 100, cx, cy + 100);
   // 5) 타격점을 감싸며 얽히는 촘촘한 난참 14줄
@@ -9182,15 +9182,15 @@ function drawChunji(b) {
     const t0 = b.t - n.d; if (t0 <= 0) continue;
     const na = Math.min(1, t0 / 0.07) * fd, cu = Math.cos(n.a2), su = Math.sin(n.a2);
     const x0 = n.ox - cu * n.hl, y0 = n.oy - su * n.hl, x1 = n.ox + cu * n.hl, y1 = n.oy + su * n.hl;
-    chunjiTaper(x0, y0, x1, y1, n.w * 2.2, n.col, 0.16 * na, 0.72);
-    chunjiTaper(x0, y0, x1, y1, n.w, n.col, 0.9 * na, 0.72);
-    chunjiTaper(x0, y0, x1, y1, n.w * 0.34, n.core, 0.95 * na, 0.72);
+    chunjiTaper(x0, y0, x1, y1, n.w * 2.0, n.col, 0.1 * na, 0.72);
+    chunjiTaper(x0, y0, x1, y1, n.w, n.col, 0.8 * na, 0.72);
+    chunjiTaper(x0, y0, x1, y1, n.w * 0.3, n.core, 0.9 * na, 0.72);
   }
   // 6) 타격점 중앙의 ✦ 초신성 섬광
   const pulse = 0.82 + 0.18 * Math.sin(Math.min(1, b.t / 0.12) * 1.5708);
-  chunjiStar(cx, cy, 54 * pulse, '#ffd269', 0.34 * al);
-  chunjiStar(cx, cy, 31 * pulse, '#fff3d2', 0.8 * al);
-  chunjiStar(cx, cy, 15, '#ffffff', al);
+  chunjiStar(cx, cy, 44 * pulse, '#ffd269', 0.24 * al);
+  chunjiStar(cx, cy, 25 * pulse, '#fff3d2', 0.6 * al);
+  chunjiStar(cx, cy, 12, '#ffffff', 0.92 * al);
   ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
 function drawBeam(b) {
