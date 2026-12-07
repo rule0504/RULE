@@ -4874,11 +4874,11 @@ function holyCity() {
   // 9신 대신전 아치: 광장 북쪽을 감싸는 반원 보도
   const AC = { cx: 26, cy: 24, rx: 20, ry: 16 };
   const arcP = (i, kx, ky) => { const a = Math.PI - (i || 0) * Math.PI / 8; return [AC.cx + Math.cos(a) * AC.rx * (kx == null ? 1 : kx), AC.cy - Math.sin(a) * AC.ry * (ky == null ? 1 : ky)]; };
-  for (let ty = 2; ty <= 27; ty++) for (let tx = 1; tx < 51; tx++) {
+  for (let ty = 2; ty <= 26; ty++) for (let tx = 1; tx < 51; tx++) {
     const qx = (tx + 0.5 - AC.cx) / AC.rx, qy = (AC.cy - ty - 0.5) / AC.ry;
-    if (qy < -0.04) continue;
+    if (qy < -0.03) continue;
     const ro = Math.sqrt(qx * qx + qy * qy);
-    if (ro >= 0.665 && ro <= 0.858) set(tx, ty, PLAZA);
+    if (ro >= 0.788 && ro <= 0.882) set(tx, ty, PLAZA);   // 신전 앞을 잇는 곡선 길
   }
   finishSolid(m);
   const solidTile = (x, y) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.solid[y * m.w + x] = 1; };
@@ -4891,6 +4891,7 @@ function holyCity() {
     // 신전 앞 바닥의 부드러운 빛 고리(안쪽으로 살짝 물러나게)
     m.objs.push({ img: P.ringOf(G2.c), x: (gx + (AC.cx - gx) * 0.05) * T, y: (gy + (AC.cy - gy) * 0.09 + 1.35) * T, flat: 1 });
     obj(P.shrineOf(G2.c, g), tx, ty, 4, [[0, 0], [1, 0], [2, 0], [3, 0], [0, -1], [1, -1], [2, -1], [3, -1]]);
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) set(tx + a, ty + 1 + b, PLAZA);   // 신전 앞마당
     m.idols.push({ g, x: cx2, y: by - 84 });   // 지붕 위 우상(빛무리·불꽃 연출)
     m.inter.push({ k: 'shrine', g, x: cx2, y: by + 12, r: 26, label: `${G2.ic} ${G2.n} 대신전` });
   });
