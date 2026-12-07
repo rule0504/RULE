@@ -5176,9 +5176,9 @@ function flashMark(range) {
 // 맞은 적 주변에서 붉은·금빛 꽃잎/파편이 흩날린다
 function iaiHit(m, ax, ay) {
   const cols = ['#ff4d6d', '#ff8f6b', '#ffd166', '#ffe9a8', '#ff6b8a'];
-  if (G.fx.length < 560) for (let i = 0; i < 9; i++) {
+  if (G.fx.length < 520) for (let i = 0; i < 13; i++) {
     const a = rnd() * 6.283, v = 40 + rnd() * 120;
-    G.fx.push({ pet: 1, x: m.x + (rnd() - 0.5) * 8, y: m.y - 4, z: 5 + rnd() * 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.45, vz: 40 + rnd() * 90, g: 1, col: cols[(rnd() * cols.length) | 0], rot: rnd() * 6.283, spin: (rnd() - 0.5) * 18, sz: 1.5 + rnd(), t: 0, life: 0.5 + rnd() * 0.45 });
+    G.fx.push({ pet: 1, x: (m.x - ax * 6) + (rnd() - 0.5) * 10, y: m.y - 6, z: 6 + rnd() * 16, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.45, vz: 40 + rnd() * 90, g: 1, col: cols[(rnd() * cols.length) | 0], rot: rnd() * 6.283, spin: (rnd() - 0.5) * 18, sz: 2 + rnd() * 1.2, t: 0, life: 0.55 + rnd() * 0.5 });
   }
   G.rings.push({ x: m.x, y: m.y - 6, t: 0, life: 0.22, rad: 14 + m.r, col: '#7ef9ff' });
   G.rings.push({ x: m.x, y: m.y - 6, t: 0.02, life: 0.16, rad: 8 + m.r, col: '#ffffff' });
@@ -5188,9 +5188,9 @@ function iaiHit(m, ax, ay) {
 // 일섬 검광: 청록 광채를 두른 가늘고 긴 청백색 검선(끝이 뾰족한 테이퍼)
 function iaiFx(p, ax, ay, len, halfW, tg) {
   const x0 = p.x + ax * 6, y0 = p.y - 10 + ay * 6, x1 = p.x + ax * len, y1 = p.y - 10 + ay * len;
-  const side = rnd() < 0.5 ? -1 : 1, bend = Math.min(16, len * 0.07);
-  G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0, life: 0.46, w: Math.max(3.4, 5 - halfW * 0.02), cur: side * bend, al: 1 });
-  for (let i = 1; i <= 3; i++) G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0.04 * i, life: 0.34 - i * 0.05, w: 2.6 - i * 0.4, cur: -side * (5 + i * 6), al: 0.62 - i * 0.13 });
+  const side = rnd() < 0.5 ? -1 : 1, bend = Math.min(18, len * 0.08);
+  G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0, life: 0.46, w: Math.max(4.2, 6.2 - halfW * 0.02), cur: side * bend, al: 1 });
+  for (let i = 1; i <= 2; i++) G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0.03 * i, life: 0.3 - i * 0.04, w: 3 - i * 0.5, cur: -side * (4 + i * 4), al: 0.4 - i * 0.12 });
   // 궤적에 남는 잔광 점
   for (let i = 1; i <= 6; i++) { const f = i / 6; G.fx.push({ x: p.x + ax * len * f + (rnd() - 0.5) * 6, y: p.y - 10 + ay * len * f + (rnd() - 0.5) * 6, z: 6 + rnd() * 10, vx: -ax * 24, vy: -ay * 24, vz: 16, col: i % 2 ? '#eaffff' : '#7ef9ff', t: -0.02 * i, life: 0.34, g: 0 }); }
   const hx = tg ? tg.x : x1, hy = tg ? tg.y - 6 : y1;
@@ -8193,10 +8193,10 @@ function drawFlashSlash(b) {
   if (head <= tail) return;
   const cx = b.x0 + ux * L * 0.5 + nx * sag, cy = b.y0 + uy * L * 0.5 + ny * sag;
   const at = t => { const it = 1 - t; return [q(it * it * b.x0 + 2 * it * t * cx + t * t * b.x1 - camX), q(it * it * b.y0 + 2 * it * t * cy + t * t * b.y1 - camY)]; };
-  const prof = t => t < 0.22 ? 0.32 + (t / 0.22) * 0.88 : 1 - Math.pow((t - 0.22) / 0.78, 1.25) * 0.93;
-  const al = (b.al || 1) * A, N = 9;
+  const prof = t => t < 0.26 ? 0.34 + (t / 0.26) * 0.86 : 1 - Math.pow((t - 0.26) / 0.74, 1.15) * 0.84;
+  const al = (b.al || 1) * A, N = 10;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  for (const [wm, col, am] of [[3.6, '#38d9ff', 0.26], [1.8, '#7ef9ff', 0.6], [0.6, '#ffffff', 0.95]]) {
+  for (const [wm, col, am] of [[3.9, '#38d9ff', 0.3], [1.9, '#7ef9ff', 0.62], [0.7, '#ffffff', 0.98]]) {
     ctx.strokeStyle = col; ctx.globalAlpha = Math.min(1, al * am);
     for (let i = 0; i < N; i++) {
       const t0 = tail + (head - tail) * (i / N), t1 = tail + (head - tail) * ((i + 1) / N);
