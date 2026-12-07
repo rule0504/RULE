@@ -10495,7 +10495,7 @@ ART.phoenixWing = { d(n, t, fd) {   // 불사조: 날개를 크게 펼친 불꽃
   ctx.restore();
   for (let i = 0; i < 7; i++) { const ph = ((t * 1.4 + i / 7) % 1); ctx.globalAlpha = fd * (1 - ph) * 0.9; F(n.x - Math.cos(a) * ph * 40 + (i - 3) * 2.5, n.y - 10 - ph * 26 - Math.sin(a) * 12, 1.2, 1.8, i % 2 ? '#ffd166' : '#ff5a2a'); }
 } };
-ART.lavaPillar = { d(n, t, fd) {   // 화산 분출: 갈라진 땅에서 용암 기둥이 솟고 불티가 쏟아져요
+ART.lavaPillar = { g: 1, d(n, t, fd) {   // 화산 분출: 갈라진 땅에서 용암 기둥이 솟고 불티가 쏟아져요
   const g = Math.min(1, n.t / 0.22), h = (n.h || 74) * g;
   ctx.globalAlpha = fd * 0.9; ctx.lineCap = 'round';
   for (let i = 0; i < 10; i++) { const a = i * 0.63 + n.x * 0.01, L = (n.r || 32) * (0.5 + (i % 3) * 0.24); ctx.strokeStyle = i % 2 ? '#ff6a2a' : '#ffd166'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(AX(n), AY(n)); ctx.lineTo(q(n.x + Math.cos(a) * L - camX), q(n.y + Math.sin(a) * L * 0.62 - camY)); ctx.stroke(); }
@@ -10511,7 +10511,7 @@ ART.iceCrystal = { d(n, t, fd) {   // 영구동토·빙정: 거대한 얼음 결
   for (const s of [-1, 1]) { shard(n.x + s * 13 * k, n.y - 2, 6 * k, 16 * k, 0.9, '#bfeaff'); shard(n.x + s * 22 * k, n.y + 1, 4 * k, 10 * k, 0.8, '#7fd0ff'); }
   for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 0.6; ctx.globalAlpha = fd * 0.9; F(n.x + Math.cos(a) * R2 * 0.8, n.y - 10 + Math.sin(a) * R2 * 0.4, 1.2, 1.2, i % 2 ? '#ffffff' : '#bfeaff'); }
 } };
-ART.frostRune = { d(n, t, fd) {   // 서리 룬: 바닥에 서릿결 룬 고리가 퍼지고 얼음 가시가 돋아요
+ART.frostRune = { g: 1, d(n, t, fd) {   // 서리 룬: 바닥에 서릿결 룬 고리가 퍼지고 얼음 가시가 돋아요
   const R2 = (n.r || 34) * (0.6 + 0.4 * Math.min(1, n.t / 0.3)), rot = t * 0.5;
   ctx.globalAlpha = fd * 0.3; ell(n.x, n.y, R2, R2 * 0.6, 'rgba(140,220,255,.35)');
   ctx.globalAlpha = fd * 0.85; ctx.strokeStyle = '#bfeaff'; ctx.lineWidth = 1;
@@ -10550,7 +10550,7 @@ ART.windVortex = { d(n, t, fd) {   // 회오리 칼날: 소용돌이 세 줄기�
   for (let i = 0; i < 6; i++) { const a = t * 4 + i * 1.047; ctx.globalAlpha = fd * 0.9; ctx.fillStyle = i % 2 ? '#7fe0b0' : '#ffffff';
     ctx.beginPath(); ctx.ellipse(AX(n) + Math.cos(a) * R2 * 0.75, AY(n) - 16 + Math.sin(a) * R2 * 0.5, 5, 1.2, a, 0, 6.283); ctx.fill(); }
 } };
-ART.stoneFist = { d(n, t, fd) {   // 대지 골렘 주먹: 바위 주먹이 땅을 뚫고 올라와요
+ART.stoneFist = { g: 1, d(n, t, fd) {   // 대지 골렘 주먹: 바위 주먹이 땅을 뚫고 올라와요
   const k = Math.min(1, n.t / 0.3), up = (1 - k) * 60, s = n.r ? n.r / 30 : 1;
   const bx = n.x, by = n.y + up;
   ctx.globalAlpha = fd * 0.4; ell(n.x, n.y, 30 * s, 9 * s, 'rgba(90,70,40,.5)');
@@ -10589,7 +10589,7 @@ ART.scytheArc = { d(n, t, fd) {   // 사신의 낫: 검은 낫날이 크게 베�
   ctx.restore();
   for (let i = 0; i < 6; i++) { const ph = ((t * 1.1 + i / 6) % 1); ctx.globalAlpha = fd * (1 - ph) * 0.8; F(n.x + Math.cos(a + 1.57) * 22 * (i % 2 ? 1 : -1), n.y - 12 - ph * 20, 1.2, 1.6, '#b48ae8'); }
 } };
-ART.starChart = { d(n, t, fd) {   // 성좌 마법진: 별자리 선과 별이 바닥에 그려져요
+ART.starChart = { g: 1, d(n, t, fd) {   // 성좌 마법진: 별자리 선과 별이 바닥에 그려져요
   const R2 = (n.r || 34) * (0.7 + 0.3 * Math.min(1, n.t / 0.3)), rot = t * 0.35;
   ctx.globalAlpha = fd * 0.28; ell(n.x, n.y, R2, R2 * 0.62, 'rgba(150,170,255,.4)');
   ctx.globalAlpha = fd * 0.9; ctx.strokeStyle = '#9ab8ff'; ctx.lineWidth = 0.8;
@@ -10675,7 +10675,7 @@ ART.giantBlade = { d(n, t, fd) {   // 거인의 일격: 하늘에서 거대한 �
   ctx.globalAlpha = fd * 0.35; ell(n.x, n.y, 26, 9, 'rgba(200,212,232,.5)', '#ffffff', 1);
 } };
 // ---------- 궁수 ----------
-ART.arrowSpiral = { d(n, t, fd) {   // 화살비: 나선으로 내리꽂히는 화살 다발
+ART.arrowSpiral = { g: 1, d(n, t, fd) {   // 화살비: 나선으로 내리꽂히는 화살 다발
   const R2 = n.r || 40;
   ctx.globalAlpha = fd * 0.22; ell(n.x, n.y, R2, R2 * 0.56, 'rgba(150,224,122,.35)', '#9be07a', 1);
   for (let i = 0; i < 12; i++) {
@@ -15540,7 +15540,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     });
     frame(10); crowd(62, 3); frame(3);
     castAt(id, aim || { x: 1, y: 0 });
-    var until = opt.frames || 18;
+    for (var k = 0; k < 160 && R.G.p.chan; k++) frame(1, function () { crowd(62, 3); });   // 영창이 끝날 때까지
+    var until = opt.frames || 14;
     for (var i = 0; i < until; i++) frame(1, function () { crowd(62, 3); });
   }
   window.SHOT = {
