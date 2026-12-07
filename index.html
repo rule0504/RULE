@@ -5275,7 +5275,7 @@ function segDist(px, py, x0, y0, x1, y1) {
 }
 function thrustFx(x, y, ax, ay, reach, w, col, big) {
   const a = Math.atan2(ay, ax), ty = y - 8;
-  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6 });
+  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: G.save && G.save.cls === 'war' ? 1 : 0 });
   // 끝점: 동그란 충격파 없이 날카로운 잔상 파편만(다크 플래시 없이)
   if (!G.curOw) {
     const tx = x + ax * reach, tyy = ty + ay * reach, cc = col || '#efe8ff';
@@ -8247,8 +8247,9 @@ function draw(G, dt) {
   }
   ctx.globalAlpha = 1;
   for (const sl of G.slashes || []) { const k = sl.t / sl.life, cx = q(sl.x - camX), cy = q(sl.y - camY), sw = sl.half > 3 ? 3.14 : sl.half;
-    if (sl.th) {   // 찌르기 2-A 창날형: 손에서 가늘게 출발해 75~82% 지점이 가장 굵고, 끝은 다시 뾰족한 네 각 창날
+    if (sl.th) {   // 찌르기 창날(도적 2-A 보라 / 전사 X-2 황금): 가늘게 출발해 75~82%가 가장 굵고 끝은 뾰족
       const grow = Math.min(1, k * 4.5), len = sl.r * (0.45 + 0.55 * grow), w = sl.w || 2.2, fade = 1 - k;
+      const gold = !!sl.gold, edge = gold ? '#4b2410' : '#461c78', body = gold ? '#ffcd5f' : sl.col;
       const w0 = Math.max(0.4, w * 0.26), belly = len * 0.79, tip = len + w * 0.9;
       // 4각 창날: 시작(가늘게) → 가장 굵은 곳(79%) → 끝점(뾰족)
       const blade = (k2) => {
@@ -8268,17 +8269,38 @@ function draw(G, dt) {
       // 뒤로 흐르는 잔상선(찌르기 궤적)
       if (k < 0.45) { const tl = -(back + len * 0.4); ctx.globalAlpha = fade * 0.3 * (1 - k / 0.45); ctx.fillStyle = sl.col;
         ctx.beginPath(); ctx.moveTo(tl, -w * 0.18); ctx.lineTo(0, -w * 0.72); ctx.lineTo(0, w * 0.72); ctx.lineTo(tl, w * 0.18); ctx.closePath(); ctx.fill(); }
-      // 3겹: 바깥 어두운 외곽 → 스킬 색 날 → 백색 심선
-      ctx.globalAlpha = fade * 0.5; ctx.fillStyle = '#461c78'; blade(1.9);
-      ctx.globalAlpha = fade * 0.95; ctx.fillStyle = sl.col; blade(1);
+      // 3겹: 바깥 어두운 외곽 → 날 색 → 백색 심선
+      ctx.globalAlpha = fade * 0.5; ctx.fillStyle = edge; blade(1.9);
+      ctx.globalAlpha = fade * 0.95; ctx.fillStyle = body; blade(1);
       ctx.globalAlpha = fade; ctx.fillStyle = '#ffffff'; blade(0.42);
-      // 끝점 주변의 작은 마름모 파편 3개(동그란 충격파 링은 없음)
-      if (k < 0.8) {
+      if (gold) {
+        // 전사 X-2: 끝점에서 살짝 휘어지며 교차하는 비대칭 곡선 칼자국 X자(동그란 충격파 링 없음)
+        if (k < 0.85) {
+          const fl = 1 - k / 0.85, g2 = (grow - 0.35) / 0.65;
+          const cut = (a1, bend, L, lw, c) => {
+            ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(tip - 3, 0);
+            ctx.quadraticCurveTo(tip + Math.cos(a1) * L * 0.55 + bend, Math.sin(a1) * L * 0.55, tip + Math.cos(a1) * L, Math.sin(a1) * L + bend * 0.6);
+            ctx.stroke();
+          };
+          const L1 = (sl.big ? 19 : 15) * (0.5 + fl * 0.7) * Math.max(0.4, g2), L2 = L1 * 0.82;
+          ctx.save(); ctx.globalAlpha = fade * 0.9;
+          cut(0.34, 2.6, L1, 4.4, edge); cut(-0.28, -2.1, L2, 4.0, edge);
+          ctx.globalAlpha = fade;
+          cut(0.34, 2.6, L1, 2.5, body); cut(-0.28, -2.1, L2, 2.2, body);
+          ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath(); ctx.moveTo(tip - 2, 0); ctx.quadraticCurveTo(tip + Math.cos(0.34) * L1 * 0.55 + 2.6, Math.sin(0.34) * L1 * 0.55, tip + Math.cos(0.34) * L1, Math.sin(0.34) * L1 + 1.6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tip - 2, 0); ctx.quadraticCurveTo(tip + Math.cos(-0.28) * L2 * 0.55 - 2.1, Math.sin(-0.28) * L2 * 0.55, tip + Math.cos(-0.28) * L2, Math.sin(-0.28) * L2 - 1.3); ctx.stroke();
+          ctx.restore();
+        }
+      } else if (k < 0.8) {
+        // 도적 2-A: 끝점 주변의 작은 마름모 파편 3개
         const fl = 1 - k / 0.8;
         for (let i = 0; i < 3; i++) {
           const a2 = -0.7 + i * 0.7, px3 = tip - 1 + Math.cos(a2) * (4 + i * 1.6) + fl * 3, py3 = Math.sin(a2) * (4 + i * 1.6);
           const sz = (sl.big ? 2.2 : 1.7) * (0.55 + fl * 0.65);
-          ctx.save(); ctx.translate(px3, py3); ctx.rotate(a2); ctx.fillStyle = i === 1 ? '#ffffff' : sl.col;
+          ctx.save(); ctx.translate(px3, py3); ctx.rotate(a2); ctx.fillStyle = i === 1 ? '#ffffff' : body;
           ctx.beginPath(); ctx.moveTo(sz * 1.7, 0); ctx.lineTo(0, -sz); ctx.lineTo(-sz * 1.7, 0); ctx.lineTo(0, sz); ctx.closePath(); ctx.fill(); ctx.restore();
         }
       }
