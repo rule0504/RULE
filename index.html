@@ -8660,7 +8660,7 @@ const RT = (() => {
     const topic = 'realtime:' + PFX + clean(name);
     const url = BASE + '?apikey=' + encodeURIComponent(KEY) + '&vsn=1.0.0';
     const lis = {}, connLis = [];
-    let ws = null, ref = 0, joined = false, connected = false, closed = false, hbT = null, retryT = null, gen = 0, firstDone = null, joinedAt = 0, tries = 0;
+    let ws = null, ref = 0, joined = false, connected = false, closed = false, hbT = null, retryT = null, gen = 0, firstDone = null, joinedAt = 0, tries = 0, lastMsg = 0;
     let myPres = {}, pres = new Map();   // id -> { presence, updatedAt }
     const myId = rid();
     const who = id => ({ peer: id, by: null, isMe: id === myId, sameTab: id === myId, kind: 'viewer', guest: false });
@@ -8688,10 +8688,11 @@ const RT = (() => {
     function onMsg(ev) {
       let m = null; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (!m || typeof m !== 'object') return;
+      lastMsg = Date.now();
       if (m.event === 'phx_reply') {
         const st = m.payload && m.payload.status;
         if (!joined && st === 'ok') {
-          joined = true; joinedAt = Date.now(); tries = 0; setConn(true); track(); done();
+          joined = true; joinedAt = Date.now(); lastMsg = joinedAt; tries = 0; setConn(true); track(); done();
           if (firstDone) { const f = firstDone; firstDone = null; f(room); }
         } else if (!joined && st === 'error') fail();
         return;
@@ -8739,7 +8740,23 @@ const RT = (() => {
       retryT = setTimeout(() => { retryT = null; if (!closed) connect(); }, wait);
     }
     function done() { }
-    function heartbeat() { clearInterval(hbT); hbT = setInterval(() => { if (closed) return; if (ws && ws.readyState === 1) { ref++; try { ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref) })); } catch (e) { } } }, 25000); }
+    function heartbeat() {
+      clearInterval(hbT);
+      hbT = setInterval(() => {
+        if (closed) return;
+        // 75초 넘게 아무 소식이 없으면(탭이 잠들었거나 서버가 끊었을 때) 스스로 다시 붙어요
+        if (joined && lastMsg && Date.now() - lastMsg > 75000) { reconnect(); return; }
+        if (ws && ws.readyState === 1) { ref++; try { ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref) })); } catch (e) { reconnect(); } }
+      }, 25000);
+    }
+    function reconnect() {
+      if (closed) return;
+      joined = false; setConn(false); pres.clear(); tries = 0;
+      if (retryT) { clearTimeout(retryT); retryT = null; }
+      gen++;
+      try { if (ws) { ws.onclose = null; ws.onerror = null; ws.onmessage = null; ws.close(); } } catch (e) { }
+      ws = null; connect();
+    }
     const room = {
       name, myId,
       connected: () => connected,
@@ -8756,6 +8773,8 @@ const RT = (() => {
         if (connected) track();
         return Promise.resolve();
       },
+      stale: () => !!joined && (Date.now() - (lastMsg || joinedAt) > 70000),
+      reconnect,
       peers() {
         const out = [Object.assign(who(myId), { presence: myPres, updatedAt: Date.now() })];
         for (const [id, v] of pres) { if (id === myId) continue; out.push(Object.assign(who(id), { presence: v.presence, updatedAt: v.updatedAt })); }
@@ -8790,6 +8809,11 @@ const NET = (() => {
   const A = { room: null, offs: [], name: '', conn: false, presT: 0 };   // 투기장
   const P = { room: null, offs: [], code: '', conn: false, presT: 0, members: [], myPeer: null };   // 파티
   const T = { room: null, conn: false, presT: 0, list: [], on: false };   // 마을·필드 공용 방
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    for (const r2 of [T.room, P.room, A.room]) { try { if (r2 && (r2.stale ? r2.stale() : !r2.connected())) r2.reconnect(); } catch (e) { } }
+    if (!T.room && GM.G && GM.G.save && GM.G.map) setTimeout(() => { try { townStart(); } catch (e) { } }, 400);
+  });
   const inClaude = () => typeof claude !== 'undefined' && claude && typeof claude.use === 'function';
   // claude.ai 안에서는 room 기능, 밖에서는 Supabase Realtime(WebSocket) 우선, 안 되면 P2P(PeerJS)
   const has = () => inClaude() || (typeof RT !== 'undefined' && RT.ok()) || (typeof P2P !== 'undefined' && P2P.ok());
