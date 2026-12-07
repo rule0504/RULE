@@ -5273,7 +5273,19 @@ function segDist(px, py, x0, y0, x1, y1) {
   let t = ((px - x0) * dx + (py - y0) * dy) / L2; t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
 }
-function thrustFx(x, y, ax, ay, reach, w, col, big) { G.slashes.push({ th: 1, x, y: y - 8, a: Math.atan2(ay, ax), r: reach, w: w || 2.4, t: 0, life: big ? 0.22 : 0.14, big, col: col || '#efe8ff' }); }
+function thrustFx(x, y, ax, ay, reach, w, col, big) {
+  const a = Math.atan2(ay, ax), ty = y - 8;
+  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff' });
+  // 끝점 파열: 작은 충격 링 + 날카로운 잔상 파편(다크 플래시 없이)
+  if (!G.curOw) {
+    const tx = x + ax * reach, tyy = ty + ay * reach, cc = col || '#efe8ff';
+    if (G.rings.length < 50) G.rings.push({ x: tx, y: tyy, t: 0, life: big ? 0.24 : 0.16, rad: (big ? 9 : 6) + (w || 2) * 1.3, col: big ? '#ffffff' : cc });
+    if (G.fx.length < 560) for (let i = 0; i < (big ? 7 : 4); i++) {
+      const sp = 40 + rnd() * 95, aa = a + Math.PI + (rnd() - 0.5) * 1.5;
+      G.fx.push({ x: tx, y: tyy, z: 6 + rnd() * 8, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp * 0.5, vz: 18 + rnd() * 45, g: 1, col: i % 2 ? '#ffffff' : cc, t: 0, life: 0.22 + rnd() * 0.2, sz: 1.5 });
+    }
+  }
+}
 // 트릭 계열: 회전하는 트럼프 카드 한 장
 function cardShot(o) {
   const p = G.p, a = Math.atan2(o.ay, o.ax);
@@ -8172,14 +8184,39 @@ function draw(G, dt) {
   }
   ctx.globalAlpha = 1;
   for (const sl of G.slashes || []) { const k = sl.t / sl.life, cx = q(sl.x - camX), cy = q(sl.y - camY), sw = sl.half > 3 ? 3.14 : sl.half;
-    if (sl.th) {   // 찌르기: 곧게 뻗는 칼날 한 줄기
-      const grow = Math.min(1, k * 4.5), len = sl.r * (0.45 + 0.55 * grow), w = sl.w || 2.2;
+    if (sl.th) {   // 찌르기: 바늘처럼 뾰족한 창끝(외곽 광채 + 중간 색 + 백색 심선)
+      const grow = Math.min(1, k * 4.5), len = sl.r * (0.45 + 0.55 * grow), w = sl.w || 2.2, fade = 1 - k;
+      const tip = len + w * 2.8, mid = len * 0.34, shoulder = len * 0.66;
+      const spear = (k2) => {
+        const bw = w * 0.5 * k2, mw = w * 1.35 * k2, sw = w * 0.72 * k2;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.6 * k2, -bw); ctx.lineTo(mid, -mw); ctx.lineTo(shoulder, -sw);
+        ctx.lineTo(tip, 0);
+        ctx.lineTo(shoulder, sw); ctx.lineTo(mid, mw); ctx.lineTo(-w * 0.6 * k2, bw);
+        ctx.closePath(); ctx.fill();
+      };
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(sl.a);
-      ctx.globalAlpha = (1 - k) * 0.85; ctx.fillStyle = sl.col; ctx.fillRect(0, -w / 2, len, w);
-      ctx.globalAlpha = (1 - k); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -Math.max(0.5, w * 0.18), len * 0.92, Math.max(1, w * 0.36));
-      ctx.globalAlpha = (1 - k) * 0.5; ctx.fillStyle = sl.col; ctx.beginPath(); ctx.moveTo(len, -w * 1.5); ctx.lineTo(len + w * 3.4, 0); ctx.lineTo(len, w * 1.5); ctx.closePath(); ctx.fill();
-      if (sl.big) { ctx.globalAlpha = (1 - k) * 0.35; ctx.fillRect(0, -w * 1.6, len * 0.8, w * 3.2); }
-      ctx.globalAlpha = (1 - k) * 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(len - 2, -1, 3, 2);
+      // 외곽 광채
+      ctx.globalAlpha = fade * (sl.big ? 0.3 : 0.22); ctx.fillStyle = sl.col; spear(1.9);
+      // 중간 색 날
+      ctx.globalAlpha = fade * 0.9; ctx.fillStyle = sl.col; spear(1);
+      // 눈부신 백색 심(끝으로 갈수록 가늘게)
+      ctx.globalAlpha = fade * 0.95; ctx.fillStyle = '#ffffff'; spear(0.42);
+      // 중심 심선
+      ctx.globalAlpha = fade; ctx.fillStyle = '#ffffff';
+      ctx.fillRect(len * 0.12, -Math.max(0.45, w * 0.12), len * 0.8, Math.max(0.9, w * 0.24));
+      // 날카로운 잔상 두 줄
+      ctx.globalAlpha = fade * 0.45; ctx.fillStyle = sl.col;
+      for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(len * 0.18, sg * w * 0.9); ctx.lineTo(len * 0.72, sg * w * 1.5); ctx.lineTo(len * 1.05, sg * w * 0.4); ctx.closePath(); ctx.fill(); }
+      // 끝점 십자 스파크
+      if (k < 0.72) {
+        const fl = (1 - k / 0.72), L2 = (sl.big ? 10 : 6) * (0.6 + fl * 0.6);
+        ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.7, w * 0.18);
+        ctx.beginPath(); ctx.moveTo(tip - L2, 0); ctx.lineTo(tip + L2, 0); ctx.moveTo(tip, -L2 * 0.8); ctx.lineTo(tip, L2 * 0.8); ctx.stroke();
+        ctx.globalAlpha = fade * 0.6; ctx.fillStyle = sl.col;
+        for (let i = 0; i < 4; i++) { const aa = i * 1.5708 + 0.785; ctx.fillRect(tip + Math.cos(aa) * L2 * 1.15 - 0.5, Math.sin(aa) * L2 * 1.15 - 0.5, 1, 1); }
+      }
+      if (sl.big) { ctx.globalAlpha = fade * 0.3; ctx.fillStyle = sl.col; ctx.fillRect(0, -w * 1.5, len * 0.7, w * 3); }
       ctx.restore(); ctx.globalAlpha = 1; continue;
     }
     ctx.globalAlpha = (1 - k) * 0.22; ctx.strokeStyle = sl.col; ctx.lineWidth = (sl.big ? 11 : 7) * (1 - k * 0.5); ctx.beginPath(); ctx.arc(cx, cy, sl.r * (0.78 + k * 0.22), sl.a - sw * (0.5 + k * 0.5), sl.a + sw * (0.5 + k * 0.5)); ctx.stroke();
