@@ -7010,7 +7010,7 @@ function priPromote(doct) {
 }
 const doctCost = () => 50 * G.save.lvl;
 function setDoct(d) { const s = G.save, list = D.DOCT_BY_GOD[s.god] || []; if (list.indexOf(d) < 0 || prk() < 1) return { ok: 0, why: '대사제부터 이 신의 갈래를 정해요' }; if (s.doct === d) return { ok: 0, why: '이미 그 길이에요' }; const c = doctCost(); if (s.gold < c) return { ok: 0, why: `골드가 ${c - s.gold} 모자라요` }; s.gold -= c; s.doct = d; sfx('learn'); emit('save'); return { ok: 1, c }; }
-const pTitle = s => { s = s || G.save; const G2 = D.GODS[s.god]; if (!G2) return '견습 사제'; return `${G2.n}의 ${D.PRI_RANK[s.prk || 0].n}`; };
+const pTitle = s => { s = s || G.save; const G2 = D.GODS[s.god]; if (!G2) return '사제'; return `${G2.n}의 ${D.PRI_RANK[s.prk || 0].n}`; };
 const pSub = s => { s = s || G.save; return (s.prk || 0) >= 2 && D.SUB3[s.god] ? D.SUB3[s.god][s.gender === 'm' ? 1 : 0] : ''; };
 function nearestN(x, y, r, n, by) { return nearM(x, y, r).sort(by || ((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))).slice(0, n); }
 const PRI2_CAST = {
