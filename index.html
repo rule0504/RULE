@@ -5276,10 +5276,9 @@ function segDist(px, py, x0, y0, x1, y1) {
 function thrustFx(x, y, ax, ay, reach, w, col, big) {
   const a = Math.atan2(ay, ax), ty = y - 8;
   G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6 });
-  // 끝점 파열: 작은 충격 링 + 날카로운 잔상 파편(다크 플래시 없이)
+  // 끝점: 동그란 충격파 없이 날카로운 잔상 파편만(다크 플래시 없이)
   if (!G.curOw) {
     const tx = x + ax * reach, tyy = ty + ay * reach, cc = col || '#efe8ff';
-    if (G.rings.length < 50) G.rings.push({ x: tx, y: tyy, t: 0, life: big ? 0.24 : 0.16, rad: (big ? 9 : 6) + (w || 2) * 1.3, col: big ? '#ffffff' : cc });
     if (G.fx.length < 560) for (let i = 0; i < (big ? 7 : 4); i++) {
       const sp = 40 + rnd() * 95, aa = a + Math.PI + (rnd() - 0.5) * 1.5;
       G.fx.push({ x: tx, y: tyy, z: 6 + rnd() * 8, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp * 0.5, vz: 18 + rnd() * 45, g: 1, col: i % 2 ? '#ffffff' : cc, t: 0, life: 0.22 + rnd() * 0.2, sz: 1.5 });
@@ -8264,16 +8263,13 @@ function draw(G, dt) {
       ctx.globalAlpha = fade * 0.45; ctx.fillStyle = sl.col;
       for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(len * 0.18, sg * w * 0.9); ctx.lineTo(len * 0.72, sg * w * 1.5); ctx.lineTo(len * 1.05, sg * w * 0.4); ctx.closePath(); ctx.fill(); }
       // 끝점 십자 스파크
-      if (k < 0.78) {
-        const fl = 1 - k / 0.78, L2 = (sl.big ? 12 : 7.5) * (0.55 + fl * 0.75), Lf = L2 * 2.1;
-        // 끝점 십자 파열: 앞으로 더 길게 뻗는 날카로운 십자
-        ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.7, w * 0.16);
-        ctx.beginPath(); ctx.moveTo(tip - L2 * 0.7, 0); ctx.lineTo(tip + Lf, 0); ctx.moveTo(tip, -L2); ctx.lineTo(tip, L2); ctx.stroke();
-        ctx.globalAlpha = fade * 0.75; ctx.fillStyle = sl.col;
-        for (let i = 0; i < 4; i++) { const aa = 0.785 + i * 1.5708; ctx.fillRect(tip + Math.cos(aa) * L2 * 1.25 - 0.5, Math.sin(aa) * L2 * 1.25 - 0.5, 1.2, 1.2); }
-        // 끝점에서 터지는 얇은 충격 호
-        ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = sl.col; ctx.lineWidth = 0.6;
-        ctx.beginPath(); ctx.arc(tip, 0, L2 * (0.9 + (1 - fl) * 1.7), -1.05, 1.05); ctx.stroke();
+      if (k < 0.72) {
+        // 끝점 스파크: 충격파 링 없이 작고 날카로운 십자만
+        const fl = 1 - k / 0.72, L2 = (sl.big ? 8 : 5.5) * (0.55 + fl * 0.7), Lf = L2 * 1.7;
+        ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.7, w * 0.15);
+        ctx.beginPath(); ctx.moveTo(tip - L2 * 0.6, 0); ctx.lineTo(tip + Lf, 0); ctx.moveTo(tip, -L2); ctx.lineTo(tip, L2); ctx.stroke();
+        ctx.globalAlpha = fade * 0.7; ctx.fillStyle = sl.col;
+        for (let i = 0; i < 4; i++) { const aa = 0.785 + i * 1.5708; ctx.fillRect(tip + Math.cos(aa) * L2 * 1.2 - 0.5, Math.sin(aa) * L2 * 1.2 - 0.5, 1.1, 1.1); }
       }
       if (sl.big) { ctx.globalAlpha = fade * 0.3; ctx.fillStyle = sl.col; ctx.fillRect(0, -w * 1.5, len * 0.7, w * 3); }
       ctx.restore(); ctx.globalAlpha = 1; continue;
