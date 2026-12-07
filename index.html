@@ -12300,11 +12300,12 @@ function charJobInfo(c) {
   const cls = (c && c.cls && D.CLASSES[c.cls]) ? c.cls : 'mage';
   const C = D.CLASSES[cls];
   if (cls === 'pri') {
+    // 서품 등급은 저장의 prk(0 사제 · 1 대사제 · 2 대신관)예요 — 예전엔 없는 칸(priRank)을 읽어 늘 '견습 사제'로 떴어요
     const g = c.god && D.GODS[c.god];
-    const rkObj = c.priRank && D.PRI_RANK && D.PRI_RANK[c.priRank];
+    const rkObj = D.PRI_RANK && D.PRI_RANK[(c.prk | 0) || 0];
     const rk = rkObj ? (typeof rkObj === 'string' ? rkObj : rkObj.n || '') : '';
-    const dd = (c.priRank || 0) >= 1 && c.doct && D.DOCT[c.doct] && (!c.god || D.DOCT[c.doct].god === c.god) ? D.DOCT[c.doct] : null;
-    const jn = g ? `${g.n} ${rk || '사제'}${dd ? ' · ' + dd.n : ''}` : (rk || C.start || '수련 사제');
+    const dd = (c.prk || 0) >= 1 && c.doct && D.DOCT[c.doct] && (!c.god || D.DOCT[c.doct].god === c.god) ? D.DOCT[c.doct] : null;
+    const jn = g ? `${g.n}의 ${rk || '사제'}${dd ? ' · ' + dd.n : ''}` : (rk || C.start || '수련 사제');
     return { cls, n: jn, ic: g ? g.ic : C.ic };
   }
   const J = (c.job3 && D.JOB3[c.job3]) || (c.job2 && D.JOB2[c.job2]) || (c.job && D.JOBS[c.job]);
@@ -15323,7 +15324,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-window.__rpg = { D, CH, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
+window.__rpg = { D, CH, RANK, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
