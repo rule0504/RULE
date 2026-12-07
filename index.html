@@ -5273,9 +5273,9 @@ function segDist(px, py, x0, y0, x1, y1) {
   let t = ((px - x0) * dx + (py - y0) * dy) / L2; t = Math.max(0, Math.min(1, t));
   return Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
 }
-function thrustFx(x, y, ax, ay, reach, w, col, big) {
+function thrustFx(x, y, ax, ay, reach, w, col, big, gold) {
   const a = Math.atan2(ay, ax), ty = y - 8;
-  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: G.save && G.save.cls === 'war' ? 1 : 0 });
+  G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: gold == null ? (G.save && G.save.cls === 'war' ? 1 : 0) : gold });
   // 끝점: 동그란 충격파 없이 날카로운 잔상 파편만(다크 플래시 없이)
   if (!G.curOw) {
     const tx = x + ax * reach, tyy = ty + ay * reach, cc = col || '#efe8ff';
@@ -5330,7 +5330,7 @@ function iaiHit(m, ax, ay) {
   G.rings.push({ x: m.x, y: m.y - 6, t: 0, life: 0.22, rad: 14 + m.r, col: '#7ef9ff' });
   G.rings.push({ x: m.x, y: m.y - 6, t: 0.02, life: 0.16, rad: 8 + m.r, col: '#ffffff' });
   burst(m.x, m.y - 6, 10, '#bff8ff', 3, 60, 0.35);
-  thrustFx(m.x - ax * 22, m.y - 2, ax, ay, 44, 2.2, '#eaffff', 1);
+  thrustFx(m.x - ax * 22, m.y - 2, ax, ay, 44, 2.2, '#eaffff', 1, 0);
 }
 // 일섬 C-2: 타겟 중심에서 사방으로 퍼지는 충격 링 + 붉은·금빛 꽃잎
 function iaiBurst(cx, cy, r) {
@@ -6581,7 +6581,7 @@ function updEnts(dt) {
       if (n.t >= 0.18 && !n.hit) { n.hit = 1; swing(p.x, p.y, -1, 0, n.r, 3.2, 1, '#e8d0a0'); meleeArc(p.x, p.y - 2, 1, 0, n.r, 9, n.dmg, { src: 'whirl', rec: n.rec, kb: 55, big: 1 }); }
     } else if (n.k === 'rapid') {
       if (n.i < n.n && (n.tick -= dt) <= 0) { n.tick = 0.07; n.i++; const j = (rnd() - 0.5) * 0.4, ax = n.ax * Math.cos(j) - n.ay * Math.sin(j), ay = n.ax * Math.sin(j) + n.ay * Math.cos(j);
-        G.beams.push({ x0: p.x + ax * 6, y0: p.y - 9 + ay * 6, x1: p.x + ax * 42, y1: p.y - 9 + ay * 42, t: 0, life: 0.08, col: '#e9fbff', w: 1 }); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02 }); p.castT = 0.1; }
+        thrustFx(p.x, p.y, ax, ay, 42, 2.0, '#ffe9a8', n.i >= n.n); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02 }); p.castT = 0.1; }
     } else if (n.k === 'rapidbow') {
       if (n.i < n.n && (n.tick -= dt) <= 0) {
         n.tick = 0.08; n.i++;
