@@ -1688,6 +1688,19 @@ function props() {
     p.outline(OUT);
     return p.canvas();
   }
+  function godRingP(col) {   // 신전 앞 바닥의 부드러운 빛 고리
+    const p = new Px(72, 34), d = tintc(col, -0.22), l = tintc(col, 0.45);
+    const ring = (cx2, rx, ry, c, th) => {
+      for (let a = 0; a < 6.2832; a += 0.009) {
+        const x = cx2 + Math.cos(a) * rx, y = 17 + Math.sin(a) * ry;
+        for (let i = 0; i < th; i++) for (let j = 0; j < th; j++) p.set(x + i - th / 2, y + j - th / 2, c);
+      }
+    };
+    ring(36, 31, 13, d, 2); ring(36, 29.5, 12, l, 1); ring(36, 18, 7.4, d, 1);
+    for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; p.disc(36 + Math.cos(a) * 29, 17 + Math.sin(a) * 12, 1.6, l); }
+    p.disc(36, 17, 2.6, d); p.disc(36, 17, 1.4, l);
+    return p.canvas();
+  }
   function godSigilP(col) {   // 신 색 바닥 문양(성도 신전 앞)
     const p = new Px(96, 56), d = tintc(col, -0.18), l = tintc(col, 0.4);
     const ring = (rx, ry, c, th) => {
@@ -1822,10 +1835,11 @@ function godIdolP(g) {   // 9신 우상: 대신전 지붕 위에 얹히는 64×4
     x.drawImage(godIdolP(g), 0, 0);
     return c;
   }
-  propS = { trees: [1, 2, 3].map(tree), runeCircle: runeCircle(), crystal: crystal(), rack: rack(), banner: banner(), duelMat: duelMat(), crates: crates(), guildSign: guildSign(), darkLantern: darkLantern(), darkMat: darkMat(), house: house(), house2: house(['#4f6fb8', '#3a548f', '#7091d6'], 1), tower: tower(), magetower: magetower(), fountain: [fountain(0), fountain(1)], sign: sign(), cave: cave(), temple: temple(), torch: torchFrames(), stairs: stairs(), portal: portalFrames(), orb: orbFrames(), heart: heart(), bones: bones(), shrine: {}, hall: {}, sigil: {} };
+  propS = { trees: [1, 2, 3].map(tree), runeCircle: runeCircle(), crystal: crystal(), rack: rack(), banner: banner(), duelMat: duelMat(), crates: crates(), guildSign: guildSign(), darkLantern: darkLantern(), darkMat: darkMat(), house: house(), house2: house(['#4f6fb8', '#3a548f', '#7091d6'], 1), tower: tower(), magetower: magetower(), fountain: [fountain(0), fountain(1)], sign: sign(), cave: cave(), temple: temple(), torch: torchFrames(), stairs: stairs(), portal: portalFrames(), orb: orbFrames(), heart: heart(), bones: bones(), shrine: {}, hall: {}, sigil: {}, ring: {} };
   propS.shrineOf = (c, g) => propS.shrine[g || c] || (propS.shrine[g || c] = (g ? shrineB2(c, g) : shrineB(c)));
   propS.hallOf = (k, c, st) => propS.hall[k] || (propS.hall[k] = hallB(c, st));
   propS.sigilOf = c => propS.sigil[c] || (propS.sigil[c] = godSigilP(c));
+  propS.ringOf = c => propS.ring[c] || (propS.ring[c] = godRingP(c));
   return propS;
 }
 
@@ -4864,7 +4878,7 @@ function holyCity() {
     const qx = (tx + 0.5 - AC.cx) / AC.rx, qy = (AC.cy - ty - 0.5) / AC.ry;
     if (qy < -0.04) continue;
     const ro = Math.sqrt(qx * qx + qy * qy);
-    if (ro >= 0.648 && ro <= 0.872) set(tx, ty, PLAZA);
+    if (ro >= 0.665 && ro <= 0.858) set(tx, ty, PLAZA);
   }
   finishSolid(m);
   const solidTile = (x, y) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.solid[y * m.w + x] = 1; };
@@ -4874,8 +4888,8 @@ function holyCity() {
   GODS_ORDER.forEach((g, i) => {
     const G2 = D.GODS[g], [gx, gy] = arcP(i);
     const tx = Math.round(gx) - 2, ty = Math.round(gy), cx2 = (tx + 2) * T, by = (ty + 1) * T;
-    // 신전 앞 바닥 문양(안쪽으로 살짝 물러나게)
-    obj(P.sigilOf(G2.c), Math.round(gx + (AC.cx - gx) * 0.06) - 2, gy + (AC.cy - gy) * 0.10 + 0.9, 4, [], { flat: 1 });
+    // 신전 앞 바닥의 부드러운 빛 고리(안쪽으로 살짝 물러나게)
+    m.objs.push({ img: P.ringOf(G2.c), x: (gx + (AC.cx - gx) * 0.05) * T, y: (gy + (AC.cy - gy) * 0.09 + 1.35) * T, flat: 1 });
     obj(P.shrineOf(G2.c, g), tx, ty, 4, [[0, 0], [1, 0], [2, 0], [3, 0], [0, -1], [1, -1], [2, -1], [3, -1]]);
     m.idols.push({ g, x: cx2, y: by - 84 });   // 지붕 위 우상(빛무리·불꽃 연출)
     m.inter.push({ k: 'shrine', g, x: cx2, y: by + 12, r: 26, label: `${G2.ic} ${G2.n} 대신전` });
