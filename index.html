@@ -5397,7 +5397,7 @@ const WAR_CAST = {
     const star = !!info().starWave;
     if (fromBasic && (p.swordAura || 0) > 0) {
       p.swordAura--;
-      G.shots.push({ k: 'swave', own: 'p', x: p.x + ax * 8, y: p.y + ay * 8, vx: ax * 180, vy: ay * 180, spd: 180, dmg: dmg * (star ? 0.8 : 0.5), life: 0.68, r: 7, z: 9, rec, col: star ? '#ffe08a' : '#e9fbff' });
+      G.shots.push({ k: 'bwave', own: 'p', x: p.x + ax * 8, y: p.y + ay * 8, vx: ax * 170, vy: ay * 170, spd: 170, dmg: dmg * (star ? 0.8 : 0.5), life: 0.75, r: 9, z: 9, rec, col: star ? '#ffe08a' : '#e9fbff' });
       burst(p.x + ax * 10, p.y - 9 + ay * 10, 6, star ? '#ffe08a' : '#e9fbff', 5, 40, 0.22);
       sfx('whoosh');
     }
@@ -7790,7 +7790,7 @@ function updShots(dt) {
         if (Math.hypot(m.x - s.x, m.y - s.y) < m.r + (s.pet || s.k === 'mm' || s.k === 'blade' ? s.r : s.r * 1.3) + 2) {
           credit(s.rec);
           if (s.k === 'hbolt') { hurt(m, s.dmg, { el: s.el, src: 'hbolt', kx: s.vx, ky: s.vy, kb: 25, col: s.col[0] }); burst(s.x, s.y, s.z, s.col[0], 6, 40, 0.3); if (s.pierceLeft > 0) { s.pierceLeft--; s.pierce = s.pierce || new Set(); s.pierce.add(m); continue; } dead = true; break; }
-          if (s.k === 'refl' || s.k === 'swave') { s.pierce = s.pierce || new Set(); s.pierce.add(m); hurt(m, s.dmg, { el: 'phys', src: s.k === 'refl' ? 'parry' : 'swordwind', kx: s.vx, ky: s.vy, kb: 40, war: 1, col: '#ffffff' }); burst(s.x, s.y, s.z, '#e9fbff', 5, 50, 0.3); if (s.k === 'refl') { dead = true; break; } continue; }
+          if (s.k === 'refl' || s.k === 'swave' || s.k === 'bwave') { s.pierce = s.pierce || new Set(); s.pierce.add(m); hurt(m, s.dmg, { el: 'phys', src: s.k === 'refl' ? 'parry' : s.k === 'bwave' ? 'slash' : 'swordwind', kx: s.vx, ky: s.vy, kb: 40, war: 1, col: '#ffffff' }); burst(s.x, s.y, s.z, '#e9fbff', 5, 50, 0.3); if (s.k === 'refl') { dead = true; break; } continue; }
           if (s.pet) {
             hurt(m, s.dmg, { el: s.el, kx: s.vx, ky: s.vy, kb: s.k === 'prock' ? 60 : 20, stun: s.stunP && rnd() < s.stunP ? 0.6 : 0 });
             if (s.k === 'pfire') { burst(s.x, s.y, 6, '#ff8a2a', 10, 50, 0.35); for (const o2 of G.mons) if (o2 !== m && !o2.dead && Math.hypot(o2.x - s.x, o2.y - s.y) < s.rad + o2.r) hurt(o2, s.aoe, { el: 'fire', kx: o2.x - s.x, ky: o2.y - s.y, kb: 30 }); }
@@ -8764,6 +8764,16 @@ const raw = (c, x, y, w, h) => ctx.drawImage(c, q(x - camX), q(y - camY), w, h);
 function drawShot(s, t) {
   const x = s.x, y = s.y - s.z;
   ctx.fillStyle = 'rgba(10,6,20,.3)'; ctx.beginPath(); ctx.ellipse(q(s.x - camX), q(s.y - camY), 2, 0.8, 0, 0, 6.283); ctx.fill();
+  if (s.k === 'bwave') {   // 베기 검기: 잔상 세 겹이 남는 초승달
+    const a = Math.atan2(s.vy, s.vx), X = q(x - camX), Y = q(y - camY), col = s.col || '#e9fbff';
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
+    for (let i = 3; i >= 1; i--) { ctx.globalAlpha = 0.1 * (4 - i); ctx.strokeStyle = col; ctx.lineWidth = 5.5 - i * 1.2; ctx.beginPath(); ctx.arc(-i * 5.5, 0, 12 - i * 0.6, -1.2, 1.2); ctx.stroke(); }
+    ctx.globalAlpha = 0.3; ctx.strokeStyle = col; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.arc(0, 0, 12, -1.2, 1.2); ctx.stroke();
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = col; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.arc(0, 0, 12, -1.1, 1.1); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 12, -0.9, 0.9); ctx.stroke();
+    ctx.globalAlpha = 0.8; ctx.fillStyle = col; for (let i = 0; i < 3; i++) { const aa = -0.7 + i * 0.7; ctx.fillRect(Math.cos(aa) * 15 - 0.6, Math.sin(aa) * 15 - 0.6, 1.4, 1.4); }
+    ctx.restore(); ctx.globalAlpha = 1; return;
+  }
   if (s.k === 'swave') { const a = Math.atan2(s.vy, s.vx); ctx.globalAlpha = 0.9; ctx.strokeStyle = s.col || '#bfeaff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(q(x - camX), q(y - camY), 7, a - 1.3, a + 1.3); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q(x - camX), q(y - camY), 7, a - 0.8, a + 0.8); ctx.stroke(); ctx.globalAlpha = 1; return; }
   if (s.k === 'refl') { ctx.globalAlpha = 0.5; ell(x, y, 4, 4, '#e9fbff'); ctx.globalAlpha = 1; ell(x, y, 2, 2, '#ffffff'); return; }
   if (s.k === 'mm' || s.k === 'hbolt') { ctx.globalAlpha = 0.35; raw(orbSprite(s.col, 16), x - 4, y - 4, 8, 8); ctx.globalAlpha = 1; raw(orbSprite(s.col, 10), x - 2.5, y - 2.5, 5, 5); }
