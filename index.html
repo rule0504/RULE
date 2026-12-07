@@ -6968,7 +6968,11 @@ function fxTier(id) {
   if (tier === 2) {
     G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.3, rad: 20, col: '#ffffff' });
     G.rings.push({ x: p.x, y: p.y - 2, t: 0.05, life: 0.42, rad: 36, col });
-    for (let i = 0; i < 3; i++) G.slashes.push({ th: 1, x: p.x - ux * (8 + i * 7), y: p.y - 9 - uy * (8 + i * 7), a: ang, r: 26 + i * 6, w: 1.6, t: 0.02 * i, life: 0.18, col: i ? col : '#ffffff' });
+    // 보조 잔상 3줄: 전사·도적은 찌르기 잔상, 마법사·사제·궁수는 마법 잔상(호) — 사제가 찌르기를 내지 않게
+    for (let i = 0; i < 3; i++) {
+      if (s.war || s.rog) G.slashes.push({ th: 1, x: p.x - ux * (8 + i * 7), y: p.y - 9 - uy * (8 + i * 7), a: ang, r: 26 + i * 6, w: 1.6, t: 0.02 * i, life: 0.18, col: i ? col : '#ffffff' });
+      else G.slashes.push({ x: p.x - ux * (10 + i * 8), y: p.y - 9 - uy * (10 + i * 8), a: ang, r: 24 + i * 7, half: 0.85, w: 1.6, t: 0.02 * i, life: 0.18, col: i ? col : '#ffffff' });
+    }
     burst(p.x + ux * 8, p.y - 8 + uy * 8, 8, col, 13, 75, 0.42);
     burst(p.x, p.y - 8, 6, '#ffffff', 5, 50, 0.3);
     if (offensive) G.beams.push({ x0: p.x + ux * 8, y0: p.y - 9 + uy * 8, x1: p.x + ux * 72, y1: p.y - 9 + uy * 72, t: 0, life: 0.16, col, w: 4 });
