@@ -15419,6 +15419,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script>
 (function () {
   var R = null, stopped = false;
+  // 촬영용 안전장치: 기기 저장(계정)·클라우드 저장을 절대 건드리지 않아요
+  try {
+    var _si = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function (k, v) { if (String(k).indexOf('manaDungeon.acct') === 0 || String(k).indexOf('manaDungeon.save') === 0) return; return _si(k, v); };
+  } catch (e) { }
+  try {
+    var _f = window.fetch;
+    window.fetch = function (u) { if (String((u && u.url) || u).indexOf('supabase') >= 0) return Promise.reject(new Error('capture')); return _f.apply(window, arguments); };
+  } catch (e) { }
   function ready(fn) {
     var t = setInterval(function () { if (window.__rpg && window.__rpg.store && window.__rpg.begin) { clearInterval(t); R = window.__rpg; fn(); } }, 60);
   }
