@@ -1697,8 +1697,8 @@ const WPROF = {
   sword:   { n: '장검',   aspd: 0.14, dmg: 0.94, reach: 1.16, half: 1.02, stun: 0,   desc: '길고 얇은 날 · 빠른 연격' },
   gsword:  { n: '대검',   aspd: -0.2, dmg: 1.5,  reach: 1.32, half: 1.28, stun: 0.2, desc: '넓고 무거운 날 · 느리지만 강하게' },
   katana:  { n: '카타나', aspd: 0.08, dmg: 1.12, reach: 1.08, half: 1.05, stun: 0,   crit: 0.06, desc: '휜 외날 · 베기와 치명타' },
-  dagger:  { n: '쌍단검', aspd: 0.24, dmg: 0.8,  reach: 0.82, half: 0.94, stun: 0,   desc: '짧은 칼 두 자루 · 매우 빠름' },
-  sdagger: { n: '단검',   aspd: 0.1,  dmg: 1.18, reach: 0.92, half: 0.86, stun: 0,   crit: 0.05, desc: '길게 뽑은 한 자루 · 급소를 노림' },
+  dagger:  { n: '쌍단검', aspd: 0.24, dmg: 0.8,  reach: 0.94, half: 1.0,  stun: 0,   desc: '짧은 칼 두 자루 · 매우 빠름' },
+  sdagger: { n: '단검',   aspd: 0.1,  dmg: 1.18, reach: 1.04, half: 0.94, stun: 0,   crit: 0.05, desc: '길게 뽑은 한 자루 · 급소를 노림' },
   shuriken:{ n: '표창',   aspd: 0.06, dmg: 1.0,  reach: 1.0,  half: 1.0,  stun: 0,   desc: '던지는 별 · 중거리' },
   rapier:  { n: '레이피어', aspd: 0.14, dmg: 0.96, reach: 1.22, half: 0.92, stun: 0,   crit: 0.06, desc: '가늘고 긴 금빛 세검 · 가장 긴 직선 찌르기' },
   card:    { n: '트럼프 카드', aspd: 0.12, dmg: 0.92, reach: 1.0,  half: 1.0,  stun: 0,   crit: 0.03, desc: '회전하는 카드 · 원거리 견제' }
@@ -2939,7 +2939,7 @@ const SKILLS = {
     st: (l, e) => { const s = SKILLS.aegis; return [`받는 피해 −${s.guard[l]}%`, `피해 반사 ${Math.round(s.reflect[l] * 100)}%`, `${s.dur[l]}초`]; } },
   // ===================== 도적(2.0) — 콤보를 쌓고 터뜨려요 =====================
   stab: { n: '단검 찌르기', el: '검', ic: 'stab', col: 16, row: 0, rog: 1, max: 5, req: null, vl: 1,
-    cost: [0, 0, 0, 0, 0], cd: [0.4, 0.39, 0.38, 0.37, 0.36], dmg: [10, 12, 14, 16, 19], reach: [24, 24, 25, 26, 27],
+    cost: [0, 0, 0, 0, 0], cd: [0.4, 0.39, 0.38, 0.37, 0.36], dmg: [10, 12, 14, 16, 19], reach: [30, 31, 32, 33, 34],
     d: '쌍단검으로 재빠르게 찔러요. 맞히면 콤보가 1 쌓이고, 두 번째 찌르기는 더 세게 들어가요. 마나를 쓰지 않아요.',
     st: (l, e) => { const s = SKILLS.stab; return [`피해 ${e.d(s.dmg[l])}`, `2타 ${e.d(s.dmg[l] * 1.3)}`, '콤보 +1']; } },
   dodge: { n: '그림자 구르기', el: '검', ic: 'dodge', col: 16, row: 0, rog: 1, max: 3, req: null, vl: 1,
@@ -5251,7 +5251,7 @@ function dummyHit(x, y, ax, ay, reach, half, dmg) {
 // 칼 휘두르기: 앞쪽 부채꼴 안의 적을 모두 쳐요
 function meleeArc(x, y, ax, ay, reach, half, dmg, o) {
   const hits = []; o = o || {};
-  for (const m of G.mons) { if (m.dead) continue; const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d > reach + m.r) continue; if (half < 3 && d > 6 && (dx * ax + dy * ay) / d < Math.cos(half)) continue; hits.push(m); }
+  for (const m of G.mons) { if (m.dead) continue; const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d > reach + m.r + 3) continue; if (half < 3 && d > 8 && (dx * ax + dy * ay) / d < Math.cos(half)) continue; hits.push(m); }
   for (const m of hits) {
     credit(o.rec); hurt(m, dmg, { el: 'phys', src: o.src, kx: m.x - x, ky: m.y - y, kb: o.kb || 35, stun: o.stun || 0, melee: 1, war: 1, gs: o.gs, critPlus: o.critPlus, col: '#ffffff' });
     if (!G.curOw) {
@@ -5420,7 +5420,7 @@ const WAR_CAST = {
     G.ents.push({ k: 'whirl2', x: p.x, y: p.y, t: 0, life: 0.22, dmg, r, rec }); sfx('zap');
   },
   rapid(e, rec) {
-    const s = SK.rapid, p = G.p, { ax, ay } = aimAt(60);
+    const s = SK.rapid, p = G.p, { ax, ay } = aimAt(85);
     G.ents.push({ k: 'rapid', x: p.x, y: p.y, t: 0, life: s.cnt[e.l] * 0.07 + 0.05, n: s.cnt[e.l], i: 0, tick: 0, ax, ay, dmg: s.dmg[e.l] * e.dm, rec });
   },
   parry(e, rec) {
@@ -5439,7 +5439,6 @@ const WAR_CAST = {
     // 중심: 타겟 몬스터의 위치. 타겟이 없으면 전방 일정 거리
     const cx = tg ? tg.x : p.x + ax * Math.min(120, reach * 0.72);
     const cy = (tg ? tg.y : p.y + ay * Math.min(120, reach * 0.72)) - 6;
-    if (W.solidAt(G.map, Math.floor(cx / T), Math.floor(cy / T))) { word(p.x, p.y - 30, '벽이다!', '#9ad0ff'); return false; }
     // \ 방향: 왼쪽 위 → 오른쪽 아래, 약 +32도
     const ang = 0.56 + (rnd() - 0.5) * 0.05;
     const half = reach * 0.85 + 34, ux = Math.cos(ang), uy = Math.sin(ang);
@@ -6063,9 +6062,9 @@ const WAR2_CAST = {
 // =================== 도적 ===================
 const ROG_CAST = {
   stab(e, rec) {
-    const s = SK.stab, p = G.p, { ax, ay } = aimAt(70);
+    const s = SK.stab, p = G.p, { ax, ay } = aimAt(95);
     p.combo = (p.comboT > 0 ? (p.combo || 0) + 1 : 0) % 2; p.comboT = 0.9;
-    const wp2 = wProf(), second = p.combo === 1, reach = s.reach[e.l] * wp2.reach * (second ? 1.14 : 1), half = (second ? 1.55 : 1.1) * wp2.half;
+    const wp2 = wProf(), second = p.combo === 1, reach = s.reach[e.l] * wp2.reach * (second ? 1.14 : 1), half = (second ? 1.7 : 1.25) * wp2.half;
     const amb = (p.ambush || 0) > 0; if (amb) p.ambush = 0;
     const dmg = s.dmg[e.l] * e.dm * (second ? 1.3 : 1) * (amb ? 1.6 : 1);
     thrustFx(p.x, p.y, ax, ay, reach, second || amb ? 3.2 : 2.2, amb ? '#e2c8ff' : '#efe8ff', second || amb);
@@ -6084,28 +6083,28 @@ const ROG_CAST = {
     burst(p.x, p.y, 2, '#9a7ac8', 8, 40, 0.35); sfx('blink'); if (G.map.kind === 'dungeon') credit(rec);
   },
   fanblade(e, rec) {
-    const s = SK.fanblade, p = G.p, { ax, ay } = aimAt(60), n = s.cnt[e.l], b = Math.atan2(ay, ax);
-    for (let i = 0; i < n; i++) { const a = b + (i - (n - 1) / 2) * 0.12; thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), 34, 1.8, '#efe8ff', i === n - 1); }
-    const hits = meleeArc(p.x, p.y - 2, ax, ay, 38, 0.6, s.dmg[e.l] * e.dm * n * 0.6, { src: 'fanblade', rec, kb: 14, critPlus: 0.05 });
+    const s = SK.fanblade, p = G.p, { ax, ay } = aimAt(85), n = s.cnt[e.l], b = Math.atan2(ay, ax);
+    for (let i = 0; i < n; i++) { const a = b + (i - (n - 1) / 2) * 0.12; thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), 42, 1.8, '#efe8ff', i === n - 1); }
+    const hits = meleeArc(p.x, p.y - 2, ax, ay, 46, 0.78, s.dmg[e.l] * e.dm * n * 0.6, { src: 'fanblade', rec, kb: 14, critPlus: 0.05 });
     if (hits && !G.curOw) cpAdd(2);
     sfx('zap');
   },
   venom(e, rec) {
-    const s = SK.venom, p = G.p, { ax, ay } = aimAt(60);
-    thrustFx(p.x, p.y, ax, ay, 44, 3, '#8fbf4a', 1);
-    const hits = meleeArc(p.x, p.y - 2, ax, ay, 44, 0.62, s.dmg[e.l] * e.dm, { src: 'venom', rec, kb: 8 });
+    const s = SK.venom, p = G.p, { ax, ay } = aimAt(85);
+    thrustFx(p.x, p.y, ax, ay, 52, 3, '#8fbf4a', 1);
+    const hits = meleeArc(p.x, p.y - 2, ax, ay, 52, 0.8, s.dmg[e.l] * e.dm, { src: 'venom', rec, kb: 8 });
     let n = 0;
-    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 50 + m.r) { poison(m, Math.max(1, Math.round(s.dps[e.l] * e.dm)), 5); burst(m.x, m.y - 6, 6, '#8fbf4a', 8, 50, 0.35); n++; }
+    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 56 + m.r) { poison(m, Math.max(1, Math.round(s.dps[e.l] * e.dm)), 5); burst(m.x, m.y - 6, 6, '#8fbf4a', 8, 50, 0.35); n++; }
     if ((hits || n) && !G.curOw) cpAdd(2);
     sfx('dark');
   },
   eviscerate(e, rec) {
-    const s = SK.eviscerate, p = G.p, { ax, ay } = aimAt(60), n = cpTake();
+    const s = SK.eviscerate, p = G.p, { ax, ay } = aimAt(85), n = cpTake();
     const dmg = s.dmg[e.l] * e.dm * cpBonus(n);
-    thrustFx(p.x, p.y, ax, ay, 42, 3.6, '#c9a8ff', 1);
-    shadowFlurry(p, ax, ay, 34, 3, '#c9a8ff', 0.22);
-    meleeArc(p.x, p.y - 2, ax, ay, 42, 0.55, dmg, { src: 'eviscerate', rec, kb: 60, critPlus: n >= 3 ? 0.35 : 0.1, big: 1 });
-    markBurst(p, ax, ay, 46, dmg * 0.4);
+    thrustFx(p.x, p.y, ax, ay, 50, 3.6, '#c9a8ff', 1);
+    shadowFlurry(p, ax, ay, 40, 3, '#c9a8ff', 0.22);
+    meleeArc(p.x, p.y - 2, ax, ay, 50, 0.72, dmg, { src: 'eviscerate', rec, kb: 60, critPlus: n >= 3 ? 0.35 : 0.1, big: 1 });
+    markBurst(p, ax, ay, 52, dmg * 0.4);
     if (n) word(p.x, p.y - 34, `콤보 ${n}!`, '#c9a8ff');
     sfx('zap');
   },
@@ -6116,15 +6115,15 @@ const ROG_CAST = {
     word(p.x, p.y - 34, '은신', '#b48ae8'); sfx('blink'); if (G.map.kind === 'dungeon') credit(rec);
   },
   backstab(e, rec) {
-    const s = SK.backstab, p = G.p, { ax, ay } = aimAt(70), n = cpTake();
+    const s = SK.backstab, p = G.p, { ax, ay } = aimAt(95), n = cpTake();
     const sneak = (p.stealthT > 0 || (p.ambush || 0) > 0);
     if (sneak) { p.stealthT = 0; p.ambush = 0; p.vanish = 0; }
     const dmg = s.dmg[e.l] * e.dm * cpBonus(n) * (sneak ? 1.4 : 1);
-    thrustFx(p.x, p.y, ax, ay, 38, 4, sneak ? '#e2c8ff' : '#c9a8ff', 1);
-    if (sneak) shadowFlurry(p, ax, ay, 36, 4, '#e2c8ff', 0.18);
-    G.beams.push({ x0: p.x - ax * 6, y0: p.y - 12, x1: p.x + ax * 38, y1: p.y - 12 + ay * 38, t: 0, life: 0.16, col: sneak ? '#ffffff' : '#c9a8ff', w: 3 });
-    const hits = meleeArc(p.x, p.y - 2, ax, ay, 38, 0.55, dmg, { src: 'backstab', rec, kb: 50, critPlus: sneak ? 1 : 0.15, big: 1 });
-    markBurst(p, ax, ay, 44, dmg * (sneak ? 0.6 : 0.35));
+    thrustFx(p.x, p.y, ax, ay, 46, 4, sneak ? '#e2c8ff' : '#c9a8ff', 1);
+    if (sneak) shadowFlurry(p, ax, ay, 44, 4, '#e2c8ff', 0.18);
+    G.beams.push({ x0: p.x - ax * 6, y0: p.y - 12, x1: p.x + ax * 46, y1: p.y - 12 + ay * 46, t: 0, life: 0.16, col: sneak ? '#ffffff' : '#c9a8ff', w: 3 });
+    const hits = meleeArc(p.x, p.y - 2, ax, ay, 46, 0.72, dmg, { src: 'backstab', rec, kb: 50, critPlus: sneak ? 1 : 0.15, big: 1 });
+    markBurst(p, ax, ay, 50, dmg * (sneak ? 0.6 : 0.35));
     if (hits && !G.curOw) { p.inv = Math.max(p.inv, 0.2); if (n) word(p.x, p.y - 32, `콤보 ${n}!`, '#c9a8ff'); }
     if (sneak) word(p.x, p.y - 44, '급소!', '#e2c8ff');
     sfx('zap');
@@ -6181,12 +6180,12 @@ const ROG_CAST = {
     word(p.x, p.y - 32, '추격!', '#c9a8ff'); sfx('blink');
   },
   cloneStrike(e, rec) {
-    const s = SK.cloneStrike, p = G.p, { ax, ay } = aimAt(70), n = s.cnt[e.l];
+    const s = SK.cloneStrike, p = G.p, { ax, ay } = aimAt(95), n = s.cnt[e.l];
     for (let i = 0; i < n; i++) {
       const a = Math.atan2(ay, ax) + (i - (n - 1) / 2) * 0.24, ox = -ay * (i % 2 ? 9 : -9), oy = ax * (i % 2 ? 5 : -5);
-      thrustFx(p.x + ox, p.y + oy, Math.cos(a), Math.sin(a), 42, 2.6, i % 2 ? '#b48ae8' : '#e2c8ff', i === n - 1);
+      thrustFx(p.x + ox, p.y + oy, Math.cos(a), Math.sin(a), 50, 2.6, i % 2 ? '#b48ae8' : '#e2c8ff', i === n - 1);
     }
-    meleeArc(p.x, p.y - 2, ax, ay, 44, 0.62, s.dmg[e.l] * e.dm * n * 0.8, { src: 'cloneStrike', rec, kb: 60, critPlus: 1, big: 1 });
+    meleeArc(p.x, p.y - 2, ax, ay, 52, 0.8, s.dmg[e.l] * e.dm * n * 0.8, { src: 'cloneStrike', rec, kb: 60, critPlus: 1, big: 1 });
     for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; G.beams.push({ x0: p.x + Math.cos(a) * 14, y0: p.y - 10 + Math.sin(a) * 7, x1: p.x + ax * 36, y1: p.y - 10 + ay * 22, t: 0, life: 0.2, col: i % 2 ? '#b48ae8' : '#ffffff', w: 2 }); }
     shadowFlurry(p, ax, ay, 40, 4, '#b48ae8', 0.3);
     word(p.x, p.y - 38, '분신 난무!', '#b48ae8'); G.hitStop = Math.max(G.hitStop || 0, 0.06); G.shake = Math.max(G.shake, 4); sfx('zap');
@@ -6207,10 +6206,10 @@ const ROG_CAST = {
     const s = SK.toss, p = G.p, rap = wMode() === 'rapier', wp2 = wProf();
     p.combo = (p.comboT > 0 ? (p.combo || 0) + 1 : 0) % 2; p.comboT = 0.9;
     if (rap) {
-      const { ax, ay } = aimAt(60), second = p.combo === 1;
-      const reach = 30 * wp2.reach * (second ? 1.1 : 1), dmg = s.dmg[e.l] * e.dm * wp2.dmg * 1.05 * (second ? 1.25 : 1);
+      const { ax, ay } = aimAt(85), second = p.combo === 1;
+      const reach = 38 * wp2.reach * (second ? 1.1 : 1), dmg = s.dmg[e.l] * e.dm * wp2.dmg * 1.05 * (second ? 1.25 : 1);
       thrustFx(p.x, p.y, ax, ay, reach, second ? 2.8 : 2.0, second ? '#ffffff' : '#ffe08a', 1);
-      const hits = meleeArc(p.x, p.y - 2, ax, ay, reach, 0.26 * wp2.half + 0.3, dmg, { src: 'toss', rec, kb: second ? 30 : 16, critPlus: 0.05 });
+      const hits = meleeArc(p.x, p.y - 2, ax, ay, reach, 0.36 * wp2.half + 0.36, dmg, { src: 'toss', rec, kb: second ? 30 : 16, critPlus: 0.05 });
       if (hits > 0 && !G.curOw) { cpAdd(second ? 2 : 1); }
       sfx('zap');
     } else {
@@ -6230,14 +6229,14 @@ const ROG_CAST = {
     burst(p.x, p.y - 10, 10, '#ff8fa8', 8, 50, 0.35); word(p.x, p.y - 32, '카드 트릭!', '#ff8fa8'); sfx('arrow');
   },
   fleuret(e, rec) {
-    const s = SK.fleuret, p = G.p, { ax, ay } = aimAt(160), n = s.cnt[e.l], dmg = s.dmg[e.l] * e.dm;
+    const s = SK.fleuret, p = G.p, { ax, ay } = aimAt(185), n = s.cnt[e.l], dmg = s.dmg[e.l] * e.dm;
     p.face = ax >= 0 ? 1 : -1; p.aimX = ax; p.aimY = ay;
     const base = Math.atan2(ay, ax);
     let total = 0;
     for (let i = 0; i < n; i++) {
-      const a = base + Math.sin(i * 2.1) * 0.05, w = 26 + i * 9;
+      const a = base + Math.sin(i * 2.1) * 0.05, w = 36 + i * 11;
       thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), w, 1.6 + (i % 2) * 0.6, i % 2 ? '#ffb3d9' : '#ffe08a', i === n - 1);
-      total += meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), w, 0.22, dmg, { src: 'fleuret', rec, kb: 10, critPlus: 0.06, stop: 0.02 });
+      total += meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), w, 0.36, dmg, { src: 'fleuret', rec, kb: 10, critPlus: 0.06, stop: 0.02 });
     }
     if (total > 0) { cpAdd(1); G.hitStop = Math.max(G.hitStop || 0, 0.08); G.shake = Math.max(G.shake, 3.4); }
     word(p.x, p.y - 34, '플뢰레!', '#ffb3d9'); sfx('zap'); sfx('blink');
@@ -6254,11 +6253,11 @@ const ROG_CAST = {
     word(p.x, p.y - 34, '환영 모자!', '#e8d8f0'); sfx('blink'); if (G.map.kind === 'dungeon') credit(rec);
   },
   pilfer(e, rec) {
-    const s = SK.pilfer, p = G.p, { ax, ay } = aimAt(70);
-    thrustFx(p.x, p.y, ax, ay, 40, 3.0, '#ffd166', 1);
-    const hits = meleeArc(p.x, p.y - 2, ax, ay, 40, 0.6, s.dmg[e.l] * e.dm, { src: 'pilfer', rec, kb: 26, critPlus: 0.12, big: 1 });
+    const s = SK.pilfer, p = G.p, { ax, ay } = aimAt(95);
+    thrustFx(p.x, p.y, ax, ay, 48, 3.0, '#ffd166', 1);
+    const hits = meleeArc(p.x, p.y - 2, ax, ay, 48, 0.75, s.dmg[e.l] * e.dm, { src: 'pilfer', rec, kb: 26, critPlus: 0.12, big: 1 });
     let n = 0;
-    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 46 + m.r) {
+    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 54 + m.r) {
       m.weakT = Math.max(m.weakT || 0, s.dur[e.l]); m.weakP = Math.max(m.weakP || 0, s.weak[e.l]); m.pilfer = Math.max(m.pilfer || 0, s.gold[e.l]); n++;
       burst(m.x, m.y - 6, 8, '#ffd166', 8, 50, 0.35);
     }
@@ -6569,7 +6568,7 @@ function updEnts(dt) {
       if (n.t >= 0.18 && !n.hit) { n.hit = 1; swing(p.x, p.y, -1, 0, n.r, 3.2, 1, '#e8d0a0'); meleeArc(p.x, p.y - 2, 1, 0, n.r, 9, n.dmg, { src: 'whirl', rec: n.rec, kb: 55, big: 1 }); }
     } else if (n.k === 'rapid') {
       if (n.i < n.n && (n.tick -= dt) <= 0) { n.tick = 0.07; n.i++; const j = (rnd() - 0.5) * 0.4, ax = n.ax * Math.cos(j) - n.ay * Math.sin(j), ay = n.ax * Math.sin(j) + n.ay * Math.cos(j);
-        G.beams.push({ x0: p.x + ax * 6, y0: p.y - 9 + ay * 6, x1: p.x + ax * 34, y1: p.y - 9 + ay * 34, t: 0, life: 0.08, col: '#e9fbff', w: 1 }); meleeArc(p.x, p.y - 2, n.ax, n.ay, 34, 0.5, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02 }); p.castT = 0.1; }
+        G.beams.push({ x0: p.x + ax * 6, y0: p.y - 9 + ay * 6, x1: p.x + ax * 42, y1: p.y - 9 + ay * 42, t: 0, life: 0.08, col: '#e9fbff', w: 1 }); meleeArc(p.x, p.y - 2, n.ax, n.ay, 42, 0.64, n.dmg, { src: 'rapid', rec: n.rec, kb: 12, stop: 0.02 }); p.castT = 0.1; }
     } else if (n.k === 'rapidbow') {
       if (n.i < n.n && (n.tick -= dt) <= 0) {
         n.tick = 0.08; n.i++;
