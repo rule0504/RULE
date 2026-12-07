@@ -5451,7 +5451,6 @@ const WAR_CAST = {
     G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: cx - px2 * ch, y0: cy - py2 * ch, x1: cx + px2 * ch, y1: cy + py2 * ch, t: 0, delay: 0.02, life: 0.2, w: 1.7, cur: 0, al: 0.85 });
     for (let i = 0; i < 4; i++) { const a = ang + 0.785 + i * 1.5708, l2 = 9 + (i % 2) * 6; G.beams.push({ k: 'fslash', neg: 0, core: 1, x0: cx, y0: cy, x1: cx + Math.cos(a) * l2, y1: cy + Math.sin(a) * l2, t: 0, delay: 0.02 + i * 0.008, life: 0.16, w: 1.0, cur: 0, al: 0.65 }); }
     iaiBurst(cx, cy, halfW);
-    G.dark = 0.12;   // 다크 플래시: 화면 주변부가 아주 짧고 옅게
     G.flash = { x: cx, y: cy, t: 0.12, r: Math.min(110, half * 0.55) };
     p.castT = 0.3; p.moving = 0;
     if (hits && !G.curOw) { G.hitStop = Math.max(G.hitStop || 0, 0.13); G.shake = Math.max(G.shake, 7); rageAdd(8); }
@@ -6552,7 +6551,7 @@ function updEnts(dt) {
         n.boom = 1;
         for (let i = 0; i < 6; i++) { const x = n.x - n.rad * 0.8 + i * (n.rad * 1.6 / 5); G.beams.push({ x0: x, y0: n.y - 70, x1: x, y1: n.y - 2, t: 0, life: 0.34, col: i % 2 ? '#c8102e' : '#ff6a7a', w: 7 }); }
         bigBoom(n.x, n.y, n.rad, n.dmg * 3, 'phys', '#ffd166', 'finale', n.rec, { kb: 110, stun: 0.8, shake: 10 });
-        G.dark = 0.2; word(n.x, n.y - 36, '그랜드 피날레!', '#ffd166');
+        word(n.x, n.y - 36, '그랜드 피날레!', '#ffd166');
       }
     } else if (n.k === 'whirl2') {
       if (n.t >= 0.18 && !n.hit) { n.hit = 1; swing(p.x, p.y, -1, 0, n.r, 3.2, 1, '#e8d0a0'); meleeArc(p.x, p.y - 2, 1, 0, n.r, 9, n.dmg, { src: 'whirl', rec: n.rec, kb: 55, big: 1 }); }
@@ -7665,7 +7664,6 @@ function update(dt) {
   }
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 20);
   if (G.flash) { G.flash.t -= dt; if (G.flash.t <= 0) G.flash = null; }
-  if (G.dark > 0) G.dark = Math.max(0, G.dark - dt);
 }
 function updShots(dt) {
   const keep = [];
@@ -8722,12 +8720,6 @@ function lighting(G, t) {
   for (const c of m.chests || []) if (!c.open) light(c.x, c.y - 8, c.type === 'wood' ? 14 : 22, c.type === 'wood' ? 0.3 : 0.5); else if (c.t < 0.8) light(c.x, c.y - 8, 40, 0.8 * (1 - c.t / 0.8));
   for (const mo of G.mons) if ((D.MON[mo.k].base || mo.k) === 'ghost') light(mo.x, mo.y - 8, 14, 0.4);
   if (G.flash) light(G.flash.x, G.flash.y, G.flash.r, Math.min(1, G.flash.t * 4));
-  if (G.dark > 0) {   // 일섬 다크 플래시: 화면 주변부만 어둡게
-    const a = Math.min(1, G.dark / 0.12) * 0.22;
-    const g2 = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.22, VW / 2, VH / 2, Math.max(VW, VH) * 0.72);
-    g2.addColorStop(0, 'rgba(4,3,10,0)'); g2.addColorStop(1, 'rgba(4,3,10,' + a.toFixed(3) + ')');
-    ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH);
-  }
   for (const s of G.strikes) light(s.x, s.y, s.rad * (1 - s.t / s.life), 0.5);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(lc, 0, 0, VW, VH); ctx.imageSmoothingEnabled = false;
 }
