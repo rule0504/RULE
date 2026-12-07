@@ -6491,11 +6491,12 @@ const ROG_CAST = {
     const base = Math.atan2(ay, ax);
     let total = 0;
     const FC = ['#ffe08a', '#ffb3d9', '#ffffff'];   // 금빛 · 장미빛 · 백색
+    const al = Math.hypot(ax, ay) || 1, perpX = -ay / al, perpY = ax / al;   // 찌르기 축의 수직 방향
     for (let i = 0; i < n; i++) {
-      const a = base + Math.sin(i * 2.1) * 0.05, w = 42 + i * 9;
-      // 세검 다단 찌르기: 가늘고 날카로운 직선(1.2~1.45) · 끝 가시/파편 없음
-      thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), w, 1.2 + (i % 2) * 0.25, FC[i % 3], 0, undefined, 1);
-      const sl = G.slashes[G.slashes.length - 1]; if (sl) sl.life = 0.13;
+      // 세검 다단 찌르기: 얇은 선(1.2~1.45)이 한 줄씩 살짝 비껴가며 빠르게 이어져요 · 끝 가시/파편 없음
+      const off = (i - (n - 1) / 2) * 5.5, a = base + (i - (n - 1) / 2) * 0.012, w = 58 + (i % 2) * 9;
+      thrustFx(p.x + perpX * off, p.y + perpY * off, Math.cos(a), Math.sin(a), w, 1.2 + (i % 2) * 0.25, FC[i % 3], 0, undefined, 1);
+      const sl = G.slashes[G.slashes.length - 1]; if (sl) { sl.t = -0.028 * i; sl.life = 0.11; }
       total += meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), w, 0.36, dmg, { src: 'fleuret', rec, kb: 10, critPlus: 0.06, stop: 0.02 });
     }
     if (total > 0) { cpAdd(1); G.hitStop = Math.max(G.hitStop || 0, 0.08); G.shake = Math.max(G.shake, 3.4); }
@@ -8613,7 +8614,8 @@ function draw(G, dt) {
     }
   }
   ctx.globalAlpha = 1;
-  for (const sl of G.slashes || []) { const k = sl.t / sl.life, cx = q(sl.x - camX), cy = q(sl.y - camY), sw = sl.half > 3 ? 3.14 : sl.half;
+  for (const sl of G.slashes || []) { if (sl.t < 0) continue;   // 아직 차례가 아닌 연속 찌르기
+    const k = sl.t / sl.life, cx = q(sl.x - camX), cy = q(sl.y - camY), sw = sl.half > 3 ? 3.14 : sl.half;
     if (sl.xh) {   // 전사 찌르기 명중 흔적: 맞은 적 몸통 위에 한순간 팍! 뜨는 곡선 X자 칼자국(갈색 외곽 + 황금 날 + 백색 심선)
       const fade = 1 - k, pop = Math.min(1, k / 0.18), sc = (sl.sc || 1) * (0.55 + 0.45 * pop);
       const edge = '#4b2410', body = '#ffcd5f';
