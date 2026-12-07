@@ -10791,7 +10791,11 @@ function drawArt(n, t, below) {
   const fade = Math.min(1, n.t / 0.14, (n.life - n.t) / 0.28);
   if (fade <= 0) return;
   ctx.globalAlpha = 1; ctx.lineCap = 'butt';
-  try { a.d(n, t, fade); } catch (e) { }
+  // 조형을 조금 크게(1.5배) 그려 화면에서도 또렷하게 보이게 해요
+  const X = q(n.x - camX), Y = q(n.y - camY);
+  ctx.save(); ctx.translate(X, Y); ctx.scale(1.5, 1.5); ctx.translate(-X, -Y);
+  try { a.d(n, t, fade); } catch (e) { if (typeof window !== 'undefined') window.__artErr = String(e && e.message); }
+  ctx.restore();
   ctx.globalAlpha = 1;
 }
 function drawEntGround(n, t) {
