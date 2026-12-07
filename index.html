@@ -67,19 +67,21 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 #bossbar i{display:block;height:100%;background:linear-gradient(#a6f08f,#46a24a);transition:width .2s}
 /* 조작 */
 #ctl{position:fixed;inset:0;z-index:5;touch-action:none}
-#skills{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom));width:218px;height:130px;pointer-events:none}
+#skills{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:212px;height:212px;pointer-events:none}
 .sk{position:absolute;pointer-events:auto;border-radius:50%;border:3px solid #0d0a14;background:radial-gradient(circle at 40% 35%,#4a3d73,#2a2140);box-shadow:inset 0 0 0 2px #7a66b8,0 3px 0 rgba(0,0,0,.4);padding:0;display:flex;align-items:center;justify-content:center;touch-action:none}
 .sk img{width:48px;height:48px;pointer-events:none}
+/* 평타(큰 버튼)를 중심으로 안쪽 3칸 + 바깥쪽 4칸이 부채꼴로 감싸요 */
 .sk.s0{right:0;bottom:0;width:76px;height:76px}
-.sk.s1{right:82px;bottom:0;width:42px;height:42px}
-.sk.s2{right:126px;bottom:0;width:42px;height:42px}
-.sk.s3{right:170px;bottom:0;width:42px;height:42px}
-.sk.s4{right:20px;bottom:82px;width:42px;height:42px}
-.sk.s5{right:64px;bottom:82px;width:42px;height:42px}
-.sk.s6{right:108px;bottom:82px;width:42px;height:42px}
-.sk.s7{right:152px;bottom:82px;width:42px;height:42px}
+.sk.s1{right:15px;bottom:107px;width:46px;height:46px}
+.sk.s2{right:64px;bottom:93px;width:46px;height:46px}
+.sk.s3{right:98px;bottom:55px;width:46px;height:46px}
+.sk.s4{right:33px;bottom:168px;width:42px;height:42px}
+.sk.s5{right:102px;bottom:143px;width:42px;height:42px}
+.sk.s6{right:151px;bottom:88px;width:42px;height:42px}
+.sk.s7{right:169px;bottom:17px;width:42px;height:42px}
 .sk.s0 img{width:46px;height:46px}
-.sk.s1 img,.sk.s2 img,.sk.s3 img,.sk.s4 img,.sk.s5 img,.sk.s6 img,.sk.s7 img{width:26px;height:26px}
+.sk.s1 img,.sk.s2 img,.sk.s3 img{width:28px;height:28px}
+.sk.s4 img,.sk.s5 img,.sk.s6 img,.sk.s7 img{width:25px;height:25px}
 .sk.s0 .cost{font-size:11px}
 .sk.empty{opacity:.3}
 .sk .cost{position:absolute;right:2px;bottom:-2px;font-size:10px;font-weight:700;color:#7fd0ff;text-shadow:1px 1px 0 #0d0a14,-1px -1px 0 #0d0a14,1px -1px 0 #0d0a14,-1px 1px 0 #0d0a14;pointer-events:none}
@@ -87,7 +89,7 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .sk.down{transform:scale(.93);box-shadow:inset 0 0 0 2px #ffd166}
 .sk.nomp img{filter:grayscale(1) brightness(.7)}
 .sk.nomp{box-shadow:inset 0 0 0 2px #e8404f}
-#act{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(214px + env(safe-area-inset-bottom));min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid #0d0a14;background:#e8a93a;color:#2a1a08;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 2px #ffd98a,0 3px 0 rgba(0,0,0,.4);animation:bob 1s infinite;pointer-events:auto;white-space:nowrap}
+#act{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(304px + env(safe-area-inset-bottom));min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid #0d0a14;background:#e8a93a;color:#2a1a08;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 2px #ffd98a,0 3px 0 rgba(0,0,0,.4);animation:bob 1s infinite;pointer-events:auto;white-space:nowrap}
 @keyframes bob{50%{transform:translateY(-3px)}}
 /* 알림 */
 #toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:88vw;top:calc(112px + env(safe-area-inset-top));z-index:8;padding:8px 14px;background:rgba(22,16,34,.94);border:2px solid #0d0a14;box-shadow:inset 0 0 0 2px #4a3d73;border-radius:6px;font-size:13px;text-align:center;opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none}
@@ -134,8 +136,14 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .node.lock{opacity:.55}
 .node.lock img{filter:grayscale(1)}
 .node.sel{outline:2px solid #fff;outline-offset:1px}
-.slotbar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:8px 0;padding:6px 8px;background:rgba(46,37,69,.45);border-radius:6px;align-items:stretch}
+.slotbar{position:sticky;top:-1px;z-index:6;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:0 0 8px;padding:6px 8px 7px;background:rgba(24,18,38,.97);border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #4a3d73,0 4px 10px rgba(0,0,0,.45);border-radius:8px;align-items:stretch}
+.slotbar.moving{box-shadow:inset 0 0 0 2px #ffd166,0 4px 10px rgba(0,0,0,.45)}
 .slotbar>span{grid-column:1/-1;font-size:12px;color:#a89cc8}
+.slhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.slhead .slhint{font-style:normal;font-size:11px;color:#cfc4f2;flex:1;min-width:0;line-height:1.35}
+.slauto{flex:none;min-height:28px;padding:2px 8px;font-size:11px}
+.sl.sel{box-shadow:inset 0 0 0 3px #ffd166}
+.sl.vac i{color:#8a7fb0}
 .sl{display:flex;flex-direction:column;align-items:center;gap:0;padding:3px 0;background:#1f1830;border:2px solid #0d0a14;border-radius:6px;box-shadow:inset 0 0 0 2px #3a3150;min-height:50px;min-width:0;overflow:hidden}
 .sl img{width:26px;height:26px}
 .sl i{font-style:normal;font-size:10px;color:#6d6390;line-height:26px}
@@ -233,7 +241,7 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 #tr button.pulse2{animation:pulse .6s 3}
 .bar.mp.full{animation:mfull .9s}
 @keyframes mfull{0%,60%{box-shadow:0 0 0 2px #bfeaff,0 0 12px #7fd0ff}100%{box-shadow:none}}
-#pots{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(190px + env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;gap:8px;pointer-events:none}
+#pots{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(246px + env(safe-area-inset-bottom));display:flex;flex-direction:row-reverse;gap:8px;pointer-events:none}
 .pot{position:relative;pointer-events:auto;width:46px;height:46px;border-radius:12px;border:3px solid #0d0a14;background:rgba(42,33,64,.9);box-shadow:inset 0 0 0 2px #5a4a8a,0 3px 0 rgba(0,0,0,.4);padding:0;display:flex;align-items:center;justify-content:center;touch-action:none}
 .pot img{width:32px;height:32px;pointer-events:none}
 .pot b{position:absolute;right:-5px;bottom:-5px;min-width:18px;height:18px;padding:0 3px;border-radius:9px;background:#1f1830;border:2px solid #0d0a14;font-size:11px;line-height:14px;text-align:center}
@@ -9491,7 +9499,7 @@ const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
 const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : t;   // 직업마다 자기 스승으로
-let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false;
+let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null;
 
 RD.setup($('#cv'));
 window.addEventListener('resize', () => { RD.resize(); if (panel === 'tree') drawLines(); });
@@ -10028,9 +10036,20 @@ function pips(id) { const l = GM.lv(id), s = SK[id]; let h = ''; for (let i = 0;
 let treeTab = 0;
 const colOf = id => SK[id].col;
 function tabHas(c) { let pts = 0, can = false; for (const id of D.SKILL_ORDER) { if (SK[id].col !== c) continue; pts += GM.lv(id); const st = nodeState(id); if (st === 'can' || st === 'up') can = true; } return { pts, can }; }
+// 장착 칸 바(항상 위에 붙어 있어요) — 칸을 눌러 바로 옮기고 바꿔요
+function slotBarHTML() {
+  const sl = G.save.slots;
+  const hint = slotSel != null
+    ? (sl[slotSel] ? `「${SK[sl[slotSel]].n}」 선택 · 다른 칸=자리 바꾸기, 같은 칸=비우기` : '빈 칸 선택 · 스킬을 골라 넣거나 다른 칸과 바꿔요')
+    : slotPick ? '넣을 칸을 눌러요' : '칸을 누르면 옮기기 · 같은 칸 다시 누르면 비워요';
+  return `<div class="slotbar${slotSel != null || slotPick ? ' moving' : ''}"><span class="slhead">장착<em class="slhint">${hint}</em><button class="btn sm slauto" data-slotauto="1">⚡ 자동 채우기</button></span>${sl.map((id, i) => `<button class="sl${slotPick ? ' pick' : ''}${slotSel === i ? ' sel' : ''}${id ? '' : ' vac'}" data-slot="${i}">${id ? `<img src="${icon(id)}" alt="">` : '<i>빈칸</i>'}<small>${i === 0 ? '큰 버튼' : i + 1}</small></button>`).join('')}</div>`;
+}
+function treeRe() { const sc = $('#panel').scrollTop; renderTree(); $('#panel').scrollTop = sc; }
+function slotMsg(t) { if (t) toast(t, 1500); }
 function renderTree() {
   const sp = GM.spAvail(), s = G.save, J = GM.job();
   let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
+  h += slotBarHTML();
   h += `<div class="note">${wd(treeAtTeacher ? '스승 루멘 곁이에요. 새 마법을 배울 수 있어요.' : '아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 마을의 스승 루멘에게서.')}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
@@ -10052,7 +10071,6 @@ function renderTree() {
     h += `<button class="node2 ${st}${other ? ' oth' : ''}${isRoot ? ' root' : ''}${sel === id ? ' sel' : ''}" data-id="${id}"><img src="${icon(id)}" alt=""><span class="nt"><b>${k.n}</b><span class="pips">${pips(id)}</span></span>${r ? `<span class="pr">숙련 ${r}</span>` : ''}${st === 'lock' ? '<em>🔒</em>' : st === 'tch' ? '<em>🧙</em>' : ''}${st === 'can' || st === 'up' ? '<em class="new">＋</em>' : ''}</button>`;
   });
   h += '</div>';
-  h += `<div class="slotbar"><span>장착</span>${s.slots.map((id, i) => `<button class="sl${slotPick ? ' pick' : ''}" data-slot="${i}">${id ? `<img src="${icon(id)}" alt="">` : '<i>빈칸</i>'}<small>${i === 0 ? '큰 버튼' : i + 1}</small></button>`).join('')}</div>`;
   h += `<div class="detail">${detailHTML(sel)}</div>`;
   $('#panel').innerHTML = `<div class="pn">${wd(h)}</div>`;
   const on = $('#panel .tt.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -10094,11 +10112,29 @@ $('#panel').addEventListener('click', e => {
   if (b.dataset.id) { sel = b.dataset.id; slotPick = false; AU.sfx('ui'); renderTree(); return; }
   if (b.dataset.unlock) { const r = GM.unlockSkill(sel); if (r.ok) { toast(`🔓 <b>${SK[sel].n}</b>을(를) 열었어요 (스킬 포인트 ${r.cost}개) · 이제 배울 수 있어요`, 2600); store.save(); } else if (r.why) toast(r.why); renderTree(); return; }
   if (b.dataset.learn) { const r = GM.learn(sel, treeAtTeacher); if (r.ok) { AU.sfx('learn'); toast(`✨ ${SK[sel].n} ${GM.lv(sel) === 1 ? '배웠어요!' : `${GM.lv(sel)}레벨로 강화했어요!`}${r.noSlot ? ' · 장착 칸이 가득 차서 「슬롯에 넣기」로 넣어 주세요' : ''}`, r.noSlot ? 3600 : 1800); store.save(); refreshSkills(); if (r.noSlot) slotPick = true; } else toast(r.why); renderTree(); return; }
-  if (b.dataset.slotpick) { slotPick = true; renderTree(); toast('넣을 칸을 골라요(아래 장착 칸)'); return; }
+  if (b.dataset.slotpick) {
+    const sl = G.save.slots, e = sl.indexOf(null);
+    if (e >= 0) { GM.setSlot(e, sel); slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${e === 0 ? '큰 버튼' : (e + 1) + '번'} 칸에 넣었어요`); return; }
+    slotPick = true; slotSel = null; treeRe(); slotMsg('자리가 다 찼어요 · 바꿀 칸을 눌러요');
+    return;
+  }
+  if (b.dataset.slotauto) {
+    const sl = G.save.slots, cand = D.SKILL_ORDER.filter(id => GM.lv(id) > 0 && !SK[id].passive && !sl.includes(id));
+    let f = 0; for (let i = 0; i < sl.length && cand.length; i++) if (!sl[i]) { sl[i] = cand.shift(); f++; }
+    slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe();
+    slotMsg(f ? `⚡ 빈 칸 ${f}개를 채웠어요` : '채울 스킬이 없어요(배운 스킬이 없거나 이미 다 넣었어요)');
+    return;
+  }
   if (b.dataset.slot != null) {
-    const i = +b.dataset.slot;
-    if (slotPick) { GM.setSlot(i, sel); slotPick = false; store.save(); refreshSkills(); AU.sfx('ui'); renderTree(); return; }
-    const id = G.save.slots[i]; if (id) { sel = id; renderTree(); }
+    const i = +b.dataset.slot, sl = G.save.slots;
+    if (slotPick) { GM.setSlot(i, sel); slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${i === 0 ? '큰 버튼' : (i + 1) + '번'} 칸에 넣었어요`); return; }
+    if (slotSel != null) {
+      if (slotSel === i) { if (sl[i]) { const nm = SK[sl[i]].n; sl[i] = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${nm}」 칸을 비웠어요`); } else { slotSel = null; treeRe(); } return; }
+      const a = sl[slotSel]; sl[slotSel] = sl[i]; sl[i] = a; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg('자리를 바꿨어요'); return;
+    }
+    if (sl[i]) { slotSel = i; sel = sl[i]; AU.sfx('ui'); treeRe(); return; }
+    if (sel && GM.lv(sel) > 0 && !sl.includes(sel)) { sl[i] = sel; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${i === 0 ? '큰 버튼' : (i + 1) + '번'} 칸에 넣었어요`); return; }
+    slotSel = i; AU.sfx('ui'); treeRe();
   }
 });
 
