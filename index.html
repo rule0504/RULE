@@ -6914,6 +6914,43 @@ function chanTick(dt) {
   { const s2 = SK[c.id], col2 = (D.COLS.find(x => x[0] === s2.el) || [0, '#b98cff'])[1]; if (G.rings.length < 50) G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.34, rad: 26 + (s2.row || 0) * 5, col: col2 }); for (let i = 0; i < 8 + (s2.row || 0) * 2; i++) { const a = i * 0.785, sp2 = 26 + rnd() * 30; G.fx.push({ x: p.x + Math.cos(a) * 6, y: p.y - 8 + Math.sin(a) * 4, z: 4 + rnd() * 10, vx: Math.cos(a) * sp2, vy: Math.sin(a) * sp2 * 0.6, vz: 20 + rnd() * 30, col: i % 2 ? col2 : '#ffffff', t: 0, life: 0.35, g: 0 }); } }
   doCast(c.id, e, c.aim);
 }
+// 2차·3차 기술일수록 이펙트를 한 단계씩 묵직하게(피해량은 그대로, 연출만 강화)
+function skillTier(id) {
+  const s = SK[id]; if (!s) return 0;
+  const mage = !s.war && !s.bow && !s.rog && !s.pri;
+  if (s.prk === 2 || s.job3 || s.ult || s.row === 6 || s.row === 4) return 3;
+  if (s.prk === 1 || s.job2 || s.row === 5 || (mage && s.row === 3)) return 2;
+  return 0;
+}
+function fxTier(id) {
+  const s = SK[id]; if (!s || G.curOw || !G.p) return 0;
+  const tier = skillTier(id); if (!tier) return 0;
+  const p = G.p, col = (D.COLS.find(c => c[0] === s.el) || [0, '#b98cff'])[1];
+  const offensive = !!(s.dmg || s.aoe || s.boom || s.dps || s.cnt);
+  const ang = Math.atan2(p.aimY || 0, p.aimX || (p.face || 1)), ux = Math.cos(ang), uy = Math.sin(ang);
+  if (tier === 2) {
+    G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.3, rad: 20, col: '#ffffff' });
+    G.rings.push({ x: p.x, y: p.y - 2, t: 0.05, life: 0.42, rad: 36, col });
+    for (let i = 0; i < 3; i++) G.slashes.push({ th: 1, x: p.x - ux * (8 + i * 7), y: p.y - 9 - uy * (8 + i * 7), a: ang, r: 26 + i * 6, w: 1.6, t: 0.02 * i, life: 0.18, col: i ? col : '#ffffff' });
+    burst(p.x + ux * 8, p.y - 8 + uy * 8, 8, col, 13, 75, 0.42);
+    burst(p.x, p.y - 8, 6, '#ffffff', 5, 50, 0.3);
+    if (offensive) G.beams.push({ x0: p.x + ux * 8, y0: p.y - 9 + uy * 8, x1: p.x + ux * 72, y1: p.y - 9 + uy * 72, t: 0, life: 0.16, col, w: 4 });
+    G.hitStop = Math.max(G.hitStop || 0, 0.03); G.shake = Math.max(G.shake, 1.8);
+  } else {
+    if (offensive) {
+      const L = 150;
+      G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ux * 22, y0: p.y - 10 - uy * 22, x1: p.x + ux * L, y1: p.y - 10 + uy * L, t: 0, life: 0.32, w: 4.4, cur: 6, al: 1 });
+      G.beams.push({ x0: p.x + ux * 10, y0: p.y - 8 + uy * 10, x1: p.x + ux * 120, y1: p.y - 8 + uy * 120, t: 0, delay: 0.03, life: 0.18, col, w: 6 });
+    }
+    G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.32, rad: 26, col: '#ffffff' });
+    G.rings.push({ x: p.x, y: p.y - 2, t: 0.03, life: 0.5, rad: 62, col });
+    G.rings.push({ x: p.x, y: p.y - 2, t: 0.12, life: 0.38, rad: 44, col: '#ffffff' });
+    for (let i = 0; i < 4; i++) { const a2 = i * 1.5708 + ang, cx2 = p.x + Math.cos(a2) * 18, cy2 = p.y - 6 + Math.sin(a2) * 12; burst(cx2, cy2, 8, i % 2 ? col : '#ffffff', 8, 70, 0.4); }
+    if (G.fx.length < 560) for (let i = 0; i < 22; i++) { const a2 = rnd() * 6.283, v = 50 + rnd() * 130; G.fx.push({ pet: 1, x: p.x + (rnd() - 0.5) * 8, y: p.y - 8, z: 4 + rnd() * 14, vx: Math.cos(a2) * v, vy: Math.sin(a2) * v * 0.5, vz: 50 + rnd() * 90, g: 1, col: i % 3 ? col : '#ffffff', rot: rnd() * 6.283, spin: (rnd() - 0.5) * 16, sz: 2 + rnd() * 1.2, t: 0, life: 0.5 + rnd() * 0.5 }); }
+    G.hitStop = Math.max(G.hitStop || 0, 0.05); G.shake = Math.max(G.shake, 3);
+  }
+  return tier;
+}
 function doCast(id, e, aim) {
   const s = SK[id], rec = { id, done: 0 };
   if (!s.war && !s.bow && !s.rog && !s.pri && G.rings.length < 50) { const cc = (D.COLS.find(x => x[0] === s.el) || [0, '#b98cff'])[1]; G.rings.push({ x: G.p.x, y: G.p.y - 2, t: 0, life: 0.3, rad: 18 + (s.row || 0) * 4, col: cc }); }
@@ -6923,6 +6960,7 @@ function doCast(id, e, aim) {
   if (r === false) return;
   if (aim) { G.p.aimX = aim.x; G.p.aimY = aim.y; }
   if ((G.arena || G.party) && AR.send) { const p = G.p; AR.send('cast', { mo: aim ? { x: Math.round(aim.x * 1000) / 1000, y: Math.round(aim.y * 1000) / 1000, k: Math.round((aim.k || 0.6) * 100) / 100 } : null, id, l: e.l, dm: Math.round(e.dm * 1000) / 1000, x: Math.round(p.x), y: Math.round(p.y), ax: Math.round(p.aimX * 1000) / 1000, ay: Math.round(p.aimY * 1000) / 1000, mn: id === 'mm' ? SK.mm.cnt[e.l] + (eqs().mmPlus || 0) + ((job() || {}).mmPlus || 0) + (info().mmPlus || 0) + (job2() === 'arch' ? 1 : 0) : 0, ch: G.save.char }); }
+  fxTier(id);
   if (s.pri && !G.curOw) priCastTrack(id);
   if (!s.war && !s.bow && !s.rog) { const p = G.p, c = s.pri ? (godJ() ? godJ().c : '#fff2a8') : (D.COLS.find(x => x[0] === s.el) || [0, '#b98cff'])[1]; burst(p.x + (p.face || 1) * 7, p.y - 12, 6, c, 5, 40, 0.3); if (G.rings.length < 50) G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.22, rad: 14, col: c }); }
   G.p.mp -= e.cost; G.cds[id] = e.cd; G.p.castT = 0.22;
@@ -7847,7 +7885,7 @@ function interact() {
 }
 function revive() { G.deadShown = 0; toVillage('dead'); emit('save'); }
 
-return { setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookWeapon, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5 };
+return { setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, lookOf, lookWeapon, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5 };
 })();
 
 </script>
