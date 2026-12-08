@@ -6562,7 +6562,7 @@ function target(range, ox, oy) {
   const cone = G.aimOv && ox == null ? G.aimOv : null;
   ox = ox == null ? G.p.x : ox; oy = oy == null ? G.p.y : oy;
   let best = null, bd = range * range;
-  for (const m of G.mons) { if (m.dead) continue; const dx = m.x - ox, dy = m.y - oy, d2 = dx * dx + dy * dy; if (cone && (dx * cone.x + dy * cone.y) < Math.sqrt(d2) * 0.86) continue; if (d2 < bd && los(ox, oy - 4, m.x, m.y - 4)) { bd = d2; best = m; } }
+  for (const m of G.mons) { if (!foeOk(m)) continue; const dx = m.x - ox, dy = m.y - oy, d2 = dx * dx + dy * dy; if (cone && (dx * cone.x + dy * cone.y) < Math.sqrt(d2) * 0.86) continue; if (d2 < bd && los(ox, oy - 4, m.x, m.y - 4)) { bd = d2; best = m; } }
   return best;
 }
 function txt(x, y, s, col, big) { G.texts.push({ x, y, s: String(s), col, t: 0, life: big ? 1.4 : 0.8, big: !!big }); }
@@ -6579,7 +6579,9 @@ const RNG_OPTS = [['short', '짧게', 0.6], ['screen', '화면 안', 0.8], ['ful
 const rMul = () => { const s = G.save, v = s && s.opt ? s.opt.rng : 1; return (typeof v === 'number' && v >= 0.5 && v <= 1) ? v : 1; };
 const rngName = () => { const v = rMul(), o = RNG_OPTS.find(x => Math.abs(x[2] - v) < 0.01); return o ? o[1] : Math.round(v * 100) + '%'; };
 function aimAt(range) { const o = aimAt0(range); faceTo(o.ax, o.ay); return o; }
-const nearM = (x, y, r) => G.mons.filter(m => !m.dead && !m.pv && Math.hypot(m.x - x, m.y - y) < r + m.r);
+// 적 판정: 투기장에서는 상대 플레이어(pm)도 적이에요. 내 프록시(me)와 아군은 제외
+const foeOk = m => !!m && !m.dead && (!m.pv || (G.arena && !m.me));
+const nearM = (x, y, r) => G.mons.filter(m => foeOk(m) && Math.hypot(m.x - x, m.y - y) < r + m.r);
 function spotAt(range) { const o = spotAt0(range); if (G.p) faceTo(o.x - G.p.x, o.y - G.p.y); return o; }
 function aimAt0(range) {
   const p = G.p, tg = target(range);
@@ -8511,7 +8513,7 @@ const CAST = {
 Object.assign(CAST, WAR_CAST, BOW_CAST, PRI_CAST, PRI2_CAST, PRI2B_CAST, WAR2_CAST, ROG_CAST);
 // 원소 마법이 남기는 것들(번개 구슬·뇌우·회오리·가시·지진·빛기둥·손아귀·치유 파동)
 function updEnts(dt) {
-  const near = (x, y, r) => G.mons.filter(m => !m.dead && Math.hypot(m.x - x, m.y - y) < r + m.r);
+  const near = (x, y, r) => G.mons.filter(m => foeOk(m) && Math.hypot(m.x - x, m.y - y) < r + m.r);
   for (const n of G.ents) {
     if (n.ow && !ctxIn(n.ow)) { n.t = n.life; continue; }
     try {
@@ -8574,6 +8576,10 @@ function updEnts(dt) {
           credit(n.rec); let dd = n.dmg;
           if (gh === 'asteron' && m.boss) dd *= 1.3;
           if (gh === 'veratia') dd *= 1.1;
+          if (gh === 'nahgar') {   // 적 발밑 균열 틈새에서 S자 촉수가 솟아올라요
+            n.strikes = n.strikes || [];
+            if (n.strikes.length < 9) n.strikes.push({ x: m.x, y: m.y, t: 0, life: 0.62, w: 2.6 + (m.r || 6) * 0.06, ph: m.x * 0.11 + m.y * 0.07 });
+          }
           hurt(m, dd, { el: n.el, src: n.spring ? 'spring' : n.altar ? 'altar' : 'hzone', dot: 1, col: n.col, exec: gh === 'tana' ? 10 : 0 });
           if (!G.curOw && gh === 'sargas' && !p.dead) p.hp = Math.min(maxHP(), p.hp + dd * 0.04 * healIn());
           if (!m.dead) {
@@ -8583,6 +8589,7 @@ function updEnts(dt) {
           }
         });
       }
+      if (n.strikes && n.strikes.length) { for (const st of n.strikes) st.t += dt; n.strikes = n.strikes.filter(st => st.t < st.life); }
       if (n.altar && !G.curOw && !p.dead && Math.hypot(p.x - n.x, p.y - n.y) < n.rad) { p.altarT = 0.3; p.altarP = n.pow; }
       if (n.al === 'good' && (n.ht -= dt) <= 0) { n.ht = n.hp1 || 1; if (!p.dead && !G.curOw && Math.hypot(p.x - n.x, p.y - n.y) < n.rad && p.hp < maxHP()) { const h = maxHP() * (n.healP || 0.02) * healMul(); p.hp = Math.min(maxHP(), p.hp + h); priFaith('aurela', h / 10); } }
     } else if (n.k === 'jhammer') {
@@ -10454,7 +10461,7 @@ function _shot(o) {
 }
 function _ring(x, y, rad, col, life) { if (G.rings.length < 55) G.rings.push({ x, y, t: 0, life: life || 0.3, rad, col }); }
 function _warn(x, y, r, warn, dmg, col, rec, fx, o) { hz(Object.assign({ shape: 'circle', x, y, r, warn, dmg, col, rec, fx }, o || {})); }
-function _nearest(x, y, r) { let b = null, bd = r * r; for (const m of G.mons) { if (m.dead) continue; const d2 = (m.x - x) ** 2 + (m.y - y) ** 2; if (d2 < bd) { bd = d2; b = m; } } return b; }
+function _nearest(x, y, r) { let b = null, bd = r * r; for (const m of G.mons) { if (!foeOk(m)) continue; const d2 = (m.x - x) ** 2 + (m.y - y) ** 2; if (d2 < bd) { bd = d2; b = m; } } return b; }
 
 // ── 양손 궁수 ──
 NC.twinvolley = (e, rec) => {
@@ -14400,6 +14407,41 @@ function abyssTentacle(bx, by, hgt, sway, w0, phase, al, t) {
   gl.addColorStop(0, 'rgba(196,150,240,.85)'); gl.addColorStop(1, 'rgba(90,40,150,0)');
   ctx.globalAlpha = al * 0.85; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(px, py, w0 * 2.4, 0, 6.283); ctx.fill();
 }
+// 적 발밑에서 솟는 입체 S자 촉수: 등쪽 어두운 보라 · 배쪽 연보라 · 마디 주름 · 두 줄 빨판
+function abyssTentacleS(bx, by, hgt, sway, w0, phase, al, t, lean) {
+  const N = 12, P = [], NM = [];
+  for (let i = 0; i <= N; i++) {
+    const f = i / N;
+    P.push([bx + Math.sin(phase + f * 3.1 + t * 1.5) * sway * f + (lean || 0) * f * f, by - hgt * f]);
+  }
+  for (let i = 0; i <= N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; NM.push([-dy / l, dx / l]); }
+  const W = f => Math.max(0.4, w0 * Math.pow(1 - f, 0.66));
+  const seg = (i, w, col, a2, ox, oy) => {
+    ctx.globalAlpha = a2; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(P[i][0] + ox, P[i][1] + oy); ctx.lineTo(P[i + 1][0] + ox, P[i + 1][1] + oy); ctx.stroke();
+  };
+  for (let i = 0; i < N; i++) seg(i, W((i + 0.5) / N) * 2, '#20102f', al, 0, 0);                       // 등: 어두운 보라
+  for (let i = 0; i < N; i++) { const w = W((i + 0.5) / N), [nx, ny] = NM[i]; seg(i, w * 1.02, '#6a3fa0', al * 0.95, nx * w * 0.5, ny * w * 0.5); }   // 배: 중간 보라
+  for (let i = 0; i < N; i++) { const w = W((i + 0.5) / N), [nx, ny] = NM[i]; seg(i, w * 0.4, '#d8bcff', al * 0.8, nx * w * 0.8, ny * w * 0.8); }      // 배 하이라이트
+  for (let i = 2; i < N; i += 2) {   // 마디 주름
+    const f = i / N, w = W(f) * 0.92, [nx, ny] = NM[i];
+    ctx.globalAlpha = al * 0.5; ctx.strokeStyle = '#170824'; ctx.lineWidth = Math.max(0.35, w * 0.2);
+    ctx.beginPath(); ctx.moveTo(P[i][0] - nx * w, P[i][1] - ny * w); ctx.lineTo(P[i][0] + nx * w, P[i][1] + ny * w); ctx.stroke();
+  }
+  for (let i = 1; i < N; i++) {   // 두 줄 입체 빨판
+    const f = i / N, w = W(f), [nx, ny] = NM[i];
+    for (const sg of [1, -1]) {
+      const cx2 = P[i][0] + nx * w * 0.62 * sg, cy2 = P[i][1] + ny * w * 0.62 * sg, rr = Math.max(0.35, w * 0.3);
+      ctx.globalAlpha = al * (sg > 0 ? 0.85 : 0.6); ctx.fillStyle = sg > 0 ? '#c9a8ff' : '#5a2f88';
+      ctx.beginPath(); ctx.arc(cx2, cy2, rr, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = al * 0.5; ctx.fillStyle = '#f0e6ff';
+      ctx.beginPath(); ctx.arc(cx2 - rr * 0.22, cy2 - rr * 0.22, rr * 0.45, 0, 6.283); ctx.fill();
+    }
+  }
+  const tip = P[N], gl = ctx.createRadialGradient(tip[0], tip[1], 0, tip[0], tip[1], Math.max(2, w0 * 2));
+  gl.addColorStop(0, 'rgba(200,160,245,.85)'); gl.addColorStop(1, 'rgba(90,40,150,0)');
+  ctx.globalAlpha = al * 0.85; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(tip[0], tip[1], Math.max(2, w0 * 2), 0, 6.283); ctx.fill();
+}
 function drawAbyssZone(n, t) {
   const X = q(n.x - camX), Y = q(n.y - camY), R = n.rad || 70;
   const fade = Math.min(1, n.t / 0.35, (n.life - n.t) / 0.5) || 0;
@@ -14455,6 +14497,27 @@ function drawAbyssZone(n, t) {
     ctx.beginPath(); ctx.moveTo(px, py - hh); ctx.lineTo(px + 1.8, py); ctx.lineTo(px - 1.6, py); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#8a7a64'; ctx.fillRect(px - 0.3, py - hh * 0.85, 0.7, hh * 0.7);
   }
+  // 7) 적 발밑 균열에서 솟는 입체 S자 촉수(눈은 이 뒤에 마지막으로 그려요)
+  if (n.strikes) for (const st of n.strikes) {
+    const sx = q(st.x - camX), sy = q(st.y - camY), k = st.t / st.life;
+    const rise = Math.min(1, st.t / 0.16) * (1 - Math.max(0, (k - 0.62) / 0.38) * 0.75);
+    if (rise > 0.02) {
+      // 발밑 틈새: 열린 균열 + 보랏빛 오라 링(깔끔하게)
+      ctx.globalAlpha = fade * rise * 0.9; ctx.strokeStyle = '#b48ae8'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(sx, sy, 9 + k * 5, (9 + k * 5) * 0.42, 0, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = fade * rise * 0.35; ctx.fillStyle = '#3a1a5c';
+      ctx.beginPath(); ctx.ellipse(sx, sy, 8 + k * 4, (8 + k * 4) * 0.4, 0, 0, 6.283); ctx.fill();
+      abyssTentacleS(sx, sy, (26 + st.w * 5) * rise, 5.5, st.w, st.ph, fade * Math.min(1, rise * 1.3), t, Math.sin(st.ph) * 6);
+    }
+  }
+  // 8) 어둠 입자·기포가 피어오름
+  for (let i = 0; i < 16; i++) {
+    const ph = ((t * 0.45 + i / 16) % 1), a = i * 2.399 + spin, rr = RX * (0.16 + (i % 5) * 0.13);
+    const px = X + Math.cos(a) * rr + Math.sin(t * 0.8 + i) * 2, py = Y + Math.sin(a) * rr * (RY / RX) - ph * 26;
+    ctx.globalAlpha = fade * (1 - ph) * (i % 3 ? 0.5 : 0.8);
+    ctx.fillStyle = i % 3 ? '#8a5ac8' : '#c9a8ff';
+    ctx.beginPath(); ctx.arc(px, py, i % 4 === 0 ? 1.2 : 0.7, 0, 6.283); ctx.fill();
+  }
   // 6) 중앙 심연 구멍 + 나흐가르의 눈(세로 동공)
   const er = RX * 0.3, ery = er * 0.78;
   ctx.globalAlpha = fade * 0.95; ctx.fillStyle = '#06030c';
@@ -14473,21 +14536,6 @@ function drawAbyssZone(n, t) {
   for (let i = 0; i < 10; i++) { const a = i * 0.628 + t * 0.08; ctx.beginPath(); ctx.moveTo(X + look + Math.cos(a) * er * 0.26, Y + Math.sin(a) * ery * 0.28); ctx.lineTo(X + look + Math.cos(a) * er * 0.78, Y + Math.sin(a) * ery * 0.76); ctx.stroke(); }
   ctx.globalAlpha = fade * (0.45 + 0.45 * Math.sin(t * 3)); ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.arc(X + look - er * 0.3, Y - ery * 0.3, er * 0.09, 0, 6.283); ctx.fill();
-  // 7) 촉수: 가운데 구멍 3 + 바깥 균열 틈새 4
-  const tents = [
-    [-0.16 * RX, -2, 34, 7, 2.6, 0.0], [0.1 * RX, -3, 40, 8, 2.9, 1.9], [0.02 * RX, 2, 30, 6, 2.3, 3.6],
-    [-0.72 * RX, 4, 22, 6, 2.0, 0.9], [0.68 * RX, 6, 25, 7, 2.2, 2.6],
-    [-0.42 * RX, -0.4 * RY, 18, 5, 1.7, 4.2], [0.46 * RX, -0.42 * RY, 20, 5, 1.8, 5.4]
-  ];
-  for (const [ox, oy, hgt, sway, w0, ph] of tents) abyssTentacle(X + ox, Y + oy, hgt * grow, sway, w0, ph, fade * (0.75 + 0.25 * Math.abs(Math.sin(t * 1.2 + ph))), t);
-  // 8) 어둠 입자·기포가 피어오름
-  for (let i = 0; i < 16; i++) {
-    const ph = ((t * 0.45 + i / 16) % 1), a = i * 2.399 + spin, rr = RX * (0.16 + (i % 5) * 0.13);
-    const px = X + Math.cos(a) * rr + Math.sin(t * 0.8 + i) * 2, py = Y + Math.sin(a) * rr * (RY / RX) - ph * 26;
-    ctx.globalAlpha = fade * (1 - ph) * (i % 3 ? 0.5 : 0.8);
-    ctx.fillStyle = i % 3 ? '#8a5ac8' : '#c9a8ff';
-    ctx.beginPath(); ctx.arc(px, py, i % 4 === 0 ? 1.2 : 0.7, 0, 6.283); ctx.fill();
-  }
   ctx.globalAlpha = 1; ctx.restore();
 }
 function drawEntGround(n, t) {
