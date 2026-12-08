@@ -10770,7 +10770,7 @@ NC.timestop = (e, rec) => {
   // 화면 전체가 흑백으로 얼어붙는 연출 — 시간은 4초(레벨과 무관)
   G.tstop = { t: HOLD, dur: HOLD, x: p.x, y: p.y, rad: R };
   for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - p.x, m.y - p.y) > R + m.r) continue; credit(rec); hurt(m, s.dmg[e.l] * e.dm, { el: 'arc', src: 'timestop', col: '#ffd84d', kb: 0 }); if (!m.dead) { m.stun = Math.max(m.stun || 0, HOLD * (m.boss ? 0.35 : 1)); m.frz = Math.max(m.frz || 0, HOLD * 0.6); m.tstop = HOLD; } burst(m.x, m.y - 8, 8, '#ffe680', 12, 70, 0.4); }
-  G.flash = { x: p.x, y: p.y, t: 0.35, r: 130 }; G.shake = 5; p.castT = 0.26; sfx('zero'); word(p.x, p.y - 38, '시간 정지!', '#ffd84d');
+  G.flash = { x: p.x, y: p.y, t: 0.35, r: 130 }; G.shake = 5; p.castT = 0.26; sfx('zero'); 
 };
 NC.chronoblade = (e, rec) => {
   const s = SK.chronoblade, p = G.p, n = s.cnt[e.l], { ax, ay, b } = _aim(180);
@@ -11779,7 +11779,10 @@ function draw(G, dt) {
     if (m.stairs && !m.stairs.hidden) { img(P.stairs, m.stairs.x - 8, m.stairs.y - 8); const g = 0.5 + Math.sin(t * 4) * 0.3; F(m.stairs.x - 7, m.stairs.y - 8.5, 14, 0.5, `rgba(255,209,102,${g * 0.5})`); }
     for (const tc of m.torches) { if (tc.x < camX - 16 || tc.x > camX + VW + 16 || tc.y < camY - 16 || tc.y > camY + VH + 16) continue; img(P.torch[Math.floor(t * 8 + tc.ph) % 3], tc.x - 4, tc.y - 10); }
   }
-  for (const z of G.zones) { const a = Math.min(1, z.t / 0.4) * (0.22 + Math.sin(t * 12) * 0.04); if (z.k === 'lava') ell(z.x, z.y, z.rad, z.rad * 0.7, `rgba(200,50,20,${a * 1.8})`, `rgba(255,140,40,${a * 2.4})`); else ell(z.x, z.y, z.rad, z.rad * 0.72, `rgba(255,120,40,${a})`, `rgba(255,190,90,${a * 1.8})`); }
+  for (const z of G.zones) { const a = Math.min(1, z.t / 0.4) * (0.22 + Math.sin(t * 12) * 0.04);
+    if (z.k === 'lava') ell(z.x, z.y, z.rad, z.rad * 0.7, `rgba(200,50,20,${a * 1.8})`, `rgba(255,140,40,${a * 2.4})`);
+    else if (z.k === 'void') ell(z.x, z.y, z.rad, z.rad * 0.72, `rgba(86,38,148,${a * 1.6})`, `rgba(196,150,240,${a * 2})`);
+    else ell(z.x, z.y, z.rad, z.rad * 0.72, `rgba(255,120,40,${a})`, `rgba(255,190,90,${a * 1.8})`); }
   for (const n of G.ents) drawEntGround(n, t);
   for (const h of G.hz) drawHz(h, t);
   for (const a of G.auras) { const al = Math.min(1, a.t / 0.4) * 0.16; ell(a.x, a.y, a.rad, a.rad * 0.75, `rgba(220,240,255,${al})`, `rgba(220,240,255,${al * 2.4})`); }
@@ -14211,9 +14214,9 @@ function echoGhost(X, Y, a, sc, al, col) {
   const C = col || '#a8c8ff';
   ctx.save(); ctx.translate(X, Y); ctx.rotate(a); ctx.globalAlpha = al;
   // 휘날리는 망토(뒤로 길게, 두 갈래)
-  ctx.fillStyle = '#2e4f86';
+  ctx.fillStyle = '#1b3a68';
   ctx.beginPath(); ctx.moveTo(-2 * sc, -5 * sc); ctx.lineTo(-17 * sc, -8 * sc); ctx.lineTo(-13.5 * sc, -1 * sc); ctx.lineTo(-19 * sc, 6 * sc); ctx.lineTo(-2 * sc, 4.5 * sc); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#3f6ba8';
+  ctx.fillStyle = '#2a5490';
   ctx.beginPath(); ctx.moveTo(-1 * sc, -4 * sc); ctx.lineTo(-11 * sc, -5.5 * sc); ctx.lineTo(-9 * sc, 1 * sc); ctx.lineTo(-2 * sc, 3 * sc); ctx.closePath(); ctx.fill();
   // 몸통 + 어깨
   ctx.fillStyle = C; ctx.beginPath(); ctx.ellipse(0, -0.4 * sc, 3.1 * sc, 5.0 * sc, 0, 0, 6.283); ctx.fill();
@@ -14237,7 +14240,7 @@ ART.echoBarrage = { raw: 1, d(n, t, fd) {   // 2겹 21분신 포위 난타: 사�
       f => 1.5 * (1 - f * 0.75) + 0.45, [[1.4, C[0], fd * 0.3], [0.55, C[1], fd * 0.62], [0.18, '#ffffff', fd * 0.85]]);
   }
   // 3) 2겹 실루엣 잔상 — 바깥 12 · 안쪽 9
-  const layers = [{ c: 12, r: R * 1.02, sz: 1.0, d0: 0 }, { c: 9, r: R * 0.6, sz: 0.86, d0: 0.08 }];
+  const layers = [{ c: 12, r: R * 1.02, sz: 1.5, d0: 0 }, { c: 9, r: R * 0.6, sz: 1.15, d0: 0.08 }];
   for (const L of layers) {
     for (let i = 0; i < L.c; i++) {
       const a = b + i * 6.283 / L.c + L.d0 * 4.2;
