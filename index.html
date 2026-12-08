@@ -12929,18 +12929,18 @@ ART.desperadoWheel = { raw: 1, d(n, t, fd) {   // 데스페라도 피날레: 360
     ctx.restore();
   }
   // ── 사방으로 뻗는 별빛: 뿌리는 두껍고 끝은 바늘처럼 ──
-  const ray = (th, r0, r1, w, al, col) => {
+  const ray = (th, r0, r1, w, al, body, edge) => {
     const pts = [];
-    for (let i = 0; i <= 9; i++) { const f = i / 9, r = r0 + (r1 - r0) * f; pts.push([X + Math.cos(th) * r, Y - q(18) + Math.sin(th) * r * 0.94]); }
-    FXQ.band(pts, f => w * Math.pow(1 - f, 1.55) + 0.12, [[1.5, '#243008', al * 0.45], [0.5, col || C[0], al * 0.8], [0.13, '#ffffff', al]]);
+    for (let i = 0; i <= 10; i++) { const f = i / 10, r = r0 + (r1 - r0) * f; pts.push([X + Math.cos(th) * r, Y - q(18) + Math.sin(th) * r * 0.94]); }
+    FXQ.band(pts, f => w * Math.pow(1 - f, 1.25) + 0.2, [[2.0, edge || C[2], al * 0.5], [0.4, body || C[0], al * 0.92], [0.1, '#ffffff', al]]);
   };
-  for (let i = 0; i < 12; i++) {
-    const th = i * 0.5236 + rot * 0.16 + Math.sin(t * 2 + i) * 0.02;
-    ray(th, 16, 44 + (i % 4) * 9 + Math.sin(t * 10 + i) * 3, 3.0, fd * 0.95, i % 3 ? C[0] : C[3]);
+  for (let i = 0; i < 10; i++) {   // 큼직한 10갈래 별빛
+    const th = i * 0.6283 + rot * 0.14 + Math.sin(t * 2 + i) * 0.02;
+    ray(th, 14, 60 + (i % 3) * 16 + Math.sin(t * 10 + i) * 4, 5.4, fd * 0.95, i % 3 ? C[0] : C[3], i % 3 ? C[2] : '#c07a10');
   }
-  for (let i = 0; i < 8; i++) {   // 짧은 보조 광선
-    const th = i * 0.785 + 0.39 - rot * 0.1;
-    ray(th, 26, 34 + (i % 3) * 5, 1.6, fd * 0.6, C[1]);
+  for (let i = 0; i < 10; i++) {   // 그 사이의 가는 보조 광선
+    const th = i * 0.6283 + 0.314 + rot * 0.14;
+    ray(th, 26, 40 + (i % 3) * 8, 2.0, fd * 0.55, C[1], C[0]);
   }
   // ── 중심: 십자 섬광 + 3겹 별빛 ──
   const pulse = 0.85 + Math.sin(t * 30) * 0.15;
