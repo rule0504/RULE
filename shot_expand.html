@@ -17417,6 +17417,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     S2.ctx.fillStyle = '#f2ecff'; S2.ctx.font = 'bold 14px sans-serif';
     S2.ctx.fillText(label, dx + 2, dy + S2.th + 17);
   }
+  function putFull(S2, label) {
+    var i = S2.i++, col = i % S2.cols, row = Math.floor(i / S2.cols);
+    var dx = S2.pad + col * (S2.tw + S2.pad), dy = S2.head + row * (S2.th + 22);
+    S2.ctx.drawImage(CV, 0, 0, CV.width, CV.height, dx, dy, S2.tw, S2.th);
+    S2.ctx.fillStyle = '#f2ecff'; S2.ctx.font = 'bold 14px sans-serif';
+    S2.ctx.fillText(label, dx + 2, dy + S2.th + 17);
+  }
   function show(cv) {
     var w = document.getElementById('shotwrap'); w.innerHTML = '';
     cv.id = 'shotcv'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'shot');
@@ -17550,11 +17557,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var S2 = makeSheet(1, 1, 900, 520, '낭인 · 발도참(iai) 최종 시안', '발밑 2중 파문 · 흑적 공간 검선 · 테이퍼 초승달 + 3연 참격 + 별빛 · 벚꽃잎');
       start('war', 'sword', 'ronin', 'kensei', 'katana');
       R.GM.enterField();
-      var G = R.G, p = G.p; G.cam.x = p.x; G.cam.y = p.y - 10;
-      ['slime', 'bat', 'skel'].forEach(function (k, i) { try { var m = R.GM.spawnMon(k, p.x + 62 + i * 10, p.y - 6 - i * 12); if (m) { m.aggro = 0; m.stun = 0.2; m.hp = m.mhp = 99999; } } catch (e) { } });
+      var G = R.G, p = G.p; G.map.kind = 'village'; G.fadeIn = 0;
+      p.x = 12 * 16; p.y = 20 * 16;
+      for (var ty = 16; ty <= 24; ty++) for (var tx = 2; tx < 44; tx++) { var ii = ty * G.map.w + tx; G.map.t[ii] = 0; G.map.solid[ii] = 0; }
+      G.cam.x = p.x; G.cam.y = p.y - 10;
+      ['slime', 'bat', 'skel'].forEach(function (k, i) { try { var m = R.GM.spawnMon(k, p.x + 118 + i * 16, p.y - 6 - i * 12); if (m) { m.aggro = 0; m.stun = 0.2; m.hp = m.mhp = 99999; } } catch (e) { } });
       frame(8); castAt('iai', { x: 1, y: 0 });
       for (var i = 0; i < 14; i++) frame(1);
-      put(S2, '발도참 — 초승달 한가운데에 3연 참격과 별빛이 교차');
+      putFull(S2, '발도참 — 초승달 한가운데에 3연 참격과 별빛이 교차');
       return show(S2.cv);
     }
   };
