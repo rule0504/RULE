@@ -11986,8 +11986,7 @@ function draw(G, dt) {
     const gk = TS.t > 0 ? 1 : Math.max(0, 1 - (TS.end || 0) / 0.6);
     if (gk > 0.02 && isFinite(gk)) {
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = Math.min(1, gk);
-      ctx.fillStyle = '#808080';
+      ctx.globalAlpha = Math.min(1, gk) * 0.66; ctx.fillStyle = '#9a98a4';   // 색을 죽여 흑백처럼(합성 모드 미지원 기기에서도 안전)
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.restore();
     }
@@ -12037,7 +12036,7 @@ function drawTStop(ts, t, G) {
   const fade = ending ? Math.max(0, 1 - endK * 1.1) : Math.min(1, 0.4 + Math.min(ts.dur - ts.t, 0.15) * 4);
   const X = q(p.x - camX), Y = q(p.y - camY);
   const gold = '#ffd84d', pale = '#ffe680', hot = '#fff6c8';
-  const ringY = Y + 9, rx2 = 78, ry2 = 78 * 0.5;   // 바닥 결계(3D 원근 타원)
+  const ringY = Y + 9, rx2 = 62, ry2 = 62 * 0.5;   // 바닥 결계(3D 원근 타원)
   ctx.save();
   // 1) 금빛 비네트
   const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.max(1, Math.min(VW, VH) * 0.34), VW / 2, VH / 2, Math.max(2, Math.max(VW, VH) * 0.74));
@@ -12055,14 +12054,14 @@ function drawTStop(ts, t, G) {
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
   }
   for (const off of [0, Math.PI]) {   // 육망성(겹친 두 삼각형)
-    ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = gold; ctx.lineWidth = 1;
+    ctx.globalAlpha = fade * 0.7; ctx.strokeStyle = gold; ctx.lineWidth = 0.8;
     ctx.beginPath();
-    for (let i = 0; i < 3; i++) { const a = off + t * 0.1 + i * 2.0944, x2 = Math.cos(a) * (rx2 - 6), y2 = Math.sin(a) * (rx2 - 6); i ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2); }
+    for (let i = 0; i < 3; i++) { const a = off + t * 0.1 + i * 2.0944, x2 = Math.cos(a) * (rx2 - 16), y2 = Math.sin(a) * (rx2 - 16); i ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2); }
     ctx.closePath(); ctx.stroke();
   }
   ctx.restore();
   // 3) 3D 금속 사슬 결계링(뒤는 가늘게 · 앞은 굵게)
-  tsRingLinks(X, ringY, rx2, ry2, 0, fade * 0.95, t, 1.5);
+  tsRingLinks(X, ringY, rx2, ry2, 0, fade * 0.95, t, 1.15);
   // 4) 황금 시계(톱니 · 60분 눈금 · 로마숫자 · 장식 시곗바늘) — 사슬 뒤에 은은하게
   const CY = Y - 26, CR = 26, shatter = ending ? endK : 0;
   ctx.save(); ctx.translate(X, CY);
@@ -12112,9 +12111,9 @@ function drawTStop(ts, t, G) {
   // 5) 위에서 내리꽂히는 직선 사슬 6줄 — 뒤 2 · 중간 2 · 앞 2 (상단 가운데 숫자 자리는 비워 둬요)
   const lift = ending ? endK * 52 : 0;
   const drops = [
-    [-58, -10, -2.30, 2.2, 0.42, 0.6], [58, -10, -0.84, 2.2, 0.42, 0.6],       // 뒤 2줄: 가늘고 은은하게
-    [-96, -12, Math.PI, 3.2, 0.7, 0.85], [96, -12, 0, 3.2, 0.7, 0.85],          // 중간 2줄
-    [-140, -14, 2.62, 4.2, 1, 1.2], [140, -14, 0.52, 4.2, 1, 1.2]               // 앞 2줄: 가장 굵고 선명하게
+    [-46, -10, -2.30, 1.2, 0.42, 0.45], [46, -10, -0.84, 1.2, 0.42, 0.45],     // 뒤 2줄: 가늘고 은은하게
+    [-78, -12, Math.PI, 1.7, 0.7, 0.6], [78, -12, 0, 1.7, 0.7, 0.6],            // 중간 2줄
+    [-112, -14, 2.62, 2.3, 1, 0.85], [112, -14, 0.52, 2.3, 1, 0.85]             // 앞 2줄: 가장 굵고 선명하게
   ];
   for (const [ox, oy, ang, lx, al, lw] of drops) {
     const ax = X + ox, ay = oy - lift;
