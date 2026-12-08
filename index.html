@@ -8251,7 +8251,8 @@ function arenaSync(list) {
 function ghostTick(dt) {
   for (const k in AR.gh) {
     const g = AR.gh[k], gh = g.ghost, pr = g.pr, d = Math.hypot(g.tx - gh.x, g.ty - gh.y);
-    if (d > 70) { gh.x = g.tx; gh.y = g.ty; } else { const a = Math.min(1, dt * 14); gh.x += (g.tx - gh.x) * a; gh.y += (g.ty - gh.y) * a; }
+    if (d > 70 || !isFinite(d)) { gh.x = g.tx; gh.y = g.ty; } else { const a = Math.min(1, dt * 14); gh.x += (g.tx - gh.x) * a; gh.y += (g.ty - gh.y) * a; }
+    if (!isFinite(gh.x) || !isFinite(gh.y)) { gh.x = 32; gh.y = 32; }
     gh.face = pr.f; gh.dir = ['d', 'u', 's'][pr.dr] || 'd'; gh.moving = pr.mv; if (pr.mv) gh.anim += dt * 9; if (gh.castT > 0) gh.castT -= dt; if (pr.ct) gh.castT = Math.max(gh.castT, 0.05);
     gh.dead = pr.dd; gh.hp = pr.hp; gh.shield = pr.sh ? 1 : 0;
     gh.descT = pr.dc ? Math.max(gh.descT || 0, 0.25) : 0; gh.god = pr.gd || ''; gh.wm = pr.wm;
@@ -8388,9 +8389,10 @@ function partyDun(peer, d) {
     const lead = PT.leadPeer;
     if (lead && peer === lead && !b.dead) {     // 위치·패턴은 한 사람 기준으로만(떨림 방지)
       const x = Number(d.b[2]), y = Number(d.b[3]);
-      if (isFinite(x) && isFinite(y) && Math.hypot(x - b.x, y - b.y) < 400) {
-        const k = Math.min(1, 0.35);
-        if (!b.boss || !b.charge) { b.x += (x - b.x) * k; b.y += (y - b.y) * k; }
+      // 너무 멀거나 내 몸 위로 겹쳐 놓는 값은 버려요(끼임·0으로 나누기 방지)
+      if (isFinite(x) && isFinite(y) && Math.hypot(x - b.x, y - b.y) < 160 && Math.hypot(x - G.p.x, y - G.p.y) > 10) {
+        const k = 0.3;
+        b.x += (x - b.x) * k; b.y += (y - b.y) * k;
       }
       if (d.b[4] != null) { const st2 = d.b[4] | 0; if (b.st !== st2 && Math.abs((b.st | 0) - st2) <= 3) b.st = st2; }
     }
@@ -9276,6 +9278,9 @@ function updMon(m, dt) {
     const ls = D.MON[m.k].ls;   // 흡혈: 준 피해만큼 스스로 낫는다
     if (ls && !m.dead && p.hp < hp0) { const h = Math.max(1, Math.round((hp0 - p.hp) * ls)); m.hp = Math.min(m.mhp, m.hp + h); txt(m.x, m.y - 18, '+' + h, '#ff6a7a'); burst(m.x, m.y - 6, 6, '#c8283f', 6, 40, 0.45); }
   }
+  // 안전장치: 좌표·속도가 깨지면(0으로 나누기 등) 제자리로 되돌려요 — 화면에서 사라진 몬스터가 남지 않게
+  if (!isFinite(m.x) || !isFinite(m.y)) { m.x = isFinite(m.hx) ? m.hx : 32; m.y = isFinite(m.hy) ? m.hy : 32; m.vx = 0; m.vy = 0; m.kx = 0; m.ky = 0; m.st = 0; }
+  else { if (!isFinite(m.vx)) m.vx = 0; if (!isFinite(m.vy)) m.vy = 0; if (!isFinite(m.kx)) m.kx = 0; if (!isFinite(m.ky)) m.ky = 0; }
 }
 function explodeImp(m) {   // 자폭: 나와 몹들 모두에게 화염 피해
   const R2 = 36, K = Math.max(1, Math.round((D.MON.imp.blast || 15) * D.dmgMul(Math.max(1, G.fe || G.floor || 1))));
