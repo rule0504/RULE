@@ -5740,10 +5740,9 @@ function fixSave(s) {
   if (s.job3 && !D.JOB3[s.job3]) s.job3 = null;
   if (!s.b50 && ((s.deepest || 0) > D.JOB3_BOSS || Object.values(s.deepZ || {}).some(v => v + 30 > D.JOB3_BOSS))) s.b50 = 1;   // 이미 그 아래까지 내려간 적이 있으면 인정
   // 2.1: 단계별 층 보스 관문(b5 · b20 · b40). 이미 가 본 층·이미 전직한 캐릭터는 그대로 인정해요
-  const deepAny = (n) => (s.deepest || 0) >= n || Object.values(s.deepZ || {}).some(v => v + 30 >= n);
-  if (!s.b5 && (deepAny(5) || s.job)) s.b5 = 1;
-  if (!s.b20 && (deepAny(20) || s.job2)) s.b20 = 1;
-  if (!s.b40 && (deepAny(40) || s.b50 || s.job3)) s.b40 = 1;
+  if (!s.b5 && s.job) s.b5 = 1;
+  if (!s.b20 && s.job2) s.b20 = 1;
+  if (!s.b40 && (s.b50 || s.job3)) s.b40 = 1;
   if (!s.look || typeof s.look !== 'object') s.look = { o: 0, hs: 0, h: -1, c: -1, e: -1 };
   if (s.gender !== 'f' && s.gender !== 'm') s.gender = CH.genderOf(s.char || 'luna');
   if (s.gold == null) s.gold = 0;
@@ -9252,7 +9251,17 @@ function hurt(m, dmg, o) {
 }
 function kill(m) {
   if (G.arena) { m.dead = 1; burst(m.x, m.y, 6, '#c8a46e', 14, 70, 0.6); sfx('kill'); if (m.dummy) AR.dq.push({ t: 2, x: m.hx, y: m.hy }); return; }
-  m.dead = 1; if (!m.noCount) { fieldKill(m); G.floorKills++; }
+  m.dead = 1;
+  if (m.k === 'fireelem' && !G.curOw) {   // 화염 정령의 마지막 불꽃
+    const f2 = Math.max(1, G.fe || G.floor), bd = Math.round((D.MON.fireelem.blast || 14) * D.dmgMul(f2));
+    G.rings.push({ x: m.x, y: m.y - 4, t: 0, life: 0.45, rad: 44, col: '#ff8a2a' });
+    G.rings.push({ x: m.x, y: m.y - 4, t: 0.06, life: 0.32, rad: 28, col: '#ffd166' });
+    burst(m.x, m.y - 6, 10, '#ff8a2a', 26, 120, 0.55); burst(m.x, m.y - 6, 10, '#ffe08a', 12, 70, 0.35);
+    G.shake = Math.max(G.shake, 3); sfx('boom');
+    if (G.p && !G.p.dead && Math.hypot(G.p.x - m.x, G.p.y - m.y) < 44) hurtPlayer(bd, { el: 'fire', src: 'fireelemboom', kx: G.p.x - m.x, ky: G.p.y - m.y });
+    for (const o2 of G.mons) if (!o2.dead && o2 !== m && Math.hypot(o2.x - m.x, o2.y - m.y) < 44 + o2.r) hurt(o2, Math.round(bd * 0.7), { el: 'fire', src: 'fireelemboom', react: 1, col: '#ff8a2a' });
+  }
+  if (!m.noCount) { fieldKill(m); G.floorKills++; }
   if (job2() === 'warlock' && G.p && !G.p.dead) G.p.mp = Math.min(maxMP(), G.p.mp + maxMP() * 0.02);
   if (job3() === 'lava' && m.burn > 0) { const bd = Math.round(18 * D.powFor(G.save.lvl)); G.rings.push({ x: m.x, y: m.y, t: 0, life: 0.35, rad: 28, col: '#ff6a2a' }); burst(m.x, m.y, 6, '#ff8a2a', 14, 80, 0.5); for (const o2 of G.mons) if (!o2.dead && o2 !== m && Math.hypot(o2.x - m.x, o2.y - m.y) < 28 + o2.r) { hurt(o2, bd, { el: 'fire', src: 'lava', react: 1, col: '#ff8a2a' }); if (!o2.dead) applyStatus(o2, 'fire', bd, {}); } }
   if (job3() === 'necro' && m.curse > 0 && rnd() < 0.3 && G.ents.filter(n => n.k === 'skel').length < 8) spawnSkel(m.x, m.y, Math.round(12 * D.powFor(G.save.lvl)), 4, null);
@@ -15958,10 +15967,12 @@ function renderJobs() {
   const s = G.save, cur = s.job, change = !!cur, cost = GM.jobCost();
   let h = `<div class="ph"><img class="npc" src="${tFace()}" alt=""><b>🎓 ${change ? '전문 바꾸기' : '전직'}</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += `<div class="note">${change ? `다른 계열로 바꾸면 <b>마법을 처음 배운 상태로 되돌리고</b>(상급·최종 마법은 잊고, 나머지는 1레벨로) 찍었던 스킬 포인트를 <b>모두 돌려받아요</b>. 숙련도는 그대로예요. 비용 <b class="gold">🪙 ${cost}</b> (가진 골드 ${s.gold})` : '한 계열을 골라 전문 마법사가 되어요. 그 계열의 <b>상급 마법(3·4단)</b>을 배울 수 있고, 계열 힘을 받아요. 1·2단 마법은 누구나 계속 쓸 수 있어요.'}</div>`;
+  if (!change && !s.b5) h += `<div class="note" style="color:#ffb0a0">⚔️ 전직하려면 먼저 <b>지하 5층 보스</b>를 쓰러뜨려 실력을 증명해야 해요. 그다음 스승의 <b>시련의 방</b>에서 1:1로 겨뤄요.</div>`;
   h += `<div class="jobs">${(isWar() ? D.WJOB_ORDER : isBow() ? D.BOW_ORDER : isRogue() ? D.ROGUE_ORDER : D.JOB_ORDER).map(j => { const J = D.JOBS[j], sk = D.SKILL_ORDER.filter(id => D.isAdv(id) && D.jobOfSkill(id) === j); return `<button class="job${jobSel === j ? ' sel' : ''}${cur === j ? ' cur' : ''}" data-job="${j}" style="--jc:${J.c}"><span class="ji">${J.ic}</span><div><b>${J.n}${cur === j ? ' (지금)' : ''}</b><p>${J.d}</p><span class="jp">★ ${J.perk}</span><div class="js">${sk.map(id => `<img src="${icon(id)}" alt="${SK[id].n}" title="${SK[id].n}">`).join('')}<small class="muted" style="align-self:center">${sk.map(id => SK[id].n).join(' · ')}</small></div></div></button>`; }).join('')}</div>`;
-  const ok = jobSel && jobSel !== cur && (!change || s.gold >= cost);
+  const ok = jobSel && jobSel !== cur && (!change || s.gold >= cost) && (change || !!s.b5);
   h += `<div class="dbtns"><button class="btn pri" data-dojob="1"${ok ? '' : ' disabled'}>${jobSel ? `${D.JOBS[jobSel].ic} ${D.JOBS[jobSel].n}${change ? ` · 🪙 ${cost}` : '로 전직'}` : '계열을 골라요'}</button></div>`;
   if (change && s.gold < cost) h += `<div class="why">골드가 ${cost - s.gold} 모자라요</div>`;
+  if (!change && !s.b5) h += `<div class="why">지하 5층 보스를 처치하면 열려요</div>`;
   $('#panel').innerHTML = `<div class="pn">${wd(h)}</div>`;
 }
 $('#panel').addEventListener('click', e => {
@@ -17563,6 +17574,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     uij2: function () { stopLoop(); var c = start('bow', 'rail', null, null, 'railbow'); c.lvl = 30; c.b20 = 1; document.getElementById('shotwrap').style.display = 'none'; R.talkJ2('bow'); document.title = 'UI j2'; return 'ui'; },
     uij3: function () { stopLoop(); var c = start('rogue', 'chrono', 'timekeeper', null, 'chronodagger'); c.lvl = 50; c.b40 = 1; c.job3 = null; document.getElementById('shotwrap').style.display = 'none'; R.talkJ3('rogue'); document.title = 'UI j3'; return 'ui'; },
     uitree: function () { stopLoop(); var c = start('bow', 'two', 'twinbow', null, 'twinbow'); c.lvl = 45; document.getElementById('shotwrap').style.display = 'none'; R.openTree(true); document.title = 'UI tree'; return 'ui'; },
+    uitrial: function () { stopLoop(); start('bow', 'two', 'twinbow', null, 'twinbow'); var r = R.GM.startTrial({ tier: 2, job2: 'twinbow' }); var G = R.G, p = G.p, b = G.bossM; if (b) { b.x = p.x; b.y = p.y - 60; b.aggro = 1; } for (var i = 0; i < 40; i++) { p.hp = 9999; p.inv = 9; R.GM.update(1 / 60); } R.RD.draw(G, 1 / 60); document.getElementById('shotwrap').style.display = 'none'; document.title = 'UI trial ' + (r.ok ? 'ok' : r.why); return 'ui'; },
     iai: function () {
       stopLoop();
       var S2 = makeSheet(1, 1, 900, 520, '낭인 · 발도참(iai) 최종 시안', '발밑 2중 파문 · 흑적 공간 검선 · 테이퍼 초승달 + 3연 참격 + 별빛 · 벚꽃잎');
