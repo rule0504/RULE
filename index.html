@@ -7048,7 +7048,7 @@ const BOW_CAST = {
     let railMul = 1, railP = m.pierce, railCol = null, railHot = 0;
     if (railJ) {
       const rc = 2 + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 1 : 0);
-      if (fFx === 'rail') { railMul = 1; railP = 99; railCol = '#bfeaff'; railHot = 1; }   // 과충전 레일: 마나 0 · 관통 · 착탄 강화
+      if (fFx === 'rail') { railMul = p.railT > 0 ? 1.9 : 1; railP = 99; railCol = '#bfeaff'; railHot = 1; }   // 과충전 레일: 마나 0 · 관통 · 착탄 강화(과충전 스킬과 겹쳐도 유지)
       else if (p.mp >= rc) { p.mp -= rc; railMul = (p.railT > 0 ? 1.9 : 1.35) + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 0.1 : 0); if (p.railT > 0) railP = 99; railCol = '#7fd0ff'; }
       else { railMul = 0.45; p.mp = Math.min(maxMP(), p.mp + 1); if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⚡ 마나가 모자라 약한 기본 탄이 나가요 · 잠시 뒤 마나가 차요' }); G.lowT = 2; } }
     }
