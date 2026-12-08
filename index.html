@@ -11899,6 +11899,11 @@ function drawMon(mo, t, M) {
   if (mo.callingCard > 0 && Math.floor(t * 3) % 2) { F(mo.x - 2.5, mo.y - 30, 5, 6, '#f6f1e6'); F(mo.x - 2.5, mo.y - 30, 1.5, 6, '#c8102e'); }
   const white = mo.hit > 0, fr = (white ? S.w : (right ? S.r : S.l))[i];
   const w = fr.width * sc, h = fr.height * sc;
+  if (mo.guardT > 0) {   // 방패 가드: 앞쪽에 보랏빛 방패막
+    const gx2 = mo.x + (right ? 7 : -7);
+    ctx.globalAlpha = 0.85; ell(gx2, mo.y - 12, 7.5, 10.5, 'rgba(120,90,220,.35)', '#b49aff', 1.4);
+    ctx.globalAlpha = 0.55; ell(gx2, mo.y - 12, 4.5, 7, null, '#e8dcff', 0.8); ctx.globalAlpha = 1;
+  }
   if (mo.frz > 0) alpha = 0.9;
   img(fr, mo.x - w / 2, mo.y - h + 1 + oy, alpha, white ? HD.FLAT : null, sc);
   if (mo.frz > 0) { ctx.globalAlpha = 0.45; img(S.w[i], mo.x - w / 2, mo.y - h + 1 + oy, null, HD.FLAT, sc); ctx.globalAlpha = 1; F(mo.x - 4, mo.y - h + 3 + oy, 1, 1, '#e9fbff'); F(mo.x + 3, mo.y - 5 + oy, 0.5, 0.5, '#e9fbff'); F(mo.x - 1, mo.y - h / 2 + oy, 0.5, 0.5, '#ffffff'); }
