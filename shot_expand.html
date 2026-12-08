@@ -17380,7 +17380,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function sceneSkill(cls, job, job2, job3, id, aim, frames, weapon) {
     start(cls, job, job2, job3, weapon);
     R.GM.enterField();
-    var G = R.G, p = G.p; G.fadeIn = 0;
+    var G = R.G, p = G.p; G.fadeIn = 0; G.map.kind = 'village';
     G.cam.x = p.x; G.cam.y = p.y - 10;
     ['slime', 'bat', 'skel'].forEach(function (k, i) { try { var m = R.GM.spawnMon(k, p.x + 48 + i * 9, p.y + 8 - i * 16); if (m) { m.aggro = 0; m.stun = 0.2; m.hp = m.mhp = 99999; } } catch (e) { } });
     frame(8); crowd(64, 3); frame(2);
@@ -17429,7 +17429,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function mobScene(k) {
     start('war', 'sword', 'swift', 'blader', null);
     R.GM.enterField();
-    var G = R.G, p = G.p; G.cam.x = p.x; G.cam.y = p.y - 10;
+    var G = R.G, p = G.p; G.cam.x = p.x; G.cam.y = p.y - 10; G.map.kind = 'village'; G.fadeIn = 0;
     frame(6);
     var m = R.GM.spawnMon(k, p.x + 54, p.y - 4); m.aggro = 1; m.hp = m.mhp = 99999;
     if (G.map.ents) G.map.ents.length = 0;
@@ -17439,14 +17439,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function bossScene(k, fl, frames) {
     start('war', 'sword', 'swift', 'blader', null);
     R.GM.enterFloor(fl, 'cave', null);
-    var G = R.G, p = G.p, b = G.bossM; G.fadeIn = 0;
+    var G = R.G, p = G.p, b = G.bossM; G.fadeIn = 0; G.map.kind = 'village';
     b.aggro = 1; b.x = p.x + 30; b.y = p.y - 34; p.hp = 99999;
     for (var i = 0; i < (frames || 220); i++) frame(1, function () { p.hp = 99999; p.inv = 9; });
   }
   function trialScene(tier, job, job2, job3, id) {
     start(tier === 3 ? 'bow' : 'war', job, job2, job3, null);
     var r = R.GM.startTrial({ tier: tier, job: tier === 1 ? job : null, job2: tier === 2 ? job2 : null, job3: tier === 3 ? job3 : null });
-    var G = R.G, p = G.p, b = G.bossM; G.fadeIn = 0;
+    var G = R.G, p = G.p, b = G.bossM; G.fadeIn = 0; G.map.kind = 'village';
     if (b) { b.x = p.x; b.y = p.y - 56; b.aggro = 1; }
     for (var i = 0; i < 20; i++) frame(1, function () { p.hp = 99999; p.inv = 9; });
     if (id) { castAt(id, { x: 0, y: -1 }); for (var j = 0; j < 24; j++) frame(1, function () { p.hp = 99999; p.inv = 9; b.x = p.x; b.y = p.y - 56; }); }
@@ -17457,19 +17457,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     route1: function () {
       stopLoop();
       var S2 = makeSheet(2, 2, 470, 300, '신규 루트 스킬 ① — 양손·레일·와이어·마검', '데스페라도 피날레 · 오비탈 레일건 · 실의 춤 · 오로라 소드');
-      skillTile(S2, 'two', '🏹 팬텀 슈터 · 데스페라도 피날레', 'bow', 'two', 'twinbow', 'phantoms', 'desperado', { x: 1, y: 0 }, 10, 'twinbow');
-      skillTile(S2, 'rail', '⚡ 성광 포수 · 오비탈 레일건', 'bow', 'rail', 'rail2', 'starforge', 'orbital', { x: 0.8, y: 0.4 }, 10, 'railbow');
-      skillTile(S2, 'wire', '🪝 윈드 댄서 · 실의 춤', 'bow', 'wire', 'wire2', 'winddancer', 'threaddance', { x: 1, y: 0 }, 10, 'hookbow');
-      skillTile(S2, 'mag', '📜 아크블레이드 · 오로라 소드', 'war', 'magblade', 'rune', 'arcblade', 'aurorasword', { x: 0.9, y: 0.2 }, 8, 'magsword');
+      skillTile(S2, 'two', '🏹 팬텀 슈터 · 데스페라도 피날레', 'bow', 'two', 'twinbow', 'phantoms', 'desperado', { x: 1, y: 0 }, 22, 'twinbow');
+      skillTile(S2, 'rail', '⚡ 성광 포수 · 오비탈 레일건', 'bow', 'rail', 'rail2', 'starforge', 'orbital', { x: 0.8, y: 0.4 }, 24, 'railbow');
+      skillTile(S2, 'wire', '🪝 윈드 댄서 · 실의 춤', 'bow', 'wire', 'wire2', 'winddancer', 'threaddance', { x: 1, y: 0 }, 20, 'hookbow');
+      skillTile(S2, 'mag', '📜 아크블레이드 · 오로라 소드', 'war', 'magblade', 'rune', 'arcblade', 'aurorasword', { x: 0.9, y: 0.2 }, 14, 'magsword');
       return show(S2.cv);
     },
     route2: function () {
       stopLoop();
       var S2 = makeSheet(2, 2, 470, 300, '신규 루트 스킬 ② — 창술·무희·크로노', '창천멸살 · 천화난무 · 패러독스 브레이크 · 미라지 템페스트');
-      skillTile(S2, 'spear', '🔱 창성 · 창천멸살', 'war', 'spear', 'dragoon', 'changsung', 'changsung', { x: 0.6, y: -0.3 }, 10, 'spear');
-      skillTile(S2, 'dance', '🌸 환영무희 · 천화난무', 'rogue', 'dancer', 'shadowdancer', 'illusion', 'heavendance', { x: 1, y: 0 }, 10, 'twinsaber');
-      skillTile(S2, 'chrono', '🕳️ 보이드 리퍼 · 패러독스 브레이크', 'rogue', 'chrono', 'voidwalker', 'voidreaper', 'paradoxbreak', { x: 1, y: 0.2 }, 10, 'chronodagger');
-      skillTile(S2, 'chrono2', '🌀 미라지 루프 · 미라지 템페스트', 'rogue', 'chrono', 'echoer', 'mirageloop', 'miragemael', { x: 1, y: 0 }, 10, 'chronodagger');
+      skillTile(S2, 'spear', '🔱 창성 · 창천멸살', 'war', 'spear', 'dragoon', 'changsung', 'changsung', { x: 0.6, y: -0.3 }, 22, 'spear');
+      skillTile(S2, 'dance', '🌸 환영무희 · 천화난무', 'rogue', 'dancer', 'shadowdancer', 'illusion', 'heavendance', { x: 1, y: 0 }, 22, 'twinsaber');
+      skillTile(S2, 'chrono', '🕳️ 보이드 리퍼 · 패러독스 브레이크', 'rogue', 'chrono', 'voidwalker', 'voidreaper', 'paradoxbreak', { x: 1, y: 0.2 }, 20, 'chronodagger');
+      skillTile(S2, 'chrono2', '🌀 미라지 루프 · 미라지 템페스트', 'rogue', 'chrono', 'echoer', 'mirageloop', 'miragemael', { x: 1, y: 0 }, 22, 'chronodagger');
       return show(S2.cv);
     },
     route3: function () {
