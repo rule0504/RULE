@@ -5539,7 +5539,7 @@ function trial() {
   }
   for (const [tx, ty] of [[4, 6], [19, 6], [4, 13], [19, 13]]) m.torches.push({ tx, ty, x: (tx + 0.5) * T, y: (ty + 0.55) * T, ph: tx * 0.7 + ty });
   m.trial = 1; m.theme = 6; m.chests = []; m.decor = [];
-  m.start = { x: 12 * T, y: 16.4 * T }; m.bossAt = { x: 12 * T, y: 6.4 * T };
+  m.start = { x: 12 * T, y: 16.6 * T }; m.bossAt = { x: 12 * T, y: 9.2 * T };
   m.portal = { x: 12 * T, y: 18.2 * T }; m.stairs = { x: -99, y: -99, hidden: 1 };
   m.inter.push({ k: 'portal', x: m.portal.x, y: m.portal.y + 4, r: 20, label: '🌀 시련을 포기하고 돌아가기' });
   m.explored.fill(1);
@@ -6113,6 +6113,7 @@ function startTrial(o) {
   const rd = trialReady(o.tier, s); if (!rd.lvOk) return { ok: 0, why: `레벨 ${o.tier === 1 ? D.JOB_LVL : o.tier === 2 ? D.JOB2_LVL : D.JOB3_LVL}이 필요해요` };
   if (!rd.bossOk) return { ok: 0, why: `지하 ${rd.floorN}층 보스를 먼저 쓰러뜨려야 해요` };
   if (o.tier === 1 && !o.job) return { ok: 0, why: '전직할 길을 골라 주세요' };
+  if (o.tier === 1 && s.job && s.job !== o.job && s.gold < jobCost()) return { ok: 0, why: `계열을 바꾸려면 🪙 ${jobCost()}이 필요해요` };
   if (o.tier === 2 && !o.job2) return { ok: 0, why: '전직할 길을 골라 주세요' };
   if (o.tier === 3 && !o.job3) return { ok: 0, why: '전직할 길을 골라 주세요' };
   if (G.arena) arenaEnd();
