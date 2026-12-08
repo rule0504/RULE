@@ -3869,9 +3869,9 @@ const NSK = {
     d: '베고 나면 반 박자 늦게 같은 칼날이 다시 들려와요. (에코 스트라이커 전용)',
     st: (l, e) => { const s = SKILLS.echoslash; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, '지연 재타격']; } },
   echoburst: { n: '에코 버스트', el: '검', ic: 'quake', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 28,
-    cost: [22, 23, 25, 27, 29], cd: [12, 11.5, 11, 10.5, 10], dmg: [26, 30, 35, 41, 48], cnt: [4, 4, 5, 5, 6], rad: [50, 55, 60, 65, 70],
-    d: '베인 자리에 메아리가 터져요. 잠시 뒤 같은 자리에서 다시 터져요. (에코 스트라이커 전용)',
-    st: (l, e) => { const s = SKILLS.echoburst; return [`${s.cnt[l]}폭발 × ${e.d(s.dmg[l])}`, '두 번 터짐']; } },
+    cost: [22, 23, 25, 27, 29], cd: [12, 11.5, 11, 10.5, 10], dmg: [26, 30, 35, 41, 48], rad: [50, 55, 60, 65, 70], hold: [8, 8, 8, 8, 8],
+    d: '조준한 자리에 푸른 시간 잔상 비콘을 8초 동안 세워 둬요. 8초 안에 다시 쓰면 비콘 자리로 곧바로 순간 귀환하고, 돌아온 자리에서 메아리 충격파가 크게 터져요. 8초가 지나면 비콘이 사라지고 정식 재사용 대기로 들어가요. (에코 스트라이커 전용)',
+    st: (l, e) => { const s = SKILLS.echoburst; return [`비콘 ${s.hold[l]}초`, '재사용 = 귀환 폭발', `폭발 ${e.d(s.dmg[l])}`]; } },
   timelapse: { n: '타임 랩스', el: '검', ic: 'flow', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 30,
     cost: [20, 21, 23, 25, 27], cd: [16, 15.4, 14.8, 14.2, 13.6], dmg: [18, 21, 25, 30, 35], dur: [3, 3.4, 3.8, 4.2, 4.6],
     d: '지금 한 공격을 기록해 두었다가 3초 뒤 그대로 다시 재생해요. (에코 스트라이커 전용)',
@@ -6344,7 +6344,7 @@ function start(save) {
   G.p = { x: 0, y: 0, r: 5, hp: maxHP(), mp: maxMP(), face: 1, aimX: 1, aimY: 0, moving: 0, anim: 0, castT: 0, inv: 0, shield: 0, shieldRate: 1, dead: 0, dustT: 0 };
   toVillage('start');
 }
-function resetLayer() { if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; G.p.windT = 0; G.p.swT = 0; G.p.pilT = 0; } G.decoy = null; G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.trial = null; G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; G.tstop = null; if (G.p) G.p.slowT = 0; }
+function resetLayer() { if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; G.p.windT = 0; G.p.swT = 0; G.p.pilT = 0; } G.decoy = null; G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.trial = null; G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; G.tstop = null; if (G.p) { G.p.echo = null; G.p.echoShort = 0; } if (G.p) G.p.slowT = 0; }
 function toVillage(why) {
   plagueCheck();
   if (G.arena) { arenaEnd(); why = 'arena'; }
@@ -8694,6 +8694,22 @@ function updEnts(dt) {
         bigBoom(n.x, n.y, n.rad, n.dmg * 3, 'phys', '#ffd166', 'finale', n.rec, { kb: 110, stun: 0.8, shake: 10 });
         word(n.x, n.y - 36, '그랜드 피날레!', '#ffd166');
       }
+    } else if (n.k === 'echohit') {
+      // 에코 포위 난타: 중앙으로 몰려든 분신들이 시차를 두고 연속 참격
+      const hits = n.hits || 8;
+      if (n.i < hits && (n.tick -= dt) <= 0) {
+        n.tick = n.life / hits; n.i++;
+        const a = (n.b || 0) + n.i * 2.399, rr = n.R * (n.ramp ? (0.32 + 0.68 * (n.i / hits)) : 1);
+        G.beams.push({ k: 'fslash', col: n.col, neg: 1, core: 1, x0: n.x - Math.cos(a) * rr, y0: n.y - 8 - Math.sin(a) * rr * 0.7, x1: n.x + Math.cos(a) * rr, y1: n.y - 8 + Math.sin(a) * rr * 0.7, t: 0, life: 0.18, w: n.ult ? 3.2 : 2.6, cur: n.ult ? 6 : 5, al: 1 });
+        if (G.rings.length < 52) G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.24, rad: rr * 0.6 + 8, col: n.col });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - n.x, m.y - n.y) > rr * 0.8 + m.r) continue;
+          credit(n.rec); hurt(m, n.dmg, { el: 'phys', src: n.src, kx: m.x - n.x, ky: m.y - n.y, kb: 16, col: n.col, critPlus: 0.25 });
+          if (!G.curOw) burst(m.x, m.y - 6, 6, n.col, 6, 60, 0.3);
+        }
+        G.shake = Math.max(G.shake, n.ult ? 3 : 2); sfx('slash');
+      }
     } else if (n.k === 'dancespin') {
       // 무희의 회전(회전 무도·천화난무): 정해진 시간 동안 계속 돌며 갈래마다 베고 벚꽃 꽃잎을 흩날려요
       if (n.i < n.hits && (n.tick -= dt) <= 0) {
@@ -10116,6 +10132,17 @@ function update(dt) {
     else { ts.end = (ts.end || 0) + dt; if (ts.end > 0.8) G.tstop = null; }
   }
   const p = G.p, inp = G.input, town = G.map.kind === 'village';
+  if (p.echoShort > 0) { p.echoShort -= dt; if ((G.cds.echoburst || 0) > 1.2) G.cds.echoburst = 1.2; }   // 비콘을 세운 직후엔 짧은 재사용
+  if (p.echo) {   // 에코 비콘: 8초가 지나면 사라지고 정식 재사용 대기로
+    p.echo.t -= dt;
+    if (p.echo.t <= 0) {
+      p.echo = null;
+      const lb = Math.max(1, lv('echoburst') || 1);
+      G.cds.echoburst = Math.max(G.cds.echoburst || 0, (SK.echoburst.cd[Math.min(4, lb - 1)] || 10));
+      for (const n2 of G.ents) if (n2.k === 'echobeacon') n2.life = Math.min(n2.life, n2.t + 0.3);
+      if (!G.curOw) word(p.x, p.y - 30, '에코 비콘 소멸', '#8ab0d8');
+    }
+  }
   if (G.lowT > 0) G.lowT -= dt;
   { const cr = dt * (1 + (G.p.marchT > 0 ? (G.p.marchP || 0) / 100 : 0) + (descG() === 'lyra' ? 1 : 0)); for (const k in G.cds) if (G.cds[k] > 0) G.cds[k] -= cr; }
   if (G.arena || G.party || G.town) ghostTick(dt);
@@ -10796,23 +10823,39 @@ NC.paradoxbreak = (e, rec) => {
   word(p.x, p.y - 44, '패러독스 브레이크!', '#f0e6ff');
 };
 NC.echoslash = (e, rec) => {
+  // 사방에서 망토를 휘날리며 돌진하는 잔상 분신들이 포위 난타 → 중앙 다단히트
   const s = SK.echoslash, p = G.p, n = s.cnt[e.l], { ax, ay, b } = _aim(180);
-  for (let i = 0; i < n; i++) {
-    const a = b + (i % 2 ? 0.4 : -0.4);
-    G.beams.push({ k: 'fslash', col: '#a8c8ff', neg: 1, core: 1, x0: p.x, y0: p.y - 10, x1: p.x + Math.cos(a) * 84, y1: p.y - 10 + Math.sin(a) * 84, t: i * 0.05, life: 0.2, w: 2.8, cur: 6, al: 1 });
-    meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), 78, 0.85, s.dmg[e.l] * e.dm, { src: 'echoslash', rec, kb: 20, col: '#a8c8ff', critPlus: 0.2 });
-  }
-  _warn(p.x + ax * 44, p.y - 8 + ay * 44, 34, 0.4, s.dmg[e.l] * e.dm * 0.6, '#a8c8ff', rec, h => { burst(h.x, h.y, 8, '#a8c8ff', 16, 90, 0.4); meleeArc(h.x, h.y + 8, 1, 0, 34, 9, s.dmg[e.l] * e.dm * 0.5, { src: 'echoslash', rec, kb: 10, col: '#c8e0ff' }); _ring(h.x, h.y, 30, '#a8c8ff'); });
+  const cx = p.x + ax * 30, cy = p.y - 4 + ay * 22;
+  artSpawn('echobarrage', { x: cx, y: cy, a: b, len: 96 });
+  G.ents.push({ k: 'echohit', x: cx, y: cy, t: 0, life: 0.62, hits: n, i: 0, tick: 0, b, R: 58, dmg: s.dmg[e.l] * e.dm, rec, src: 'echoslash', col: '#a8c8ff' });
+  _warn(cx, cy + 4, 34, 0.45, s.dmg[e.l] * e.dm * 0.6, '#a8c8ff', rec, h => { burst(h.x, h.y, 8, '#a8c8ff', 16, 90, 0.4); meleeArc(h.x, h.y, 1, 0, 36, 9, s.dmg[e.l] * e.dm * 0.5, { src: 'echoslash', rec, kb: 10, col: '#c8e0ff' }); _ring(h.x, h.y, 30, '#a8c8ff'); });
   p.castT = 0.2; sfx('slash'); word(p.x, p.y - 34, '에코!', '#c8e0ff');
 };
 NC.echoburst = (e, rec) => {
-  const s = SK.echoburst, p = G.p, n = s.cnt[e.l], R = s.rad[e.l], sp = spotAt(180);
-  for (let i = 0; i < n; i++) {
-    const a = rnd() * 6.283, r = Math.sqrt(rnd()) * R * 0.8, x = sp.x + Math.cos(a) * r, y = sp.y + Math.sin(a) * r * 0.72;
-    _warn(x, y, 24, 0.35 + i * 0.06, s.dmg[e.l] * e.dm, '#a8c8ff', rec, h => { burst(h.x, h.y, 8, '#a8c8ff', 12, 90, 0.4); _ring(h.x, h.y, h.r + 6, '#c8e0ff'); sfx('boom'); });
-    _warn(x, y, 20, 0.35 + i * 0.06 + 0.45, s.dmg[e.l] * e.dm * 0.6, '#c8e0ff', rec, h => { burst(h.x, h.y, 8, '#e0f0ff', 10, 70, 0.4); _ring(h.x, h.y, h.r + 4, '#a8c8ff'); });
+  // 에코 버스트 — 조준한 자리에 8초 비콘을 세우고, 그 안에 다시 쓰면 그 자리로 귀환하며 폭발
+  const s = SK.echoburst, p = G.p, R = s.rad[e.l], dm = s.dmg[e.l] * e.dm, hold = s.hold[e.l] || 8;
+  if (p.echo && p.echo.t > 0) {   // 두 번째 시전: 저장한 비콘 자리로 귀환 + 메아리 충격파
+    const bx = p.echo.x, by = p.echo.y; p.echo = null;
+    for (let i = 0; i < 12; i++) { const a = i * 0.5236; G.fx.push({ x: p.x + Math.cos(a) * 6, y: p.y - 10 + Math.sin(a) * 4, z: 8, vx: Math.cos(a) * 34, vy: Math.sin(a) * 20, vz: 30, col: i % 2 ? '#a8c8ff' : '#ffffff', t: 0, life: 0.35, g: 0 }); }
+    for (const n2 of G.ents) if (n2.k === 'echobeacon') n2.life = Math.min(n2.life, n2.t + 0.05);
+    p.x = bx; p.y = by; p.inv = Math.max(p.inv, 0.42);
+    artSpawn('echorecall', { x: bx, y: by, a: 0, len: R });
+    _ring(bx, by, R * 0.55, '#a8c8ff', 0.4); _ring(bx, by, R * 0.95, '#ffffff', 0.5);
+    bigBoom(bx, by, R, dm * 2.4, 'phys', '#a8c8ff', 'echoburst', rec, { kb: 110, shake: 9 });
+    G.shake = 9; p.castT = 0.28; sfx('boom'); word(bx, by - 30, '귀환 폭발!', '#c8e0ff');
+    if (G.map.kind === 'dungeon') credit(rec);
+    return;
   }
-  ultFx('echoburst', '#a8c8ff'); p.castT = 0.24; sfx('boom'); word(sp.x, sp.y - 22, '에코 버스트!', '#c8e0ff');
+  // 첫 시전: 비콘 설치(짧은 재사용만)
+  const sp = spotAt(170);
+  p.echo = { x: sp.x, y: sp.y, t: hold };
+  p.echoShort = 0.4;
+  G.ents.push({ k: 'echobeacon', x: sp.x, y: sp.y, t: 0, life: hold });
+  artSpawn('echobeacon', { x: sp.x, y: sp.y, a: 0, len: 0 });
+  _ring(sp.x, sp.y, 22, '#a8c8ff', 0.45);
+  word(sp.x, sp.y - 24, '에코 비콘 · 8초', '#c8e0ff');
+  p.castT = 0.2; sfx('blink');
+  if (G.map.kind === 'dungeon') credit(rec);
 };
 NC.timelapse = (e, rec) => {
   const s = SK.timelapse, p = G.p, x = p.x, y = p.y - 2;
@@ -10825,14 +10868,12 @@ NC.timelapse = (e, rec) => {
   p.castT = 0.18; sfx('ui'); word(p.x, p.y - 30, '기록…', '#a8c8ff'); credit(rec);
 };
 NC.miragemael = (e, rec) => {
+  // 미라지 템페스트 — 2겹 21분신이 사방에서 망토를 휘날리며 돌진해 포위 난타
   const s = SK.miragemael, p = G.p, n = s.cnt[e.l], R = s.rad[e.l], { b } = _aim(200);
-  ultFx('miragemael', '#d8e8ff'); artSpawn('miragemael', { x: p.x, y: p.y, a: b, len: R });
-  for (let i = 0; i < n; i++) {
-    const a = i * 2.399 + b, r = 18 + (i / n) * R * 0.9, x = p.x + Math.cos(a) * r, y = p.y - 6 + Math.sin(a) * r * 0.68;
-    G.beams.push({ k: 'fslash', col: '#d8e8ff', neg: 1, core: 1, x0: x - Math.cos(a) * 26, y0: y - Math.sin(a) * 26, x1: x + Math.cos(a) * 26, y1: y + Math.sin(a) * 26, t: i * 0.03, life: 0.18, w: 2.4, cur: 4, al: 1 });
-    if (i % 2 === 0) for (const m of G.mons) { if (m.dead || Math.hypot(m.x - x, m.y - y) > 30 + m.r) continue; credit(rec); hurt(m, s.dmg[e.l] * e.dm * 0.55, { el: 'phys', src: 'miragemael', kx: Math.cos(a), ky: Math.sin(a), kb: 10, col: '#d8e8ff', critPlus: 0.2 }); }
-    if (i % 3 === 0) G.fx.push({ x, y, z: 8, vx: Math.cos(a) * 20, vy: Math.sin(a) * 12, vz: 30, col: '#d8e8ff', t: 0, life: 0.5, g: 0, sz: 2 });
-  }
+  ultFx('miragemael', '#d8e8ff');
+  artSpawn('echobarrage', { x: p.x, y: p.y, a: b, len: Math.min(150, R * 1.05) });
+  G.ents.push({ k: 'echohit', x: p.x, y: p.y - 4, t: 0, life: 0.95, hits: Math.max(9, Math.round(n * 0.7)), i: 0, tick: 0, b, R: R * 0.8, ramp: 1, dmg: s.dmg[e.l] * e.dm * 0.4, rec, src: 'miragemael', col: '#d8e8ff', ult: 1 });
+  for (let i = 0; i < 14; i++) { const a = i * 0.449 + b; G.fx.push({ x: p.x + Math.cos(a) * R * 0.75, y: p.y - 6 + Math.sin(a) * R * 0.5, z: 8, vx: -Math.cos(a) * 70, vy: -Math.sin(a) * 44, vz: 26, col: i % 3 ? '#d8e8ff' : '#ffffff', t: 0, life: 0.55, g: 0, sz: 2 }); }
   _warn(p.x, p.y, R, 1.0, s.dmg[e.l] * e.dm * 1.2, '#d8e8ff', rec, h => { bigBoom(h.x, h.y, h.r, s.dmg[e.l] * e.dm * 0.9, 'phys', '#d8e8ff', 'miragemael', rec, { kb: 100, shake: 9 }); });
   G.shake = 7; p.inv = Math.max(p.inv, 0.5); p.castT = 0.32; sfx('slash'); word(p.x, p.y - 42, '미라지 템페스트!', '#e8f0ff');
 };
@@ -10883,6 +10924,9 @@ Object.assign(ART_MAP, {
   paradoxbreak: { a: 'paradoxCross', at: 'self', life: 1.0, r: 100 },
   echoslash: { a: 'echoSlash', at: 'dir', life: 0.45, range: 84 },
   echoburst: { a: 'echoBurst', at: 'spot', life: 0.6, r: 60 },
+  echobarrage: { a: 'echoBarrage', at: 'self', life: 1.05, r: 110 },
+  echobeacon: { a: 'echoBeaconArt', at: 'self', life: 0.6, r: 22 },
+  echorecall: { a: 'echoRecall', at: 'self', life: 0.65, r: 70 },
   timelapse: { a: 'timeLapse', at: 'self', life: 0.7, r: 30 },
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
@@ -11645,6 +11689,7 @@ const DARK = ['6,3,14', '3,10,5', '3,7,18', '14,4,4', '20,40,80', '10,30,8', '30
 // 전사 무기별 평타 호 — 직검(단정한 은백·금빛 중간 호) · 카타나(얇고 긴 청백 초승달) · 대검(160° 주홍 대호) · 마검(원소 입자 호)
 function warSlashDraw(sl, k, cx, cy, sw) {
   const fade = 1 - k, st = sl.wst;
+  const FS = (x, y, w2, h2, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w2, h2); };   // 화면 좌표 픽셀
   ctx.lineCap = 'round';
   const arc = (rad, a0, a1, wid, col, al) => { ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.3, wid); ctx.beginPath(); ctx.arc(cx, cy, rad, a0, a1); ctx.stroke(); };
   if (st === 'gsword') {   // 대검: 160° 넓고 굵은 주홍·주황 대호 + 백색 심 (휘두를수록 굵게 남아요)
@@ -11653,7 +11698,7 @@ function warSlashDraw(sl, k, cx, cy, sw) {
     arc(rr, a0, a1, (sl.big ? 14 : 11) * (1 - k * 0.28), '#ff6a2a', fade * 0.95);
     arc(rr, a0, a1, (sl.big ? 7.5 : 6) * (1 - k * 0.22), '#ffa03a', fade * 0.95);
     arc(rr, a0, a1, 2.2, '#fff2c8', fade);
-    for (let i = 0; i < 6; i++) { const a = a0 + (a1 - a0) * ((i + 0.5) / 6) + Math.sin(k * 9 + i) * 0.05, d = rr + (i % 3) * 1.8 - k * 3; F(cx + Math.cos(a) * d - 0.8, cy + Math.sin(a) * d - 0.8, 1.6, 1.6, i % 2 ? '#ffd166' : '#fff2c8'); }
+    for (let i = 0; i < 6; i++) { const a = a0 + (a1 - a0) * ((i + 0.5) / 6) + Math.sin(k * 9 + i) * 0.05, d = rr + (i % 3) * 1.8 - k * 3; FS(cx + Math.cos(a) * d - 0.8, cy + Math.sin(a) * d - 0.8, 1.6, 1.6, i % 2 ? '#ffd166' : '#fff2c8'); }
     ctx.globalAlpha = 1; return;
   }
   if (st === 'katana') {   // 카타나: 가장 얇고 날카롭게 길게 뻗는 청백 초승달 + 칼끝 잔빛
@@ -11663,7 +11708,7 @@ function warSlashDraw(sl, k, cx, cy, sw) {
     arc(rr - 1.4, a0, a1, 1.1, '#eafaff', fade);
     arc(rr - 3.6, a0 + 0.06, a1, 0.7, '#bfeaff', fade * 0.5);
     arc(rr - 5.4, a0 + 0.12, a1, 0.6, '#ffffff', fade * 0.28);
-    for (let i = 0; i < 3; i++) { const a = a1 - 0.04 - i * 0.05, d = rr - i * 2.2; F(cx + Math.cos(a) * d - 0.5, cy + Math.sin(a) * d - 0.5, 1.1, 1.1, i ? '#bfeaff' : '#ffffff'); }
+    for (let i = 0; i < 3; i++) { const a = a1 - 0.04 - i * 0.05, d = rr - i * 2.2; FS(cx + Math.cos(a) * d - 0.5, cy + Math.sin(a) * d - 0.5, 1.1, 1.1, i ? '#bfeaff' : '#ffffff'); }
     ctx.globalAlpha = 1; return;
   }
   if (st === 'magsword') {   // 마검: 검기 호에서 원소 입자가 함께 흘러나와요
@@ -11687,7 +11732,7 @@ function warSlashDraw(sl, k, cx, cy, sw) {
   arc(rr, a0, a1, (sl.big ? 5.2 : 4) * (1 - k * 0.32), '#eef2fb', fade * 0.95);
   arc(rr, a0, a1, 1.4, '#ffffff', fade);
   arc(rr - 2.4, a0 + 0.05, a1 - 0.02, 0.8, '#c8d4e8', fade * 0.6);
-  for (const gg of [0, 1]) { const a = gg ? a1 : a0, d = rr + 1.2; F(cx + Math.cos(a) * d - 0.7, cy + Math.sin(a) * d - 0.7, 1.4, 1.4, gg ? '#fff6d0' : '#ffffff'); }
+  for (const gg of [0, 1]) { const a = gg ? a1 : a0, d = rr + 1.2; FS(cx + Math.cos(a) * d - 0.7, cy + Math.sin(a) * d - 0.7, 1.4, 1.4, gg ? '#fff6d0' : '#ffffff'); }
   ctx.globalAlpha = 1;
 }
 
@@ -11914,7 +11959,8 @@ function draw(G, dt) {
 // ── 타임 스톱: 3D 원근 황금 결계(바닥 육망성 마법진 · 금속 사슬 결계링 · 위에서 내리꽂히는 직선 사슬 6줄) ──
 const ROMAN12 = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 // 결계링: 뒤쪽(위) 고리는 가늘고 은은하게, 앞쪽(아래) 고리는 굵고 밝게 — 뒤부터 그려 깊이를 줘요
-function tsRingLinks(cx, cy, rx, ry, n, al, t) {
+function tsRingLinks(cx, cy, rx, ry, n, al, t, sz0) {
+  const SZ = sz0 || 1;
   const list = [];
   for (let i = 0; i < n; i++) { const a = i * 6.283 / n; list.push({ a, i, d: Math.sin(a) }); }
   list.sort((p, q) => p.d - q.d);
@@ -11924,8 +11970,8 @@ function tsRingLinks(cx, cy, rx, ry, n, al, t) {
     ctx.strokeStyle = dep > 0.6 ? '#fff3b8' : '#ffd84d';
     ctx.lineWidth = 0.65 + dep * 0.8;
     ctx.save(); ctx.translate(x, y); ctx.rotate(o.a + 1.5708);
-    if (o.i % 2) ctx.ellipse(0, 0, 2.1 * sc, 3.5 * sc, 0, 0, 6.283);
-    else ctx.ellipse(0, 0, 3.9 * sc, 2.0 * sc, 0, 0, 6.283);
+    if (o.i % 2) ctx.ellipse(0, 0, 2.1 * sc * SZ, 3.5 * sc * SZ, 0, 0, 6.283);
+    else ctx.ellipse(0, 0, 3.9 * sc * SZ, 2.0 * sc * SZ, 0, 0, 6.283);
     ctx.stroke(); ctx.restore();
   }
 }
@@ -11948,7 +11994,7 @@ function drawTStop(ts, t, G) {
   const fade = ending ? Math.max(0, 1 - endK * 1.1) : Math.min(1, 0.4 + Math.min(ts.dur - ts.t, 0.15) * 4);
   const X = q(p.x - camX), Y = q(p.y - camY);
   const gold = '#ffd84d', pale = '#ffe680', hot = '#fff6c8';
-  const RB = 30, ringY = Y + 9, rx2 = RB + 9, ry2 = (RB + 9) * 0.5;   // 바닥 결계(3D 원근 타원)
+  const ringY = Y + 9, rx2 = 78, ry2 = 78 * 0.5;   // 바닥 결계(3D 원근 타원)
   ctx.save();
   // 1) 금빛 비네트
   const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.34, VW / 2, VH / 2, Math.max(VW, VH) * 0.74);
@@ -11974,8 +12020,7 @@ function drawTStop(ts, t, G) {
   ctx.globalAlpha = fade * 0.75; ctx.fillStyle = hot; ctx.fillRect(-2, -2, 4, 4);   // 가운데 표식
   ctx.restore();
   // 3) 3D 금속 사슬 결계링(뒤는 가늘게 · 앞은 굵게)
-  tsRingLinks(X, ringY, rx2, ry2, 26, fade * 0.95, t);
-  tsRingLinks(X, ringY, (rx2 - 5) * 0.62, (rx2 - 5) * 0.62 * 0.5, 14, fade * 0.5, t);
+  tsRingLinks(X, ringY, rx2, ry2, 40, fade * 0.95, t, 1.9);
   // 4) 황금 시계(톱니 · 60분 눈금 · 로마숫자 · 장식 시곗바늘) — 사슬 뒤에 은은하게
   const CY = Y - 26, CR = 26, shatter = ending ? endK : 0;
   ctx.save(); ctx.translate(X, CY);
@@ -12025,9 +12070,9 @@ function drawTStop(ts, t, G) {
   // 5) 위에서 내리꽂히는 직선 사슬 6줄 — 뒤 2 · 중간 2 · 앞 2 (상단 가운데 숫자 자리는 비워 둬요)
   const lift = ending ? endK * 52 : 0;
   const drops = [
-    [-52, -10, -2.30, 1.6, 0.42, 0.55], [52, -10, -0.84, 1.6, 0.42, 0.55],     // 뒤 2줄: 가늘고 은은하게
-    [-80, -12, Math.PI, 2.1, 0.7, 0.8], [80, -12, 0, 2.1, 0.7, 0.8],            // 중간 2줄
-    [-112, -14, 2.62, 2.8, 1, 1.15], [112, -14, 0.52, 2.8, 1, 1.15]             // 앞 2줄: 가장 굵고 선명하게
+    [-58, -10, -2.30, 2.2, 0.42, 0.6], [58, -10, -0.84, 2.2, 0.42, 0.6],       // 뒤 2줄: 가늘고 은은하게
+    [-96, -12, Math.PI, 3.2, 0.7, 0.85], [96, -12, 0, 3.2, 0.7, 0.85],          // 중간 2줄
+    [-140, -14, 2.62, 4.2, 1, 1.2], [140, -14, 0.52, 4.2, 1, 1.2]               // 앞 2줄: 가장 굵고 선명하게
   ];
   for (const [ox, oy, ang, lx, al, lw] of drops) {
     const ax = X + ox, ay = oy - lift;
@@ -12036,7 +12081,7 @@ function drawTStop(ts, t, G) {
   }
   // 6) 상단 가운데: 남은 초 숫자만(0.1초 단위, 바·링·라벨 없이)
   if (!ending) {
-    const str = ts.t.toFixed(1), sc = Math.max(6, Math.round(7 * R)), D = SP.DIG;
+    const str = ts.t.toFixed(1), sc = Math.max(3, Math.round(1.7 * R)), D = SP.DIG;
     const w = (str.length * 4 - 1) * sc, ox = Math.max(2, Math.round(sc / 3));
     const Xn = Math.round(ctx.canvas.width / 2 - w / 2), Yn = Math.round(Math.max(6, 5 * R + 6));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -14070,6 +14115,87 @@ ART.paradoxCross = { raw: 1, d(n, t, fd) {   // 패러독스 브레이크: 흑�
     FXQ.shard(X + Math.cos(th) * rr, Y + q(4) + Math.sin(th) * rr * 0.6, th + ph * 4, 8 * (1 - ph * 0.5), 3, i % 3 ? C[2] : '#ffffff', fd * (1 - ph) * 0.9);
   }
 } };
+// 에코 분신 실루엣: 망토를 휘날리며 앞으로 뻗어 돌진하는 잔상 (a = 돌진 방향)
+function echoGhost(X, Y, a, sc, al, col) {
+  if (al <= 0.02) return;
+  const C = col || '#a8c8ff';
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(a); ctx.globalAlpha = al;
+  // 휘날리는 망토(뒤로 길게, 두 갈래)
+  ctx.fillStyle = '#2e4f86';
+  ctx.beginPath(); ctx.moveTo(-2 * sc, -5 * sc); ctx.lineTo(-17 * sc, -8 * sc); ctx.lineTo(-13.5 * sc, -1 * sc); ctx.lineTo(-19 * sc, 6 * sc); ctx.lineTo(-2 * sc, 4.5 * sc); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3f6ba8';
+  ctx.beginPath(); ctx.moveTo(-1 * sc, -4 * sc); ctx.lineTo(-11 * sc, -5.5 * sc); ctx.lineTo(-9 * sc, 1 * sc); ctx.lineTo(-2 * sc, 3 * sc); ctx.closePath(); ctx.fill();
+  // 몸통 + 어깨
+  ctx.fillStyle = C; ctx.beginPath(); ctx.ellipse(0, -0.4 * sc, 3.1 * sc, 5.0 * sc, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#dceaff'; ctx.beginPath(); ctx.ellipse(0.8 * sc, -1.6 * sc, 1.5 * sc, 3.2 * sc, 0, 0, 6.283); ctx.fill();
+  // 머리
+  ctx.fillStyle = '#eaf4ff'; ctx.beginPath(); ctx.arc(1.8 * sc, -6.4 * sc, 2.2 * sc, 0, 6.283); ctx.fill();
+  // 앞으로 뻗은 검
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3 * sc; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(3 * sc, -1.4 * sc); ctx.lineTo(11 * sc, -2.4 * sc); ctx.stroke();
+  ctx.restore();
+}
+ART.echoBarrage = { raw: 1, d(n, t, fd) {   // 2겹 21분신 포위 난타: 사방에서 망토를 휘날리며 중앙으로 돌진
+  const X = AX(n), Y = AY(n), C = NCOL.echo, R = n.r || 110, b = n.a || 0;
+  const ph = Math.min(1, n.t / 0.62), ease = ph * ph * (3 - 2 * ph);
+  // 1) 중앙 푸른 광휘
+  FXQ.glow(X, Y - q(8), R * 0.95, C[0], fd * 0.22);
+  // 2) 사방에서 중앙으로 몰아치는 백청색 속도선 다발
+  for (let i = 0; i < 40; i++) {
+    const a = b + i * 0.157 + t * 0.35, r0 = R * (1.18 - 0.62 * ease), r1 = r0 - (26 + (i % 4) * 13) * (1 - ease * 0.4);
+    FXQ.band(FXQ.seg(X + Math.cos(a) * r1, Y - q(8) + Math.sin(a) * r1 * 0.8, X + Math.cos(a) * r0, Y - q(8) + Math.sin(a) * r0 * 0.8, 3),
+      f => 1.5 * (1 - f * 0.75) + 0.45, [[1.4, C[0], fd * 0.3], [0.55, C[1], fd * 0.62], [0.18, '#ffffff', fd * 0.85]]);
+  }
+  // 3) 2겹 실루엣 잔상 — 바깥 12 · 안쪽 9
+  const layers = [{ c: 12, r: R * 1.02, sz: 1.0, d0: 0 }, { c: 9, r: R * 0.6, sz: 0.86, d0: 0.08 }];
+  for (const L of layers) {
+    for (let i = 0; i < L.c; i++) {
+      const a = b + i * 6.283 / L.c + L.d0 * 4.2;
+      const k = Math.max(0, Math.min(1, (ph - L.d0) / 0.58));
+      const rr = L.r * (1 - k * 0.84);
+      const gx = X + Math.cos(a) * rr, gy = Y - q(8) + Math.sin(a) * rr * 0.8;
+      // 뒤로 흐르는 잔상 꼬리(속도선)
+      FXQ.band(FXQ.seg(gx + Math.cos(a) * 46 * (1 - k * 0.55), gy + Math.sin(a) * 46 * (1 - k * 0.55), gx, gy, 6),
+        f => 1.7 * (1 - f * 0.6) + 0.4, [[1.6, C[0], fd * 0.22], [0.6, '#ffffff', fd * 0.5]]);
+      // 3겹 잔상
+      for (let j = 2; j >= 0; j--) {
+        const tr = rr + (9 + j * 13) * (1 - ease * 0.45);
+        echoGhost(X + Math.cos(a) * tr, Y - q(8) + Math.sin(a) * tr * 0.8, a + Math.PI, L.sz * (1 - j * 0.14), fd * (0.46 - j * 0.12) * (1 - k * 0.6), j ? C[0] : C[1]);
+      }
+      echoGhost(gx, gy, a + Math.PI, L.sz, fd * (0.98 - k * 0.45), C[1]);
+    }
+  }
+  // 4) 중앙 다단히트 충격파 링
+  for (let i = 0; i < 3; i++) {
+    const k2 = ((t * 2.4 + i * 0.34) % 1), rr2 = 8 + k2 * R * 0.55 * (0.5 + ease * 0.5);
+    FXQ.ring(X, Y - q(6), rr2, rr2 * 0.66, i === 1 ? '#ffffff' : C[1], 1.5 - i * 0.3, fd * (1 - k2) * 0.85);
+  }
+  FXQ.star(X, Y - q(10), 16 * (0.88 + Math.sin(t * 26) * 0.12), { a: fd * 0.95, c1: '#ffffff', c2: C[1], n: 8, rot: t * 7 });
+  FXQ.ripple(X, Y + q(2), 6, 20 + ease * R * 0.5, C[1], fd * (1 - ease * 0.6) * 0.6, 0.5, '#ffffff');
+} };
+ART.echoBeaconArt = { raw: 1, d(n, t, fd) {   // 에코 비콘: 설치 순간 푸르게 번지는 홀로그램 고리
+  const X = AX(n), Y = AY(n), C = NCOL.echo, k = Math.min(1, n.t / 0.3);
+  FXQ.ripple(X, Y + q(2), 4, 10 + k * 26, C[0], fd * (1 - k * 0.5) * 0.8, 0.5, '#ffffff');
+  FXQ.ring(X, Y + q(2), 12 + k * 10, (12 + k * 10) * 0.42, C[1], 1.2, fd * 0.8);
+  FXQ.ticks(X, Y + q(2), 14 + k * 8, (14 + k * 8) * 0.42, 8, t * 1.4, 5, C[2], fd * 0.7, 1);
+  for (let i = 0; i < 8; i++) { const a = i * 0.785 + t * 1.2; FXQ.star(X + Math.cos(a) * (10 + k * 12), Y + q(2) + Math.sin(a) * (4 + k * 5), 3.4, { a: fd * (1 - k) * 0.9, c1: '#ffffff', c2: C[1], n: 4, rot: a }); }
+} };
+ART.echoRecall = { raw: 1, d(n, t, fd) {   // 에코 귀환: 비콘 자리로 튀어나오며 갈라지는 공간 + 메아리 파동
+  const X = AX(n), Y = AY(n), C = NCOL.echo, R = n.r || 70, k = Math.min(1, n.t / 0.22);
+  FXQ.glow(X, Y - q(8), R * 0.8, C[0], fd * 0.25);
+  for (let i = 0; i < 3; i++) {
+    const ph = ((n.t * 1.5 + i * 0.3) % 1), rr = R * (0.25 + ph * 0.9);
+    FXQ.ring(X, Y + q(2), rr, rr * 0.62, i === 1 ? '#ffffff' : C[1], 1.7 - i * 0.35, fd * (1 - ph) * 0.9);
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = i * 0.3927 + 0.2, r0 = R * 0.15, r1 = R * (0.6 + (i % 3) * 0.16);
+    FXQ.band(FXQ.seg(X + Math.cos(a) * r0, Y - q(8) + Math.sin(a) * r0 * 0.7, X + Math.cos(a) * r1, Y - q(8) + Math.sin(a) * r1 * 0.7, 3),
+      f => 1.2 * (1 - f) + 0.35, [[1.2, C[0], fd * 0.3], [0.5, '#ffffff', fd * 0.8]]);
+  }
+  // 돌아온 자리에서 다시 서는 잔상
+  echoGhost(X, Y - q(9), -1.5708, 1.15, fd * 0.9, C[1]);
+  FXQ.star(X, Y - q(10), 15 * (0.9 + Math.sin(t * 22) * 0.1), { a: fd, c1: '#ffffff', c2: C[2], n: 8, rot: t * 5 });
+} };
 ART.echoSlash = { raw: 1, d(n, t, fd) {   // 에코 슬래시: 반 박자 늦게 되돌아오는 메아리 참격
   const a = n.a || 0, L = n.len || 84, X = AX(n), Y = AY(n) - q(9), C = NCOL.echo;
   for (let i = 0; i < 3; i++) {
@@ -14178,6 +14304,20 @@ function drawArt(n, t, below) {
 }
 function drawEntGround(n, t) {
   if (n.k === 'art') { drawArt(n, t, 1); return; }
+  if (n.k === 'echobeacon') {   // 에코 비콘: 도는 푸른 홀로그램 고리 + 떠 있는 잔상 + 피어오르는 빛가루
+    const fade = Math.min(1, n.t / 0.18, (n.life - n.t) / 0.4) || 0; if (fade <= 0) return;
+    const bx = q(n.x - camX), by = q(n.y - camY), ph = (n.t % 1.6) / 1.6;
+    ctx.globalAlpha = fade * 0.5; ell(n.x, n.y, 14, 5, 'rgba(168,200,255,.28)', '#a8c8ff', 1);
+    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = '#a8c8ff'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(bx, by, 14, 5.2, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = '#e0f0ff';
+    ctx.beginPath(); ctx.ellipse(bx, by, 9 + ph * 5, (9 + ph * 5) * 0.38, 0, 0, 6.283); ctx.stroke();
+    for (let i = 0; i < 8; i++) { const a = i * 0.785 + t * 0.8; F(n.x + Math.cos(a) * 12, n.y + Math.sin(a) * 4.4, 1, 1, i % 2 ? '#a8c8ff' : '#ffffff'); }
+    ctx.globalAlpha = fade * 0.42; ctx.fillStyle = '#5a90d8'; ctx.fillRect(bx - 3, by - 21, 6, 11); ctx.fillRect(bx - 2, by - 25, 4, 4);
+    ctx.globalAlpha = fade * 0.85; ctx.fillStyle = '#bfe0ff'; ctx.fillRect(bx - 3, by - 21, 1.4, 11); ctx.fillRect(bx - 2, by - 25, 1.2, 4);
+    for (let i = 0; i < 4; i++) { const p2 = ((n.t * 0.7 + i / 4) % 1); F(n.x + Math.sin(i * 2.1 + n.t * 1.5) * 7, n.y - p2 * 24, 1, 1, i % 2 ? '#a8c8ff' : '#e8f4ff'); }
+    ctx.globalAlpha = 1; return;
+  }
   if (n.k === 'sigil') {   // 신의 문양: 도는 8각 룬 고리 + 안쪽 성표 + 빛가루
     const F2 = (GM.GOD_FX || {})[n.g]; if (!F2) return;
     const fade = Math.min(1, n.t / 0.16, (n.life - n.t) / 0.3) || 0; if (fade <= 0) return;
