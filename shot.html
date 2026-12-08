@@ -2059,7 +2059,7 @@ const HAIRS = ['#2a2030', '#5a3a2a', '#8a5a35', '#c8843a', '#f2e6a8', '#f3efe6',
 const CLOTHS = ['#6a44b0', '#3f5fc4', '#26306a', '#3fa6a0', '#3f8a5a', '#7a8a3a', '#c8434f', '#5a1a28', '#e88aae', '#8a5a3a', '#2a2a3a', '#e6e0f2', '#f2a83a', '#4a4160'];
 const EYES = ['#4a6ad8', '#2a8a5a', '#e03a4a', '#ffb030', '#8a5ad8', '#5a3a2a', '#3fa6a0', '#9aa0c8'];
 // 전직하면 직업마다 다른 지팡이를 들어요
-const WEAPON = { staff: 'staff', robe: '', twinbow: 'twinbow', railbow: 'railbow', hookbow: 'hookbow', magsword: 'magsword', spear: 'spear', twinsaber: 'twinsaber', chronodagger: 'chronodagger', two: 'twinbow', twinbow: 'twinbow', phantoms: 'twinbow', rail: 'railbow', rail2: 'railbow', starforge: 'railbow', wire: 'hookbow', wire2: 'hookbow', winddancer: 'hookbow', magblade: 'magsword', rune: 'magsword', arcblade: 'magsword', spear: 'spear', dragoon: 'spear', changsung: 'spear', dancer: 'twinsaber', shadowdancer: 'twinsaber', illusion: 'twinsaber', chrono: 'chronodagger', timekeeper: 'chronodagger', chronomaster: 'chronodagger', voidwalker: 'chronodagger', voidreaper: 'chronodagger', echoer: 'chronodagger', mirageloop: 'chronodagger', arc: 'crystal', arch: 'astaff', fire: 'flame', ice: 'shard', thunder: 'bolt', wind: 'leaf', earth: 'rock', holy: 'ring', dark: 'skull', sage: 'prism', war: 'tsword', sword: 'sword', gsword: 'gsword', pri: 'holysym', aurela: 'chalice', asteron: 'mace', lyra: 'harp', nahgar: 'idol', pesta: 'censer', sargas: 'bdagger', veratia: 'dice', tana: 'lantern', ursa: 'totem', lumen: 'lance', warlock: 'moon', sun: 'sun', star: 'nova', lava: 'magma', glacier: 'glacier', cloud: 'tcloud', typhoon: 'swirl', titan: 'titan', necro: 'necro', bow: 'bow', marks: 'bow', gale: 'bow', sky: 'bow', xbow: 'xbow', ballista: 'xbow', wyrm: 'xbow', rogue: 'dagger', assassin: 'sdagger', tracker: 'sdagger', shadsin: 'sdagger', sdagger: 'sdagger', ninja: 'shuriken', jounin: 'shuriken', mirage: 'shuriken', swift: 'sword', blader: 'sword', ronin: 'katana', kensei: 'katana', berserk: 'gsword', crusher: 'gsword', guard: 'gsword', bastion: 'gsword', trick: 'rapier', trickster: 'rapier', phantom: 'rapier', trickcard: 'card', trickrapier: 'rapier' };
+const WEAPON = { staff: 'staff', robe: '', twinbow: 'twinbow', railbow: 'railbow', hookbow: 'hookbow', magsword: 'magsword', spear: 'spear', twinsaber: 'twinsaber', chronodagger: 'chronodagger', two: 'twinbow', twinbow: 'twinbow', phantoms: 'twinbow', rail: 'railbow', rail2: 'railbow', starforge: 'railbow', wire: 'hookbow', wire2: 'hookbow', winddancer: 'hookbow', magblade: 'magsword', rune: 'magsword', arcblade: 'magsword', spear: 'spear', dragoon: 'spear', changsung: 'spear', dancer: 'twinsaber', shadowdancer: 'twinsaber', illusion: 'twinsaber', chrono: 'chronodagger', timekeeper: 'chronodagger', chronomaster: 'chronodagger', voidwalker: 'chronodagger', voidreaper: 'chronodagger', echoer: 'chronodagger', mirageloop: 'chronodagger', arc: 'crystal', arch: 'astaff', fire: 'flame', ice: 'shard', thunder: 'bolt', wind: 'leaf', earth: 'rock', holy: 'ring', dark: 'skull', sage: 'prism', war: 'tsword', sword: 'sword', gsword: 'gsword', pri: 'holysym', aurela: 'chalice', asteron: 'mace', lyra: 'harp', nahgar: 'idol', pesta: 'censer', sargas: 'bdagger', veratia: 'dice', tana: 'lantern', ursa: 'totem', lumen: 'lance', warlock: 'moon', sun: 'sun', star: 'nova', lava: 'magma', glacier: 'glacier', cloud: 'tcloud', typhoon: 'swirl', titan: 'titan', necro: 'necro', bow: 'bow', marks: 'bow', gale: 'bow', sky: 'bow', xbow: 'xbow', ballista: 'xbow', wyrm: 'xbow', rogue: 'dagger', assassin: 'sdagger', tracker: 'sdagger', shadsin: 'sdagger', sdagger: 'sdagger', ninja: 'shuriken', jounin: 'shuriken', mirage: 'shuriken', swift: 'sword', blader: 'sword', ronin: 'katana', kensei: 'katana', berserk: 'gsword', crusher: 'gsword', guard: 'gsword', bastion: 'gsword', trick: 'rapier', trickster: 'rapier', phantom: 'rapier', trickcard: 'card', trickrapier: 'rapier', katana: 'katana' };
 const LOOK_RE = /^(\d)\.(\d)\.(-?\d{1,2})\.(-?\d{1,2})\.(-?\d{1,2})\.([a-z]{0,14})([0-4]?)$/;
 // 무기마다 손에 쥔 모양과 싸움의 결이 달라요 — 직검·장검·대검·카타나·쌍단검·단검·표창
 const WPROF = {
@@ -2093,6 +2093,7 @@ function lookStr(L) { L = L || {}; const n = (v, mx) => typeof v === 'number' &&
 function parseLook(s) { const m = LOOK_RE.exec(s || ''); if (!m) return { o: '', hs: 0, h: -1, c: -1, e: -1, w: '', wq: 0 }; const L = { o: OUTFITS[+m[1]] || '', hs: +m[2] < HSTYLE_N.length ? +m[2] : 0, h: +m[3], c: +m[4], e: +m[5], w: WEAPON[m[6]] ? m[6] : '', wq: m[7] ? +m[7] : 0 }; if (!HAIRS[L.h]) L.h = -1; if (!CLOTHS[L.c]) L.c = -1; if (!EYES[L.e]) L.e = -1; return L; }
 const ACC_HAIR_SHORT = { elder: 1, merchant: 1, smith: 1, knight: 1 };
 function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
+  if (prop === 'tsword') prop = 'sword';   // 직검은 곧은 검 그림을 그대로 써요
   const QC = ['#d6cfe0', '#8fe07a', '#6fb4ff', '#c88cff', '#ffb347'], TQ = (typeof tier === 'number' && tier >= 0 && tier <= 4) ? QC[tier] : null;
   const RELIC = { holysym: 1, chalice: 1, mace: 1, harp: 1, idol: 1, censer: 1, bdagger: 1, dice: 1, lantern: 1, totem: 1 };
   if (RELIC[prop]) {   // 사제 성물: 짧은 지팡이 끝에 신의 상징
@@ -11910,148 +11911,130 @@ function draw(G, dt) {
   if (TS) { ctx.restore(); ctx.filter = 'none'; drawTStop(TS, t); }
 }
 // 타임 스톱 연출: 황금 시계(기어 링·눈금·멈춘 침) + 상단 가운데 남은 초 숫자만
-// ── 타임 스톱: 황금 영역전개(육망성 마법진 · 사슬 결계 · 바깥 사슬 6줄) + 상단 남은 초 숫자만 ──
+// ── 타임 스톱: 3D 원근 황금 결계(바닥 육망성 마법진 · 금속 사슬 결계링 · 위에서 내리꽂히는 직선 사슬 6줄) ──
 const ROMAN12 = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-// 사슬 고리 하나
-function tsLink(x, y, a, lx, ly, col, al) {
-  ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = 0.9;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  ctx.beginPath(); ctx.ellipse(0, 0, lx, ly, 0, 0, 6.283); ctx.stroke();
-  ctx.restore();
+// 결계링: 뒤쪽(위) 고리는 가늘고 은은하게, 앞쪽(아래) 고리는 굵고 밝게 — 뒤부터 그려 깊이를 줘요
+function tsRingLinks(cx, cy, rx, ry, n, al, t) {
+  const list = [];
+  for (let i = 0; i < n; i++) { const a = i * 6.283 / n; list.push({ a, i, d: Math.sin(a) }); }
+  list.sort((p, q) => p.d - q.d);
+  for (const o of list) {
+    const dep = (o.d + 1) / 2, x = cx + Math.cos(o.a) * rx, y = cy + Math.sin(o.a) * ry, sc = 0.74 + dep * 0.52;
+    ctx.globalAlpha = al * (0.4 + dep * 0.6);
+    ctx.strokeStyle = dep > 0.6 ? '#fff3b8' : '#ffd84d';
+    ctx.lineWidth = 0.65 + dep * 0.8;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(o.a + 1.5708);
+    if (o.i % 2) ctx.ellipse(0, 0, 2.1 * sc, 3.5 * sc, 0, 0, 6.283);
+    else ctx.ellipse(0, 0, 3.9 * sc, 2.0 * sc, 0, 0, 6.283);
+    ctx.stroke(); ctx.restore();
+  }
 }
-// 원형 사슬 결계링(고리를 이어 붙인 테)
-function tsChainRing(cx, cy, rx, ry, n, col, al, lx) {
-  for (let i = 0; i < n; i++) { const a = i * 6.283 / n; tsLink(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, a + 1.57, lx || 2.4, (lx || 2.4) * 0.6, i % 2 ? col : '#fff6c8', al); }
-}
-// 곡선 사슬: 베지어를 따라 고리를 이어 붙여요(바깥에서 결계로 이어지는 사슬)
-function tsChainCurve(x0, y0, x1, y1, x2, y2, n, col, al, t, lx) {
-  for (let i = 0; i <= n; i++) {
-    const k = i / n, u = 1 - k;
-    const x = u * u * x0 + 2 * u * k * x1 + k * k * x2, y = u * u * y0 + 2 * u * k * y1 + k * k * y2;
-    const dx = 2 * u * (x1 - x0) + 2 * k * (x2 - x1), dy = 2 * u * (y1 - y0) + 2 * k * (y2 - y1);
-    tsLink(x, y, Math.atan2(dy, dx), lx || 2.6, (lx || 2.6) * 0.58, i % 2 ? col : '#fff6c8', al * (0.7 + 0.3 * Math.sin(t * 9 + k * 10)));
+// 위에서 내리꽂히는 직선 금속 사슬: 고리가 번갈아 돌아간 모양
+function tsChainDrop(x0, y0, x1, y1, lx, al, lw, t) {
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(5, Math.round(L / (lx * 1.72))), a = Math.atan2(y1 - y0, x1 - x0);
+  for (let i = 0; i < n; i++) {
+    const k = i / Math.max(1, n - 1), x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, sc = 0.84 + 0.16 * k;
+    ctx.globalAlpha = al * (0.78 + 0.22 * k);
+    ctx.strokeStyle = i % 2 ? '#ffd84d' : '#fff3b8';
+    ctx.lineWidth = lw;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a + (i % 2 ? 1.5708 : 0));
+    ctx.beginPath(); ctx.ellipse(0, 0, lx * 1.5 * sc, lx * 0.78 * sc, 0, 0, 6.283); ctx.stroke();
+    ctx.restore();
   }
 }
 function drawTStop(ts, t) {
   const p = G.p; if (!p) return;
   const endK = Math.min(1, (ts.end || 0) / 0.8), ending = ts.t <= 0;
-  const fade = ending ? Math.max(0, 1 - endK * 1.15) : Math.min(1, 0.4 + Math.min(ts.dur - ts.t, 0.15) * 4);
+  const fade = ending ? Math.max(0, 1 - endK * 1.1) : Math.min(1, 0.4 + Math.min(ts.dur - ts.t, 0.15) * 4);
   const X = q(p.x - camX), Y = q(p.y - camY);
   const gold = '#ffd84d', pale = '#ffe680', hot = '#fff6c8';
-  const RB = 30;                          // 결계 반경
+  const RB = 30, ringY = Y + 9, rx2 = RB + 9, ry2 = (RB + 9) * 0.5;   // 바닥 결계(3D 원근 타원)
   ctx.save();
   // 1) 금빛 비네트
   const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.34, VW / 2, VH / 2, Math.max(VW, VH) * 0.74);
   vg.addColorStop(0, 'rgba(255,216,77,0)'); vg.addColorStop(1, `rgba(255,196,40,${0.24 * fade})`);
   ctx.globalAlpha = 1; ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
-  // 2) 바닥 육망성 시계 마법진
-  ctx.save(); ctx.translate(X, Y + 9); ctx.scale(1, 0.5);
-  ctx.globalAlpha = fade * 0.85; ctx.strokeStyle = gold; ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.arc(0, 0, RB + 9, 0, 6.283); ctx.stroke();
+  // 2) 바닥 3D 원근 육망성 시계 마법진
+  ctx.save(); ctx.translate(X, ringY); ctx.scale(1, 0.5);
+  ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = gold; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(0, 0, rx2, 0, 6.283); ctx.stroke();
   ctx.globalAlpha = fade * 0.5; ctx.lineWidth = 0.8;
-  ctx.beginPath(); ctx.arc(0, 0, RB + 5, 0, 6.283); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, rx2 - 4, 0, 6.283); ctx.stroke();
   for (let i = 0; i < 60; i++) {   // 60분 눈금
-    const a = i * 0.10472 - t * 0.06, r1 = RB + 9, r2 = RB + 9 - (i % 5 ? 1.4 : 3.2);
-    ctx.globalAlpha = fade * (i % 5 ? 0.36 : 0.8); ctx.strokeStyle = i % 5 ? gold : hot; ctx.lineWidth = i % 5 ? 0.6 : 1;
+    const a = i * 0.10472 - t * 0.06, r1 = rx2, r2 = rx2 - (i % 5 ? 1.4 : 3.4);
+    ctx.globalAlpha = fade * (i % 5 ? 0.34 : 0.8); ctx.strokeStyle = i % 5 ? gold : hot; ctx.lineWidth = i % 5 ? 0.55 : 1;
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
   }
-  for (const off of [0, Math.PI]) {   // 육망성(두 삼각형이 겹친 마법진)
-    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = gold; ctx.lineWidth = 1.2;
+  for (const off of [0, Math.PI]) {   // 육망성(겹친 두 삼각형)
+    ctx.globalAlpha = fade * 0.88; ctx.strokeStyle = gold; ctx.lineWidth = 1.2;
     ctx.beginPath();
-    for (let i = 0; i < 3; i++) { const a = off + t * 0.12 + i * 2.0944, x2 = Math.cos(a) * (RB + 3), y2 = Math.sin(a) * (RB + 3); i ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2); }
+    for (let i = 0; i < 3; i++) { const a = off + t * 0.1 + i * 2.0944, x2 = Math.cos(a) * (rx2 - 3), y2 = Math.sin(a) * (rx2 - 3); i ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2); }
     ctx.closePath(); ctx.stroke();
   }
-  ctx.globalAlpha = fade * 0.7; ctx.strokeStyle = pale; ctx.lineWidth = 0.8;   // 안쪽 삼엽 고리
-  for (let i = 0; i < 3; i++) { const a = -t * 0.2 + i * 2.0944; ctx.beginPath(); ctx.arc(Math.cos(a) * (RB * 0.5), Math.sin(a) * (RB * 0.5), RB * 0.34, 0, 6.283); ctx.stroke(); }
+  ctx.globalAlpha = fade * 0.75; ctx.fillStyle = hot; ctx.fillRect(-2, -2, 4, 4);   // 가운데 표식
   ctx.restore();
-  // 3) 황금 시계 본체(톱니 · 60눈금 · 로마숫자 · 장식 시곗바늘)
-  const CY = Y - 30, CR = 30;
+  // 3) 3D 금속 사슬 결계링(뒤는 가늘게 · 앞은 굵게)
+  tsRingLinks(X, ringY, rx2, ry2, 26, fade * 0.95, t);
+  tsRingLinks(X, ringY, (rx2 - 5) * 0.62, (rx2 - 5) * 0.62 * 0.5, 14, fade * 0.5, t);
+  // 4) 황금 시계(톱니 · 60분 눈금 · 로마숫자 · 장식 시곗바늘) — 사슬 뒤에 은은하게
+  const CY = Y - 26, CR = 26, shatter = ending ? endK : 0;
   ctx.save(); ctx.translate(X, CY);
-  const shatter = ending ? endK : 0;   // 균열과 함께 조금씩 벌어져요
-  ctx.globalAlpha = fade * 0.22; ctx.fillStyle = '#3a2a08';
-  ctx.beginPath(); ctx.arc(0, 0, CR + 2, 0, 6.283); ctx.fill();
-  ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = gold; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.arc(0, 0, CR, 0, 6.283); ctx.stroke();
-  for (let i = 0; i < 22; i++) {   // 바깥 톱니바퀴
-    const a = i * 0.2856 - t * 0.22;
-    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = i % 2 ? gold : pale; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(Math.cos(a) * CR, Math.sin(a) * CR); ctx.lineTo(Math.cos(a) * (CR + (i % 2 ? 3.4 : 4.6)), Math.sin(a) * (CR + (i % 2 ? 3.4 : 4.6))); ctx.stroke();
+  ctx.globalAlpha = fade * 0.2; ctx.fillStyle = '#3a2a08'; ctx.beginPath(); ctx.arc(0, 0, CR + 2, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = fade * 0.85; ctx.strokeStyle = gold; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, CR, 0, 6.283); ctx.stroke();
+  for (let i = 0; i < 20; i++) {   // 톱니바퀴
+    const a = i * 0.3142 - t * 0.2;
+    ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = i % 2 ? gold : pale; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * CR, Math.sin(a) * CR); ctx.lineTo(Math.cos(a) * (CR + (i % 2 ? 3 : 4.2)), Math.sin(a) * (CR + (i % 2 ? 3 : 4.2))); ctx.stroke();
   }
   for (let i = 0; i < 60; i++) {   // 60분 눈금
-    const a = i * 0.10472, r1 = CR - 1.5, r2 = CR - (i % 5 ? 3 : 6);
-    ctx.globalAlpha = fade * (i % 5 ? 0.4 : 0.9); ctx.strokeStyle = i % 5 ? gold : hot; ctx.lineWidth = i % 5 ? 0.5 : 0.9;
+    const a = i * 0.10472, r1 = CR - 1.4, r2 = CR - (i % 5 ? 2.8 : 5.4);
+    ctx.globalAlpha = fade * (i % 5 ? 0.36 : 0.85); ctx.strokeStyle = i % 5 ? gold : hot; ctx.lineWidth = i % 5 ? 0.45 : 0.85;
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
   }
-  ctx.globalAlpha = fade * 0.55; ctx.strokeStyle = pale; ctx.lineWidth = 0.8;
-  ctx.beginPath(); ctx.arc(0, 0, CR * 0.72, 0, 6.283); ctx.stroke();
-  ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = gold; ctx.lineWidth = 0.9;   // 맞물린 안쪽 기어
-  for (let i = 0; i < 12; i++) { const a = i * 0.5236 + t * 0.3; ctx.beginPath(); ctx.moveTo(Math.cos(a) * CR * 0.42, Math.sin(a) * CR * 0.42); ctx.lineTo(Math.cos(a) * CR * 0.55, Math.sin(a) * CR * 0.55); ctx.stroke(); }
-  // 로마숫자 XII~I (다섯 시 방향만 크게, 나머지는 작게)
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 5px Galmuri11, monospace';
-  for (let i = 0; i < 12; i++) {
-    const a = -Math.PI / 2 + i * 0.5236, rr = CR - 9;
-    const big = i % 3 === 0;
-    ctx.globalAlpha = fade * (big ? 0.95 : 0.55); ctx.fillStyle = big ? hot : gold;
-    ctx.font = `600 ${big ? 5.4 : 4.4}px Galmuri11, monospace`;
+  ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = pale; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(0, 0, CR * 0.7, 0, 6.283); ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 12; i++) {   // 로마숫자 XII~I
+    const a = -Math.PI / 2 + i * 0.5236, rr = CR - 8, big = i % 3 === 0;
+    ctx.globalAlpha = fade * (big ? 0.95 : 0.6); ctx.fillStyle = big ? hot : gold;
+    ctx.font = `600 ${big ? 4.6 : 3.8}px Galmuri11, monospace`;
     ctx.fillText(ROMAN12[i], Math.cos(a) * rr, Math.sin(a) * rr);
   }
-  // 장식 시곗바늘(멈춘 채 떨림만)
   const jit = Math.sin(t * 40) * 0.008;
-  ctx.globalAlpha = fade; ctx.strokeStyle = hot; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  ctx.globalAlpha = fade; ctx.strokeStyle = hot; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-1.05 + jit) * CR * 0.52, Math.sin(-1.05 + jit) * CR * 0.52); ctx.stroke();
-  ctx.strokeStyle = gold; ctx.lineWidth = 1.2;
+  ctx.strokeStyle = gold; ctx.lineWidth = 1.1;
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(2.4 + jit) * CR * 0.76, Math.sin(2.4 + jit) * CR * 0.76); ctx.stroke();
-  ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = pale; ctx.lineWidth = 2.6;
-  ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, 6.283); ctx.stroke();
-  // 번개형 균열: 종료 순간 시계를 가로질러 번쩍
+  ctx.globalAlpha = fade * 0.85; ctx.strokeStyle = pale; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, 6.283); ctx.stroke();
+  // 번개형 균열: 0초가 되는 순간 시계를 가로질러 번쩍
   if (ending) {
     const ck = Math.min(1, endK * 3.2), cf = Math.max(0, 1 - Math.max(0, endK - 0.45) / 0.35);
-    ctx.globalAlpha = cf; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
     for (let i = 0; i < 5; i++) {
-      const a0 = i * 1.257 + 0.4, pts = 4;
+      const a0 = i * 1.257 + 0.4;
+      ctx.globalAlpha = cf; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
       ctx.beginPath();
-      for (let j = 0; j <= pts; j++) {
-        const f2 = j / pts * (0.4 + ck * 0.6), a = a0 + Math.sin(j * 2.7 + i) * 0.22;
+      for (let j = 0; j <= 4; j++) {
+        const f2 = j / 4 * (0.4 + ck * 0.6), a = a0 + Math.sin(j * 2.7 + i) * 0.22;
         const x2 = Math.cos(a) * CR * f2, y2 = Math.sin(a) * CR * f2;
         j ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2);
       }
       ctx.stroke();
-      ctx.globalAlpha = cf * 0.5; ctx.strokeStyle = gold; ctx.lineWidth = 3.2; ctx.stroke();
-      ctx.globalAlpha = cf; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+      ctx.globalAlpha = cf * 0.45; ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.stroke();
     }
   }
-  ctx.restore();
-  // 4) 외곽 원형 사슬 결게링 + 이중 회전 타원 사슬 궤도
-  const RB2 = 26;
-  tsChainRing(X, Y - 6, RB2, RB2 * 0.62, 22, gold, fade * 0.9, 2.2);
-  for (let i = 0; i < 2; i++) {
-    const a = t * (i ? -0.55 : 0.7) + i * 1.1, rx = RB2 * (0.92 - i * 0.16), ry = rx * 0.5;
-    ctx.save(); ctx.translate(X, Y - 4); ctx.rotate(a);
-    tsChainRing(0, 0, rx, ry, 16, i ? pale : gold, fade * 0.72, 1.9);
-    ctx.restore();
-  }
-  // 5) 정지된 적 개별 사슬 포박 링
-  for (const m of G.mons) {
-    if (m.dead || Math.hypot(m.x - ts.x, m.y - ts.y) > ts.rad + m.r + 8) continue;
-    const mx = q(m.x - camX), my = q(m.y - 9 - camY), rr = m.r + 7;
-    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = gold; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(mx, my, rr, 0, 6.283); ctx.stroke();
-    tsChainRing(mx, my, rr, rr, 10, gold, fade * 0.85, 1.9);
-    ctx.globalAlpha = fade * 0.8; ctx.fillStyle = hot;
-    ctx.fillRect(mx - 1, my - rr - 3, 2, 2);
-  }
-  // 6) 결계를 붙잡는 바깥 사슬 6줄 (위 4줄 · 아래 2줄 — 위 가운데 숫자는 가리지 않아요)
-  const anchors = [
-    [-150, -26, -70, -50], [-92, -34, -34, -46],
-    [150, -26, 70, -50], [92, -34, 34, -46],
-    [-120, VH + 18, -48, Y + 46], [120, VH + 18, 48, Y + 46]
+  ctx.lineCap = 'butt'; ctx.restore();
+  // 5) 위에서 내리꽂히는 직선 사슬 6줄 — 뒤 2 · 중간 2 · 앞 2 (상단 가운데 숫자 자리는 비워 둬요)
+  const lift = ending ? endK * 52 : 0;
+  const drops = [
+    [-52, -10, -2.30, 1.6, 0.42, 0.55], [52, -10, -0.84, 1.6, 0.42, 0.55],     // 뒤 2줄: 가늘고 은은하게
+    [-80, -12, Math.PI, 2.1, 0.7, 0.8], [80, -12, 0, 2.1, 0.7, 0.8],            // 중간 2줄
+    [-112, -14, 2.62, 2.8, 1, 1.15], [112, -14, 0.52, 2.8, 1, 1.15]             // 앞 2줄: 가장 굵고 선명하게
   ];
-  for (const [ax0, ay0, ex0, ey0] of anchors) {
-    const axp = X + ax0, ayp = ay0, exp2 = X + ex0, eyp = ey0;
-    const mxp = (axp + exp2) / 2 + (axp - exp2) * 0.18, myp = (ayp + eyp) / 2 + (ayp < Y ? 26 : -26);
-    tsChainCurve(axp, ayp, mxp, myp, exp2, eyp, 13, gold, fade * 0.8, t);
+  for (const [ox, oy, ang, lx, al, lw] of drops) {
+    const ax = X + ox, ay = oy - lift;
+    const bx = X + Math.cos(ang) * rx2, by = ringY + Math.sin(ang) * ry2 - lift * 0.3;
+    tsChainDrop(ax, ay, bx, by, lx, al * fade, lw, t);
   }
-  // 7) 상단 가운데: 남은 초 숫자만(0.1초 단위)
+  // 6) 상단 가운데: 남은 초 숫자만(0.1초 단위, 바·링·라벨 없이)
   if (!ending) {
     const str = ts.t.toFixed(1), sc = Math.max(6, Math.round(7 * R)), D = SP.DIG;
     const w = (str.length * 4 - 1) * sc, ox = Math.max(2, Math.round(sc / 3));
@@ -18910,7 +18893,7 @@ window.__cap = {
   cast(slot) {
     const R = window.__rpg, G = R.G, GM = R.GM;
     G.cds = {}; G.p.mp = 999999; G.p.dead = 0; G.p.inv = 99; G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1; G.p.hitStop = 0; G.hitStop = 0;
-    GM.refreshSkills(); GM.tryCast(slot || 0, { x: 1, y: 0 });
+    if (R.refreshSkills) R.refreshSkills(); GM.tryCast(slot || 0, { x: 1, y: 0 });
   },
   step(n, dt) {
     const R = window.__rpg, G = R.G, GM = R.GM;
@@ -18919,6 +18902,16 @@ window.__cap = {
     G.paused = true;
   },
   freeze() { const G = window.__rpg.G; G.paused = true; },
+  /* 타임 스톱: 남은 초를 지정해 그 순간에 멈춰 세워요 */
+  tstop(remain) {
+    const R = window.__rpg, G = R.G, GM = R.GM;
+    G.cds = {}; G.p.mp = 999999; G.p.inv = 999; G.p.dead = 0;
+    if (R.refreshSkills) R.refreshSkills();
+    GM.tryCast(0, { x: 1, y: 0 });
+    const steps = Math.max(0, Math.round((4 - (remain == null ? 0.6 : remain)) * 60));
+    this.step(steps, 1 / 60);
+    return G.tstop && +G.tstop.t.toFixed(2);
+  },
   unfreeze() { const G = window.__rpg.G; G.paused = false; },
   /* 전사 도트 시트: 다섯 무기를 대기(칼집)·발도(시전) 두 자세로 크게 — 5열 × 2행 */
   dotSheet() {
