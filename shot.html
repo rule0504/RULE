@@ -12860,10 +12860,12 @@ ART.twinVolley = { raw: 1, d(n, t, fd) {   // 초고속 연사: 좌우 쌍쇠뇌
     ctx.beginPath(); ctx.moveTo(ox + 9, oy - 8); ctx.lineTo(ox - 2, oy); ctx.lineTo(ox + 9, oy + 8); ctx.stroke();
     FXQ.star(ox + 10, oy, 5, { a: fd * 0.9, c1: '#ffffff', c2: C[1], n: 4, rot: n.t * 8 });
   }
-  for (let i = 0; i < 7; i++) {   // 부채처럼 갈라지는 볼트(머리가 두꺼운 테이퍼)
-    const ph = Math.min(1, Math.max(0, n.t * 7 - i * 0.26)); if (ph <= 0) continue;
-    const sg = i % 2 ? 1 : -1, d0 = 12 + ph * (L + 16), y0 = sg * (9 - ph * 5) + (i % 3 - 1) * 1.6, tail = 16 + (i % 3) * 6;
-    FXQ.dart(d0 - tail, y0, d0, y0, 2.6, C[0], fd * 0.95, '#ffffff');
+  for (let i = 0; i < 8; i++) {   // 부채처럼 갈라지는 볼트: 좌우 교차 + 세 갈래 사선
+    const ph = Math.min(1, Math.max(0.22, n.t * 7 - i * 0.22));
+    const sg = i % 2 ? 1 : -1, lane = (i % 4 - 1.5) * 0.05;
+    const d0 = 14 + (i / 8) * (L * 0.55) + ph * (L * 0.45), y0 = sg * (10 - ph * 4) + Math.sin(lane) * d0 * 0.16;
+    const tail = 20 + (i % 3) * 8;
+    FXQ.dart(d0 - tail, y0 - Math.sin(lane) * tail * 0.16, d0, y0, 3.4, i % 3 ? C[0] : C[1], fd * 0.95, '#ffffff');
   }
   ctx.restore();
 } };
@@ -12977,12 +12979,12 @@ ART.desperadoWheel = { raw: 1, d(n, t, fd) {   // 데스페라도 피날레: 360
     FXQ.band(FXQ.seg(-ex, -ey, ex, ey, 6), f => 3.4 * Math.pow(Math.sin(Math.PI * Math.min(1, f * 1.02)), 0.55) + 0.2,
       [[1.6, '#243008', fd * 0.5], [0.7, C[1], fd * 0.75], [0.16, '#ffffff', fd]]);
   }
-  FXQ.star(0, 0, 26 * pulse, { a: fd, c1: '#ffffff', c2: C[1], n: 12, rot: rot * 0.5 });
-  FXQ.star(0, 0, 13 * pulse, { a: fd * 0.9, c1: '#ffffff', c2: C[3], n: 8, rot: -rot });
+  FXQ.star(0, 0, 18 * pulse, { a: fd * 0.9, c1: '#ffffff', c2: C[1], n: 12, rot: rot * 0.5 });
+  FXQ.star(0, 0, 9 * pulse, { a: fd * 0.8, c1: '#ffffff', c2: C[3], n: 8, rot: -rot });
   ctx.restore();
-  for (let i = 0; i < 12; i++) {   // 튀는 탄피 파편
-    const ph = ((t * 1.15 + i / 12) % 1), th = i * 2.399 + rot * 0.2;
-    FXQ.shard(X + Math.cos(th) * (18 + ph * R * 0.8), Y - q(18) + Math.sin(th) * (13 + ph * R * 0.5), th + ph * 6, 6 * (1 - ph * 0.4), 2.4, i % 2 ? C[3] : '#ffffff', fd * (1 - ph) * 0.85);
+  for (let i = 0; i < 8; i++) {   // 튀는 탄피 파편
+    const ph = ((t * 1.15 + i / 8) % 1), th = i * 2.399 + rot * 0.2;
+    FXQ.shard(X + Math.cos(th) * (20 + ph * R * 0.75), Y - q(18) + Math.sin(th) * (14 + ph * R * 0.45), th + ph * 6, 4.6 * (1 - ph * 0.4), 1.8, i % 3 ? C[3] : C[1], fd * (1 - ph) * 0.7);
   }
 } };
 // ── 레일건 ──
