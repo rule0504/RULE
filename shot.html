@@ -18920,37 +18920,45 @@ window.__cap = {
   },
   freeze() { const G = window.__rpg.G; G.paused = true; },
   unfreeze() { const G = window.__rpg.G; G.paused = false; },
-  /* 전사 도트 시트: 대기 · 발도(시전) 두 자세를 크게 그려 한 장에 */
+  /* 전사 도트 시트: 다섯 무기를 대기(칼집)·발도(시전) 두 자세로 크게 — 5열 × 2행 */
   dotSheet() {
-    const R = window.__rpg, G = R.G, CH = R.CH;
+    const R = window.__rpg, CH = R.CH;
     const old = document.getElementById('capWrap'); if (old) old.remove();
     const wrap = document.createElement('div');
     wrap.id = 'capWrap';
-    wrap.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#12101a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;';
-    const S = 8, CELL = 40 * S, HGT = 48 * S;
-    const rows = [];
-    const mk = (job, wk, label) => {
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#12101a;display:flex;flex-direction:column;align-items:center;justify-content:center;';
+    const S = 5, CW = 170, CH2 = 210;
+    const ttl = document.createElement('div');
+    ttl.textContent = '전사 무기 5종 — 왼쪽: 대기(칼집) · 오른쪽: 발도(공격·스킬 순간)';
+    ttl.style.cssText = 'color:#f6f1e6;font:700 17px Galmuri11,sans-serif;margin-bottom:10px;';
+    wrap.appendChild(ttl);
+    const head = document.createElement('div');
+    head.style.cssText = 'display:flex;gap:8px;margin-bottom:4px;';
+    for (const nm of ['직검', '카타나', '대검', '장창', '마검']) {
+      const h = document.createElement('div'); h.textContent = nm;
+      h.style.cssText = 'width:' + (CW * 2 + 8) + 'px;text-align:center;color:#ffd166;font:600 14px Galmuri11,sans-serif;';
+      head.appendChild(h);
+    }
+    wrap.appendChild(head);
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:flex;gap:8px;';
+    const cols = [['직검', null, 'tsword'], ['카타나', 'ronin', 'katana'], ['대검', 'gsword', 'gsword'], ['장창', 'spear', 'spear'], ['마검', 'magblade', 'magsword']];
+    for (const [nm, job, wk] of cols) {
+      const col = document.createElement('div');
+      col.style.cssText = 'display:flex;gap:8px;';
       const s = R.GM.newSave('시험', 'mir', 0, 'f', 'war');
       s.lvl = 60; s.job = job; s.eq.staff.s = wk;
       const fr = CH.get(s.char, s.color, s.gender, R.GM.lookOf(s));
-      const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:6px;';
-      const lab = document.createElement('div');
-      lab.textContent = label; lab.style.cssText = 'color:#e9e2f6;font:600 15px Galmuri11,sans-serif;width:96px;text-align:right;';
-      row.appendChild(lab);
       for (const idx of [0, 6]) {
-        const c = document.createElement('canvas'); c.width = CELL; c.height = HGT;
-        c.style.cssText = 'background:#1b2a1e;border:1px solid #3a3050;image-rendering:pixelated;';
+        const c = document.createElement('canvas'); c.width = CW * 2; c.height = CH2 * 2;
+        c.style.cssText = 'width:' + CW + 'px;height:' + CH2 + 'px;background:#1b2a1e;border:1px solid #3a3050;image-rendering:pixelated;';
         const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-        x.drawImage(fr.r[idx], 0, 0, CELL, HGT);
-        row.appendChild(c);
+        x.drawImage(fr.r[idx], 0, 0, CW * 2, CH2 * 2);
+        col.appendChild(c);
       }
-      wrap.appendChild(row);
-    };
-    mk(null, 'tsword', '직검');
-    mk('ronin', 'katana', '카타나');
-    mk('gsword', 'gsword', '대검');
-    mk('spear', 'spear', '장창');
-    mk('magblade', 'magsword', '마검');
+      grid.appendChild(col);
+    }
+    wrap.appendChild(grid);
     document.body.appendChild(wrap);
     return true;
   },
