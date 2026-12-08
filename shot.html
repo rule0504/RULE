@@ -6586,6 +6586,15 @@ function aimAt0(range) {
 }
 function spotAt0(range) { if (G.aimOv) { const p = G.p, k = Math.max(0.2, Math.min(1, G.aimOv.k || 0.6)); let d = (G.castRng ? range * rMul() : range) * k; const sx = p.x + G.aimOv.x * d, sy = p.y + G.aimOv.y * d; p.face = G.aimOv.x >= 0 ? 1 : -1; return { x: sx, y: sy }; } const tg = target(range); if (tg) return { x: tg.x, y: tg.y, tg }; const p = G.p; return { x: p.x + p.aimX * 48, y: p.y + p.aimY * 48 }; }
 // 큰 폭발(최종 마법 공통)
+// 보랏빛 공간 균열 피격 표식: X자 균열 + 보라 스파크 폭발 링
+function voidMark(m, big) {
+  if (!m || m.dead || G.curOw) return;
+  const x = m.x, y = m.y - Math.max(7, Math.min(15, m.r * 0.9)), a0 = (m.x * 0.37 + m.y * 0.11) % 3.14, S = big ? 1.5 : 1;
+  for (const sg of [1, -1]) G.beams.push({ x0: x - Math.cos(a0 * sg + (sg > 0 ? 0 : 1.5708)) * 13 * S, y0: y - Math.sin(a0 * sg + (sg > 0 ? 0 : 1.5708)) * 13 * S, x1: x + Math.cos(a0 * sg + (sg > 0 ? 0 : 1.5708)) * 13 * S, y1: y + Math.sin(a0 * sg + (sg > 0 ? 0 : 1.5708)) * 13 * S, t: 0, life: 0.26, col: sg > 0 ? '#c9a8ff' : '#e8dcff', w: 1.8 });
+  G.rings.push({ x, y, t: 0, life: 0.32, rad: 14 * S + m.r * 0.5, col: '#b48ae8' });
+  G.rings.push({ x, y, t: 0.03, life: 0.22, rad: 7 * S, col: '#ffffff' });
+  for (let i = 0; i < 9; i++) { const a = i * 0.698 + a0, v = (46 + (i % 4) * 22) * S; G.fx.push({ star: 1, x, y, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 34, col: i % 2 ? '#b48ae8' : '#e6d6ff', t: 0, life: 0.42, sz: 1.5 }); }
+}
 function bigBoom(x, y, rad, dmg, el, col, src, rec, o) {
   o = o || {};
   G.rings.push({ x, y, t: 0, life: 0.45, rad, col }); G.rings.push({ x, y, t: 0, life: 0.3, rad: rad * 0.55, col: '#ffffff' });
@@ -10790,11 +10799,12 @@ NC.portalstep = (e, rec) => {
 };
 NC.blackportal = (e, rec) => {
   const s = SK.blackportal, p = G.p, sp = spotAt(190), R = s.rad[e.l];
-  ultFx('blackportal', '#b48ae8'); artSpawn('blackportal', { x: sp.x, y: sp.y, a: 0, len: R });
+  ultFx('blackportal', '#b48ae8'); artSpawn('voidportals', { x: sp.x, y: sp.y, a: 0, len: R });
   G.zones.push({ k: 'void', el: 'dark', col: '#b48ae8', x: sp.x, y: sp.y, rad: R, dps: s.dmg[e.l] * e.dm, t: s.dur[e.l], life: s.dur[e.l], tick: 0, rec, slowP: 1.4 });
-  for (const m of G.mons) { if (m.dead || m.boss) continue; if (Math.hypot(m.x - sp.x, m.y - sp.y) < R * 1.3) { const dx = sp.x - m.x, dy = sp.y - m.y, d = Math.hypot(dx, dy) || 1; m.kx += dx / d * 60; m.ky += dy / d * 50; } }
+  for (const m of G.mons) { if (m.dead || m.boss) continue; if (Math.hypot(m.x - sp.x, m.y - sp.y) < R * 1.3) { const dx = sp.x - m.x, dy = sp.y - m.y, d = Math.hypot(dx, dy) || 1; m.kx += dx / d * 60; m.ky += dy / d * 50; voidMark(m, 1); } }
   _warn(sp.x, sp.y, R + 10, s.dur[e.l] * 0.8, s.dmg[e.l] * e.dm * 2.2, '#b48ae8', rec, h => {
     bigBoom(h.x, h.y, h.r + 12, s.dmg[e.l] * e.dm * 1.2, 'dark', '#b48ae8', 'blackportal', rec, { kb: 120, shake: 8 });
+    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - h.x, m.y - h.y) < h.r + 30 + m.r) voidMark(m, 1);
     for (let k = 0; k < 18; k++) { const a = k * 0.35; G.fx.push({ x: h.x + Math.cos(a) * 8, y: h.y + Math.sin(a) * 6, z: 3, vx: Math.cos(a) * 80, vy: Math.sin(a) * 50, vz: 50, col: k % 3 ? '#b48ae8' : '#e0d0ff', t: 0, life: 0.5, g: 0, sz: 2 }); }
   });
   G.shake = 5; p.castT = 0.26; sfx('dark'); word(sp.x, sp.y - 24, '블랙 포탈!', '#b48ae8');
@@ -10810,7 +10820,8 @@ NC.riftcutter = (e, rec) => {
 };
 NC.paradoxbreak = (e, rec) => {
   const s = SK.paradoxbreak, p = G.p, R = 110;
-  ultFx('paradoxbreak', '#d8c0ff'); artSpawn('paradoxbreak', { x: p.x, y: p.y, a: Math.atan2(p.aimY || 0, p.aimX || 1), len: R });
+  ultFx('paradoxbreak', '#d8c0ff'); artSpawn('voidportals2', { x: p.x, y: p.y, a: Math.atan2(p.aimY || 0, p.aimX || 1), len: R });
+  G.ents.push({ k: 'art', art: 'voidportals', x: p.x, y: p.y, a: Math.atan2(p.aimY || 0, p.aimX || 1), len: R + 20, t: 0.18, life: 1.05 });
   for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - p.x, m.y - p.y) > R + m.r) continue; m.stun = Math.max(m.stun || 0, s.hold[e.l] * (m.boss ? 0.4 : 1)); }
   const a1 = Math.atan2(p.aimY || 0, p.aimX || 1) + 0.785, a2 = a1 + 1.5708;
   for (let k = 0; k < 2; k++) {
@@ -10818,7 +10829,7 @@ NC.paradoxbreak = (e, rec) => {
     G.beams.push({ k: 'fslash', col: '#d8c0ff', neg: 1, core: 1, x0: p.x - Math.cos(a) * 90, y0: p.y - 10 - Math.sin(a) * 90, x1: p.x + Math.cos(a) * 130, y1: p.y - 10 + Math.sin(a) * 130, t: k * 0.22, life: 0.5, w: 8, cur: 10, al: 1 });
     G.beams.push({ tint: 1, x0: p.x - Math.cos(a) * 90, y0: p.y - 10 - Math.sin(a) * 90, x1: p.x + Math.cos(a) * 130, y1: p.y - 10 + Math.sin(a) * 130, t: k * 0.22 + 0.04, life: 0.3, col: '#e0d0ff', w: 4 });
   }
-  for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - p.x, m.y - p.y) > 140 + m.r) continue; credit(rec); hurt(m, s.dmg[e.l] * e.dm, { el: 'dark', src: 'paradoxbreak', kx: m.x - p.x, ky: m.y - p.y, kb: 60, col: '#d8c0ff', critPlus: 0.3 }); }
+  for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - p.x, m.y - p.y) > 140 + m.r) continue; credit(rec); hurt(m, s.dmg[e.l] * e.dm, { el: 'dark', src: 'paradoxbreak', kx: m.x - p.x, ky: m.y - p.y, kb: 60, col: '#d8c0ff', critPlus: 0.3 }); voidMark(m, 1); }
   G.flash = { x: p.x, y: p.y - 10, t: 0.4, r: 150 }; G.shake = 9; p.inv = Math.max(p.inv, 0.6); p.castT = 0.32; sfx('zero');
   word(p.x, p.y - 44, '패러독스 브레이크!', '#f0e6ff');
 };
@@ -10925,6 +10936,8 @@ Object.assign(ART_MAP, {
   echoslash: { a: 'echoSlash', at: 'dir', life: 0.45, range: 84 },
   echoburst: { a: 'echoBurst', at: 'spot', life: 0.6, r: 60 },
   echobarrage: { a: 'echoBarrage', at: 'self', life: 1.05, r: 110 },
+  voidportals: { a: 'voidPortals', at: 'self', life: 1.15, r: 120 },
+  voidportals2: { a: 'voidPortals', at: 'self', life: 1.25, r: 130 },
   echobeacon: { a: 'echoBeaconArt', at: 'self', life: 0.6, r: 22 },
   echorecall: { a: 'echoRecall', at: 'self', life: 0.65, r: 70 },
   timelapse: { a: 'timeLapse', at: 'self', life: 0.7, r: 30 },
@@ -14088,6 +14101,49 @@ ART.riftCutter = { raw: 1, d(n, t, fd) {   // 리프트 커터: 공간을 초승
     FXQ.shard(X + Math.cos(a) * L * 0.5 + Math.cos(th) * rr * 0.6, Y + Math.sin(a) * L * 0.5 + Math.sin(th) * rr * 0.5, th, 6, 2.4, i % 2 ? C[2] : C[1], fd * 0.85);
   }
   FXQ.star(X + Math.cos(a) * L * 0.5, Y + Math.sin(a) * L * 0.5, 32, { a: fd * 0.55, c1: '#ffffff', c2: C[1], n: 10, rot: t * 2 });
+} };
+ART.voidPortals = { raw: 1, d(n, t, fd) {   // 보이드 포탈: 사방 6방향 칠흑 소용돌이 포탈 + 차원 칼날 + 시공간 소용돌이
+  const X = AX(n), Y = AY(n), R = n.r || 100, C = NCOL.void, b = n.a || 0;
+  const k = Math.min(1, n.t / 0.16), fade = fd;
+  // 1) 중앙 시공간 소용돌이: 도는 다층 링 · 나선 꼬리 · 눈금
+  ctx.save(); ctx.translate(X, Y + q(4)); ctx.scale(1, 0.62);
+  for (let i = 0; i < 3; i++) FXQ.ring(0, 0, R * (0.32 + i * 0.15) * k, R * (0.32 + i * 0.15) * k, i === 1 ? '#ffffff' : C[1], 1.4 - i * 0.3, fade * (0.72 - i * 0.16));
+  FXQ.spiral(0, 0, R * 0.2 * k, R * 0.36 * k, 3.2, t * 3.2, C[2], fade * 0.9, 1.5);
+  FXQ.spiral(0, 0, R * 0.14 * k, R * 0.27 * k, 2.6, -t * 4.6, '#e6d6ff', fade * 0.6, 1);
+  FXQ.ticks(0, 0, R * 0.3 * k, R * 0.3 * k, 16, -t * 1.2, 6, C[3], fade * 0.7, 1.1);
+  ctx.restore();
+  // 2) 사방 6방향 칠흑 소용돌이 포탈(기울어진 원근 타원) + 뻗어 나오는 차원 칼날 · 전기
+  for (let i = 0; i < 6; i++) {
+    const a = b + i * 1.0472 + t * 0.12, pr = R * 0.74;
+    const px = X + Math.cos(a) * pr, py = Y - q(8) + Math.sin(a) * pr * 0.62, pw = 25 * k;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a + 1.5708); ctx.scale(1, 0.5);
+    FXQ.glow(0, 0, pw * 1.6, C[0], fade * 0.34);
+    for (let j = 3; j >= 0; j--) {   // 바깥 보랏빛 테 → 검은 심
+      const rr = pw * (1 - j * 0.17);
+      ctx.globalAlpha = fade * (j ? 0.42 + j * 0.09 : 0.96);
+      ctx.fillStyle = j === 0 ? '#08030f' : (j === 1 ? '#2a1040' : (j === 2 ? '#4a1d70' : '#6a3aa0'));
+      ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * 0.92, 0, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = C[2]; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(0, 0, pw * 1.04, pw * 0.96, 0, 0, 6.283); ctx.stroke();
+    FXQ.spiral(0, 0, pw * 0.15, pw * 0.92, 2.2, t * 5 + i, C[1], fade * 0.75, 1);
+    ctx.restore();
+    const dir = (i % 2 === 0 ? a : a + Math.PI), len = R * (0.52 + (i % 3) * 0.15);   // 번갈아 안팎으로
+    FXQ.band(FXQ.seg(px, py, px + Math.cos(dir) * len, py + Math.sin(dir) * len * 0.85, 8),
+      f => 4.0 * Math.pow(Math.sin(Math.PI * Math.min(1, f * 1.04)), 0.7) + 0.35,
+      [[3.0, C[0], fade * 0.24], [1.1, C[1], fade * 0.78], [0.3, '#ffffff', fade]]);
+    for (let j = 0; j < 3; j++) {
+      const aa = a + Math.sin(i * 3.7 + j * 2.1) * 0.7, r0 = 12, r1 = 30 + Math.abs(Math.sin(i * 5.1 + j)) * R * 0.42;
+      const flick = 0.45 + 0.55 * Math.abs(Math.sin(t * 14 + i * 2 + j));
+      FXQ.bolt(px + Math.cos(aa) * r0, py + Math.sin(aa) * r0 * 0.8, px + Math.cos(aa) * r1, py + Math.sin(aa) * r1 * 0.8, 42 + i * 9 + j, 5, j === 0 ? '#ffffff' : C[1], fade * flick, 1.1, 0.5);
+    }
+  }
+  // 3) 중앙 별빛 + 사방으로 흩어지는 파편
+  FXQ.star(X, Y - q(10), 17 * (0.9 + Math.sin(t * 20) * 0.1), { a: fade, c1: '#ffffff', c2: C[2], n: 8, rot: t * 3 });
+  for (let i = 0; i < 16; i++) {
+    const ph = ((t * 0.9 + i / 16) % 1), th = i * 0.393 + t * 0.5, rr = R * (0.25 + ph * 0.85);
+    FXQ.shard(X + Math.cos(th) * rr, Y - q(6) + Math.sin(th) * rr * 0.6, th + ph * 3, 7 * (1 - ph * 0.5), 2.6, i % 3 ? C[2] : '#ffffff', fade * (1 - ph) * 0.85);
+  }
 } };
 ART.paradoxCross = { raw: 1, d(n, t, fd) {   // 패러독스 브레이크: 흑보라 공간 균열 + 십자 차원 절단 + 별빛 교차
   const a = n.a || 0, R = n.r || 100, X = AX(n), Y = AY(n) - q(8), C = NCOL.void, k = Math.min(1, n.t / 0.12);
