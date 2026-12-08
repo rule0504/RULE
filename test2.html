@@ -87,6 +87,8 @@ window.makeSheet = function (fi, items, opt) {
   x.fillStyle = '#f2ecff'; x.font = 'bold 20px sans-serif'; x.fillText(opt.title || '상위 기술', pad + 2, 24);
   items.forEach((it, i) => {
     const [id, label, ax, ay] = it;
+    // 컷마다 앞 컷의 잔상을 지워요(시트에서 효과가 겹쳐 보이지 않게)
+    try { R.G.rings.length = 0; R.G.ents.length = 0; R.G.fx.length = 0; R.G.beams.length = 0; R.G.slashes.length = 0; R.G.shots.length = 0; R.G.texts.length = 0; R.G.words.length = 0; } catch (e) { }
     window.castId(fi, id, ax, ay);
     for (let k = 0; k < (opt.wait || 12); k++) { R.GM.update(1 / 60); R.RD.draw(R.G, 1 / 60); }
     const G = R.G, p = G.p, m = G.map, cw = cv.width, ch = cv.height, VW = cw / 2, VH = ch / 2;
