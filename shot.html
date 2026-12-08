@@ -10429,7 +10429,7 @@ Object.assign(ASKIN, {
   void:  { n: '균열 파편',   main: '#b48ae8', tip: '#f0e6ff', fth: '#7a4fb0', len: 13, w: 1.2, head: 'shard', glow: 0.4, trail: 1 }
 });
 const NC = {};
-const NOAUTO_ART = { iai: 1, desperado: 1, railpierce: 1, orbital: 1, threaddance: 1, aurorasword: 1, changsung: 1, phantomstep: 1, heavendance: 1, timestop: 1, chronorewind: 1, portalstep: 1, blackportal: 1, riftcutter: 1, paradoxbreak: 1, timelapse: 1, miragemael: 1 };   // 시전에서 직접 띄우는 조형은 자동 배치를 건너뛰어요
+const NOAUTO_ART = { iai: 1, echoslash: 1, desperado: 1, railpierce: 1, orbital: 1, threaddance: 1, aurorasword: 1, changsung: 1, phantomstep: 1, heavendance: 1, timestop: 1, chronorewind: 1, portalstep: 1, blackportal: 1, riftcutter: 1, paradoxbreak: 1, timelapse: 1, miragemael: 1 };   // 시전에서 직접 띄우는 조형은 자동 배치를 건너뛰어요
 const _aim = r => { const o = aimAt(r); return { ax: o.ax, ay: o.ay, b: Math.atan2(o.ay, o.ax) }; };
 function _lineLen(x, y, ax, ay, max) { let L = 0; for (let d = 12; d <= max; d += 8) { if (W.solidAt(G.map, Math.floor((x + ax * d) / T), Math.floor((y - 8 + ay * d) / T))) break; L = d; } return Math.max(36, L); }
 function _lineHit(x, y, ax, ay, len, w, dmg, rec, o) {
@@ -10846,7 +10846,7 @@ NC.echoburst = (e, rec) => {
   // 에코 버스트 — 조준한 자리에 8초 비콘을 세우고, 그 안에 다시 쓰면 그 자리로 귀환하며 폭발
   const s = SK.echoburst, p = G.p, R = s.rad[e.l], dm = s.dmg[e.l] * e.dm, hold = s.hold[e.l] || 8;
   if (p.echo && p.echo.t > 0) {   // 두 번째 시전: 저장한 비콘 자리로 귀환 + 메아리 충격파
-    const bx = p.echo.x, by = p.echo.y; p.echo = null;
+    const bx = p.echo.x, by = p.echo.y; p.echo = null; p.echoShort = 0;   // 귀환 뒤엔 정식 재사용 대기
     for (let i = 0; i < 12; i++) { const a = i * 0.5236; G.fx.push({ x: p.x + Math.cos(a) * 6, y: p.y - 10 + Math.sin(a) * 4, z: 8, vx: Math.cos(a) * 34, vy: Math.sin(a) * 20, vz: 30, col: i % 2 ? '#a8c8ff' : '#ffffff', t: 0, life: 0.35, g: 0 }); }
     for (const n2 of G.ents) if (n2.k === 'echobeacon') n2.life = Math.min(n2.life, n2.t + 0.05);
     p.x = bx; p.y = by; p.inv = Math.max(p.inv, 0.42);
