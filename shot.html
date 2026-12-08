@@ -5799,6 +5799,10 @@ function setLook(d) {
   return { ok: 1, cost };
 }
 function fixSave(s) {
+  if (s && Array.isArray(s.slots)) {   // 예전 버전에서 사라진 기술이 슬롯에 남아 있으면 비워 둬요
+    let ch = 0; s.slots = s.slots.map(x => { if (!x) return x; if (D.SKILLS[x]) return x; ch = 1; return null; });
+    if (ch) s.slots[0] = s.slots[0] || (Object.keys(s.skills || {})[0] || null);
+  }
   if (s.cls !== 'war' && s.cls !== 'pri' && s.cls !== 'bow' && s.cls !== 'rogue') s.cls = 'mage';
   if (s.cls === 'rogue' && s.job && D.ROGUE_ORDER.indexOf(s.job) < 0) s.job = null;
   if (s.cls === 'pri') { if (s.faith == null) s.faith = 0; if (s.sin == null) s.sin = 0; if (!s.offerSet) s.offerSet = { gold: 100, gear: 1, keep: 0, auto: 0 }; if (s.prk == null) s.prk = 0; if (s.trial == null) s.trial = 0; if (s.gaze == null) s.gaze = 0;
@@ -18708,7 +18712,12 @@ const hud = { hp: -1, mp: -1, mhp: -1, mmp: -1, loc: '', sp: -1, exp: -1, lv: -1
 const skBtns = [...document.querySelectorAll('.sk')];
 function refreshSkills() {
   const sl = G.save.slots;
-  skBtns.forEach((b, i) => { const id = sl[i]; b.innerHTML = id ? `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span>` : ''; b.classList.toggle('empty', !id); b.setAttribute('aria-label', id ? SK[id].n : '빈 슬롯'); b.dataset.cost = ''; });
+  skBtns.forEach((b, i) => {
+    const id = sl[i], e = id && SK[id] ? SK[id] : null;   // 예전 저장에 남은 이름 없는 기술은 빈칸으로(크래시 방지)
+    if (!e) { if (b.innerHTML) b.innerHTML = ''; b.classList.add('empty'); b.setAttribute('aria-label', '빈 슬롯'); b.dataset.cost = ''; return; }
+    b.innerHTML = `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span>`;
+    b.classList.remove('empty'); b.setAttribute('aria-label', e.n); b.dataset.cost = '';
+  });
 }
 let mdT = 0;
 function updHUD() {
