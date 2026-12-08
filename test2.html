@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><title>2인 파티·멀티 진단</title>
-<style>body{margin:0;background:#14111c;color:#eee;font:12px sans-serif;display:flex;gap:6px;align-items:flex-start}iframe{border:1px solid #444;background:#000}</style>
+<style>body{margin:0;background:#14111c;color:#eee;font:12px sans-serif;display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}#sheet{position:fixed;left:0;top:0;z-index:99;display:none;background:#120f1a}iframe{border:1px solid #444;background:#000}</style>
 </head><body>
 <iframe id="a" src="index.html" width="390" height="844"></iframe>
 <iframe id="b" src="index.html" width="390" height="844"></iframe>
+<canvas id="sheet"></canvas>
 <script>
 window.LOG = [];
 const log = (...a) => { window.LOG.push(a.join(' ')); };
@@ -18,15 +19,17 @@ window.setup = function (fi, cls, god, name) {
   c.lvl = 60; c.b50 = 1; c.deepest = 50; c.intro = 1;
   c.job = cls === 'war' ? 'sword' : cls === 'pri' ? 'holy' : cls === 'bow' ? 'marks' : 'assassin';
   c.job2 = cls === 'war' ? 'ronin' : cls === 'pri' ? 'lumen' : cls === 'bow' ? 'gale' : 'tracker';
+  c.job3 = cls === 'war' ? 'kensei' : cls === 'pri' ? 'sun' : cls === 'bow' ? 'sky' : 'shadsin';
   if (god) c.god = god;
   c.skills = {}; R.D.SKILL_ORDER.forEach(id => { c.skills[id] = 3; });
   c.slots = ['slash', 'whirl', 'dash', null, null, null, null, null];
   if (cls === 'pri') c.slots = ['hbolt', 'bless', 'pray', 'hzone', null, null, null, null];
   if (cls === 'war') c.slots = ['slash', 'whirl', 'smash', null, null, null, null, null];
+  if (cls === 'bow') c.slots = ['shot', 'pierce', 'tumble', 'quickshot', null, null, null, null];
   const A = R.store.acct(); A.chars.length = 0; A.chars.push(c); A.cur = 0;
   R.begin(c);
   const p = R.G.p; p.hp = 9999; p.mp = 999;
-  try { w.__rpg.GM.G.save.opt = { sound: 0, music: 0, rng: 1 }; w.__rpg.AU && w.__rpg.AU.setOpt({ sfx: 0, music: 0 }); } catch (e) { }
+  try { R.G.save.opt = { sound: 0, music: 0, rng: 1 }; } catch (e) { }
   return { cls: c.cls, job: c.job, god: c.god, isTrick: R.GM.isTrick() };
 };
 window.info = function (fi) {
@@ -36,20 +39,16 @@ window.info = function (fi) {
     loc: R.GM.locKey(), peers: R.NET.townPeers().map(p => p.n + '@' + p.loc), town: R.NET.townConn ? R.NET.townConn() : null,
     party: P ? P.code : null, members: P ? P.members.map(m => m.pr.n) : null,
     boss: b ? { k: b.k, hp: Math.round(b.hp), mhp: b.mhp, x: Math.round(b.x), y: Math.round(b.y), aggro: !!b.aggro, dead: !!b.dead } : null,
-    ghosts: Object.keys(G.ar.gh || {}).length, kills: G.floorKills, floor: G.floor, mons: G.mons.length
+    ghosts: Object.keys(G.ar.gh || {}).length, kills: G.floorKills, floor: G.floor, mons: G.mons.length, nan: !isFinite(b ? b.x : 0)
   };
 };
 window.newCode = function () { return W('a').__rpg.NET.newCode(); };
-window.partyJoin = async function (fi, code) {
-  const R = W(fi).__rpg;
-  const r = await R.NET.partyJoin(code);
-  return r;
-};
+window.partyJoin = async function (fi, code) { return await W(fi).__rpg.NET.partyJoin(code); };
 window.leaveParty = function (fi) { W(fi).__rpg.NET.partyLeave(); };
-// 파티로 던전 들어가기(A가 내려가면 B는 'go' 신호로 따라와요)
-window.dungeon = function (fi, f, zone) {
-  const R = W(fi).__rpg;
-  R.GM.partyEnter(f, zone || 'cave');
+window.dungeon = function (fi, f, zone) { const R = W(fi).__rpg; R.GM.partyEnter(f, zone || 'cave'); return R.GM.locKey(); };
+window.followA = function (fi) {
+  const R = W(fi).__rpg, aLoc = window.info('a').loc.split(':');
+  R.GM.partyFollow({ f: +aLoc[1], z: aLoc[0], seed: +aLoc[2], n: 2 });
   return R.GM.locKey();
 };
 window.hurtBoss = function (fi, dmg) {
@@ -65,6 +64,46 @@ window.castSlot = function (fi, i, ax, ay) {
   R.GM.tryCast(i, { x: ax == null ? 1 : ax, y: ay || 0 });
   return { chan: !!R.G.p.chan, rings: R.G.rings.length };
 };
+window.castId = function (fi, id, ax, ay) {
+  const R = W(fi).__rpg, G = R.G;
+  G.save.slots = [id, null, null, null, null, null, null, null]; G.save.skills[id] = 3;
+  G.cds = {}; G.p.mp = 9999; G.p.arr = 99; G.p.rage = 999; G.p.cp = 5; G.p.foc = 99; G.p.focAim = 99;
+  R.GM.tryCast(0, { x: ax == null ? 1 : ax, y: ay || 0 });
+  return { chan: !!G.p.chan };
+};
+window.step = function (fi, k) { const R = W(fi).__rpg; for (let i = 0; i < (k || 1); i++) { R.GM.update(1 / 60); R.RD.draw(R.G, 1 / 60); } return 'ok'; };
+window.rings = function (fi) { const R = W(fi).__rpg; return R.G.rings.map(r => r.col).slice(-8); };
+window.words = function (fi) { const R = W(fi).__rpg; return R.G.words.map(w => w.s).slice(-6); };
+// 스킬 시트: 스킬마다 한 컷씩 모아요
+window.makeSheet = function (fi, items, opt) {
+  opt = opt || {};
+  const w = W(fi), R = w.__rpg, cv = w.document.getElementById('cv');
+  const tw = opt.tw || 300, th = opt.th || 220, cols = opt.cols || 3, pad = 8, head = 34;
+  const rows = Math.ceil(items.length / cols);
+  const out = document.getElementById('sheet');
+  out.width = cols * (tw + pad) + pad; out.height = head + rows * (th + pad + 16) + pad;
+  const x = out.getContext('2d'); x.imageSmoothingEnabled = false;
+  x.fillStyle = '#120f1a'; x.fillRect(0, 0, out.width, out.height);
+  x.fillStyle = '#f2ecff'; x.font = 'bold 20px sans-serif'; x.fillText(opt.title || '상위 기술', pad + 2, 24);
+  items.forEach((it, i) => {
+    const [id, label, ax, ay] = it;
+    window.castId(fi, id, ax, ay);
+    for (let k = 0; k < (opt.wait || 12); k++) { R.GM.update(1 / 60); R.RD.draw(R.G, 1 / 60); }
+    const G = R.G, p = G.p, m = G.map, cw = cv.width, ch = cv.height, VW = cw / 2, VH = ch / 2;
+    const mw = m.w * 16, mh = m.h * 16;
+    const cx = mw <= VW ? (mw - VW) / 2 : Math.max(0, Math.min(mw - VW, G.cam.x - VW / 2));
+    const cy = mh <= VH ? (mh - VH) / 2 : Math.max(0, Math.min(mh - VH, G.cam.y - VH / 2));
+    const px = (p.x - cx) * 2, py = (p.y - 10 - cy) * 2;
+    const sw = Math.min(cw, 560), sh = Math.min(ch, 380);
+    const sx = Math.max(0, Math.min(cw - sw, px - sw / 2 + 24)), sy = Math.max(0, Math.min(ch - sh, py - sh / 2 - 8));
+    const dx = pad + (i % cols) * (tw + pad), dy = head + Math.floor(i / cols) * (th + pad + 16);
+    x.drawImage(cv, sx, sy, sw, sh, dx, dy, tw, th);
+    x.fillStyle = '#f2ecff'; x.font = 'bold 13px sans-serif'; x.fillText(label, dx + 2, dy + th + 14);
+  });
+  out.style.display = 'block';
+  return out.width + 'x' + out.height;
+};
+window.hideSheet = function () { document.getElementById('sheet').style.display = 'none'; return 'ok'; };
 window.frames = function (fi, n) { const R = W(fi).__rpg; for (let i = 0; i < (n || 60); i++) { R.GM.update(1 / 60); R.RD.draw(R.G, 1 / 60); } return 'ok'; };
 </script>
 </body></html>
