@@ -6033,7 +6033,7 @@ function updPet(dt) {
     sfx('gust');
   }
 }
-const job = () => (G.save && G.save.job ? D.JOBS[G.save.job] : null);
+const job = () => ((G.save && G.save.job && D.JOBS[G.save.job]) || null);
 const jobCost = () => 300 + 40 * G.save.lvl;
 // 장비 능력치 합계(장비가 바뀔 때만 다시 계산)
 let eqVer = 0, eqSeen = -1, eqSave = null, eqC = {};
@@ -6088,8 +6088,8 @@ const spSpent = () => Object.values(G.save.skills).reduce((a, b) => a + b, 0) - 
 const job2 = () => G.save.job2 && G.save.lvl >= D.JOB2_LVL ? G.save.job2 : null;
 const healMul = () => ((job() || {}).healMul || 1) * healIn() * (dtx().heal || 1);
 const job3 = () => { const k = G.save.job3, J3 = D.JOB3[k]; return k && J3 && G.save.lvl >= D.JOB3_LVL && job2() === J3.from && (!J3.base || J3.base === G.save.job) ? k : null; };
-const j3J = () => { const k = job3(); return k ? D.JOB3[k] : {}; };
-const j2J = () => { const k = job2(); return k ? D.JOB2[k] : {}; };
+const j3J = () => { const k = job3(); return (k && D.JOB3[k]) || {}; };   // 저장에 남은 이름 없는 직업도 안전하게
+const j2J = () => { const k = job2(); return (k && D.JOB2[k]) || {}; };
 const spAvail = () => (G.save.lvl - 1) - spSpent();
 const profN = id => G.save.prof[id] || 0;
 const profRank = id => D.profRank(profN(id));
