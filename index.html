@@ -3339,8 +3339,8 @@ const SKILLS = {
     st: (l, e) => { const s = SKILLS.multishot; return [`${s.cnt[l]}발 × ${e.d(s.dmg[l])}`, `화살 ${s.cnt[l]}발`]; } },
   focus: { n: '집중', el: '사격', ic: 'focus', col: 13, row: 1, bow: 1, max: 5, req: ['shot', 2], vl: 3,
     cost: [8, 9, 10, 11, 12], cd: [16, 15, 14, 13, 12], cnt: [2, 3, 3, 4, 5],
-    d: '숨을 고르고 집중해요. 다음 화살 몇 발이 적을 꿰뚫고 반드시 치명타로 들어가요. 집중 게이지도 크게 차올라요.',
-    st: (l, e) => { const s = SKILLS.focus; return [`${s.cnt[l]}발 꿰뚫기`, '확정 치명타', '집중 +20']; } },
+    d: '숨을 고르고 집중해요. 다음 화살 몇 발이 적을 꿰뚫고 반드시 치명타로 들어가요. 집중 게이지도 크게 차올라요. 게이지가 가득 차면 6초 동안 갈래마다 다른 집중 폭발이 터져요 — 명사수는 정밀 관통, 석궁사수는 무한 연사 볼트, 양손 궁수는 쌍발 탄막, 차징 사수는 과충전 레일, 와이어 사수는 질풍 기동.',
+    st: (l, e) => { const s = SKILLS.focus; return [`${s.cnt[l]}발 꿰뚫기`, '확정 치명타', '가득 차면 갈래별 폭발']; } },
   trap: { n: '바람 걸음', el: '사격', ic: 'trap', col: 13, row: 1, bow: 1, max: 5, req: ['tumble', 1], vl: 3,
     cost: [10, 11, 12, 14, 15], cd: [14, 13, 12, 11, 10], dur: [4, 4.5, 5, 5.5, 6], spd: [22, 26, 30, 34, 38], aspd: [18, 22, 26, 30, 34],
     d: '바람의 기운을 두르고 가벼워져요. 잠깐 이동 속도와 공격 속도가 크게 올라요.',
@@ -3864,7 +3864,7 @@ const CLASSES = {
   mage: { n: '마법사', ic: '🪄', d: '뒤에서 원소 마법을 쏘는 사람. 레벨 10에 불·얼음·번개 같은 계열로 전직해요.', start: '견습 마법사' },
   pri: { n: '사제', ic: '🙏', d: '신을 모시는 사람. 신성력으로 기술을 쓰고, 신앙이 깊어질수록 새 힘이 열려요. 상자의 보물을 신께 바쳐 레벨을 올려요.', start: '견습 사제' },
   war: { n: '전사', ic: '⚔️', d: '칼을 들고 앞에서 싸우는 사람. 체력이 높고, 때리고 맞을수록 투지가 차올라요. 레벨 10에 검사나 대검사로 전직해요.', start: '견습 전사' },
-  bow: { n: '궁수', ic: '🏹', d: '멀리서 활과 석궁을 쏘는 사냥꾼. 화살통을 채우며 쏘고, 집중이 가득 차면 화살이 꿰뚫고 터져요. 레벨 10에 명사수나 석궁사수로 전직해요.', start: '견습 궁수' },
+  bow: { n: '궁수', ic: '🏹', d: '멀리서 활과 석궁을 쏘는 사냥꾼. 화살통을 채우며 쏘고, 집중이 가득 차면 갈래마다 다른 집중 폭발이 터져요. 레벨 10에 명사수나 석궁사수로 전직해요.', start: '견습 궁수' },
   rogue: { n: '도적', ic: '🗡️', d: '쌍단검과 표창으로 약점을 노리는 사람. 때릴수록 콤보가 쌓이고, 콤보를 터뜨려 큰 피해를 줘요. 레벨 10에 암살자나 닌자로 전직해요.', start: '견습 도적' }
 };
 // 전사의 종족 특성(마법사와 달라요)
@@ -6044,7 +6044,7 @@ const kpv = () => info().kpv || D.KILLS_PER_VL;
 const flowRegen = () => lv('flow') ? SK.flow.regen[lv('flow') - 1] : 0;
 const flowOrb = () => lv('flow') ? SK.flow.orb[lv('flow') - 1] : 0;
 const regen = () => D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) * (1 + (dtx().regen || 0)) : 1) * (1 + ((job() || {}).mpRegen || 0));
-const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (dtx().spd || 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
+const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (focusFx() === 'wire' ? 0.25 : 0) + (dtx().spd || 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
 // 지금 레벨·숙련도·캐릭터를 반영한 실제 숫자
 function eff(id, lvOverride) {
   const s = SK[id], L = lvOverride != null ? lvOverride : lv(id);
@@ -6064,6 +6064,7 @@ function eff(id, lvOverride) {
   if (j2 === 'ballista' && s.el === '사격') j2d += 0.2;
   if ((j2 === 'ronin' || j3 === 'kensei') && ((G.save.eq || {}).staff || {}).s === 'katana') j2d += 0.15;
   if (s.war && G.p && G.p.runeT > 0) j2d += 0.25;   // 룬 각인: 기술 피해 +25%
+  if (s.war && rageFx() === 'mag') j2d += 0.22;      // 마검사의 투지 '마검 공명': 기술 피해 +22%
   if (G.p && G.p.hasteT > 0) j2d += 0.0;             // 타임 액셀은 재사용·공속 쪽에 붙어요
   let dm2 = dm * (1 + j2d);
   if (id === 'slash' || id === 'stab') { const wp2 = wProf(); dm2 *= wp2.dmg; }
@@ -6076,10 +6077,10 @@ function eff(id, lvOverride) {
     // 공속은 직업이 아니라 '손에 쥔 무기'가 정해요 — 대검은 확 느리고, 직검·카타나는 빠르게
     const wsp = wProf().aspd;
     const atk = WAR_ATK_IDS[id] ? 1 : 0.5;   // 공격 기술은 무기 공속을 그대로, 보조기는 절반만
-    dr2 += (info().aspd || 0) + (E.aspd || 0) / 100 + (rageFx() === 'aspd' ? 0.2 : 0) + (wMatch() && G.save.job === 'sword' ? 0.1 : 0) + wsp * atk;
+    dr2 += (info().aspd || 0) + (E.aspd || 0) / 100 + (rageFx() === 'aspd' ? 0.2 : 0) + (rageFx() === 'mag' ? 0.25 : 0) + (wMatch() && G.save.job === 'sword' ? 0.1 : 0) + wsp * atk;
     if (id === 'roll') dr2 += info().rollCd || 0;
   }
-  if (s.bow) { if (id === 'shot' || id === 'quickshot') dr2 += (info().aspd || 0) + (J.aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.windT > 0 ? (G.p.windAspd || 0) : 0); if (id === 'tumble') dr2 += info().rollCd || 0; }
+  if (s.bow) { if (id === 'shot' || id === 'quickshot') dr2 += (info().aspd || 0) + (J.aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.windT > 0 ? (G.p.windAspd || 0) : 0) + (focusFx() === 'xbow' ? 0.25 : 0) + (focusFx() === 'twin' ? 0.3 : 0); if (focusFx() === 'wire') dr2 += 0.3; if (id === 'tumble') dr2 += info().rollCd || 0; }
   if (s.rog) { if (id === 'stab' || id === 'fanblade' || id === 'toss' || id === 'cardtrick' || id === 'fleuret' || id === 'pilfer') dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swAspd || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilAspd || 0) : 0) + (id === 'stab' || id === 'toss' ? wProf().aspd : wProf().aspd * 0.5); if (id === 'dodge') dr2 += info().rollCd || 0; }
   let cd = s.cd ? Math.round(s.cd[l] * (1 - Math.min(0.6, dr2)) * 100) / 100 : 0;
   if (s.rog && id === 'toss' && wMode() === 'card') cd = Math.round(cd * 1.42 * 100) / 100;   // 카드 난사는 조금 느긋하게(레이피어는 그대로)
@@ -6560,7 +6561,9 @@ function ultFx(id, col) { const p = G.p;
 // 맞는 무기 보너스: 검사+도검 공격 속도 +10%, 대검사+대검 기절 +20%
 const wMatch = () => { const s = G.save, w = s && s.eq && s.eq.staff; return !!(w && s.job && (s.job === 'sword' || s.job === 'gsword') && w.s === s.job); };
 const rageMax = () => D.WAR_BASE.rage + (info().rageMax || 0);
-const rageFx = () => G.p && G.p.rageT > 0 && isWar() ? (G.save.job === 'sword' ? 'aspd' : G.save.job === 'gsword' ? 'wide' : 'atk') : '';
+const rageFx = () => G.p && G.p.rageT > 0 && isWar() ? (G.save.job === 'sword' ? 'aspd' : G.save.job === 'gsword' ? 'wide' : G.save.job === 'magblade' || G.save.job2 === 'rune' || G.save.job3 === 'arcblade' ? 'mag' : G.save.job === 'spear' || G.save.job2 === 'dragoon' || G.save.job3 === 'changsung' ? 'pierce' : 'atk') : '';
+// 창술사의 투지 '용의 기세': 6초 동안 창끝이 더 멀리 닿아요
+const warRange = () => (rageFx() === 'pierce' ? 1.25 : 1);
 function rageAdd(v) {
   const p = G.p; if (!p || !isWar() || G.curOw) return; p.combatT = 0;
   if (p.rageT > 0) return;
@@ -6614,6 +6617,28 @@ const bowKind = () => { const s = G.save || {}; return s.job === 'xbow' || s.job
 const arrowMax = () => (bowKind() === 'xbow' ? 8 : 12) + (lv('reload') ? Math.floor(lv('reload') / 2) : 0) + (info().quiver || 0);
 const reloadTime = () => (bowKind() === 'xbow' ? 1.5 : 1.1) * (1 - 0.06 * (lv('reload') || 0));
 const bowName = () => bowKind() === 'xbow' ? '볼트' : '화살';
+// ---------- 집중 폭발: 갈래(루트)마다 6초 동안 다른 힘이 터져요 ----------
+// 명사수·견습 궁수 = 정밀 관통 · 석궁사수 = 무한 연사 볼트 · 양손 궁수 = 쌍발 탄막 · 차징 사수 = 과충전 레일 · 와이어 사수 = 질풍 기동
+const FOC_ROUTE = {
+  marks: { n: '정밀 관통', col: '#8fe0b0', d: '화살이 모두 적을 꿰뚫고 반드시 치명타 · 피해 +15%' },
+  xbow:  { n: '무한 연사 볼트', col: '#d8c078', d: '볼트 소모 0(재장전 없음) · 공격 속도 +25% · 피해 +20%' },
+  twin:  { n: '쌍발 탄막', col: '#bff56a', d: '공격 속도 +30% · 사격마다 화살 한 발 더 · 치명타 확률 +20%' },
+  rail:  { n: '과충전 레일', col: '#7fd0ff', d: '평타 마나 0 · 사격 피해 +40% · 레일 빔 위력 강화' },
+  wire:  { n: '질풍 기동', col: '#8fe0c0', d: '이동 속도 +25% · 스킬 재사용 −30% · 치명타 확률 +25%' }
+};
+// 지금 걷는 갈래 — 1차(명사수·석궁사수·양손·차징·와이어)와 2·3차가 같은 효과를 이어받아요
+function focusRoute() {
+  const s = G.save || {}, j = s.job3 || s.job2 || s.job || '';
+  if (j === 'two' || j === 'twinbow' || j === 'phantoms') return 'twin';
+  if (j === 'rail' || j === 'rail2' || j === 'starforge') return 'rail';
+  if (j === 'wire' || j === 'wire2' || j === 'winddancer') return 'wire';
+  if (j === 'xbow' || j === 'ballista' || j === 'wyrm') return 'xbow';
+  return 'marks';   // 명사수 · 견습 궁수
+}
+// 지금 6초 집중 폭발이 켜져 있으면 그 갈래 효과 키, 아니면 ''
+const focusFx = () => G.p && (G.p.focT || 0) > 0 && isBow() ? focusRoute() : '';
+const focusLabel = () => FOC_ROUTE[focusRoute()].n;
+const focusDesc = () => FOC_ROUTE[focusRoute()].d;
 function startReload(quiet) {
   const p = G.p; if (!p || !isBow()) return;
   if (p.arrT > 0) return;
@@ -6623,6 +6648,7 @@ function startReload(quiet) {
 // 화살을 쏘기 전 확인: 재장전 중이거나 모자라면 false(이번 사격 취소). rec가 없으면(친구 화면 재현) 그냥 통과
 function arrowUse(n, rec) {
   const p = G.p; if (!isBow() || !rec) return true;
+  if (focusFx() === 'xbow') { p.arr = arrowMax(); p.arrT = 0; return true; }   // 무한 연사 볼트: 소모·재장전 없음
   const need = Math.max(1, n | 0);
   if (p.arrT > 0) return false;
   if (p.arr == null) p.arr = arrowMax();
@@ -6667,11 +6693,12 @@ function arcMarkHit(m, dmg, o) {
   if (m.mark > 0 && !(m.markCd > 0)) arcMarkBoom(m, dmg);   // 표식 위에 기술 → 폭발
   else if (!(m.mark > 0)) arcMarkOn(m);                     // 기술 적중 → 표식
 }
-// 지금 이 화살에 실려 있는 집중 효과
+// 지금 이 화살에 실려 있는 집중 효과 — 집중 폭발 중에는 갈래마다 다른 것이 실려요
 function bowMods() {
   const p = G.p; if (!p) return { pierce: 0, crit: 0, mul: 1 };
-  const burst = (p.focT || 0) > 0, aim = (p.focAim || 0) > 0;
-  return { pierce: burst ? 99 : aim ? 99 : 0, crit: burst || aim ? 1 : 0, mul: (burst ? 1.15 : 1) * (aim ? 1.1 : 1), burst, aim };
+  const burst = (p.focT || 0) > 0, aim = (p.focAim || 0) > 0, fx = burst ? focusRoute() : '';
+  const B = fx === 'marks' ? { pierce: 99, crit: 1, mul: 1.15 } : fx === 'xbow' ? { mul: 1.2 } : fx === 'twin' ? { crit: 0.2 } : fx === 'rail' ? { mul: 1.4 } : fx === 'wire' ? { crit: 0.25 } : {};
+  return { pierce: Math.max(B.pierce || 0, aim ? 99 : 0), crit: Math.max(B.crit || 0, aim ? 1 : 0), mul: (B.mul || 1) * (aim ? 1.1 : 1), burst, aim, fx };
 }
 function focusAdd(v) {
   const p = G.p; if (!isBow() || !p || p.dead || G.curOw) return;
@@ -6680,8 +6707,10 @@ function focusAdd(v) {
   const mul = (info().focMul || 1) * ((job() || {}).focMul || 1) * (j3J().focMul || 1);
   p.foc = Math.min(FOC_MAX, (p.foc || 0) + v * mul);
   if (p.foc >= FOC_MAX) {
-    p.foc = 0; p.focT = 6; G.focFlash = 0.5; emit('focus'); sfx('level');
-    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 40, col: '#7fe07a' });
+    p.foc = 0; p.focT = 6; G.focFlash = 0.5;
+    if (focusRoute() === 'xbow') { p.arr = arrowMax(); p.arrT = 0; }   // 무한 연사 볼트: 터지는 순간 볼트가 가득
+    emit('focus', { fx: focusFx(), label: focusLabel(), d: focusDesc() }); sfx('level');
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 40, col: FOC_ROUTE[focusRoute()].col });
     burst(p.x, p.y - 10, 10, '#9be07a', 24, 90, 0.6);
   }
 }
@@ -6724,7 +6753,7 @@ const ASKIN = {
 // 화살/볼트 하나 쏘기
 function fireArrow(o) {
   const p = G.p, kind = o.bolt || bowKind() === 'xbow' ? 'bbolt' : 'barrow';
-  G.shots.push({ k: kind, own: 'p', pet: 0, skin: o.skin || null, col: ['#9be07a', '#e9fff0', '#3f8a5a'], x: p.x + o.ax * 6, y: p.y + o.ay * 5, vx: o.ax * o.spd, vy: o.ay * o.spd, spd: o.spd, dmg: o.dmg, life: o.life || 1.25, r: o.r || 3, z: 12, tg: o.tg || null, home: o.home || 1.4, pierceLeft: o.pierceLeft || 0, critPlus: o.critPlus || 0, boom: o.boom || 0, boomR: o.boomR || 0, rootT: o.rootT || 0, rad: o.rad || 0, slow: o.slow || 0, stun: o.stun || 0, kb: o.kb || 0, tip: o.tip || null, src: o.src || 'shot', rec: o.rec });
+  G.shots.push({ k: kind, own: 'p', pet: 0, skin: o.skin || null, railHot: o.railHot || 0, col: ['#9be07a', '#e9fff0', '#3f8a5a'], x: p.x + o.ax * 6, y: p.y + o.ay * 5, vx: o.ax * o.spd, vy: o.ay * o.spd, spd: o.spd, dmg: o.dmg, life: o.life || 1.25, r: o.r || 3, z: 12, tg: o.tg || null, home: o.home || 1.4, pierceLeft: o.pierceLeft || 0, critPlus: o.critPlus || 0, boom: o.boom || 0, boomR: o.boomR || 0, rootT: o.rootT || 0, rad: o.rad || 0, slow: o.slow || 0, stun: o.stun || 0, kb: o.kb || 0, tip: o.tip || null, src: o.src || 'shot', rec: o.rec });
   return kind;
 }
 // 허수아비(마을 훈련장)
@@ -6734,7 +6763,7 @@ function dummyHit(x, y, ax, ay, reach, half, dmg) {
 }
 // 칼 휘두르기: 앞쪽 부채꼴 안의 적을 모두 쳐요
 function meleeArc(x, y, ax, ay, reach, half, dmg, o) {
-  const hits = []; o = o || {};
+  const hits = []; o = o || {}; reach *= warRange();
   for (const m of G.mons) { if (m.dead) continue; const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy); if (d > reach + m.r + 3) continue; if (half < 3 && d > 8 && (dx * ax + dy * ay) / d < Math.cos(half)) continue; hits.push(m); }
   for (const m of hits) {
     credit(o.rec); hurt(m, dmg, { el: 'phys', src: o.src, kx: m.x - x, ky: m.y - y, kb: o.kb || 35, stun: o.stun || 0, melee: 1, war: 1, gs: o.gs, critPlus: o.critPlus, col: '#ffffff' });
@@ -6755,7 +6784,7 @@ function hitX(x, y, a, big) {
   if (G.curOw || !G.slashes) return;
   G.slashes.push({ xh: 1, x, y, a: (a == null ? rnd() * 6.283 : a) + (rnd() - 0.5) * 0.5, t: 0, life: 0.16, sc: big ? 1.12 : 1 });
 }
-function swing(x, y, ax, ay, reach, half, big, col) { G.slashes.push({ x, y: y - 8, a: Math.atan2(ay, ax), r: reach, half, t: 0, life: big ? 0.2 : 0.15, big, col: col || '#ffffff' }); }
+function swing(x, y, ax, ay, reach, half, big, col) { G.slashes.push({ x, y: y - 8, a: Math.atan2(ay, ax), r: reach * warRange(), half, t: 0, life: big ? 0.2 : 0.15, big, col: col || '#ffffff' }); }
 // 찌르기: 휘두르는 호가 아니라 곧게 뻗는 칼날 한 줄기
 // 점에서 선분까지의 거리(일섬 대각선 피해 판정)
 function segDist(px, py, x0, y0, x1, y1) {
@@ -6764,7 +6793,7 @@ function segDist(px, py, x0, y0, x1, y1) {
   return Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
 }
 function thrustFx(x, y, ax, ay, reach, w, col, big, gold, noTip) {
-  const a = Math.atan2(ay, ax), ty = y - 8;
+  const a = Math.atan2(ay, ax), ty = y - 8; reach *= warRange();
   G.slashes.push({ th: 1, x, y: ty, a, r: reach, w: w || 2.4, t: 0, life: big ? 0.24 : 0.16, big, col: col || '#efe8ff', pull: big ? 9 : 6, gold: gold == null ? (G.save && G.save.cls === 'war' ? 1 : 0) : gold, noTip: noTip ? 1 : 0 });
   // 끝점: 동그란 충격파 없이 날카로운 잔상 파편만(다크 플래시 없이)
   if (!G.curOw && !noTip) {
@@ -7012,17 +7041,24 @@ const BOW_CAST = {
   shot(e, rec) {
     const s = SK.shot, p = G.p, { tg, ax, ay } = aimAt(180);
     if (!arrowUse(1, rec)) return false;
-    const m = bowMods(), xb = bowKind() === 'xbow', tk = tipUse(rec, 1);
+    const m = bowMods(), xb = bowKind() === 'xbow', tk = tipUse(rec, 1), fFx = focusFx();
     const enh = (p.rollShotT || 0) > 0;   // 구르기 직후: 강화 관통 화살 + 넉백
     // ⚡ 레일건 갈래: 평타도 마나를 써요. 마나가 없으면 약한 기본 탄이 나가 멈추지 않아요
     const railJ = G.save.job === 'rail' || G.save.job2 === 'rail2' || G.save.job3 === 'starforge';
-    let railMul = 1, railP = m.pierce, railCol = null;
+    let railMul = 1, railP = m.pierce, railCol = null, railHot = 0;
     if (railJ) {
       const rc = 2 + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 1 : 0);
-      if (p.mp >= rc) { p.mp -= rc; railMul = (p.railT > 0 ? 1.9 : 1.35) + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 0.1 : 0); if (p.railT > 0) railP = 99; railCol = '#7fd0ff'; }
+      if (fFx === 'rail') { railMul = 1; railP = 99; railCol = '#bfeaff'; railHot = 1; }   // 과충전 레일: 마나 0 · 관통 · 착탄 강화
+      else if (p.mp >= rc) { p.mp -= rc; railMul = (p.railT > 0 ? 1.9 : 1.35) + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 0.1 : 0); if (p.railT > 0) railP = 99; railCol = '#7fd0ff'; }
       else { railMul = 0.45; p.mp = Math.min(maxMP(), p.mp + 1); if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⚡ 마나가 모자라 약한 기본 탄이 나가요 · 잠시 뒤 마나가 차요' }); G.lowT = 2; } }
     }
-    fireArrow({ ax, ay, spd: xb ? 250 : 235, dmg: s.dmg[e.l] * e.dm * (xb ? 1.2 : 1) * m.mul * (enh ? 1.45 : 1) * railMul, tg, home: enh ? 3.4 : 1.6, pierceLeft: enh ? 99 : railP, critPlus: m.crit + (enh ? 0.25 : 0), kb: enh ? 72 : 0, r: enh ? 5 : 3, tip: tk, rec, src: 'shot', skin: railJ ? ASKIN.rail : ASKIN.shot, bolt: railJ ? 1 : 0 });
+    const sdmg = s.dmg[e.l] * e.dm * (xb ? 1.2 : 1) * m.mul * (enh ? 1.45 : 1) * railMul;
+    fireArrow({ ax, ay, spd: xb ? 250 : 235, dmg: sdmg, tg, home: enh ? 3.4 : 1.6, pierceLeft: enh ? 99 : railP, critPlus: m.crit + (enh ? 0.25 : 0), kb: enh ? 72 : 0, r: enh ? 5 : 3, tip: tk, rec, src: 'shot', skin: railJ ? ASKIN.rail : ASKIN.shot, bolt: railJ ? 1 : 0, railHot });
+    // 🏹 양손 궁수 집중 '쌍발 탄막': 한 발 더 나란히 날아가요(화살은 더 들지 않아요)
+    if (fFx === 'twin') {
+      const a2 = Math.atan2(ay, ax) + (p.face >= 0 ? 0.085 : -0.085);
+      fireArrow({ ax: Math.cos(a2), ay: Math.sin(a2), spd: xb ? 250 : 235, dmg: sdmg * 0.7, tg, home: 1.6, pierceLeft: railP, critPlus: m.crit + (enh ? 0.25 : 0), r: 3, rec, src: 'shot', skin: ASKIN.twin, bolt: 0 });
+    }
     if (enh) {
       p.rollShotT = 0;
       word(p.x, p.y - 34, '강화 사격!', '#d8ffb0'); sfx('blast');
@@ -9228,7 +9264,7 @@ function hurt(m, dmg, o) {
   if (m.shock > 0) mult *= 1.15;
   mult *= 1 + codexBonus();
   if (!o.dot && !o.react && !G.curOw) {
-    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (G.p.ddT > 0 ? (G.p.ddCrit || 0) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
+    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (G.p.ddT > 0 ? (G.p.ddCrit || 0) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
     if (rnd() < cc) { mult *= D.CRIT_MUL + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (G.p.ddT > 0 ? (G.p.ddCritD || 0) : 0); o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
   }
   if (!G.curOw && !o.react) {   // 장비 축복·사제 효과
@@ -10083,6 +10119,11 @@ function updShots(dt) {
             credit(s.rec);
             hurt(m, s.dmg, { el: 'phys', src: s.src, kx: s.vx, ky: s.vy, kb: s.kb || (s.k === 'bbolt' ? 45 : 22), critPlus: s.critPlus || 0, stun: s.stun || 0, col: '#ffffff' });
             burst(s.x, s.y, s.z, s.skin ? s.skin.tip : (s.k === 'bbolt' ? '#d8dce4' : '#9be07a'), 5, 45, 0.28);
+            if (s.railHot) {   // 과충전 레일 착탄: 전류가 한 번 더 터져요
+              if (G.rings.length < 50) G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.16, rad: 12 + m.r, col: '#bfeaff' });
+              G.beams.push({ x0: s.x - 10, y0: s.y - 3, x1: s.x + 10, y1: s.y + 3, t: 0, life: 0.1, col: '#ffffff', w: 1.6 });
+              G.shake = Math.max(G.shake, 1.2);
+            }
             focusAdd(4);
             if (!G.curOw && s.k === 'bbolt') G.hitStop = Math.max(G.hitStop || 0, 0.02);
             if (s.tip) {
@@ -10289,13 +10330,13 @@ NC.desperado = (e, rec) => {
 };
 // ── 레일건 ──
 NC.chargeshot = (e, rec) => {
-  const s = SK.chargeshot, p = G.p, { ax, ay, b } = _aim(230);
+  const s = SK.chargeshot, p = G.p, { ax, ay, b } = _aim(230), fm = focusFx() === 'rail' ? 1.25 : 1;   // 과충전 레일이면 빔 위력 ↑
   const len = _lineLen(p.x, p.y, ax, ay, s.len[e.l]);
   const x0 = p.x + ax * 8, y0 = p.y - 8 + ay * 8;
   G.beams.push({ k: 'fslash', col: '#bfeaff', neg: 1, core: 1, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, life: 0.3, w: 4.6, cur: 3, al: 1 });
   G.beams.push({ tint: 0, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, delay: 0.02, life: 0.2, col: '#7fd0ff', w: 7 });
   for (let k = 0; k < 4; k++) { const pts = []; for (let i = 0; i <= 12; i++) { const f = i / 12; pts.push([x0 + (x0 + ax * len - x0) * f + (rnd() - 0.5) * 10, y0 + (y0 + ay * len - y0) * f + (rnd() - 0.5) * 10]); } G.bolts.push({ pts, t: 0, life: 0.16, col: k < 2 ? '#ffffff' : '#bfeaff', star: k === 0 ? 1 : 0 }); }
-  _lineHit(x0, y0 + 8, ax, ay, len, 10, s.dmg[e.l] * e.dm, rec, { el: 'phys', src: 'chargeshot', col: '#7fd0ff', kb: 60, critPlus: 0.1 });
+  _lineHit(x0, y0 + 8, ax, ay, len, 10, s.dmg[e.l] * e.dm * fm, rec, { el: 'phys', src: 'chargeshot', col: '#7fd0ff', kb: 60, critPlus: 0.1 });
   burst(x0, y0, 12, '#bfeaff', 16, 110, 0.4); G.flash = { x: x0 + ax * len * 0.6, y: y0 + ay * len * 0.6, t: 0.22, r: 70 };
   p.face = ax >= 0 ? 1 : -1; p.castT = 0.2; G.shake = 3; sfx('zap');
   word(p.x, p.y - 34, '집속 사격!', '#bfeaff');
@@ -10308,7 +10349,7 @@ NC.overcharge = (e, rec) => {
   word(p.x, p.y - 34, '과충전!', '#7fd0ff'); sfx('vessel'); credit(rec);
 };
 NC.railpierce = (e, rec) => {
-  const s = SK.railpierce, p = G.p, { ax, ay, b } = _aim(260);
+  const s = SK.railpierce, p = G.p, { ax, ay, b } = _aim(260), fm = focusFx() === 'rail' ? 1.25 : 1;   // 과충전 레일이면 빔 위력 ↑
   const len = _lineLen(p.x, p.y, ax, ay, s.len[e.l]);
   const x0 = p.x + ax * 8, y0 = p.y - 8 + ay * 8;
   ultFx('railpierce', '#7fd0ff'); artSpawn('railpierce', { x: p.x, y: p.y, a: b, len });
@@ -10316,8 +10357,8 @@ NC.railpierce = (e, rec) => {
   G.beams.push({ tint: 0, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, delay: 0.03, life: 0.28, col: '#bfeaff', w: 14 });
   G.beams.push({ tint: 1, x0: x0 - ay * 14, y0: y0 + ax * 14, x1: x0 + ax * len - ay * 14, y1: y0 + ay * len + ax * 14, t: 0, delay: 0.05, life: 0.22, col: '#7fd0ff', w: 4 });
   for (let k = 0; k < 6; k++) { const pts = []; for (let i = 0; i <= 14; i++) { const f = i / 14; pts.push([x0 + ax * len * f + (rnd() - 0.5) * 16, y0 + ay * len * f + (rnd() - 0.5) * 16]); } G.bolts.push({ pts, t: -k * 0.02, life: 0.2, col: k % 2 ? '#ffffff' : '#bfeaff', star: k === 0 ? 1 : 0 }); }
-  _lineHit(x0, y0 + 8, ax, ay, len, 15, s.dmg[e.l] * e.dm, rec, { el: 'phys', src: 'railpierce', col: '#7fd0ff', kb: 90, critPlus: 0.2, stun: 0.4 });
-  G.zones.push({ k: 'thunder', el: 'thunder', col: '#7fd0ff', x: x0 + ax * len * 0.5, y: y0 + ay * len * 0.5 + 8, rad: 26, dps: s.dmg[e.l] * e.dm * 0.8, t: 1.4, life: 1.4, tick: 0, rec });
+  _lineHit(x0, y0 + 8, ax, ay, len, 15, s.dmg[e.l] * e.dm * fm, rec, { el: 'phys', src: 'railpierce', col: '#7fd0ff', kb: 90, critPlus: 0.2, stun: 0.4 });
+  G.zones.push({ k: 'thunder', el: 'thunder', col: '#7fd0ff', x: x0 + ax * len * 0.5, y: y0 + ay * len * 0.5 + 8, rad: 26, dps: s.dmg[e.l] * e.dm * 0.8 * fm, t: 1.4, life: 1.4, tick: 0, rec });
   G.flash = { x: x0 + ax * len * 0.6, y: y0 + ay * len * 0.6, t: 0.3, r: 100 }; G.shake = 6; p.castT = 0.26; sfx('thunder');
   word(p.x, p.y - 36, '초전자 관통탄!', '#bfeaff');
 };
@@ -10714,7 +10755,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -16427,7 +16468,7 @@ function talkRogue() {
 // ---------- 궁수 스승: 사냥꾼 세라 ----------
 const STIPS = [
   '화살통이 비면 저절로 재장전된다. 그동안은 쏠 수 없으니 미리 <b>재장전</b>을 눌러 두어라.',
-  '<b>집중</b>은 화살을 맞히거나 적과 거리를 두고 있으면 차오른다. 가득 차면 6초 동안 화살이 모두 꿰뚫고 반드시 치명타로 들어간다.',
+  '<b>집중</b>은 화살을 맞히거나 적과 거리를 두고 있으면 차오른다. 가득 차면 6초 동안 갈래마다 다른 집중 폭발이 터진다 — 명사수는 정밀 관통, 석궁사수는 무한 연사 볼트, 양손 궁수는 쌍발 탄막, 차징 사수는 과충전 레일, 와이어 사수는 질풍 기동이다.',
   '석궁은 화살통이 작다. 대신 한 발이 무겁고 적을 뒤로 밀어내고 기절시킨다.',
   '구르기로 거리를 벌리면 집중이 더 빨리 찬다. 붙은 적에게서 떨어져 쏘아라.',
   '집중을 켜면 다음 화살 몇 발이 적을 꿰뚫는다. 방어가 단단한 적에게 터뜨려라.',
@@ -16442,8 +16483,8 @@ function talkArcher() {
       { who, face: f, text: `어서 오너라, <b>${esc(s.name)}</b>. 나는 숲을 지키는 사냥꾼 세라다. 활과 석궁을 가르치지.` },
       { who, face: f, text: '먼저 <b>사격</b>이다. 마나를 쓰지 않고, 화살통에서 화살 1발을 꺼내 쏘지.' },
       { who, face: f, text: '화살통은 <b>12발</b>(석궁은 8발)이다. 다 쓰면 잠깐 뒤 저절로 재장전되고, 그 사이엔 쏠 수 없단다. <b>재장전</b>으로 바로 채울 수도 있어.' },
-      { who, face: f, text: '화살을 맞히면 <b style="color:#7fe07a">집중</b>이 차오른다. 가득 차면 잠깐 화살이 모두 적을 꿰뚫고 반드시 치명타가 터지지!' },
-      { who, face: f, text: `레벨 ${D.JOB_LVL}이 되면 <b>명사수</b>(활)나 <b>석궁사수</b>(석궁)로 전직한다. 명사수는 빠르게 많이 쏘고, 석궁사수는 한 발이 무겁지.` }
+      { who, face: f, text: '화살을 맞히면 <b style="color:#7fe07a">집중</b>이 차오른다. 가득 차면 잠깐 갈래에 맞는 집중 폭발이 터지지 — 명사수는 꿰뚫는 치명타, 석궁사수는 볼트가 마르지 않는 연사다!' },
+      { who, face: f, text: `레벨 ${D.JOB_LVL}이 되면 <b>명사수</b>(활)나 <b>석궁사수</b>(석궁)로 전직한다. 명사수는 빠르게 많이 쏘고, 석궁사수는 한 발이 무겁지. 그 뒤로도 갈래마다 집중 폭발의 힘이 달라진단다.` }
     ]);
     return;
   }
@@ -17766,7 +17807,7 @@ function openGuide(tab) {
   $('#dlg').querySelectorAll('[data-gtab]').forEach(b => b.onclick = e => { e.stopPropagation(); AU.sfx('ui'); openGuide(b.dataset.gtab); });
 }
 
-function help() { dlg({ who: '조작·성장 안내', text: `📱 <b>왼쪽</b>을 누르고 끌면 움직여요. <b>오른쪽 큰 버튼</b>은 매직 미사일 — 누르고 있으면 계속 쏴요(가까운 적 자동 조준). 마법 칸은 8개, 물약은 버튼 위에 있어요.<br>⌨️ 이동 WASD·방향키 · 마법 J K L ; U I O Y(또는 1~8) · 행동 E · 물약 Q(체력) R(마나) · 괴도 무기 전환 F · 가방 B · 스킬 트리 T<br>⭐ <b>레벨</b>: 오를 때마다 스킬 포인트 1, 체력·${isPri() ? '신성력' : '마력'}↑, <b class="mp">${isPri() ? '신성력' : '마나'}가 한 번에 가득</b>. 5레벨마다 최대 ${isPri() ? '신성력' : '마나'} +15 · ${isPri() ? '신성력' : '마나'} 회복 +10%<br>🫙 <b>${isPri() ? '신성력 그릇' : '마나 그릇'}</b>: ${isPri() ? '신성 기술' : '마법'} 60번 맞히기, 몬스터 20마리마다 1레벨 · 최대 ${isPri() ? '신성력' : '마나'} +6 · 큰 ${isPri() ? '신의 기술' : '마법'}을 배우는 조건<br>🔮 <b>숙련도</b>: 마법을 맞힐수록 단계가 올라 피해↑ 마나↓ 재사용↓<br>📖 <b>${mySkillWord()}</b>: 아는 ${mySkillWord()} 강화는 어디서나 스킬 트리로 · 처음 배우는 ${mySkillWord()}과 전직(레벨 ${D.JOB_LVL})은 <b>${myTeacher()}</b>에게서<br>🎒 <b>장비</b>: 던전 보물 상자와 상인 피포 · ${isPri() ? '성물(신성 피해) 사제복(체력) <b>성유물</b>(신성력·신의 힘)' : isWar() ? '무기(공격) 갑옷(체력) 장신구' : isBow() ? '무기(공격) 망토(체력) 장신구' : isRogue() ? '무기(공격) 경갑(체력) 장신구' : '지팡이(피해) 로브(체력) 장신구(마나)'} · 대장장이 무쇠가 +10까지 강화<br>🏹 <b>궁수</b>: 화살통(재장전)과 집중 · 상점에서 화살촉(불·독·빙결·폭발)을 사서 사격에 실어요<br>🐾 <b>펫</b>: 알을 품고 몬스터를 잡으면 깨어나요 · 함께 다니며 싸우고 자라요(P)<br>🏅 <b>업적·도감·출석</b>: ☰ 메뉴에서 · 업적 보상으로 골드·알·칭호 · 도감 별마다 피해·골드 +0.5%` }); }
+function help() { dlg({ who: '조작·성장 안내', text: `📱 <b>왼쪽</b>을 누르고 끌면 움직여요. <b>오른쪽 큰 버튼</b>은 매직 미사일 — 누르고 있으면 계속 쏴요(가까운 적 자동 조준). 마법 칸은 8개, 물약은 버튼 위에 있어요.<br>⌨️ 이동 WASD·방향키 · 마법 J K L ; U I O Y(또는 1~8) · 행동 E · 물약 Q(체력) R(마나) · 괴도 무기 전환 F · 가방 B · 스킬 트리 T<br>⭐ <b>레벨</b>: 오를 때마다 스킬 포인트 1, 체력·${isPri() ? '신성력' : '마력'}↑, <b class="mp">${isPri() ? '신성력' : '마나'}가 한 번에 가득</b>. 5레벨마다 최대 ${isPri() ? '신성력' : '마나'} +15 · ${isPri() ? '신성력' : '마나'} 회복 +10%<br>🫙 <b>${isPri() ? '신성력 그릇' : '마나 그릇'}</b>: ${isPri() ? '신성 기술' : '마법'} 60번 맞히기, 몬스터 20마리마다 1레벨 · 최대 ${isPri() ? '신성력' : '마나'} +6 · 큰 ${isPri() ? '신의 기술' : '마법'}을 배우는 조건<br>🔮 <b>숙련도</b>: 마법을 맞힐수록 단계가 올라 피해↑ 마나↓ 재사용↓<br>📖 <b>${mySkillWord()}</b>: 아는 ${mySkillWord()} 강화는 어디서나 스킬 트리로 · 처음 배우는 ${mySkillWord()}과 전직(레벨 ${D.JOB_LVL})은 <b>${myTeacher()}</b>에게서<br>🎒 <b>장비</b>: 던전 보물 상자와 상인 피포 · ${isPri() ? '성물(신성 피해) 사제복(체력) <b>성유물</b>(신성력·신의 힘)' : isWar() ? '무기(공격) 갑옷(체력) 장신구' : isBow() ? '무기(공격) 망토(체력) 장신구' : isRogue() ? '무기(공격) 경갑(체력) 장신구' : '지팡이(피해) 로브(체력) 장신구(마나)'} · 대장장이 무쇠가 +10까지 강화<br>🏹 <b>궁수</b>: 화살통(재장전)과 집중 · 집중이 가득 차면 갈래마다 다른 폭발(정밀 관통·무한 연사·쌍발 탄막·과충전 레일·질풍 기동) · 상점에서 화살촉(불·독·빙결·폭발)을 사서 사격에 실어요<br>🐾 <b>펫</b>: 알을 품고 몬스터를 잡으면 깨어나요 · 함께 다니며 싸우고 자라요(P)<br>🏅 <b>업적·도감·출석</b>: ☰ 메뉴에서 · 업적 보상으로 골드·알·칭호 · 도감 별마다 피해·골드 +0.5%` }); }
 
 // ---------- 친구 초대 QR ----------
 // 외부 라이브러리·이미지 없이 만드는 QR (Byte 모드 · 버전 1~4 · 오류 복원 L/M)
@@ -18019,7 +18060,7 @@ function updHUD() {
     else if (bow) {
       const mx2 = GM.arrowMax(), arr = Math.max(0, Math.min(mx2, p.arr == null ? mx2 : p.arr)), ft = p.focT > 0, rl = p.arrT > 0;
       const pct = rl ? (1 - p.arrT / GM.reloadTime()) * 100 : ft ? Math.max(0, p.focT) / 6 * 100 : (p.foc || 0);
-      const tx = rl ? `🏹 재장전 ${p.arrT.toFixed(1)}초` : ft ? `🏹 집중 폭발 ${Math.ceil(p.focT)}초 · 화살 ${arr}/${mx2}` : `🏹 화살 ${arr}/${mx2} · 집중 ${Math.floor(p.foc || 0)}%`;
+      const tx = rl ? `🏹 재장전 ${p.arrT.toFixed(1)}초` : ft ? `🏹 ${GM.focusLabel()} ${Math.ceil(p.focT)}초 · ${GM.bowName()} ${GM.focusFx() === 'xbow' ? '∞' : arr + '/' + mx2}` : `🏹 화살 ${arr}/${mx2} · 집중 ${Math.floor(p.foc || 0)}%`;
       const tk = s.tip && D.TIPS[s.tip] ? ` · ${D.TIPS[s.tip].ic}${GM.tipCount(s.tip)}` : '';
       if (tx + tk !== hud.bow || Math.abs(pct - (hud.bowP || 0)) > 0.5) { hud.bow = tx + tk; hud.bowP = pct; $('#hRage').style.width = Math.min(100, Math.max(0, pct)) + '%'; $('#hRageT').textContent = tx + tk; rb.classList.toggle('on', ft || rl); }
     }
@@ -18109,8 +18150,8 @@ function onEvents() {
       case 'descend': banner(`👁️ ${D.GODS[e.g].n} 강림!`, D.DESC[e.g], 2600); break;
       case 'wrath': banner('⚡ 신의 침묵', `신앙 −${e.loss} · 10초 동안 신의 기술을 못 써요 · 신전에서 속죄할 수 있어요`, 3000); break;
       case 'god': { const G2 = D.GODS[e.g]; banner(`${G2.ic} ${G2.n}의 사제`, e.apo ? '배교했어요 · 신앙 0 · 버림받은 자(던전 10층)' : `성물 ${G2.relic[0]} · 서약: ${G2.vow}`, 3400); setHudName(); hud.lk = ''; break; }
-      case 'rage': { const fx = e.fx === 'aspd' ? '공격 속도 +20%' : e.fx === 'wide' ? '다음 베기 3번이 넓어지고 기절' : '공격력 +10%'; banner('🔥 투지 폭발!', `6초 동안 ${fx}`, 1600); break; }
-      case 'focus': banner('🏹 집중 폭발!', '6초 동안 화살이 모두 꿰뚫고 반드시 치명타로 들어가요', 1700); break;
+      case 'rage': { const fx = e.fx === 'aspd' ? '공격 속도 +20%' : e.fx === 'wide' ? '다음 베기 3번이 넓어지고 기절' : e.fx === 'mag' ? '마검 공명 — 기술 피해 +22% · 재사용 대기시간 25% 단축' : e.fx === 'pierce' ? '용의 기세 — 공격 사거리 +25% · 치명타 확률 +20%' : '공격력 +10%'; banner('🔥 투지 폭발!', `6초 동안 ${fx}`, 1700); break; }
+      case 'focus': { const L = e.label || '집중 폭발', d = e.d || '화살에 집중의 힘이 실려요'; banner('🏹 집중 폭발!', `6초 동안 ${L} — ${d}`, 2000); break; }
       case 'job': {
         const J = D.JOBS[e.j]; IT.setCls(G.save.cls, G.save.job3 || G.save.job2 || G.save.job); banner(`${J.ic} ${J.n}!`, wd(e.back ? `마법을 되돌리고 스킬 포인트 ${e.back}개를 돌려받았어요 · 📖 스킬 트리에서 다시 찍어요` : `이제 상급 ${isPri() || isWar() || isRogue() ? '기술' : isBow() ? '사격술' : '마법'}을 배울 수 있어요 · ${myTeacher()}에게서`), 3000);
         setHudName(); AU.sfx('level');
