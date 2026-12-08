@@ -11908,7 +11908,7 @@ function draw(G, dt) {
   }
   if (G.p.dead) { ctx.fillStyle = `rgba(20,0,10,${Math.min(0.6, (1.6 - G.deadT) * 0.5)})`; ctx.fillRect(0, 0, VW, VH); }
   if (G.fadeIn > 0) { ctx.fillStyle = `rgba(8,5,14,${Math.min(1, G.fadeIn / 0.5)})`; ctx.fillRect(0, 0, VW, VH); }
-  if (TS) { ctx.restore(); ctx.filter = 'none'; drawTStop(TS, t); }
+  if (TS) { ctx.restore(); ctx.filter = 'none'; drawTStop(TS, t, G); }
 }
 // 타임 스톱 연출: 황금 시계(기어 링·눈금·멈춘 침) + 상단 가운데 남은 초 숫자만
 // ── 타임 스톱: 3D 원근 황금 결계(바닥 육망성 마법진 · 금속 사슬 결계링 · 위에서 내리꽂히는 직선 사슬 6줄) ──
@@ -11942,7 +11942,7 @@ function tsChainDrop(x0, y0, x1, y1, lx, al, lw, t) {
     ctx.restore();
   }
 }
-function drawTStop(ts, t) {
+function drawTStop(ts, t, G) {
   const p = G.p; if (!p) return;
   const endK = Math.min(1, (ts.end || 0) / 0.8), ending = ts.t <= 0;
   const fade = ending ? Math.max(0, 1 - endK * 1.1) : Math.min(1, 0.4 + Math.min(ts.dur - ts.t, 0.15) * 4);
