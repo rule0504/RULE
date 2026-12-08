@@ -8578,7 +8578,7 @@ function updEnts(dt) {
           if (gh === 'veratia') dd *= 1.1;
           if (gh === 'nahgar') {   // 적 발밑 균열 틈새에서 S자 촉수가 솟아올라요
             n.strikes = n.strikes || [];
-            if (n.strikes.length < 9) n.strikes.push({ x: m.x, y: m.y, t: 0, life: 0.62, w: 2.6 + (m.r || 6) * 0.06, ph: m.x * 0.11 + m.y * 0.07 });
+            if (n.strikes.length < 9) n.strikes.push({ x: m.x, y: m.y, t: 0, life: 0.66, w: 3.6 + (m.r || 6) * 0.1, ph: m.x * 0.11 + m.y * 0.07 });
           }
           hurt(m, dd, { el: n.el, src: n.spring ? 'spring' : n.altar ? 'altar' : 'hzone', dot: 1, col: n.col, exec: gh === 'tana' ? 10 : 0 });
           if (!G.curOw && gh === 'sargas' && !p.dead) p.hp = Math.min(maxHP(), p.hp + dd * 0.04 * healIn());
@@ -11999,18 +11999,20 @@ const ROMAN12 = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 
 // 결계링: 뒤쪽(위) 고리는 가늘고 은은하게, 앞쪽(아래) 고리는 굵고 밝게 — 뒤부터 그려 깊이를 줘요
 function tsRingLinks(cx, cy, rx, ry, n, al, t, sz0) {
   const SZ = sz0 || 1;
+  // 타원 둘레에 고리가 딱 맞게 이어지도록 개수를 계산해요(겹쳐 뭉치지 않게)
+  const per = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+  const cnt = Math.max(16, Math.round(per / (6.0 * SZ)));
   const list = [];
-  for (let i = 0; i < n; i++) { const a = i * 6.283 / n; list.push({ a, i, d: Math.sin(a) }); }
-  list.sort((p, q) => p.d - q.d);
+  for (let i = 0; i < cnt; i++) { const a = i * 6.283 / cnt; list.push({ a, d: Math.sin(a) }); }
+  list.sort((p, q) => p.d - q.d);   // 뒤쪽부터 그려 깊이를 줘요
   for (const o of list) {
-    const dep = (o.d + 1) / 2, x = cx + Math.cos(o.a) * rx, y = cy + Math.sin(o.a) * ry, sc = 0.74 + dep * 0.52;
-    ctx.globalAlpha = al * (0.4 + dep * 0.6);
+    const dep = (o.d + 1) / 2, x = cx + Math.cos(o.a) * rx, y = cy + Math.sin(o.a) * ry, sc = 0.7 + dep * 0.42;
+    ctx.globalAlpha = al * (0.36 + dep * 0.64);
     ctx.strokeStyle = dep > 0.6 ? '#fff3b8' : '#ffd84d';
-    ctx.lineWidth = 0.65 + dep * 0.8;
+    ctx.lineWidth = 0.45 + dep * 0.5;
     ctx.save(); ctx.translate(x, y); ctx.rotate(o.a + 1.5708);
-    if (o.i % 2) ctx.ellipse(0, 0, 2.1 * sc * SZ, 3.5 * sc * SZ, 0, 0, 6.283);
-    else ctx.ellipse(0, 0, 3.9 * sc * SZ, 2.0 * sc * SZ, 0, 0, 6.283);
-    ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, 0, 3.0 * sc * SZ, 1.35 * sc * SZ, 0, 0, 6.283); ctx.stroke();
+    ctx.restore();
   }
 }
 // 위에서 내리꽂히는 직선 금속 사슬: 고리가 번갈아 돌아간 모양
@@ -12042,30 +12044,29 @@ function drawTStop(ts, t, G) {
   ctx.save(); ctx.translate(X, ringY); ctx.scale(1, 0.5);
   ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = gold; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.arc(0, 0, rx2, 0, 6.283); ctx.stroke();
-  ctx.globalAlpha = fade * 0.5; ctx.lineWidth = 0.8;
-  ctx.beginPath(); ctx.arc(0, 0, rx2 - 4, 0, 6.283); ctx.stroke();
-  for (let i = 0; i < 60; i++) {   // 60분 눈금
-    const a = i * 0.10472 - t * 0.06, r1 = rx2, r2 = rx2 - (i % 5 ? 1.4 : 3.4);
-    ctx.globalAlpha = fade * (i % 5 ? 0.34 : 0.8); ctx.strokeStyle = i % 5 ? gold : hot; ctx.lineWidth = i % 5 ? 0.55 : 1;
+  ctx.globalAlpha = fade * 0.4; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.arc(0, 0, rx2 - 5, 0, 6.283); ctx.stroke();
+  for (let i = 0; i < 12; i++) {   // 12시 눈금
+    const a = i * 0.5236 - t * 0.05, r1 = rx2, r2 = rx2 - (i % 3 ? 2.4 : 5);
+    ctx.globalAlpha = fade * (i % 3 ? 0.45 : 0.8); ctx.strokeStyle = i % 3 ? gold : hot; ctx.lineWidth = i % 3 ? 0.6 : 1;
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); ctx.stroke();
   }
   for (const off of [0, Math.PI]) {   // 육망성(겹친 두 삼각형)
-    ctx.globalAlpha = fade * 0.88; ctx.strokeStyle = gold; ctx.lineWidth = 1.2;
+    ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = gold; ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let i = 0; i < 3; i++) { const a = off + t * 0.1 + i * 2.0944, x2 = Math.cos(a) * (rx2 - 3), y2 = Math.sin(a) * (rx2 - 3); i ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2); }
+    for (let i = 0; i < 3; i++) { const a = off + t * 0.1 + i * 2.0944, x2 = Math.cos(a) * (rx2 - 6), y2 = Math.sin(a) * (rx2 - 6); i ? ctx.lineTo(x2, y2) : ctx.moveTo(x2, y2); }
     ctx.closePath(); ctx.stroke();
   }
-  ctx.globalAlpha = fade * 0.75; ctx.fillStyle = hot; ctx.fillRect(-2, -2, 4, 4);   // 가운데 표식
   ctx.restore();
   // 3) 3D 금속 사슬 결계링(뒤는 가늘게 · 앞은 굵게)
-  tsRingLinks(X, ringY, rx2, ry2, 40, fade * 0.95, t, 1.9);
+  tsRingLinks(X, ringY, rx2, ry2, 0, fade * 0.95, t, 1.5);
   // 4) 황금 시계(톱니 · 60분 눈금 · 로마숫자 · 장식 시곗바늘) — 사슬 뒤에 은은하게
   const CY = Y - 26, CR = 26, shatter = ending ? endK : 0;
   ctx.save(); ctx.translate(X, CY);
   ctx.globalAlpha = fade * 0.2; ctx.fillStyle = '#3a2a08'; ctx.beginPath(); ctx.arc(0, 0, CR + 2, 0, 6.283); ctx.fill();
   ctx.globalAlpha = fade * 0.85; ctx.strokeStyle = gold; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, CR, 0, 6.283); ctx.stroke();
-  for (let i = 0; i < 20; i++) {   // 톱니바퀴
-    const a = i * 0.3142 - t * 0.2;
+  for (let i = 0; i < 12; i++) {   // 톱니바퀴
+    const a = i * 0.5236 - t * 0.2;
     ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = i % 2 ? gold : pale; ctx.lineWidth = 1.1;
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * CR, Math.sin(a) * CR); ctx.lineTo(Math.cos(a) * (CR + (i % 2 ? 3 : 4.2)), Math.sin(a) * (CR + (i % 2 ? 3 : 4.2))); ctx.stroke();
   }
@@ -12076,10 +12077,10 @@ function drawTStop(ts, t, G) {
   }
   ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = pale; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(0, 0, CR * 0.7, 0, 6.283); ctx.stroke();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < 12; i++) {   // 로마숫자 XII~I
-    const a = -Math.PI / 2 + i * 0.5236, rr = CR - 8, big = i % 3 === 0;
-    ctx.globalAlpha = fade * (big ? 0.95 : 0.6); ctx.fillStyle = big ? hot : gold;
-    ctx.font = `600 ${big ? 4.6 : 3.8}px Galmuri11, monospace`;
+  for (let i = 0; i < 12; i += 3) {   // 로마숫자 XII · III · VI · IX
+    const a = -Math.PI / 2 + i * 0.5236, rr = CR - 7;
+    ctx.globalAlpha = fade * 0.9; ctx.fillStyle = hot;
+    ctx.font = '600 4.2px Galmuri11, monospace';
     ctx.fillText(ROMAN12[i], Math.cos(a) * rr, Math.sin(a) * rr);
   }
   const jit = Math.sin(t * 40) * 0.008;
@@ -12126,8 +12127,16 @@ function drawTStop(ts, t, G) {
     ctx.globalAlpha = Math.min(1, 0.5 + 0.5 * fade);
     for (const pass of [0, 1]) {
       ctx.fillStyle = pass ? (ts.t <= 1.05 ? hot : gold) : 'rgba(40,26,0,.85)';
-      for (let n = 0; n < str.length; n++) { const gph = D[str[n]]; if (!gph) continue;
-        for (let i = 0; i < 15; i++) if (gph[i] === '1') { const px = Xn + (n * 4 + (i % 3)) * sc, py = Yn + Math.floor(i / 3) * sc; if (pass) ctx.fillRect(px, py, sc, sc); else ctx.fillRect(px - ox, py - ox, sc + ox * 2, sc + ox * 2); } }
+      for (let n = 0; n < str.length; n++) {
+        const ch2 = str[n];
+        if (ch2 === '.') {   // 소수점: 아래쪽 한 칸
+          const px2 = Xn + (n * 4) * sc, py2 = Yn + 4 * sc;
+          if (pass) ctx.fillRect(px2, py2, sc, sc); else ctx.fillRect(px2 - ox, py2 - ox, sc + ox * 2, sc + ox * 2);
+          continue;
+        }
+        const gph = D[ch2]; if (!gph) continue;
+        for (let i = 0; i < 15; i++) if (gph[i] === '1') { const px = Xn + (n * 4 + (i % 3)) * sc, py = Yn + Math.floor(i / 3) * sc; if (pass) ctx.fillRect(px, py, sc, sc); else ctx.fillRect(px - ox, py - ox, sc + ox * 2, sc + ox * 2); }
+      }
     }
   }
   ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.setTransform(R, 0, 0, R, 0, 0);
@@ -14507,7 +14516,7 @@ function drawAbyssZone(n, t) {
       ctx.beginPath(); ctx.ellipse(sx, sy, 9 + k * 5, (9 + k * 5) * 0.42, 0, 0, 6.283); ctx.stroke();
       ctx.globalAlpha = fade * rise * 0.35; ctx.fillStyle = '#3a1a5c';
       ctx.beginPath(); ctx.ellipse(sx, sy, 8 + k * 4, (8 + k * 4) * 0.4, 0, 0, 6.283); ctx.fill();
-      abyssTentacleS(sx, sy, (26 + st.w * 5) * rise, 5.5, st.w, st.ph, fade * Math.min(1, rise * 1.3), t, Math.sin(st.ph) * 6);
+      abyssTentacleS(sx, sy, (40 + st.w * 7) * rise, 6.5, st.w, st.ph, fade * Math.min(1, rise * 1.3), t, Math.sin(st.ph) * 7);
     }
   }
   // 8) 어둠 입자·기포가 피어오름
