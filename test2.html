@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>2인 파티·멀티 진단</title>
+<style>body{margin:0;background:#14111c;color:#eee;font:12px sans-serif;display:flex;gap:6px;align-items:flex-start}iframe{border:1px solid #444;background:#000}</style>
+</head><body>
+<iframe id="a" src="index.html" width="390" height="844"></iframe>
+<iframe id="b" src="index.html" width="390" height="844"></iframe>
+<script>
+window.LOG = [];
+const log = (...a) => { window.LOG.push(a.join(' ')); };
+window.READY = false;
+let n = 0;
+for (const id of ['a', 'b']) document.getElementById(id).onload = () => { if (++n >= 2) setTimeout(() => { window.READY = true; }, 3000); };
+const W = fi => document.getElementById(fi).contentWindow;
+window.setup = function (fi, cls, god, name) {
+  const w = W(fi), R = w.__rpg;
+  if (!R) return 'no rpg';
+  const c = R.GM.newSave(name || ('테스터' + fi), cls === 'pri' ? 'luna' : 'bram', 0, cls === 'pri' ? 'f' : 'm', cls);
+  c.lvl = 60; c.b50 = 1; c.deepest = 50; c.intro = 1;
+  c.job = cls === 'war' ? 'sword' : cls === 'pri' ? 'holy' : cls === 'bow' ? 'marks' : 'assassin';
+  c.job2 = cls === 'war' ? 'ronin' : cls === 'pri' ? 'lumen' : cls === 'bow' ? 'gale' : 'tracker';
+  if (god) c.god = god;
+  c.skills = {}; R.D.SKILL_ORDER.forEach(id => { c.skills[id] = 3; });
+  c.slots = ['slash', 'whirl', 'dash', null, null, null, null, null];
+  if (cls === 'pri') c.slots = ['hbolt', 'bless', 'pray', 'hzone', null, null, null, null];
+  if (cls === 'war') c.slots = ['slash', 'whirl', 'smash', null, null, null, null, null];
+  const A = R.store.acct(); A.chars.length = 0; A.chars.push(c); A.cur = 0;
+  R.begin(c);
+  const p = R.G.p; p.hp = 9999; p.mp = 999;
+  try { w.__rpg.GM.G.save.opt = { sound: 0, music: 0, rng: 1 }; w.__rpg.AU && w.__rpg.AU.setOpt({ sfx: 0, music: 0 }); } catch (e) { }
+  return { cls: c.cls, job: c.job, god: c.god, isTrick: R.GM.isTrick() };
+};
+window.info = function (fi) {
+  const w = W(fi), R = w.__rpg, G = R.G, b = G.bossM;
+  const P = R.NET.party();
+  return {
+    loc: R.GM.locKey(), peers: R.NET.townPeers().map(p => p.n + '@' + p.loc), town: R.NET.townConn ? R.NET.townConn() : null,
+    party: P ? P.code : null, members: P ? P.members.map(m => m.pr.n) : null,
+    boss: b ? { k: b.k, hp: Math.round(b.hp), mhp: b.mhp, x: Math.round(b.x), y: Math.round(b.y), aggro: !!b.aggro, dead: !!b.dead } : null,
+    ghosts: Object.keys(G.ar.gh || {}).length, kills: G.floorKills, floor: G.floor, mons: G.mons.length
+  };
+};
+window.newCode = function () { return W('a').__rpg.NET.newCode(); };
+window.partyJoin = async function (fi, code) {
+  const R = W(fi).__rpg;
+  const r = await R.NET.partyJoin(code);
+  return r;
+};
+window.leaveParty = function (fi) { W(fi).__rpg.NET.partyLeave(); };
+// 파티로 던전 들어가기(A가 내려가면 B는 'go' 신호로 따라와요)
+window.dungeon = function (fi, f, zone) {
+  const R = W(fi).__rpg;
+  R.GM.partyEnter(f, zone || 'cave');
+  return R.GM.locKey();
+};
+window.hurtBoss = function (fi, dmg) {
+  const R = W(fi).__rpg, G = R.G;
+  if (!G.bossM) return 'no boss';
+  const before = G.bossM.hp;
+  R.GM.kit.hurt(G.bossM, dmg, { el: 'phys', src: 'slash', melee: 1, war: 1 });
+  return { before, after: Math.round(G.bossM.hp) };
+};
+window.castSlot = function (fi, i, ax, ay) {
+  const R = W(fi).__rpg;
+  R.G.cds = {}; R.G.p.mp = 999;
+  R.GM.tryCast(i, { x: ax == null ? 1 : ax, y: ay || 0 });
+  return { chan: !!R.G.p.chan, rings: R.G.rings.length };
+};
+window.frames = function (fi, n) { const R = W(fi).__rpg; for (let i = 0; i < (n || 60); i++) { R.GM.update(1 / 60); R.RD.draw(R.G, 1 / 60); } return 'ok'; };
+</script>
+</body></html>
