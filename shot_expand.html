@@ -17355,7 +17355,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var A = acct(); A.chars = [c]; A.cur = 0;
     R.store.load(A); R.begin(c);
     try { if (R.NET && R.NET.townStop) R.NET.townStop(); R.NET.has = function () { return false; }; } catch (e) { }
-    R.G.p.hp = 99999; R.G.p.mp = 99999;
+    R.G.p.hp = 99999; R.G.p.mp = 99999; R.G.fadeIn = 0;
     return c;
   }
   function frame(n, fn) {
@@ -17380,13 +17380,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function sceneSkill(cls, job, job2, job3, id, aim, frames, weapon) {
     start(cls, job, job2, job3, weapon);
     R.GM.enterField();
-    var G = R.G, p = G.p;
+    var G = R.G, p = G.p; G.fadeIn = 0;
     G.cam.x = p.x; G.cam.y = p.y - 10;
     ['slime', 'bat', 'skel'].forEach(function (k, i) { try { var m = R.GM.spawnMon(k, p.x + 48 + i * 9, p.y + 8 - i * 16); if (m) { m.aggro = 0; m.stun = 0.2; m.hp = m.mhp = 99999; } } catch (e) { } });
     frame(8); crowd(64, 3); frame(2);
     castAt(id, aim || { x: 1, y: 0 });
     for (var k = 0; k < 140 && R.G.p.chan; k++) frame(1, function () { crowd(64, 3); });
-    for (var i = 0; i < (frames || 12); i++) frame(1, function () { crowd(64, 3); });
+    for (var i = 0; i < (frames || 18); i++) frame(1, function () { crowd(64, 3); });
   }
   // ---------- 시트 ----------
   function makeSheet(cols, rows, tw, th, title, sub) {
@@ -17439,14 +17439,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function bossScene(k, fl, frames) {
     start('war', 'sword', 'swift', 'blader', null);
     R.GM.enterFloor(fl, 'cave', null);
-    var G = R.G, p = G.p, b = G.bossM;
+    var G = R.G, p = G.p, b = G.bossM; G.fadeIn = 0;
     b.aggro = 1; b.x = p.x + 30; b.y = p.y - 34; p.hp = 99999;
     for (var i = 0; i < (frames || 220); i++) frame(1, function () { p.hp = 99999; p.inv = 9; });
   }
   function trialScene(tier, job, job2, job3, id) {
     start(tier === 3 ? 'bow' : 'war', job, job2, job3, null);
     var r = R.GM.startTrial({ tier: tier, job: tier === 1 ? job : null, job2: tier === 2 ? job2 : null, job3: tier === 3 ? job3 : null });
-    var G = R.G, p = G.p, b = G.bossM;
+    var G = R.G, p = G.p, b = G.bossM; G.fadeIn = 0;
     if (b) { b.x = p.x; b.y = p.y - 56; b.aggro = 1; }
     for (var i = 0; i < 20; i++) frame(1, function () { p.hp = 99999; p.inv = 9; });
     if (id) { castAt(id, { x: 0, y: -1 }); for (var j = 0; j < 24; j++) frame(1, function () { p.hp = 99999; p.inv = 9; b.x = p.x; b.y = p.y - 56; }); }
