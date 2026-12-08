@@ -11751,11 +11751,12 @@ function warSlashDraw(sl, k, cx, cy, sw) {
 
 function draw(G, dt) {
   if (!G.map) return;
+  // 매 프레임 시작에 상태를 확실히 리셋(이전 프레임에서 남은 합성/알파/필터 차단)
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.shadowBlur = 0;
   cam(G, dt);
   ctx.setTransform(R, 0, 0, R, 0, 0); ctx.imageSmoothingEnabled = false;
   // 타임 스톱: 세계는 흑백으로 얼고, 황금 시계와 남은 초는 그 위에 선명하게 그려요
   const TS = (G.tstop && (G.tstop.t > 0 || (G.tstop.end || 0) < 0.8)) ? G.tstop : null;
-  if (TS) { ctx.save(); const gk = TS.t > 0 ? 1 : Math.max(0, 1 - (TS.end || 0) / 0.6); ctx.filter = gk > 0.02 ? `grayscale(${gk})` : 'none'; }
   const m = G.map, t = G.time, P = SP.props(), M = SP.mons();
   ctx.fillStyle = (m.kind === 'village' && !m.temple) ? '#2f5a34' : '#0d0a14'; ctx.fillRect(0, 0, VW, VH);
   blitGround(m.kind === 'village' && m.ground2 && Math.floor(t * 1.6) % 2 ? m.ground2 : m.ground);
@@ -11959,14 +11960,27 @@ function draw(G, dt) {
   ctx.globalAlpha = 1;
   // 체력이 낮거나 맞았을 때
   const hr = G.p.hp / GM.maxHP();
-  if (!G.p.dead && (hr < 0.3 || G.hurtT > 0)) {
-    const a = (hr < 0.3 ? 0.28 + Math.sin(t * 6) * 0.1 : 0) + (G.hurtT > 0 ? G.hurtT * 0.6 : 0);
+  if (!G.p.dead && ((isFinite(hr) && hr < 0.3) || (G.hurtT > 0 && isFinite(G.hurtT)))) {
+    const a = Math.min(0.6, (isFinite(hr) && hr < 0.3 ? 0.28 + Math.sin(t * 6) * 0.1 : 0) + (G.hurtT > 0 ? G.hurtT * 0.6 : 0));
     const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);
-    g.addColorStop(0, 'rgba(200,20,40,0)'); g.addColorStop(1, `rgba(200,20,40,${Math.min(0.6, a)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    if (isFinite(a) && a > 0) { g.addColorStop(0, 'rgba(200,20,40,0)'); g.addColorStop(1, `rgba(200,20,40,${Math.min(0.6, a)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); }
   }
   if (G.p.dead) { ctx.fillStyle = `rgba(20,0,10,${Math.min(0.6, (1.6 - G.deadT) * 0.5)})`; ctx.fillRect(0, 0, VW, VH); }
-  if (G.fadeIn > 0) { ctx.fillStyle = `rgba(8,5,14,${Math.min(1, G.fadeIn / 0.5)})`; ctx.fillRect(0, 0, VW, VH); }
-  if (TS) { ctx.restore(); ctx.filter = 'none'; drawTStop(TS, t, G); }
+  if (G.fadeIn > 0 && isFinite(G.fadeIn)) { ctx.fillStyle = `rgba(8,5,14,${Math.max(0, Math.min(1, G.fadeIn / 0.5))})`; ctx.fillRect(0, 0, VW, VH); }
+  // 흑백 처리: ctx.filter(모바일 WebView에서 화면이 회색/검게 덮이는 원인) 대신 'saturation' 합성으로 채도만 빼요
+  if (TS) {
+    const gk = TS.t > 0 ? 1 : Math.max(0, 1 - (TS.end || 0) / 0.6);
+    if (gk > 0.02 && isFinite(gk)) {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = Math.min(1, gk);
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.restore();
+    }
+    drawTStop(TS, t, G);
+  }
+  // 프레임 끝: 캔버스 상태를 항상 깨끗하게 되돌려 둬요(잔류 알파·합성·그림자로 화면이 덮이는 사고 방지)
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0; ctx.filter = 'none';
 }
 // 타임 스톱 연출: 황금 시계(기어 링·눈금·멈춘 침) + 상단 가운데 남은 초 숫자만
 // ── 타임 스톱: 3D 원근 황금 결계(바닥 육망성 마법진 · 금속 사슬 결계링 · 위에서 내리꽂히는 직선 사슬 6줄) ──
@@ -12010,7 +12024,7 @@ function drawTStop(ts, t, G) {
   const ringY = Y + 9, rx2 = 78, ry2 = 78 * 0.5;   // 바닥 결계(3D 원근 타원)
   ctx.save();
   // 1) 금빛 비네트
-  const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.34, VW / 2, VH / 2, Math.max(VW, VH) * 0.74);
+  const vg = ctx.createRadialGradient(VW / 2, VH / 2, Math.max(1, Math.min(VW, VH) * 0.34), VW / 2, VH / 2, Math.max(2, Math.max(VW, VH) * 0.74));
   vg.addColorStop(0, 'rgba(255,216,77,0)'); vg.addColorStop(1, `rgba(255,196,40,${0.24 * fade})`);
   ctx.globalAlpha = 1; ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
   // 2) 바닥 3D 원근 육망성 시계 마법진
@@ -14358,6 +14372,120 @@ function drawArt(n, t, below) {
   ctx.restore();
   ctx.globalAlpha = 1;
 }
+// 나흐가르 심연의 균열: 쐐기형 협곡 + 검은 심연 + 새어 나오는 보랏빛 마력 + 거미줄 파쇄 + 눈 + 촉수
+function abyssTentacle(bx, by, hgt, sway, w0, phase, al, t) {
+  let px = bx, py = by;
+  ctx.lineCap = 'round';
+  const segs = 8;
+  for (let j = 1; j <= segs; j++) {
+    const f = j / segs, nx = bx + Math.sin(phase + f * 2.3 + t * 1.5) * sway * f, ny = by - hgt * f, wt = w0 * (1 - f * 0.86);
+    ctx.globalAlpha = al;
+    ctx.strokeStyle = '#2a1240'; ctx.lineWidth = wt * 2;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+    ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#3d1a5c'; ctx.lineWidth = wt * 1.35;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
+    ctx.globalAlpha = al * 0.5; ctx.strokeStyle = '#9a6ad8'; ctx.lineWidth = Math.max(0.4, wt * 0.42);
+    ctx.beginPath(); ctx.moveTo(px - wt * 0.35, py); ctx.lineTo(nx - wt * 0.35, ny); ctx.stroke();
+    if (j % 2 === 0 && wt > 0.9) {   // 빨판
+      ctx.globalAlpha = al * 0.85; ctx.fillStyle = '#c08ae8';
+      ctx.beginPath(); ctx.arc(nx + (j % 4 ? 1 : -1) * wt * 0.55, ny, Math.max(0.4, wt * 0.32), 0, 6.283); ctx.fill();
+    }
+    px = nx; py = ny;
+  }
+  const gl = ctx.createRadialGradient(px, py, 0, px, py, Math.max(2, w0 * 2.4));
+  gl.addColorStop(0, 'rgba(196,150,240,.85)'); gl.addColorStop(1, 'rgba(90,40,150,0)');
+  ctx.globalAlpha = al * 0.85; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(px, py, w0 * 2.4, 0, 6.283); ctx.fill();
+}
+function drawAbyssZone(n, t) {
+  const X = q(n.x - camX), Y = q(n.y - camY), R = n.rad || 70;
+  const fade = Math.min(1, n.t / 0.35, (n.life - n.t) / 0.5) || 0;
+  if (fade <= 0) return;
+  const RX = R, RY = R * 0.6, spin = t * 0.5, grow = Math.min(1, n.t / 0.45);
+  ctx.save();
+  // 1) 바닥 전체 보랏빛 마력 안개
+  const gg = ctx.createRadialGradient(X, Y, 0, X, Y, Math.max(2, RX * 1.2));
+  gg.addColorStop(0, `rgba(96,44,158,${0.5 * fade})`); gg.addColorStop(0.55, `rgba(58,22,104,${0.26 * fade})`); gg.addColorStop(1, 'rgba(18,6,34,0)');
+  ctx.fillStyle = gg; ctx.beginPath(); ctx.ellipse(X, Y, RX * 1.2, RY * 1.3, 0, 0, 6.283); ctx.fill();
+  // 2) 쐐기형 협곡: 들뜬 돌 테두리 → 검은 심연
+  const wedge = (rad, rady, jit, col, al) => {
+    ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath();
+    for (let i = 0; i <= 26; i++) {
+      const a = i / 26 * 6.283, jag = 1 + Math.sin(a * 5 + n.x * 0.05) * jit + Math.sin(a * 9 + 1.7) * jit * 0.55;
+      const px = X + Math.cos(a) * rad * jag, py = Y + Math.sin(a) * rady * jag;
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.fill();
+  };
+  wedge(RX * 1.02, RY * 1.08, 0.075, '#4a4038', 0.92 * fade);   // 들뜬 바위 테두리(바깥)
+  wedge(RX * 0.92, RY * 0.98, 0.06, '#2c2622', 0.96 * fade);
+  wedge(RX * 0.82, RY * 0.87, 0.09, '#0a0610', fade);           // 검은 심연 바닥
+  // 3) 동심원 거미줄 파쇄 링 + 방사형 균열 이음선
+  ctx.lineWidth = 0.8; ctx.strokeStyle = '#7a6a54';
+  for (let k = 0; k < 3; k++) {
+    const rr = RX * (0.88 + k * 0.05);
+    ctx.globalAlpha = fade * (0.42 - k * 0.1);
+    ctx.beginPath(); ctx.ellipse(X, Y, rr, rr * (RY / RX), 0, 0, 6.283); ctx.stroke();
+  }
+  ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = '#6a5a48'; ctx.lineWidth = 0.7;
+  const arms = 11;
+  for (let i = 0; i < arms; i++) {
+    const a = i / arms * 6.283 + 0.2;
+    ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * RX * 0.24, Y + Math.sin(a) * RX * 0.24 * (RY / RX));
+    for (let j = 1; j <= 4; j++) { const f2 = 0.24 + j * 0.19, aa = a + Math.sin(j * 1.7 + i) * 0.07; ctx.lineTo(X + Math.cos(aa) * RX * f2, Y + Math.sin(aa) * RX * f2 * (RY / RX)); }
+    ctx.stroke();
+  }
+  // 4) 틈새에서 새어 나오는 보라·청보라 마력
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * 6.283 + spin * 0.25, rr = RX * (0.72 + Math.sin(t * 0.8 + i) * 0.06);
+    const px = X + Math.cos(a) * rr, py = Y + Math.sin(a) * rr * (RY / RX);
+    const gl = ctx.createRadialGradient(px, py, 0, px, py, 13);
+    gl.addColorStop(0, i % 2 ? 'rgba(154,106,216,.85)' : 'rgba(106,138,216,.8)'); gl.addColorStop(1, 'rgba(60,30,100,0)');
+    ctx.globalAlpha = fade * (0.3 + 0.3 * Math.abs(Math.sin(t * 1.6 + i))); ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(px, py, 13, 0, 6.283); ctx.fill();
+  }
+  // 5) 날카로운 암석 파편(테두리 주변에 박힌 조각)
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * 6.283 + 0.4, rr = RX * (0.95 + (i % 3) * 0.07), px = X + Math.cos(a) * rr, py = Y + Math.sin(a) * rr * (RY / RX);
+    const hh = 3 + (i % 4) * 1.7;
+    ctx.globalAlpha = fade * 0.95; ctx.fillStyle = i % 3 ? '#584c42' : '#6e6050';
+    ctx.beginPath(); ctx.moveTo(px, py - hh); ctx.lineTo(px + 1.8, py); ctx.lineTo(px - 1.6, py); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8a7a64'; ctx.fillRect(px - 0.3, py - hh * 0.85, 0.7, hh * 0.7);
+  }
+  // 6) 중앙 심연 구멍 + 나흐가르의 눈(세로 동공)
+  const er = RX * 0.3, ery = er * 0.78;
+  ctx.globalAlpha = fade * 0.95; ctx.fillStyle = '#06030c';
+  ctx.beginPath(); ctx.ellipse(X, Y, er * 1.2, ery * 1.15, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = fade * 0.75; ctx.strokeStyle = '#7a5ab8'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.ellipse(X, Y, er, ery, 0, 0, 6.283); ctx.stroke();
+  const look = Math.sin(t * 0.9) * er * 0.1;
+  const eg = ctx.createRadialGradient(X + look, Y, 0, X + look, Y, er);
+  eg.addColorStop(0, '#eaf2ff'); eg.addColorStop(0.45, '#8fb0ff'); eg.addColorStop(1, '#3a2a6a');
+  ctx.globalAlpha = fade * 0.96; ctx.fillStyle = eg;
+  ctx.beginPath(); ctx.ellipse(X + look, Y, er * 0.86, ery * 0.86, 0, 0, 6.283); ctx.fill();
+  const pb = 1 + Math.sin(t * 1.6) * 0.1;
+  ctx.globalAlpha = fade; ctx.fillStyle = '#08030f';
+  ctx.beginPath(); ctx.ellipse(X + look, Y, er * 0.19 * pb, ery * 0.72 * pb, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 0.45;
+  for (let i = 0; i < 10; i++) { const a = i * 0.628 + t * 0.08; ctx.beginPath(); ctx.moveTo(X + look + Math.cos(a) * er * 0.26, Y + Math.sin(a) * ery * 0.28); ctx.lineTo(X + look + Math.cos(a) * er * 0.78, Y + Math.sin(a) * ery * 0.76); ctx.stroke(); }
+  ctx.globalAlpha = fade * (0.45 + 0.45 * Math.sin(t * 3)); ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(X + look - er * 0.3, Y - ery * 0.3, er * 0.09, 0, 6.283); ctx.fill();
+  // 7) 촉수: 가운데 구멍 3 + 바깥 균열 틈새 4
+  const tents = [
+    [-0.16 * RX, -2, 34, 7, 2.6, 0.0], [0.1 * RX, -3, 40, 8, 2.9, 1.9], [0.02 * RX, 2, 30, 6, 2.3, 3.6],
+    [-0.72 * RX, 4, 22, 6, 2.0, 0.9], [0.68 * RX, 6, 25, 7, 2.2, 2.6],
+    [-0.42 * RX, -0.4 * RY, 18, 5, 1.7, 4.2], [0.46 * RX, -0.42 * RY, 20, 5, 1.8, 5.4]
+  ];
+  for (const [ox, oy, hgt, sway, w0, ph] of tents) abyssTentacle(X + ox, Y + oy, hgt * grow, sway, w0, ph, fade * (0.75 + 0.25 * Math.abs(Math.sin(t * 1.2 + ph))), t);
+  // 8) 어둠 입자·기포가 피어오름
+  for (let i = 0; i < 16; i++) {
+    const ph = ((t * 0.45 + i / 16) % 1), a = i * 2.399 + spin, rr = RX * (0.16 + (i % 5) * 0.13);
+    const px = X + Math.cos(a) * rr + Math.sin(t * 0.8 + i) * 2, py = Y + Math.sin(a) * rr * (RY / RX) - ph * 26;
+    ctx.globalAlpha = fade * (1 - ph) * (i % 3 ? 0.5 : 0.8);
+    ctx.fillStyle = i % 3 ? '#8a5ac8' : '#c9a8ff';
+    ctx.beginPath(); ctx.arc(px, py, i % 4 === 0 ? 1.2 : 0.7, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.restore();
+}
 function drawEntGround(n, t) {
   if (n.k === 'art') { drawArt(n, t, 1); return; }
   if (n.k === 'echobeacon') {   // 에코 비콘: 도는 푸른 홀로그램 고리 + 떠 있는 잔상 + 피어오르는 빛가루
@@ -14422,6 +14550,7 @@ function drawEntGround(n, t) {
     ctx.globalAlpha = fade * 0.9;
     for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.4, L = n.rad * (0.35 + (i % 3) * 0.2); F(n.x + Math.cos(a) * L - 0.9, n.y + Math.sin(a) * L * 0.7 - 0.9, 1.8, 1.8, i % 2 ? '#8a7a60' : '#c8b898'); }
     ctx.globalAlpha = 1; return; }
+  if (n.k === 'hzone' && n.god === 'nahgar') { drawAbyssZone(n, t); return; }
   if (n.k === 'hzone') { const fade = Math.min(1, n.t / 0.3, (n.life - n.t) / 0.4) || 0; ctx.globalAlpha = n.al === 'evil' ? 0.25 : 0.16; ell(n.x, n.y, n.rad, n.rad * 0.7, n.col); ctx.globalAlpha = 0.55 * fade; ell(n.x, n.y, n.rad, n.rad * 0.7, null, n.col, 1);
     for (let i = 0; i < 6; i++) { const a = t * (n.al === 'evil' ? -0.7 : 0.7) + i * 1.047, x = n.x + Math.cos(a) * n.rad * 0.75, y = n.y + Math.sin(a) * n.rad * 0.52; F(x - 0.5, y - 2, 1, 4, n.col); F(x - 2, y - 0.5, 4, 1, n.col); } ctx.globalAlpha = 1; return; }
   if (n.k === 'trap') { const fade = Math.min(1, n.t / 0.2, (n.life - n.t) / 0.4); ctx.globalAlpha = 0.55 * fade; ell(n.x, n.y, n.rad * 0.8, n.rad * 0.5, 'rgba(155,224,122,.10)', '#9be07a', 1);
@@ -15673,7 +15802,7 @@ function lighting(G, t) {
   const dark = (G.map.theme || 0) >= 4 ? 0.28 : Math.min(0.86, 0.7 + G.floor * 0.01);
   L.fillStyle = `rgba(${DARK[Math.max(0, G.map.theme || 0)]},${dark})`; L.fillRect(0, 0, VW, VH);
   L.globalCompositeOperation = 'destination-out';
-  const light = (x, y, r, a) => { x = Math.round(x - camX); y = Math.round(y - camY); if (x < -r || y < -r || x > VW + r || y > VH + r) return; const g = L.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = g; L.fillRect(x - r, y - r, r * 2, r * 2); };
+  const light = (x, y, r, a) => { if (!(r > 0) || !(a > 0) || !isFinite(r) || !isFinite(a) || !isFinite(x) || !isFinite(y)) return; x = Math.round(x - camX); y = Math.round(y - camY); if (x < -r || y < -r || x > VW + r || y > VH + r) return; const g = L.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); L.fillStyle = g; L.fillRect(x - r, y - r, r * 2, r * 2); };
   light(G.p.x, G.p.y - 8, 80, 1);
   if (G.ar && (G.arena || G.party || G.town)) for (const k in G.ar.gh) { const g = G.ar.gh[k]; if (!g.ghost.dead) light(g.ghost.x, g.ghost.y - 8, 50, 0.8); }
   const m = G.map;
