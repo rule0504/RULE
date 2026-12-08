@@ -2081,105 +2081,113 @@ function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
   const QC = ['#d6cfe0', '#8fe07a', '#6fb4ff', '#c88cff', '#ffb347'], TQ = (typeof tier === 'number' && tier >= 0 && tier <= 4) ? QC[tier] : null;
   const RELIC = { holysym: 1, chalice: 1, mace: 1, harp: 1, idol: 1, censer: 1, bdagger: 1, dice: 1, lantern: 1, totem: 1 };
   if (RELIC[prop]) {   // 사제 성물: 짧은 지팡이 끝에 신의 상징
-    const hy2 = cast ? sh0 - 3 : sh0 + 8.6, gx = 21.8, gy = cast ? top - 1 : hy2 - 7; const W3 = mat('#8a6a4a');
-    if (prop !== 'bdagger' && prop !== 'dice') for (let y = gy + 2; y < hy2 + 3; y++) set(c, 21.5, y, W3.b, W3);
-    if (prop === 'holysym') { fillEll(c, gx, gy, 2, 2, mat('#c8a878')); set(c, gx, gy - 1, '#5a3a22'); set(c, gx, gy + 1, '#5a3a22'); set(c, gx - 1, gy, '#5a3a22'); set(c, gx + 1, gy, '#5a3a22'); }
+    const hy2 = cast ? sh0 - 3 : sh0 + 8.6, gx = 21.8, gy = cast ? top - 2 : hy2 - 9; const W3 = mat('#c89a5a');
+    if (prop !== 'bdagger' && prop !== 'dice') { for (let y = gy + 2; y < hy2 + 3; y++) { set(c, 20.9, y, '#f0c070'); set(c, 22.1, y, '#8a5a32'); } set(c, 21.5, gy + 1.2, '#ffe08a'); }
+    if (prop === 'holysym') { fillEll(c, gx, gy, 2.8, 2.8, mat('#ffe08a')); for (const [dx2, dy2] of [[0, -1.4], [0, 1.4], [-1.4, 0], [1.4, 0]]) set(c, gx + dx2, gy + dy2, '#5a3a22'); set(c, gx, gy, '#ffffff'); }
     else if (prop === 'chalice') { fillPoly(c, [[gx - 2.4, gy - 2], [gx + 2.4, gy - 2], [gx + 1.4, gy + 0.6], [gx - 1.4, gy + 0.6]], mat('#ffe08a')); set(c, gx, gy + 1.4, '#c8a040'); set(c, gx - 1, gy - 2.6, '#ffffff'); }
     else if (prop === 'mace') { fillEll(c, gx, gy - 0.5, 2.2, 2.2, mat('#cfe0ff')); for (const [x, y] of [[gx, gy - 3.2], [gx - 2.6, gy - 0.5], [gx + 2.6, gy - 0.5]]) set(c, x, y, '#ffffff'); }
     else if (prop === 'harp') { for (let y = gy - 3; y < gy + 2; y++) { set(c, gx - 1.8, y, '#c8a040'); } for (let x = gx - 1.8; x < gx + 2; x++) set(c, x, gy - 3, '#c8a040'); for (let y = gy - 2; y < gy + 2; y++) { set(c, gx - 0.6, y, '#ffb3d9'); set(c, gx + 0.8, y, '#ffb3d9'); } }
-    else if (prop === 'idol') { fillEll(c, gx, gy - 0.6, 2.2, 2.4, mat('#4a3a6a')); set(c, gx, gy - 0.8, '#e9e2d0'); set(c, gx + 0.6, gy - 0.8, '#7a5ab8'); set(c, gx - 1.6, gy + 2, '#4a3a6a'); set(c, gx + 1.6, gy + 2, '#4a3a6a'); }
+    else if (prop === 'idol') { fillEll(c, gx, gy - 0.6, 3.2, 3.4, mat('#4a3a6a')); set(c, gx, gy - 0.8, '#e9e2d0'); set(c, gx + 0.6, gy - 0.8, '#7a5ab8'); set(c, gx - 1.6, gy + 2, '#4a3a6a'); set(c, gx + 1.6, gy + 2, '#4a3a6a'); }
     else if (prop === 'censer') { fillEll(c, gx, gy, 2, 1.6, mat('#6a7a4a')); for (const [x, y] of [[gx - 1, gy - 3], [gx + 1.2, gy - 4], [gx, gy - 5.5]]) set(c, x, y, '#8fbf4a'); }
-    else if (prop === 'bdagger') { const ty = hy2 - 1.6; fillPoly(c, [[21.5 - 0.9, ty], [21.5 + 0.9, ty], [21.5, ty - 6]], mat('#d8404f'), { noHi: 1 }); set(c, 21.5, ty - 3, '#ffb0b8'); for (let x = 20; x < 23.5; x++) set(c, x, ty + 0.3, '#5a1a28'); }
+    else if (prop === 'bdagger') { const ty = hy2 - 2.0; fillPoly(c, [[21.5 - 1.4, ty], [21.5 + 1.4, ty], [21.5, ty - 8]], mat('#ff2a4a'), { noHi: 1 }); set(c, 21.5, ty - 4, '#ffffff'); for (let x = 19.2; x < 24; x++) set(c, x, ty + 0.4, '#5a1a28'); }
     else if (prop === 'dice') { const ty = hy2 - 3.4; fillPoly(c, [[20, ty - 1], [23.4, ty - 1], [23.4, ty + 2.4], [20, ty + 2.4]], mat('#e9fbff'), { noHi: 1 }); set(c, 21, ty, '#3a4a8a'); set(c, 22.4, ty + 1.4, '#3a4a8a'); }
     else if (prop === 'lantern') { fillPoly(c, [[gx - 1.6, gy - 2], [gx + 1.6, gy - 2], [gx + 1.6, gy + 1.6], [gx - 1.6, gy + 1.6]], mat('#9ad0ff')); set(c, gx, gy, '#ffffff'); for (let x = gx - 1.6; x < gx + 2; x++) set(c, x, gy - 2.6, '#6a6070'); }
     else if (prop === 'totem') { fillPoly(c, [[gx - 1.8, gy - 3], [gx + 1.8, gy - 3], [gx + 1.8, gy + 1.6], [gx - 1.8, gy + 1.6]], mat('#c8925a')); set(c, gx - 0.8, gy - 1.6, '#2a1a1a'); set(c, gx + 0.8, gy - 1.6, '#2a1a1a'); set(c, gx - 1.8, gy - 3.8, '#c8925a'); set(c, gx + 1.8, gy - 3.8, '#c8925a'); }
-    if (TQ) {   // 장착한 성유물의 등급만큼 신의 표식이 빛나요
-      const rc = TQ, ry = gy + 1.2;
-      for (let i = 0; i < 8; i++) { const a = i * 0.785 + (tier * 0.2); set(c, gx + Math.cos(a) * 3.4, ry + Math.sin(a) * 3.4, i % 3 ? rc : '#ffffff'); }
-      if (tier >= 2) { set(c, gx - 3.4, gy - 3.4, rc); set(c, gx + 3.4, gy - 3.4, rc); }
-      if (tier >= 3) { set(c, gx, gy - 5.2, rc); set(c, gx - 4.6, gy + 1.6, rc); }
-      if (tier >= 4) for (let i = 0; i < 4; i++) set(c, gx + (i - 1.5) * 2.6, gy + 4.6, '#fff6c8');
+    if (TQ) {   // 장착한 성유물의 등급만큼 신의 표식이 빛나요(등급 빛 고리)
+      const rc = TQ, ry = gy + 1.0;
+      for (let i = 0; i < 16; i++) { const a = i * 0.3927; set(c, gx + Math.cos(a) * 4.8, ry + Math.sin(a) * 4.8, i % 2 ? rc : '#ffffff'); }
+      for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.39; set(c, gx + Math.cos(a) * 6.4, ry + Math.sin(a) * 6.4, i % 3 ? rc : '#ffffff'); }
+      if (tier >= 2) { set(c, gx - 6.2, gy - 4.0, rc); set(c, gx + 6.2, gy - 4.0, rc); }
+      if (tier >= 3) { set(c, gx, gy - 7.4, '#ffffff'); set(c, gx - 7.4, gy + 1.6, rc); set(c, gx + 7.4, gy + 1.6, rc); }
+      if (tier >= 4) for (let i = 0; i < 6; i++) set(c, gx + (i - 2.5) * 2.4, gy + 7.0, i % 2 ? '#ffffff' : '#fff6c8');
     }
     if (cast) for (const [x, y] of [[gx - 3, gy - 3], [gx + 3, gy - 2], [gx + 2.6, gy + 2.6]]) set(c, x, y, '#ffffff');
     return;
   }
 
-  if (prop === 'twinbow') {   // 쌍손쇠뇌: 양손에 든 두 쇠뇌, 등급 색 볼트
-    const B = mat('#b8b4c8'), G2 = TQ || '#bff56a';
-    for (const sg of [-1, 1]) {
-      const bx = 21.5 + sg * 0.2, by = cast ? sh0 - 3 : sh0 + 8.2;
-      for (let x = -2.4; x <= 2.4; x += 0.6) set(c, bx + x, by - 1.2, '#6a5a44');
-      fillPoly(c, [[bx - 2.4, by - 2.2], [bx - 2.4, by + 2.2], [bx - 1.6, by + 2.2], [bx - 1.6, by - 2.2]], mat('#8a7a62'));
-      set(c, bx - 2.4, by - 2.6, B.b); set(c, bx + 2.4, by - 2.6, B.b);
-      set(c, bx, by - 2.2, G2); set(c, bx, by + 2.2, G2);
-      set(c, bx, by - 3.2, '#ffffff');
+  if (prop === 'twinbow') {   // 쌍손쇠뇌: 양손에 든 두 쇠뇌(금장 + 등급 볼트)
+    const G2 = TQ || '#bff56a', gy = cast ? sh0 - 3 : sh0 + 8.0;
+    for (const bx of [19.3, 23.7]) {
+      for (let x = -2.6; x <= 2.6; x += 0.65) set(c, bx + x, gy - 2.2, '#d8b06a');
+      for (let x = -2.6; x <= 2.6; x += 0.65) set(c, bx + x, gy + 2.2, '#a8803e');
+      for (let y = -2.2; y <= 2.2; y += 0.55) { set(c, bx - 2.6, gy + y, '#f0d090'); set(c, bx + 2.6, gy + y, '#f0d090'); }
+      for (let y = -1.6; y <= 1.6; y += 0.8) set(c, bx, gy + y, G2);
+      set(c, bx, gy - 3.4, '#ffffff'); set(c, bx - 0.6, gy - 3.4, '#ffffff');
+      set(c, bx, gy + 3.0, G2); set(c, bx - 2.6, gy + 3.0, TQ || '#ffffff');
     }
-    if (TQ) { set(c, 21.5, (cast ? sh0 - 6 : sh0 + 5), TQ); set(c, 20.2, (cast ? sh0 - 4 : sh0 + 7), TQ); set(c, 22.8, (cast ? sh0 - 4 : sh0 + 7), TQ); }
     return;
   }
-  if (prop === 'railbow') {   // 레일활: 곧은 레일 두 줄 + 코일 + 등급 색 전류
-    const A = mat('#9ab8d8'), G2 = TQ || '#7fd0ff', ty = cast ? top - 4 : top + 2, gy = cast ? sh0 - 3 : sh0 + 8.2;
-    for (let y = ty; y < gy + 2; y += 1) { set(c, 20.6, y, A.b); set(c, 22.4, y, A.b); }
-    for (let y = ty + 3; y < gy; y += 3) { set(c, 21.5, y, G2); set(c, 20.6, y + 1, G2); set(c, 22.4, y + 1, G2); }
-    fillPoly(c, [[20.6, ty], [21.5, ty - 4], [22.4, ty]], mat(G2), { noHi: 1 });
-    for (let x = 20; x < 23; x++) set(c, x, gy + 1.2, '#5a4a3a');
-    set(c, 21.5, ty - 4.4, '#ffffff');
-    if (TQ) { set(c, 20.4, gy - 3, TQ); set(c, 22.6, gy - 4, TQ); }
+  if (prop === 'railbow') {   // 레일활: 두 줄 레일 + 코일 + 등급 전류가 흐르는 긴 총신
+    const gy = cast ? sh0 - 2 : sh0 + 9, ty = (cast ? top - 9 : top - 5), G2 = TQ || '#7fd0ff';
+    for (let y = ty; y <= gy; y++) { set(c, 20.2, y, '#b8c8e0'); set(c, 23.0, y, '#8fa8cc'); }
+    for (let y = ty + 1; y <= gy; y += 1) set(c, 21.6, y, y % 3 === 0 ? '#ffffff' : G2);
+    for (let y = ty + 3; y < gy - 2; y += 3.2) { set(c, 19.6, y, G2); set(c, 23.6, y, G2); set(c, 20.8, y + 1, '#e0f4ff'); }
+    fillPoly(c, [[20.2, ty], [21.6, ty - 5], [23.0, ty]], mat(G2), { noHi: 1 });
+    set(c, 21.6, ty - 5.4, '#ffffff');
+    for (let x = 19.4; x <= 23.8; x++) set(c, x, gy + 0.8, '#5a4a3a');
+    set(c, 21.6, gy + 2.2, G2); set(c, 19.2, gy + 2.2, TQ || '#e0f4ff');
     return;
   }
-  if (prop === 'hookbow') {   // 갈고리 활: 짧은 활 + 갈고리 + 실패
-    const A = mat('#8fae9a'), G2 = TQ || '#bff5dc', gy = cast ? sh0 - 3 : sh0 + 8.2, ty = cast ? top - 1 : top + 3;
-    for (let y = ty; y < gy; y++) { const w = Math.sin((y - ty) / Math.max(1, gy - ty) * 3.14) * 2.2; set(c, 21.5 - w, y, A.b); set(c, 21.5 + w, y, A.l1); }
-    for (let y = ty; y < gy; y++) set(c, 21.5, y, '#d8e8de');
-    fillPoly(c, [[21.5, ty - 3], [22.6, ty - 1], [21.5, ty + 1], [20.4, ty - 1]], mat(G2), { noHi: 1 });
-    set(c, 21.5, ty - 3, '#ffffff');
-    for (let i = 0; i < 4; i++) set(c, 22.2 + i * 0.4, gy + 1 + i, i % 2 ? G2 : '#e9fff0');
-    if (TQ) { set(c, 20, gy - 3, TQ); set(c, 23, gy - 5, TQ); }
+  if (prop === 'hookbow') {   // 갈고리 활: 크게 휜 활 + 갈고리 + 실패 + 등급 빛
+    const gy = cast ? sh0 - 2 : sh0 + 9, ty = (cast ? top - 5 : top - 1), G2 = TQ || '#8fe0c0', H2 = 21.6;
+    for (let y = ty; y <= gy; y++) {
+      const t2 = (y - ty) / Math.max(1, gy - ty), w = Math.sin(t2 * 3.14) * 3.2;
+      set(c, H2 - w - 0.55, y, '#f0fff8'); set(c, H2 - w + 0.55, y, G2);
+      set(c, H2 + w - 0.55, y, '#e9fff0'); set(c, H2 + w + 0.55, y, G2);
+    }
+    for (let y = ty; y <= gy; y++) set(c, H2, y, '#ffffff');
+    fillPoly(c, [[H2 - 0.7, ty - 4], [H2 + 2.8, ty - 1.6], [H2 + 0.2, ty + 1.2], [H2 - 2.6, ty - 1.4]], mat('#e9fff0'), { noHi: 1 });
+    for (let x = H2 - 0.2; x < H2 + 2.4; x++) set(c, x, ty + 0.6, G2);
+    // 갈고리
+    set(c, 24.2, ty, '#ffffff'); set(c, 25.0, ty + 1, G2); set(c, 24.6, ty + 2.4, G2); set(c, 23.8, ty + 2.8, '#e9fff0');
+    // 실패
+    for (let i = 0; i < 5; i++) set(c, 24.2 + i * 0.3, gy + 1 + i, i % 2 ? G2 : '#ffffff');
     return;
   }
-  if (prop === 'magsword') {   // 마검: 칼날 가운데 룬 줄 + 등급 색 검광
-    const B = mat('#cdd6e8'), G2 = TQ || '#ffb347', gy = cast ? sh0 - 3 : sh0 + 8.6, tipY = cast ? top - 5 : top - 2;
-    for (let y = tipY + 2; y < gy; y++) { set(c, 21.2, y, B.b); set(c, 21.8, y, B.l1); set(c, 21.5, y, G2); }
-    fillPoly(c, [[21.2, tipY + 2], [21.8, tipY + 2], [21.5, tipY - 1]], mat(G2), { noHi: 1 });
-    for (let x = 19.4; x < 23.6; x++) set(c, x, gy + 0.6, '#c8a040');
-    for (let y = gy + 1.2; y < gy + 4; y++) set(c, 21.5, y, '#5a3a22');
-    set(c, 21.5, gy + 4.2, TQ || '#ffd166');
-    if (TQ) { for (let i = 0; i < 3; i++) set(c, 20.2 + i * 1.3, tipY + 4 + i * 4, '#ffffff'); }
+  if (prop === 'magsword') {   // 마검: 룬이 새겨진 3px 날 + 등급 검광 + 큰 날받이
+    const gy = cast ? sh0 - 2 : sh0 + 9, tipY = cast ? top - 10 : top - 6, G2 = TQ || '#ffb347';
+    for (let y = tipY + 3; y < gy; y++) { set(c, 21.0, y, '#e8eefc'); set(c, 22.2, y, '#a8b4cc'); set(c, 21.6, y, G2); }
+    fillPoly(c, [[21.0, tipY + 3], [22.2, tipY + 3], [21.6, tipY - 1.5]], mat('#ffffff'), { noHi: 1 });
+    for (let y = tipY + 6; y < gy - 1; y += 3.4) { set(c, 21.6, y, '#ffffff'); set(c, 20.8, y + 1.2, G2); set(c, 22.4, y + 1.2, G2); }
+    for (let x = 19.2; x <= 24.0; x++) set(c, x, gy + 0.6, '#f0d090');
+    for (const x of [19.0, 24.2]) set(c, x, gy + 1.6, '#d8b06a');
+    for (let y = gy + 1.0; y <= gy + 4.4; y++) set(c, 21.6, y, '#7a4a2a');
+    set(c, 21.6, gy + 5.0, G2);
     return;
   }
-  if (prop === 'spear') {   // 장창: 긴 자루 + 큰 창날 + 깃
-    const G2 = TQ || '#9ad0ff', gy = cast ? sh0 - 3 : sh0 + 8.6, topY = cast ? top - 8 : top - 4;
-    for (let y = gy; y > topY; y--) set(c, 21.5, y, '#8a6a44');
-    for (let y = gy; y > topY + 10; y -= 3) set(c, 21.5, y, '#c8a060');
-    fillPoly(c, [[21.5, topY], [23.4, topY + 8], [21.5, topY + 6], [19.6, topY + 8]], mat(G2), { noHi: 1 });
-    set(c, 21.5, topY + 1, '#ffffff'); set(c, 22.4, topY + 6, '#ffffff');
-    fillPoly(c, [[21.5, topY + 9], [23.8, topY + 13], [21.5, topY + 12]], mat('#d8404f'), { noHi: 1 });
-    if (TQ) set(c, 21.5, topY + 3, TQ);
+  if (prop === 'spear') {   // 장창: 머리보다 긴 자루 + 큰 창날 + 붉은 깃
+    const gy = cast ? sh0 - 2 : sh0 + 10, topY = cast ? top - 14 : top - 10, G2 = TQ || '#9ad0ff';
+    for (let y = gy; y > topY; y--) { set(c, 21.0, y, '#a87a4a'); set(c, 22.0, y, '#7a5230'); }
+    for (let y = gy; y > topY + 12; y -= 3) { set(c, 20.4, y, '#f0c070'); set(c, 22.6, y, '#f0c070'); }
+    fillPoly(c, [[21.6, topY], [23.8, topY + 9], [21.6, topY + 7], [19.4, topY + 9]], mat('#e8f4ff'), { noHi: 1 });
+    set(c, 21.6, topY + 1, '#ffffff'); set(c, 22.8, topY + 8, G2); set(c, 20.4, topY + 8, G2);
+    fillPoly(c, [[21.6, topY + 10], [24.4, topY + 15], [21.6, topY + 13.4]], mat('#d8404f'), { noHi: 1 });
+    set(c, 21.6, topY + 6, TQ || '#ffffff');
     return;
   }
-  if (prop === 'twinsaber') {   // 쌍곡도: 두 자루 초승달 곡도
+  if (prop === 'twinsaber') {   // 쌍곡도: 두 자루 초승달 곡도, 등급 빛
     const G2 = TQ || '#ff9ac8';
     for (const sg of [-1, 1]) {
-      const gy = cast ? sh0 - 3 : sh0 + 8.4, tip = cast ? top - 4 : top;
-      for (let i = 0; i < 9; i++) {
-        const t2 = i / 8, y = gy - (gy - tip) * t2, bulge = Math.sin(t2 * 3.14) * 2.4 * sg;
-        set(c, 21.5 + bulge + (sg < 0 ? -0.8 : 0.8), y, i < 2 ? '#ffffff' : '#d8dce8');
-        set(c, 21.5 + bulge + (sg < 0 ? -1.6 : 1.6), y, G2);
+      const gy = cast ? sh0 - 2 : sh0 + 9, tip = cast ? top - 6 : top - 2;
+      for (let i = 0; i < 11; i++) {
+        const t2 = i / 10, y = gy - (gy - tip) * t2, bulge = Math.sin(t2 * 3.14) * 3.2 * sg;
+        set(c, 21.6 + bulge - 0.8, y, '#ffffff'); set(c, 21.6 + bulge + 0.8, y, i < 3 ? '#ffffff' : G2);
+        set(c, 21.6 + bulge + (sg < 0 ? -1.8 : 1.8), y, G2);
       }
-      for (let x = 20.4; x < 22.8; x++) set(c, x, gy + 0.8, '#c8a040');
-      set(c, 21.5, gy + 2.2, '#5a2a3a');
+      for (let x = 19.8; x <= 23.4; x++) set(c, x, gy + 1.0, '#f0d090');
+      set(c, 21.6, gy + 2.8, '#7a2a4a'); set(c, 21.6, gy + 3.6, G2);
     }
-    if (TQ) { set(c, 19.6, (cast ? sh0 - 6 : sh0 + 5), TQ); set(c, 23.4, (cast ? sh0 - 6 : sh0 + 5), TQ); }
     return;
   }
   if (prop === 'chronodagger') {   // 크로노 대거: 시계 고리가 달린 대거
-    const G2 = TQ || '#c9a8ff', gy = cast ? sh0 - 3 : sh0 + 8.4, tip = cast ? top - 5 : top;
-    fillPoly(c, [[21.1, gy], [21.9, gy], [21.5, tip]], mat('#d8dce8'), { noHi: 1 });
-    for (let y = tip + 2; y < gy - 1; y++) set(c, 21.5, y, G2);
-    for (let x = 20.2; x < 22.8; x++) set(c, x, gy + 0.4, '#8a7a5a');
-    set(c, 22.2, gy + 2.2, G2); set(c, 22.8, gy + 2.9, G2); set(c, 21.6, gy + 2.9, G2); set(c, 22.2, gy + 3.6, G2);
-    set(c, 22.2, gy + 2.2, '#ffffff');
-    if (TQ) { set(c, 20.2, gy + 1.2, TQ); set(c, 23.4, gy + 4.4, TQ); }
+    const G2 = TQ || '#c9a8ff', gy = cast ? sh0 - 2 : sh0 + 9, tip = cast ? top - 9 : top - 5;
+    for (let y = tip + 2; y < gy; y++) { set(c, 21.1, y, '#f0eefc'); set(c, 22.1, y, '#b8a8d8'); }
+    fillPoly(c, [[21.1, tip + 2], [22.1, tip + 2], [21.6, tip - 0.6]], mat('#ffffff'), { noHi: 1 });
+    for (let y = tip + 4; y < gy - 1; y += 2) set(c, 21.6, y, G2);
+    for (let x = 20.2; x <= 23.0; x++) set(c, x, gy + 0.6, '#f0d090');
+    // 시계 고리
+    for (let i = 0; i < 10; i++) { const a = i * 0.628; set(c, 22.6 + Math.cos(a) * 2.6, gy + 4.2 + Math.sin(a) * 2.6, i % 2 ? G2 : '#ffffff'); }
+    set(c, 22.6, gy + 4.2, '#ffffff'); set(c, 22.6, gy + 3.0, G2); set(c, 23.4, gy + 4.6, G2);
     return;
   }
   if (prop === 'tsword') {   // 직검: 짧고 곧은 한손 검, 놋쇠 날받이
@@ -8821,7 +8829,7 @@ function arenaCast(peer, d) {
 // 같은 씨앗으로 같은 층을 만들고, 몬스터 번호(uid)로 서로 넣은 피해를 나눠요. 몬스터 움직임은 각자 화면에서 돌아가요.
 const PT = { send: null, acc: {}, accT: 0, code: '', size: 1 };
 G.pt = PT;
-const locKey = () => !G.map ? '' : G.arena ? 'a' : G.map.temple2 ? 'tp2' : G.map.shrine ? 'sh' : G.map.hall ? 'hl' : G.map.temple ? 'tp' : G.map.town2 ? 't2' : G.map.town3 ? 't3' : G.map.kind === 'village' ? 'v' : `${G.zone || 'cave'}:${G.floor}:${G.seed}`;
+const locKey = () => !G.map ? '' : G.map.trial ? 'tr' : G.arena ? 'a' : G.map.temple2 ? 'tp2' : G.map.shrine ? 'sh' : G.map.hall ? 'hl' : G.map.temple ? 'tp' : G.map.town2 ? 't2' : G.map.town3 ? 't3' : G.map.kind === 'village' ? 'v' : `${G.zone || 'cave'}:${G.floor}:${G.seed}`;
 function partySeed(code, zone, f) { let h = 2166136261 >>> 0; const str = `${code}|${zone}|${f}|${D.weekNo()}`; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h || 1; }
 function setParty(on, code, send) { G.party = on ? 1 : 0; PT.code = on ? code : ''; PT.send = on ? send : null; PT.acc = {}; if (!on) { AR.gh = {}; if (!G.arena) AR.send = null; } }
 function partyTick(dt) {
@@ -15616,7 +15624,7 @@ function updArena() {
 }
 
 // ---------- 파티(함께 던전) ----------
-const locName = l => !l ? '연결 중' : l === 'v' ? '🏠 마을' : l === 'a' ? '⚔️ 투기장' : l === 't2' ? '⛵ 별빛 항구' : l === 't3' ? '🏛️ 성도' : l === 'tp' ? '⛩️ 신전' : l === 'tp2' ? '⛩️ 항구 대신전' : l === 'sh' ? '⛩️ 대신전' : l === 'hl' ? '🏟️ 전직장' : (() => { const [z, f] = l.split(':'); return `${D.ZONES[z] ? D.ZONES[z].ic : ''} ${f}층`; })();
+const locName = l => !l ? '연결 중' : l === 'tr' ? '⚔️ 시련의 방' : l === 'v' ? '🏠 마을' : l === 'a' ? '⚔️ 투기장' : l === 't2' ? '⛵ 별빛 항구' : l === 't3' ? '🏛️ 성도' : l === 'tp' ? '⛩️ 신전' : l === 'tp2' ? '⛩️ 항구 대신전' : l === 'sh' ? '⛩️ 대신전' : l === 'hl' ? '🏟️ 전직장' : (() => { const [z, f] = l.split(':'); return `${D.ZONES[z] ? D.ZONES[z].ic : ''} ${f}층`; })();
 // ---------- 링크 없이 쓰는 파티: 접속자 목록·공개 파티 ----------
 // 공개 파티 목록(마을 채널로 알린 것)과 받은 초대를 잠깐 모아 둬요.
 let PUBL = {}, INV = [], myPub = '', pubT = 0;
@@ -16896,7 +16904,7 @@ function updHUD() {
   { const tw = GM.isTrick(), sb = $('#bSwap');
     if (sb.hidden === tw) sb.hidden = !tw;
     if (tw) { const m = GM.wMode() === 'rapier' ? '🤺' : '🃏', tx = GM.wMode() === 'rapier' ? '🃏 카드로 전환 (F)' : '🤺 레이피어로 전환 (F)'; if (sb.textContent !== m) sb.textContent = m; if (sb.title !== tx) sb.title = tx; } }
-  const loc = G.arena ? '⚔️ 투기장' : G.map.shrine ? `⛩️ ${D.GODS[G.map.shrine] ? D.GODS[G.map.shrine].n : ''} 대신전` : G.map.hall ? '🏟️ 3차 전직장' : G.map.temple2 ? '⛩️ 항구 대신전' : G.map.town3 ? '🏛️ 성도 아스텔리아' : G.map.temple ? '⛩️ 대신전' : G.map.town2 ? '⛵ 별빛 항구' : G.map.field ? `🌾 바람의 언덕 · 처치 ${G.fieldK || 0}` : G.map.kind === 'village' ? '🏠 마을' : (G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].ic + ' ' : '') + (G.map.boss ? `👑 ${G.floor}층` : G.curse ? `☠️ ${G.floor}층` : `🕯️ ${G.floor}층`) + ` · ${G.floorKills}/${G.floorTotal}`;
+  const loc = G.map.trial ? '⚔️ 시련의 방 · 1:1' : G.arena ? '⚔️ 투기장' : G.map.shrine ? `⛩️ ${D.GODS[G.map.shrine] ? D.GODS[G.map.shrine].n : ''} 대신전` : G.map.hall ? '🏟️ 3차 전직장' : G.map.temple2 ? '⛩️ 항구 대신전' : G.map.town3 ? '🏛️ 성도 아스텔리아' : G.map.temple ? '⛩️ 대신전' : G.map.town2 ? '⛵ 별빛 항구' : G.map.field ? `🌾 바람의 언덕 · 처치 ${G.fieldK || 0}` : G.map.kind === 'village' ? '🏠 마을' : (G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].ic + ' ' : '') + (G.map.boss ? `👑 ${G.floor}층` : G.curse ? `☠️ ${G.floor}층` : `🕯️ ${G.floor}층`) + ` · ${G.floorKills}/${G.floorTotal}`;
   if (loc !== hud.loc) { hud.loc = loc; $('#hLoc').textContent = loc; }
   s.slots.forEach((id, i) => {
     const b = skBtns[i]; if (!b || !id) return;
