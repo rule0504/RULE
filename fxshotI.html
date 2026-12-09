@@ -10638,7 +10638,7 @@ const SHA_CAST = {
   // ── 천지 음양사: 팔괘 태극 천벌 낙뢰 ──
   palgye(e, rec) {
     const s = SK.palgye, sp = spotAt(170), p = G.p;
-    ultFx('palgye', SHC.gold); ultFx('palgye', SHC.gold);
+    ultFx('palgye', SHC.gold);
     G.ents.push({ k: 'shapal', x: sp.x, y: sp.y, t: 0, life: 2.5, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], cnt: s.cnt[e.l], rec, i: 0, tick: 0, land: 0, done: 0 });
     for (let i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y, t: -i * 0.05, life: 0.6, rad: 40 + i * 22, col: i % 2 ? SHC.gold2 : SHC.gold });
     word(p.x, p.y - 40, '팔괘 태극 천벌!', SHC.gold);
@@ -19887,20 +19887,21 @@ function drawEntGround(n, t) {
   }
   if (n.k === 'shapal') {   // 팔괘 태극: 8괘 문양 + 회전 태극 + 룬 고리
     const fade = Math.min(1, n.t / 0.25, (n.life - n.t) / 0.45) || 0; if (fade <= 0) return;
-    const X = q(n.x - camX), Y = q(n.y - camY), R = n.rad * (0.5 + 0.5 * Math.min(1, n.t / 0.4)), rot = n.t * 1.1;
+    const X = q(n.x - camX), Y = q(n.y - camY), R = n.rad * (0.34 + 0.5 * Math.min(1, n.t / 0.4)), rot = n.t * 1.1;
     ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.56);
     ctx.globalAlpha = fade * 0.14; ctx.fillStyle = 'rgba(255,209,102,.45)'; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.fill();
-    FXQ.ring(0, 0, R, R, '#ffd166', 2.2, fade * 0.9);
-    FXQ.ring(0, 0, R * 0.86, R * 0.86, '#fff2b0', 1, fade * 0.5);
-    FXQ.ring(0, 0, R * 0.3, R * 0.3, '#ffe9a8', 1, fade * 0.7);
-    shaTrigram(0, 0, R * 0.7, rot * 0.5, '#ffd166', fade * 0.85);
-    FXQ.ticks(0, 0, R * 0.94, R * 0.94, 24, -rot * 0.4, R * 0.08, '#fff2b0', fade * 0.5, 1);
-    // 태극
-    ctx.save(); ctx.rotate(rot * 1.6); ctx.globalAlpha = fade * 0.95;
-    ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(0, 0, R * 0.24, 0, Math.PI); ctx.fill();
-    ctx.fillStyle = '#2a1a14'; ctx.beginPath(); ctx.arc(0, 0, R * 0.24, Math.PI, 6.283); ctx.fill();
-    ctx.fillStyle = '#2a1a14'; ctx.beginPath(); ctx.arc(0, -R * 0.12, R * 0.12, 0, 6.283); ctx.fill();
-    ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(0, R * 0.12, R * 0.12, 0, 6.283); ctx.fill();
+    FXQ.ring(0, 0, R, R, '#ffd166', 2, fade * 0.9);
+    FXQ.ring(0, 0, R * 0.84, R * 0.84, '#fff2b0', 0.9, fade * 0.45);
+    FXQ.ring(0, 0, R * 0.34, R * 0.34, '#ffe9a8', 0.9, fade * 0.6);
+    shaTrigram(0, 0, R * 0.62, rot * 0.5, '#ffd166', fade * 0.8);
+    FXQ.ticks(0, 0, R * 0.93, R * 0.93, 24, -rot * 0.4, R * 0.07, '#fff2b0', fade * 0.45, 1);
+    // 태극(작게)
+    ctx.save(); ctx.rotate(rot * 1.6); ctx.globalAlpha = fade * 0.9;
+    const tr = R * 0.13;
+    ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(0, 0, tr, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = '#2a1a14'; ctx.beginPath(); ctx.arc(0, 0, tr, Math.PI, 6.283); ctx.fill();
+    ctx.fillStyle = '#2a1a14'; ctx.beginPath(); ctx.arc(0, -tr * 0.5, tr * 0.5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(0, tr * 0.5, tr * 0.5, 0, 6.283); ctx.fill();
     ctx.restore();
     ctx.restore(); ctx.globalAlpha = 1; return;
   }
@@ -20817,32 +20818,34 @@ function drawEntAir(n, t) {
     ctx.globalAlpha = 1; return;
   }
   if (n.k === 'shapal') {   // 나선 용오름 + 거대 황금 천벌 기둥
-    const fade = Math.min(1, n.t / 0.2, (n.life - n.t) / 0.4) || 0; if (fade <= 0) return;
+    const fade = Math.min(1, n.t / 0.2, (n.life - n.t) / 0.45) || 0; if (fade <= 0) return;
     const X = q(n.x - camX), Y = q(n.y - camY), R = n.rad;
-    const grow = Math.min(1, Math.max(0, (n.t - 0.2) / 0.35)), H = 210 * grow;
+    const grow = Math.min(1, Math.max(0, (n.t - 0.18) / 0.34)), H = 168 * grow;
     ctx.save();
-    // 나선 용오름 세 줄기
-    for (let s2 = 0; s2 < 3; s2++) {
+    // 바닥에서 솟는 충격 고리
+    for (let i = 0; i < 3; i++) { const ph = (n.t * 1.2 + i / 3) % 1; if (ph < 0.75) FXQ.ring(X, Y, R * (0.34 + ph * 0.6), R * (0.34 + ph * 0.6) * 0.5, i % 2 ? '#ffd166' : '#fff2b0', 1.8 * (1 - ph), fade * (1 - ph) * 0.8); }
+    // 나선 용오름: 아래는 넓게, 위로 갈수록 좁게 감싸요(세 줄기)
+    for (let sp = 0; sp < 3; sp++) {
       const pts = [];
-      for (let i = 0; i <= 26; i++) {
-        const f = i / 26, th = f * 9 + n.t * 5 + s2 * 2.094, rr = R * (0.72 - f * 0.5);
-        pts.push([X + Math.cos(th) * rr, Y - H * f + Math.sin(th) * rr * 0.22]);
+      for (let i = 0; i <= 30; i++) {
+        const f = i / 30, th = f * 7.5 + n.t * 5.5 + sp * 2.094, rr = R * (0.52 - f * 0.44);
+        pts.push([X + Math.cos(th) * rr, Y - H * Math.pow(f, 0.92) + Math.sin(th) * rr * 0.16]);
       }
-      for (let i = 0; i < 26; i++) {
-        const f = i / 26; ctx.globalAlpha = fade * (0.25 + 0.5 * (1 - f));
-        ctx.strokeStyle = s2 === 1 ? '#fff2b0' : '#ffd166'; ctx.lineWidth = 2.4 * (1 - f * 0.6) + 0.4;
-        ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
-      }
+      FXQ.band(pts, f => (2.6 + 2.2 * (1 - f)) * Math.min(1, grow * 1.6),
+        [[4.5, '#8a6a1a', fade * 0.14], [2.2, '#ffd166', fade * 0.4], [0.9, '#fff2b0', fade * 0.85], [0.3, '#ffffff', fade]]);
     }
-    if (grow > 0.05) {
-      // 기둥(위로 갈수록 가늘게)
-      const pp = []; for (let i = 0; i <= 12; i++) pp.push([X + Math.sin(i * 0.6 + n.t * 6) * 1.6, Y - H * i / 12]);
-      FXQ.band(pp, f => (13 - f * 6) * Math.min(1, grow * 1.4), [[10, '#8a6a1a', fade * 0.12], [5.4, '#ffd166', fade * 0.3], [2.4, '#fff2b0', fade * 0.62], [0.9, '#ffffff', fade * 0.95]]);
-      // 아래로 퍼지는 충격 링
-      for (let i = 0; i < 3; i++) { const ph = (n.t * 1.1 + i / 3) % 1; if (ph < 0.7) FXQ.ring(X, Y, R * (0.4 + ph), R * (0.4 + ph) * 0.5, i % 2 ? '#ffd166' : '#ffffff', 1.6 * (1 - ph), fade * (1 - ph) * 0.7); }
+    if (grow > 0.04) {
+      // 천벌 기둥: 4겹(외곽 금빛 기운 → 본체 → 심 → 백색 중심)
+      const pp = []; for (let i = 0; i <= 14; i++) { const f = i / 14; pp.push([X + Math.sin(f * 7 + n.t * 9) * (1.6 + f * 2), Y - H * f]); }
+      const w0 = Math.min(1, grow * 1.5);
+      FXQ.band(pp, f => (14 - f * 7) * w0, [[13, '#8a5a0a', fade * 0.1], [8, '#ffb21a', fade * 0.26], [4.5, '#ffd166', fade * 0.55], [2.2, '#fff2b0', fade * 0.85], [0.8, '#ffffff', fade]]);
+      // 기둥을 감는 밝은 나선 한 줄기
+      const w2 = []; for (let i = 0; i <= 22; i++) { const f = i / 22, th = f * 10 - n.t * 7; w2.push([X + Math.cos(th) * (7 - f * 4), Y - H * f + Math.sin(th) * 3.5]); }
+      FXQ.band(w2, f => 1.6 * Math.min(1, grow * 2), [[1.6, '#ffffff', fade * 0.5], [0.5, '#ffffff', fade * 0.9]]);
+      FXQ.star(X, Y - H, 26 * Math.min(1, grow * 1.4), { a: fade * 0.9, c1: '#ffffff', c2: '#ffd166', n: 4, rot: n.t * 2.5 });
     }
-    // 떠오르는 금빛 부적 파편
-    for (let i = 0; i < 8; i++) { const ph = ((n.t * 0.9 + i / 8) % 1), a = i * 0.785 + n.t; ctx.globalAlpha = fade * (1 - ph) * 0.9; F(n.x + Math.cos(a) * R * 0.75, n.y - ph * 60 - 4, 1.6, 3.2, i % 2 ? '#ffd166' : '#fff2b0'); }
+    // 떠오르는 금빛 부적 파편 + 잔불
+    for (let i = 0; i < 10; i++) { const ph = ((n.t * 0.8 + i / 10) % 1), a = i * 0.628 + n.t; ctx.globalAlpha = fade * (1 - ph) * 0.85; F(n.x + Math.cos(a) * R * 0.55, n.y - ph * 46 - 4, 1.5, 3, i % 2 ? '#ffd166' : '#fff2b0'); }
     ctx.restore(); ctx.globalAlpha = 1; return;
   }
   if (n.k === 'shadollcrush') {   // 거대 짚인형 + 이중 초승달 + 유리 파편
