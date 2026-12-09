@@ -18067,19 +18067,23 @@ function sumDrawEnt(n, t) {
       ctx.globalAlpha = fade;
     } else {
       const k = Math.min(1, (n.t - 0.62) / 0.12) * Math.min(1, (n.life - n.t) / 0.4);
-      const ex = x + Math.cos(n.a) * 300, ey = y + Math.sin(n.a) * 300;
+      const ex = x + Math.cos(n.a) * 195, ey = y + Math.sin(n.a) * 195;
       const C = ['#ff8a2a', '#7fd0ff', '#7fe0b0'];
       ctx.lineCap = 'round';
       for (let i = 0; i < 3; i++) {
         const off = (i - 1) * 10 * (0.6 + Math.sin(t * 16 + i) * 0.25);
-        ctx.globalAlpha = 0.28 * k; ctx.strokeStyle = C[i]; ctx.lineWidth = 26 - i * 2;
+        ctx.globalAlpha = 0.24 * k; ctx.strokeStyle = C[i]; ctx.lineWidth = 15 - i * 1.5;
         ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY)); ctx.lineTo(q(ex - Math.sin(n.a) * off - camX), q(ey + Math.cos(n.a) * off - camY)); ctx.stroke();
-        ctx.globalAlpha = 0.9 * k; ctx.lineWidth = 13 - i * 1.4;
+        ctx.globalAlpha = 0.95 * k; ctx.lineWidth = 7.5 - i * 0.8;
         ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY)); ctx.lineTo(q(ex - Math.sin(n.a) * off * 0.7 - camX), q(ey + Math.cos(n.a) * off * 0.7 - camY)); ctx.stroke();
       }
-      ctx.globalAlpha = 0.95 * k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+      ctx.globalAlpha = 0.95 * k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY)); ctx.lineTo(q(ex - camX), q(ey - camY)); ctx.stroke();
-      for (let i = 0; i < 4; i++) { const r = 12 + i * 7 + Math.sin(t * 18 + i) * 3; sumRing(x + Math.cos(n.a) * (40 + i * 26), y + Math.sin(n.a) * (40 + i * 26), r, 0.7, t * 2 + i, i % 2 ? '#ffffff' : C[i % 3], 0.4 * k, 26); }
+      for (let i = 0; i < 4; i++) { const r = 12 + i * 7 + Math.sin(t * 18 + i) * 3; sumRing(x + Math.cos(n.a) * (28 + i * 18), y + Math.sin(n.a) * (28 + i * 18), r, 0.7, t * 2 + i, i % 2 ? '#ffffff' : C[i % 3], 0.4 * k, 26); }
+      // 끝점: 프리즘 폭발
+      ctx.globalAlpha = 0.5 * k; ell(ex, ey, 20 + Math.sin(t * 20) * 3, 16, 'rgba(255,255,255,.4)');
+      for (let i = 0; i < 3; i++) sumRing(ex, ey, 14 + i * 9 + Math.sin(t * 14 + i) * 3, 0.8, t * 1.6 + i * 2, C[i], 0.55 * k, 22);
+      for (let i = 0; i < 8; i++) { const a = t * 2 + i * 0.785; F(ex + Math.cos(a) * (16 + (i % 3) * 8), ey + Math.sin(a) * (12 + (i % 3) * 6), 2, 2, i % 2 ? '#ffffff' : C[i % 3]); }
       ctx.globalAlpha = 1;
     }
     return;
