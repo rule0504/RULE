@@ -28207,7 +28207,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 /* 교황 촬영 도우미 */
-window.__CAPVER = 'cap-3';
+window.__CAPVER = 'cap-4';
 window.__cap = {
   R() { return window.__rpg; },
   hideUI() {
@@ -28282,6 +28282,15 @@ window.__cap = {
     return true;
   },
   clearFx() { const G = window.__rpg.G; ['mons','shots','slashes','fx','rings','ents','hz','beams','bolts','zones','strikes','words','texts'].forEach(k => { if (G[k]) G[k].length = 0; }); return true; },
+  save(id, name) {
+    const c = document.getElementById(id);
+    const a = document.createElement('a');
+    a.id = 'dl_' + id; a.href = c.toDataURL('image/png'); a.download = name || 'shot.png';
+    a.textContent = '⬇ ' + (name || id);
+    a.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:1000000;background:#fff;color:#000;padding:8px 12px;font:14px sans-serif;text-decoration:none';
+    document.body.appendChild(a);
+    return (c.width + 'x' + c.height);
+  },
   /* 도시 전경: 게임이 미리 그려 둔 땅 + 실제 오브젝트 그림을 한 장으로 합쳐요 */
   city() {
     const R = window.__rpg, G = R.G, D = R.D, m = G.map;
@@ -28296,7 +28305,7 @@ window.__cap = {
     const objs = m.objs.slice().sort((a, b) => a.y - b.y);
     for (const o of objs) {
       const img = o.img; if (!img) continue;
-      const iw = img.width / 2, ih = img.height / 2;
+      const sc = o.sc || 1, iw = img.width / 2 * sc, ih = img.height / 2 * sc;
       x.drawImage(img, (o.x - iw / 2) * s, 96 + (o.y - ih) * s, iw * s, ih * s);
     }
     // 성문·망루·석상 빛무리
