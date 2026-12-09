@@ -20951,7 +20951,7 @@ function godArtFx(n, t) {
 // =================== 🐾 소환수 · ⚙️ 공학체 그리기 ===================
 const rnd = Math.random;
 const SD_KINDS = { shicrane: 1, shifox: 1, spf: 1, spw: 1, spa: 1, bear: 1, wolf: 1, swraith: 1, turret: 1, drone: 1, mech: 1, homun: 1 };
-const SD_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1, bufuv2: 1 };
+const SD_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1, bufuv2: 1, kamidr: 1, fragb: 1, carpet: 1, cmiss: 1, cflame: 1, catal: 1, napalm: 1, evortex: 1 };
 function sumRing(x, y, R, ry, rot, col, al, seg) {
   ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = 1;
   ctx.beginPath();
@@ -21321,6 +21321,131 @@ function sumDrawEnt(n, t) {
         ctx.beginPath(); ctx.moveTo(q(fx2 - 1.4 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 + 1.4 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 - camX), q(fy2 - h * 0.8 - camY)); ctx.closePath(); ctx.fill();
       }
     }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 자폭 드론(프로펠러 + 코어) ──
+  if (n.k === 'kamidr') {
+    const gg = Math.min(1, (n.t || 0) / 0.2) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.15) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
+    const X = q(x - camX), Y = q(y - camY), bob = Math.sin(t * 9 + (n.slot || 0)) * 1.2;
+    ctx.globalAlpha = gg * 0.35; ell(x, y - 1, 9, 3, 'rgba(111,200,255,.5)');
+    // 프로펠러(회전 잔상)
+    ctx.globalAlpha = gg * (0.5 + Math.sin(t * 40) * 0.2);
+    ctx.strokeStyle = '#bfeaff'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(X - 8, Y - 8 + bob); ctx.lineTo(X + 8, Y - 8 + bob); ctx.stroke();
+    ctx.globalAlpha = gg * 0.8; F(x - 1, y - 11 + bob, 2, 3, '#9ad0ff');
+    // 몸체 + 코어
+    ctx.globalAlpha = gg;
+    F(x - 4, y - 7 + bob, 8, 5, '#2f4a6a'); F(x - 3, y - 7 + bob, 6, 1.5, '#8fd4ff');
+    F(x - 2, y - 5 + bob, 4, 2.4, '#e9fbff'); F(x - 0.6, y - 4.4 + bob, 1.4, 1.4, '#ffffff');
+    F(x - 6, y - 6 + bob, 2, 1.4, '#5a7a99'); F(x + 4, y - 6 + bob, 2, 1.4, '#5a7a99');
+    F(x - 1, y - 2 + bob, 2, 2, '#3a6a9a');
+    // 위험 경고
+    if (Math.floor(t * 8 + (n.slot || 0)) % 2) { F(x - 1.2, y - 9.4 + bob, 2.4, 1.6, '#ff5a3a'); }
+    // 꼬리 불티
+    for (let i = 0; i < 2; i++) F(x - (n.face || 1) * (5 + i * 2), y - 3 + bob - i, 1, 1, i ? '#ffd166' : '#6fc8ff');
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 드론 파편 연쇄 폭발 ──
+  if (n.k === 'fragb') {
+    if ((n.delay || 0) > 0) { ctx.globalAlpha = 1; return; }
+    const gg = Math.min(1, (n.t || 0) / 0.06); if (!n.done) { ctx.globalAlpha = 1; return; }
+    ctx.globalAlpha = 0.85; FXQ.star(x, y - 2, 14, { a: 0.9, c1: '#ffffff', c2: '#8fd4ff', n: 4, rot: t * 6 });
+    ctx.globalAlpha = 0.5; ell(x, y - 2, 10 + gg * 4, 6, 'rgba(191,234,255,.6)');
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 군집 융단 폭격: 목표 구역 표식 ──
+  if (n.k === 'carpet') {
+    const gg = Math.min(1, (n.t || 0) / 0.15) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.25) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
+    ctx.globalAlpha = gg * 0.7;
+    sumRing(x, y, n.rad * 1.02, 0.56, t * 0.6, '#ff9a4a', 0.8 * gg, 32);
+    sumRing(x, y, n.rad * 0.66, 0.56, -t * 0.9, '#ffd166', 0.6 * gg, 24);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + t * 0.4, r = n.rad * 0.7;
+      F(x + Math.cos(a) * r - 0.8, y + Math.sin(a) * r * 0.56 - 0.8, 1.6, 1.6, i % 2 ? '#fff2b0' : '#ffb07a'); }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 융단 폭격 미사일(사선 낙하) ──
+  if (n.k === 'cmiss') {
+    const k = Math.min(1, (n.t || 0) / (n.life || 0.33));
+    const px = (n.sx || x) + ((n.tx || x) - (n.sx || x)) * k, py = (n.sy || y) + ((n.ty || y) - (n.sy || y)) * k - Math.sin(k * 3.14) * 6;
+    const ang = Math.atan2((n.ty || y) - (n.sy || y), (n.tx || x) - (n.sx || x));
+    // 연기·불꽃 꼬리
+    for (let i = 1; i <= 4; i++) {
+      ctx.globalAlpha = 0.5 * (1 - i / 5);
+      ell(px - Math.cos(ang) * i * 5, py - Math.sin(ang) * i * 5, 3.4 - i * 0.42, 2.6 - i * 0.3, i < 3 ? 'rgba(200,200,210,.6)' : 'rgba(255,150,80,.6)');
+    }
+    ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(q(px - camX), q(py - camY)); ctx.rotate(ang + Math.PI / 2);
+    ctx.fillStyle = '#cfd6e4'; ctx.fillRect(-1.8, -5, 3.6, 8);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-0.8, -5, 1.6, 4);
+    ctx.fillStyle = '#ff7a3a'; ctx.fillRect(-1.8, 3, 3.6, 2.4);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(-0.8, 4, 1.6, 1.6);
+    ctx.restore(); ctx.globalAlpha = 1; return;
+  }
+  // ── 네이팜 화염 장판/불꽃 혀 ──
+  if (n.k === 'cflame' || n.k === 'napalm') {
+    const gg = Math.min(1, (n.t || 0) / 0.18) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.35) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
+    const R2 = n.rad || 30;
+    ctx.globalAlpha = gg * 0.5;
+    ell(x, y, R2, R2 * 0.55, 'rgba(90,30,10,.45)', '#7a2a10', 1);
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * 6.283 + Math.sin(t * 2 + i) * 0.3, r = R2 * (0.18 + (i % 3) * 0.24);
+      const fx2 = x + Math.cos(a) * r, fy2 = y + Math.sin(a) * r * 0.55;
+      const hh = (7 + (i % 4) * 5) * (0.7 + Math.sin(t * 9 + i * 1.7) * 0.3);
+      ctx.globalAlpha = gg * 0.75; F(fx2 - 2.6, fy2 - hh, 5.2, hh, '#e2462c');
+      ctx.globalAlpha = gg * 0.85; F(fx2 - 1.6, fy2 - hh * 0.72, 3.2, hh * 0.72, '#ff8a2a');
+      ctx.globalAlpha = gg; F(fx2 - 0.8, fy2 - hh * 0.42, 1.6, hh * 0.42, '#ffd166');
+      F(fx2 - 0.5, fy2 - hh * 0.2, 1, hh * 0.2, '#fff2b0');
+    }
+    // 지면 균열
+    ctx.globalAlpha = gg * 0.5; ctx.strokeStyle = '#3a1a10'; ctx.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4;
+      ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY));
+      ctx.lineTo(q(x + Math.cos(a) * R2 * 0.8 - camX), q(y + Math.sin(a) * R2 * 0.5 - camY)); ctx.stroke(); }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 촉매 연금진(8각) ──
+  if (n.k === 'catal') {
+    const gg = Math.min(1, (n.t || 0) / 0.18) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.35) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
+    const grow = Math.min(1, (n.t || 0) / 0.4), R2 = (n.rad || 80) * 0.92 * grow;
+    ctx.globalAlpha = gg * 0.55;
+    sumRing(x, y, R2, 0.56, t * 0.5, '#c8e86a', 0.9 * gg, 48);
+    sumRing(x, y, R2 * 0.7, 0.56, -t * 0.85, '#8fbf4a', 0.6 * gg, 32);
+    ctx.globalAlpha = gg * 0.75;
+    for (let i = 0; i < 8; i++) {
+      const a1 = i / 8 * 6.283 + t * 0.3, a2 = a1 + 2.356;
+      ctx.strokeStyle = i % 2 ? '#e9ffb0' : '#8fbf4a'; ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(q(x + Math.cos(a1) * R2 - camX), q(y + Math.sin(a1) * R2 * 0.56 - camY));
+      ctx.lineTo(q(x + Math.cos(a2) * R2 - camX), q(y + Math.sin(a2) * R2 * 0.56 - camY)); ctx.stroke();
+      const nx2 = x + Math.cos(a1) * R2, ny2 = y + Math.sin(a1) * R2 * 0.56;
+      F(nx2 - 1.4, ny2 - 1.4, 2.8, 2.8, i % 2 ? '#ffffff' : '#e9ffb0');
+      if ((n.t || 0) < 0.62) F(nx2 - 0.8, ny2 - 4 - Math.sin(t * 6 + i) * 2, 1.6, 3, '#c8e86a');
+    }
+    if (n.lit) {
+      ctx.globalAlpha = gg * 0.55;
+      ell(x, y - 2, R2 * 0.8, R2 * 0.45, 'rgba(200,232,106,.35)');
+      for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + t * 2, r = R2 * (0.3 + (i % 3) * 0.2);
+        FXQ.star(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5, 5, { a: gg * 0.8, c1: '#ffffff', c2: '#c8e86a', n: 4, rot: t * 4 + i }); }
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 3원소 소용돌이 영역 ──
+  if (n.k === 'evortex') {
+    const gg = Math.min(1, (n.t || 0) / 0.2) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.4) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
+    const R2 = (n.rad || 40), C = ['#ff8a2a', '#7fd0ff', '#7fe0b0'];
+    ctx.globalAlpha = gg * 0.45;
+    ell(x, y - 2, R2 * 0.95, R2 * 0.55, 'rgba(200,240,255,.25)', '#bfeaff', 1);
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = gg * 0.6;
+      sumRing(x, y, R2 * (0.42 + i * 0.22), 0.55, t * (1.1 + i * 0.4) * (i % 2 ? -1 : 1), C[i], 0.7 * gg, 28);
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = t * 2.2 + i / 9 * 6.283, r = R2 * (0.3 + (i % 3) * 0.22);
+      ctx.globalAlpha = gg * (0.6 + Math.sin(t * 6 + i) * 0.25);
+      F(x + Math.cos(a) * r - 1, y - 4 + Math.sin(a) * r * 0.55 - 1, 2, 2, C[i % 3]);
+    }
+    for (let i = 0; i < 3; i++) { const a = t * 1.6 + i * 2.094;
+      ctx.globalAlpha = gg * 0.9; F(x + Math.cos(a) * R2 * 0.7 - 1.4, y - 6 + Math.sin(a) * R2 * 0.4 - 1.4, 2.8, 2.8, C[i]); }
     ctx.globalAlpha = 1; return;
   }
   // ── 전술 궤도 폭격 ──
