@@ -9669,12 +9669,12 @@ function wbAstra(m, dt) {
     const a0 = Math.atan2(p.y - 10 - m.y, p.x - m.x), span = 0.34 + ph * 0.06, n = 4 + ph;
     const col = ph >= 3 ? '#ffd0f0' : '#9fe0ff';
     word(m.x, m.y - 74, '별빛 브레스!', col); sfx('zap');
-    hz({ shape: 'arc', x: m.x, y: m.y - 10, r: 230, a: a0, span, warn: 1.05, dmg: wbDm(m, 1.15), col, fx: h => {
+    hz({ shape: 'arc', x: m.x, y: m.y - 10, r: 196, a: a0, span, warn: 1.05, dmg: wbDm(m, 1.15), col, fx: h => {
       for (let i = 0; i < n; i++) {
         const a = a0 - span * 0.9 + (i / Math.max(1, n - 1)) * span * 1.8;
         const len = 210 + rnd() * 30, x1 = m.x + Math.cos(a) * len, y1 = m.y - 10 + Math.sin(a) * len;
         G.beams.push({ x0: m.x, y0: m.y - 12, x1, y1, t: i * 0.02, life: 0.34, col: i % 2 ? '#ffffff' : col, w: 9 - i * 0.5 });
-        for (let k = 0; k < 7; k++) { const t2 = k / 7; G.fx.push({ x: m.x + (x1 - m.x) * t2, y: m.y - 10 + (y1 - m.y) * t2, z: 12, vx: Math.cos(a) * 40, vy: Math.sin(a) * 30, vz: 40 + rnd() * 50, col: k % 2 ? col : '#ffffff', t: 0, life: 0.4, g: 0, sz: 1.6 }); }
+        for (let k = 0; k < 5; k++) { const t2 = k / 5; G.fx.push({ x: m.x + (x1 - m.x) * t2, y: m.y - 10 + (y1 - m.y) * t2, z: 12, vx: Math.cos(a) * 40, vy: Math.sin(a) * 30, vz: 40 + rnd() * 50, col: k % 2 ? col : '#ffffff', t: 0, life: 0.4, g: 0, sz: 1.6 }); }
       }
       G.shake = 9; G.flash = { x: m.x, y: m.y - 20, t: 0.3, r: 130 }; sfx('thunder');
     } });
@@ -9721,7 +9721,7 @@ function wbInferno(m, dt) {
       hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 38, warn: 1.25 + i * 0.16, dmg: wbDm(m, 1.35), col: '#ff6a2a', fx: h => {
         G.beams.push({ x0: h.x + 30, y0: h.y - 260, x1: h.x, y1: h.y - 2, t: 0, life: 0.26, col: '#ffb347', w: 18 });
         G.beams.push({ x0: h.x + 30, y0: h.y - 260, x1: h.x, y1: h.y - 2, t: 0.04, life: 0.28, col: '#ffffff', w: 6 });
-        for (let k = 0; k < 18; k++) { const a = rnd() * 6.283, v = 90 + rnd() * 160; G.fx.push({ x: h.x, y: h.y, z: 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: 70 + rnd() * 90, col: k % 3 ? '#ff8a2a' : '#ffd166', t: 0, life: 0.6, g: 1, sz: 2 }); }
+        for (let k = 0; k < 12; k++) { const a = rnd() * 6.283, v = 90 + rnd() * 160; G.fx.push({ x: h.x, y: h.y, z: 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: 70 + rnd() * 90, col: k % 3 ? '#ff8a2a' : '#ffd166', t: 0, life: 0.6, g: 1, sz: 2 }); }
         G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.45, rad: 60, col: '#ffd166' });
         G.zones.push({ k: 'lava', el: 'fire', col: '#ff8a2a', x: h.x, y: h.y + 4, rad: 34, dps: wbDm(m, 0.22), t: 2.6, life: 2.6, tick: 0, rec: null });
         G.shake = 12; G.flash = { x: h.x, y: h.y - 12, t: 0.3, r: 120 }; sfx('boom');
@@ -9747,8 +9747,8 @@ function wbInferno(m, dt) {
     m.wb3 = ph >= 3 ? 8.4 : 10.2;
     word(m.x, m.y - 84, '지옥불 파동!', '#ff8a2a'); sfx('fire');
     for (let w = 0; w < 2; w++) {
-      for (let i = 0; i < 12; i++) {
-        const a = i * 6.283 / 12 + w * 0.26, sp = 62 + w * 34;
+      for (let i = 0; i < 9; i++) {
+        const a = i * 6.283 / 9 + w * 0.26, sp = 62 + w * 34;
         G.shots.push({ k: 'fire', x: m.x + Math.cos(a) * 18, y: m.y - 34 + Math.sin(a) * 12, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, spd: sp, dmg: wbDm(m, 0.55), life: 3.4, r: 5, z: 12, own: 'm', col: '#ff8a2a' });
       }
     }
@@ -9765,7 +9765,7 @@ function wbKronos(m, dt) {
   if (m.wb1 <= 0) {
     m.wb1 = ph >= 3 ? 8 : 9.4;
     word(m.x, m.y - 80, '시간 감속 파동!', '#ffe08a'); sfx('vessel');
-    hz({ shape: 'circle', x: m.x, y: m.y - 6, r: 150, warn: 1.35, dmg: wbDm(m, 0.8), col: '#ffe08a', slow: 1.8, after: 0.4, fx: h => {
+    hz({ shape: 'circle', x: m.x, y: m.y - 6, r: 132, warn: 1.35, dmg: wbDm(m, 0.8), col: '#ffe08a', slow: 1.8, after: 0.4, fx: h => {
       for (let i = 0; i < 22; i++) { const a = i * 0.285; G.fx.push({ x: h.x + Math.cos(a) * h.r * 0.9, y: h.y + Math.sin(a) * h.r * 0.65, z: 3, vx: 0, vy: 0, vz: 26 + rnd() * 20, col: i % 2 ? '#ffe08a' : '#ffffff', t: 0, life: 0.55, g: 0, sz: 1.5 }); }
       G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.6, rad: h.r + 20, col: '#ffe08a' });
       G.rings.push({ x: h.x, y: h.y, t: 0.1, life: 0.5, rad: h.r * 0.66, col: '#ffffff' });
@@ -13456,7 +13456,7 @@ function drawWb(m, t) {
     ctx.restore();
     for (let i = 0; i < 4; i++) { const a = t * 0.6 + i * 1.57; F(m.x + Math.cos(a) * 44 - 0.7, m.y - 78 + Math.sin(a) * 44 - 0.7, 1.6, 1.6, '#ffe08a'); }
   } else if (m.k === 'wbinferno') {
-    for (let i = 0; i < 8; i++) { const a = t * 0.7 + i * 0.785, rr = 44 + ((t * 12 + i * 9) % 18); F(m.x + Math.cos(a) * rr - 1, m.y - 40 - ((t * 26 + i * 13) % 70) + Math.sin(a) * 6, 1.8, 1.8, i % 2 ? '#ffb347' : '#ff6a2a'); }
+    for (let i = 0; i < 5; i++) { const a = t * 0.7 + i * 1.256, rr = 44 + ((t * 12 + i * 9) % 18); F(m.x + Math.cos(a) * rr - 1, m.y - 40 - ((t * 26 + i * 13) % 70) + Math.sin(a) * 6, 1.8, 1.8, i % 2 ? '#ffb347' : '#ff6a2a'); }
   }
   // 몸통
   const sc = 1 + (ph === 2 ? 0.03 : ph >= 3 ? 0.08 : 0);   // 페이즈가 오를수록 덩치도 커져요
