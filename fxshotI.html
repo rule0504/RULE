@@ -11633,8 +11633,10 @@ NC.timestop = (e, rec) => {
 };
 NC.chronoblade = (e, rec) => {
   const s = SK.chronoblade, p = G.p, n = s.cnt[e.l], { ax, ay, b } = _aim(200);
-  const tg = _nearest(p.x, p.y, 230);
-  const dist = Math.max(56, Math.min(124, tg ? Math.hypot(tg.x - p.x, tg.y - p.y) : 116));
+  // 조준한 쪽(정면 부채꼴)에 있는 적을 노려요 — 없으면 조준점으로
+  let tg = null, bd = 1e9;
+  for (const m of G.mons) { if (!foeOk(m)) continue; const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > 230) continue; if ((dx * ax + dy * ay) / d < 0.45) continue; if (d < bd) { bd = d; tg = m; } }
+  const dist = Math.max(56, Math.min(124, tg ? bd : 116));
   const tx = tg ? tg.x : p.x + ax * dist, ty = tg ? tg.y : p.y + ay * dist;
   const ang0 = Math.atan2(ty - 10 - (p.y - 6), tx - p.x);
   ultFx('chronoblade', '#ffd84d');
@@ -15671,7 +15673,14 @@ ART.slowPillar = { raw: 1, d(n, t, fd) {   // 슬로우 필드: 성당 기둥이
     ctx.beginPath(); ctx.ellipse(q(m.x - camX), q(m.y - 6 - camY), (m.r + 2) * 0.95, (m.r + 2) * 0.42, 0.18 + Math.sin(t + m.x) * 0.06, 0, 6.283); ctx.stroke();
     ctx.globalAlpha = al * 0.32; ctx.strokeStyle = '#e0d0ff'; ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.ellipse(q(m.x - camX), q(m.y - 6 - camY), (m.r + 3.4) * 1.05, (m.r + 3.4) * 0.5, -0.2, 0, 6.283); ctx.stroke();
-    if (!cut) wordText('SLOW', m.x, m.y - m.r - 12, '#e2d4ff');
+    if (!cut) {
+      const tx2 = q(m.x - camX), ty2 = q(m.y - m.r - 13 - camY);
+      ctx.globalAlpha = al * 0.72; ctx.fillStyle = '#2a1d40';
+      ctx.fillRect(tx2 - 8.5, ty2 - 3.4, 17, 6.8);
+      ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#c9a8ff'; ctx.lineWidth = 0.45;
+      ctx.strokeRect(tx2 - 8.5, ty2 - 3.4, 17, 6.8);
+      wordText('SLOW', m.x, m.y - m.r - 13, '#e2d4ff');
+    }
     else for (let j = 0; j < 4; j++) { const a3 = ang0 + (j - 1.5) * 0.3, rr = R * (0.35 + j * 0.1);
       FXQ.shard(m.x + Math.cos(a3) * rr * 0.5, m.y - 6 + Math.sin(a3) * rr * 0.3, a3, 4, 1.4, j % 2 ? '#ffd84d' : '#e0d0ff', al * 0.7); }
   }
