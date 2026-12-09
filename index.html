@@ -16911,28 +16911,25 @@ ART.reqArc = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 1단계: 전장을 �
   const a = n.a || 0, L = n.len || 240, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.09), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.2));
   const f = fd * fade;
   ctx.save(); ctx.translate(X, Y - q(10)); ctx.rotate(a);
-  const Rr = Math.min(L * 0.95, 108) * k, span = 1.24;
+  const Rr = Math.min(L * 0.6, 84) * k, span = 1.22;
   for (let i = 0; i < 9; i++) {   // 후방 수평 속도선
-    const yy = (i - 4) * L * 0.05, ln = Math.min(L * (0.24 + FXQ.hs(i, 4.2) * 0.22), 96) * k, al = f * (0.34 + (i % 3) * 0.18);
-    FXQ.band(FXQ.seg(-L * 0.22 * k - ln, yy, -L * 0.1 * k, yy * 1.05, 3), u => 0.9 * (1 - u * 0.65) + 0.18,
-      [[0.8, '#ff6a12', al * 0.5], [0.3, i % 2 ? '#ffd166' : '#fff6d0', al]]);
+    const yy = (i - 4) * Math.min(L * 0.05, 8), ln = Math.min(L * (0.26 + FXQ.hs(i, 4.2) * 0.2), 88) * k, al = f * (0.3 + (i % 3) * 0.16);
+    FXQ.band(FXQ.seg(-L * 0.16 * k - ln, yy, -L * 0.06 * k, yy * 1.04, 3), u => 0.8 * (1 - u * 0.6) + 0.16,
+      [[0.6, '#ff6a12', al * 0.5, 1.4], [0.2, i % 2 ? '#ffd166' : '#fff6d0', al, 0.6]]);
   }
-  const ARC = [], hw = u => Rr * 0.3 * Math.pow(Math.sin(Math.PI * u), 0.62) + 1.4;
+  const ARC = [], hw = u => Rr * 0.3 * Math.pow(Math.sin(Math.PI * u), 0.62) + 0.9;
   for (let i = 0; i <= 30; i++) { const th = -span + i * (span * 2 / 30); ARC.push([Math.cos(th) * Rr, Math.sin(th) * Rr]); }
-  FXQ.band(ARC, u => hw(u) * 1.5, [[2.2, '#c8340c', f * 0.24]]);   // 겉불꽃 잔광
-  FXQ.band(ARC, u => hw(u), [[1.9, '#ff3a08', f * 0.95], [1.15, '#ff7a1a', f * 0.95], [0.6, '#ffc23a', f * 0.95], [0.16, '#fffbe6', f]]);
-  const IN = ARC.map(p2 => [p2[0] * 0.84, p2[1] * 0.84]);
-  FXQ.band(IN, u => hw(u) * 0.32 + 0.5, [[1.2, '#ffd166', f * 0.4], [0.42, '#ffffff', f * 0.95]]);   // 안쪽 백열 날
+  FXQ.band(ARC, hw, [[0.4, '#c8340c', f * 0.22, 1.1], [0, '#ff3a08', f * 0.95, 0.84], [0, '#ff8a1e', f * 0.95, 0.5], [0, '#ffd166', f * 0.95, 0.26], [0, '#fffbe6', f, 0.09]]);
   for (let w2 = 0; w2 < 2; w2++) {   // 호 바깥으로 타오르는 불꽃 혀
     const pts = [];
-    for (let i = 0; i <= 24; i++) { const th = -span + i * (span * 2 / 24), fl = Math.sin(t * 20 + i * 1.1 + w2 * 2.1) * (2.7 - w2) ; pts.push([Math.cos(th) * (Rr + hw(i / 24) * (0.85 + w2 * 0.25) + fl), Math.sin(th) * (Rr + hw(i / 24) * (0.85 + w2 * 0.25) + fl)]); }
-    FXQ.band(pts, u => (5.0 - w2 * 2.0) * Math.pow(Math.sin(Math.PI * u), 0.7) + 0.4, [[0.8, '#ff3a08', f * 0.3], [0.35, w2 ? '#ffb347' : '#ff7a1a', f * 0.85], [0, '#ffe8a0', f * 0.7]]);
+    for (let i = 0; i <= 26; i++) { const th = -span + i * (span * 2 / 26), rr = Rr + hw(i / 26) * (0.9 + w2 * 0.3) + Math.sin(t * 20 + i * 1.1 + w2 * 2.1) * (1.6 - w2 * 0.6); pts.push([Math.cos(th) * rr, Math.sin(th) * rr]); }
+    FXQ.band(pts, u => (2.0 - w2 * 0.7) * Math.pow(Math.sin(Math.PI * u), 0.7) + 0.3, [[0.4, '#ff3a08', f * 0.3, 1.3], [0.12, w2 ? '#ffb347' : '#ff7a1a', f * 0.85, 0.6], [0, '#ffe8a0', f * 0.7, 0.22]]);
   }
-  for (const sg of [-1, 1]) { const th = sg * span; FXQ.star(Math.cos(th) * Rr, Math.sin(th) * Rr, 9 * k, { a: f * 0.9, c1: '#ffffff', c2: '#ffb347', n: 6, rot: t * 3 }); }
-  for (let i = 0; i < 12; i++) { const u = 0.1 + i * 0.073, th = -span + u * span * 2, rr2 = Rr + hw(u) * 1.2; FXQ.star(Math.cos(th) * rr2, Math.sin(th) * rr2, 1.8, { a: f * 0.8 * (0.55 + Math.sin(t * 9 + i) * 0.45), c1: '#ffffff', c2: '#ffd166', n: 4, rot: i + t * 2 }); }
+  for (const sg of [-1, 1]) { const th = sg * span; FXQ.star(Math.cos(th) * Rr, Math.sin(th) * Rr, 8 * k, { a: f * 0.9, c1: '#ffffff', c2: '#ffb347', n: 6, rot: t * 3 }); }
+  for (let i = 0; i < 12; i++) { const u = 0.1 + i * 0.073, th = -span + u * span * 2, rr2 = Rr + hw(u) * 1.15; FXQ.star(Math.cos(th) * rr2, Math.sin(th) * rr2, 1.6, { a: f * 0.8 * (0.55 + Math.sin(t * 9 + i) * 0.45), c1: '#ffffff', c2: '#ffd166', n: 4, rot: i + t * 2 }); }
   ctx.restore();
   const ex = X + Math.cos(a) * L * 0.97, ey = Y - q(10) + Math.sin(a) * L * 0.97;
-  FXQ.star(ex, ey, 15 * k, { a: f * 0.9, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t * 4 });
+  FXQ.star(ex, ey, 13 * k, { a: f * 0.9, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t * 4 });
 } };
 ART.reqBoom = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 2단계: 궤적 위 볼륨 화염 구름 + 백열 코어 + 충격파
   const R = n.r || 46, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.12), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.22));
@@ -16964,7 +16961,7 @@ ART.reqPillar = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 3단계: 진혼 �
     ctx.beginPath(); ctx.ellipse(X + Math.cos(a2) * R * 0.45, Y - R * 0.08 + Math.sin(a2) * R * 0.2, rr, rr * 0.68, 0, 0, 6.283); ctx.fill();
   }
   const col = []; for (let i = 0; i <= 12; i++) { const u = i / 12; col.push([Math.sin(t * 1.4 + u * 2.2) * (1.2 + u * 1.4), -H * (0.95 * u) + q(1)]); }
-  FXQ.band(col, u => (R * 0.3) * (1 - Math.pow(u, 0.8) * 0.86) + 1.2, [[2.4, '#c8340c', f * 0.26], [1.2, '#ff6a12', f * 0.95], [0.55, '#ffc23a', f * 0.95], [0.16, '#fffbe6', f]]);
+  FXQ.band(col, u => (R * 0.17) * (1 - Math.pow(u, 0.8) * 0.86) + 1.2, [[1.5, '#c8340c', f * 0.26], [1.3, '#ff6a12', f * 0.95], [0.62, '#ffc23a', f * 0.95], [0.2, '#fffbe6', f]]);
   for (let s2 = 0; s2 < 2; s2++) {   // 나선 화염 기류
     const pts = [];
     for (let i = 0; i <= 34; i++) { const u = i / 34, th = s2 * Math.PI + u * 7.6 + t * 2.8, rr = R * 0.34 * (1 - u * 0.7) + 2; pts.push([Math.cos(th) * rr, -H * u * 0.92 + Math.sin(th) * rr * 0.16 + q(1)]); }
