@@ -17013,7 +17013,7 @@ function mini(c, G) {
   if (G.ar && (G.arena || G.party || G.town)) for (const k in G.ar.gh) { const g = G.ar.gh[k]; if (!g.ghost.dead) dot(g.ghost.x, g.ghost.y, G.arena ? '#ff5d6c' : '#8fe07a', 1); }
   dot(G.p.x, G.p.y, '#ffffff', 1);
 }
-return { setup, resize, draw, view, mini, curtainPhase, art: ART };
+return { setup, resize, draw, view, mini, curtainPhase, art: ART, wbArt, drawWb, drawWbPortal };
 })();
 
 </script>
@@ -20023,7 +20023,7 @@ function updHUD() {
   { const tw = GM.isTrick(), sb = $('#bSwap');
     if (sb.hidden === tw) sb.hidden = !tw;
     if (tw) { const m = GM.wMode() === 'rapier' ? '🤺' : '🃏', tx = GM.wMode() === 'rapier' ? '🃏 카드로 전환 (F)' : '🤺 레이피어로 전환 (F)'; if (sb.textContent !== m) sb.textContent = m; if (sb.title !== tx) sb.title = tx; } }
-  const loc = G.map.trial ? '⚔️ 시련의 방 · 1:1' : G.arena ? '⚔️ 투기장' : G.map.shrine ? `⛩️ ${D.GODS[G.map.shrine] ? D.GODS[G.map.shrine].n : ''} 대신전` : G.map.hall ? '🏟️ 3차 전직장' : G.map.temple2 ? '⛩️ 항구 대신전' : G.map.town3 ? '🏛️ 성도 아스텔리아' : G.map.temple ? '⛩️ 대신전' : G.map.town2 ? '⛵ 별빛 항구' : G.map.field ? `🌾 바람의 언덕 · 처치 ${G.fieldK || 0}` : G.map.kind === 'village' ? '🏠 마을' : (G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].ic + ' ' : '') + (G.map.boss ? `👑 ${G.floor}층` : G.curse ? `☠️ ${G.floor}층` : `🕯️ ${G.floor}층`) + ` · ${G.floorKills}/${G.floorTotal}`;
+  const loc = G.map.wb ? `🌌 월드보스 · ${(GM.wbInfo().boss || {}).n || ''}` : G.map.trial ? '⚔️ 시련의 방 · 1:1' : G.arena ? '⚔️ 투기장' : G.map.shrine ? `⛩️ ${D.GODS[G.map.shrine] ? D.GODS[G.map.shrine].n : ''} 대신전` : G.map.hall ? '🏟️ 3차 전직장' : G.map.temple2 ? '⛩️ 항구 대신전' : G.map.town3 ? '🏛️ 성도 아스텔리아' : G.map.temple ? '⛩️ 대신전' : G.map.town2 ? '⛵ 별빛 항구' : G.map.field ? `🌾 바람의 언덕 · 처치 ${G.fieldK || 0}` : G.map.kind === 'village' ? '🏠 마을' : (G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].ic + ' ' : '') + (G.map.boss ? `👑 ${G.floor}층` : G.curse ? `☠️ ${G.floor}층` : `🕯️ ${G.floor}층`) + ` · ${G.floorKills}/${G.floorTotal}`;
   if (loc !== hud.loc) { hud.loc = loc; $('#hLoc').textContent = loc; }
   s.slots.forEach((id, i) => {
     const b = skBtns[i]; if (!b || !id) return;
