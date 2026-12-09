@@ -1213,6 +1213,31 @@ const ICONS = {
   fleuret(p) { for (const y of [3, 6, 9, 12]) { p.line(1, y + 1, 11, y - 1, y % 2 ? '#ffb3d9' : '#ffe08a'); p.set(12, y - 1, '#ffffff'); } p.line(2, 14, 4, 12, '#e8c060'); p.disc(3, 13, 1, '#c8a040'); p.outline(OUT); },
   decoy(p) { p.rect(4, 2, 8, 2, '#2a2230'); p.rect(5, 1, 6, 1, '#3a3040'); p.ell(8, 5, 2.2, 1.4, '#e8d8f0'); for (let y = 7; y < 14; y++) { const w = 3 + Math.floor((y - 7) / 2); p.rect(8 - w, y, w * 2, 1, y % 3 ? '#4a3a6a' : '#6a5a8a'); } p.set(4, 8, '#ff8fa8'); p.set(12, 9, '#ff8fa8'); p.outline(OUT); },
   pilfer(p) { p.line(2, 13, 8, 5, '#e8c060'); p.line(3, 14, 9, 6, '#fff2b8'); p.set(9, 4, '#ffffff'); p.rect(1, 12, 3, 2, '#5a3a4a'); p.disc(11, 10, 3.2, '#ffd166'); p.set(10, 9, '#fff6d0'); p.set(12, 12, '#c8a040'); p.outline(OUT); },
+  sumbolt(p) {   // 소환 화살: 발바닥 문양 + 청록 화살
+    p.disc(6, 9, 3.2, '#7fd0ff'); p.disc(6, 9, 1.8, '#e9fbff'); p.set(5, 8, '#ffffff');
+    for (const [x, y] of [[2, 4], [5, 2], [9, 2], [12, 4]]) p.disc(x, y, 1.3, '#9fe6ff');
+    p.line(8, 14, 14, 3, '#7fd0ff'); p.line(9, 14, 15, 4, '#ffffff'); p.set(14, 2, '#ffffff'); p.outline(OUT);
+  },
+  spirit(p) {   // 삼정령: 불·물·바람 세 구슬
+    p.disc(8, 8, 3, '#ffffff'); p.set(8, 7, '#fff2b0');
+    for (const [x, y, c] of [[4, 4, '#ff8a2a'], [12, 5, '#7fd0ff'], [8, 13, '#7fe0b0']]) { p.disc(x, y, 2.4, c); p.set(x - 1, y - 1, '#ffffff'); }
+    p.set(2, 10, '#ffd166'); p.set(14, 11, '#bfeaff'); p.set(5, 14, '#e9fff4'); p.outline(OUT);
+  },
+  turret(p) {   // 포탑: 받침 + 총신 + 청록 렌즈
+    p.rect(4, 12, 8, 2, '#4a5a70'); p.rect(3, 13, 10, 1, '#2f3a4a'); p.rect(5, 9, 6, 3, '#6a7a96');
+    p.rect(8, 6, 6, 3, '#8fa4c0'); p.rect(13, 7, 2, 1, '#cfd8e8'); p.rect(9, 5, 2, 2, '#6fc8ff'); p.set(9, 5, '#ffffff');
+    p.rect(5, 8, 1, 1, '#6fc8ff'); p.outline(OUT);
+  },
+  bomb(p) {   // 폭탄: 둥근 몸통 + 심지 + 불꽃
+    p.disc(7, 10, 4.6, '#2a2a34'); p.disc(6, 9, 2.2, '#4a4a58'); p.set(5, 8, '#8a8a9a');
+    p.rect(7, 2, 2, 4, '#8a6a3a'); p.set(9, 1, '#ffd166'); p.set(10, 0, '#ff8a2a'); p.set(11, 1, '#fff2b0');
+    p.rect(3, 13, 8, 1, '#111018'); p.set(7, 14, '#ff7a3a'); p.outline(OUT);
+  },
+  flask(p) {   // 연금 플라스크: 둥근 유리 + 초록 액체
+    p.rect(7, 1, 2, 4, '#b8c8b8'); p.rect(6, 1, 4, 1, '#8a9a8a'); p.disc(8, 9, 5, '#cfe0d0');
+    p.disc(8, 10, 4, '#8fd06a'); p.rect(4, 6, 8, 1, '#e9ffb0'); p.set(6, 8, '#ffffff'); p.set(11, 11, '#c8e86a');
+    p.rect(4, 13, 8, 1, '#8a9a8a'); p.outline(OUT);
+  },
   finale(p) { p.rect(1, 1, 14, 2, '#c8102e'); p.rect(1, 2, 14, 1, '#ff6a7a'); p.set(2, 1, '#ffd166'); p.set(13, 1, '#ffd166'); for (const [x, y] of [[4, 12], [8, 10], [12, 12]]) { p.rect(x - 1, y - 3, 3, 4, x === 8 ? '#f6f1e6' : '#e8404f'); p.set(x, y - 2, '#2a2230'); } p.rect(2, 13, 12, 1, '#ffd166'); p.outline(OUT); },
   wyrmshot(p) { p.rect(2, 5, 9, 3, '#9aa0b0'); p.rect(2, 5, 9, 1, '#d8dce4'); p.rect(11, 4, 2, 5, '#ffd166'); p.set(13, 6, '#ffffff'); p.rect(0, 5, 2, 3, '#9be07a'); for (const [x, y] of [[10, 12], [12, 13], [8, 14], [13, 10]]) p.set(x, y, '#ff8a2a'); p.set(11, 12, '#ffd166'); p.set(6, 3, '#bff5dc'); p.set(6, 10, '#bff5dc'); p.outline(OUT); }
 };
@@ -1677,7 +1702,65 @@ function props() {
     return p.canvas();
   }
   // 직업별 3차 전직 전당 — 신전(흰 기둥)과 완전히 다른 건축물 넷
-  function hallB(col, st) { return st === 0 ? dojoB(col) : st === 1 ? towerB(col) : st === 2 ? pavilionB(col) : manorB(col); }
+  function hallB(col, st) { return st === 0 ? dojoB(col) : st === 1 ? towerB(col) : st === 2 ? pavilionB(col) : st === 4 ? spiritB(col) : st === 5 ? workshopB(col) : manorB(col); }
+  // 🐾 정령 성소: 세 돌기둥과 빛의 고리, 떠 있는 원소 구슬
+  function spiritB(col) {
+    const p = new Px(80, 78);
+    const stone = '#3e5a58', stone2 = '#2a403e', stone3 = '#567874', moss = '#6a9a86', l = tintc(col, 0.45);
+    p.ell(40, 74, 32, 3.6, 'rgba(14,26,24,.42)');
+    p.rect(8, 66, 64, 8, '#6a7a74'); p.rect(8, 66, 64, 2, '#96a8a0'); p.rect(8, 72, 64, 2, '#4e5c58');
+    p.rect(26, 70, 28, 4, '#7e8e88'); p.rect(24, 73, 32, 3, '#6a7a74');
+    // 뒤편 성벽 + 둥근 문
+    p.rect(16, 40, 48, 26, stone); p.rect(16, 40, 48, 1, stone3); p.rect(16, 64, 48, 2, stone2);
+    for (let x = 20; x < 62; x += 7) p.rect(x, 40, 1, 26, stone2);
+    p.ell(40, 54, 9, 11, stone2); p.ell(40, 54, 7, 9, '#14201e'); p.ell(40, 54, 5, 7, '#0a1412');
+    p.rect(39, 48, 2, 9, l); p.set(40, 47, '#ffffff');
+    // 세 돌기둥
+    for (const [x, h, c0] of [[8, 34, '#ff8a2a'], [66, 30, '#7fd0ff'], [37, 44, '#7fe0b0']]) {
+      p.rect(x, 66 - h, 6, h, stone3); p.rect(x, 66 - h, 2, h, stone);
+      p.rect(x - 1, 66 - h - 3, 8, 3, stone2); p.rect(x - 1, 66 - h - 3, 8, 1, moss);
+      p.set(x + 2, 66 - h - 6, c0); p.rect(x + 1, 66 - h - 9, 3, 3, c0); p.set(x + 2, 66 - h - 10, '#ffffff');
+      p.ell(x + 3, 66 - h - 8, 7, 6, null, c0, 1);
+    }
+    // 바닥 빛 고리와 떠 있는 원소 구슬
+    p.ell(40, 70, 22, 4, 'rgba(120,224,192,.12)', l, 1);
+    for (const [gx, gy, c0] of [[30, 34, '#ff8a2a'], [40, 28, '#7fd0ff'], [50, 34, '#7fe0b0'], [40, 40, '#e9fff4']]) { p.disc(gx, gy, 1.8, c0); p.set(gx, gy - 1, '#ffffff'); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; p.set(40 + Math.cos(a) * 22, 70 + Math.sin(a) * 3.6, i % 2 ? l : '#e9fff4'); }
+    // 덩굴과 등불
+    p.rect(14, 44, 1, 20, moss); p.rect(58, 46, 1, 18, moss);
+    for (const x of [18, 58]) { p.rect(x, 52, 4, 6, '#e8f2d8'); p.set(x + 1, 54, '#7fe0b0'); p.rect(x + 1, 50, 2, 2, stone2); }
+    p.outline(OUT); return p.canvas();
+  }
+  // ⚙️ 기계 공방: 황동 벽돌 건물, 톱니 간판, 굴뚝 연기, 파이프
+  function workshopB(col) {
+    const p = new Px(80, 78);
+    const brass = '#8a6a32', brass2 = '#6a4e22', brass3 = '#b08a46', steel = '#5a6070', steel2 = '#3c4250', l = tintc(col, 0.45);
+    p.ell(40, 74, 32, 3.6, 'rgba(20,16,10,.44)');
+    p.rect(6, 64, 68, 10, steel); p.rect(6, 64, 68, 2, '#7a8494'); p.rect(6, 72, 68, 2, steel2);
+    p.rect(26, 68, 28, 6, '#6a7484');
+    // 벽
+    p.rect(10, 36, 60, 28, brass); p.rect(10, 36, 60, 1, brass3);
+    for (let y = 38; y < 64; y += 3) for (let x = 12 + ((y / 3) % 2) * 3; x < 68; x += 6) p.rect(x, y, 5, 2, brass2);
+    // 지붕(납작한 톱니 지붕)
+    p.rect(6, 30, 68, 6, steel2); p.rect(6, 30, 68, 2, steel);
+    for (let x = 10; x < 72; x += 8) p.rect(x, 27, 5, 3, steel2);
+    // 굴뚝 두 개 + 연기
+    for (const [x, h] of [[20, 18], [58, 24]]) { p.rect(x, 30 - h, 7, h, steel2); p.rect(x, 28 - h, 7, 2, '#8a94a4'); p.rect(x + 1, 30 - h, 2, 2, '#c8d0dc'); for (let i = 0; i < 4; i++) p.disc(x + 3 + Math.sin(i * 2 + x) * 3, 26 - h - i * 3, 2 + i * 0.6, 'rgba(180,190,200,.28)'); }
+    // 큰 톱니 간판
+    p.disc(40, 22, 8, brass3); p.disc(40, 22, 4.2, brass2); p.set(40, 18, '#ffe08a');
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, gx = 40 + Math.cos(a) * 9.4, gy = 22 + Math.sin(a) * 9.4; p.rect(gx - 1.4, gy - 1.4, 2.8, 2.8, brass3); }
+    // 문 + 창
+    p.rect(34, 48, 14, 16, '#1a1408'); p.rect(34, 48, 14, 1, brass3);
+    p.rect(36, 50, 10, 5, l); p.rect(36, 50, 10, 1, '#ffffff');
+    for (const x of [16, 55]) { p.rect(x, 46, 9, 7, '#2a2418'); p.rect(x + 1, 47, 7, 5, l); p.rect(x + 1, 47, 7, 1, '#ffffff'); }
+    // 파이프와 계기판
+    p.rect(12, 44, 1, 20, brass3); p.rect(12, 44, 5, 1, brass3); p.rect(64, 42, 1, 22, brass3); p.rect(60, 42, 4, 1, brass3);
+    p.rect(46, 40, 8, 4, steel2); p.set(47, 41, '#7fe0b0'); p.set(49, 41, '#ff8a2a'); p.set(51, 41, l);
+    // 모루와 상자
+    p.rect(22, 58, 8, 6, steel); p.rect(20, 56, 12, 3, steel2); p.rect(24, 64, 4, 4, '#4a3a22');
+    p.rect(58, 58, 8, 7, '#7a5a30'); p.rect(58, 58, 8, 1, '#a07a40');
+    p.outline(OUT); return p.canvas();
+  }
   // ⚔️ 검성 도장: 붉은 목조 무도관(기와 지붕·현판·큰 북)
   function dojoB(col) {
     const p = new Px(80, 78), d = tintc(col, -0.45), l = tintc(col, 0.4);
@@ -2061,6 +2144,8 @@ const DEFS = {
   dante: { g: 'm', npc: 1, shot: ['#e9fbff', '#ffffff', '#9ad0ff'], acc: 'knight', garb: 'armor', prop: 'gsword', base: { hair: '#9a9aa8', eye: '#3a4a6a', inner: '#e8e0d0', leg: '#3a3350', boot: '#3a2a20' }, v: [{ cloth: '#3f5fc4', cloth2: '#f2c14e' }] },
   musoe: { g: 'm', npc: 1, shot: ['#ff8a2a', '#ffd166', '#c8432a'], acc: 'smith', garb: 'tunic', prop: 'hammer', base: { hair: '#6a4422', eye: '#3a2a20', inner: '#d8c8a8', leg: '#3a3350', boot: '#3a2418' }, v: [{ cloth: '#8a6a4a', cloth2: '#5a3a1e' }] },
   sera: { g: 'f', npc: 1, shot: ['#9be07a', '#e9fff0', '#3f8a5a'], acc: 'elf', garb: 'tunic', prop: 'bow', base: { hair: '#8a5a35', eye: '#2a8a5a', inner: '#e8dcc0', leg: '#4a4030', boot: '#5a3a22' }, v: [{ cloth: '#3f7a4a', cloth2: '#c8a040' }] },
+  mirea: { g: 'f', npc: 1, shot: ['#7fe0c0', '#d8fff0', '#3f8a7a'], acc: 'witch', garb: 'robe', prop: 'trirod', cape: 1, base: { hair: '#3f6a5a', eye: '#2a8a7a', inner: '#e6f2e0', leg: '#2f4640', boot: '#3a2a20' }, v: [{ cloth: '#2f5a4a', cloth2: '#bfe8d0', hat: '#1f3a30' }] },
+  bolt: { g: 'm', npc: 1, shot: ['#ffb347', '#ffe9c0', '#a86a2a'], acc: 'smith', garb: 'coat', prop: 'wrench', base: { hair: '#5a4a3a', eye: '#3a3a4a', inner: '#e0d8c0', leg: '#3a3a48', boot: '#2a2018' }, v: [{ cloth: '#6a5a3a', cloth2: '#d8a850' }] },
   veil: { g: 'f', npc: 1, shot: ['#b48ae8', '#e6d6ff', '#5a338f'], acc: 'elf', garb: 'coat', cape: 1, prop: 'dagger', base: { hair: '#2f2438', eye: '#c9a8ff', inner: '#3a2f52', leg: '#2a2338', boot: '#1f1a2a' }, v: [{ cloth: '#3a2f52', cloth2: '#c9a8ff' }] }
 };
 // ---------- 의상실에서 고르는 것: 옷 모양·머리 모양·머리색·옷 색·눈 색 ----------
@@ -2070,7 +2155,7 @@ const HAIRS = ['#2a2030', '#5a3a2a', '#8a5a35', '#c8843a', '#f2e6a8', '#f3efe6',
 const CLOTHS = ['#6a44b0', '#3f5fc4', '#26306a', '#3fa6a0', '#3f8a5a', '#7a8a3a', '#c8434f', '#5a1a28', '#e88aae', '#8a5a3a', '#2a2a3a', '#e6e0f2', '#f2a83a', '#4a4160'];
 const EYES = ['#4a6ad8', '#2a8a5a', '#e03a4a', '#ffb030', '#8a5ad8', '#5a3a2a', '#3fa6a0', '#9aa0c8'];
 // 전직하면 직업마다 다른 지팡이를 들어요
-const WEAPON = { staff: 'staff', robe: '', twinbow: 'twinbow', railbow: 'railbow', hookbow: 'hookbow', magsword: 'magsword', spear: 'spear', twinsaber: 'twinsaber', chronodagger: 'chronodagger', two: 'twinbow', twinbow: 'twinbow', phantoms: 'twinbow', rail: 'railbow', rail2: 'railbow', starforge: 'railbow', wire: 'hookbow', wire2: 'hookbow', winddancer: 'hookbow', magblade: 'magsword', rune: 'magsword', arcblade: 'magsword', spear: 'spear', dragoon: 'spear', changsung: 'spear', dancer: 'twinsaber', shadowdancer: 'twinsaber', illusion: 'twinsaber', chrono: 'chronodagger', timekeeper: 'chronodagger', chronomaster: 'chronodagger', voidwalker: 'chronodagger', voidreaper: 'chronodagger', echoer: 'chronodagger', mirageloop: 'chronodagger', arc: 'crystal', arch: 'astaff', fire: 'flame', ice: 'shard', thunder: 'bolt', wind: 'leaf', earth: 'rock', holy: 'ring', dark: 'skull', sage: 'prism', war: 'tsword', sword: 'sword', gsword: 'gsword', pri: 'holysym', aurela: 'chalice', asteron: 'mace', lyra: 'harp', nahgar: 'idol', pesta: 'censer', sargas: 'bdagger', veratia: 'dice', tana: 'lantern', ursa: 'totem', lumen: 'lance', warlock: 'moon', sun: 'sun', star: 'nova', lava: 'magma', glacier: 'glacier', cloud: 'tcloud', typhoon: 'swirl', titan: 'titan', necro: 'necro', bow: 'bow', marks: 'bow', gale: 'bow', sky: 'bow', xbow: 'xbow', ballista: 'xbow', wyrm: 'xbow', rogue: 'dagger', assassin: 'sdagger', tracker: 'sdagger', shadsin: 'sdagger', sdagger: 'sdagger', ninja: 'shuriken', jounin: 'shuriken', mirage: 'shuriken', swift: 'sword', blader: 'sword', ronin: 'katana', kensei: 'katana', berserk: 'gsword', crusher: 'gsword', guard: 'gsword', bastion: 'gsword', trick: 'rapier', trickster: 'rapier', phantom: 'rapier', trickcard: 'card', trickrapier: 'rapier', katana: 'katana' };
+const WEAPON = { staff: 'staff', robe: '', wand_r: 'baton', rod: 'trirod', bate: 'tigertotem', soul_lantern: 'soullantern', wrench: 'wrench', arifle: 'arifle', flamec: 'flamer', alch_flask: 'alchflask', spirit: 'baton', beast: 'tigertotem', soul: 'soullantern', greatspirit: 'baton', beastking: 'tigertotem', hierophant: 'soullantern', elementlord: 'trirod', divinebeast: 'tigertotem', soullord: 'soullantern', turret: 'wrench', demo: 'flamer', alchemy: 'alchflask', automaton: 'arifle', powder: 'flamer', elixir: 'alchflask', ironcommander: 'arifle', doomsday: 'flamer', philosopher: 'alchflask', twinbow: 'twinbow', railbow: 'railbow', hookbow: 'hookbow', magsword: 'magsword', spear: 'spear', twinsaber: 'twinsaber', chronodagger: 'chronodagger', two: 'twinbow', twinbow: 'twinbow', phantoms: 'twinbow', rail: 'railbow', rail2: 'railbow', starforge: 'railbow', wire: 'hookbow', wire2: 'hookbow', winddancer: 'hookbow', magblade: 'magsword', rune: 'magsword', arcblade: 'magsword', spear: 'spear', dragoon: 'spear', changsung: 'spear', dancer: 'twinsaber', shadowdancer: 'twinsaber', illusion: 'twinsaber', chrono: 'chronodagger', timekeeper: 'chronodagger', chronomaster: 'chronodagger', voidwalker: 'chronodagger', voidreaper: 'chronodagger', echoer: 'chronodagger', mirageloop: 'chronodagger', arc: 'crystal', arch: 'astaff', fire: 'flame', ice: 'shard', thunder: 'bolt', wind: 'leaf', earth: 'rock', holy: 'ring', dark: 'skull', sage: 'prism', war: 'tsword', sword: 'sword', gsword: 'gsword', pri: 'holysym', aurela: 'chalice', asteron: 'mace', lyra: 'harp', nahgar: 'idol', pesta: 'censer', sargas: 'bdagger', veratia: 'dice', tana: 'lantern', ursa: 'totem', lumen: 'lance', warlock: 'moon', sun: 'sun', star: 'nova', lava: 'magma', glacier: 'glacier', cloud: 'tcloud', typhoon: 'swirl', titan: 'titan', necro: 'necro', bow: 'bow', marks: 'bow', gale: 'bow', sky: 'bow', xbow: 'xbow', ballista: 'xbow', wyrm: 'xbow', rogue: 'dagger', assassin: 'sdagger', tracker: 'sdagger', shadsin: 'sdagger', sdagger: 'sdagger', ninja: 'shuriken', jounin: 'shuriken', mirage: 'shuriken', swift: 'sword', blader: 'sword', ronin: 'katana', kensei: 'katana', berserk: 'gsword', crusher: 'gsword', guard: 'gsword', bastion: 'gsword', trick: 'rapier', trickster: 'rapier', phantom: 'rapier', trickcard: 'card', trickrapier: 'rapier', katana: 'katana' };
 const LOOK_RE = /^(\d)\.(\d)\.(-?\d{1,2})\.(-?\d{1,2})\.(-?\d{1,2})\.([a-z]{0,14})([0-4]?)$/;
 // 무기마다 손에 쥔 모양과 싸움의 결이 달라요 — 직검·장검·대검·카타나·쌍단검·단검·표창
 const WPROF = {
@@ -2089,14 +2174,22 @@ const WPROF = {
   magsword:{ n: '마검',     aspd: 0.04, dmg: 1.06, reach: 1.05, half: 1.05, stun: 0,   crit: 0.04, desc: '룬을 새긴 검 · 마력' },
   spear:   { n: '장창',     aspd: -0.06, dmg: 1.08, reach: 1.45, half: 0.55, stun: 0.1, desc: '가장 긴 사거리 · 관통' },
   twinsaber:{ n: '쌍곡도',  aspd: 0.2,  dmg: 0.85, reach: 1.0,  half: 1.15, stun: 0,   crit: 0.05, desc: '두 자루 곡도 · 춤추는 연격' },
-  chronodagger:{ n: '크로노 대거', aspd: 0.16, dmg: 0.95, reach: 0.95, half: 1.0, stun: 0, crit: 0.06, desc: '시간을 베는 대거' }
+  chronodagger:{ n: '크로노 대거', aspd: 0.16, dmg: 0.95, reach: 0.95, half: 1.0, stun: 0, crit: 0.06, desc: '시간을 베는 대거' },
+  wand_r:  { n: '지휘봉', aspd: 0.06, dmg: 0.98, reach: 1.0, half: 1.0, stun: 0, desc: '소환수를 이끄는 짧은 지휘봉' },
+  rod:     { n: '삼원소 로드', aspd: 0.02, dmg: 1.05, reach: 1.05, half: 1.0, stun: 0, desc: '세 원소가 매달린 긴 로드' },
+  bate:    { n: '백호 팽 토템', aspd: 0.04, dmg: 1.04, reach: 1.0, half: 1.0, stun: 0.05, desc: '백호의 송곳니를 세운 토템' },
+  soul_lantern:{ n: '심령 랜턴', aspd: 0.03, dmg: 1.0, reach: 1.02, half: 1.0, stun: 0, desc: '영혼이 드나드는 푸른 랜턴' },
+  wrench:  { n: '황동 기어 스패너', aspd: 0.08, dmg: 0.99, reach: 0.98, half: 1.0, stun: 0.04, desc: '태엽을 조이고 머리도 때리는 공구' },
+  arifle:  { n: '아크 라이플', aspd: -0.06, dmg: 1.16, reach: 1.3, half: 1.0, stun: 0, crit: 0.03, desc: '전류를 실어 쏘는 긴 라이플' },
+  flamec:  { n: '중화기 화염포', aspd: -0.2, dmg: 1.24, reach: 1.1, half: 1.0, stun: 0.05, desc: '무겁고 넓게 태우는 화염포' },
+  alch_flask:{ n: '황금 연금 플라스크', aspd: 0.04, dmg: 1.02, reach: 1.02, half: 1.0, stun: 0, desc: '무엇이든 녹이는 황금 플라스크' }
 };
 function wProfFor(s) {
   if (!s) return WPROF.tsword;
   if (s.cls === 'rogue' && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return WPROF[s.wm === 'rapier' ? 'rapier' : 'card'];
   // 손에 쥔 무기가 공속·사거리를 정해요(장착한 무기 아이템 > 직업 기본)
   const it = s.eq && s.eq.staff;
-  if (it && /^(twinbow|railbow|hookbow|magsword|spear|twinsaber|chronodagger)$/.test(it.s) && WPROF[it.s]) return WPROF[it.s];
+  if (it && /^(twinbow|railbow|hookbow|magsword|spear|twinsaber|chronodagger|wand_r|rod|bate|soul_lantern|wrench|arifle|flamec|alch_flask)$/.test(it.s) && WPROF[it.s]) return WPROF[it.s];
   const w = s.job3 || s.job2 || s.job || (s.cls === 'pri' ? (s.god || 'pri') : s.cls === 'war' ? 'war' : s.cls === 'bow' ? 'bow' : s.cls === 'rogue' ? 'rogue' : '');
   return WPROF[WEAPON[w] || ''] || WPROF.tsword;
 }
@@ -2132,6 +2225,67 @@ function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
     return;
   }
 
+  // ── 소환사·공학자 전용 무기 (손에 쥔 모양 · 등급 빛 반영) ──
+  if (prop === 'baton' || prop === 'trirod' || prop === 'tigertotem' || prop === 'soullantern') {
+    const gy = cast ? sh0 - 3 : sh0 + 8.4, ty = cast ? top - 6 : top - 1, G2 = TQ || (prop === 'soullantern' ? '#c08aff' : prop === 'tigertotem' ? '#ffb347' : prop === 'trirod' ? '#7fd0ff' : '#bfeaff');
+    // 자루
+    for (let y = ty + 3; y <= gy; y++) { set(c, 21.1, y, '#e8e2d0'); set(c, 21.9, y, '#8a7f6a'); set(c, 22.3, y, '#5a5048'); }
+    if (prop === 'baton') {   // 지휘봉: 끝에 별 + 등급 빛
+      fillPoly(c, [[20.2, ty + 3.2], [23.0, ty + 3.2], [21.6, ty - 1.6]], mat('#f0e6d0'), { noHi: 1 });
+      set(c, 21.6, ty - 2.4, '#ffffff'); set(c, 19.6, ty + 4.2, G2); set(c, 23.6, ty + 4.2, G2);
+      for (let x = 20.2; x <= 23.0; x += 0.7) set(c, x, ty + 5.4, G2);
+    } else if (prop === 'trirod') {   // 삼원소 로드: 세 구슬(불·물·바람)
+      for (const [dx, dy, col] of [[-2.2, 1.4, '#ff8a2a'], [0, -1.4, '#7fd0ff'], [2.2, 1.4, '#7fe0b0']]) {
+        fillEll(c, 21.6 + dx, ty + dy, 1.5, 1.5, mat(col)); set(c, 21.6 + dx - 0.5, ty + dy - 0.5, '#ffffff');
+      }
+      for (let i = -2; i <= 2; i += 1) set(c, 21.6 + i * 1.3, ty + 4.2, i % 2 ? G2 : '#ffffff');
+    } else if (prop === 'tigertotem') {   // 백호 팽 토템: 송곳니 + 푸른 줄무늬
+      fillPoly(c, [[20.2, ty + 4], [23.0, ty + 4], [21.6, ty - 3.0]], mat('#f2f6ff'), { noHi: 1 });
+      set(c, 20.6, ty + 1.4, '#9fc8ff'); set(c, 22.6, ty + 1.4, '#9fc8ff'); set(c, 21.6, ty - 3.4, '#ffffff');
+      for (let y = ty + 6; y < ty + 10; y += 1.6) { set(c, 20.0, y, '#3a6fd8'); set(c, 23.2, y, '#3a6fd8'); }
+      set(c, 21.6, ty + 9, G2);
+    } else {   // 심령 랜턴: 사슬 끝의 보랏빛 등
+      for (let i = 0; i < 4; i++) set(c, 21.6 + (i % 2 ? 0.8 : -0.8), ty + 2 + i * 1.2, '#b8b0c8');
+      fillPoly(c, [[19.8, ty - 1.2], [23.4, ty - 1.2], [23.4, ty + 1.6], [19.8, ty + 1.6]], mat('#4a3a6a'), { noHi: 1 });
+      for (let x = 20.4; x < 23.0; x += 0.8) { set(c, x, ty + 0.2, '#c9a8ff'); set(c, x, ty + 0.2, x > 21 && x < 22 ? '#ffffff' : '#c9a8ff'); }
+      set(c, 21.6, ty + 2.2, G2); set(c, 19.2, ty - 2.4, '#c9a8ff'); set(c, 24.0, ty - 2.4, '#c9a8ff');
+    }
+    if (cast) { set(c, 19.0, ty - 4, '#ffffff'); set(c, 24.2, ty - 3, G2); }
+    return;
+  }
+  if (prop === 'wrench' || prop === 'arifle' || prop === 'flamer' || prop === 'alchflask') {
+    const gy = cast ? sh0 - 2 : sh0 + 9, ty = cast ? top - 7 : top - 3, G2 = TQ || (prop === 'arifle' ? '#6fc8ff' : prop === 'flamer' ? '#ff7a3a' : prop === 'alchflask' ? '#ffe9a8' : '#ffd166');
+    if (prop === 'wrench') {   // 황동 기어 스패너: 머리 + 톱니 + 손잡이
+      for (let y = ty + 3; y <= gy + 3; y++) { set(c, 21.3, y, '#d8a850'); set(c, 22.0, y, '#8a6a2a'); }
+      fillEll(c, 21.6, ty + 2.2, 3.0, 2.2, mat('#e8c060'), { noHi: 1 });
+      set(c, 21.0, ty + 1.2, '#3a2a1a'); set(c, 22.2, ty + 1.2, '#3a2a1a'); set(c, 21.6, ty + 2.6, '#3a2a1a');
+      for (const a of [0, 1.256, 2.512, 3.768, 5.024]) { set(c, 21.6 + Math.cos(a) * 3.4, ty + 2.2 + Math.sin(a) * 2.6, '#ffe9a8'); }
+      set(c, 22.8, ty - 0.6, G2);
+    } else if (prop === 'arifle') {   // 아크 라이플: 총신 + 코일 + 방아쇠
+      for (let x = 18.4; x <= 25.2; x++) { set(c, x, ty + 4.2, '#a8b8c8'); set(c, x, ty + 5.0, '#5a6a7a'); }
+      for (let x = 19.4; x <= 24.2; x += 1.6) { set(c, x, ty + 3.0, G2); set(c, x, ty + 4.2, '#e0f4ff'); }
+      fillPoly(c, [[18.4, ty + 4.0], [16.8, ty + 3.2], [16.8, ty + 5.6], [18.4, ty + 5.4]], mat('#7a8a9a'), { noHi: 1 });
+      set(c, 16.8, ty + 4.4, G2);
+      for (let y = ty + 5.6; y <= gy + 2; y++) set(c, 21.2, y, '#6a4a2a');
+      set(c, 20.6, ty + 6.6, '#3a3a48');
+    } else if (prop === 'flamer') {   // 중화기 화염포: 굵은 포신 + 연료통
+      for (let x = 18.2; x <= 25.0; x++) { set(c, x, ty + 4.0, '#c89a5a'); set(c, x, ty + 5.4, '#8a6a3a'); }
+      for (let x = 18.2; x <= 20.0; x++) { set(c, x, ty + 3.0, '#e0b070'); set(c, x, ty + 6.4, '#a87a40'); }
+      fillEll(c, 25.4, ty + 4.7, 1.6, 1.9, mat('#6a5040'), { noHi: 1 });
+      fillEll(c, 19.6, ty + 9.0, 3.0, 3.4, mat('#c8663a'), { noHi: 1 }); set(c, 18.8, ty + 8.0, '#ffb07a');
+      for (let y = ty + 6; y < ty + 8; y++) set(c, 21.6, y, '#6a5040');
+      set(c, 25.2, ty + 3.4, G2);
+    } else {   // 황금 연금 플라스크: 둥근 몸통 + 목 + 황금 액체
+      fillEll(c, 21.6, ty + 8.0, 3.4, 3.8, mat('#cfe0d0'), { noHi: 1 });
+      fillEll(c, 21.6, ty + 8.6, 2.6, 2.8, mat('#ffe9a8'), { noHi: 1 });
+      set(c, 20.6, ty + 7.4, '#ffffff');
+      for (let y = ty + 3.0; y < ty + 5.2; y++) { set(c, 21.0, y, '#b8c8b8'); set(c, 22.2, y, '#8a9a8a'); }
+      set(c, 21.6, ty + 2.4, '#d8a850');
+      set(c, 19.0, ty + 6.0, G2); set(c, 24.2, ty + 6.6, G2);
+    }
+    if (cast) { set(c, 17.4, ty + 2.0, '#ffffff'); set(c, 18.2, ty + 1.2, G2); }
+    return;
+  }
   if (prop === 'twinbow') {   // 쌍손쇠뇌: 양손에 든 두 쇠뇌(금장 + 등급 볼트)
     const G2 = TQ || '#bff56a', gy = cast ? sh0 - 3 : sh0 + 8.0;
     for (const bx of [19.3, 23.7]) {
@@ -3649,14 +3803,16 @@ const JOB2 = {
   jounin: { n: '상급닌자', ic: '🌀', c: '#7fe0c0', from: 'ninja', who: '닌자', spell: 'ninpo', rog: 1, d: '인술을 극한까지 익힌 닌자. 표창이 폭풍처럼 이어져요.', perk: '강화 인술 · 표창 연타 · 공격 속도 +10% · 레벨 50에 환영닌자로 3차 전직', aspd: 0.1 },
   trickster: { n: '트릭스터', ic: '🎩', c: '#e0a8ff', from: 'trick', who: '괴도', spell: 'pilfer', rog: 1, d: '카드와 세검을 속임수처럼 바꿔 드는 괴도. 적의 약점을 훔쳐 내 힘으로 바꿔요.', perk: '약점 강탈(방어 약화 + 내 공속·치명 상승) · 처치하면 추가 골드 · 치명타 확률 +5% · 레벨 50에 팬텀으로 3차 전직', crit: 0.05 },
 };
-const job2For = j => !j ? null : j === 'sword' ? 'swift' : j === 'gsword' ? 'berserk' : j === 'assassin' ? 'tracker' : j === 'ninja' ? 'jounin' : j === 'trick' ? 'trickster' : j === 'marks' ? 'gale' : j === 'xbow' ? 'ballista' : j === 'arc' ? 'arch' : j === 'holy' ? 'lumen' : j === 'dark' ? 'warlock' : j === 'two' ? 'twinbow' : j === 'rail' ? 'rail2' : j === 'wire' ? 'wire2' : j === 'magblade' ? 'rune' : j === 'spear' ? 'dragoon' : j === 'dancer' ? 'shadowdancer' : j === 'chrono' ? 'timekeeper' : 'sage';
+const job2For = j => !j ? null : j === 'spirit' ? 'greatspirit' : j === 'beast' ? 'beastking' : j === 'soul' ? 'hierophant' : j === 'turret' ? 'automaton' : j === 'demo' ? 'powder' : j === 'alchemy' ? 'elixir' : j === 'sword' ? 'swift' : j === 'gsword' ? 'berserk' : j === 'assassin' ? 'tracker' : j === 'ninja' ? 'jounin' : j === 'trick' ? 'trickster' : j === 'marks' ? 'gale' : j === 'xbow' ? 'ballista' : j === 'arc' ? 'arch' : j === 'holy' ? 'lumen' : j === 'dark' ? 'warlock' : j === 'two' ? 'twinbow' : j === 'rail' ? 'rail2' : j === 'wire' ? 'wire2' : j === 'magblade' ? 'rune' : j === 'spear' ? 'dragoon' : j === 'dancer' ? 'shadowdancer' : j === 'chrono' ? 'timekeeper' : 'sage';
 // 1차 전직마다 2차 전직 길이 하나 또는 둘(전사·도적은 둘 중에 골라요)
-const job2Choices = j => j === 'sword' ? ['swift', 'ronin'] : j === 'gsword' ? ['berserk', 'guard'] : j === 'assassin' ? ['tracker'] : j === 'ninja' ? ['jounin'] : j === 'trick' ? ['trickster'] : j === 'chrono' ? ['timekeeper', 'voidwalker', 'echoer'] : (k => k ? [k] : [])(job2For(j));
+const job2Choices = j => j === 'spirit' ? ['greatspirit'] : j === 'beast' ? ['beastking'] : j === 'soul' ? ['hierophant'] : j === 'turret' ? ['automaton'] : j === 'demo' ? ['powder'] : j === 'alchemy' ? ['elixir'] : j === 'sword' ? ['swift', 'ronin'] : j === 'gsword' ? ['berserk', 'guard'] : j === 'assassin' ? ['tracker'] : j === 'ninja' ? ['jounin'] : j === 'trick' ? ['trickster'] : j === 'chrono' ? ['timekeeper', 'voidwalker', 'echoer'] : (k => k ? [k] : [])(job2For(j));
 // 다른 원소 마법 열기: 상급 5포인트, 최종 10포인트(원소술사는 40% 할인), 원소마다 1개(원소술사 2개)
 // 3차 전직(레벨 50, 성도 아스텔리아의 직업별 전당 + 지하 40층 보스 + 시련의 방): 섬광술사 → 태양술사, 대마법사 → 별빛술사, 흑마법사 → 강령술사, 원소술사 → 1차 원소에 따라 용암·빙하·뇌운·태풍·거신술사
 const JOB3_LVL = 50, JOB3_BOSS = 40;   // 레벨 50 + 지하 40층(하늘정원·평야는 10층) 보스 처치
 // 전직 안내표: 직업별 2차 스승(별빛 항구) · 3차 전당(성도 아스텔리아). 화면 문구는 이 표만 봐요
 const PROMO_J2 = {
+  sum: { who: '정령을 부르는 미레아', at: '별빛 항구 · 광장', ic: '🐾' },
+  eng: { who: '태엽의 장인 볼트', at: '별빛 항구 · 광장', ic: '⚙️' },
   mage: { who: '대현자 오르비스', at: '별빛 항구 · 광장', ic: '🧙' },
   war: { who: '철벽의 가르간', at: '별빛 항구 · 광장', ic: '🛡️' },
   bow: { who: '바람의 시린', at: '별빛 항구 · 광장', ic: '🏹' },
@@ -3664,6 +3820,8 @@ const PROMO_J2 = {
   pri: { who: '대사제', at: '별빛 항구 · 항구 대신전', ic: '⛪' }
 };
 const PROMO_J3 = {
+  sum: { who: '만물의 정령왕 아리에스', at: '성도 아스텔리아 · 정령 성소', ic: '🐾' },
+  eng: { who: '강철의 대장장이 오르간', at: '성도 아스텔리아 · 기계 공방', ic: '⚙️' },
   mage: { who: '성좌의 대현자', at: '성도 아스텔리아 · 아르카나 성좌당', ic: '🔮' },
   war: { who: '검성 발도', at: '성도 아스텔리아 · 검성 도장', ic: '⚔️' },
   bow: { who: '천공의 궁수', at: '성도 아스텔리아 · 천공 궁정', ic: '🏹' },
@@ -3675,7 +3833,7 @@ const promoWho = (tier, cls) => { const P = promoOf(tier, cls); return `${P.at}�
 const promoCond = (tier, cls) => tier === 3
   ? `레벨 ${JOB3_LVL} · 지하 ${JOB3_BOSS}층 보스 처치(하늘정원·평야는 ${JOB3_BOSS - 30}층) · 스승의 시련의 방`
   : `레벨 ${JOB2_LVL} · 지하 20층 보스 처치(하늘정원·평야는 5층) · 스승의 시련의 방`;
-const promoWord = cls => (cls || 'mage') === 'mage' ? '마법' : '기술';
+const promoWord = cls => (cls || 'mage') === 'mage' || cls === 'sum' ? '마법' : '기술';
 const JOB3 = {
   sun: { n: '태양술사', ic: '☀️', c: '#ffb347', from: 'lumen', who: '섬광술사', spell: 'solar', d: '빛의 근원, 태양을 손에 쥔 마법사. 빛에 불의 열기가 더해져요.', perk: '빛 마법 피해 +20% 더 · 빛·불 마법 마나 −15% · 빛 마법에 맞은 적은 20% 확률로 불이 붙어요 · 새 마법 태양 강림' },
   lava: { n: '용암술사', ic: '🌋', c: '#ff6a2a', from: 'sage', base: 'fire', who: '화염술사 출신 원소술사', spell: 'volcano', d: '땅속 깊은 용암을 다루는 불의 마법사. 불이 꺼지지 않고 옆으로 번져요.', perk: '불 마법 피해 +20% · 불이 붙은 적이 쓰러지면 주변이 터지며 불이 번져요 · 새 마법 폭멸열파', elem: { 불: 0.2 } },
@@ -3696,7 +3854,7 @@ const JOB3 = {
   phantom: { n: '팬텀', ic: '🎭', c: '#f0b8ff', from: 'trickster', who: '트릭스터', spell: 'finale', rog: 1, d: '무대의 막이 오르면 사방에서 카드와 세검이 쏟아지는 괴도. 마지막 한 수는 언제나 피날레예요.', perk: '그랜드 피날레(사방 카드·찌르기 잔상 뒤 일제 폭발) · 전환 버프 강화' }
 };
 const JOB3_ELEM = { fire: 'lava', ice: 'glacier', thunder: 'cloud', wind: 'typhoon', earth: 'titan' };
-const job3For = (j2, j1) => j2 === 'lumen' ? 'sun' : j2 === 'arch' ? 'star' : j2 === 'warlock' ? 'necro' : j2 === 'gale' ? 'sky' : j2 === 'ballista' ? 'wyrm' : j2 === 'swift' ? 'blader' : j2 === 'ronin' ? 'kensei' : j2 === 'berserk' ? 'crusher' : j2 === 'guard' ? 'bastion' : j2 === 'tracker' ? 'shadsin' : j2 === 'jounin' ? 'mirage' : j2 === 'trickster' ? 'phantom' : j2 === 'twinbow' ? 'phantoms' : j2 === 'rail2' ? 'starforge' : j2 === 'wire2' ? 'winddancer' : j2 === 'rune' ? 'arcblade' : j2 === 'dragoon' ? 'changsung' : j2 === 'shadowdancer' ? 'illusion' : j2 === 'timekeeper' ? 'chronomaster' : j2 === 'voidwalker' ? 'voidreaper' : j2 === 'echoer' ? 'mirageloop' : j2 === 'sage' ? JOB3_ELEM[j1] || null : null;
+const job3For = (j2, j1) => j2 === 'greatspirit' ? 'elementlord' : j2 === 'beastking' ? 'divinebeast' : j2 === 'hierophant' ? 'soullord' : j2 === 'automaton' ? 'ironcommander' : j2 === 'powder' ? 'doomsday' : j2 === 'elixir' ? 'philosopher' : j2 === 'lumen' ? 'sun' : j2 === 'arch' ? 'star' : j2 === 'warlock' ? 'necro' : j2 === 'gale' ? 'sky' : j2 === 'ballista' ? 'wyrm' : j2 === 'swift' ? 'blader' : j2 === 'ronin' ? 'kensei' : j2 === 'berserk' ? 'crusher' : j2 === 'guard' ? 'bastion' : j2 === 'tracker' ? 'shadsin' : j2 === 'jounin' ? 'mirage' : j2 === 'trickster' ? 'phantom' : j2 === 'twinbow' ? 'phantoms' : j2 === 'rail2' ? 'starforge' : j2 === 'wire2' ? 'winddancer' : j2 === 'rune' ? 'arcblade' : j2 === 'dragoon' ? 'changsung' : j2 === 'shadowdancer' ? 'illusion' : j2 === 'timekeeper' ? 'chronomaster' : j2 === 'voidwalker' ? 'voidreaper' : j2 === 'echoer' ? 'mirageloop' : j2 === 'sage' ? JOB3_ELEM[j1] || null : null;
 const UNLOCK_SP = [5, 10];
 // 빛·어둠 전직은 다른 계열 마법을 상급(3·4단 중 중간 단계)까지만 열 수 있어요 — 최종 마법은 못 열어요
 const LIMITED_UNL = { holy: 1, dark: 1 };
@@ -3915,6 +4073,201 @@ const NSK = {
 Object.assign(SKILLS, NSK);
 for (const id in NSK) SKILL_ORDER.push(id);
 
+// =================== 🐾 소환사 · ⚙️ 공학자 (신규 2직업 · 6루트) ===================
+// 1차(Lv10) → 2차(Lv30) → 3차(Lv50). 소환수·포탑·메카가 직접 싸우는 두 직업이에요.
+COLS.push(['정령', '#7fd0ff', '🐾'], ['야수', '#ffb347', '🐻'], ['영혼', '#c08aff', '👻'],
+  ['포탑', '#6fc8ff', '⚙️'], ['폭파', '#ff7a3a', '💥'], ['연금', '#c8e86a', '⚗️']);
+CLS_COLS.sum = [27, 28, 29]; CLS_COLS.eng = [30, 31, 32];
+BASE_COL[27] = 1; BASE_COL[30] = 1;   // 평타 칸(정령 화살·기계 탄)은 누구나
+const SUM_ORDER = ['spirit', 'beast', 'soul'], ENG_ORDER = ['turret', 'demo', 'alchemy'];
+const SUM_JOBS = {
+  spirit: { n: '정령술사', ic: '🐾', col: 27, c: '#7fd0ff', rt: 'spirit', sum: 1,
+    d: '불·물·바람 세 정령을 불러 함께 싸우는 소환사. 정령이 알아서 적을 물어뜯고, 나는 뒤에서 명령을 내려요.',
+    perk: '삼정령 소환 · 정령 피해 +15% · 최대 마나 +10% · 최종 정령 융합 브레스', elem: { 정령: 0.15 }, mpPct: 0.1 },
+  beast: { n: '야수조련사', ic: '🐻', col: 28, c: '#ffb347', rt: 'beast', sum: 1,
+    d: '철갑 곰과 늑대 떼를 길들여 앞세우는 소환사. 야수가 적을 붙잡는 동안 안전하게 싸워요.',
+    perk: '철갑 곰·늑대 떼 소환 · 소환수 체력 +20% · 야수 피해 +15% · 최종 신수 백호 강림', elem: { 야수: 0.15 }, summonHp: 0.2 },
+  soul: { n: '영혼술사', ic: '👻', col: 29, c: '#c08aff', rt: 'soul', sum: 1,
+    d: '죽은 자의 영혼을 달래 부리는 소환사. 뿔 달린 원혼이 적을 쫓고, 수호령이 나를 감싸요.',
+    perk: '원혼 3기 소환 · 수호령 방패 · 소환수 지속 +25% · 최종 명계 대폭발', elem: { 영혼: 0.15 }, summonDur: 0.25 },
+  turret: { n: '포탑공', ic: '⚙️', col: 30, c: '#6fc8ff', rt: 'turret', eng: 1,
+    d: '기관총과 레이저 포탑을 세워 두고 싸우는 공학자. 포탑을 깔아 두면 알아서 적을 긁어요.',
+    perk: '포탑 전개(최대 3기) · 포탑 피해 +15% · 최대 마나 +10% · 최종 강철 메카 강림', elem: { 포탑: 0.15 }, mpPct: 0.1 },
+  demo: { n: '폭파광', ic: '💥', col: 31, c: '#ff7a3a', rt: 'demo', eng: 1,
+    d: '지뢰와 폭탄, 화염방사기를 아끼지 않는 공학자. 준비해 둔 폭발이 한꺼번에 터져요.',
+    perk: '근접 지뢰·점착 시한 폭탄 · 화기 피해 +15% · 폭발 피해 +10% · 최종 전술 궤도 폭격', elem: { 폭파: 0.15 }, boomMul: 1.1 },
+  alchemy: { n: '연금술사', ic: '⚗️', col: 32, c: '#c8e86a', rt: 'alch', eng: 1,
+    d: '플라스크와 연금 안개로 판을 바꾸는 공학자. 적을 녹이고, 나와 동료를 되살려요.',
+    perk: '산성 플라스크·회복 연금 안개 · 호문쿨루스 소환 · 연금 피해 +15% · 최종 현자의 돌 해방', elem: { 연금: 0.15 }, healMul: 1.15 }
+};
+for (const k in SUM_JOBS) { JOBS[k] = SUM_JOBS[k]; ALL_JOBS.push(k); }
+const SUM_J2 = {
+  greatspirit: { n: '대정령사', ic: '🌊', c: '#9fe6ff', from: 'spirit', who: '정령술사', spell: 'elechain', rt: 'spirit', sum: 1,
+    d: '세 정령의 목소리를 동시에 듣는 소환사. 정령들이 원소 사슬로 적을 묶어요.',
+    perk: '정령 피해 +20% · 정령이 2기 더 · 원소 사슬 연쇄 · 레벨 50에 원소 군주로 3차 전직', elem: { 정령: 0.2 }, spiritPlus: 2 },
+  beastking: { n: '맹수왕', ic: '🦁', c: '#ffc86a', from: 'beast', who: '야수조련사', spell: 'beastroar', rt: 'beast', sum: 1,
+    d: '야수들의 왕. 한 번의 포효로 무리가 미쳐 날뛰어요.',
+    perk: '야수 피해 +20% · 소환수 공격 속도 +20% · 맹수의 포효 · 야수 돌진 · 레벨 50에 신수 계약자로 3차 전직', elem: { 야수: 0.2 }, sumAspd: 0.2 },
+  hierophant: { n: '성령사', ic: '✨', c: '#d8c8ff', from: 'soul', who: '영혼술사', spell: 'soulbond', rt: 'soul', sum: 1,
+    d: '영혼의 성찬을 여는 소환사. 원혼과 나를 사슬로 이어 생명을 나눠요.',
+    perk: '영혼 피해 +20% · 수호령 방패 강화 · 영혼 링크(소환수 타격 시 마나·HP 흡수) · 레벨 50에 영혼 지배자로 3차 전직', elem: { 영혼: 0.2 }, linkMul: 1.5 },
+  automaton: { n: '오토마톤 마스터', ic: '🤖', c: '#bfe6ff', from: 'turret', who: '포탑공', spell: 'overclock', rt: 'turret', eng: 1,
+    d: '태엽과 회로의 지휘자. 포탑과 드론이 동시에 과충전돼요.',
+    perk: '포탑 피해 +20% · 호위 드론 편대 · 과충전(포탑·드론 공속·피해 ↑) · 레벨 50에 강철 사령관으로 3차 전직', elem: { 포탑: 0.2 } },
+  powder: { n: '화약 장인', ic: '🧨', c: '#ffb07a', from: 'demo', who: '폭파광', spell: 'rocket', rt: 'demo', eng: 1,
+    d: '화약의 배합을 끝까지 파고든 공학자. 폭발이 두 배로 번져요.',
+    perk: '화기 피해 +20% · 폭발 반경 +20% · 집속 로켓 · 화염방사기 · 레벨 50에 둠스데이로 3차 전직', elem: { 폭파: 0.2 }, boomRad: 0.2 },
+  elixir: { n: '비약 장인', ic: '🧪', c: '#d8f09a', from: 'alchemy', who: '연금술사', spell: 'homun', rt: 'alch', eng: 1,
+    d: '황금빛 비약을 빚는 장인. 결정 날개 달린 호문쿨루스가 함께 싸워요.',
+    perk: '연금 피해 +20% · 치유 +15% · 호문쿨루스 소환 · 레벨 50에 현자의 돌로 3차 전직', elem: { 연금: 0.2 }, healMul: 1.15 }
+};
+const SUM_J3 = {
+  elementlord: { n: '원소 군주', ic: '🌈', c: '#cff4ff', from: 'greatspirit', who: '대정령사', spell: 'breath', rt: 'spirit', sum: 1,
+    d: '불·물·바람의 정령을 하나로 융합한 경지. 세 빛이 모여 한 줄기 브레스가 돼요.',
+    perk: '정령 피해 +20% 더 · 정령 융합 브레스(3색 프리즘 집속 → 3색 다층 빔 + 파편 폭발) · 정령이 1기 더', elem: { 정령: 0.2 }, spiritPlus: 1 },
+  divinebeast: { n: '신수 계약자', ic: '🐯', c: '#e8f6ff', from: 'beastking', who: '맹수왕', spell: 'tiger', rt: 'beast', sum: 1,
+    d: '신수의 피를 이어받은 계약자. 빙백의 백호가 계약의 증표로 강림해요.',
+    perk: '야수 피해 +20% 더 · 소환수 체력 +20% · 신수 백호 강림(빙백 마법진 → 5중 할퀴기 + 얼음 파편)', elem: { 야수: 0.2 }, summonHp: 0.2 },
+  soullord: { n: '영혼 지배자', ic: '👑', c: '#e8d0ff', from: 'hierophant', who: '성령사', spell: 'nether', rt: 'soul', sum: 1,
+    d: '명계의 문을 여는 자. 보라 육망성이 시공간을 찢고 영혼이 쏟아져요.',
+    perk: '영혼 피해 +20% 더 · 원혼 1기 더 · 명계 대폭발(육망성 시공간 파쇄 + 보라 파편)', elem: { 영혼: 0.2 }, spiritPlus: 1 },
+  ironcommander: { n: '강철 사령관', ic: '🦾', c: '#cfeaff', from: 'automaton', who: '오토마톤 마스터', spell: 'mecha', rt: 'turret', eng: 1,
+    d: '강철 군단을 지휘하는 사령관. 중장갑 메카가 내려앉고 모든 포탑이 일제 사격해요.',
+    perk: '포탑 피해 +20% 더 · 포탑 4기 · 강철 메카 강림(미사일 포드·개틀링·아크 리액터) & 전 포탑 다층 빔', elem: { 포탑: 0.2 }, turretCap: 1 },
+  doomsday: { n: '둠스데이', ic: '☄️', c: '#ffc09a', from: 'powder', who: '화약 장인', spell: 'orbstrike', rt: 'demo', eng: 1,
+    d: '하늘에서 불을 내리는 종말의 화기병. 궤도 폭격이 전장을 태워요.',
+    perk: '화기 피해 +20% 더 · 폭발 반경 +20% · 전술 궤도 폭격(육망성 표적 → 다층 플라즈마 → 14방향 불꽃)', elem: { 폭파: 0.2 }, boomRad: 0.2 },
+  philosopher: { n: '현자의 돌', ic: '💎', c: '#ffe9a8', from: 'elixir', who: '비약 장인', spell: 'philos', rt: 'alch', eng: 1,
+    d: '모든 것을 황금으로 바꾸는 마지막 비약. 연금진이 열리면 전장이 금빛으로 굳어요.',
+    perk: '연금 피해 +20% 더 · 치유 +20% · 현자의 돌 해방(24각 황금 연금진 + 황금화 파편 + 아군 무적)', elem: { 연금: 0.2 }, healMul: 1.2, invuln: 1 }
+};
+for (const k in SUM_J2) JOB2[k] = SUM_J2[k];
+for (const k in SUM_J3) JOB3[k] = SUM_J3[k];
+
+const SSK = {
+  // ── 기본 평타 ──
+  sbolt: { n: '소환 화살', el: '정령', ic: 'sumbolt', col: 27, row: 0, sum: 1, max: 5, req: null, vl: 1,
+    cost: [4, 5, 6, 7, 8], cd: [0.52, 0.51, 0.5, 0.49, 0.48], dmg: [8, 10, 12, 15, 18], cnt: [1, 1, 1, 2, 2],
+    d: '손끝에 모은 정령의 기운을 화살로 쏴요. 가까운 적을 쫓아가고, 정령이 곁에 있으면 함께 날아가요.',
+    st: (l, e) => [`피해 ${e.d(SSK.sbolt.dmg[l])}`, `화살 ${SSK.sbolt.cnt[l]}개`, '적을 쫓아감'] },
+  eshot: { n: '기계 탄', el: '포탑', ic: 'sumbolt', col: 30, row: 0, eng: 1, max: 5, req: null, vl: 1,
+    cost: [4, 5, 6, 7, 8], cd: [0.55, 0.54, 0.53, 0.52, 0.51], dmg: [9, 11, 14, 17, 21], cnt: [1, 1, 1, 2, 2],
+    d: '스패너 끝의 압축 공기로 쇠구슬을 쏴요. 직선으로 날아가 첫 적을 맞혀요.',
+    st: (l, e) => [`피해 ${e.d(SSK.eshot.dmg[l])}`, `탄 ${SSK.eshot.cnt[l]}발`] },
+  // ── 정령 루트 ──
+  sum3: { n: '삼정령 소환', el: '정령', ic: 'spirit', col: 27, row: 2, sum: 1, rt: 'spirit', max: 5, req: null, vl: 2,
+    cost: [20, 22, 24, 26, 29], cd: [15, 14.2, 13.4, 12.6, 11.8], dmg: [11, 13, 16, 19, 23], dur: [22, 24, 26, 28, 30],
+    d: '불·물·바람 정령을 한 번에 불러요. 불은 달려들어 터지고, 물은 나를 낫게 하며 얼리고, 바람은 빠르게 연사해요.',
+    st: (l, e) => [`정령 피해 ${e.d(SSK.sum3.dmg[l])}`, `${SSK.sum3.dur[l]}초`, '불·물·바람'] },
+  fury: { n: '정령 폭주', el: '정령', ic: 'frenzy', col: 27, row: 2, sum: 1, rt: 'spirit', max: 5, req: ['sum3', 2], vl: 8,
+    cost: [16, 17, 19, 21, 23], cd: [22, 21, 20, 19, 18], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55],
+    d: '정령에게 정령의 힘을 부어 넣어요. 잠시 정령의 공격 속도와 피해가 크게 오르고, 상처가 회복돼요.',
+    st: l => [`${SSK.fury.dur[l]}초`, `정령 피해 +${Math.round(SSK.fury.pow[l] * 100)}%`, '공격 속도 +50%'] },
+  elechain: { n: '원소 사슬', el: '정령', ic: 'chain', col: 27, row: 5, sum: 1, rt: 'spirit', job2: 'greatspirit', max: 5, req: ['fury', 2], vl: 28,
+    cost: [24, 26, 28, 31, 34], cd: [12, 11.4, 10.8, 10.2, 9.6], dmg: [21, 24, 28, 33, 39], cnt: [4, 5, 6, 7, 8],
+    d: '불·물·바람 세 사슬이 적 사이를 튕기며 연쇄해요. 튈 때마다 원소가 바뀌어 다른 상태를 남겨요. (대정령사 전용)',
+    st: (l, e) => [`${SSK.elechain.cnt[l]}연쇄 × ${e.d(SSK.elechain.dmg[l])}`, '불→물→바람', '원소 상태'] },
+  breath: { n: '정령 융합 브레스', el: '정령', ic: 'prism', col: 27, row: 6, sum: 1, rt: 'spirit', job3: 'elementlord', ult: 1, max: 5, req: ['elechain', 2], vl: 36,
+    cost: [55, 58, 62, 66, 70], cd: [30, 29, 28, 27, 26], dmg: [58, 68, 79, 92, 107], boom: [40, 47, 55, 64, 75], rad: [40, 44, 48, 52, 56],
+    d: '세 정령이 하나로 융합해 3색 프리즘으로 모인 뒤, 세 겹 마디 빔을 내뿜어요. 빔이 끝나면 파편과 스파크가 터져요. (원소 군주 전용)',
+    st: (l, e) => [`빔 ${e.d(SSK.breath.dmg[l])} ×3`, `폭발 ${e.d(SSK.breath.boom[l])}`, '3색 프리즘'] },
+  // ── 야수 루트 ──
+  sumbear: { n: '철갑 곰 소환', el: '야수', ic: 'beast', col: 28, row: 2, sum: 1, rt: 'beast', max: 5, req: null, vl: 2,
+    cost: [22, 24, 26, 29, 32], cd: [18, 17, 16, 15, 14], dmg: [15, 18, 22, 26, 31], dur: [24, 26, 28, 30, 32], taunt: [0.5, 0.6, 0.7, 0.8, 0.9],
+    d: '강철 어깨 갑옷을 두른 철갑 곰을 부러요. 곰은 앞으로 나가며 적의 주의를 끌어당겨요(도발).',
+    st: (l, e) => [`곰 피해 ${e.d(SSK.sumbear.dmg[l])}`, `${SSK.sumbear.dur[l]}초`, `도발 ${SSK.sumbear.taunt[l]}초`] },
+  sumwolf: { n: '늑대 떼 소환', el: '야수', ic: 'wolf', col: 28, row: 2, sum: 1, rt: 'beast', max: 5, req: ['sumbear', 1], vl: 8,
+    cost: [18, 20, 22, 24, 27], cd: [14, 13.4, 12.8, 12.2, 11.6], dmg: [9, 11, 13, 16, 19], cnt: [3, 3, 4, 4, 5], dur: [20, 22, 24, 26, 28],
+    d: '전투 늑대 세 마리를 풀어놓아요. 늑대는 빠르게 달려들어 물고, 물린 적은 출혈로 계속 아파해요.',
+    st: (l, e) => [`${SSK.sumwolf.cnt[l]}마리 × ${e.d(SSK.sumwolf.dmg[l])}`, `${SSK.sumwolf.dur[l]}초`, '출혈'] },
+  beastroar: { n: '맹수의 포효', el: '야수', ic: 'roar', col: 28, row: 5, sum: 1, rt: 'beast', job2: 'beastking', max: 5, req: ['sumwolf', 2], vl: 28,
+    cost: [20, 21, 23, 25, 27], cd: [20, 19.2, 18.4, 17.6, 16.8], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55], stun: [0.5, 0.6, 0.7, 0.8, 0.9],
+    d: '맹수가 포효해요. 둘레 적이 굳고, 잠시 야수의 공격 속도와 피해가 크게 올라요. (맹수왕 전용)',
+    st: l => [`${SSK.beastroar.dur[l]}초`, `야수 피해 +${Math.round(SSK.beastroar.pow[l] * 100)}%`, `경직 ${SSK.beastroar.stun[l]}초`] },
+  beastcharge: { n: '야수 돌진', el: '야수', ic: 'beastrush', col: 28, row: 5, sum: 1, rt: 'beast', job2: 'beastking', max: 5, req: ['sumwolf', 2], vl: 30,
+    cost: [24, 26, 28, 31, 34], cd: [13, 12.4, 11.8, 11.2, 10.6], dmg: [34, 40, 47, 55, 64], len: [200, 220, 240, 260, 280],
+    d: '야수들이 내가 가리킨 곳으로 한꺼번에 돌진해요. 지나간 자리의 적은 밀려나고 출혈해요. (맹수왕 전용)',
+    st: (l, e) => [`피해 ${e.d(SSK.beastcharge.dmg[l])}`, `거리 ${SSK.beastcharge.len[l]}`, '출혈·밀쳐냄'] },
+  tiger: { n: '신수 백호 강림', el: '야수', ic: 'beast', col: 28, row: 6, sum: 1, rt: 'beast', job3: 'divinebeast', ult: 1, max: 5, req: ['beastcharge', 2], vl: 36,
+    cost: [56, 60, 64, 68, 72], cd: [32, 31, 30, 29, 28], dmg: [34, 40, 47, 55, 64], cnt: [5, 5, 6, 6, 7], rad: [110, 120, 130, 140, 152],
+    d: '빙백 마법진이 열리고 신수 백호가 내려와 다섯 번 할퀴어요. 마지막엔 얼음 파편이 사방으로 부서져요. (신수 계약자 전용)',
+    st: (l, e) => [`${SSK.tiger.cnt[l]}연 × ${e.d(SSK.tiger.dmg[l])}`, `반경 ${SSK.tiger.rad[l]}`, '얼음 파편'] },
+  // ── 영혼 루트 ──
+  wraiths: { n: '원혼 3기 소환', el: '영혼', ic: 'wraith', col: 29, row: 2, sum: 1, rt: 'soul', max: 5, req: null, vl: 2,
+    cost: [20, 22, 24, 26, 29], cd: [15, 14.2, 13.4, 12.6, 11.8], dmg: [10, 12, 15, 18, 22], dur: [22, 24, 26, 28, 30],
+    d: '뿔 달린 원혼 세 기를 불러요. 원혼은 적을 쫓아가 몸을 던져 할퀴고, 부서져도 다시 일어나요.',
+    st: (l, e) => [`원혼 피해 ${e.d(SSK.wraiths.dmg[l])}`, `${SSK.wraiths.dur[l]}초`, '3기'] },
+  guardian: { n: '수호령 방패', el: '영혼', ic: 'shield', col: 29, row: 2, sum: 1, rt: 'soul', max: 5, req: ['wraiths', 2], vl: 8,
+    cost: [16, 17, 19, 21, 23], cd: [16, 15.2, 14.4, 13.6, 12.8], shield: [0.22, 0.26, 0.3, 0.34, 0.38], dur: [5, 5.5, 6, 6.5, 7],
+    d: '수호령이 초승달 방패로 나를 감싸요. 방패가 살아 있는 동안 받는 피해를 대신 흡수해요.',
+    st: l => [`최대 체력의 ${Math.round(SSK.guardian.shield[l] * 100)}% 흡수`, `${SSK.guardian.dur[l]}초`, '수호령 방패'] },
+  soulbond: { n: '영혼 링크', el: '영혼', ic: 'soulchain', col: 29, row: 5, sum: 1, rt: 'soul', job2: 'hierophant', max: 5, req: ['guardian', 2], vl: 28,
+    cost: [22, 24, 26, 28, 31], cd: [18, 17.2, 16.4, 15.6, 14.8], dur: [8, 8.5, 9, 9.5, 10], steal: [0.03, 0.04, 0.05, 0.06, 0.07],
+    d: '소환수와 사슬로 이어져요. 소환수가 적을 때릴 때마다 마나와 체력을 조금씩 나눠 받아요. (성령사 전용)',
+    st: l => [`${SSK.soulbond.dur[l]}초`, `타격당 흡수 ${Math.round(SSK.soulbond.steal[l] * 100)}%`, '마나·HP'] },
+  nether: { n: '명계 대폭발', el: '영혼', ic: 'void', col: 29, row: 6, sum: 1, rt: 'soul', job3: 'soullord', ult: 1, max: 5, req: ['soulbond', 2], vl: 36,
+    cost: [58, 62, 66, 70, 74], cd: [32, 31, 30, 29, 28], dmg: [42, 50, 59, 69, 81], tick: [14, 17, 20, 24, 28], rad: [120, 132, 144, 156, 170],
+    d: '보라 육망성이 시공간을 찢어요. 안의 적이 계속 갈리고, 마지막에 보라 파편이 사방으로 터져요. (영혼 지배자 전용)',
+    st: (l, e) => [`파쇄 ${e.d(SSK.nether.dmg[l])}`, `초당 ${e.d(SSK.nether.tick[l])}`, `반경 ${SSK.nether.rad[l]}`] },
+  // ── 포탑·메카 루트 ──
+  deploy: { n: '포탑 전개', el: '포탑', ic: 'turret', col: 30, row: 2, eng: 1, rt: 'turret', max: 5, req: null, vl: 2,
+    cost: [18, 20, 22, 24, 27], cd: [9, 8.4, 7.8, 7.2, 6.6], dmg: [10, 12, 15, 18, 22], dur: [22, 24, 26, 28, 30], cnt: [1, 1, 1, 2, 2],
+    d: '기관총 포탑을 세워요. 포탑은 제자리에서 가까운 적을 자동으로 갈겨요(최대 3기, 오래된 포탑부터 교체).',
+    st: (l, e) => [`포탑 피해 ${e.d(SSK.deploy.dmg[l])}`, `최대 3기 · ${SSK.deploy.dur[l]}초`, `${SSK.deploy.cnt[l]}기 전개`] },
+  drone: { n: '호위 드론 편대', el: '포탑', ic: 'turret', col: 30, row: 2, eng: 1, rt: 'turret', max: 5, req: ['deploy', 2], vl: 8,
+    cost: [20, 22, 24, 26, 29], cd: [16, 15.2, 14.4, 13.6, 12.8], dmg: [8, 10, 12, 15, 18], cnt: [2, 2, 3, 3, 4], dur: [18, 20, 22, 24, 26],
+    d: '내 둘레를 도는 호위 드론을 띄워요. 드론은 따라다니며 가까운 적에게 레이저를 쏴요.',
+    st: (l, e) => [`${SSK.drone.cnt[l]}기 × ${e.d(SSK.drone.dmg[l])}`, `${SSK.drone.dur[l]}초`, '레이저'] },
+  overclock: { n: '과충전', el: '포탑', ic: 'frenzy', col: 30, row: 5, eng: 1, rt: 'turret', job2: 'automaton', max: 5, req: ['drone', 2], vl: 28,
+    cost: [22, 24, 26, 28, 31], cd: [22, 21, 20, 19, 18], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55],
+    d: '동력로를 과충전해요. 잠시 포탑과 드론의 공격 속도와 피해가 크게 올라가요. (오토마톤 마스터 전용)',
+    st: l => [`${SSK.overclock.dur[l]}초`, `포탑 피해 +${Math.round(SSK.overclock.pow[l] * 100)}%`, '공격 속도 +60%'] },
+  mecha: { n: '강철 메카 강림', el: '포탑', ic: 'turret', col: 30, row: 6, eng: 1, rt: 'turret', job3: 'ironcommander', ult: 1, max: 5, req: ['overclock', 2], vl: 36,
+    cost: [58, 62, 66, 70, 74], cd: [34, 33, 32, 31, 30], dmg: [30, 35, 41, 48, 56], dur: [12, 13, 14, 15, 16], volley: [24, 27, 30, 34, 38],
+    d: '중장갑 거대 메카가 내려앉아요. 미사일·개틀링·아크 리액터로 적을 갈고, 전 포탑이 다층 빔을 일제 사격해요. (강철 사령관 전용)',
+    st: (l, e) => [`메카 ${e.d(SSK.mecha.dmg[l])}`, `일제 사격 ${e.d(SSK.mecha.volley[l])}×3`, `${SSK.mecha.dur[l]}초`] },
+  // ── 폭파·화기 루트 ──
+  landmine: { n: '근접 지뢰', el: '폭파', ic: 'bomb', col: 31, row: 2, eng: 1, rt: 'demo', max: 5, req: null, vl: 2,
+    cost: [12, 13, 14, 15, 17], cd: [6, 5.5, 5, 4.5, 4], dmg: [34, 40, 47, 55, 64], cnt: [2, 2, 2, 3, 3], rad: [38, 41, 44, 47, 50],
+    d: '발밑에 근접 지뢰를 묻어요. 적이 다가오면 터져 주변을 밀어내고 불태워요.',
+    st: (l, e) => [`${SSK.landmine.cnt[l]}개 · 피해 ${e.d(SSK.landmine.dmg[l])}`, `반경 ${SSK.landmine.rad[l]}`, '접근하면 폭발'] },
+  timebomb: { n: '점착 시한 폭탄', el: '폭파', ic: 'bomb', col: 31, row: 2, eng: 1, rt: 'demo', max: 5, req: ['landmine', 2], vl: 8,
+    cost: [16, 17, 19, 21, 23], cd: [11, 10.4, 9.8, 9.2, 8.6], dmg: [58, 68, 79, 92, 107], delay: [2.2, 2.1, 2, 1.9, 1.8], rad: [44, 47, 50, 53, 56],
+    d: '적 몸에 시한 폭탄을 붙여요. 잠깐 뒤에 크게 터지고, 터질 때 주변 적도 함께 날아가요.',
+    st: (l, e) => [`피해 ${e.d(SSK.timebomb.dmg[l])}`, `${SSK.timebomb.delay[l]}초 뒤`, `반경 ${SSK.timebomb.rad[l]}`] },
+  flamer: { n: '화염방사기', el: '폭파', ic: 'fireball', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 28,
+    cost: [14, 15, 16, 18, 20], cd: [7, 6.6, 6.2, 5.8, 5.4], dps: [13, 16, 19, 23, 27], dur: [1.2, 1.35, 1.5, 1.65, 1.8], len: [150, 165, 180, 195, 210],
+    d: '중화기 화염포를 1.5초 동안 뿜어요. 부채꼴로 뻗는 불길이 적을 태우고 계속 불을 붙여요. (화약 장인 전용)',
+    st: (l, e) => [`0.2초마다 ${e.d(SSK.flamer.dps[l])}`, `사거리 ${SSK.flamer.len[l]}`, '불꽃'] },
+  rocket: { n: '집속 로켓', el: '폭파', ic: 'blast', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 30,
+    cost: [26, 28, 31, 34, 37], cd: [14, 13.4, 12.8, 12.2, 11.6], dmg: [48, 56, 66, 77, 90], cnt: [3, 3, 4, 4, 5], rad: [40, 43, 46, 49, 52],
+    d: '세 방향에서 로켓이 한 점으로 모여들어 터져요. 모인 자리의 적은 뿌리째 흔들려요. (화약 장인 전용)',
+    st: (l, e) => [`${SSK.rocket.cnt[l]}발 × ${e.d(SSK.rocket.dmg[l])}`, `반경 ${SSK.rocket.rad[l]}`, '집속 폭발'] },
+  orbstrike: { n: '전술 궤도 폭격', el: '폭파', ic: 'bomb', col: 31, row: 6, eng: 1, rt: 'demo', job3: 'doomsday', ult: 1, max: 5, req: ['rocket', 2], vl: 36,
+    cost: [60, 64, 68, 72, 76], cd: [36, 35, 34, 33, 32], dmg: [62, 72, 84, 98, 114], tick: [16, 19, 22, 26, 30], rad: [110, 120, 130, 140, 152],
+    d: '육망성 폭격 표적을 찍고 궤도에서 다층 고열 플라즈마 빔을 내려꽂아요. 마지막엔 14방향 불꽃 혀와 파쇄 파편이 터져요. (둠스데이 전용)',
+    st: (l, e) => [`직격 ${e.d(SSK.orbstrike.dmg[l])}`, `초당 ${e.d(SSK.orbstrike.tick[l])}`, `반경 ${SSK.orbstrike.rad[l]}`] },
+  // ── 연금 루트 ──
+  flask: { n: '산성 플라스크', el: '연금', ic: 'flask', col: 32, row: 2, eng: 1, rt: 'alch', max: 5, req: null, vl: 2,
+    cost: [14, 15, 16, 18, 20], cd: [7, 6.6, 6.2, 5.8, 5.4], dmg: [12, 14, 17, 20, 24], tick: [6, 7, 9, 11, 13], dur: [4, 4.5, 5, 5.5, 6], rad: [34, 37, 40, 43, 46],
+    d: '산성 플라스크를 던져 바닥에 부식 장판을 만들어요. 안의 적은 방어가 깎이고 계속 녹아요.',
+    st: (l, e) => [`초당 ${e.d(SSK.flask.tick[l])}`, `${SSK.flask.dur[l]}초`, '방어 −20%'] },
+  mist: { n: '회복 연금 안개', el: '연금', ic: 'purify', col: 32, row: 2, eng: 1, rt: 'alch', max: 5, req: ['flask', 2], vl: 8,
+    cost: [18, 20, 22, 24, 27], cd: [16, 15.2, 14.4, 13.6, 12.8], heal: [0.03, 0.035, 0.04, 0.045, 0.05], dur: [4, 4.5, 5, 5.5, 6], rad: [60, 66, 72, 78, 84],
+    d: '연금 안개를 피워요. 안에 있는 나와 소환수가 0.5초마다 체력을 회복하고, 나쁜 기운이 씻겨요.',
+    st: l => [`${SSK.mist.dur[l]}초`, `0.5초마다 최대 체력 ${(SSK.mist.heal[l] * 100).toFixed(1)}%`, `반경 ${SSK.mist.rad[l]}`] },
+  homun: { n: '호문쿨루스 소환', el: '연금', ic: 'flask', col: 32, row: 5, eng: 1, rt: 'alch', job2: 'elixir', max: 5, req: ['mist', 2], vl: 28,
+    cost: [26, 28, 31, 34, 37], cd: [26, 25, 24, 23, 22], dmg: [12, 14, 17, 20, 24], heal: [0.012, 0.015, 0.018, 0.021, 0.024], dur: [26, 28, 30, 32, 34],
+    d: '황금 날개 결정 호문쿨루스를 불러요. 호문쿨루스는 산성 결정을 쏘고, 주인을 계속 낫게 해요. (비약 장인 전용)',
+    st: (l, e) => [`결정 ${e.d(SSK.homun.dmg[l])}`, `${SSK.homun.dur[l]}초`, '주인 치유'] },
+  philos: { n: '현자의 돌 해방', el: '연금', ic: 'flask', col: 32, row: 6, eng: 1, rt: 'alch', job3: 'philosopher', ult: 1, max: 5, req: ['homun', 2], vl: 36,
+    cost: [60, 64, 68, 72, 76], cd: [38, 37, 36, 35, 34], dmg: [54, 63, 74, 86, 100], boom: [46, 54, 63, 73, 85], rad: [120, 132, 144, 156, 170], inv: [1.6, 1.8, 2, 2.2, 2.4],
+    d: '24각 황금 연금진이 열리고 모든 것이 황금으로 굳어요. 적은 석화 파편으로 부서지고, 나와 소환수는 잠깐 무적이 돼요. (현자의 돌 전용)',
+    st: (l, e) => [`황금화 ${e.d(SSK.philos.dmg[l])}`, `폭발 ${e.d(SSK.philos.boom[l])}`, `무적 ${SSK.philos.inv[l]}초`] }
+};
+Object.assign(SKILLS, SSK);
+for (const id in SSK) SKILL_ORDER.push(id);
+
 
 
 for (const j in JOBS) { if (JOBS[j].rt) continue; const u = Object.keys(SKILLS).find(id => SKILLS[id].ult && SKILLS[id].col === JOBS[j].col); if (u) { JOBS[j].ult = u; JOBS[j].perk += ` · 최종 ${JOBS[j].war || JOBS[j].bow ? '기술' : '마법'} ${SKILLS[u].n}`; } }
@@ -3929,6 +4282,8 @@ const jobOfSkill = id => ALL_JOBS.find(j => JOBS[j].col === SKILLS[id].col);
 const CHAR_ORDER = ['luna', 'bram', 'mir', 'elda', 'mor', 'sol'];
 // 직업(캐릭터를 만들 때 먼저 골라요)
 const CLASSES = {
+  sum: { n: '소환사', ic: '🐾', d: '정령·야수·영혼을 불러 함께 싸우는 사람. 소환수가 적을 붙잡는 동안 뒤에서 명령해요. 레벨 10에 정령·야수·영혼 세 갈래로 전직해요.', start: '견습 소환사' },
+  eng: { n: '공학자', ic: '⚙️', d: '포탑과 폭탄, 연금 도구로 판을 짜는 사람. 미리 깔아 둔 것이 알아서 싸워요. 레벨 10에 포탑·폭파·연금 세 갈래로 전직해요.', start: '견습 공학자' },
   mage: { n: '마법사', ic: '🪄', d: '뒤에서 원소 마법을 쏘는 사람. 레벨 10에 불·얼음·번개 같은 계열로 전직해요.', start: '견습 마법사' },
   pri: { n: '사제', ic: '🙏', d: '신을 모시는 사람. 신성력으로 기술을 쓰고, 신앙이 깊어질수록 새 힘이 열려요. 상자의 보물을 신께 바쳐 레벨을 올려요.', start: '견습 사제' },
   war: { n: '전사', ic: '⚔️', d: '칼을 들고 앞에서 싸우는 사람. 체력이 높고, 때리고 맞을수록 투지가 차올라요. 레벨 10에 검사나 대검사로 전직해요.', start: '견습 전사' },
@@ -4159,6 +4514,8 @@ Object.assign(MON, {
   gpri: { n: '신앙의 수호자', d: '사제의 길을 지키는 수호자. 빛 기둥과 치유', hp: 9500, spd: 26, dmg: 18, bolt: 18, exp: 0, gold: 0, r: 10, ai: 'gpri', boss: 1, trial: 1, noCodex: 1 },
   gbow: { n: '사격의 수호자', d: '궁수의 길을 지키는 수호자. 조준 사격과 화살비', hp: 8600, spd: 34, dmg: 17, bolt: 18, exp: 0, gold: 0, r: 10, ai: 'gbow', boss: 1, trial: 1, noCodex: 1 },
   grog: { n: '그림자의 수호자', d: '도적의 길을 지키는 수호자. 순간이동과 연격', hp: 8800, spd: 42, dmg: 19, exp: 0, gold: 0, r: 10, ai: 'grog', boss: 1, trial: 1, noCodex: 1 },
+  gsum: { n: '정령의 수호자', d: '소환사의 길을 지키는 수호자. 세 원소의 탄막을 부려요', hp: 8900, spd: 28, dmg: 18, bolt: 21, exp: 0, gold: 0, r: 11, ai: 'gmag', boss: 1, trial: 1, noCodex: 1 },
+  geng: { n: '기계의 수호자', d: '공학자의 길을 지키는 수호자. 강철 몸으로 돌진해요', hp: 9200, spd: 36, dmg: 20, charge: 27, exp: 0, gold: 0, r: 11, ai: 'gwar', boss: 1, trial: 1, noCodex: 1 },
   mastecho: { n: '스승의 환영', d: '스승이 남긴 환영. 모든 길의 기술을 써요', hp: 26000, spd: 40, dmg: 26, bolt: 24, charge: 30, exp: 0, gold: 0, r: 12, ai: 'mastecho', boss: 1, trial: 1, noCodex: 1 }
 });
 // 테마마다 등장 몹을 확실히 갈라 놓아요 — 층이 바뀌면 몹도 통째로 바뀌어요
@@ -4316,7 +4673,7 @@ const ZONES = {
 ZONES.field = { n: '바람의 언덕', ic: '🌾', add: 0, theme: 5, field: 1 };   // 마을 밖 들판(던전 고르기 탭에는 안 나와요)
 const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
-return { PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { SUM_ORDER, ENG_ORDER, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
 if (typeof module !== 'undefined') module.exports = D;
 
@@ -4328,15 +4685,15 @@ const IT = (() => {
 const OUT = '#1b1424';
 const SLOTS = ['staff', 'robe', 'charm'];
 // 1.5.1: 마법사 장비(지팡이·로브)와 전사 장비(도검·대검·갑옷)를 아예 나눠요. 장신구·룬은 함께 써요
-const KINDS = ['staff', 'robe', 'sword', 'gsword', 'armor', 'charm', 'rune', 'relic', 'vest', 'bow', 'xbow', 'cloak', 'katana', 'dagger', 'shuriken', 'rapier', 'light', 'holy', 'twinbow', 'railbow', 'hookbow', 'magsword', 'spear', 'twinsaber', 'chronodagger'];
-const SLOT_OF = { staff: 'staff', sword: 'staff', gsword: 'staff', relic: 'staff', bow: 'staff', xbow: 'staff', katana: 'staff', dagger: 'staff', shuriken: 'staff', rapier: 'staff', twinbow: 'staff', railbow: 'staff', hookbow: 'staff', magsword: 'staff', spear: 'staff', twinsaber: 'staff', chronodagger: 'staff', robe: 'robe', armor: 'robe', vest: 'robe', cloak: 'robe', light: 'robe', charm: 'charm', rune: 'rune', holy: 'holy' };
-const CLS_OF = { staff: 'mage', robe: 'mage', sword: 'war', gsword: 'war', armor: 'war', katana: 'war', relic: 'pri', vest: 'pri', bow: 'bow', xbow: 'bow', cloak: 'bow', dagger: 'rogue', shuriken: 'rogue', rapier: 'rogue', light: 'rogue', holy: 'pri', twinbow: 'bow', railbow: 'bow', hookbow: 'bow', magsword: 'war', spear: 'war', twinsaber: 'rogue', chronodagger: 'rogue' };
+const KINDS = ['staff', 'robe', 'sword', 'gsword', 'armor', 'charm', 'rune', 'relic', 'vest', 'bow', 'xbow', 'cloak', 'katana', 'dagger', 'shuriken', 'rapier', 'light', 'holy', 'twinbow', 'railbow', 'hookbow', 'magsword', 'spear', 'twinsaber', 'chronodagger', 'wand_r', 'rod', 'bate', 'soul_lantern', 'srobe', 'wrench', 'arifle', 'flamec', 'alch_flask', 'ecoat'];
+const SLOT_OF = { staff: 'staff', sword: 'staff', gsword: 'staff', relic: 'staff', bow: 'staff', xbow: 'staff', katana: 'staff', dagger: 'staff', shuriken: 'staff', rapier: 'staff', twinbow: 'staff', railbow: 'staff', hookbow: 'staff', magsword: 'staff', spear: 'staff', twinsaber: 'staff', chronodagger: 'staff', wand_r: 'staff', rod: 'staff', bate: 'staff', soul_lantern: 'staff', wrench: 'staff', arifle: 'staff', flamec: 'staff', alch_flask: 'staff', robe: 'robe', armor: 'robe', vest: 'robe', cloak: 'robe', light: 'robe', srobe: 'robe', ecoat: 'robe', charm: 'charm', rune: 'rune', holy: 'holy' };
+const CLS_OF = { staff: 'mage', robe: 'mage', sword: 'war', gsword: 'war', armor: 'war', katana: 'war', relic: 'pri', vest: 'pri', bow: 'bow', xbow: 'bow', cloak: 'bow', dagger: 'rogue', shuriken: 'rogue', rapier: 'rogue', light: 'rogue', holy: 'pri', twinbow: 'bow', railbow: 'bow', hookbow: 'bow', magsword: 'war', spear: 'war', twinsaber: 'rogue', chronodagger: 'rogue', wand_r: 'sum', rod: 'sum', bate: 'sum', soul_lantern: 'sum', srobe: 'sum', wrench: 'eng', arifle: 'eng', flamec: 'eng', alch_flask: 'eng', ecoat: 'eng' };
 const FIXED = { relic: 1, vest: 1 };   // 사제 성물·사제복: 빼거나 팔거나 거래할 수 없어요
 const slotOf = it => SLOT_OF[it.s] || it.s, clsOf = it => CLS_OF[it.s] || null;
 const EQ_SLOTS = ['staff', 'robe', 'charm', 'rune'];   // 룬 칸은 종족 전용(상자·상점에서 무작위로는 안 나와요)
 const eqSlots = () => ['staff', 'robe', CLS === 'pri' ? 'holy' : 'charm', 'rune'];   // 사제는 장신구 칸 대신 성유물 칸
-const SLOT_N = { staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거' };
-const SLOT_IC = { staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳' };
+const SLOT_N = { staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거', wand_r: '지휘봉', rod: '삼원소 로드', bate: '백호 팽 토템', soul_lantern: '심령 랜턴', srobe: '소환사 로브', wrench: '황동 기어 스패너', arifle: '아크 라이프', flamec: '중화기 화염포', alch_flask: '황금 연금 플라스크', ecoat: '공학 코트' };
+const SLOT_IC = { staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳', wand_r: '🪄', rod: '🌊', bate: '🐯', soul_lantern: '🏮', srobe: '🥻', wrench: '🔧', arifle: '🔫', flamec: '🔥', alch_flask: '🧪', ecoat: '🥼' };
 // 등급: 이름·색·능력치 배수·덧붙는 능력 수·값 배수
 const RAR = [
   { n: '일반', c: '#d6cfe0', mul: 1, aff: 0, pr: 1 },
@@ -4368,17 +4725,37 @@ const BASES = {
   magsword: [[1, '룬 없는 마검'], [4, '불꽃 마검'], [8, '번개 마검'], [12, '룬 마검'], [17, '오로라 마검'], [23, '고대의 성검']],
   spear: [[1, '나무 장창'], [4, '강철 장창'], [8, '기사 장창'], [12, '용비늘 장창'], [17, '별빛 장창'], [23, '고대의 창성']],
   twinsaber: [[1, '닳은 쌍곡도'], [4, '강철 쌍곡도'], [8, '춤추는 쌍곡도'], [12, '월광 쌍곡도'], [17, '별꽃 쌍곡도'], [23, '고대의 쌍월도']],
-  chronodagger: [[1, '낡은 크로노 대거'], [4, '청동 크로노 대거'], [8, '시계태엽 대거'], [12, '모래시계 대거'], [17, '별시간 대거'], [23, '고대의 시간단검']]
+  chronodagger: [[1, '낡은 크로노 대거'], [4, '청동 크로노 대거'], [8, '시계태엽 대거'], [12, '모래시계 대거'], [17, '별시간 대거'], [23, '고대의 시간단검']],
+  wand_r: [[1, '나무 지휘봉'], [4, '청동 지휘봉'], [8, '영혼 지휘봉'], [12, '정령 지휘봉'], [17, '별빛 지휘봉'], [23, '고대의 소환 지휘봉']],
+  rod: [[1, '수습 삼원소 로드'], [4, '구리 삼원소 로드'], [8, '수정 삼원소 로드'], [12, '폭풍 삼원소 로드'], [17, '별빛 삼원소 로드'], [23, '고대의 삼원 로드']],
+  bate: [[1, '나무 백호 토템'], [4, '뼈 백호 토템'], [8, '서리 백호 토템'], [12, '맹수 백호 토템'], [17, '별빛 백호 토템'], [23, '고대의 신수 토템']],
+  soul_lantern: [[1, '낡은 심령 랜턴'], [4, '청동 심령 랜턴'], [8, '푸른불 심령 랜턴'], [12, '원혼 심령 랜턴'], [17, '별빛 심령 랜턴'], [23, '고대의 명계 랜턴']],
+  srobe: [[1, '수습 소환사 로브'], [4, '영매 로브'], [8, '정령 로브'], [12, '야수왕 로브'], [17, '별빛 소환 로브'], [23, '고대의 계약 로브']],
+  wrench: [[1, '낡은 스패너'], [4, '황동 기어 스패너'], [8, '태엽 스패너'], [12, '증기 스패너'], [17, '별빛 스패너'], [23, '고대의 기관 스패너']],
+  arifle: [[1, '고철 라이플'], [4, '황동 아크 라이플'], [8, '코일 아크 라이플'], [12, '뇌광 아크 라이플'], [17, '별빛 아크 라이플'], [23, '고대의 성운 라이플']],
+  flamec: [[1, '녹슨 화염포'], [4, '황동 화염포'], [8, '압축 화염포'], [12, '용화 화염포'], [17, '별빛 화염포'], [23, '고대의 지옥화염포']],
+  alch_flask: [[1, '유리 플라스크'], [4, '구리 연금 플라스크'], [8, '수정 연금 플라스크'], [12, '황금 연금 플라스크'], [17, '별빛 연금 플라스크'], [23, '고대의 현자 플라스크']],
+  ecoat: [[1, '작업용 코트'], [4, '가죽 공학 코트'], [8, '황동 공학 코트'], [12, '증기 공학 코트'], [17, '별빛 공학 코트'], [23, '고대의 기관 코트']]
 };
-const MAIN = { staff: 'dmg', robe: 'hp', charm: 'mp', sword: 'atk', gsword: 'atk', armor: 'hp', relic: 'pdmg', vest: 'hp', bow: 'atk', xbow: 'atk', cloak: 'hp', katana: 'atk', dagger: 'atk', shuriken: 'atk', rapier: 'atk', light: 'hp', holy: 'pdmg', twinbow: 'atk', railbow: 'atk', hookbow: 'atk', magsword: 'atk', spear: 'atk', twinsaber: 'atk', chronodagger: 'atk' };
-const MAIN_MUL = { gsword: 1.2, armor: 1.2, xbow: 1.25, cloak: 1.1, katana: 1.16, dagger: 1.08, shuriken: 1.04, rapier: 1.07, light: 1.05, twinbow: 1.02, railbow: 1.3, hookbow: 1.06, magsword: 1.14, spear: 1.18, twinsaber: 1.05, chronodagger: 1.06 };   // 대검·석궁은 공격력이, 갑옷·망토는 체력이 더 높아요
+const MAIN = { staff: 'dmg', robe: 'hp', charm: 'mp', sword: 'atk', gsword: 'atk', armor: 'hp', relic: 'pdmg', vest: 'hp', bow: 'atk', xbow: 'atk', cloak: 'hp', katana: 'atk', dagger: 'atk', shuriken: 'atk', rapier: 'atk', light: 'hp', holy: 'pdmg', twinbow: 'atk', railbow: 'atk', hookbow: 'atk', magsword: 'atk', spear: 'atk', twinsaber: 'atk', chronodagger: 'atk', wand_r: 'dmg', rod: 'dmg', bate: 'dmg', soul_lantern: 'dmg', srobe: 'hp', wrench: 'atk', arifle: 'atk', flamec: 'atk', alch_flask: 'atk', ecoat: 'hp' };
+const MAIN_MUL = { gsword: 1.2, armor: 1.2, xbow: 1.25, cloak: 1.1, katana: 1.16, dagger: 1.08, shuriken: 1.04, rapier: 1.07, light: 1.05, twinbow: 1.02, railbow: 1.3, hookbow: 1.06, magsword: 1.14, spear: 1.18, twinsaber: 1.05, chronodagger: 1.06, arifle: 1.18, flamec: 1.22, alch_flask: 1.06 };   // 대검·석궁은 공격력이, 갑옷·망토는 체력이 더 높아요
 let CLS = 'mage', WKIND = 'sword';
 // 지금 캐릭터의 직업: 상자·상점에서 그 직업 장비가 나와요(검사는 도검, 대검사는 대검이 더 자주)
-function setCls(cls, job) { CLS = cls === 'war' || cls === 'pri' || cls === 'bow' || cls === 'rogue' ? cls : 'mage'; WKIND = job === 'gsword' ? 'gsword' : job === 'sword' ? 'sword' : job === 'ronin' || job === 'kensei' ? 'katana' : job === 'xbow' || job === 'ballista' || job === 'wyrm' ? 'xbow' : job === 'marks' || job === 'gale' || job === 'sky' ? 'bow' : job === 'trick' || job === 'trickster' || job === 'phantom' ? 'rapier' : job === 'ninja' || job === 'jounin' || job === 'mirage' ? 'shuriken' : job === 'assassin' || job === 'tracker' || job === 'shadsin' || job === 'rogue' ? 'dagger' : job === 'two' || job === 'twinbow' || job === 'phantoms' ? 'twinbow' : job === 'rail' || job === 'rail2' || job === 'starforge' ? 'railbow' : job === 'wire' || job === 'wire2' || job === 'winddancer' ? 'hookbow' : job === 'magblade' || job === 'rune' || job === 'arcblade' ? 'magsword' : job === 'spear' || job === 'dragoon' || job === 'changsung' ? 'spear' : job === 'dancer' || job === 'shadowdancer' || job === 'illusion' ? 'twinsaber' : job === 'chrono' || job === 'timekeeper' || job === 'chronomaster' || job === 'voidwalker' || job === 'voidreaper' || job === 'echoer' || job === 'mirageloop' ? 'chronodagger' : ''; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; }
-const slotName = sl => CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl];
+function setCls(cls, job) { CLS = cls === 'war' || cls === 'pri' || cls === 'bow' || cls === 'rogue' || cls === 'sum' || cls === 'eng' ? cls : 'mage';
+  if (CLS === 'sum' || CLS === 'eng') {
+    const spine = CLS === 'sum' ? { spirit: 'wand_r', greatspirit: 'wand_r', elementlord: 'rod', beast: 'bate', beastking: 'bate', divinebeast: 'bate', soul: 'soul_lantern', hierophant: 'soul_lantern', soullord: 'soul_lantern' }
+      : { turret: 'wrench', automaton: 'arifle', ironcommander: 'arifle', demo: 'flamec', powder: 'flamec', doomsday: 'flamec', alchemy: 'alch_flask', elixir: 'alch_flask', philosopher: 'alch_flask' };
+    WKIND = spine[job] || (CLS === 'sum' ? 'wand_r' : 'wrench');
+    for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k];
+    return;
+  }
+  WKIND = job === 'gsword' ? 'gsword' : job === 'sword' ? 'sword' : job === 'ronin' || job === 'kensei' ? 'katana' : job === 'xbow' || job === 'ballista' || job === 'wyrm' ? 'xbow' : job === 'marks' || job === 'gale' || job === 'sky' ? 'bow' : job === 'trick' || job === 'trickster' || job === 'phantom' ? 'rapier' : job === 'ninja' || job === 'jounin' || job === 'mirage' ? 'shuriken' : job === 'assassin' || job === 'tracker' || job === 'shadsin' || job === 'rogue' ? 'dagger' : job === 'two' || job === 'twinbow' || job === 'phantoms' ? 'twinbow' : job === 'rail' || job === 'rail2' || job === 'starforge' ? 'railbow' : job === 'wire' || job === 'wire2' || job === 'winddancer' ? 'hookbow' : job === 'magblade' || job === 'rune' || job === 'arcblade' ? 'magsword' : job === 'spear' || job === 'dragoon' || job === 'changsung' ? 'spear' : job === 'dancer' || job === 'shadowdancer' || job === 'illusion' ? 'twinsaber' : job === 'chrono' || job === 'timekeeper' || job === 'chronomaster' || job === 'voidwalker' || job === 'voidreaper' || job === 'echoer' || job === 'mirageloop' ? 'chronodagger' : ''; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; }
+const slotName = sl => CLS === 'sum' ? ({ staff: '무기', robe: '로브' }[sl] || SLOT_N[sl]) : CLS === 'eng' ? ({ staff: '무기', robe: '정비복' }[sl] || SLOT_N[sl]) : CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl];
 function slotsFor(rnd) { rnd = rnd || Math.random; if (CLS === 'pri') { const F = ['staff', 'robe', 'sword', 'gsword', 'armor']; return [F[Math.floor(rnd() * 5)], F[Math.floor(rnd() * 5)], 'holy']; }   // 사제: 못 끼는 장비는 제물이 되고, 세 번째는 성유물
   if (CLS === 'bow') { const w = WKIND ? (rnd() < 0.85 ? WKIND : WKIND === 'bow' ? 'xbow' : WKIND === 'xbow' ? 'bow' : WKIND) : (rnd() < 0.5 ? 'bow' : 'xbow'); return [w, 'cloak', 'charm']; }
   if (CLS === 'rogue') { const w = WKIND ? (rnd() < 0.88 ? WKIND : WKIND === 'dagger' ? 'shuriken' : WKIND === 'rapier' ? 'dagger' : WKIND) : (rnd() < 0.5 ? 'dagger' : 'shuriken'); return [w, 'light', 'charm']; }
+  if (CLS === 'sum') { const w = WKIND || 'wand_r'; return [w, 'srobe', 'charm']; }
+  if (CLS === 'eng') { const w = WKIND || 'wrench'; return [w, 'ecoat', 'charm']; }
   if (CLS !== 'war') return ['staff', 'robe', 'charm']; const w = WKIND ? (rnd() < 0.8 ? WKIND : WKIND === 'sword' ? 'gsword' : 'sword') : (rnd() < 0.5 ? 'sword' : 'gsword'); return [w, 'armor', 'charm']; }
 // 능력치 — f: 보여 주는 방식(% 더하기, -% 줄이기, + 더하기)
 const ST = {
@@ -4410,7 +4787,14 @@ const ST = {
   prof: { n: '숙련도', f: '%', v: L => 6 + L * 0.8 },
   drain: { n: '어둠 흡혈', f: '%', v: () => 2 },
   crit: { n: '치명타 확률', f: '%', v: L => 1 + L * 0.12, cap: 8 },
-  critd: { n: '치명타 피해', f: '%', v: L => 4 + L * 0.6, cap: 30 }
+  critd: { n: '치명타 피해', f: '%', v: L => 4 + L * 0.6, cap: 30 },
+  spirit: { n: '정령 피해', f: '%', v: L => 5 + L * 0.9 },
+  beast: { n: '야수 피해', f: '%', v: L => 5 + L * 0.9 },
+  soul: { n: '영혼 피해', f: '%', v: L => 5 + L * 0.9 },
+  turret: { n: '포탑 피해', f: '%', v: L => 5 + L * 0.9 },
+  bomb: { n: '화기 피해', f: '%', v: L => 5 + L * 0.9 },
+  alch: { n: '연금 피해', f: '%', v: L => 5 + L * 0.9 },
+  sumHp: { n: '소환수 체력', f: '%', v: L => 5 + L * 0.8 }
 };
 const AFF = ['dmg', 'hp', 'mp', 'fire', 'ice', 'arc', 'thunder', 'wind', 'earth', 'holy', 'dark', 'cd', 'cost', 'regen', 'spd', 'def', 'exp', 'gold', 'prof', 'crit', 'critd'];   // 마법사
 // 사제 성유물: 마나 대신 신성력·치유·신앙이 붙어요
@@ -4438,7 +4822,7 @@ const ENC = {
   dark:    { n: '암흑', ic: '🌑', el: 'dark',    c: '#b48ae8', dmg: 0.11, d: '피해의 일부를 체력으로 빨아요' }
 };
 const ENC_ORDER = ['fire', 'ice', 'thunder', 'wind', 'earth', 'holy', 'dark'];
-const ENC_KIND = { sword: 1, gsword: 1, katana: 1, dagger: 1, shuriken: 1, rapier: 1, bow: 1, xbow: 1, relic: 1, twinbow: 1, railbow: 1, hookbow: 1, magsword: 1, spear: 1, twinsaber: 1, chronodagger: 1 };
+const ENC_KIND = { sword: 1, gsword: 1, katana: 1, dagger: 1, shuriken: 1, rapier: 1, bow: 1, xbow: 1, relic: 1, twinbow: 1, railbow: 1, hookbow: 1, magsword: 1, spear: 1, twinsaber: 1, chronodagger: 1, wand_r: 1, rod: 1, bate: 1, soul_lantern: 1, wrench: 1, arifle: 1, flamec: 1, alch_flask: 1 };
 function makeHoly(g, L, r, rnd) {
   rnd = rnd || Math.random; L = Math.max(1, Math.round(L)); r = Math.max(0, Math.min(4, r | 0));
   if (!D.GODS[g]) g = D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)] || 'aurela';
@@ -4453,10 +4837,13 @@ function makeHoly(g, L, r, rnd) {
 const AFF_WAR = ['atk', 'hp', 'mp', 'cd', 'cost', 'regen', 'spd', 'def', 'exp', 'gold', 'prof', 'crit', 'critd', 'crit', 'critd', 'def', 'hp'];
 // 망토는 이동 속도·공격 속도가 꼭 붙어요(나머지는 이 목록에서)
 const AFF_CLOAK = ['hp', 'def', 'spd', 'aspd', 'exp', 'gold', 'crit', 'critd', 'mp', 'regen', 'atk', 'prof'];
+// 소환사·공학자 장비: 갈래 피해와 소환수 중심
+const AFF_SUM = ['dmg', 'hp', 'mp', 'spirit', 'beast', 'soul', 'sumHp', 'cd', 'cost', 'regen', 'spd', 'def', 'exp', 'gold', 'prof', 'crit', 'critd'];
+const AFF_ENG = ['atk', 'hp', 'mp', 'turret', 'bomb', 'alch', 'cd', 'cost', 'regen', 'spd', 'def', 'exp', 'gold', 'prof', 'crit', 'critd'];
 // 도적 장비: 치명타·공격 속도 중심
 const AFF_ROG = ['atk', 'hp', 'mp', 'spd', 'aspd', 'crit', 'critd', 'crit', 'critd', 'cd', 'cost', 'def', 'exp', 'gold', 'prof'];
-const ELEM_KEYS = ['fire', 'ice', 'arc', 'thunder', 'wind', 'earth', 'holy', 'dark'];
-const ELEM = { 불: 'fire', 얼음: 'ice', 비전: 'arc', 번개: 'thunder', 바람: 'wind', 땅: 'earth', 빛: 'holy', 어둠: 'dark' };
+const ELEM_KEYS = ['fire', 'ice', 'arc', 'thunder', 'wind', 'earth', 'holy', 'dark', 'spirit', 'beast', 'soul', 'turret', 'bomb', 'alch'];
+const ELEM = { 불: 'fire', 얼음: 'ice', 비전: 'arc', 번개: 'thunder', 바람: 'wind', 땅: 'earth', 빛: 'holy', 어둠: 'dark', 정령: 'spirit', 야수: 'beast', 영혼: 'soul', 포탑: 'turret', 폭파: 'bomb', 연금: 'alch' };
 // 전설 — 특별한 힘이 하나씩
 const UNIQ = {
   meteor: { slot: 'staff', n: '유성우 지팡이', d: '매직 미사일 화살 +1', fx: { mmPlus: 1 }, aff: ['arc', 'cost'] },
@@ -4479,10 +4866,21 @@ const UNIQ = {
   runefang: { slot: 'magsword', n: '룬 문양검', d: '치명타 확률 +8% · 기술 피해 +10%', fx: { crit: 8 }, aff: ['atk', 'critd'] },
   dragonfang: { slot: 'spear', n: '용아창', d: '치명타 피해 +28% · 기절 +20%', fx: { critd: 28 }, aff: ['atk', 'crit'] },
   moonpair: { slot: 'twinsaber', n: '월광 쌍곡도', d: '공격 속도 +10% · 치명타 확률 +8%', fx: { aspd: 10, crit: 8 }, aff: ['atk', 'critd'] },
-  tideedge: { slot: 'chronodagger', n: '시간의 단검', d: '모든 재사용 −10% · 치명타 확률 +10%', fx: { cdAll: 0.1, crit: 10 }, aff: ['atk', 'critd'] }
+  tideedge: { slot: 'chronodagger', n: '시간의 단검', d: '모든 재사용 −10% · 치명타 확률 +10%', fx: { cdAll: 0.1, crit: 10 }, aff: ['atk', 'critd'] },
+  spiritbell: { slot: 'wand_r', n: '삼정령의 지휘봉', d: '정령 피해 +12% · 정령 소환 기술 재사용 −10%', fx: { spirit: 12, cdAll: 0.06 }, aff: ['spirit', 'cost'] },
+  trimrod: { slot: 'rod', n: '삼원소 성전 로드', d: '정령 피해 +15% · 소환수 체력 +12%', fx: { spirit: 15, sumHp: 12 }, aff: ['spirit', 'sumHp'] },
+  fangtotem: { slot: 'bate', n: '백호의 송곳니 토템', d: '야수 피해 +14% · 소환수 체력 +15%', fx: { beast: 14, sumHp: 15 }, aff: ['beast', 'sumHp'] },
+  soullamp: { slot: 'soul_lantern', n: '명계의 심령 랜턴', d: '영혼 피해 +14% · 소환수 지속 +20%', fx: { soul: 14 }, aff: ['soul', 'cost'] },
+  artscode: { slot: 'srobe', n: '계약자의 로브', d: '소환수 체력 +20% · 받는 피해 −6%', fx: { sumHp: 20, def: 6 }, aff: ['hp', 'def'] },
+  clockwrench: { slot: 'wrench', n: '태엽왕의 스패너', d: '포탑 피해 +12% · 포탑 공격 속도 +10%', fx: { turret: 12 }, aff: ['turret', 'regen'] },
+  arclance: { slot: 'arifle', n: '아크 성운 라이플', d: '포탑 피해 +15% · 치명타 피해 +20%', fx: { turret: 15, critd: 20 }, aff: ['turret', 'crit'] },
+  hellmouth: { slot: 'flamec', n: '지옥아가리 화염포', d: '화기 피해 +15% · 폭발 피해 +12%', fx: { bomb: 15 }, aff: ['bomb', 'critd'] },
+  goldflask: { slot: 'alch_flask', n: '현자의 황금 플라스크', d: '연금 피해 +12% · 치유 +15%', fx: { alch: 12, heal: 15 }, aff: ['alch', 'heal'] },
+  engcoat: { slot: 'ecoat', n: '기관대장의 코트', d: '포탑·화기 피해 +10% · 받는 피해 −6%', fx: { turret: 10, bomb: 10, def: 6 }, aff: ['hp', 'def'] }
 };
+const UNIQ_SUM = ['spiritbell', 'trimrod', 'fangtotem', 'soullamp', 'artscode', 'hourglass', 'spring'], UNIQ_ENG = ['clockwrench', 'arclance', 'hellmouth', 'goldflask', 'engcoat', 'hourglass', 'spring'];
 const UNIQ_MAGE = ['meteor', 'phoenix', 'spring', 'hourglass'], UNIQ_WAR = ['windcut', 'dragon', 'unyield', 'kiku', 'spring', 'hourglass', 'runefang', 'dragonfang'], UNIQ_BOW = ['galebow', 'siegebolt', 'windcloak', 'hourglass', 'spring', 'stormtwin', 'nebularail', 'skyhook'], UNIQ_ROGUE = ['twinbite', 'moonshu', 'nightsuit', 'hourglass', 'spring', 'moonpair', 'tideedge'];
-const UNIQ_ORDER = UNIQ_MAGE.concat(['windcut', 'dragon', 'unyield', 'kiku', 'twinbite', 'moonshu', 'nightsuit', 'stormtwin', 'nebularail', 'skyhook', 'runefang', 'dragonfang', 'moonpair', 'tideedge']);
+const UNIQ_ORDER = UNIQ_SUM.concat(UNIQ_ENG, ['windcut', 'dragon', 'unyield', 'kiku', 'twinbite', 'moonshu', 'nightsuit', 'stormtwin', 'nebularail', 'skyhook', 'runefang', 'dragonfang', 'moonpair', 'tideedge']);
 
 const baseIdx = (slot, L) => { const b = BASES[slot]; let i = 0; for (let k = 0; k < b.length; k++) if (b[k][0] <= L) i = k; return i; };
 function roll(k, L, rnd, mul) { const s = ST[k]; let v = s.v(L) * (mul || 1) * (0.78 + rnd() * 0.44); v = Math.max(1, Math.round(v)); if (s.cap) v = Math.min(s.cap, v); return v; }
@@ -4490,7 +4888,7 @@ function pickW(w, rnd) { const t = w.reduce((a, b) => a + b, 0); let x = rnd() *
 // 장비 하나 만들기
 function make(L, r, slot, rnd, uniq) {
   rnd = rnd || Math.random; L = Math.max(1, Math.round(L));
-  if (r === 4 && !uniq) { const pool = (CLS === 'war' ? UNIQ_WAR : CLS === 'bow' ? UNIQ_BOW : CLS === 'rogue' ? UNIQ_ROGUE : UNIQ_MAGE).filter(u => !slot || UNIQ[u].slot === slot); uniq = pool[Math.floor(rnd() * pool.length)] || 'spring'; }
+  if (r === 4 && !uniq) { const pool = (CLS === 'war' ? UNIQ_WAR : CLS === 'bow' ? UNIQ_BOW : CLS === 'rogue' ? UNIQ_ROGUE : CLS === 'sum' ? UNIQ_SUM : CLS === 'eng' ? UNIQ_ENG : UNIQ_MAGE).filter(u => !slot || UNIQ[u].slot === slot); uniq = pool[Math.floor(rnd() * pool.length)] || 'spring'; }
   if (uniq) slot = UNIQ[uniq].slot;
   slot = slot || slotsFor(rnd)[Math.floor(rnd() * 3)];
   // 이 모듈에는 G가 없어요(예전엔 여기서 G.save를 읽다가 사제 상점이 통째로 죽었어요)
@@ -4500,9 +4898,10 @@ function make(L, r, slot, rnd, uniq) {
   const mk = MAIN[slot]; it.m = Math.max(1, Math.round(ST[mk].v(L) * RAR[r].mul * (MAIN_MUL[slot] || 1) * (0.92 + rnd() * 0.16)));
   if (uniq) { it.u = uniq; it.a = UNIQ[uniq].aff.map(k => [k, roll(k, L, rnd, 1.1)]); }
   else {
-    const warish = CLS_OF[slot] === 'war' || CLS_OF[slot] === 'bow' || (!CLS_OF[slot] && (CLS === 'war' || CLS === 'bow'));
+    const warish = CLS_OF[slot] === 'war' || CLS_OF[slot] === 'bow' || CLS_OF[slot] === 'eng' || (!CLS_OF[slot] && (CLS === 'war' || CLS === 'bow' || CLS === 'eng'));
     const rogish = CLS_OF[slot] === 'rogue' || (!CLS_OF[slot] && CLS === 'rogue');
-    let pool = (rogish ? AFF_ROG : warish ? AFF_WAR : AFF).filter((k, i, a) => k !== mk && a.indexOf(k) === i);
+    const sumish = CLS_OF[slot] === 'sum' || (!CLS_OF[slot] && CLS === 'sum');
+    let pool = (sumish ? AFF_SUM : rogish ? AFF_ROG : warish ? AFF_WAR : AFF).filter((k, i, a) => k !== mk && a.indexOf(k) === i);
     if (slot === 'cloak') { it.a.push(['spd', roll('spd', L, rnd)], ['aspd', roll('aspd', L, rnd)]); pool = AFF_CLOAK.filter(k => k !== mk && k !== 'spd' && k !== 'aspd'); }
     for (let i = 0; i < RAR[r].aff; i++) { const k = pool.splice(Math.floor(rnd() * pool.length), 1)[0]; if (k) it.a.push([k, roll(k, L, rnd)]); }
   }
@@ -4960,15 +5359,52 @@ function lightIcon(t, u) {
   p.set(7, 9, '#ffffff'); p.set(9, 9, '#c8a040');
   return p;
 }
+function newKindIcon(kind, b, u) {
+  const p = new Px(16, 16), C = ['#8a7a5a', '#8fbf6a', '#6fa8e0', '#a88ae0', '#ffb347'][b] || '#8a7a5a';
+  if (u) { const p2 = 3; for (let i = 0; i < 4; i++) p.set(1 + i * 2, 14 - i, '#ffd166'); }
+  if (kind === 'wand_r') {   // 지휘봉: 가는 자루 + 별
+    for (let y = 4; y < 14; y++) p.rect(8, y, 1, 1, '#e8e2d0');
+    p.disc(8, 3, 2.4, C); p.set(8, 2, '#ffffff'); p.set(5, 4, C); p.set(11, 4, C); p.set(4, 2, '#ffffff'); p.set(12, 2, '#ffffff');
+  } else if (kind === 'rod') {   // 삼원소 로드: 세 구슬
+    for (let y = 3; y < 15; y++) p.rect(8, y, 1, 1, '#c8b088');
+    p.disc(5, 4, 2, '#ff8a2a'); p.disc(8, 2, 2, '#7fd0ff'); p.disc(11, 4, 2, '#7fe0b0');
+    p.set(5, 3, '#ffe0b0'); p.set(8, 1, '#ffffff'); p.set(11, 3, '#e9fff4');
+  } else if (kind === 'bate') {   // 백호 팽 토템: 송곳니
+    p.rect(5, 6, 6, 8, '#8a5a35'); p.rect(5, 6, 6, 1, '#c8925a'); p.rect(4, 5, 8, 1, C);
+    p.set(6, 8, '#2a1a1a'); p.set(9, 8, '#2a1a1a');
+    p.rect(7, 1, 2, 4, '#f2f6ff'); p.set(7, 5, '#9fc8ff'); p.set(8, 5, '#9fc8ff'); p.set(10, 3, '#3a6fd8');
+  } else if (kind === 'soul_lantern') {   // 심령 랜턴
+    p.rect(6, 1, 4, 1, '#b8b0c8'); p.rect(5, 2, 6, 1, '#4a3a6a'); p.rect(4, 3, 8, 7, '#4a3a6a'); p.rect(5, 4, 6, 5, C);
+    p.rect(7, 5, 2, 3, '#ffffff'); p.rect(4, 10, 8, 1, '#8a7a9a'); p.set(2, 4, '#c9a8ff'); p.set(13, 4, '#c9a8ff'); p.rect(7, 11, 2, 2, '#6a5a7a');
+  } else if (kind === 'srobe') {   // 소환사 로브
+    p.rect(5, 2, 6, 3, C); p.rect(4, 4, 8, 8, C); p.rect(3, 8, 10, 5, C); p.rect(4, 4, 1, 8, '#ffffff'); p.rect(7, 4, 2, 9, '#ffd166');
+    p.set(6, 2, '#ffe9a8'); p.set(10, 2, '#ffe9a8');
+  } else if (kind === 'wrench') {   // 스패너
+    for (let x = 3; x < 13; x++) { p.rect(x, 9 + Math.round((x - 3) * 0.3), 1, 2, '#d8a850'); }
+    p.disc(11, 5, 3.2, C); p.rect(9, 4, 2, 2, '#3a2a1a'); p.rect(12, 7, 2, 1, '#3a2a1a'); p.set(12, 2, '#ffffff');
+  } else if (kind === 'arifle') {   // 아크 라이플
+    p.rect(2, 7, 12, 2, '#a8b8c8'); p.rect(2, 9, 12, 1, '#5a6a7a'); p.rect(1, 6, 3, 3, '#7a8a9a'); p.rect(6, 10, 2, 4, '#6a4a2a');
+    for (let x = 4; x < 13; x += 2) p.set(x, 6, C); p.set(1, 8, C); p.set(14, 8, '#ffffff');
+  } else if (kind === 'flamec') {   // 화염포
+    p.rect(2, 6, 10, 4, '#c89a5a'); p.rect(2, 9, 10, 1, '#8a6a3a'); p.rect(1, 5, 2, 6, '#e0b070'); p.disc(13, 8, 2, '#6a5040'); p.rect(4, 10, 4, 4, '#c8663a');
+    for (let i = 0; i < 3; i++) p.set(14 + (i % 2), 4 - i, i ? '#ffd166' : '#ff7a3a');
+  } else if (kind === 'alch_flask') {   // 연금 플라스크
+    p.rect(7, 1, 2, 3, '#b8c8b8'); p.disc(8, 9, 5, '#cfe0d0'); p.disc(8, 10, 4, C); p.set(6, 8, '#ffffff'); p.rect(4, 12, 8, 1, '#8a9a8a'); p.set(11, 4, '#ffd166'); p.set(3, 5, '#ffd166');
+  } else {   // 공학 코트
+    p.rect(5, 2, 6, 3, C); p.rect(4, 4, 8, 9, C); p.rect(4, 4, 1, 9, '#ffffff'); p.rect(3, 8, 2, 5, C); p.rect(11, 8, 2, 5, C); p.rect(7, 4, 2, 9, '#3a3a48'); p.set(6, 3, '#ffd166'); p.set(10, 3, '#ffd166');
+    p.set(9, 6, '#ffb347'); p.set(10, 5, '#ffb347');
+  }
+  return p;
+}
 function icon(it) {
   const k = it.s + it.b + (it.u || '') + (it.race || '') + (it.g || '') + (it.t || ''); if (icCache[k]) return icCache[k];
-  const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : charmIcon(it.b, it.u);
+  const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : CLS_OF[it.s] === 'sum' || CLS_OF[it.s] === 'eng' ? newKindIcon(it.s, it.b, it.u) : charmIcon(it.b, it.u);
   // 성유물·성물 아이콘은 이미 완성된 그림(canvas)을 돌려줘요 — 사제 상점·가방이 여기서 죽었어요
   if (p && p.outline) { p.outline(OUT); return (icCache[k] = p.canvas()); }
   return (icCache[k] = p);
 }
 // 빈 칸 그림(흐릿한 실루엣)
-function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
+function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'staff' && (CLS === 'sum' || CLS === 'eng') ? newKindIcon(CLS === 'sum' ? 'wand_r' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng') ? newKindIcon(CLS === 'sum' ? 'srobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
 function potIcon(k) {
   const key = 'pot-' + k; if (icCache[key]) return icCache[key];
   const P = k === 'hp' ? ['#ff5d6c', '#c8343f', '#ffb3bb'] : k === 'holy' ? ['#ffe08a', '#c8a040', '#fff6d0'] : ['#5aa9ff', '#2f6fc8', '#c8e6ff'];
@@ -5192,6 +5628,15 @@ function village() {
   obj(P.darkLantern, 18.2, 10.6, 1, []);
   m.rogue = { x: 21.5 * T, y: 10 * T + 12 };
   m.inter.push({ k: 'rogue', x: m.rogue.x, y: m.rogue.y, r: 24, label: '🗡️ 그림자 길드의 베일' });
+  // 🐾 정령의 자리(소환사 스승 미레아) · ⚙️ 기계 작업대(공학자 스승 볼트)
+  obj(P.runeCircle, 8.2, 18.4, 2, [], { flat: 1 });
+  obj(P.crystal, 9.6, 17.4, 1, []);
+  m.sumT = { x: 9.2 * T, y: 18.2 * T + 6 };
+  m.inter.push({ k: 'sumteacher', x: m.sumT.x, y: m.sumT.y, r: 24, label: '🐾 정령을 부르는 미레아' });
+  obj(IT.anvil(), 16.2, 19.2, 1, [[0, 0]]);
+  obj(P.crates, 17.6, 18.4, 2, [[0, 0]]);
+  m.engT = { x: 15.4 * T, y: 19.4 * T };
+  m.inter.push({ k: 'engteacher', x: m.engT.x, y: m.engT.y, r: 24, label: '⚙️ 태엽의 장인 볼트' });
   // 나무: 가장자리와 군데군데
   const tree = (x, y) => { const tt = tAt(m, x, y); if (tt !== GRASS && tt !== FLOWER) return; if (reserved.has(x + ',' + y)) return; obj(P.trees[hash(x, y) % 3], x, y, 1, [[0, 0]], { tree: 1 }); };
   for (let y = 6; y < 34; y++) { tree(0, y); tree(25, y); if (y % 3 === 0) { tree(1, y + 1); tree(24, y); } }
@@ -5214,6 +5659,9 @@ function village() {
   m.inter.push({ k: 'archer', x: m.archer.x, y: m.archer.y, r: 24, label: '🏹 사냥꾼 세라' });
   m.inter.push({ k: 'temple', x: 19.5 * T, y: 28 * T + 14, r: 30, label: '⛩️ 대신전 들어가기' });
   m.spawn = { x: 13 * T, y: 19 * T + 6 };
+  m.npcs = (m.npcs || []);
+  m.npcs.push({ k: 'sum', char: 'mirea', x: m.sumT.x, y: m.sumT.y + 10, col: '#7fe0c0', bl: 0.7 });
+  m.npcs.push({ k: 'eng', char: 'bolt', x: m.engT.x, y: m.engT.y + 10, col: '#ffb347', bl: 1.3 });
   m.caveFront = { x: 13 * T, y: 7 * T + 4 };
   // 투기장 깃발(광장 왼쪽 위)
   m.arenaFlag = { x: 8.5 * T, y: 11 * T + 12 }; m.solid[11 * m.w + 8] = 1;
@@ -5386,6 +5834,17 @@ function harbor() {
   obj(P.crates, 20.6, 17.2, 2, [[0, 0]]);
   m.npcs.push({ k: 'j2rog', char: 'veil', x: 18.6 * T, y: 17.4 * T, col: '#c9a8ff', bl: 1.5 });
   m.inter.push({ k: 'j2', j: 'rogue', x: 18.6 * T, y: 17.4 * T, r: 24, label: '🎭 그림자 무희 리브 · 2차 전직' });
+  // 🐾 소환사 스승 · ⚙️ 공학자 스승 (항구 광장)
+  obj(P.runeCircle, 9.6, 11.2, 3, [], { flat: 1 });
+  obj(P.crystal, 8.8, 10.6, 1, []);
+  m.npcs.push({ k: 'j2sum', char: 'mirea', x: 11.4 * T, y: 12.2 * T, col: '#7fe0c0', bl: 0.4 });
+  m.inter.push({ k: 'j2', j: 'sum', x: 11.4 * T, y: 12.2 * T, r: 24, label: '🐾 정령을 부르는 미레아 · 2차 전직' });
+  obj(IT.anvil(), 12.2, 17.2, 1, [[0, 0]]);
+  obj(P.crates, 13.4, 16.8, 2, [[0, 0]]);
+  m.npcs.push({ k: 'j2eng', char: 'bolt', x: 12.0 * T, y: 18.0 * T, col: '#ffb347', bl: 1.2 });
+  m.inter.push({ k: 'j2', j: 'eng', x: 12.0 * T, y: 18.0 * T, r: 24, label: '⚙️ 태엽의 장인 볼트 · 2차 전직' });
+  // 스승 앞자리는 비워 둬요
+  for (const [bx, by] of [[11, 12], [11, 13], [12, 13], [11, 18], [12, 18], [13, 18], [10, 12], [12, 12]]) m.solid[by * m.w + bx] = 0;
   // 나무
   const tree = (x, y) => { const tt = tAt(m, x, y); if (tt !== GRASS && tt !== FLOWER) return; if (reserved.has(x + ',' + y)) return; obj(P.trees[hash(x, y) % 3], x, y, 1, [[0, 0]], { tree: 1 }); };
   for (let y = 3; y < 19; y++) { tree(0, y); tree(29, y); }
@@ -5435,6 +5894,8 @@ function temple2() {
 
 // ---------- 성도 아스텔리아(레벨 50): 9신 대신전 + 4직업 3차 전직장 ----------
 const HALLS = {
+  sum: { n: '정령 성소', ic: '🐾', c: '#7fe0c0', face: 'mirea', who: '만물의 정령왕 아리에스', st: 4, d: '세 원소의 목소리가 모이는 성소', sub: '3차 전직 · 소환사 계열' },
+  eng: { n: '기계 공방', ic: '⚙️', c: '#ffb347', face: 'bolt', who: '강철의 대장장이 오르간', st: 5, d: '태엽과 증기가 잠들지 않는 공방', sub: '3차 전직 · 공학자 계열' },
   war: { n: '검성 도장', ic: '⚔️', c: '#ff9a6a', face: 'dante', who: '검성 발도', st: 0, d: '칼 하나로 길을 여는 이들의 전당', sub: '3차 전직 · 검사 · 대검사' },
   mage: { n: '아르카나 성좌당', ic: '🔮', c: '#b98cff', face: 'sage', who: '성좌의 대현자', st: 1, d: '별의 이치를 읽는 이들의 전당', sub: '3차 전직 · 마법사 계열' },
   bow: { n: '천공 궁정', ic: '🏹', c: '#9be07a', face: 'sera', who: '천공의 궁수', st: 2, d: '하늘을 쏘는 이들의 전정', sub: '3차 전직 · 궁수 계열' },
@@ -5492,7 +5953,7 @@ function holyCity() {
   }
   // 4직업 3차 전직장 — 가운데 대로(x=26)를 기준으로 좌우 두 채씩 정확히 대칭
   // 왼쪽: 검성 도장(바깥)·아르카나 성좌당(안) / 오른쪽: 천공 궁정(안)·월영 저택(바깥)
-  const HO = [['war', 10], ['mage', 18], ['bow', 29], ['rogue', 37]];
+  const HO = [['sum', 2], ['war', 10], ['mage', 18], ['bow', 29], ['rogue', 37], ['eng', 44]];
   for (const [k, tx] of HO) {
     const H = HALLS[k], ty = 29;
     obj(P.hallOf(k, H.c, H.st), tx, ty, 5, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1]]);
@@ -5836,7 +6297,7 @@ const T = 16, SK = D.SKILLS;
 // 평타(큰 버튼) 공격 속도 — 0.85배 속도 = 쿨다운 ÷ 0.85 (스킬·이동 속도는 그대로)
 const ATK_SPEED_MUL = 0.85;
 // 기본 평타 기술(직업별 0번 칸) — 이 기술들만 공격 속도 배율을 받아요
-const BASIC_ATK = { mm: 1, hbolt: 1, slash: 1, shot: 1, stab: 1, toss: 1 };
+const BASIC_ATK = { mm: 1, hbolt: 1, slash: 1, shot: 1, stab: 1, toss: 1, sbolt: 1, eshot: 1 };
 const G = {
   save: null, map: null, floor: 0, time: 0, mons: [], shots: [], fx: [], orbs: [], texts: [], zones: [], strikes: [], auras: [], rings: [], slashes: [], corpses: [], amb: [],
   cds: {}, input: { mx: 0, my: 0, hold: [0, 0, 0, 0, 0, 0, 0, 0], tap: [0, 0, 0, 0, 0, 0, 0, 0] }, ev: [], shake: 0, near: null, cam: { x: 0, y: 0 },
@@ -5845,8 +6306,8 @@ const G = {
 const rnd = Math.random;
 // ---------- 저장 ----------
 function newSave(name, char, color, gender, cls) {
-  const war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue';
-  return fixSave({ v: 2, cls: war ? 'war' : pri ? 'pri' : bow ? 'bow' : rog ? 'rogue' : 'mage', name: name || (war ? '견습 전사' : pri ? '견습 사제' : bow ? '견습 궁수' : rog ? '견습 도적' : '견습 마법사'), char: char || 'luna', color: color || 0, gender, lvl: 1, exp: 0, vl: 1, vlUses: 0, vlKills: 0, uses: 0, kills: 0, prof: {}, skills: war ? { slash: 1, roll: 1 } : pri ? { hbolt: 1, pray: 1 } : bow ? { shot: 1, fanshot: 1, reload: 1 } : rog ? { stab: 1, dodge: 1 } : { mm: 1 }, slots: war ? ['slash', 'roll', null, null, null, null, null, null] : pri ? ['hbolt', 'pray', null, null, null, null, null, null] : bow ? ['shot', 'fanshot', null, null, null, null, null, null] : rog ? ['stab', 'dodge', null, null, null, null, null, null] : ['mm', null, null, null, null, null, null, null], deepest: 0, deaths: 0, bosses: 0, play: 0, intro: 0, tips: 0, opt: { sound: 1, music: 1, rng: 1 } });
+  const war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue', sum = cls === 'sum', eng = cls === 'eng';
+  return fixSave({ v: 2, cls: war ? 'war' : pri ? 'pri' : bow ? 'bow' : rog ? 'rogue' : sum ? 'sum' : eng ? 'eng' : 'mage', name: name || (war ? '견습 전사' : pri ? '견습 사제' : bow ? '견습 궁수' : rog ? '견습 도적' : sum ? '견습 소환사' : eng ? '견습 공학자' : '견습 마법사'), char: char || 'luna', color: color || 0, gender, lvl: 1, exp: 0, vl: 1, vlUses: 0, vlKills: 0, uses: 0, kills: 0, prof: {}, skills: war ? { slash: 1, roll: 1 } : pri ? { hbolt: 1, pray: 1 } : bow ? { shot: 1, fanshot: 1, reload: 1 } : rog ? { stab: 1, dodge: 1 } : sum ? { sbolt: 1 } : eng ? { eshot: 1 } : { mm: 1 }, slots: war ? ['slash', 'roll', null, null, null, null, null, null] : pri ? ['hbolt', 'pray', null, null, null, null, null, null] : bow ? ['shot', 'fanshot', null, null, null, null, null, null] : rog ? ['stab', 'dodge', null, null, null, null, null, null] : sum ? ['sbolt', null, null, null, null, null, null, null] : eng ? ['eshot', null, null, null, null, null, null, null] : ['mm', null, null, null, null, null, null, null], deepest: 0, deaths: 0, bosses: 0, play: 0, intro: 0, tips: 0, opt: { sound: 1, music: 1, rng: 1 } });
 }
 // 예전 저장에 없는 칸(골드·가방·장비·물약·상점) 채우기
 // 의상실에서 고른 모습 + 직업 지팡이
@@ -5857,7 +6318,7 @@ function lookWeapon(cls, s) {
   if (rog && s && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return s.wm === 'rapier' ? 'trickrapier' : 'trickcard';
   const it = s && s.eq && s.eq.staff;
   if (it && it.s && it.s !== 'holy' && it.s !== 'relic' && CH.WPROF[it.s] && it.s !== 'staff') return it.s;
-  return (s && (s.job3 || s.job2 || s.job)) || (war ? 'war' : bow ? 'bow' : rog ? 'rogue' : '');
+  return (s && (s.job3 || s.job2 || s.job)) || (war ? 'war' : bow ? 'bow' : rog ? 'rogue' : cls === 'sum' ? 'spirit' : cls === 'eng' ? 'turret' : '');
 }
 function lookWq(cls, s) {
   if (!s) return 0;
@@ -5867,9 +6328,15 @@ function lookWq(cls, s) {
 // 저장된 cls 가 비어 있는 옛 저장도 직업 계열을 알아내요
 function clsGuess(s) {
   const c = s && s.cls;
-  if (c === 'war' || c === 'pri' || c === 'bow' || c === 'rogue') return c;
+  if (c === 'war' || c === 'pri' || c === 'bow' || c === 'rogue' || c === 'sum' || c === 'eng') return c;
   const j = s && (s.job || s.job2 || s.job3);
   if (j) {
+    if (D.JOBS[j] && D.JOBS[j].sum) return 'sum';
+    if (D.JOBS[j] && D.JOBS[j].eng) return 'eng';
+    if (D.JOB2[j] && D.JOB2[j].sum) return 'sum';
+    if (D.JOB2[j] && D.JOB2[j].eng) return 'eng';
+    if (D.JOB3[j] && D.JOB3[j].sum) return 'sum';
+    if (D.JOB3[j] && D.JOB3[j].eng) return 'eng';
     if (D.ROGUE_ORDER.indexOf(j) >= 0) return 'rogue';
     if (D.BOW_ORDER.indexOf(j) >= 0) return 'bow';
     if (D.WJOB_ORDER.indexOf(j) >= 0) return 'war';
@@ -5898,8 +6365,10 @@ function fixSave(s) {
     let ch = 0; s.slots = s.slots.map(x => { if (!x) return x; if (D.SKILLS[x] && !D.SKILLS[x].passive) return x; ch = 1; return null; });
     if (ch) s.slots[0] = s.slots[0] || (Object.keys(s.skills || {}).find(id => D.SKILLS[id] && !D.SKILLS[id].passive) || null);
   }
-  if (s.cls !== 'war' && s.cls !== 'pri' && s.cls !== 'bow' && s.cls !== 'rogue') s.cls = 'mage';
+  if (s.cls !== 'war' && s.cls !== 'pri' && s.cls !== 'bow' && s.cls !== 'rogue' && s.cls !== 'sum' && s.cls !== 'eng') s.cls = 'mage';
   if (s.cls === 'rogue' && s.job && D.ROGUE_ORDER.indexOf(s.job) < 0) s.job = null;
+  if (s.cls === 'sum' && s.job && !(D.JOBS[s.job] && D.JOBS[s.job].sum)) s.job = null;
+  if (s.cls === 'eng' && s.job && !(D.JOBS[s.job] && D.JOBS[s.job].eng)) s.job = null;
   if (s.cls === 'pri') { if (s.faith == null) s.faith = 0; if (s.sin == null) s.sin = 0; if (!s.offerSet) s.offerSet = { gold: 100, gear: 1, keep: 0, auto: 0 }; if (s.prk == null) s.prk = 0; if (s.trial == null) s.trial = 0; if (s.gaze == null) s.gaze = 0;
     // 1.7: 교리가 9신 × 2갈래로 나뉘었어요 — 옛 mercy/judge와 신을 바꾼 세이브를 지금 신의 갈래로 맞춰요
     if (s.doct) {
@@ -5945,7 +6414,10 @@ function fixSave(s) {
   if (!s.eq && s.cls === 'pri') s.eq = { staff: { id: 1, s: 'relic', g: '', t: 0, b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'vest', t: 0, b: 0, r: 0, L: 1, m: 6, a: [] }, charm: null };
   if (!s.eq && s.cls === 'bow') s.eq = { staff: { id: 1, s: 'bow', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'cloak', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null };
   if (!s.eq && s.cls === 'rogue') s.eq = { staff: { id: 1, s: 'dagger', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'light', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null };
-  if (!s.eq) s.eq = s.cls === 'war' ? { staff: { id: 1, s: 'sword', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'armor', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null } : { staff: { id: 1, s: 'staff', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: null, charm: null };
+  if (!s.eq) s.eq = s.cls === 'war' ? { staff: { id: 1, s: 'sword', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'armor', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null }
+    : s.cls === 'sum' ? { staff: { id: 1, s: 'wand_r', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'srobe', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null }
+    : s.cls === 'eng' ? { staff: { id: 1, s: 'wrench', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'ecoat', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null }
+    : { staff: { id: 1, s: 'staff', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: null, charm: null };
   if (s.cls === 'pri') {   // 사제: 장신구 칸 → 성유물 칸. 끼고 있던 장신구는 가방으로
     if (s.eq.holy === undefined) s.eq.holy = null;
     if (s.eq.charm) { const old = s.eq.charm; s.eq.charm = null; if ((s.bag || []).length < 60) s.bag.push(old); else s.gold = (s.gold || 0) + 20; }
@@ -5978,7 +6450,7 @@ function fixSave(s) {
     s.job = null;
     const adv = Object.keys(s.skills).filter(id => D.isAdv(id));
     if (adv.length) {
-      if (s.lvl >= D.JOB_LVL) { const pts = {}; adv.forEach(id => { const j = D.jobOfSkill(id); pts[j] = (pts[j] || 0) + s.skills[id]; }); s.job = D.JOB_ORDER.slice().sort((a, b) => (pts[b] || 0) - (pts[a] || 0))[0]; }
+      if (s.lvl >= D.JOB_LVL && (s.cls || 'mage') === 'mage') { const pts = {}; adv.forEach(id => { const j = D.jobOfSkill(id); pts[j] = (pts[j] || 0) + s.skills[id]; }); s.job = D.JOB_ORDER.slice().sort((a, b) => (pts[b] || 0) - (pts[a] || 0))[0]; }
       let back = 0; adv.forEach(id => { if (D.jobOfSkill(id) !== s.job) { back += s.skills[id]; delete s.skills[id]; s.slots = s.slots.map(x => x === id ? null : x); } });
       s.migJob = { job: s.job, back };
     }
@@ -6143,6 +6615,8 @@ const lvl5 = () => Math.floor(G.save.lvl / 5);
 const isWar = () => !!(G.save && G.save.cls === 'war');
 const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
+const isSum = () => !!(G.save && G.save.cls === 'sum');
+const isEng = () => !!(G.save && G.save.cls === 'eng');
 const godK = () => isPri() && G.save.god && D.GODS[G.save.god] ? G.save.god : null;
 const godJ = () => godK() ? D.GODS[godK()] : null;
 const fTier = () => isPri() ? D.faithTier(G.save.faith) : 0;
@@ -6191,12 +6665,12 @@ const info = () => {
 const maxMP = () => {
   const base = D.BASE_MP + D.MP_PER_VL * (G.save.vl - 1) + D.LVL5_MP * lvl5();
   if (isPri()) return Math.round(base * (D.PRI_BASE.holyMul || 1) + (eqs().hmp || 0) + (info().holyPlus || 0) + (info().mp || 0));
-  return Math.round(base * (isWar() ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : 1) + (info().mp || 0) + (eqs().mp || 0));
+  return Math.round(base * (isWar() ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : isSum() ? 1.1 : isEng() ? 1.05 : 1) * (1 + ((job() || {}).mpPct || 0) + (j2J().mpPct || 0) + (j3J().mpPct || 0)) + (info().mp || 0) + (eqs().mp || 0));
 };
-const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (dtx().hpPct || 0))) + (eqs().hp || 0);
+const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (dtx().hpPct || 0))) + (eqs().hp || 0);
 const lv = id => G.save.skills[id] || 0;
 // 처음부터 쥐여 주는 기본 기술은 포인트를 쓰지 않아요(직업마다 1~3개) — 괴도의 카드 평타(toss)도 무료
-const FREE_SK = { mage: ['mm'], war: ['slash', 'roll'], pri: ['hbolt', 'pray'], bow: ['shot', 'fanshot', 'reload'], rogue: ['stab', 'dodge'] };
+const FREE_SK = { mage: ['mm'], war: ['slash', 'roll'], pri: ['hbolt', 'pray'], bow: ['shot', 'fanshot', 'reload'], rogue: ['stab', 'dodge'], sum: ['sbolt'], eng: ['eshot'] };
 const freeSkills = s => { s = s || G.save; const l = (FREE_SK[s.cls] || FREE_SK.mage).filter(id => (s.skills[id] || 0) > 0); if ((s.skills.toss || 0) > 0 && l.indexOf('toss') < 0) l.push('toss'); return l; };
 const spSpent = () => { const s = G.save; let n = 0; for (const id in s.skills) n += s.skills[id] || 0; n -= freeSkills(s).length; n += Object.values(s.unl || {}).reduce((a, b) => a + b, 0); return Math.max(0, n); };
 const job2 = () => G.save.job2 && G.save.lvl >= D.JOB2_LVL ? G.save.job2 : null;
@@ -6217,7 +6691,7 @@ function eff(id, lvOverride) {
   const s = SK[id], L = lvOverride != null ? lvOverride : lv(id);
   if (!L) return null;
   const l = L - 1, r = profRank(id), ci = info(), E = eqs(), J = job() || {};
-  const dm = (1 + D.PROF.dmg * r) * D.powFor(G.save.lvl) * (1 + ((ci.elem || {})[s.el] || 0) + ((J.elem || {})[s.el] || 0)) * (1 + ((s.war || s.bow || s.rog ? E.atk || 0 : s.pri ? E.pdmg || 0 : E.dmg || 0) + (E[IT.ELEM[s.el]] || 0)) / 100) * (s.pri ? (1 + 0.04 * fTier() * (s.god || s.prk ? 1 : 0)) * (evilPri() ? 1.2 * (1 + (info().evilDmg || 0)) : 1) * (dtx().dmg || 1) : 1);
+  const dm = (1 + D.PROF.dmg * r) * D.powFor(G.save.lvl) * (1 + ((ci.elem || {})[s.el] || 0) + ((J.elem || {})[s.el] || 0)) * (1 + ((s.war || s.bow || s.rog || s.eng ? E.atk || 0 : s.pri ? E.pdmg || 0 : E.dmg || 0) + (E[IT.ELEM[s.el]] || 0)) / 100) * (s.pri ? (1 + 0.04 * fTier() * (s.god || s.prk ? 1 : 0)) * (evilPri() ? 1.2 * (1 + (info().evilDmg || 0)) : 1) * (dtx().dmg || 1) : 1);
   const j2 = job2(); let j2d = 0, j2c = 0;
   if (j2 === 'sage') { if (D.ELEM5[s.el]) j2d += 0.1; if ((J.elem || {})[s.el]) j2d += 0.2; }
   if (j2 === 'arch' && s.el === '비전') { j2d += 0.3; j2c = 0.15; }
@@ -6262,7 +6736,7 @@ function canLearn(id, atTeacher) {
   if (l >= s.max) return { ok: 0, why: '최고 레벨이에요' };
   // 이미 찍은 기술은 해금된 상태예요 — 전직·서품·교리·선행 기술이 바뀌어도 잠기지 않게 해요
   if (l > 0) { if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' }; return { ok: 1 }; }
-  const sc = s.war ? 'war' : s.pri ? 'pri' : s.bow ? 'bow' : s.rog ? 'rogue' : 'mage'; if (sc !== (G.save.cls || 'mage')) return { ok: 0, why: sc === 'war' ? '전사만 쓰는 기술이에요' : sc === 'pri' ? '사제만 쓰는 기술이에요' : sc === 'bow' ? '궁수만 쓰는 기술이에요' : sc === 'rogue' ? '도적만 쓰는 기술이에요' : '마법사만 쓰는 마법이에요' };
+  const sc = s.war ? 'war' : s.pri ? 'pri' : s.bow ? 'bow' : s.rog ? 'rogue' : s.sum ? 'sum' : s.eng ? 'eng' : 'mage'; if (sc !== (G.save.cls || 'mage')) return { ok: 0, why: sc === 'war' ? '전사만 쓰는 기술이에요' : sc === 'pri' ? '사제만 쓰는 기술이에요' : sc === 'bow' ? '궁수만 쓰는 기술이에요' : sc === 'rogue' ? '도적만 쓰는 기술이에요' : sc === 'sum' ? '소환사만 쓰는 소환술이에요' : sc === 'eng' ? '공학자만 쓰는 기술이에요' : '마법사만 쓰는 마법이에요' };
   if (s.god && G.save.god !== s.god) return { ok: 0, why: `${D.GODS[s.god].ic} ${D.GODS[s.god].n}을 모시는 사제만 써요`, job: 1 };
   if (!l && s.prk && prk() < s.prk) return { ok: 0, why: `${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 전직)의 기술이에요 · 신전의 신상 앞에서 서품을 받아요`, job: 1 };
   if (!l && s.ft && fTier() < s.ft) return { ok: 0, why: `신앙 ${s.ft}단계가 필요해요 (지금 ${G.save.faith | 0}/${D.FAITH_T[s.ft - 1]})`, job: 1 };
@@ -6273,7 +6747,7 @@ function canLearn(id, atTeacher) {
   const priFree = s.pri && s.prk && prk() >= s.prk;   // 서품을 받았으면 그 등급 기술은 그릇 요구 없이 열려요
   if (!l && !priFree && G.save.vl < s.vl) return { ok: 0, why: `${isPri() ? '신성력' : '마나 그릇'} ${s.vl}레벨이 필요해요` };
   if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' };
-  if (!l && !atTeacher) return { ok: 0, why: isWar() ? '처음 배우는 기술은 기사 단테에게서 배워요' : isPri() ? '처음 배우는 기술은 마을 신전의 신상 앞에서 배워요' : isBow() ? '처음 배우는 사격술은 광장 오른쪽 사냥꾼 세라에게서 배워요' : isRogue() ? '처음 배우는 기술은 마을 오른쪽 그림자 길드의 베일에게서 배워요' : '처음 배우는 마법은 스승 루멘에게서 배워요', teacher: 1 };
+  if (!l && !atTeacher) return { ok: 0, why: isSum() ? '처음 배우는 소환술은 마을 광장의 소환사 스승 미레아에게서 배워요' : isEng() ? '처음 배우는 공학 기술은 마을 광장의 공학자 스승 볼트에게서 배워요' : isWar() ? '처음 배우는 기술은 기사 단테에게서 배워요' : isPri() ? '처음 배우는 기술은 마을 신전의 신상 앞에서 배워요' : isBow() ? '처음 배우는 사격술은 광장 오른쪽 사냥꾼 세라에게서 배워요' : isRogue() ? '처음 배우는 기술은 마을 오른쪽 그림자 길드의 베일에게서 배워요' : '처음 배우는 마법은 스승 루멘에게서 배워요', teacher: 1 };
   return { ok: 1 };
 }
 // 다른 원소 마법 열기
@@ -6301,8 +6775,8 @@ function unlockSkill(id) {
 
 // ---------- 시련의 방: 층 보스 + 레벨을 채우면 스승 곁에서 1:1 보스전 ----------
 const TRIAL_HP = [0, 1500, 9500, 28000], TRIAL_DMG = [0, 12, 22, 34];
-const TRIAL_BOSS = { mirror: '거울의 시험관', gwar: '강철의 수호자', gmag: '비전의 수호자', gpri: '신앙의 수호자', gbow: '사격의 수호자', grog: '그림자의 수호자', mastecho: '스승의 환영' };
-const trialBossFor = (tier, cls) => tier === 1 ? 'mirror' : tier === 3 ? 'mastecho' : cls === 'war' ? 'gwar' : cls === 'pri' ? 'gpri' : cls === 'bow' ? 'gbow' : cls === 'rogue' ? 'grog' : 'gmag';
+const TRIAL_BOSS = { mirror: '거울의 시험관', gwar: '강철의 수호자', gmag: '비전의 수호자', gpri: '신앙의 수호자', gbow: '사격의 수호자', grog: '그림자의 수호자', gsum: '정령의 수호자', geng: '기계의 수호자', mastecho: '스승의 환영' };
+const trialBossFor = (tier, cls) => tier === 1 ? 'mirror' : tier === 3 ? 'mastecho' : cls === 'war' ? 'gwar' : cls === 'pri' ? 'gpri' : cls === 'bow' ? 'gbow' : cls === 'rogue' ? 'grog' : cls === 'sum' ? 'gsum' : cls === 'eng' ? 'geng' : 'gmag';
 function trialReady(tier, s) {
   s = s || G.save;
   const lvOk = s.lvl >= (tier === 1 ? D.JOB_LVL : tier === 2 ? D.JOB2_LVL : D.JOB3_LVL);
@@ -6383,9 +6857,9 @@ function setJob3(k) {
 // 전직: 레벨 10부터. 바꿀 때는 골드가 들고, 예전 계열 상급 마법은 포인트로 돌려받아요
 function setJob(j) {
   const s = G.save; if (!D.JOBS[j]) return { ok: 0 };
-  const jc = D.JOBS[j].rog ? 'rogue' : D.JOBS[j].war ? 'war' : D.JOBS[j].bow ? 'bow' : 'mage';
-  const mycl = isWar() ? 'war' : isPri() ? 'pri' : isBow() ? 'bow' : isRogue() ? 'rogue' : 'mage';
-  if (jc !== mycl) return { ok: 0, why: mycl === 'war' ? '전사는 검사나 대검사로 전직해요' : mycl === 'rogue' ? '도적은 암살자나 닌자로 전직해요' : mycl === 'bow' ? '궁수는 명사수나 석궁사수로 전직해요' : jc === 'bow' ? '궁수만 걷는 길이에요' : jc === 'rogue' ? '도적만 걷는 길이에요' : '마법사는 마법 계열로 전직해요' };
+  const jc = D.JOBS[j].rog ? 'rogue' : D.JOBS[j].war ? 'war' : D.JOBS[j].bow ? 'bow' : D.JOBS[j].sum ? 'sum' : D.JOBS[j].eng ? 'eng' : 'mage';
+  const mycl = isWar() ? 'war' : isPri() ? 'pri' : isBow() ? 'bow' : isRogue() ? 'rogue' : isSum() ? 'sum' : isEng() ? 'eng' : 'mage';
+  if (jc !== mycl) return { ok: 0, why: mycl === 'war' ? '전사는 검사나 대검사로 전직해요' : mycl === 'rogue' ? '도적은 암살자나 닌자로 전직해요' : mycl === 'bow' ? '궁수는 명사수나 석궁사수로 전직해요' : mycl === 'sum' ? '소환사는 정령·야수·영혼 갈래로 전직해요' : mycl === 'eng' ? '공학자는 포탑·폭파·연금 갈래로 전직해요' : jc === 'bow' ? '궁수만 걷는 길이에요' : jc === 'rogue' ? '도적만 걷는 길이에요' : jc === 'sum' ? '소환사만 걷는 길이에요' : jc === 'eng' ? '공학자만 걷는 길이에요' : '마법사는 마법 계열로 전직해요' };
   if (s.lvl < D.JOB_LVL) return { ok: 0, why: `레벨 ${D.JOB_LVL}이 되면 전직할 수 있어요` };
   if (s.job === j) return { ok: 0, why: '이미 그 길을 걷고 있어요' };
   let back = 0;
@@ -8141,15 +8615,18 @@ const PRI2B_CAST = {
 
 // ---------- 아군 소환수(해골 하수인 · 박쥐 사역마): 체력이 있고 적이 직접 노려요 ----------
 // 해골 = 내 최대 체력의 1/3 · 최대 4마리, 박쥐 = 내 최대 체력의 1/4 · 최대 3마리
-const MINION_SHARE = { skel: 3, fiend: 4 };
-function minionHp(kind) { return Math.max(1, Math.round(maxHP() / (MINION_SHARE[kind] || 3))); }
-function isMinion(n) { return !!n && (n.k === 'skel' || n.k === 'fiend') && !n.gone && !n.ow && n.hp > 0; }
-function minionCap(kind) { return kind === 'skel' ? 4 : 3; }
-function minionName(n) { return n && n.k === 'fiend' ? '박쥐' : '해골'; }
+const MINION_SHARE = { skel: 3, fiend: 4, spf: 8, spw: 8, spa: 9, bear: 4, wolf: 11, swraith: 10, turret: 8, drone: 13, mech: 2, homun: 8 };
+const SUM_KINDS = { spf: 1, spw: 1, spa: 1, bear: 1, wolf: 1, swraith: 1, turret: 1, drone: 1, mech: 1, homun: 1 };
+function minionHp(kind) { const share = (MINION_SHARE[kind] || 3) / (1 + (sumGear().sumHp || 0) / 100 + ((job() || {}).summonHp || 0) + (j2J().summonHp || 0) + (j3J().summonHp || 0)); return Math.max(1, Math.round(maxHP() / share)); }
+function isMinion(n) { return !!n && (n.k === 'skel' || n.k === 'fiend' || !!SUM_KINDS[n.k]) && !n.gone && !n.ow && n.hp > 0; }
+function minionCap(kind) { return kind === 'skel' ? 4 : kind === 'turret' ? (job3() === 'ironcommander' ? 4 : 3) : kind === 'drone' ? 4 : kind === 'fiend' ? 3 : 8; }
+function minionName(n) { return n && n.k === 'fiend' ? '박쥐' : !n ? '' : SUM_NAMES[n.k] || '해골'; }
+const SUM_NAMES = { spf: '불 정령', spw: '물 정령', spa: '바람 정령', bear: '철갑 곰', wolf: '전투 늑대', swraith: '원혼', turret: '포탑', drone: '호위 드론', mech: '강철 메카', homun: '호문쿨루스' };
+const sumGear = () => eqs();
 function hurtMinion(n, dmg, from) {
-  if (!isMinion(n) || !isFinite(dmg)) return;
+  if (!isMinion(n) || !isFinite(dmg) || (n.invT || 0) > 0) return;
   if (G.map && G.map.kind === 'village' && !G.arena && !G.map.trial) return;   // 마을·항구·성도는 안전지대 — 소환수도 다치지 않아요
-  const d = Math.max(1, Math.round(dmg));
+  const d = Math.max(1, Math.round(dmg * (1 - (n.dr || 0))));
   n.hp -= d; n.hitT = 0.2;
   txt(n.x, n.y - 22, d, '#ff9aa2');
   burst(n.x, n.y - 6, 4, n.k === 'skel' ? '#e9e2d0' : '#b48ae8', 6, 40, 0.28);
@@ -8720,8 +9197,529 @@ const CAST = {
     sfx('dark');
   }
 };
-Object.assign(CAST, WAR_CAST, BOW_CAST, PRI_CAST, PRI2_CAST, PRI2B_CAST, WAR2_CAST, ROG_CAST);
+
+// =================== 🐾 소환사 · ⚙️ 공학자 기술 ===================
+// 소환수 배율: 정령 폭주·맹수의 포효·과충전이 켜져 있으면 그 소환수들이 강해져요
+function sumBuffed(n) { const p = G.p; let m = 1; if (!p) return 1;
+  if (n.k === 'spf' || n.k === 'spw' || n.k === 'spa') { if (p.furyT > 0) m *= 1 + (p.furyP || 0); }
+  else if (n.k === 'bear' || n.k === 'wolf') { if (p.roarT > 0) m *= 1 + (p.roarP || 0); }
+  else if (n.k === 'turret' || n.k === 'drone' || n.k === 'mech') { if (p.ovT > 0) m *= 1 + (p.ovP || 0); }
+  return m; }
+function sumHasted(n) { const p = G.p, J = job() || {}; let m = 1 + (J.sumAspd || 0) + (j2J().sumAspd || 0) + (j3J().sumAspd || 0);
+  if ((n.k === 'spf' || n.k === 'spw' || n.k === 'spa') && p.furyT > 0) m *= 1.5;
+  else if ((n.k === 'bear' || n.k === 'wolf') && p.roarT > 0) m *= 1.5;
+  else if ((n.k === 'turret' || n.k === 'drone' || n.k === 'mech') && p.ovT > 0) m *= 1.6;
+  return m; }
+function sumLife(kind, base) { return base * (1 + ((job() || {}).summonDur || 0) + (j2J().summonDur || 0) + (j3J().summonDur || 0)); }
+// 영혼 링크: 소환수가 적을 때리면 마나·체력을 나눠 받아요
+function soulSiphon(dmg) { const p = G.p; if (!p || !(p.linkT > 0) || !isFinite(dmg) || dmg <= 0) return;
+  const k = (p.linkP || 0.04) * (1 + (j2J().linkMul || 0) * 0.0); p.hp = Math.min(maxHP(), p.hp + dmg * k * healIn()); p.mp = Math.min(maxMP(), p.mp + dmg * k * 0.6);
+  if (rnd() < 0.18) { const a = rnd() * 6.283; G.beams.push({ x0: p.x, y0: p.y - 10, x1: p.x + Math.cos(a) * 20, y1: p.y - 10 + Math.sin(a) * 12, t: 0, life: 0.16, col: '#c9a8ff', w: 1 }); } }
+function summonMinion(kind, x, y, o) {
+  const dmg = o.dmg, life = o.life, hp = minionHp(kind) * (o.hpMul || 1);
+  const n = { k: kind, x, y, t: 0, life, tick: o.tick || 0, dmg, rec: o.rec, face: o.face || 1, anim: rnd() * 4, hp, mhp: hp, hitT: 0, ow: G.curOw || undefined,
+    dr: o.dr || 0, pow: 1, born: 0, ox: x, oy: y, slot: o.slot || 0 };
+  if (kind === 'spf') { n.blink = 0.35; n.tick = 0.4; }
+  if (kind === 'wolf') n.bleed = 1;
+  G.ents.push(n);
+  burst(x, y - 4, 8, o.col || '#bfeaff', 12, 60, 0.45);
+  if (G.rings.length < 50) G.rings.push({ x, y: y - 1, t: 0, life: 0.4, rad: 18, col: o.col || '#bfeaff' });
+  sfx(o.sfx || 'shield');
+  return n;
+}
+const PENTA = [['#ff8a2a', '#fff2b0'], ['#7fd0ff', '#e9fbff'], ['#7fe0b0', '#e9fff4']];
+const SUM_CAST = {
+  // ── 기본 평타 ──
+  sbolt(e, rec) {
+    const s = SK.sbolt, p = G.p, cnt = s.cnt[e.l] + (G.ents.filter(n => n.k === 'spf' || n.k === 'spw' || n.k === 'spa').length >= 3 ? 1 : 0);
+    const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 240).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+    let { ax, ay } = aimAt(160); if (!G.aimOv && foes[0]) { const l = Math.hypot(foes[0].x - p.x, foes[0].y - p.y) || 1; ax = (foes[0].x - p.x) / l; ay = (foes[0].y - p.y) / l; }
+    const b = Math.atan2(ay, ax);
+    for (let i = 0; i < cnt; i++) { const a = b + (i - (cnt - 1) / 2) * 0.09, cx = Math.cos(a), cy = Math.sin(a);
+      G.shots.push({ k: 'sumshot', own: 'p', x: p.x + cx * 6, y: p.y - 12 + cy * 6, z: 12, vx: cx * 210, vy: cy * 210, spd: 210, dmg: e.d(s.dmg[e.l]), life: 0.95, r: 4, tgt: foes[i] || foes[0] || null, tg: foes[i] || foes[0] || null, home: 4.2, el: 'spirit', col: '#7fd0ff', col2: '#e9fbff', src: 'sbolt', rec }); }
+    burst(p.x + ax * 8, p.y - 12 + ay * 8, 4, '#bfeaff', 6, 40, 0.25); sfx('mm');
+  },
+  eshot(e, rec) {
+    const s = SK.eshot, p = G.p; const { ax, ay } = aimAt(190), b = Math.atan2(ay, ax);
+    for (let i = 0; i < s.cnt[e.l]; i++) { const a = b + (i - (s.cnt[e.l] - 1) / 2) * 0.07, cx = Math.cos(a), cy = Math.sin(a);
+      G.shots.push({ k: 'engshot', own: 'p', x: p.x + cx * 7, y: p.y - 11 + cy * 7, z: 11, vx: cx * 320, vy: cy * 320, spd: 320, dmg: e.d(s.dmg[e.l]), life: 0.62, r: 3.5, el: 'phys', col: '#cfd6e4', col2: '#ffffff', src: 'eshot', rec }); }
+    G.beams.push({ x0: p.x + ax * 8, y0: p.y - 11 + ay * 8, x1: p.x + ax * 14, y1: p.y - 11 + ay * 14, t: 0, life: 0.07, col: '#fff2b0', w: 1.4 }); sfx('zap');
+  },
+  // ── 정령 ──
+  sum3(e, rec) {
+    const s = SK.sum3, p = G.p, J = job() || {}, extra = (J.spiritPlus || 0) + (j2J().spiritPlus || 0) + (j3J().spiritPlus || 0);
+    const kinds = ['spf', 'spw', 'spa'], life = sumLife('sp', s.dur[e.l]);
+    for (let i = 0; i < 3 + extra; i++) {
+      const kind = kinds[i % 3], a = -1.5708 + (i - (3 + extra - 1) / 2) * 0.62;
+      summonMinion(kind, p.x + Math.cos(a) * 26, p.y + 4 + Math.sin(a) * 10, { dmg: e.d(s.dmg[e.l]), life, rec, col: PENTA[i % 3][0], sfx: 'shield' });
+    }
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 34, col: '#7fd0ff' });
+    G.rings.push({ x: p.x, y: p.y, t: 0.08, life: 0.45, rad: 20, col: '#ffffff' });
+    for (let i = 0; i < 3; i++) for (let k2 = 0; k2 < 5; k2++) { const a = i * 2.094 + k2 * 0.24; G.fx.push({ star: 1, x: p.x + Math.cos(a) * (10 + k2 * 4), y: p.y - 4 + Math.sin(a) * (6 + k2 * 2), z: 6 + k2 * 2, vx: 0, vy: 0, vz: 18, col: PENTA[i][k2 % 2], t: 0, life: 0.5, g: 0, sz: 1.6 }); }
+    word(p.x, p.y - 36, '삼정령 소환!', '#7fd0ff'); sfx('shield');
+  },
+  fury(e, rec) {
+    const s = SK.fury, p = G.p; p.furyT = s.dur[e.l]; p.furyP = s.pow[e.l];
+    for (const n of G.ents) if (n.k === 'spf' || n.k === 'spw' || n.k === 'spa') { n.hp = n.mhp; n.fury = 1; }
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.55, rad: 40, col: '#7fe0b0' });
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; G.fx.push({ x: p.x + Math.cos(a) * 22, y: p.y - 4 + Math.sin(a) * 12, z: 4, vx: -Math.cos(a) * 30, vy: -Math.sin(a) * 16, vz: 24, col: i % 3 === 0 ? '#ffd166' : i % 3 === 1 ? '#7fd0ff' : '#7fe0b0', t: 0, life: 0.7, g: 0 }); }
+    word(p.x, p.y - 36, '정령 폭주!', '#7fe0b0'); sfx('level');
+  },
+  elechain(e, rec) {
+    const s = SK.elechain, p = G.p, { tg, ax, ay } = aimAt(170);
+    let cur = tg || G.mons.filter(m => !m.dead).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+    const hit = new Set(); let x0 = p.x, y0 = p.y - 12;
+    for (let i = 0; i < s.cnt[e.l] && cur && !hit.has(cur); i++) {
+      hit.add(cur);
+      const [c1, c2] = PENTA[i % 3];
+      const pts = [[x0, y0]]; for (let k2 = 1; k2 < 5; k2++) pts.push([x0 + (cur.x - x0) * k2 / 5 + (rnd() - 0.5) * 8, y0 + (cur.y - 6 - y0) * k2 / 5 + (rnd() - 0.5) * 8]); pts.push([cur.x, cur.y - 6]);
+      G.bolts.push({ pts, t: 0, life: 0.18 + i * 0.02, col: c1 });
+      credit(rec); hurt(cur, e.d(s.dmg[e.l]), { el: i % 3 === 0 ? 'fire' : i % 3 === 1 ? 'ice' : 'wind', src: 'elechain', kx: cur.x - x0, ky: cur.y - y0, kb: 20, col: c1 });
+      if (!cur.dead) applyStatus(cur, i % 3 === 0 ? 'fire' : i % 3 === 1 ? 'ice' : 'none', e.d(s.dmg[e.l]) * 0.2, {});
+      burst(cur.x, cur.y - 6, 6, c2, 8, 50, 0.35); G.rings.push({ x: cur.x, y: cur.y - 4, t: 0, life: 0.26, rad: 16, col: c1 });
+      x0 = cur.x; y0 = cur.y - 6;
+      cur = G.mons.filter(m => !m.dead && !hit.has(m) && Math.hypot(m.x - x0, m.y - y0) < 120).sort((a, b) => Math.hypot(a.x - x0, a.y - y0) - Math.hypot(b.x - x0, b.y - y0))[0];
+    }
+    if (!hit.size) { const pts = [[p.x, p.y - 12], [p.x + ax * 60, p.y - 12 + ay * 60]]; G.bolts.push({ pts, t: 0, life: 0.2, col: '#7fd0ff' }); }
+    sfx('thunder');
+  },
+  breath(e, rec) {
+    const s = SK.breath, sp = spotAt(240), p = G.p; ultFx('breath', '#bfeaff');
+    const ang = Math.atan2(sp.y - (p.y - 10), sp.x - p.x);
+    G.ents.push({ k: 'sbreath', x: p.x, y: p.y - 10, tx: sp.x, ty: sp.y - 6, a: ang, t: 0, life: 1.9, dmg: e.d(s.dmg[e.l]), boom: e.d(s.boom[e.l]), rad: s.rad[e.l], rec, fired: 0, tick: 0, sparks: [] });
+    word(p.x, p.y - 40, '정령 융합!', '#bfeaff'); sfx('fire');
+  },
+  // ── 야수 ──
+  sumbear(e, rec) {
+    const s = SK.sumbear, p = G.p, tg = target(120);
+    const dir = tg ? (tg.x >= p.x ? 1 : -1) : (p.face || 1);
+    const n = summonMinion('bear', p.x + dir * 30, p.y + 6, { dmg: e.d(s.dmg[e.l]), life: sumLife('bear', s.dur[e.l]), rec, col: '#ffb347', sfx: 'roar' });
+    n.dr = 0.3; n.taunt = s.taunt[e.l]; n.hitT = 0;
+    G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.55, rad: 30, col: '#ffb347' });
+    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - n.x, m.y - n.y) < 130) { m.aggro = 1; }
+    word(p.x, p.y - 36, '철갑 곰!', '#ffb347'); sfx('roar');
+  },
+  sumwolf(e, rec) {
+    const s = SK.sumwolf, p = G.p, n0 = s.cnt[e.l], dir = p.face || 1;
+    for (let i = 0; i < n0; i++) {
+      const a = -0.9 + (i / Math.max(1, n0 - 1)) * 1.8;
+      summonMinion('wolf', p.x + dir * 18 + Math.cos(a) * 10, p.y + 6 + Math.sin(a) * 10, { dmg: e.d(s.dmg[e.l]), life: sumLife('wolf', s.dur[e.l]), rec, col: '#9ad0ff', sfx: 'slash', slot: i });
+    }
+    word(p.x, p.y - 36, '늑대 떼!', '#9ad0ff'); sfx('roar');
+  },
+  beastroar(e, rec) {
+    const s = SK.beastroar, p = G.p; p.roarT = s.dur[e.l]; p.roarP = s.pow[e.l];
+    for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 150 && !m.boss) m.stun = Math.max(m.stun || 0, s.stun[e.l]);
+    for (const n of G.ents) if (n.k === 'bear' || n.k === 'wolf') { n.hp = n.mhp; n.roar = 1; }
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 60, col: '#ffd166' });
+    G.rings.push({ x: p.x, y: p.y, t: 0.1, life: 0.5, rad: 40, col: '#ffffff' });
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; G.fx.push({ x: p.x + Math.cos(a) * 30, y: p.y - 6 + Math.sin(a) * 16, z: 6, vx: Math.cos(a) * 70, vy: Math.sin(a) * 40, vz: 10, col: i % 2 ? '#ffb347' : '#ffd166', t: 0, life: 0.55, g: 0 }); }
+    word(p.x, p.y - 38, '포효!', '#ffd166'); G.shake = Math.max(G.shake, 5); sfx('roar');
+  },
+  beastcharge(e, rec) {
+    const s = SK.beastcharge, p = G.p, { ax, ay } = aimAt(s.len[e.l]);
+    const pts = []; let L = 0;
+    for (let d = 6; d <= s.len[e.l]; d += 6) { if (W.solidAt(G.map, Math.floor((p.x + ax * d) / T), Math.floor((p.y + ay * d) / T))) break; L = d; pts.push([p.x + ax * d, p.y + ay * d]); }
+    if (L < 30) { L = 60; pts.length = 0; for (let d = 6; d <= 60; d += 6) pts.push([p.x + ax * d, p.y + ay * d]); }
+    const dmg = e.d(s.dmg[e.l]);
+    pathHit(pts, 26, dmg, { src: 'beastcharge', rec, kb: 80 }, new Set());
+    for (let i = 0; i < 4; i++) { const off = (i - 1.5) * 8; G.beams.push({ k: 'claw', x0: p.x - ay * off, y0: p.y - 12 + ax * off, x1: p.x + ax * L - ay * off, y1: p.y - 12 + ay * L + ax * off, t: 0, life: 0.3 + i * 0.03, col: i % 2 ? '#ffd166' : '#ffb347', w: 2.2 }); }
+    for (let d = 0; d < L; d += 18) G.fx.push({ x: p.x + ax * d + (rnd() - 0.5) * 8, y: p.y + ay * d + 4, z: 0, vx: -ax * 30, vy: -ay * 30, vz: 30, col: '#c8925a', t: 0, life: 0.4, g: 0 });
+    for (const n of G.ents) if (n.k === 'bear' || n.k === 'wolf') { const a = -0.5 + rnd(); n.born = Math.min(n.born, 0); n.x += ax * 12 + a * 4; n.y += ay * 12; }
+    if (!G.curOw) { G.hitStop = Math.max(G.hitStop || 0, 0.05); G.shake = Math.max(G.shake, 4); }
+    word(p.x + ax * L * 0.6, p.y - 30, '야수 돌진!', '#ffd166'); sfx('roar');
+  },
+  tiger(e, rec) {
+    const s = SK.tiger, sp = spotAt(170); ultFx('tiger', '#cfeeff');
+    G.ents.push({ k: 'tiger', x: sp.x, y: sp.y, t: 0, life: 1.75, dmg: e.d(s.dmg[e.l]), n: s.cnt[e.l], i: 0, nx: 0.14, rad: s.rad[e.l], rec, done: 0 });
+    word(sp.x, sp.y - 60, '신수 백호 강림!', '#cfeeff'); G.shake = Math.max(G.shake, 4); sfx('roar');
+  },
+  // ── 영혼 ──
+  wraiths(e, rec) {
+    const s = SK.wraiths, p = G.p, extra = (job3() === 'soullord' ? 1 : 0), n0 = 3 + extra;
+    for (let i = 0; i < n0; i++) { const a = i / n0 * 6.283 + 0.4;
+      summonMinion('swraith', p.x + Math.cos(a) * 20, p.y + 4 + Math.sin(a) * 12, { dmg: e.d(s.dmg[e.l]), life: sumLife('swraith', s.dur[e.l]), rec, col: '#c08aff', sfx: 'dark', slot: i }); }
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: 30, col: '#c08aff' });
+    word(p.x, p.y - 36, n0 + '원혼!', '#c08aff'); sfx('dark');
+  },
+  guardian(e, rec) {
+    const s = SK.guardian, p = G.p, amt = Math.round(maxHP() * s.shield[e.l]);
+    p.absorb = (p.absorb || 0) + amt; p.gspT = s.dur[e.l]; p.gspOn = 1;
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: 26, col: '#c08aff' });
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; G.fx.push({ star: 1, x: p.x + Math.cos(a) * 16, y: p.y - 10 + Math.sin(a) * 14, z: 8, vx: 0, vy: 0, vz: 10, col: i % 2 ? '#c08aff' : '#e9dcff', t: 0, life: 0.5, g: 0, sz: 1.6 }); }
+    word(p.x, p.y - 34, '수호령 방패', '#c08aff'); sfx('shield');
+  },
+  soulbond(e, rec) {
+    const s = SK.soulbond, p = G.p; p.linkT = s.dur[e.l]; p.linkP = s.steal[e.l];
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: 30, col: '#c9a8ff' });
+    word(p.x, p.y - 34, '영혼 링크', '#c9a8ff'); sfx('dark');
+  },
+  nether(e, rec) {
+    const s = SK.nether, sp = spotAt(160); ultFx('nether', '#b06aff');
+    G.ents.push({ k: 'nether', x: sp.x, y: sp.y, t: 0, life: 1.7, tick: 0, dmg: e.d(s.tick[e.l]), boom: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0 });
+    word(sp.x, sp.y - 50, '명계 대폭발!', '#c08aff'); G.shake = Math.max(G.shake, 5); sfx('dark');
+  },
+  // ── 포탑·메카 ──
+  deploy(e, rec) {
+    const s = SK.deploy, sp = spotAt(70), p = G.p, cap = minionCap('turret');
+    const want = Math.min(cap, G.ents.filter(n => n.k === 'turret' && isMinion(n)).length + s.cnt[e.l]) - G.ents.filter(n => n.k === 'turret' && isMinion(n)).length;
+    const room = minionRoom('turret', cap, Math.max(0, want));
+    for (let i = 0; i < room; i++) {
+      const x = sp.x + (i - (room - 1) / 2) * 22, y = sp.y + 4;
+      const n = summonMinion('turret', x, y, { dmg: e.d(s.dmg[e.l]), life: sumLife('turret', s.dur[e.l]), rec, col: '#6fc8ff', sfx: 'thud' });
+      n.arm = 0.35; n.tick = 0.3;
+    }
+    G.rings.push({ x: sp.x, y: sp.y, t: 0, life: 0.45, rad: 26, col: '#6fc8ff' });
+    for (let i = 0; i < 6; i++) G.fx.push({ x: sp.x + (rnd() - 0.5) * 30, y: sp.y, z: 0, vx: (rnd() - 0.5) * 20, vy: -8, vz: 20, col: '#9ad0ff', t: 0, life: 0.4, g: 0 });
+    word(sp.x, sp.y - 30, '포탑 전개!', '#6fc8ff'); sfx('thud');
+  },
+  drone(e, rec) {
+    const s = SK.drone, p = G.p, cap = minionCap('drone');
+    const room = minionRoom('drone', cap, s.cnt[e.l]);
+    for (let i = 0; i < room; i++) { const a = i / Math.max(1, s.cnt[e.l]) * 6.283;
+      const n = summonMinion('drone', p.x + Math.cos(a) * 22, p.y - 18 + Math.sin(a) * 12, { dmg: e.d(s.dmg[e.l]), life: sumLife('drone', s.dur[e.l]), rec, col: '#6fc8ff', sfx: 'zap', slot: i });
+      n.ang = a; n.tick = 0.25; }
+    word(p.x, p.y - 36, '호위 드론!', '#6fc8ff'); sfx('zap');
+  },
+  overclock(e, rec) {
+    const s = SK.overclock, p = G.p; p.ovT = s.dur[e.l]; p.ovP = s.pow[e.l];
+    for (const n of G.ents) if (n.k === 'turret' || n.k === 'drone' || n.k === 'mech') { n.hp = n.mhp; n.ov = 1; }
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.55, rad: 40, col: '#6fc8ff' });
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; G.fx.push({ x: p.x + Math.cos(a) * 20, y: p.y - 8 + Math.sin(a) * 12, z: 8, vx: 0, vy: 0, vz: 40, col: i % 2 ? '#6fc8ff' : '#ffffff', t: 0, life: 0.5, g: 0 }); }
+    word(p.x, p.y - 36, '과충전!', '#6fc8ff'); sfx('level');
+  },
+  mecha(e, rec) {
+    const s = SK.mecha, p = G.p, sp = spotAt(60); ultFx('mecha', '#8fd4ff');
+    const mn = summonMinion('mech', sp.x, sp.y, { dmg: e.d(s.dmg[e.l]), life: s.dur[e.l], rec, col: '#8fd4ff', sfx: 'boom' });
+    mn.tick = 0.5; mn.volley = e.d(s.volley[e.l]); mn.rad = 60; mn.land = 0; mn.dr = 0.15;
+    // 전 포탑 다층 빔 일제 사격 (첫 일제 사격)
+    G.ents.push({ k: 'volley', x: sp.x, y: sp.y, t: 0, life: 1.1, dmg: e.d(s.volley[e.l]), rec, n: 0 });
+    word(p.x, p.y - 42, '강철 메카 강림!', '#8fd4ff'); G.shake = Math.max(G.shake, 8); sfx('boom');
+  },
+  // ── 폭파·화기 ──
+  landmine(e, rec) {
+    const s = SK.landmine, p = G.p;
+    for (let i = 0; i < s.cnt[e.l]; i++) { const a = rnd() * 6.283, r = 14 + i * 10 + rnd() * 6;
+      G.ents.push({ k: 'lmn', x: p.x + Math.cos(a) * r, y: p.y + 2 + Math.sin(a) * r * 0.6, t: 0, life: 14, arm: 0.4, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec }); }
+    word(p.x, p.y - 32, '지뢰 설치', '#ff7a3a'); sfx('thud');
+  },
+  timebomb(e, rec) {
+    const s = SK.timebomb, p = G.p, tg = target(180) || (() => { const { ax, ay } = aimAt(180); return { x: p.x + ax * 90, y: p.y + ay * 90 }; })();
+    G.ents.push({ k: 'pbomb', x: tg.x, y: tg.y, tgt: tg.hp != null ? tg : null, t: 0, life: s.delay[e.l] + 0.3, delay: s.delay[e.l], dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0 });
+    word(p.x, p.y - 32, '시한 폭탄!', '#ff7a3a'); sfx('ui');
+  },
+  flamer(e, rec) {
+    const s = SK.flamer, p = G.p, { ax, ay } = aimAt(s.len[e.l]);
+    G.ents.push({ k: 'jet', x: p.x, y: p.y - 10, ax, ay, len: s.len[e.l], t: 0, life: s.dur[e.l], tick: 0, dmg: e.d(s.dps[e.l]), rec });
+    word(p.x, p.y - 32, '화염방사!', '#ff7a3a'); sfx('fire');
+  },
+  rocket(e, rec) {
+    const s = SK.rocket, sp = spotAt(s.len || 190), p = G.p;
+    G.ents.push({ k: 'rkt', x: p.x, y: p.y - 14, tx: sp.x, ty: sp.y - 4, t: 0, life: 0.55, n: s.cnt[e.l], dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0, i: 0 });
+    word(p.x, p.y - 34, '집속 로켓!', '#ff7a3a'); sfx('fire');
+  },
+  orbstrike(e, rec) {
+    const s = SK.orbstrike, sp = spotAt(180); ultFx('orbstrike', '#ff9a4a');
+    G.ents.push({ k: 'orb', x: sp.x, y: sp.y, t: 0, life: 2.3, tick: 0, dmg: e.d(s.tick[e.l]), boom: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, beam: 0, boomed: 0 });
+    word(sp.x, sp.y - 60, '전술 궤도 폭격!', '#ff9a4a'); G.shake = Math.max(G.shake, 4); sfx('ui');
+  },
+  // ── 연금 ──
+  flask(e, rec) {
+    const s = SK.flask, sp = spotAt(170), p = G.p;
+    G.ents.push({ k: 'acidb', x: p.x, y: p.y - 14, sx: p.x, sy: p.y - 14, tx: sp.x, ty: sp.y, t: 0, life: 0.38, dur: s.dur[e.l], dmg: e.d(s.dmg[e.l]), tick: e.d(s.tick[e.l]), rad: s.rad[e.l], rec });
+    sfx('ui');
+  },
+  mist(e, rec) {
+    const s = SK.mist, p = G.p;
+    G.ents.push({ k: 'mist', x: p.x, y: p.y, t: 0, life: s.dur[e.l], tick: 0, heal: s.heal[e.l], rad: s.rad[e.l], rec });
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: s.rad[e.l] * 0.7, col: '#c8e86a' });
+    word(p.x, p.y - 34, '회복 안개', '#c8e86a'); sfx('heal');
+  },
+  homun(e, rec) {
+    const s = SK.homun, p = G.p, dir = p.face || 1;
+    const n = summonMinion('homun', p.x + dir * 26, p.y - 6, { dmg: e.d(s.dmg[e.l]), life: sumLife('homun', s.dur[e.l]), rec, col: '#c8e86a', sfx: 'heal' });
+    n.heal = s.heal[e.l]; n.tick = 0.3;
+    word(p.x, p.y - 36, '호문쿨루스!', '#ffe9a8'); sfx('heal');
+  },
+  philos(e, rec) {
+    const s = SK.philos, sp = spotAt(160), p = G.p; ultFx('philos', '#ffe08a');
+    G.ents.push({ k: 'philos', x: sp.x, y: sp.y, t: 0, life: 1.8, dmg: e.d(s.dmg[e.l]), boom: e.d(s.boom[e.l]), rad: s.rad[e.l], rec, boomed: 0 });
+    p.inv = Math.max(p.inv || 0, s.inv[e.l]);
+    for (const n of G.ents) if (isMinion(n)) n.invT = Math.max(n.invT || 0, s.inv[e.l]);
+    word(sp.x, sp.y - 56, '현자의 돌 해방!', '#ffe9a8'); G.shake = Math.max(G.shake, 5); sfx('level');
+  }
+};
+
+Object.assign(CAST, WAR_CAST, BOW_CAST, PRI_CAST, PRI2_CAST, PRI2B_CAST, WAR2_CAST, ROG_CAST, SUM_CAST);
 // 원소 마법이 남기는 것들(번개 구슬·뇌우·회오리·가시·지진·빛기둥·손아귀·치유 파동)
+
+// ---------- 소환수·포탑·메카·연금체 AI (소환사·공학자) ----------
+const SUM_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1 };
+function sumNearest(n, r) { let tg = null, bd = r; for (const m of G.mons) { if (m.dead) continue; const d = Math.hypot(m.x - n.x, m.y - n.y); if (d < bd) { bd = d; tg = m; } } return tg ? { m: tg, d: bd } : null; }
+function sumHit(n, m, dmg, o) { credit(n.rec); hurt(m, dmg * sumBuffed(n), Object.assign({ el: o.el || 'phys', src: o.src || n.k, kx: m.x - n.x, ky: m.y - n.y, kb: o.kb || 16, col: o.col }, o)); soulSiphon(dmg * sumBuffed(n)); }
+function sumEntAI(n, dt, p) {
+  const near = (x, y, r) => G.mons.filter(m => !m.dead && Math.hypot(m.x - x, m.y - y) < r + m.r);
+  if (n.hitT > 0) n.hitT -= dt;
+  if ((n.invT || 0) > 0) n.invT -= dt;
+  n.born = Math.min(1, (n.born || 0) + dt * 4);
+  const H = sumHasted(n);
+  const dead = () => { n.hp = 0; n.gone = 1; n.life = Math.min(n.life, n.t + 0.02); };
+  const tgt = sumNearest(n, 240);
+  // ── 소환수 ──
+  if (n.k === 'spf') {
+    if (!(n.hp > 0)) return;
+    if (tgt && tgt.d < 15) {
+      const dmg = n.dmg * 1.5;
+      near(n.x, n.y, 34).forEach(m => { sumHit(n, m, dmg, { el: 'fire', kb: 40, col: '#ff8a2a' }); if (!m.dead) applyStatus(m, 'fire', dmg, {}); });
+      bigBoom(n.x, n.y - 2, 30, 0, 'fire', '#ff8a2a', 'sum3', n.rec, { kb: 26, shake: 2 });
+      G.flash = { x: n.x, y: n.y, t: 0.12, r: 30 }; dead(); return;
+    }
+    if (tgt) { const sp = 118 * H; n.x += (tgt.m.x - n.x) / tgt.d * sp * dt; n.y += (tgt.m.y - n.y) / tgt.d * sp * dt; n.face = tgt.m.x >= n.x ? 1 : -1; }
+    else { const dx = p.x + (p.face || 1) * -22 - n.x, dy = p.y - 6 - n.y, d = Math.hypot(dx, dy) || 1; if (d > 34) { n.x += dx / d * 80 * dt; n.y += dy / d * 80 * dt; } }
+    if (rnd() < 0.5) G.fx.push({ x: n.x + (rnd() - 0.5) * 6, y: n.y - 6, z: 4, vx: 0, vy: -6, vz: 16, col: rnd() < 0.5 ? '#ff8a2a' : '#ffd166', t: 0, life: 0.3, g: 0 });
+  } else if (n.k === 'spw') {
+    if (!(n.hp > 0)) return;
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 2.2 / H;
+      const h = maxHP() * 0.02 * healIn(); if (p.hp < maxHP()) { p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 28, '+' + Math.max(1, Math.round(h)), '#8fe07a'); }
+      for (const o of G.ents) if (o !== n && isMinion(o) && o.hp > 0) o.hp = Math.min(o.mhp, o.hp + o.mhp * 0.06);
+      G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.3, rad: 20, col: '#7fe0b0' });
+    }
+    if ((n.atk = (n.atk || 0) - dt) <= 0 && tgt && tgt.d < 170) {
+      n.atk = 2.4 / H; const b = Math.atan2(tgt.m.y - n.y, tgt.m.x - n.x);
+      G.shots.push({ k: 'frostb', own: 'p', x: n.x, y: n.y - 6, z: 8, vx: Math.cos(b) * 150, vy: Math.sin(b) * 150, spd: 150, dmg: n.dmg, life: 1.1, r: 4, tg: tgt.m, home: 2.4, el: 'ice', col: '#7fd0ff', col2: '#e9fbff', src: 'sum3', rec: n.rec, status: 'ice' });
+    }
+    const hx = p.x - (p.face || 1) * 26, hy = p.y - 4, dd = Math.hypot(hx - n.x, hy - n.y); if (dd > 40) { n.x += (hx - n.x) / dd * 70 * dt; n.y += (hy - n.y) / dd * 70 * dt; }
+  } else if (n.k === 'spa') {
+    if (!(n.hp > 0)) return;
+    if ((n.atk = (n.atk || 0) - dt) <= 0 && tgt && tgt.d < 210) {
+      n.atk = 0.6 / H; const b = Math.atan2(tgt.m.y - n.y, tgt.m.x - n.x);
+      G.shots.push({ k: 'wbolt', own: 'p', x: n.x, y: n.y - 6, z: 8, vx: Math.cos(b) * 260, vy: Math.sin(b) * 260, spd: 260, dmg: n.dmg * 0.8, life: 0.8, r: 3.5, tg: tgt.m, home: 2.6, el: 'wind', col: '#7fe0b0', col2: '#e9fff4', src: 'sum3', rec: n.rec });
+    }
+    const hx = p.x + (p.face || 1) * 30, hy = p.y - 10, dd = Math.hypot(hx - n.x, hy - n.y); if (dd > 46) { n.x += (hx - n.x) / dd * 90 * dt; n.y += (hy - n.y) / dd * 90 * dt; }
+  } else if (n.k === 'bear') {
+    if (!(n.hp > 0)) return;
+    if (tgt) { n.face = tgt.m.x >= n.x ? 1 : -1;
+      if (tgt.d > 17) { n.x += (tgt.m.x - n.x) / tgt.d * 88 * dt; n.y += (tgt.m.y - n.y) / tgt.d * 88 * dt; n.walk = 1; }
+      else { n.walk = 0; if ((n.tick -= dt) <= 0) { n.tick = 1.05 / H; n.hitT = 0.18; near(n.x + n.face * 8, n.y - 4, 30).forEach(m => sumHit(n, m, n.dmg, { kb: 44, col: '#ffd166' })); G.rings.push({ x: n.x + n.face * 10, y: n.y, t: 0, life: 0.25, rad: 16, col: '#ffb347' }); } }
+    } else { n.walk = 0; const hx = p.x + (p.face || 1) * 34, hy = p.y + 2, d = Math.hypot(hx - n.x, hy - n.y); if (d > 30) { n.x += (hx - n.x) / d * 70 * dt; n.y += (hy - n.y) / d * 70 * dt; n.walk = 1; } }
+    if ((n.tauntT = (n.tauntT || 0) - dt) <= 0) { n.tauntT = 2.6; for (const m of G.mons) if (!m.dead && Math.hypot(m.x - n.x, m.y - n.y) < 130) { m.aggro = 1; } G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.35, rad: 30, col: '#d8a868' }); }
+  } else if (n.k === 'wolf') {
+    if (!(n.hp > 0)) return;
+    if (tgt) { n.face = tgt.m.x >= n.x ? 1 : -1;
+      if (tgt.d > 13) { n.x += (tgt.m.x - n.x) / tgt.d * 132 * dt; n.y += (tgt.m.y - n.y) / tgt.d * 132 * dt; n.walk = 1; }
+      else { n.walk = 0; if ((n.tick -= dt) <= 0) { n.tick = 0.7 / H; n.hitT = 0.12; sumHit(n, tgt.m, n.dmg, { kb: 12, col: '#9ad0ff' }); if (!tgt.m.dead) { tgt.m.burn = Math.max(tgt.m.burn || 0, 2); tgt.m.burnD = Math.max(tgt.m.burnD || 0, Math.max(1, Math.round(n.dmg * 0.08))); } burst(tgt.m.x, tgt.m.y - 6, 4, '#ff9aa2', 6, 40, 0.28); } }
+    } else { n.walk = 0; const a = n.slot * 1.9 + 2.2, hx = p.x + Math.cos(a) * 34, hy = p.y + 6 + Math.sin(a) * 12, d = Math.hypot(hx - n.x, hy - n.y); if (d > 26) { n.x += (hx - n.x) / d * 90 * dt; n.y += (hy - n.y) / d * 90 * dt; n.walk = 1; } }
+  } else if (n.k === 'swraith') {
+    if (!(n.hp > 0)) return;
+    if (tgt) { n.face = tgt.m.x >= n.x ? 1 : -1;
+      if (tgt.d > 14) { n.x += (tgt.m.x - n.x) / tgt.d * 100 * dt; n.y += (tgt.m.y - n.y) / tgt.d * 100 * dt; }
+      else if ((n.tick -= dt) <= 0) { n.tick = 0.95 / H; n.hitT = 0.14; sumHit(n, tgt.m, n.dmg, { el: 'dark', kb: 20, col: '#c08aff' }); G.rings.push({ x: tgt.m.x, y: tgt.m.y - 4, t: 0, life: 0.24, rad: 14, col: '#c08aff' }); }
+    } else { const a = n.slot * 2.1, hx = p.x + Math.cos(a) * 26, hy = p.y - 8 + Math.sin(a) * 14, d = Math.hypot(hx - n.x, hy - n.y); if (d > 26) { n.x += (hx - n.x) / d * 80 * dt; n.y += (hy - n.y) / d * 80 * dt; } }
+    if (rnd() < 0.3) G.fx.push({ x: n.x + (rnd() - 0.5) * 8, y: n.y - 4, z: 6, vx: 0, vy: -4, vz: 10, col: rnd() < 0.5 ? '#c08aff' : '#e9dcff', t: 0, life: 0.35, g: 0 });
+  } else if (n.k === 'turret') {
+    if (!(n.hp > 0)) return;
+    if ((n.arm = (n.arm || 0) - dt) > 0) return;
+    if (tgt && tgt.d < 170 && (n.tick -= dt) <= 0) {
+      n.tick = 0.58 / H; const b = Math.atan2(tgt.m.y - n.y, tgt.m.x - n.x); n.face = Math.cos(b) >= 0 ? 1 : -1;
+      G.beams.push({ x0: n.x, y0: n.y - 12, x1: tgt.m.x, y1: tgt.m.y - 4, t: 0, life: 0.07, col: n.ov ? '#bfeaff' : '#6fc8ff', w: 1.6 });
+      sumHit(n, tgt.m, n.dmg, { el: 'turret', kb: 8, col: '#6fc8ff' }); burst(tgt.m.x, tgt.m.y - 4, 4, '#9ad0ff', 5, 40, 0.22);
+      for (let i = 0; i < 2; i++) G.fx.push({ x: n.x + n.face * 6, y: n.y - 12, z: 8, vx: (rnd() - 0.5) * 10, vy: -8, vz: 6, col: '#bfeaff', t: 0, life: 0.14, g: 0 });
+      sfx('zap');
+    }
+  } else if (n.k === 'drone') {
+    if (!(n.hp > 0)) return;
+    n.ang = (n.ang || 0) + dt * 1.5;
+    n.x = p.x + Math.cos(n.ang) * 30; n.y = p.y - 20 + Math.sin(n.ang) * 13;
+    if (tgt && tgt.d < 175 && (n.tick -= dt) <= 0) {
+      n.tick = 0.78 / H;
+      G.beams.push({ x0: n.x, y0: n.y - 3, x1: tgt.m.x, y1: tgt.m.y - 6, t: 0, life: 0.09, col: n.ov ? '#ffffff' : '#8fd4ff', w: 1.5 });
+      sumHit(n, tgt.m, n.dmg, { el: 'turret', kb: 6, col: '#8fd4ff' }); burst(tgt.m.x, tgt.m.y - 4, 4, '#bfeaff', 5, 40, 0.22);
+    }
+    if (rnd() < 0.4) G.fx.push({ x: n.x, y: n.y + 2, z: 6, vx: 0, vy: 0, vz: -10, col: '#6fc8ff', t: 0, life: 0.2, g: 0 });
+  } else if (n.k === 'mech') {
+    if (!(n.hp > 0)) return;
+    if ((n.land = (n.land || 0) + dt) < 0.45) return;
+    const dx = p.x - n.x, dy = p.y - n.y, d = Math.hypot(dx, dy) || 1;
+    if (d > 90) { n.x += dx / d * 55 * dt; n.y += dy / d * 55 * dt; }
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 1.05 / H;
+      const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - n.x, m.y - n.y) < 260).sort((a, b) => Math.hypot(a.x - n.x, a.y - n.y) - Math.hypot(b.x - n.x, b.y - n.y)).slice(0, 3);
+      for (const m of foes) {
+        if (!m.dead) m.burn = Math.max(m.burn || 0, 2);
+        G.beams.push({ k: 'mbeam', x0: n.x, y0: n.y - 34, x1: m.x, y1: m.y - 4, t: 0, life: 0.16, col: '#8fd4ff', w: 3 });
+        sumHit(n, m, n.dmg, { el: 'turret', kb: 26, col: '#8fd4ff' });
+      }
+      // 미사일 포드
+      if ((n.mis = (n.mis || 0) + 1) % 3 === 0) {
+        const sp = foes[0] || { x: n.x + 60, y: n.y };
+        G.ents.push({ k: 'rkt', x: n.x, y: n.y - 40, tx: sp.x, ty: sp.y - 4, t: 0, life: 0.5, n: 3, dmg: n.dmg * 1.4, rad: 40, rec: n.rec, boomed: 0 });
+      }
+      sfx('zap');
+    }
+    if (rnd() < 0.5) G.fx.push({ x: n.x + (rnd() - 0.5) * 16, y: n.y - 38, z: 4, vx: 0, vy: -6, vz: -8, col: '#9ad0ff', t: 0, life: 0.4, g: 0 });
+  } else if (n.k === 'homun') {
+    if (!(n.hp > 0)) return;
+    const hx = p.x + (p.face || 1) * 30, hy = p.y - 24 + Math.sin(n.t * 2) * 3, dd = Math.hypot(hx - n.x, hy - n.y);
+    if (dd > 8) { n.x += (hx - n.x) / dd * 90 * dt; n.y += (hy - n.y) / dd * 90 * dt; }
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 1.1 / H;
+      if (tgt && tgt.d < 200) { const b = Math.atan2(tgt.m.y - n.y, tgt.m.x - n.x);
+        G.shots.push({ k: 'acidshot', own: 'p', x: n.x, y: n.y, z: 10, vx: Math.cos(b) * 190, vy: Math.sin(b) * 190, spd: 190, dmg: n.dmg, life: 1.2, r: 4, tg: tgt.m, home: 2.2, el: 'alch', col: '#c8e86a', col2: '#e9ffb0', src: 'homun', rec: n.rec, status: 'none' }); }
+    }
+    if ((n.healT = (n.healT || 0) - dt) <= 0) { n.healT = 2.0; const h = maxHP() * (n.heal || 0.015) * healIn(); if (p.hp < maxHP()) { p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 30, '+' + Math.max(1, Math.round(h)), '#c8e86a'); } }
+    if (rnd() < 0.4) G.fx.push({ star: 1, x: n.x + (rnd() - 0.5) * 12, y: n.y - 4 + (rnd() - 0.5) * 8, z: 8, vx: 0, vy: 0, vz: 12, col: rnd() < 0.5 ? '#ffe9a8' : '#c8e86a', t: 0, life: 0.4, g: 0, sz: 1.4 });
+  }
+  // ── 기술체 ──
+  else if (n.k === 'sbreath') {
+    if (n.t < 0.62) {
+      for (let i = 0; i < 3; i++) { const a = n.t * 12 + i * 2.094, r = 54 * (1 - n.t / 0.62) + 6;
+        G.fx.push({ star: 1, x: n.x + Math.cos(a) * r, y: n.y - 8 + Math.sin(a) * r * 0.7, z: 10, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 40, vz: 0, col: PENTA[i][1], t: 0, life: 0.2, g: 0, sz: 1.8 }); }
+    } else {
+      if (!n.fired) { n.fired = 1; G.flash = { x: n.x, y: n.y - 10, t: 0.2, r: 70 }; G.shake = Math.max(G.shake, 6); sfx('boom'); }
+      if (n.t < 1.55 && (n.tick -= dt) <= 0) {
+        n.tick = 0.12;
+        const ex = n.x + Math.cos(n.a) * 300, ey = n.y + Math.sin(n.a) * 300;
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          const px2 = m.x - n.x, py2 = (m.y - 4) - n.y;
+          const f = Math.max(0, Math.min(1, (px2 * Math.cos(n.a) + py2 * Math.sin(n.a)) / 300));
+          const cx = n.x + Math.cos(n.a) * 300 * f, cy = n.y + Math.sin(n.a) * 300 * f;
+          if (Math.hypot(m.x - cx, (m.y - 4) - cy) > 22 + m.r) continue;
+          credit(n.rec); hurt(m, n.dmg * 0.34, { el: f < 0.4 ? 'fire' : f < 0.75 ? 'ice' : 'wind', src: 'breath', kx: Math.cos(n.a), ky: Math.sin(n.a), kb: 10, dot: 1, col: '#e9fbff' });
+          if (!m.dead) applyStatus(m, f < 0.4 ? 'fire' : f < 0.75 ? 'ice' : 'none', n.dmg * 0.05, {});
+        }
+        for (let i = 0; i < 6; i++) { const f = rnd(), sc = (rnd() - 0.5) * 26;
+          G.fx.push({ star: rnd() < 0.4 ? 1 : 0, x: n.x + Math.cos(n.a) * 300 * f - Math.sin(n.a) * sc, y: n.y + Math.sin(n.a) * 300 * f + Math.cos(n.a) * sc, z: 6 + rnd() * 14, vx: Math.cos(n.a) * 40, vy: Math.sin(n.a) * 40, vz: (rnd() - 0.3) * 30, col: rnd() < 0.33 ? '#ffd166' : rnd() < 0.5 ? '#bfeaff' : '#bff5dc', t: 0, life: 0.35, g: 0, sz: 1.4 }); }
+      }
+      if (n.t >= 1.55 && !n.boomed) {
+        n.boomed = 1; const ex = n.x + Math.cos(n.a) * 300, ey = n.y + Math.sin(n.a) * 300;
+        bigBoom(ex, ey, n.rad + 10, n.boom, 'ice', '#bfeaff', 'breath', n.rec, { kb: 90, shake: 8 });
+        for (let i = 0; i < 14; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 120; G.fx.push({ star: rnd() < 0.5 ? 1 : 0, x: ex, y: ey, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 60 + rnd() * 80, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#bfeaff' : '#bff5dc', t: 0, life: 0.7, g: 1, sz: 1.6 }); }
+      }
+    }
+  } else if (n.k === 'tiger') {
+    if (n.t >= 0.16 && n.i < n.n && n.t >= n.nx) {
+      n.nx += 0.17; n.i++;
+      const a = (n.i * 1.31) % 3.14 + 0.3, L = n.rad * 1.15;
+      const x0 = n.x - Math.cos(a) * L, y0 = n.y - Math.sin(a) * L * 0.8, x1 = n.x + Math.cos(a) * L, y1 = n.y + Math.sin(a) * L * 0.8;
+      for (let k2 = -2; k2 <= 2; k2++) G.beams.push({ k: 'claw', x0: x0 - Math.sin(a) * k2 * 5, y0: y0 + Math.cos(a) * k2 * 3, x1: x1 - Math.sin(a) * k2 * 5, y1: y1 + Math.cos(a) * k2 * 3, t: 0, life: 0.26, col: k2 % 2 ? '#ffffff' : '#9fe6ff', w: 2.4 });
+      near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'ice', src: 'tiger', kx: m.x - n.x, ky: m.y - n.y, kb: 30, col: '#cfeeff' }); if (!m.dead) applyStatus(m, 'ice', n.dmg * 0.2, {}); });
+      G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.3, rad: n.rad * 0.7, col: '#bfeaff' });
+      burst(n.x + (rnd() - 0.5) * n.rad, n.y + (rnd() - 0.5) * n.rad * 0.6, 6, '#e9fbff', 14, 80, 0.4); G.shake = Math.max(G.shake, 3); sfx('slash');
+    }
+    if (n.t >= 1.35 && !n.done) {
+      n.done = 1;
+      bigBoom(n.x, n.y, n.rad, n.dmg * 1.4, 'ice', '#cfeeff', 'tiger', n.rec, { kb: 100, shake: 7 });
+      for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, v = 70 + rnd() * 130; G.fx.push({ star: 1, x: n.x, y: n.y - 4, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 50 + rnd() * 60, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#9fe6ff' : '#7fd0ff', t: 0, life: 0.6, g: 1, sz: 1.7 }); }
+    }
+  } else if (n.k === 'nether') {
+    if ((n.tick -= dt) <= 0 && n.t < 1.45) {
+      n.tick = 0.22;
+      near(n.x, n.y, n.rad * 0.9).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'dark', src: 'nether', dot: 1, col: '#b06aff' }); if (!m.dead) applyStatus(m, 'dark', n.dmg, {}); });
+      for (let i = 0; i < 3; i++) { const a = rnd() * 6.283, r = 20 + rnd() * n.rad;
+        G.fx.push({ star: 1, x: n.x + Math.cos(a) * r, y: n.y + Math.sin(a) * r * 0.62, z: 4, vx: -Math.cos(a) * 20, vy: -Math.sin(a) * 12, vz: 26, col: rnd() < 0.5 ? '#b06aff' : '#e0c0ff', t: 0, life: 0.4, g: 0, sz: 1.5 }); }
+    }
+    if (n.t >= 1.45 && !n.boomed) {
+      n.boomed = 1; bigBoom(n.x, n.y, n.rad, n.boom, 'dark', '#b06aff', 'nether', n.rec, { kb: 110, shake: 9 });
+      for (let i = 0; i < 18; i++) { const a = rnd() * 6.283, v = 80 + rnd() * 160; G.fx.push({ star: 1, x: n.x, y: n.y - 4, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 60 + rnd() * 70, col: rnd() < 0.35 ? '#ffffff' : rnd() < 0.6 ? '#c08aff' : '#7a3fd0', t: 0, life: 0.8, g: 1, sz: 1.8 }); }
+    }
+  } else if (n.k === 'lmn') {
+    if ((n.arm = (n.arm || 0) - dt) > 0) return;
+    const tg = sumNearest(n, Math.max(22, n.rad * 0.6));
+    if (tg || n.t >= n.life - 0.05) {
+      bigBoom(n.x, n.y, n.rad, n.dmg, 'fire', '#ff7a3a', 'landmine', n.rec, { kb: 80, shake: 5 });
+      for (const m of near(n.x, n.y, n.rad)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+      n.life = Math.min(n.life, n.t + 0.02);
+    }
+  } else if (n.k === 'pbomb') {
+    if (n.tgt && n.tgt.hp != null && !n.tgt.dead) { n.x = n.tgt.x; n.y = n.tgt.y - 8; }
+    if (n.t >= n.delay && !n.boomed) {
+      n.boomed = 1; bigBoom(n.x, n.y, n.rad, n.dmg, 'fire', '#ff9a4a', 'timebomb', n.rec, { kb: 90, shake: 6 });
+      for (const m of near(n.x, n.y, n.rad)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+    }
+    if (rnd() < 0.7) G.fx.push({ x: n.x + (rnd() - 0.5) * 6, y: n.y, z: 10, vx: 0, vy: 0, vz: 12, col: Math.floor(n.t * 8) % 2 ? '#ff5a3a' : '#ffd166', t: 0, life: 0.18, g: 0 });
+  } else if (n.k === 'acidb') {
+    const k = Math.min(1, n.t / n.life);
+    n.x = n.sx + (n.tx - n.sx) * k; n.y = n.sy + (n.ty - n.sy) * k - Math.sin(k * 3.14) * 26;
+    if (n.t >= n.life - 0.001 && !n.done) {
+      n.done = 1;
+      G.ents.push({ k: 'acid', x: n.tx, y: n.ty, t: 0, life: n.dur, tick: 0, dmg: n.tick, rad: n.rad, rec: n.rec });
+      G.rings.push({ x: n.tx, y: n.ty, t: 0, life: 0.4, rad: n.rad * 0.8, col: '#c8e86a' }); burst(n.tx, n.ty, 8, '#c8e86a', 16, 70, 0.45); sfx('ui');
+    }
+  } else if (n.k === 'acid') {
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 0.5;
+      near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'alch', src: 'flask', dot: 1, col: '#c8e86a' }); if (!m.dead) { m.weakT = Math.max(m.weakT || 0, 1.2); m.weakP = Math.max(m.weakP || 0, 12); } });
+    }
+    if (rnd() < 0.5) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad; G.fx.push({ x: n.x + Math.cos(a) * r, y: n.y + Math.sin(a) * r * 0.6, z: 0, vx: 0, vy: 0, vz: 12, col: rnd() < 0.5 ? '#c8e86a' : '#e9ffb0', t: 0, life: 0.4, g: 0 }); }
+  } else if (n.k === 'mist') {
+    n.x = p.x; n.y = p.y;
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 0.5;
+      const h = maxHP() * n.heal * healIn(); if (p.hp < maxHP()) { p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 26, '+' + Math.max(1, Math.round(h)), '#c8e86a'); }
+      p.slowT = 0; p.slow = 0;
+      for (const o of G.ents) if (o !== n && isMinion(o) && o.hp > 0) o.hp = Math.min(o.mhp, o.hp + o.mhp * 0.03);
+    }
+    if (rnd() < 0.6) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad; G.fx.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * 0.6, z: 2, vx: 0, vy: -4, vz: 10, col: rnd() < 0.5 ? '#c8e86a' : '#e9ffb0', t: 0, life: 0.6, g: 0 }); }
+  } else if (n.k === 'jet') {
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 0.2;
+      for (const m of G.mons) {
+        if (m.dead) continue;
+        const px2 = m.x - n.x, py2 = (m.y - 4) - n.y, f = Math.max(0, Math.min(1, (px2 * n.ax + py2 * n.ay) / n.len));
+        const cx = n.x + n.ax * n.len * f, cy = n.y + n.ay * n.len * f;
+        if (Math.hypot(m.x - cx, (m.y - 4) - cy) > (10 + f * 26) + m.r) continue;
+        credit(n.rec); hurt(m, n.dmg, { el: 'fire', src: 'flamer', kx: n.ax, ky: n.ay, kb: 12, dot: 1, col: '#ff7a3a' });
+        if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+      }
+    }
+    for (let i = 0; i < 4; i++) { const f = rnd(), sc = (rnd() - 0.5) * (10 + f * 40);
+      G.fx.push({ x: n.x + n.ax * n.len * f - n.ay * sc, y: n.y + n.ay * n.len * f + n.ax * sc, z: 4 + rnd() * 10, vx: n.ax * 70, vy: n.ay * 70, vz: (rnd() - 0.2) * 26, col: rnd() < 0.45 ? '#ffd166' : rnd() < 0.7 ? '#ff8a2a' : '#ff5a2a', t: 0, life: 0.3, g: 0 }); }
+  } else if (n.k === 'rkt') {
+    if (n.t >= n.life && !n.boomed) {
+      n.boomed = 1; bigBoom(n.tx, n.ty, n.rad, n.dmg, 'fire', '#ff9a4a', 'rocket', n.rec, { kb: 100, shake: 6 });
+      for (const m of near(n.tx, n.ty, n.rad)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+    }
+    for (let i = 0; i < 2; i++) G.fx.push({ x: n.x + (n.tx - n.x) * Math.min(1, n.t / n.life) + (rnd() - 0.5) * 6, y: n.y + (n.ty - n.y) * Math.min(1, n.t / n.life), z: 10, vx: (rnd() - 0.5) * 20, vy: (rnd() - 0.5) * 20, vz: 10, col: rnd() < 0.5 ? '#ffd166' : '#9a95b0', t: 0, life: 0.3, g: 0 });
+  } else if (n.k === 'orb') {
+    if (n.t >= 0.62 && !n.beam) { n.beam = 1; G.flash = { x: n.x, y: n.y, t: 0.3, r: 60 }; G.shake = Math.max(G.shake, 6); sfx('boom'); }
+    if (n.t >= 0.62 && n.t < 1.7 && (n.tick -= dt) <= 0) {
+      n.tick = 0.18;
+      near(n.x, n.y, n.rad * 0.62).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'fire', src: 'orbstrike', dot: 1, col: '#ffb07a' }); if (!m.dead) applyStatus(m, 'fire', n.dmg, {}); });
+      for (let i = 0; i < 4; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad * 0.55;
+        G.fx.push({ x: n.x + Math.cos(a) * r, y: n.y + Math.sin(a) * r * 0.7, z: 0, vx: 0, vy: 0, vz: 60 + rnd() * 50, col: rnd() < 0.5 ? '#fff2b0' : '#ff9a4a', t: 0, life: 0.5, g: 0 }); }
+    }
+    if (n.t >= 1.7 && !n.boomed) {
+      n.boomed = 1; bigBoom(n.x, n.y, n.rad, n.boom, 'fire', '#ff9a4a', 'orbstrike', n.rec, { kb: 120, shake: 10 });
+      for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, v = 110 + rnd() * 90;
+        for (let k2 = 0; k2 < 3; k2++) G.fx.push({ x: n.x + Math.cos(a) * 12, y: n.y + Math.sin(a) * 8, z: 6, vx: Math.cos(a + (rnd() - 0.5) * 0.3) * v * (0.6 + k2 * 0.2), vy: Math.sin(a + (rnd() - 0.5) * 0.3) * v * 0.6, vz: 60 + rnd() * 60, col: k2 === 0 ? '#fff2b0' : k2 === 1 ? '#ff9a4a' : '#e2462c', t: 0, life: 0.7, g: 1, sz: 1.6 }); }
+    }
+  } else if (n.k === 'philos') {
+    if (n.t >= 0.95 && !n.boomed) {
+      n.boomed = 1; bigBoom(n.x, n.y, n.rad, n.dmg, 'holy', '#ffe08a', 'philos', n.rec, { kb: 60, shake: 8, stun: 1.2 });
+      for (const m of near(n.x, n.y, n.rad)) if (!m.dead) { m.root = Math.max(m.root || 0, 1.4); m.weakT = Math.max(m.weakT || 0, 1.4); m.weakP = Math.max(m.weakP || 0, 15); }
+      G.ents.push({ k: 'rkt', x: n.x, y: n.y - 30, tx: n.x, ty: n.y, t: 0, life: 0.35, n: 1, dmg: n.boom, rad: Math.max(30, n.rad * 0.5), rec: n.rec, boomed: 0 });
+      for (let i = 0; i < 20; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 140; G.fx.push({ star: 1, x: n.x, y: n.y - 4, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 50 + rnd() * 70, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#ffe9a8' : '#d8a840', t: 0, life: 0.8, g: 1, sz: 1.8 }); }
+    }
+  } else if (n.k === 'volley') {
+    if (!n.v1 && n.t > 0.1) {
+      n.v1 = 1;
+      const turrets = G.ents.filter(e => e.k === 'turret' && isMinion(e));
+      const mech = G.ents.find(e => e.k === 'mech');
+      const ox = mech ? mech.x : n.x, oy = mech ? mech.y - 30 : n.y;
+      const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - ox, m.y - oy) < 320).sort((a, b) => Math.hypot(a.x - ox, a.y - oy) - Math.hypot(b.x - ox, b.y - oy)).slice(0, 3);
+      const srcs = turrets.slice(0, 4);
+      for (const tg of foes) {
+        for (const t of srcs) { G.beams.push({ k: 'mbeam', x0: t.x, y0: t.y - 12, x1: tg.x, y1: tg.y - 4, t: 0, life: 0.3, col: '#8fd4ff', w: 2.4 }); }
+        G.beams.push({ k: 'mbeam', x0: ox, y0: oy, x1: tg.x, y1: tg.y - 4, t: 0, life: 0.3, col: '#bfeaff', w: 4 });
+        credit(n.rec); hurt(tg, n.dmg, { el: 'turret', src: 'mecha', kx: tg.x - ox, ky: tg.y - oy, kb: 30, col: '#8fd4ff' });
+      }
+      G.rings.push({ x: ox, y: oy + 20, t: 0, life: 0.4, rad: 50, col: '#8fd4ff' }); sfx('zap');
+    }
+  }
+}
+
 function updEnts(dt) {
   const near = (x, y, r) => G.mons.filter(m => foeOk(m) && Math.hypot(m.x - x, m.y - y) < r + m.r);
   for (const n of G.ents) {
@@ -8729,6 +9727,7 @@ function updEnts(dt) {
     try {
     const p = G.p;
     n.t += dt;
+    if (SUM_KINDS[n.k] || SUM_ENT[n.k]) { sumEntAI(n, dt, p); if (n.t >= n.life && isMinion(n) && n.hp > 0) { n.gone = 1; burst(n.x, n.y - 6, 4, '#bfeaff', 6, 40, 0.35); } continue; }
     if (n.k === 'ball') {
       const nx = n.x + n.vx * dt, ny = n.y + n.vy * dt; if (W.solidAt(G.map, Math.floor(nx / T), Math.floor(ny / T))) { n.vx = 0; n.vy = 0; } else { n.x = nx; n.y = ny; }
       if ((n.tk -= dt) <= 0) { n.tk = 0.4; const hit = near(n.x, n.y, 46).slice(0, 3); if (hit.length) { G.bolts.push({ pts: [[n.x, n.y - 10]].concat(hit.map(m => [m.x, m.y - 8])), t: 0, life: 0.12, col: '#ffe14a', star: 1 }); sfx('zap'); } hit.forEach(m => { credit(n.rec); hurt(m, n.tick, { el: 'thunder', src: 'ball' }); }); }
@@ -9900,10 +10899,10 @@ function wbKronos(m, dt) {
 
 const kit = { G, hurt, hurtPlayer, burst, spawnMon, move, blocked, los, hz, txt, word, rnd: () => rnd(), sfx: k => sfx(k), emit, T, wallLen: (x, y, a, max) => { let L = 0; for (let d = 8; d <= max; d += 8) { if (blocked(x + Math.cos(a) * d, y + Math.sin(a) * d, 8)) break; L = d; } return L; } };
 // 조준 표시용: 마법마다 사거리와 모양(spot 떨어지는 자리 · dir 날아가는 방향 · blink 순간 이동)
-const AIM_R = { hzone: 150, plague: 150, spring: 150, abyss: 150, judgehammer: 150, tentacle: 150, astorm: 160, rain: 180, skyfall: 200, finale: 62, cannon: 200, phoenix: 200, spear: 220, fist: 170, void: 160, mm: 150, fireball: 160, frost: 170, firezone: 150, meteor: 170, chain: 150, ball: 160, blade: 170, tornado: 150, rock: 160, spikes: 150, ray: 170, judge: 170, shadow: 160, grasp: 150, lance: 170, solar: 160, starfall: 170, volcano: 290, eye: 160, slash: 50, dash: 120, flash: 120, swordwind: 170, quake: 160, smash: 50, uplift: 40, rapid: 40, roll: 70, blinkcut: 150, iai: 180, bladedance: 60, kenseiUlt: 240, frenzy: 10, bulwark: 10, crush: 60, aegis: 10, stab: 50, dodge: 70, fanblade: 50, venom: 60, eviscerate: 50, stealth: 10, backstab: 60, shadowfang: 120, shuriken: 220, smoke: 10, kunai: 180, mark: 200, pursuit: 170, cloneStrike: 60, ninpo: 200, cloneStorm: 220, justguard: 150, aria: 170, voidgaze: 170, bloodlance: 160, soulchain: 140, beastrush: 150 };
-const AIM_SPOT = { fist: 1, void: 1, firezone: 1, meteor: 1, tornado: 1, judge: 1, grasp: 1, lance: 1, solar: 1, starfall: 1, eye: 1, hzone: 1, plague: 1, spring: 1, abyss: 1, judgehammer: 1, tentacle: 1, astorm: 1, rain: 1, skyfall: 1, voidgaze: 1, soulchain: 1 };
+const AIM_R = { sbolt: 160, eshot: 190, sum3: 10, sumbear: 60, sumwolf: 60, wraiths: 10, guardian: 10, fury: 10, elechain: 170, breath: 240, beastroar: 10, beastcharge: 240, tiger: 170, soulbond: 10, nether: 160, deploy: 70, drone: 10, overclock: 10, mecha: 60, landmine: 10, timebomb: 180, flamer: 190, rocket: 190, orbstrike: 180, flask: 170, mist: 10, homun: 60, philos: 160, hzone: 150, plague: 150, spring: 150, abyss: 150, judgehammer: 150, tentacle: 150, astorm: 160, rain: 180, skyfall: 200, finale: 62, cannon: 200, phoenix: 200, spear: 220, fist: 170, void: 160, mm: 150, fireball: 160, frost: 170, firezone: 150, meteor: 170, chain: 150, ball: 160, blade: 170, tornado: 150, rock: 160, spikes: 150, ray: 170, judge: 170, shadow: 160, grasp: 150, lance: 170, solar: 160, starfall: 170, volcano: 290, eye: 160, slash: 50, dash: 120, flash: 120, swordwind: 170, quake: 160, smash: 50, uplift: 40, rapid: 40, roll: 70, blinkcut: 150, iai: 180, bladedance: 60, kenseiUlt: 240, frenzy: 10, bulwark: 10, crush: 60, aegis: 10, stab: 50, dodge: 70, fanblade: 50, venom: 60, eviscerate: 50, stealth: 10, backstab: 60, shadowfang: 120, shuriken: 220, smoke: 10, kunai: 180, mark: 200, pursuit: 170, cloneStrike: 60, ninpo: 200, cloneStorm: 220, justguard: 150, aria: 170, voidgaze: 170, bloodlance: 160, soulchain: 140, beastrush: 150 };
+const AIM_SPOT = { nether: 1, orbstrike: 1, tiger: 1, philos: 1, breath: 1, fist: 1, void: 1, firezone: 1, meteor: 1, tornado: 1, judge: 1, grasp: 1, lance: 1, solar: 1, starfall: 1, eye: 1, hzone: 1, plague: 1, spring: 1, abyss: 1, judgehammer: 1, tentacle: 1, astorm: 1, rain: 1, skyfall: 1, voidgaze: 1, soulchain: 1 };
 // 내 몸을 중심으로 터지는 기술(끌어도 놓을 자리가 없어요) — 미리보기는 발밑 범위만
-const AIM_SELF = { nova: 1, blizzard: 1, quake: 1, thundercloud: 1, permafrost: 1, zero: 1, tempest: 1, storm: 1, gust: 1, raise: 1, golem: 1, fiend: 1, heal: 1, bless: 1, pray: 1, hymn: 1, march: 1, fate: 1, vowlife: 1, purify: 1, beast: 1, wolf: 1, rebirth: 1, dawn: 1, bloodpact: 1, pandemic: 1, discord: 1, jackpot: 1, deathgate: 1, altar: 1, whisper: 1, dice: 1, warcry: 1, whirl: 1, shield: 1, bulwark: 1, aegis: 1, frenzy: 1, stealth: 1, smoke: 1, finaljudge: 1, angel: 1, wraith: 1, harvest: 1, rats: 1, finale: 1, taunt: 1, roar: 1, descend: 1, parry: 1, uplift: 1, colossus: 1, smash: 1, dawnshield: 1, plagueburst: 1, doubledown: 1 };
+const AIM_SELF = { sum3: 1, wraiths: 1, guardian: 1, fury: 1, beastroar: 1, soulbond: 1, drone: 1, overclock: 1, mecha: 1, landmine: 1, mist: 1, homun: 1, sumbear: 1, sumwolf: 1, nova: 1, blizzard: 1, quake: 1, thundercloud: 1, permafrost: 1, zero: 1, tempest: 1, storm: 1, gust: 1, raise: 1, golem: 1, fiend: 1, heal: 1, bless: 1, pray: 1, hymn: 1, march: 1, fate: 1, vowlife: 1, purify: 1, beast: 1, wolf: 1, rebirth: 1, dawn: 1, bloodpact: 1, pandemic: 1, discord: 1, jackpot: 1, deathgate: 1, altar: 1, whisper: 1, dice: 1, warcry: 1, whirl: 1, shield: 1, bulwark: 1, aegis: 1, frenzy: 1, stealth: 1, smoke: 1, finaljudge: 1, angel: 1, wraith: 1, harvest: 1, rats: 1, finale: 1, taunt: 1, roar: 1, descend: 1, parry: 1, uplift: 1, colossus: 1, smash: 1, dawnshield: 1, plagueburst: 1, doubledown: 1 };
 function aimInfo(id, k) {
   const s = SK[id]; if (!s) return null; const l = Math.max(0, lv(id) - 1);
   const kk = Math.max(0.2, Math.min(1, k == null ? 1 : k));
@@ -9924,7 +10923,7 @@ function aimLim(max, cap) { const dl = aimLen(max); return dl ? Math.min(cap, dl
 // 블링크가 실제로 닿을 자리(벽을 따라 미끄러진 끝)
 function blinkEnd(dx, dy, dist) { const p = G.p, tmp = { x: p.x, y: p.y, r: p.r }; for (let d = 0; d < dist; d += 4) { const bx = tmp.x, by = tmp.y; move(tmp, dx * 4, dy * 4); if (Math.hypot(tmp.x - bx, tmp.y - by) < 0.5) break; } return tmp; }
 // 영창: 센 마법일수록 오래 걸려요(매직 미사일·순간 이동은 바로). 영창 중에는 느리게 걸어요
-const CAST_T = [0.2, 0.35, 0.55, 0.8, 1.25], INSTANT = { mm: 1, blink: 1, hbolt: 1, pray: 1, dawn: 1, hymn: 1, beast: 1, descend: 1, purify: 1, vowlife: 1, march: 1, fate: 1, wolf: 1, rebirth: 1, roar: 1, dawnshield: 1, justguard: 1, aria: 1, doubledown: 1, soulchain: 1, beastrush: 1 };
+const CAST_T = [0.2, 0.35, 0.55, 0.8, 1.25], INSTANT = { mm: 1, blink: 1, hbolt: 1, pray: 1, dawn: 1, hymn: 1, beast: 1, descend: 1, purify: 1, vowlife: 1, march: 1, fate: 1, wolf: 1, rebirth: 1, roar: 1, dawnshield: 1, justguard: 1, aria: 1, doubledown: 1, soulchain: 1, beastrush: 1, sbolt: 1, eshot: 1, sum3: 1, sumbear: 1, sumwolf: 1, wraiths: 1, guardian: 1, deploy: 1, drone: 1, landmine: 1, mist: 1, fury: 1, beastroar: 1, overclock: 1, soulbond: 1, timebomb: 1, homun: 1 };
 function castTime(id) { const s = SK[id]; if (!s || INSTANT[id] || s.war || s.bow || s.rog) return 0; return CAST_T[Math.max(0, Math.min(4, s.row | 0))] * Math.max(0.5, 1 - D.PROF.cast * profRank(id)) * (G.save.job === 'arc' && s.el === '비전' ? 0.8 : 1) * (info().castMul || 1) * (job2() === 'sage' && ((job() || {}).elem || {})[s.el] ? 0.85 : 1) * (job2() === 'arch' && s.el === '비전' ? 0.75 : 1) * (job2() === 'lumen' && s.el === '빛' ? 0.85 : 1); }
 function tryCast(slot, aim) {
   let id = G.save.slots[slot]; if (!id) return;
@@ -10969,7 +11968,17 @@ function update(dt) {
   if (!G.map || G.paused) return;
   if (G.hitStop > 0) { G.hitStop -= dt; if (G.flash) { G.flash.t -= dt; if (G.flash.t <= 0) G.flash = null; } if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 20); return; }   // 타격감: 아주 잠깐 멈춰요(밝은 섬광은 그동안에도 식어요)
   if (G.p && isWar()) warTick(dt);
+
+// 소환사·공학자 버프 타이머 + 수호령 방패
+function sumTick(dt) {
+  const p = G.p; if (!p) return;
+  for (const k of ['furyT', 'roarT', 'ovT', 'linkT', 'gspT']) if (p[k] > 0) p[k] -= dt;
+  if (p.gspT <= 0 && p.gspOn) { p.gspOn = 0; p.absorb = 0; }
+  if (p.furyT > 0 && rnd() < 0.35) { const a = rnd() * 6.283; G.fx.push({ star: 1, x: p.x + Math.cos(a) * 16, y: p.y - 8 + Math.sin(a * 1.4) * 10, z: 8, vx: 0, vy: 0, vz: 8, col: '#7fe0b0', t: 0, life: 0.4, g: 0, sz: 1.4 }); }
+  if (p.linkT > 0) { const list = G.ents.filter(n => isMinion(n) && (n.k === 'swraith' || n.k === 'homun')); for (const n of list) { if (rnd() < 0.25) G.beams.push({ x0: p.x, y0: p.y - 10, x1: n.x, y1: n.y - 6, t: 0, life: 0.14, col: '#c9a8ff', w: 1 }); } }
+}
   if (G.p && isPri()) priTick(dt);
+  if (G.p && (isSum() || isEng())) sumTick(dt);
   if (G.p && isBow()) bowTick(dt);
   if (G.p && isRogue()) rogueTick(dt);
   G.time += dt;
@@ -11086,6 +12095,7 @@ function updShots(dt) {
     if (s.k === 'fire' && rnd() < 0.9) G.fx.push({ x: s.x + (rnd() - 0.5) * 3, y: s.y, z: s.z + (rnd() - 0.5) * 3, vx: 0, vy: 0, vz: 10, col: rnd() < 0.5 ? '#ffd166' : '#ff8a2a', t: 0, life: 0.3, g: 0 });
     if (s.k === 'frost' && rnd() < 0.6) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 0, col: '#bfeaff', t: 0, life: 0.2, g: 0 });
     if (s.pet && rnd() < 0.5) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 2, col: s.k === 'pfire' ? '#ffd166' : s.k === 'psnow' ? '#ffffff' : s.k === 'pdart' ? '#e6d6ff' : s.k === 'pclaw' ? '#7a4fb0' : '#b8a888', t: 0, life: 0.22, g: 0 });
+    if ((s.k === 'sumshot' || s.k === 'engshot' || s.k === 'wbolt' || s.k === 'frostb' || s.k === 'acidshot') && rnd() < 0.55) G.fx.push({ x: s.x + (rnd() - 0.5) * 3, y: s.y, z: s.z, vx: 0, vy: 0, vz: 6, col: rnd() < 0.5 ? (s.col || '#bfeaff') : (s.col2 || '#ffffff'), t: 0, life: 0.22, g: 0 });
     if ((s.k === 'shadow' || s.k === 'wraith') && rnd() < 0.6) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 4, col: rnd() < 0.5 ? '#7a4fb0' : '#3a2050', t: 0, life: 0.3, g: 0 });
     if (s.k === 'blade' && rnd() < 0.5) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: -s.vx * 0.1, vy: -s.vy * 0.1, vz: 0, col: '#d8ffe8', t: 0, life: 0.2, g: 0 });
     if (s.k === 'efire' && rnd() < 0.7) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 8, col: rnd() < 0.5 ? '#ffd166' : '#ff5a2a', t: 0, life: 0.25, g: 0 });
@@ -11174,6 +12184,13 @@ function updShots(dt) {
             dead = true;
           }
           else if (s.k === 'wraith') { G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.3, rad: 26, col: '#b48ae8' }); burst(s.x, s.y, 6, '#b48ae8', 12, 60, 0.4); for (const o of G.mons) if (!o.dead && Math.hypot(o.x - s.x, o.y - s.y) < 26 + o.r) hurt(o, s.dmg, { el: 'dark', src: 'wraith', kx: o.x - s.x, ky: o.y - s.y, kb: 40 }); sfx('boom'); dead = true; }
+          else if (s.k === 'sumshot' || s.k === 'engshot' || s.k === 'wbolt' || s.k === 'frostb' || s.k === 'acidshot') {
+            credit(s.rec);
+            hurt(m, s.dmg, { el: s.el || 'spirit', src: s.src || 'sbolt', kx: s.vx, ky: s.vy, kb: s.kb || 24, col: s.col });
+            if (s.status && s.status !== 'none' && !m.dead) applyStatus(m, s.status, s.dmg, {});
+            burst(s.x, s.y, s.z || 8, s.col2 || s.col || '#bfeaff', 5, 42, 0.28);
+            if (s.pierceLeft > 0) { s.pierce = s.pierce || new Set(); s.pierce.add(m); s.pierceLeft--; } else dead = true;
+          }
           if (dead) break;
         }
       }
@@ -11901,7 +12918,7 @@ function mirrorFrame(f) {
 }
 function guardianFrame(f, kind) {
   const p = new Px(30, 38), by = f === 1 ? 1 : 0, arm = f === 2 ? -6 : 0;
-  const C = kind === 'war' ? ['#3a4a7a', '#7f9fe8', '#ffe08a'] : kind === 'mag' ? ['#3a2a6a', '#a88ae8', '#8fe0ff'] : kind === 'pri' ? ['#5a4a2a', '#ffe6a0', '#fff6d0'] : kind === 'bow' ? ['#2a4a3a', '#8fe0b0', '#d8ffe8'] : ['#2a2a3a', '#b48ae8', '#ff9ac8'];
+  const C = kind === 'war' ? ['#3a4a7a', '#7f9fe8', '#ffe08a'] : kind === 'mag' ? ['#3a2a6a', '#a88ae8', '#8fe0ff'] : kind === 'pri' ? ['#5a4a2a', '#ffe6a0', '#fff6d0'] : kind === 'bow' ? ['#2a4a3a', '#8fe0b0', '#d8ffe8'] : kind === 'sum' ? ['#24565a', '#7fd0ff', '#bff5e0'] : kind === 'eng' ? ['#4a4232', '#c8b070', '#ffd166'] : ['#2a2a3a', '#b48ae8', '#ff9ac8'];
   p.rect(9, 30, 5, 7, C[0]); p.rect(17, 30, 5, 7, C[0]); p.rect(8, 35, 7, 2, '#14121c'); p.rect(16, 35, 7, 2, '#14121c');
   p.rect(8, 14 + by, 14, 17, C[0]); p.rect(9, 15 + by, 12, 3, C[1]); p.rect(14, 18 + by, 2, 11, C[2]);
   p.rect(7, 14 + by, 3, 6, C[1]); p.rect(20, 14 + by, 3, 6, C[1]);
@@ -11912,6 +12929,8 @@ function guardianFrame(f, kind) {
   else if (kind === 'mag') { p.rect(23, 10, 2, 24, C[1]); p.disc(24, 8, 3.4, C[2]); p.set(24, 7, '#ffffff'); for (let i = 0; i < 3; i++) p.set(24 + (i - 1) * 4, 8 + (i % 2) * 2, C[2]); }
   else if (kind === 'pri') { p.rect(4, 16, 7, 10, C[1]); p.rect(6, 18, 3, 6, C[2]); p.rect(23, 8, 2, 26, C[2]); p.rect(20, 8, 8, 2, C[2]); p.set(24, 5, '#ffffff'); }
   else if (kind === 'bow') { p.rect(23, 12, 2, 18, C[2]); p.line(23, 13, 18, 20, C[1]); p.line(23, 13, 28, 20, C[1]); p.line(18, 20, 28, 20, '#ffffff'); }
+  else if (kind === 'sum') { p.rect(4, 16, 6, 10, C[1]); p.disc(7, 13, 2.6, C[2]); p.set(7, 12, '#ffffff'); p.disc(24, 12, 2.2, '#ff8a2a'); p.disc(24, 20, 2.2, '#7fd0ff'); p.disc(24, 28, 2.2, '#7fe0b0'); }
+  else if (kind === 'eng') { p.rect(4, 16, 7, 10, C[1]); p.rect(22, 12, 4, 18, '#8a9ab8'); p.rect(22, 12, 1, 18, '#e0e8ff'); p.rect(16, 4, 2, 6, C[2]); p.set(17, 3, '#ffd166'); p.rect(8, 20, 10, 2, C[2]); }
   else { p.rect(4, 16, 7, 10, C[1]); p.rect(22, 14, 2, 14, C[2]); p.rect(21, 27, 4, 2, C[2]); p.rect(22, 14, 1, 14, '#ffffff'); }
   p.outline(OUT); return p.canvas();
 }
@@ -12093,6 +13112,8 @@ Object.assign(SP.mons(), {
   gpri: pack([0, 1, 2].map(f => guardianFrame(f, 'pri'))),
   gbow: pack([0, 1, 2].map(f => guardianFrame(f, 'bow'))),
   grog: pack([0, 1, 2].map(f => guardianFrame(f, 'rog'))),
+  gsum: pack([0, 1, 2].map(f => guardianFrame(f, 'sum'))),
+  geng: pack([0, 1, 2].map(f => guardianFrame(f, 'eng'))),
   mastecho: pack([0, 1, 2].map(f => tint(reaperFrame(f), (L, r, g, b) => L > 0.55 ? hsl(265, 0.5, Math.min(0.9, L + 0.1)) : hsl(268, 0.55, Math.max(0.2, L)))))
 });
 // 그림 번호(그리기에서 써요)
@@ -13219,6 +14240,13 @@ function drawPlayer(G, t) {
   ctx.globalAlpha = 1;
   if (p.parry > 0) { const a = Math.atan2(p.aimY || 0, p.aimX || p.face || 1); ctx.globalAlpha = 0.8; ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q(p.x - camX), q(p.y - 9 - camY), 13, a - 1.2, a + 1.2); ctx.stroke(); ctx.globalAlpha = 1; }
   if (p.shield > 0) { const a = 0.35 + Math.sin(t * 6) * 0.1; ell(p.x, p.y - 10, 12, 14, `rgba(90,169,255,${a * 0.35})`, `rgba(140,200,255,${a + 0.3})`); }
+  // ── 소환사·공학자 버프 ──
+  if (p.furyT > 0) { for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.094; F(p.x + Math.cos(a) * 12, p.y - 12 + Math.sin(a) * 6, 1.4, 1.4, i === 0 ? '#ffb347' : i === 1 ? '#7fd0ff' : '#7fe0b0'); } ctx.globalAlpha = 0.18 + Math.sin(t * 5) * 0.06; ell(p.x, p.y, 14, 5, 'rgba(130,224,180,.5)'); ctx.globalAlpha = 1; }
+  if (p.roarT > 0) { ctx.globalAlpha = 0.26 + Math.sin(t * 6) * 0.08; ell(p.x, p.y, 15, 5.4, 'rgba(255,180,70,.5)', '#ffb347', 1); ctx.globalAlpha = 1; F(p.x - 9, p.y - 26 + Math.sin(t * 9) * 1.5, 1.4, 3, '#ffd166'); F(p.x + 8, p.y - 26 - Math.sin(t * 9) * 1.5, 1.4, 3, '#ffd166'); }
+  if (p.ovT > 0) { for (let i = 0; i < 4; i++) { const a = t * 4 + i * 1.57, r = 13 + Math.sin(t * 8 + i) * 2; F(p.x + Math.cos(a) * r, p.y - 11 + Math.sin(a) * r * 0.55, 1, 2.2, i % 2 ? '#6fc8ff' : '#ffffff'); } }
+  if (p.gspT > 0) { const a0 = 0.55 + Math.sin(t * 4) * 0.1; ctx.globalAlpha = a0; ctx.strokeStyle = '#c9a8ff'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(q(p.x - camX), q(p.y - 10 - camY), 15, -1.9, 1.9); ctx.stroke(); ctx.strokeStyle = '#f0e6ff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(q(p.x - camX), q(p.y - 10 - camY), 15, -1.7, 1.7); ctx.stroke(); ctx.globalAlpha = 1;
+    F(p.x - 16, p.y - 24, 1.4, 1.4, '#e9dcff'); F(p.x + 15, p.y - 24, 1.4, 1.4, '#e9dcff'); }
+  if (p.linkT > 0) { let i = 0; for (const n of G.ents) { if (!(n.k === 'swraith' || n.k === 'homun') || !(n.hp > 0)) continue; if (i++ > 4) break; ctx.globalAlpha = 0.35 + Math.sin(t * 5 + i) * 0.12; ctx.strokeStyle = '#c9a8ff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(q(p.x - camX), q(p.y - 10 - camY)); ctx.lineTo(q(n.x - camX), q(n.y - 6 - camY)); ctx.stroke(); ctx.globalAlpha = 1; } }
 }
 // 투기장의 다른 마법사
 function drawGhost(g, t) {
@@ -16800,7 +17828,310 @@ function godArtFx(n, t) {
   }
 }
 
+
+// =================== 🐾 소환수 · ⚙️ 공학체 그리기 ===================
+const rnd = Math.random;
+const SD_KINDS = { spf: 1, spw: 1, spa: 1, bear: 1, wolf: 1, swraith: 1, turret: 1, drone: 1, mech: 1, homun: 1 };
+const SD_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1 };
+function sumRing(x, y, R, ry, rot, col, al, seg) {
+  ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = 1;
+  ctx.beginPath();
+  const N = seg || 40;
+  for (let i = 0; i <= N; i++) { const a = rot + i / N * 6.283; const px = q(x + Math.cos(a) * R - camX), py = q(y + Math.sin(a) * R * ry - camY); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+  ctx.stroke(); ctx.globalAlpha = 1;
+}
+function sumDrawEnt(n, t) {
+  const fade = Math.min(1, (n.t || 0) / 0.22, ((n.life || 1) - (n.t || 0)) / 0.28) || 0; if (fade <= 0) return;
+  const x = n.x, y = n.y, f = n.face || 1, bob = Math.sin(t * 4 + (n.slot || 0) * 1.3) * 1.1;
+  ctx.globalAlpha = 1;
+  // ── 불 정령 ──
+  if (n.k === 'spf') {
+    ctx.globalAlpha = 0.3 * fade; shadow(x, y, 7, 2.2, 0.4); ctx.globalAlpha = fade;
+    ctx.globalAlpha = 0.22 * fade; ell(x, y - 7, 8, 9, 'rgba(255,120,40,.5)'); ctx.globalAlpha = fade;
+    F(x - 4, y - 7, 8, 6, '#ff6a2a'); F(x - 4, y - 7, 1, 6, '#ffd166'); F(x + 3, y - 7, 1, 6, '#e2462c');
+    F(x - 3, y - 11, 6, 5, '#ff8a2a'); F(x - 2, y - 14, 4, 4, '#ffa347'); F(x - 1, y - 16 + Math.sin(t * 8) * 0.5, 2, 3, '#ffd166');
+    F(x - 4.8, y - 13, 1, 3, '#ff5a2a'); F(x + 3.8, y - 13, 1, 3, '#ff5a2a');
+    F(x - 2.2, y - 10, 1.4, 1.6, '#3a1a10'); F(x + 0.8, y - 10, 1.4, 1.6, '#3a1a10');
+    F(x - 1.6, y - 8.4, 0.6, 0.6, '#fff2b0'); F(x + 1.2, y - 8.4, 0.6, 0.6, '#fff2b0');
+    F(x - 2, y - 6, 4, 2, '#ffe9a8'); F(x - 3, y - 1, 2, 1, '#e2462c'); F(x + 1, y - 1, 2, 1, '#e2462c');
+    if (rnd() < 0.5) F(x + (rnd() - 0.5) * 10, y - 12 - rnd() * 6, 0.8, 0.8, '#ffd166');
+    minionBar(n, x, y - 22); return;
+  }
+  // ── 물 정령 ──
+  if (n.k === 'spw') {
+    ctx.globalAlpha = 0.3 * fade; shadow(x, y, 6, 2, 0.4); ctx.globalAlpha = fade;
+    ctx.globalAlpha = 0.2 * fade; ell(x, y - 7, 8, 8, 'rgba(80,180,255,.5)'); ctx.globalAlpha = fade;
+    ell(x, y - 8 + bob * 0.4, 5, 6, '#7fd0ff', '#2f6fa8', 0.9);
+    F(x - 1, y - 16 + bob * 0.4, 2, 4, '#bfeaff'); F(x - 0.5, y - 17 + bob * 0.4, 1, 1, '#ffffff');
+    F(x - 3, y - 12 + bob * 0.4, 6, 1, '#e9fbff');
+    F(x - 2.2, y - 9 + bob * 0.4, 1.2, 1.4, '#1e3a5a'); F(x + 1, y - 9 + bob * 0.4, 1.2, 1.4, '#1e3a5a');
+    F(x - 1, y - 6.4 + bob * 0.4, 2, 0.8, '#2a4a6a');
+    F(x - 6, y - 3, 1.4, 1.4, '#bfeaff'); F(x + 5, y - 2, 1, 1, '#9fe0ff');
+    minionBar(n, x, y - 24); return;
+  }
+  // ── 바람 정령 ──
+  if (n.k === 'spa') {
+    ctx.globalAlpha = 0.3 * fade; shadow(x, y, 6, 2, 0.4); ctx.globalAlpha = fade;
+    for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.094, r = 6 + i * 1.6; sumRing(x, y - 8 + bob * 0.3, r, 0.55, a, i % 2 ? '#7fe0b0' : '#e9fff4', 0.55 * fade, 16); }
+    ell(x, y - 8 + bob * 0.5, 3.4, 4, '#bff5dc', '#3a8a6a', 0.8);
+    F(x - 1.6, y - 9 + bob * 0.5, 1, 1.4, '#1e4a3a'); F(x + 0.6, y - 9 + bob * 0.5, 1, 1.4, '#1e4a3a');
+    F(x - 0.6, y - 6.6 + bob * 0.5, 0.6, 0.6, '#1e4a3a');
+    for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; F(x + Math.cos(a) * 8, y - 8 + Math.sin(a) * 4, 1, 1, i % 2 ? '#d8ffe8' : '#7fe0b0'); }
+    minionBar(n, x, y - 22); return;
+  }
+  // ── 철갑 곰 ──
+  if (n.k === 'bear') {
+    const st = n.walk ? Math.floor(t * 7) % 2 : 0;
+    ctx.globalAlpha = 0.34 * fade; shadow(x, y, 13, 4, 0.4); ctx.globalAlpha = fade;
+    F(x - 9, y - 6 + st, 4, 6, '#6a4a2a'); F(x - 9, y - 1 + st, 5, 2, '#4a3018');
+    F(x + 5, y - 6 - st, 4, 6, '#6a4a2a'); F(x + 4, y - 1 - st, 5, 2, '#4a3018');
+    ell(x, y - 14, 11, 8, '#8a5a35', '#3a2418', 0.9);
+    F(x - 9, y - 18, 7, 4, '#a8b0c0'); F(x - 9, y - 18, 7, 1, '#e4ecf8'); F(x - 8, y - 17, 1, 1, '#6a7a90');
+    F(x + 2, y - 18, 7, 4, '#a8b0c0'); F(x + 2, y - 18, 7, 1, '#e4ecf8');
+    F(x - 10, y - 12, 1.4, 6, '#c8323a'); F(x + 9, y - 12, 1.4, 6, '#c8323a');
+    ell(x + f * 5, y - 23 + bob * 0.3, 6, 5, '#8a5a35', '#3a2418', 0.9);
+    ell(x + f * 2 - 1, y - 27 + bob * 0.3, 2.2, 2, '#6a4a2a'); ell(x + f * 2 + 4, y - 27 + bob * 0.3, 2.2, 2, '#6a4a2a');
+    ell(x + f * 8, y - 22 + bob * 0.3, 3, 2.4, '#c8a888');
+    F(x + f * 9 - 0.6, y - 22.6 + bob * 0.3, 1.4, 1, '#2a1a1a');
+    F(x + f * 5 - 2, y - 24 + bob * 0.3, 1.2, 1.2, '#ffd166'); F(x + f * 5 + 1, y - 24 + bob * 0.3, 1.2, 1.2, '#ffd166');
+    F(x + f * 9 - 1, y - 19 + bob * 0.3, 2, 1, '#3a2418');
+    F(x + f * 10, y - 24 + bob * 0.3, 1.4, 1.4, '#ffe9a8');
+    minionBar(n, x, y - 34); return;
+  }
+  // ── 전투 늑대 ──
+  if (n.k === 'wolf') {
+    const st = n.walk ? Math.floor(t * 11) % 2 : 0;
+    ctx.globalAlpha = 0.3 * fade; shadow(x, y, 8, 2.4, 0.4); ctx.globalAlpha = fade;
+    F(x - 5, y - 5 + st, 2, 5, '#7fa8d0'); F(x + 3, y - 5 - st, 2, 5, '#7fa8d0');
+    ell(x, y - 8, 7, 4, '#9ad0ff', '#3a6a9a', 0.85);
+    F(x - 2, y - 10, 4, 1, '#e4f4ff');
+    ell(x + f * 6, y - 10 + bob * 0.3, 3.6, 3, '#bfe0ff', '#3a6a9a', 0.8);
+    F(x + f * 5 - 1, y - 14 + bob * 0.3, 1.4, 3, '#9ad0ff'); F(x + f * 8 - 1, y - 14 + bob * 0.3, 1.4, 3, '#9ad0ff');
+    F(x + f * 9, y - 10 + bob * 0.3, 2, 1.2, '#e4f4ff');
+    F(x + f * 6 - 1.4, y - 11 + bob * 0.3, 1, 1, '#ff5d5d'); F(x + f * 8 - 0.4, y - 11 + bob * 0.3, 1, 1, '#ff5d5d');
+    F(x - f * 7, y - 11, 2, 1, '#7fa8d0'); F(x - f * 9, y - 13, 2, 1, '#9ad0ff');
+    minionBar(n, x, y - 20); return;
+  }
+  // ── 원혼 ──
+  if (n.k === 'swraith') {
+    ctx.globalAlpha = 0.3 * fade; shadow(x, y, 6, 2, 0.35); ctx.globalAlpha = fade;
+    ctx.globalAlpha = 0.22 * fade; ell(x, y - 9, 9, 9, 'rgba(150,90,220,.55)'); ctx.globalAlpha = fade;
+    for (let i = 0; i < 4; i++) { const px = x - 3 + i * 2, py = y - 4 + i * 1.6; F(px, py, 2, 2, i % 2 ? '#7a4fb0' : '#9a6ad0'); }
+    ell(x, y - 11 + bob * 0.4, 5, 6, '#8a5ac0', '#3a2050', 0.85);
+    F(x - 5, y - 18 + bob * 0.4, 1.4, 4, '#e0c8ff'); F(x + 3.6, y - 18 + bob * 0.4, 1.4, 4, '#e0c8ff');
+    F(x - 2.4, y - 12 + bob * 0.4, 1.4, 1.8, '#2a1040'); F(x + 1, y - 12 + bob * 0.4, 1.4, 1.8, '#2a1040');
+    F(x - 2.4, y - 12 + bob * 0.4, 0.6, 0.6, '#e0c8ff'); F(x + 1, y - 12 + bob * 0.4, 0.6, 0.6, '#e0c8ff');
+    F(x - 1.4, y - 8.4 + bob * 0.4, 3, 0.8, '#2a1040');
+    for (let i = 0; i < 3; i++) { const a = t * 2.6 + i * 2.1; F(x + Math.cos(a) * 7, y - 10 + Math.sin(a) * 4, 1, 1, i % 2 ? '#c9a8ff' : '#7a4fb0'); }
+    minionBar(n, x, y - 24); return;
+  }
+  // ── 포탑 ──
+  if (n.k === 'turret') {
+    ctx.globalAlpha = 0.32 * fade; shadow(x, y, 8, 2.6, 0.4); ctx.globalAlpha = fade;
+    F(x - 7, y - 2, 14, 2, '#2f3a4a'); F(x - 6, y - 4, 12, 2, '#4a5a70');
+    F(x - 4, y - 8, 8, 4, '#6a7a96'); F(x - 4, y - 8, 8, 1, '#a8bcd8'); F(x - 4, y - 5, 8, 1, '#3a4658');
+    F(x + (n.face > 0 ? 2 : -6), y - 8, 4, 2, '#8fa4c0'); F(x + (n.face > 0 ? 5 : -7), y - 7.6, 2, 1.4, '#cfd8e8');
+    F(x + (n.face > 0 ? 1 : -3), y - 10, 2, 1.6, '#6fc8ff'); F(x + (n.face > 0 ? 1 : -3), y - 10, 0.8, 0.8, '#ffffff');
+    F(x - 6, y - 2, 1, 2, '#2f3a4a'); F(x + 5, y - 2, 1, 2, '#2f3a4a');
+    if (n.ov) { F(x - 1, y - 12, 1, 1, '#bfeaff'); F(x + 1, y - 13, 1, 1, '#ffffff'); }
+    minionBar(n, x, y - 16); return;
+  }
+  // ── 호위 드론 ──
+  if (n.k === 'drone') {
+    ctx.globalAlpha = fade;
+    F(x - 4, y - 4, 8, 2, '#8fa0b8'); F(x - 3, y - 5, 6, 1, '#cfd8e8');
+    ell(x, y - 3, 4.4, 2, '#5a6a80', '#2a3444', 0.7);
+    F(x - 1, y - 3.4, 2, 1, '#6fc8ff'); F(x - 0.4, y - 3.4, 0.6, 0.6, '#ffffff');
+    ctx.globalAlpha = 0.5 * fade; F(x - 7, y - 5, 14, 0.8, '#bcd4ea'); ctx.globalAlpha = fade;
+    F(x - 2, y - 2, 4, 1, '#3a4658');
+    ctx.globalAlpha = 0.18 * fade; F(x - 0.6, y - 1, 1.2, 8, '#6fc8ff'); ctx.globalAlpha = fade;
+    minionBar(n, x, y - 12); return;
+  }
+  // ── 강철 메카 ──
+  if (n.k === 'mech') {
+    const land = Math.min(1, (n.land || 0) / 0.45), st = n.walk ? Math.floor(t * 5) % 2 : 0;
+    ctx.globalAlpha = 0.36 * fade; shadow(x, y, 19, 6, 0.45); ctx.globalAlpha = fade;
+    const up = (1 - land) * 22;
+    const yy = y - up;
+    F(x - 12, yy - 14 + st, 8, 14 - st, '#3a4a60'); F(x - 13, yy - 3, 10, 3, '#5a6a80');
+    F(x + 4, yy - 14 - st, 8, 14 + st, '#3a4a60'); F(x + 3, yy - 3, 10, 3, '#5a6a80');
+    F(x - 14, yy - 32, 28, 20, '#5a6a86'); F(x - 14, yy - 32, 28, 2, '#9ab0cc'); F(x - 14, yy - 14, 28, 2, '#33405a');
+    F(x - 6, yy - 27, 12, 8, '#7a8ca8'); F(x - 6, yy - 27, 12, 1, '#cfd8e8');
+    ell(x, yy - 23, 4.4, 4.2, '#6fd8ff', '#1a3a5a', 0.9); ell(x - 0.6, yy - 23.6, 1.8, 1.8, '#ffffff');
+    F(x - 18, yy - 31, 5, 9, '#4a5a70'); F(x + 13, yy - 31, 5, 9, '#4a5a70');
+    for (let i = 0; i < 3; i++) { F(x - 18, yy - 30 + i * 3, 5, 1, '#2f3a4a'); F(x + 13, yy - 30 + i * 3, 5, 1, '#2f3a4a'); }
+    F(x + 13, yy - 21, 9, 5, '#4a5468'); F(x + 20, yy - 20.4, 3, 1, '#8fa4c0'); F(x + 20, yy - 18.6, 3, 1, '#8fa4c0');
+    F(x - 22, yy - 20, 8, 5, '#4a5468'); F(x - 21, yy - 19, 6, 1, '#8fa4c0');
+    F(x - 6, yy - 42, 12, 10, '#6a7a96'); F(x - 4, yy - 38, 8, 2.4, '#6fc8ff'); F(x - 4, yy - 38, 8, 0.8, '#ffffff');
+    F(x - 11, yy - 48, 2, 8, '#e0c060'); F(x + 9, yy - 48, 2, 8, '#e0c060'); F(x - 4, yy - 46, 8, 2, '#ffd166');
+    F(x - 1, yy - 45, 2, 1, '#fff2b0');
+    if (up > 0) { ctx.globalAlpha = 0.4 * fade; for (let i = 0; i < 5; i++) F(x - 14 + i * 7, yy - 2, 3, 2, '#cfd8e8'); ctx.globalAlpha = fade; }
+    minionBar(n, x, yy - 54); return;
+  }
+  // ── 호문쿨루스 ──
+  if (n.k === 'homun') {
+    ctx.globalAlpha = 0.28 * fade; ell(x, y - 8, 10, 9, 'rgba(220,240,140,.5)'); ctx.globalAlpha = fade;
+    for (const sg of [-1, 1]) {
+      F(x + sg * 4, y - 12, sg * 4, 1, '#ffe9a8'); F(x + sg * 5, y - 10, sg * 4, 1, '#ffd166'); F(x + sg * 6, y - 8, sg * 3, 1, '#e0b850');
+      F(x + sg * 4, y - 13, sg * 3, 0.8, '#fff6d0');
+    }
+    F(x - 2, y - 12, 4, 3, '#c8e86a'); F(x - 3, y - 9, 6, 3, '#a8d84a'); F(x - 2, y - 6, 4, 2, '#c8e86a');
+    F(x - 1, y - 11, 1.4, 3, '#e9ffb0'); F(x - 2.4, y - 9, 1, 1, '#ffffff');
+    F(x - 0.6, y - 8.6, 1.2, 0.8, '#3a5a1a');
+    minionBar(n, x, y - 18); return;
+  }
+  // ── 지뢰 ──
+  if (n.k === 'lmn') {
+    ctx.globalAlpha = fade * (n.arm > 0 ? 0.6 : 1);
+    ell(x, y, 6, 2.2, '#3a3a48'); F(x - 5, y - 2.4, 10, 1.4, '#5a5a6a');
+    F(x - 1.6, y - 5, 3.2, 2.6, '#8a3a2a');
+    if (Math.floor(t * 4) % 2) F(x - 0.6, y - 6.2, 1.2, 1.2, '#ff5a3a');
+    for (let i = 0; i < 3; i++) { const a = t * 1.5 + i * 2.1; F(x + Math.cos(a) * 3, y - 3 + Math.sin(a) * 1.2, 0.6, 0.6, '#ffd166'); }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 시한 폭탄 ──
+  if (n.k === 'pbomb') {
+    ctx.globalAlpha = fade;
+    ell(x, y - 5, 4.4, 4.6, '#2a2a34', '#0d0a14', 0.9); F(x - 2, y - 7, 1.4, 1.4, '#5a5a6a');
+    F(x + 1, y - 10, 1, 3, '#8a6a3a'); F(x + 2, y - 11, 1, 1, Math.floor(t * 10) % 2 ? '#ff5a3a' : '#ffd166');
+    ctx.globalAlpha = 0.4 * fade; ell(x, y - 5, 7, 7, 'rgba(255,90,58,.4)'); ctx.globalAlpha = fade;
+    const k = Math.max(0, 1 - n.t / Math.max(0.01, n.delay));
+    F(x - 3, y - 13, 6 * k, 1, '#ff5a3a');
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 산성 웅덩이 ──
+  if (n.k === 'acid') {
+    ctx.globalAlpha = fade * 0.85;
+    ell(x, y, n.rad, n.rad * 0.52, 'rgba(140,200,60,.28)', '#8ac83a', 1);
+    ell(x, y, n.rad * 0.68, n.rad * 0.36, 'rgba(200,232,106,.28)', '#c8e86a', 1);
+    for (let i = 0; i < 6; i++) { const a = t * 0.8 + i * 1.05, r = n.rad * (0.3 + (i % 3) * 0.22); F(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5, 1.4, 1.4, i % 2 ? '#e9ffb0' : '#a8d84a'); }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 회복 안개 ──
+  if (n.k === 'mist') {
+    ctx.globalAlpha = fade * 0.5;
+    for (let i = 0; i < 5; i++) { const a = t * 0.6 + i * 1.26, r = n.rad * (0.3 + (i % 3) * 0.2); ell(x + Math.cos(a) * r * 0.7, y - 6 + Math.sin(a) * r * 0.3, 16, 8, 'rgba(180,232,120,.22)'); }
+    ctx.globalAlpha = fade * 0.7;
+    for (let i = 0; i < 8; i++) { const a = t * 0.9 + i * 0.79, r = n.rad * (0.2 + (i % 4) * 0.18); F(x + Math.cos(a) * r, y - 8 + Math.sin(a) * r * 0.45, 1, 1, i % 2 ? '#e9ffb0' : '#c8e86a'); }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 화염방사 ──
+  if (n.k === 'jet') {
+    const k = Math.min(1, n.t / 0.12) * Math.min(1, (n.life - n.t) / 0.15);
+    ctx.globalAlpha = 0.5 * k;
+    const ex = x + n.ax * n.len, ey = y + n.ay * n.len;
+    for (let i = 0; i < 3; i++) {
+      ctx.strokeStyle = i === 0 ? 'rgba(255,120,40,.5)' : i === 1 ? 'rgba(255,190,90,.55)' : 'rgba(255,240,190,.7)';
+      ctx.lineWidth = (18 - i * 5) * (0.7 + Math.sin(t * 18 + i) * 0.12);
+      ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY)); ctx.lineTo(q(ex - camX), q(ey - camY)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 로켓 ──
+  if (n.k === 'rkt') {
+    const k = Math.min(1, n.t / n.life);
+    for (let i = 0; i < (n.n || 1); i++) {
+      const a = (i - ((n.n || 1) - 1) / 2) * 0.22, ox = Math.cos(a) * 16 - Math.sin(a) * 10, oy = Math.sin(a) * 8;
+      const px = n.x + (n.tx - n.x) * k + ox * (1 - k), py = n.y + (n.ty - n.y) * k + oy * (1 - k) - Math.sin(k * 3.14) * 14;
+      F(px - 1, py - 1, 2.4, 2, '#cfd6e4'); F(px + 1, py - 1, 1, 2, '#ff7a3a');
+      ctx.globalAlpha = 0.5 * fade; ctx.strokeStyle = 'rgba(255,180,120,.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(q(px - camX), q(py - camY)); ctx.lineTo(q(n.x - camX), q(n.y - camY)); ctx.stroke();
+      ctx.globalAlpha = fade;
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 정령 융합 브레스 ──
+  if (n.k === 'sbreath') {
+    if (n.t < 0.62) {
+      const k = n.t / 0.62;
+      sumRing(x, y + 2, 20 + k * 34, 0.6, t * 1.6, '#7fd0ff', 0.6 * fade, 36);
+      for (let i = 0; i < 3; i++) { const a = t * 6 + i * 2.094, r = 50 * (1 - k) + 5; ell(x + Math.cos(a) * r, y - 8 + Math.sin(a) * r * 0.7, 3.4, 3.4, i === 0 ? '#ff8a2a' : i === 1 ? '#7fd0ff' : '#7fe0b0'); }
+      ctx.globalAlpha = 0.5 * fade; ell(x, y - 8, 6 + k * 4, 6 + k * 4, 'rgba(255,255,255,.5)'); ctx.globalAlpha = fade;
+    } else {
+      const k = Math.min(1, (n.t - 0.62) / 0.12) * Math.min(1, (n.life - n.t) / 0.4);
+      const ex = x + Math.cos(n.a) * 300, ey = y + Math.sin(n.a) * 300;
+      const C = ['#ff8a2a', '#7fd0ff', '#7fe0b0'];
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const off = (i - 1) * 7 * (0.6 + Math.sin(t * 16 + i) * 0.2);
+        ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = C[i]; ctx.lineWidth = 9 - i * 1.2;
+        ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY)); ctx.lineTo(q(ex - Math.sin(n.a) * off - camX), q(ey + Math.cos(n.a) * off - camY)); ctx.stroke();
+      }
+      ctx.globalAlpha = 0.95 * k; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(q(x - camX), q(y - camY)); ctx.lineTo(q(ex - camX), q(ey - camY)); ctx.stroke();
+      for (let i = 0; i < 4; i++) { const r = 12 + i * 7 + Math.sin(t * 18 + i) * 3; sumRing(x + Math.cos(n.a) * (40 + i * 26), y + Math.sin(n.a) * (40 + i * 26), r, 0.7, t * 2 + i, i % 2 ? '#ffffff' : C[i % 3], 0.4 * k, 26); }
+      ctx.globalAlpha = 1;
+    }
+    return;
+  }
+  // ── 신수 백호 ──
+  if (n.k === 'tiger') {
+    const g = Math.min(1, n.t / 0.25);
+    ctx.globalAlpha = 0.5 * fade;
+    sumRing(x, y, n.rad * 0.9, 0.55, t * 1.2, '#9fe6ff', 0.7 * fade, 48);
+    sumRing(x, y, n.rad * 0.62, 0.55, -t * 1.6, '#e9fbff', 0.5 * fade, 40);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + t * 0.4; F(x + Math.cos(a) * n.rad * 0.9, y + Math.sin(a) * n.rad * 0.5, 1.6, 1.6, i % 2 ? '#ffffff' : '#9fe6ff'); }
+    const fade2 = Math.max(0, 1 - Math.abs(n.t - 0.8) / 0.8) * g;
+    ctx.globalAlpha = 0.4 * fade2;
+    ell(x, y - 16, 22, 12, 'rgba(200,240,255,.35)');
+    ell(x + 16, y - 26, 9, 8, 'rgba(220,250,255,.45)');
+    for (let i = -3; i <= 3; i++) F(x - 4 + i * 4, y - 20 + Math.abs(i) * 0.6, 1.6, 6, 'rgba(60,120,180,.45)');
+    F(x + 14, y - 28, 1.6, 2, 'rgba(40,90,150,.7)'); F(x + 19, y - 28, 1.6, 2, 'rgba(40,90,150,.7)');
+    for (let i = -2; i <= 2; i++) F(x + 14 + i * 2, y - 24, 1, 1, 'rgba(255,255,255,.8)');
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 명계 대폭발 ──
+  if (n.k === 'nether') {
+    const g = Math.min(1, n.t / 0.25);
+    ctx.globalAlpha = 0.65 * fade;
+    sumRing(x, y, n.rad * 0.95 * g, 0.55, t * 0.8, '#b06aff', 0.7, 56);
+    sumRing(x, y, n.rad * 0.72 * g, 0.55, -t * 1.1, '#e0c0ff', 0.5, 48);
+    ctx.globalAlpha = 0.6 * fade;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + t * 0.2; ctx.strokeStyle = i % 2 ? '#7a3fd0' : '#c08aff'; ctx.lineWidth = 1.2; ctx.beginPath();
+      const a2 = a + 2.094; ctx.moveTo(q(x + Math.cos(a) * n.rad * 0.9 - camX), q(y + Math.sin(a) * n.rad * 0.5 - camY)); ctx.lineTo(q(x + Math.cos(a2) * n.rad * 0.9 - camX), q(y + Math.sin(a2) * n.rad * 0.5 - camY)); ctx.stroke(); }
+    ctx.globalAlpha = 0.5 * fade;
+    for (let i = 0; i < 5; i++) { const a = t * 1.4 + i * 1.26, r = n.rad * (0.2 + (i % 3) * 0.2); ell(x + Math.cos(a) * r, y - 20 - (i % 3) * 14, 5, 3, 'rgba(150,90,220,.4)'); }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 전술 궤도 폭격 ──
+  if (n.k === 'orb') {
+    ctx.globalAlpha = fade;
+    const g = Math.min(1, n.t / 0.5);
+    sumRing(x, y, n.rad * 0.5 * g, 0.55, t * 0.9, '#ff9a4a', 0.8, 40);
+    sumRing(x, y, n.rad * 0.34 * g, 0.55, -t * 1.3, '#ffd166', 0.6, 32);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + t * 0.3; ctx.strokeStyle = '#ffb07a'; ctx.lineWidth = 1; ctx.beginPath();
+      const a2 = a + 2.094; ctx.moveTo(q(x + Math.cos(a) * n.rad * 0.5 - camX), q(y + Math.sin(a) * n.rad * 0.33 - camY)); ctx.lineTo(q(x + Math.cos(a2) * n.rad * 0.5 - camX), q(y + Math.sin(a2) * n.rad * 0.33 - camY)); ctx.stroke(); }
+    if (n.beam) {
+      const k = Math.min(1, (n.t - 0.62) / 0.15) * Math.min(1, (1.7 - n.t) / 0.2 + 0.2);
+      const w = n.rad * 0.42;
+      ctx.globalAlpha = 0.5 * k; F(x - w * 1.6, y - 300, w * 3.2, 300, 'rgba(255,150,70,.45)');
+      ctx.globalAlpha = 0.85 * k; F(x - w, y - 300, w * 2, 300, 'rgba(255,200,120,.8)');
+      ctx.globalAlpha = 0.95 * k; F(x - w * 0.45, y - 300, w * 0.9, 300, 'rgba(255,250,230,.95)');
+      ctx.globalAlpha = 0.6 * k; ell(x, y, n.rad * 0.66, n.rad * 0.36, 'rgba(255,200,120,.6)');
+      for (let i = 0; i < 5; i++) { const r = 10 + i * 9 + Math.sin(t * 20 + i) * 3; sumRing(x, y - 8 - i * 16, r * 0.8, 0.32, -t * 2 + i, i % 2 ? '#fff2b0' : '#ff9a4a', 0.5 * k, 24); }
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  // ── 현자의 돌 ──
+  if (n.k === 'philos') {
+    const g = Math.min(1, n.t / 0.8);
+    ctx.globalAlpha = fade * 0.9;
+    sumRing(x, y, n.rad * 0.95 * g, 0.55, t * 0.6, '#ffe08a', 0.8, 64);
+    sumRing(x, y, n.rad * 0.7 * g, 0.55, -t * 0.9, '#fff6d0', 0.6, 48);
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * 6.283 + t * 0.25;
+      ctx.strokeStyle = i % 3 ? '#d8a840' : '#ffe9a8'; ctx.lineWidth = i % 3 ? 0.8 : 1.4;
+      ctx.beginPath(); ctx.moveTo(q(x + Math.cos(a) * n.rad * 0.3 * g - camX), q(y + Math.sin(a) * n.rad * 0.18 * g - camY));
+      ctx.lineTo(q(x + Math.cos(a) * n.rad * 0.95 * g - camX), q(y + Math.sin(a) * n.rad * 0.55 * g - camY)); ctx.stroke();
+      F(x + Math.cos(a) * n.rad * 0.95 * g, y + Math.sin(a) * n.rad * 0.55 * g, i % 2 ? 1.4 : 1, i % 2 ? 1.4 : 1, i % 2 ? '#ffffff' : '#ffe08a');
+    }
+    if (t * 2 > Math.PI) { ctx.globalAlpha = fade * 0.6; for (const [sx, sy] of [[-0.35, 0], [0.35, 0], [0, -0.3], [0, 0.3]]) { ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(q(x + sx * n.rad - camX), q(y + sy * n.rad * 0.55 - camY)); ctx.lineTo(q(x - sy * n.rad - camX), q(y + sx * n.rad * 0.55 - camY)); ctx.stroke(); } }
+    ctx.globalAlpha = 1; return;
+  }
+}
+
 function drawEntAir(n, t) {
+  if (SD_KINDS[n.k] || SD_ENT[n.k]) { sumDrawEnt(n, t); return; }
   if (n.k === 'art') { drawArt(n, t, 0); return; }
   godArtFx(n, t);
   if (n.k === 'barrier') {   // 정의의 방패진: 앞을 가로지르는 빛의 벽
@@ -17584,7 +18915,7 @@ function drawBeam(b) {
   if (b.k === 'curtain') return drawCurtain(b);
   if (FXM.beamHi(b)) return;
   const k = b.t / b.life, e = 1 - k, w = b.w || 7;
-  const col = b.tint && b.col ? b.col : b.col === '#ffe14a' ? 'rgba(255,225,74,.55)' : 'rgba(255,242,168,.5)';
+  const col = b.col && (b.tint || b.k === 'mbeam' || b.k === 'claw' || b.k === 'aur') ? b.col : b.col === '#ffe14a' ? 'rgba(255,225,74,.55)' : 'rgba(255,242,168,.5)';
   const X0 = q(b.x0 - camX), Y0 = q(b.y0 - camY), X1 = q(b.x1 - camX), Y1 = q(b.y1 - camY);
   const line = (ww, cc, al) => { ctx.globalAlpha = al; ctx.strokeStyle = cc; ctx.lineWidth = Math.max(0.5, ww); ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X1, Y1); ctx.stroke(); };
   ctx.lineCap = 'round';
@@ -17715,6 +19046,14 @@ function drawShot(s, t) {
     ctx.restore(); ctx.globalAlpha = 1;
   }
   else if (s.k === 'solstar') { ctx.globalAlpha = 0.9; fxStar(x, y, 4.4, '#fff6c8', 0.9); ctx.globalAlpha = 1; raw(orbSprite(['#ffe08a', '#fff6d0', '#8ab0ff'], 12), x - 3, y - 3, 6, 6); }
+  else if (s.k === 'sumshot' || s.k === 'engshot' || s.k === 'wbolt' || s.k === 'frostb' || s.k === 'acidshot') {
+    const c = s.col || '#bfeaff', c2 = s.col2 || '#ffffff';
+    ctx.globalAlpha = 0.35; raw(orbSprite([c, c2, c], 16), x - 4, y - 4, 8, 8); ctx.globalAlpha = 1;
+    raw(orbSprite([c, '#ffffff', c2], 10), x - 2.5, y - 2.5, 5, 5);
+    if (s.k === 'engshot') { const a = Math.atan2(s.vy, s.vx); ctx.globalAlpha = 0.5; ctx.strokeStyle = c2; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q(x - camX) - Math.cos(a) * 5, q(y - camY) - Math.sin(a) * 5); ctx.lineTo(q(x - camX) - Math.cos(a) * 11, q(y - camY) - Math.sin(a) * 11); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (s.k === 'wbolt') { F(x - 1, y - 2, 1, 3, '#e9fff4'); F(x - 2, y - 1, 1, 1, c); }
+    if (s.k === 'frostb') { F(x - 1, y - 2, 1, 3, '#ffffff'); F(x - 2, y - 1, 1, 1, c); }
+  }
   else if (s.k === 'arrow') { const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a); for (let i = 0; i < 14; i++) { ctx.fillStyle = i < 3 ? '#d9d2c0' : i > 11 ? '#f2f2f2' : '#9b6a3c'; const sz = i < 2 ? 1 : 0.5; ctx.fillRect(q(x - c * i * 0.5 - camX), q(y - sn * i * 0.5 - camY), sz, sz); } }
   else if (s.k === 'barrow' || s.k === 'bbolt') {
     const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a), heavy = s.k === 'bbolt', K = s.skin;
@@ -19089,7 +20428,9 @@ const skCol = id => (SK[id] && SK[id].god && D.GODS[SK[id].god]) ? D.GODS[SK[id]
 const FACE = {}; const face = (id, v, g, lk) => { const k = id + v + (g || '') + (lk || ''); if (FACE[k]) return FACE[k]; const src = HD.of(CH.get(id, v, g, lk).r[0], HD.CHAR), c = SP.cv(40, 32); c.getContext('2d').drawImage(src, 0, -3); return (FACE[k] = SP.dataURL(c, 2)); };
 const portrait = () => face('teacher', 0);
 const isWar = () => !!(G.save && G.save.cls === 'war');
-const tFace = () => isWar() ? face('dante', 0) : isBow() ? face('sera', 0) : isRogue() ? face('veil', 0) : portrait();
+const tFace = () => isWar() ? face('dante', 0) : isBow() ? face('sera', 0) : isRogue() ? face('veil', 0) : isSum() ? face('mirea', 0) : isEng() ? face('bolt', 0) : portrait();
+const isSum = () => !!(G.save && G.save.cls === 'sum');
+const isEng = () => !!(G.save && G.save.cls === 'eng');
 const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
@@ -19140,6 +20481,54 @@ const TIPS = [
   '☰ 메뉴의 <b>몬스터 도감</b>을 채워 보거라. 별이 하나씩 늘 때마다 네 마법이 조금씩 세진다.',
   '<b>업적</b>을 이루면 골드와 펫 알, 그리고 칭호를 받는다. 칭호는 랭킹에도 보이지.'
 ];
+function talkSumTeacher() {
+  const s = G.save, f = face('mirea', 0);
+  if (!isSum()) return dlg({ who: '🐾 정령을 부르는 미레아', face: f, text: `정령의 목소리를 듣는 사람에게만 내 소환술을 가르친다. ${CLS_N[s.cls || 'mage']}인 너에게는 다른 스승이 맞겠지.<br><span class="muted">소환사·공학자 스승은 광장에 있어요.</span>`, btns: [{ t: '알겠어요' }] });
+  if (!s.intro) {
+    s.intro = 1; store.save();
+    lines([
+      { who: '🐾 정령을 부르는 미레아', face: f, text: `어서 와, <b>${esc(s.name)}</b>. 나는 정령을 부르는 미레아. 네 안에 세 원소의 목소리가 들린단다.` },
+      { who: '🐾 정령을 부르는 미레아', face: f, text: '네 손끝에서 <b>소환 화살</b>이 나가. 정령을 부르면 정령이 알아서 적을 물고, 너는 뒤에서 명령하지.' },
+      { who: '🐾 정령을 부르는 미레아', face: f, text: `레벨 ${D.JOB_LVL}이 되면 <b class="gold">정령·야수·영혼</b> 세 갈래 중 하나를 골라 전직해. 각 갈래의 소환수가 완전히 달라.`, end: '다녀올게요!' }
+    ]);
+    return;
+  }
+  const sp = GM.spAvail(), J = GM.job(), canJob = !J && s.lvl >= D.JOB_LVL;
+  let text = sp > 0 ? `스킬 포인트가 <b class="gold">${sp}</b> 있구나. 새 소환술은 여기서 배우고, 강화는 어디서든 스킬 트리로 하렴.` : '무엇을 도와줄까? 처음 배우는 소환술과 전직은 내가 맡을게.';
+  if (canJob) text = `레벨 ${D.JOB_LVL}이 되었구나! 이제 <b class="gold">전직</b>해서 정령·야수·영혼 중 한 갈래의 소환사가 될 수 있어.`;
+  else if (!J && s.lvl < D.JOB_LVL) text += `<br><span class="muted">레벨 ${D.JOB_LVL}이 되면 전직할 수 있어요 (지금 ${s.lvl})</span>`;
+  if (J && !s.job2 && s.lvl >= D.JOB2_LVL) text += `<br><span class="muted">2차 전직은 <b>별빛 항구</b> 광장의 나를 찾아와 · 3차는 레벨 50에 성도의 정령 성소에서</span>`;
+  const btns = [];
+  if (canJob) btns.push({ t: '🎓 전직하기', pri: 1, cb: () => openJobs() });
+  btns.push({ t: '📖 소환술 배우기', pri: !canJob, cb: () => openTree(true) });
+  if (J) btns.push({ t: '🔄 갈래 바꾸기', cb: () => openJobs() });
+  btns.push({ t: '닫기' });
+  dlg({ who: '🐾 정령을 부르는 미레아', face: f, text, btns });
+}
+function talkEngTeacher() {
+  const s = G.save, f = face('bolt', 0);
+  if (!isEng()) return dlg({ who: '⚙️ 태엽의 장인 볼트', face: f, text: `내 공구는 기계를 다루는 사람에게만 쓴다. ${CLS_N[s.cls || 'mage']}인 너에게는 다른 스승이 맞지.<br><span class="muted">소환사·공학자 스승은 광장에 있어요.</span>`, btns: [{ t: '알겠어요' }] });
+  if (!s.intro) {
+    s.intro = 1; store.save();
+    lines([
+      { who: '⚙️ 태엽의 장인 볼트', face: f, text: `자네가 <b>${esc(s.name)}</b>인가. 나는 태엽의 장인 볼트. 못 만드는 기계가 없지.` },
+      { who: '⚙️ 태엽의 장인 볼트', face: f, text: '스패너 끝으로 <b>기계 탄</b>을 쏘고, 바닥에 <b>포탑</b>을 세우게. 포탑은 자네가 싸우는 동안 알아서 쏴 줄 걸세.' },
+      { who: '⚙️ 태엽의 장인 볼트', face: f, text: `레벨 ${D.JOB_LVL}이 되면 <b class="gold">포탑·폭파·연금</b> 세 갈래로 나뉘네. 폭탄을 좋아하나? 연금을 좋아하나? 다 재밌지.`, end: '다녀올게요!' }
+    ]);
+    return;
+  }
+  const sp = GM.spAvail(), J = GM.job(), canJob = !J && s.lvl >= D.JOB_LVL;
+  let text = sp > 0 ? `스킬 포인트가 <b class="gold">${sp}</b> 있군. 새 기술은 여기서 배우고, 강화는 어디서든 스킬 트리로 하게.` : '무엇이 필요한가? 처음 배우는 기술과 전직은 내가 맡지.';
+  if (canJob) text = `레벨 ${D.JOB_LVL}이군! 이제 <b class="gold">전직</b>해서 포탑·폭파·연금 중 한 갈래의 공학자가 될 수 있네.`;
+  else if (!J && s.lvl < D.JOB_LVL) text += `<br><span class="muted">레벨 ${D.JOB_LVL}이 되면 전직할 수 있어요 (지금 ${s.lvl})</span>`;
+  if (J && !s.job2 && s.lvl >= D.JOB2_LVL) text += `<br><span class="muted">2차 전직은 <b>별빛 항구</b> 광장의 나를 찾아오게 · 3차는 레벨 50에 성도의 기계 공방에서</span>`;
+  const btns = [];
+  if (canJob) btns.push({ t: '🎓 전직하기', pri: 1, cb: () => openJobs() });
+  btns.push({ t: '📖 기술 배우기', pri: !canJob, cb: () => openTree(true) });
+  if (J) btns.push({ t: '🔄 갈래 바꾸기', cb: () => openJobs() });
+  btns.push({ t: '닫기' });
+  dlg({ who: '⚙️ 태엽의 장인 볼트', face: f, text, btns });
+}
 function talkTeacher() {
   if (isBow()) return dlg({ who: T_NAME, face: portrait(), text: '활을 다루는 손이로구나. 활과 석궁은 내 분야가 아니란다. 광장 오른쪽의 <b>사냥꾼 세라</b>를 찾아가 보거라.', btns: [{ t: '알겠어요' }] });
   if (isPri()) return dlg({ who: T_NAME, face: portrait(), text: '신의 길을 걷는구나. 기도와 신의 기술은 내가 가르칠 수 없단다. 마을 아래쪽 <b>신전 광장의 신상</b> 앞에서 배우거라.', btns: [{ t: '알겠어요' }] });
@@ -19447,6 +20836,8 @@ function doInteract() {
   if (it.k === 'hallOut') { AU.sfx('portal'); return GM.toHolyCity('hall', it.j); }
   if (it.k === 'hallm') return talkJ3(it.j);
   if (it.k === 'j2') return talkJ2(it.j);
+  if (it.k === 'sumteacher') return talkSumTeacher();
+  if (it.k === 'engteacher') return talkEngTeacher();
   if (it.k === 'hsign3') return dlg({ who: '📜 성도 안내판', text: '🏛️ <b>성도 아스텔리아</b><br>아홉 신의 대신전이 늘어선 거리와, 네 직업의 마지막 전당이 있는 도시.<br><span class="muted">북쪽: 9신 대신전(사제 3차 서품) · 남쪽: 검성 도장·아르카나 성좌당·천공 궁정·월영 저택(3차 전직) · 가운데: 별빛 항구로 돌아가는 문</span>' });
 }
 // ---------- 마을 밖 ----------
@@ -19486,12 +20877,14 @@ function openEnchant() {
 
 // ---------- 별빛 항구 2차 전직 스승 넷 · 성도 3차 전직 전당 ----------
 const J2M = {
+  sum: { who: '🐾 정령을 부르는 미레아', face: 'mirea' },
+  eng: { who: '⚙️ 태엽의 장인 볼트', face: 'bolt' },
   mage: { who: '🧙 대현자 오르비스', face: 'sage' },
   war: { who: '🛡️ 철벽의 가르간', face: 'dante' },
   bow: { who: '🏹 바람의 시린', face: 'sera' },
   rogue: { who: '🎭 그림자 무희 리브', face: 'veil' }
 };
-const CLS_N = { mage: '마법사', war: '전사', bow: '궁수', rogue: '도적' };
+const CLS_N = { mage: '마법사', war: '전사', bow: '궁수', rogue: '도적', sum: '소환사', eng: '공학자' };
 function j2Card(J, me) { return `<div class="j2${me ? ' cur' : ' off'}" style="--jc:${J.c}"><b>${J.ic} ${J.n}</b><small>${J.d}</small><small class="pk">${J.perk}</small>${me ? '' : `<small class="muted">${J.who}만 갈 수 있는 길</small>`}</div>`; }
 function talkJ2(k) {
   const s = G.save, M = J2M[k], who = M.who, f = face(M.face, 0);
@@ -19899,7 +21292,7 @@ function renderJobs() {
   let h = `<div class="ph"><img class="npc" src="${tFace()}" alt=""><b>🎓 ${change ? '전문 바꾸기' : '전직'}</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += `<div class="note">${change ? `다른 계열로 바꾸면 <b>마법을 처음 배운 상태로 되돌리고</b>(상급·최종 마법은 잊고, 나머지는 1레벨로) 찍었던 스킬 포인트를 <b>모두 돌려받아요</b>. 숙련도는 그대로예요. 비용 <b class="gold">🪙 ${cost}</b> (가진 골드 ${s.gold})` : '한 계열을 골라 전문 마법사가 되어요. 그 계열의 <b>상급 마법(3·4단)</b>을 배울 수 있고, 계열 힘을 받아요. 1·2단 마법은 누구나 계속 쓸 수 있어요.'}</div>`;
   if (!change && !s.b5) h += `<div class="note" style="color:#ffb0a0">⚔️ 전직하려면 먼저 <b>지하 5층 보스</b>를 쓰러뜨려 실력을 증명해야 해요. 그다음 스승의 <b>시련의 방</b>에서 1:1로 겨뤄요.</div>`;
-  h += `<div class="jobs">${(isWar() ? D.WJOB_ORDER : isBow() ? D.BOW_ORDER : isRogue() ? D.ROGUE_ORDER : D.JOB_ORDER).map(j => { const J = D.JOBS[j], sk = D.SKILL_ORDER.filter(id => D.isAdv(id) && D.jobOfSkill(id) === j); return `<button class="job${jobSel === j ? ' sel' : ''}${cur === j ? ' cur' : ''}" data-job="${j}" style="--jc:${J.c}"><span class="ji">${J.ic}</span><div><b>${J.n}${cur === j ? ' (지금)' : ''}</b><p>${J.d}</p><span class="jp">★ ${J.perk}</span><div class="js">${sk.map(id => `<img src="${icon(id)}" alt="${SK[id].n}" title="${SK[id].n}">`).join('')}<small class="muted" style="align-self:center">${sk.map(id => SK[id].n).join(' · ')}</small></div></div></button>`; }).join('')}</div>`;
+  h += `<div class="jobs">${(isWar() ? D.WJOB_ORDER : isBow() ? D.BOW_ORDER : isRogue() ? D.ROGUE_ORDER : isSum() ? D.SUM_ORDER : isEng() ? D.ENG_ORDER : D.JOB_ORDER).map(j => { const J = D.JOBS[j], sk = D.SKILL_ORDER.filter(id => D.isAdv(id) && D.jobOfSkill(id) === j); return `<button class="job${jobSel === j ? ' sel' : ''}${cur === j ? ' cur' : ''}" data-job="${j}" style="--jc:${J.c}"><span class="ji">${J.ic}</span><div><b>${J.n}${cur === j ? ' (지금)' : ''}</b><p>${J.d}</p><span class="jp">★ ${J.perk}</span><div class="js">${sk.map(id => `<img src="${icon(id)}" alt="${SK[id].n}" title="${SK[id].n}">`).join('')}<small class="muted" style="align-self:center">${sk.map(id => SK[id].n).join(' · ')}</small></div></div></button>`; }).join('')}</div>`;
   const ok = jobSel && jobSel !== cur && (!change || s.gold >= cost) && (change || !!s.b5);
   h += `<div class="dbtns"><button class="btn pri" data-dojob="1"${ok ? '' : ' disabled'}>${jobSel ? `${D.JOBS[jobSel].ic} ${D.JOBS[jobSel].n}${change ? ` · 🪙 ${cost}` : '로 전직'}` : '계열을 골라요'}</button></div>`;
   if (change && s.gold < cost) h += `<div class="why">골드가 ${cost - s.gold} 모자라요</div>`;
@@ -21237,7 +22630,7 @@ function newCharForm() {
   const A = store.acct(), tb = $('#tBody'), old = store.old(); if (old && !oldName) oldName = old.name;
   tb.innerHTML = `${A.chars.length ? '<button class="btn sm back" id="tBack">← 캐릭터 목록</button>' : ''}${old && !A.chars.length ? '<div class="note">성장 규칙이 새로 바뀌어서 처음부터 시작해요. 이름은 그대로 가져왔어요.</div>' : ''}
   ${saveBadgeHTML()}<label class="lab">⚡ 빠른 캐릭터 프리셋</label><div class="tlop">${CHAR_PRESETS.map((p, i) => `<button class="btn sm" data-cpre="${i}">${p.n}</button>`).join('')}</div>
-  <label class="lab">1. 직업 고르기</label><div class="clsel">${['mage', 'war', 'pri', 'bow', 'rogue'].map(k => `<button class="clb${k === pickCls ? ' on' : ''}" data-cls="${k}"><span>${D.CLASSES[k].ic}</span><b>${D.CLASSES[k].n}</b><small>${D.CLASSES[k].d}</small></button>`).join('')}</div>
+  <label class="lab">1. 직업 고르기</label><div class="clsel">${['mage', 'war', 'pri', 'bow', 'rogue', 'sum', 'eng'].map(k => `<button class="clb${k === pickCls ? ' on' : ''}" data-cls="${k}"><span>${D.CLASSES[k].ic}</span><b>${D.CLASSES[k].n}</b><small>${D.CLASSES[k].d}</small></button>`).join('')}</div>
   <label class="lab">2. 종족 고르기 <span class="muted">· ${D.CLASSES[pickCls].n}일 때의 종족 특성이 보여요</span></label><div class="picks">${D.CHAR_ORDER.map(id => `<button class="pc${id === pick ? ' on' : ''}" data-c="${id}"><img src="${face(id, 0, undefined, GM.lookForClass(pickCls))}" alt=""><b>${D.CHARS[id].n}</b></button>`).join('')}</div>
   <div class="gsel" id="gSel"></div><div class="cinfo" id="cInfo"></div>
   <label class="lab">이름</label><input id="tName" maxlength="8" placeholder="${esc(D.CHARS[pick].dn)}" value="${esc(oldName)}" autocomplete="off">
@@ -21274,7 +22667,7 @@ function begin(save) {
   if (save.migJob) { const m = save.migJob; delete save.migJob; store.save(); setTimeout(() => toast(m.job ? `🎓 전직 제도가 생겼어요! 배운 마법을 보고 <b>${D.JOBS[m.job].n}</b>로 정했어요${m.back ? ` · 다른 계열 상급 마법 포인트 ${m.back}개 돌려받음` : ''}<br><span class="muted">스승 루멘에게서 바꿀 수 있어요</span>` : `🎓 전직 제도가 생겼어요! 상급 마법 포인트 ${m.back}개를 돌려받았어요<br><span class="muted">레벨 ${D.JOB_LVL}이 되면 스승 루멘에게서 전직해요</span>`, 5200), 1200); }
   for (const k in hud) hud[k] = -1; hud.loc = ''; hud.vn = ''; hud.pots = ''; hud.q = null; hud.near = undefined;
   refreshSkills();
-  if (!save.intro) setTimeout(() => { if (G.save && !G.save.intro && G.map && G.map.kind === 'village') toast(G.save.cls === 'pri' ? '💬 아래쪽 신전 광장의 신상에게 가 보세요 · 사제는 상자의 보물을 신께 바쳐 레벨을 올려요' : G.save.cls === 'war' ? '💬 왼쪽 아래 훈련장의 기사 단테에게 말을 걸어 보세요' : G.save.cls === 'bow' ? '💬 광장 오른쪽의 사냥꾼 세라에게 말을 걸어 보세요 · 화살통과 집중을 배워요' : G.save.cls === 'rogue' ? '💬 마을 오른쪽 그림자 길드의 베일에게 말을 걸어 보세요 · 콤보와 단검을 배워요' : '💬 왼쪽의 스승 루멘에게 말을 걸어 보세요', 3200); }, 2000);
+  if (!save.intro) setTimeout(() => { if (G.save && !G.save.intro && G.map && G.map.kind === 'village') toast(G.save.cls === 'sum' ? '💬 광장 왼쪽 정령의 자리에서 미레아에게 말을 걸어 보세요 · 소환수와 전직을 배워요' : G.save.cls === 'eng' ? '💬 광장 오른쪽 작업대에서 볼트에게 말을 걸어 보세요 · 포탑과 전직을 배워요' : G.save.cls === 'pri' ? '💬 아래쪽 신전 광장의 신상에게 가 보세요 · 사제는 상자의 보물을 신께 바쳐 레벨을 올려요' : G.save.cls === 'war' ? '💬 왼쪽 아래 훈련장의 기사 단테에게 말을 걸어 보세요' : G.save.cls === 'bow' ? '💬 광장 오른쪽의 사냥꾼 세라에게 말을 걸어 보세요 · 화살통과 집중을 배워요' : G.save.cls === 'rogue' ? '💬 마을 오른쪽 그림자 길드의 베일에게 말을 걸어 보세요 · 콤보와 단검을 배워요' : '💬 왼쪽의 스승 루멘에게 말을 걸어 보세요', 3200); }, 2000);
 }
 function drawPreview(t) {
   const c = $('#tPrev'); if (!c || $('#title').hidden) return;
