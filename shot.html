@@ -12345,7 +12345,12 @@ const q = v => Math.round(v * R) / R;
 let camX = 0, camY = 0;
 function cam(G, dt) {
   const p = G.p, m = G.map;
-  G.cam.x += (p.x - G.cam.x) * Math.min(1, dt * 7); G.cam.y += (p.y - 10 - G.cam.y) * Math.min(1, dt * 7);
+  // 월드보스: 거대한 몸집이 화면에 들어오도록 보스와 나 사이를 비춰요
+  const bm = G.wb && G.bossM && !G.bossM.dead ? G.bossM : null;
+  const near = bm && Math.hypot(bm.x - p.x, bm.y - p.y) < 260;
+  const tx = near ? (p.x * 0.45 + bm.x * 0.55) : p.x;
+  const ty = near ? (p.y * 0.45 + bm.y * 0.55) - 30 : p.y - 10;
+  G.cam.x += (tx - G.cam.x) * Math.min(1, dt * (near ? 4.5 : 7)); G.cam.y += (ty - G.cam.y) * Math.min(1, dt * (near ? 4.5 : 7));
   const mw = m.w * T, mh = m.h * T;
   let cx = G.cam.x - VW / 2, cy = G.cam.y - VH / 2;
   cx = mw <= VW ? (mw - VW) / 2 : Math.max(0, Math.min(mw - VW, cx));
