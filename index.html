@@ -16110,12 +16110,15 @@ function drawEntGround(n, t) {
         ctx.globalAlpha = fade * 0.7; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 0.6;   // 사선 예고
         for (let i = 1; i < 5; i++) { const f = i / 5; ctx.beginPath(); ctx.moveTo(L * f, -w * 0.8); ctx.lineTo(L * f + w * 0.5, w * 0.8); ctx.stroke(); }
       } else {
-        const k2 = Math.min(1, (n.t - n.charge) / 0.16), heat = Math.max(0, Math.min(1, (n.life - n.t) / n.dur));
-        ctx.globalAlpha = fade * heat * 0.9; ctx.fillStyle = '#3d1408'; ctx.fillRect(0, -w, L * k2, w * 2);
-        ctx.globalAlpha = fade * heat * 0.9; ctx.fillStyle = '#c8401a'; ctx.fillRect(0, -w * 0.62, L * k2, w * 1.24);
-        ctx.globalAlpha = fade * heat; ctx.fillStyle = '#ff8a2a'; ctx.fillRect(0, -w * 0.28, L * k2, w * 0.56);
-        ctx.globalAlpha = fade * heat; ctx.fillStyle = '#ffd166'; ctx.fillRect(0, -1.1, L * k2, 2.2);
-        ctx.globalAlpha = fade * heat * (0.6 + Math.sin(t * 9) * 0.25); ctx.fillStyle = '#fff2b0'; ctx.fillRect(0, -0.5, L * k2, 1);
+        // 빔이 지나간 뒤에야 땅이 서서히 달아올라요(2단계에는 아직 바닥이 타지 않음)
+        const k2 = Math.min(1, Math.max(0, (n.t - n.charge - 0.1) / 0.36)), heat = Math.max(0, Math.min(1, (n.life - n.t) / n.dur));
+        if (k2 > 0) {
+          ctx.globalAlpha = fade * heat * k2 * 0.5; ctx.fillStyle = '#3d1408'; ctx.fillRect(0, -w * 0.78, L * k2, w * 1.56);
+          ctx.globalAlpha = fade * heat * k2 * 0.55; ctx.fillStyle = '#a8380f'; ctx.fillRect(0, -w * 0.5, L * k2, w);
+          ctx.globalAlpha = fade * heat * k2 * 0.6; ctx.fillStyle = '#ff8a2a'; ctx.fillRect(0, -w * 0.22, L * k2, w * 0.44);
+          ctx.globalAlpha = fade * heat * k2; ctx.fillStyle = '#ffd166'; ctx.fillRect(0, -0.9, L * k2, 1.8);
+          ctx.globalAlpha = fade * heat * k2 * (0.55 + Math.sin(t * 9) * 0.2); ctx.fillStyle = '#fff2b0'; ctx.fillRect(0, -0.4, L * k2, 0.8);
+        }
         for (let i = 0; i < 9; i++) {   // 작렬 지대 위로 떠오르는 불티
           const ph = ((t * 1.1 + i / 9) % 1), f = ((i * 0.37 + 0.05) % 1);
           ctx.globalAlpha = fade * heat * (1 - ph) * 0.9; ctx.fillStyle = i % 3 ? '#ffd166' : '#fff2b0';
