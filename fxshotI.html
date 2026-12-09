@@ -9149,8 +9149,8 @@ function updEnts(dt) {
       if (n.t >= n.delay && n.i < n.n && (n.tick -= dt) <= 0) {
         n.tick = 0.055; n.i++;
         const a = n.a0 + (n.i % 2 ? 1 : -1) * (0.35 + (n.i % 3) * 0.16) + (rnd() - 0.5) * 0.12, L = 30 + (n.i % 3) * 7;
-        G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L, y0: n.ty - 12 - Math.sin(a) * L * 0.66, x1: n.tx + Math.cos(a) * L, y1: n.ty - 12 + Math.sin(a) * L * 0.66, t: 0, life: 0.26, w: 3.6 - (n.i % 3) * 0.4, cur: (n.i % 2 ? 1 : -1) * 5, al: 1 });
-        G.beams.push({ k: 'fslash', col: '#fff2b0', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L * 0.55, y0: n.ty - 12 - Math.sin(a) * L * 0.36, x1: n.tx + Math.cos(a) * L * 0.7, y1: n.ty - 12 + Math.sin(a) * L * 0.46, t: 0, delay: 0.02, life: 0.2, w: 1.1, cur: -3, al: 0.9 });
+        G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L, y0: n.ty - 12 - Math.sin(a) * L * 0.66, x1: n.tx + Math.cos(a) * L, y1: n.ty - 12 + Math.sin(a) * L * 0.66, t: 0, life: 0.26, w: 4.2 - (n.i % 3) * 0.5, cur: (n.i % 2 ? 1 : -1) * 5, al: 1, gold: 1 });
+        G.beams.push({ k: 'fslash', col: '#fff2b0', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L * 0.55, y0: n.ty - 12 - Math.sin(a) * L * 0.36, x1: n.tx + Math.cos(a) * L * 0.7, y1: n.ty - 12 + Math.sin(a) * L * 0.46, t: 0, delay: 0.02, life: 0.2, w: 1.3, cur: -3, al: 0.9, gold: 1 });
         near(n.tx, n.ty - 8, 46).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'arc', src: 'chronoblade', kx: Math.cos(a), ky: Math.sin(a), kb: 22, col: '#ffd84d', critPlus: 0.2 }); });
         if (n.i >= n.n) {
           G.rings.push({ x: n.tx, y: n.ty - 8, t: 0, life: 0.45, rad: 54, col: '#ffd84d' });
@@ -9170,7 +9170,7 @@ function updEnts(dt) {
           if (ms.length) { const m = ms[Math.floor(rnd() * ms.length)]; ga = Math.atan2(m.y - n.y, m.x - n.x) + (rnd() - 0.5) * 1.4; gx = m.x - Math.cos(ga) * 11; gy = m.y - Math.sin(ga) * 5; }
           else { ga = rnd() * 6.283; gx = n.x + Math.cos(ga) * n.r * 0.62; gy = n.y + Math.sin(ga) * n.r * 0.4; }
           G.ents.push({ k: 'art', art: 'rewindGhost', x: gx, y: gy, a: ga, t: 0, life: 0.34 });
-          G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: gx - Math.cos(ga) * 15, y0: gy - 9 - Math.sin(ga) * 9, x1: gx + Math.cos(ga) * 15, y1: gy - 9 + Math.sin(ga) * 9, t: 0, life: 0.2, w: 2.5, cur: (n.i % 2 ? 1 : -1) * 3, al: 1 });
+          G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: gx - Math.cos(ga) * 15, y0: gy - 9 - Math.sin(ga) * 9, x1: gx + Math.cos(ga) * 15, y1: gy - 9 + Math.sin(ga) * 9, t: 0, life: 0.2, w: 2.8, cur: (n.i % 2 ? 1 : -1) * 3, al: 1, gold: 1 });
           ms.forEach(m => { if (Math.hypot(m.x - gx, m.y - gy) < 26 + m.r) { credit(n.rec); hurt(m, n.dmg * 0.5, { el: 'arc', src: 'chronorewind', kx: Math.cos(ga), ky: Math.sin(ga), kb: 14, col: '#e0d0ff', critPlus: 0.1 }); } });
           if (n.i >= n.n) n.tick = 99;
         }
@@ -11641,7 +11641,7 @@ NC.chronoblade = (e, rec) => {
   const ang0 = Math.atan2(ty - 10 - (p.y - 6), tx - p.x);
   ultFx('chronoblade', '#ffd84d');
   // 1프레임: 황금 네거티브 검광 + 시간의 가위 3개 사출
-  G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: p.x - Math.cos(b) * 24, y0: p.y - 10 - Math.sin(b) * 24, x1: p.x + Math.cos(b) * 106, y1: p.y - 10 + Math.sin(b) * 106, t: 0, life: 0.32, w: 3.6, cur: 7, al: 1 });
+  G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: p.x - Math.cos(b) * 24, y0: p.y - 10 - Math.sin(b) * 24, x1: p.x + Math.cos(b) * 106, y1: p.y - 10 + Math.sin(b) * 106, t: 0, life: 0.32, w: 4.4, cur: 12, al: 1, gold: 1 });
   artFX('chronoScissorCast', { x: p.x + Math.cos(b) * 18, y: p.y - 8 + Math.sin(b) * 12, a: b, life: 0.42 });
   // 2프레임: 세 가위가 황금 잔상·속도선을 끌며 적을 향해 비행(가는 길 관통)
   const fly = 0.24 + Math.min(0.18, dist / 800);
@@ -11651,7 +11651,7 @@ NC.chronoblade = (e, rec) => {
     const sx = p.x + px0 * o, sy = p.y - 12 + py0 * o;
     const ex = sx + ux0 * d2, ey = sy + uy0 * d2;
     const dl = i * 0.085, fl2 = fly + dl;
-    G.beams.push({ k: 'scissor', x0: sx, y0: sy, x1: ex, y1: ey, t: 0, delay: dl, fly: fl2, life: fl2 + 0.2, col: '#ffd84d', w: 14, cur: o * 0.25 });
+    G.beams.push({ k: 'scissor', x0: sx, y0: sy, x1: ex, y1: ey, t: 0, delay: dl, fly: fl2, life: fl2 + 0.2, col: '#ffd84d', w: 19, cur: o * 0.25, open: 0.42 });
     _lineHit(sx, sy, ux0, uy0, d2, 13, s.dmg[e.l] * e.dm * 0.3, rec, { src: 'chronoblade', col: '#ffd84d', kb: 18, critPlus: 0.15 });
   }
   // 3프레임: 적 위치에서 날이 맞물리며 겹겹의 황금 참격
@@ -17355,7 +17355,10 @@ function drawFlashSlash(b) {
   }
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
   const pal = b.col ? [FXQ.dk(b.col, 0.42), FXQ.lt(b.col, 0.5), '#ffffff'] : ['#38d9ff', '#7ef9ff', '#ffffff'];
-  for (const [wm, col, am] of [[2.9, pal[0], 0.34], [1.45, pal[1], 0.72], [0.62, pal[2], 1]]) {
+  const LAY = b.gold   // 황금 검광: 넓고 진한 금빛 몸통 + 아주 가는 백색 심
+    ? [[3.4, '#7a5200', 0.3], [1.9, '#ffc12a', 0.85], [0.85, '#ffe98a', 0.9], [0.22, '#ffffff', 0.95]]
+    : [[2.9, pal[0], 0.34], [1.45, pal[1], 0.72], [0.62, pal[2], 1]];
+  for (const [wm, col, am] of LAY) {
     ctx.strokeStyle = col; ctx.globalAlpha = Math.min(1, al * am);
     for (let i = 0; i < N; i++) {
       const t0 = tail + (head - tail) * (i / N), t1 = tail + (head - tail) * ((i + 1) / N);
@@ -17380,7 +17383,7 @@ function chrScissorBody(X, Y, ang, L, open, al) {
     const N = 9, up = [], dn = [];
     for (let i = 0; i <= N; i++) {
       const f = i / N;
-      const w = 1.5 * Math.sin(Math.PI * Math.min(1, 0.22 + f * 0.78)) * (1 - f * 0.58) + 0.05;
+      const w = 1.35 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + f * 0.84)), 0.75) * (1 - f * 0.55) + 0.04;
       const px = ct * f * L, py = st * f * L;
       up.push([px + nx2 * w, py + ny2 * w]);
       dn.push([px - nx2 * w, py - ny2 * w]);
@@ -17395,13 +17398,13 @@ function chrScissorBody(X, Y, ang, L, open, al) {
     ctx.globalAlpha = al * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.26;
     ctx.beginPath(); ctx.moveTo(ct * 2.2, st * 2.2); ctx.lineTo(ct * L * 0.95, st * L * 0.95); ctx.stroke();
     // 손잡이 고리
-    ctx.globalAlpha = al * 0.95; ctx.strokeStyle = '#6a4a10'; ctx.lineWidth = 1.25;
-    ctx.beginPath(); ctx.arc(-2.2, sg * 2.2, 1.55, 0, 6.283); ctx.stroke();
-    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.75;
-    ctx.beginPath(); ctx.arc(-2.2, sg * 2.2, 1.55, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al * 0.95; ctx.strokeStyle = '#6a4a10'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(-2.6, sg * 2.6, 2.1, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(-2.6, sg * 2.6, 2.1, 0, 6.283); ctx.stroke();
     // 날과 손잡이를 잇는 다리
     ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.85;
-    ctx.beginPath(); ctx.moveTo(-0.6, sg * 0.8); ctx.lineTo(-2.1, sg * 2.0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-0.6, sg * 0.8); ctx.lineTo(-2.4, sg * 2.4); ctx.stroke();
   }
   ctx.globalAlpha = al; ctx.fillStyle = '#f8e6a4';
   ctx.beginPath(); ctx.arc(0, 0, 1.25, 0, 6.283); ctx.fill();
@@ -17440,7 +17443,7 @@ function drawScissor(b) {
   }
   // 잔상 겹 3장 → 본체
   if (k < 1) { const pp = at(Math.max(0, k - 0.11)); chrScissorBody(pp[0], pp[1], ang, L * 0.94, 0.34, al * 0.16 * (1 - fin)); }
-  const open = k < 1 ? 0.32 : Math.max(0.03, 0.32 - fin * 2.4);
+  const open = k < 1 ? (b.open || 0.42) : Math.max(0.03, (b.open || 0.42) - fin * 3.2);
   chrScissorBody(P[0], P[1], ang, L * (1 + fin * 0.08), open, al);
   if (k >= 1) {
     // 날이 맞물린 순간의 섬광
