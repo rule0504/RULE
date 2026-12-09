@@ -17402,7 +17402,7 @@ function drawShot(s, t) {
 }
 function drawMeteor(s) {
   // 1단계(0~0.5초): 거친 불꽃을 휘감은 대형 운석 진입 · 2단계(0.75초): 사방으로 솟구치는 불길과 불티 · 3단계(0.9초): 화염 대폭발(착탄)
-  const T = s.life || 0.9, prog = Math.min(1, s.t / T), pre = prog;
+  const T = s.life || 0.9, prog = Math.max(0, Math.min(1, 1 - s.t / T)), pre = prog;   // s.t는 남은 시간이라 경과 비율로 바꿔요
   const z = (1 - prog) * (1 - prog) * 126 + 8, x = s.x + (1 - prog) * 38, y = s.y - z;
   const X = q(x - camX), Y = q(y - camY), R0 = 9 + pre * 2.2;
   if (X < -160 || Y < -320 || X > VW + 160 || Y > VH + 160) return;
