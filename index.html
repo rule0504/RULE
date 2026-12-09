@@ -3865,20 +3865,20 @@ const NSK = {
     st: (l, e) => { const s = SKILLS.riftstep; return [`피해 ${e.d(s.dmg[l])}`, '순간이동', '잔상 한 번 더']; } },
   slowfield: { n: '슬로우 필드', el: '검', ic: 'frost', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [20, 21, 23, 25, 27], cd: [14, 13.4, 12.8, 12.2, 11.6], dmg: [10, 12, 14, 16, 19], rad: [70, 78, 86, 94, 102], dur: [3, 3.5, 4, 4.5, 5],
-    d: '시간이 느려지는 장판을 깔아요. 안에 있는 적은 움직임과 공격이 느려져요. (타임 키퍼 전용)',
-    st: (l, e) => { const s = SKILLS.slowfield; return [`${s.dur[l]}초`, `반경 ${s.rad[l]}`, '적 느려짐']; } },
+    d: '시계 마법진이 깔리고 외곽 네 곳에 성당 기둥이 솟아올라요. 안의 적은 사슬에 묶여 느려지고, 시침·분침이 도는 동안 계속 피해를 받아요. (타임 키퍼 전용)',
+    st: (l, e) => { const s = SKILLS.slowfield; return [`${s.dur[l]}초`, `반경 ${s.rad[l]}`, '사슬 속박 · SLOW']; } },
   timestop: { n: '타임 스톱', el: '검', ic: 'zero', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [30, 32, 34, 36, 39], cd: [26, 25, 24, 23, 22], dmg: [20, 23, 27, 32, 38], hold: [4, 4, 4, 4, 4],
     d: '주변의 시간을 4초 동안 멈춰요. 화면이 흑백으로 얼고, 적은 그대로 굳어 버려요(보스는 덜 멈춰요). (타임 키퍼 전용)',
     st: (l, e) => { const s = SKILLS.timestop; return [`${s.hold[l]}초 정지`, `피해 ${e.d(s.dmg[l])}`, '흑백 연출']; } },
   chronoblade: { n: '크로노 블레이드', el: '검', ic: 'thousand', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 30,
     cost: [22, 23, 25, 27, 29], cd: [13, 12.5, 12, 11.5, 11], dmg: [30, 35, 41, 48, 56], cnt: [3, 4, 4, 5, 6],
-    d: '서로 다른 시각의 칼날을 겹쳐 베어요. 한 번 베면 과거의 칼날이 뒤따라와요. (타임 키퍼 전용)',
-    st: (l, e) => { const s = SKILLS.chronoblade; return [`${s.cnt[l]}겹 × ${e.d(s.dmg[l])}`, '시간차 연격']; } },
+    d: '황금 검광과 함께 시간의 가위 3개를 내던져요. 가위는 날아가는 길의 적을 베고, 적 앞에서 날이 맞물려 겹겹의 황금 참격을 터뜨려요. (타임 키퍼 전용)',
+    st: (l, e) => { const s = SKILLS.chronoblade; return ['시간의 가위 3', `${s.cnt[l]}겹 황금 참격`]; } },
   chronorewind: { n: '크로노 리와인드', el: '검', ic: 'flow', col: 26, row: 6, rog: 1, job3: 'chronomaster', ult: 1, max: 5, req: ['chronoblade', 2], vl: 36,
     cost: [55, 58, 62, 66, 70], cd: [32, 31, 30, 29, 28], dmg: [50, 58, 67, 78, 90], cnt: [6, 7, 8, 9, 10],
-    d: '시간을 되감아 체력과 자리를 되돌리고, 되감긴 시간만큼 적을 베어요. (크로노 마스터 전용)',
-    st: (l, e) => { const s = SKILLS.chronorewind; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, '체력 25% 회복', '자리 복귀']; } },
+    d: '시간선과 사슬로 영역을 묶어요. 안의 적은 느려지고 다중 잔상들이 연달아 베다가, 마지막에 시공간이 깨지며 크게 터지고 체력을 25% 회복해요. (크로노 마스터 전용)',
+    st: (l, e) => { const s = SKILLS.chronorewind; return ['영역 슬로우', `${s.cnt[l]}연 잔상 타격`, '파쇄 + HP 25%']; } },
   portalstep: { n: '포탈 스텝', el: '검', ic: 'blink', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [18, 19, 20, 22, 23], cd: [10, 9.6, 9.2, 8.8, 8.4], dmg: [34, 40, 47, 55, 64],
     d: '적 뒤에 포탈을 열고 나와 급소를 찔러요. 포탈이 닫히며 한 번 더 베어요. (보이드 워커 전용)',
@@ -9129,6 +9129,55 @@ function updEnts(dt) {
       if (n.t >= n.life - 0.02 && !n.hitDone) { n.hitDone = 1; bigBoom(n.x, n.y, n.rad + 10, n.boom, 'dark', '#b48ae8', 'void', n.rec, { kb: 100, shake: 8 }); }
     } else if (n.k === 'healp') {
       if (n.t >= n.n * 0.35 && n.n < 3) { n.n++; G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.4, rad: 40, col: '#fff2a8' }); near(p.x, p.y, 40).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'holy', src: 'heal' }); }); }
+    } else if (n.k === 'cb') {
+      // 크로노 블레이드: 가위가 맞물린 자리에서 황금 참격이 겹겹으로 터져요
+      if (n.t >= n.delay && n.i < n.n && (n.tick -= dt) <= 0) {
+        n.tick = 0.055; n.i++;
+        const a = n.a0 + (n.i % 2 ? 1 : -1) * (0.35 + (n.i % 3) * 0.16) + (rnd() - 0.5) * 0.12, L = 30 + (n.i % 3) * 7;
+        G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L, y0: n.ty - 12 - Math.sin(a) * L * 0.66, x1: n.tx + Math.cos(a) * L, y1: n.ty - 12 + Math.sin(a) * L * 0.66, t: 0, life: 0.26, w: 4.4 - (n.i % 3) * 0.55, cur: (n.i % 2 ? 1 : -1) * 5, al: 1 });
+        G.beams.push({ k: 'fslash', col: '#fff2b0', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L * 0.55, y0: n.ty - 12 - Math.sin(a) * L * 0.36, x1: n.tx + Math.cos(a) * L * 0.7, y1: n.ty - 12 + Math.sin(a) * L * 0.46, t: 0, delay: 0.02, life: 0.2, w: 1.6, cur: -3, al: 0.9 });
+        near(n.tx, n.ty - 8, 46).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'arc', src: 'chronoblade', kx: Math.cos(a), ky: Math.sin(a), kb: 22, col: '#ffd84d', critPlus: 0.2 }); });
+        if (n.i >= n.n) {
+          G.rings.push({ x: n.tx, y: n.ty - 8, t: 0, life: 0.45, rad: 54, col: '#ffd84d' });
+          G.rings.push({ x: n.tx, y: n.ty - 8, t: 0.04, life: 0.3, rad: 26, col: '#ffffff' });
+          burst(n.tx, n.ty - 8, 8, '#ffd84d', 26, 120, 0.55);
+          G.shake = Math.max(G.shake, 6); G.hitStop = Math.max(G.hitStop || 0, 0.06); sfx('boom');
+        } else { G.hitStop = Math.max(G.hitStop || 0, 0.018); G.shake = Math.max(G.shake, 2.4); sfx('hit'); }
+      }
+    } else if (n.k === 'rw') {
+      // 크로노 리와인드: 영역 슬로우 → 잔상들의 연쇄 타격 → 시공간 파쇄 + HP 회복
+      if (n.t < 2.02) {
+        if ((n.slowT = (n.slowT || 0) - dt) <= 0) { n.slowT = 0.2; near(n.x, n.y, n.r).forEach(m => { m.slow = Math.max(m.slow || 0, 0.6); }); }
+        if (n.i < n.n && (n.tick -= dt) <= 0) {
+          n.tick = 1.5 / n.n; n.i++;
+          const ms = near(n.x, n.y, n.r);
+          let gx, gy, ga;
+          if (ms.length) { const m = ms[Math.floor(rnd() * ms.length)]; ga = Math.atan2(m.y - n.y, m.x - n.x) + (rnd() - 0.5) * 1.4; gx = m.x - Math.cos(ga) * 11; gy = m.y - Math.sin(ga) * 5; }
+          else { ga = rnd() * 6.283; gx = n.x + Math.cos(ga) * n.r * 0.62; gy = n.y + Math.sin(ga) * n.r * 0.4; }
+          G.ents.push({ k: 'art', art: 'rewindGhost', x: gx, y: gy, a: ga, t: 0, life: 0.34 });
+          G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: gx - Math.cos(ga) * 15, y0: gy - 9 - Math.sin(ga) * 9, x1: gx + Math.cos(ga) * 15, y1: gy - 9 + Math.sin(ga) * 9, t: 0, life: 0.2, w: 2.5, cur: (n.i % 2 ? 1 : -1) * 3, al: 1 });
+          ms.forEach(m => { if (Math.hypot(m.x - gx, m.y - gy) < 26 + m.r) { credit(n.rec); hurt(m, n.dmg * 0.5, { el: 'arc', src: 'chronorewind', kx: Math.cos(ga), ky: Math.sin(ga), kb: 14, col: '#e0d0ff', critPlus: 0.1 }); } });
+          if (n.i >= n.n) n.tick = 99;
+        }
+      } else if (!n.shatter) {
+        n.shatter = 1;
+        near(n.x, n.y, n.r).forEach(m => { credit(n.rec); hurt(m, n.dmg * 1.1, { el: 'arc', src: 'chronorewind', kx: m.x - n.x, ky: m.y - n.y, kb: 70, col: '#ffd84d', critPlus: 0.15 }); });
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.55, rad: n.r * 0.92, col: '#ffd84d' });
+        G.rings.push({ x: n.x, y: n.y, t: 0.05, life: 0.4, rad: n.r * 0.55, col: '#ffffff' });
+        burst(n.x, n.y, 8, '#ffd84d', 30, 140, 0.6); burst(n.x, n.y, 10, '#e0d0ff', 22, 100, 0.7);
+        G.shake = Math.max(G.shake, 8); G.hitStop = Math.max(G.hitStop || 0, 0.06); sfx('boom');
+        const P2 = G.p;
+        if (P2 && !P2.dead) {
+          const h0 = P2.hp, h = Math.round(maxHP() * 0.25);
+          P2.hp = Math.min(maxHP(), P2.hp + h);
+          const got = Math.round(P2.hp - h0);
+          if (got > 0) txt(P2.x, P2.y - 40, '+' + got, '#8fe07a');
+          word(P2.x, P2.y - 54, 'HP +25%', '#9af07a');
+          G.ents.push({ k: 'art', art: 'rewindHeal', x: P2.x, y: P2.y, t: 0, life: 0.75 });
+          G.rings.push({ x: P2.x, y: P2.y, t: 0, life: 0.7, rad: 30, col: '#8fe07a' });
+          sfx('heal');
+        }
+      }
     }
     } finally { if (n.ow) ctxOut(); }
   }
@@ -9660,7 +9709,8 @@ function wbMove(m, dt, dx, dy, d) {
   m.face = dx > 0 ? 1 : -1;
 }
 // ---- 전용 패턴 ----
-function wbDm(m, mul) { const k = 0.8 + Math.min(1.8, (G.save.lvl || 1) * 0.055); return Math.max(4, Math.round((m.dmg || 18) * (mul == null ? 1 : mul) * k)); }
+const WB_DMG_MUL = 1.9;   // 1페이즈부터 확실히 아파요 — 전 페이즈·전 패턴 공통 피해 배율(예전 대비 약 1.9배)
+function wbDm(m, mul) { const k = 0.8 + Math.min(1.8, (G.save.lvl || 1) * 0.055); return Math.max(4, Math.round((m.dmg || 18) * (mul == null ? 1 : mul) * k * WB_DMG_MUL)); }
 function wbChain(x, y, x2, y2, col) {
   const pts = []; for (let i = 0; i <= 8; i++) { const t2 = i / 8; pts.push([x + (x2 - x) * t2 + (i && i < 8 ? (rnd() - 0.5) * 9 : 0), y + (y2 - y) * t2 + (i && i < 8 ? (rnd() - 0.5) * 7 : 0)]); }
   G.bolts.push({ pts, t: 0, life: 0.42, col });
@@ -9671,7 +9721,7 @@ function wbPhaseCut(m, ph) {
   m.wbInv = 1.6; m.wbDmgCut = 0; m.wbGroggy = 0; m.wbShield = 0;
   m.wb1 = 1.6; m.wb2 = 2.4; m.wb3 = 3.4;
   const bd = m.wbBaseDmg || m.dmg, bs = m.wbBaseSpd || m.spd;
-  m.dmg = Math.round(bd * (ph === 2 ? 1.35 : ph === 3 ? 1.9 : 1));   // 페이즈마다 피해가 크게 올라요
+  m.dmg = Math.round(bd * (ph === 2 ? 1.42 : ph === 3 ? 2.05 : 1));   // 페이즈마다 피해가 크게 올라요
   m.spd = bs * (ph === 2 ? 1.18 : ph === 3 ? 1.5 : 1);
   const L = WB_LIST[G.wb ? G.wb.idx : 0];
   G.shake = 14; G.flash = { x: m.x, y: m.y - 40, t: 0.42, r: 180 };
@@ -9703,11 +9753,11 @@ function wbExtra(m, dt) {
 function wbAstra(m, dt) {
   const p = G.p, L = WB_LIST[0], ph = m.wbPh || 1;
   if (m.wb1 <= 0) {
-    m.wb1 = ph >= 3 ? 5.0 : ph === 2 ? 6.2 : 7.4;
-    const a0 = Math.atan2(p.y - 10 - m.y, p.x - m.x), span = 0.34 + ph * 0.06, n = 4 + ph;
+    m.wb1 = ph >= 3 ? 4.4 : ph === 2 ? 5.4 : 6.4;
+    const a0 = Math.atan2(p.y - 10 - m.y, p.x - m.x), span = 0.4 + ph * 0.07, n = 5 + ph;
     const col = ph >= 3 ? '#ffd0f0' : '#9fe0ff';
     word(m.x, m.y - 74, '별빛 브레스!', col); sfx('zap');
-    hz({ shape: 'arc', x: m.x, y: m.y - 10, r: 196, a: a0, span, warn: 1.05, dmg: wbDm(m, 1.15), col, fx: h => {
+    hz({ shape: 'arc', x: m.x, y: m.y - 10, r: 206, a: a0, span, warn: 0.92, dmg: wbDm(m, 1.2), col, fx: h => {
       for (let i = 0; i < n; i++) {
         const a = a0 - span * 0.9 + (i / Math.max(1, n - 1)) * span * 1.8;
         const len = 210 + rnd() * 30, x1 = m.x + Math.cos(a) * len, y1 = m.y - 10 + Math.sin(a) * len;
@@ -9718,12 +9768,12 @@ function wbAstra(m, dt) {
     } });
   }
   if (m.wb2 <= 0) {
-    m.wb2 = ph >= 3 ? 8 : 9.6;
-    const n = 2 + ph;
+    m.wb2 = ph >= 3 ? 7.0 : 8.4;
+    const n = 3 + ph;
     word(m.x, m.y - 66, '차원 붕괴!', '#c9a8ff'); sfx('vessel');
     for (let i = 0; i < n; i++) {
       const ox = (rnd() - 0.5) * (i ? 120 : 40), oy = (rnd() - 0.5) * (i ? 90 : 30);
-      hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 30 + ph * 3, warn: 1.0 + i * 0.14, dmg: wbDm(m, 0.95), col: '#b48ae8', fx: h => {
+      hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 34 + ph * 4, warn: 0.9 + i * 0.12, dmg: wbDm(m, 1.05), col: '#b48ae8', fx: h => {
         G.beams.push({ x0: h.x, y0: h.y - 240, x1: h.x, y1: h.y, t: 0, life: 0.3, col: '#e8dcff', w: 14 });
         G.beams.push({ x0: h.x, y0: h.y - 240, x1: h.x, y1: h.y, t: 0.03, life: 0.34, col: '#ffffff', w: 4 });
         for (let k = 0; k < 14; k++) { const a = k * 0.449; G.fx.push({ x: h.x + Math.cos(a) * 8, y: h.y, z: 2, vx: Math.cos(a) * 90, vy: Math.sin(a) * 60, vz: 100 + rnd() * 70, col: k % 2 ? '#c9a8ff' : '#ffffff', t: 0, life: 0.55, g: 1, sz: 1.8 }); }
@@ -9733,11 +9783,11 @@ function wbAstra(m, dt) {
     }
   }
   if (m.wb3 <= 0) {
-    m.wb3 = ph >= 3 ? 11 : 13;
+    m.wb3 = ph >= 3 ? 9.6 : 11.4;
     word(m.x, m.y - 78, '성좌 운석 낙하!', '#ffd0f0'); sfx('roar');
-    for (let i = 0; i < 3; i++) {
-      const ox = (rnd() - 0.5) * 66, oy = (rnd() - 0.5) * 50;
-      hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 36, warn: 1.5 + i * 0.3, dmg: wbDm(m, 1.4), col: L.c, fx: h => {
+    for (let i = 0; i < 4; i++) {
+      const ox = (rnd() - 0.5) * 74, oy = (rnd() - 0.5) * 56;
+      hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 40, warn: 1.3 + i * 0.26, dmg: wbDm(m, 1.5), col: L.c, fx: h => {
         G.beams.push({ x0: h.x + 26, y0: h.y - 260, x1: h.x, y1: h.y - 4, t: 0, life: 0.3, col: L.c, w: 16 });
         G.beams.push({ x0: h.x + 26, y0: h.y - 260, x1: h.x, y1: h.y - 4, t: 0.04, life: 0.3, col: '#ffffff', w: 5 });
         for (let k = 0; k < 20; k++) { const a = rnd() * 6.283, v = 80 + rnd() * 150; G.fx.push({ x: h.x, y: h.y, z: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 60 + rnd() * 90, col: k % 3 ? L.c : '#ffffff', t: 0, life: 0.7, g: 1, sz: 2 }); }
@@ -9752,29 +9802,29 @@ function wbAstra(m, dt) {
 function wbInferno(m, dt) {
   const p = G.p, L = WB_LIST[1], ph = m.wbPh || 1;
   if (m.wb1 <= 0) {
-    m.wb1 = ph >= 3 ? 5.4 : 6.6;
+    m.wb1 = ph >= 3 ? 4.7 : 5.8;
     word(m.x, m.y - 78, '거대 운석!', '#ffb347'); sfx('roar');
-    for (let i = 0; i < 2 + ph; i++) {
-      const ox = (rnd() - 0.5) * 60, oy = (rnd() - 0.5) * 44;
-      hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 38, warn: 1.25 + i * 0.16, dmg: wbDm(m, 1.35), col: '#ff6a2a', fx: h => {
+    for (let i = 0; i < 3 + ph; i++) {
+      const ox = (rnd() - 0.5) * 66, oy = (rnd() - 0.5) * 50;
+      hz({ shape: 'circle', x: p.x + ox, y: p.y + oy, r: 42, warn: 1.1 + i * 0.14, dmg: wbDm(m, 1.4), col: '#ff6a2a', fx: h => {
         G.beams.push({ x0: h.x + 30, y0: h.y - 260, x1: h.x, y1: h.y - 2, t: 0, life: 0.26, col: '#ffb347', w: 18 });
         G.beams.push({ x0: h.x + 30, y0: h.y - 260, x1: h.x, y1: h.y - 2, t: 0.04, life: 0.28, col: '#ffffff', w: 6 });
         for (let k = 0; k < 12; k++) { const a = rnd() * 6.283, v = 90 + rnd() * 160; G.fx.push({ x: h.x, y: h.y, z: 3, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: 70 + rnd() * 90, col: k % 3 ? '#ff8a2a' : '#ffd166', t: 0, life: 0.6, g: 1, sz: 2 }); }
         G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.45, rad: 60, col: '#ffd166' });
-        G.zones.push({ k: 'lava', el: 'fire', col: '#ff8a2a', x: h.x, y: h.y + 4, rad: 34, dps: wbDm(m, 0.22), t: 2.6, life: 2.6, tick: 0, rec: null });
+        G.zones.push({ k: 'lava', el: 'fire', col: '#ff8a2a', x: h.x, y: h.y + 4, rad: 40, dps: wbDm(m, 0.3), t: 2.8, life: 2.8, tick: 0, rec: null });
         G.shake = 12; G.flash = { x: h.x, y: h.y - 12, t: 0.3, r: 120 }; sfx('boom');
       } });
     }
   }
   if (m.wb2 <= 0) {
-    m.wb2 = ph >= 3 ? 9 : 11;
+    m.wb2 = ph >= 3 ? 7.8 : 9.6;
     word(m.x, m.y - 70, '사슬 속박!', '#ff9a3a'); sfx('clang');
     const tx = p.x, ty = p.y;
-    hz({ shape: 'circle', x: tx, y: ty, r: 36, warn: 0.95, dmg: wbDm(m, 0.7), col: '#ffb347', slow: 1.5, fx: h => {
+    hz({ shape: 'circle', x: tx, y: ty, r: 38, warn: 0.88, dmg: wbDm(m, 0.8), col: '#ffb347', slow: 1.5, fx: h => {
       for (let i = 0; i < 4; i++) { const a = i * 1.571 + m.anim; wbChain(m.x + Math.cos(a) * 24, m.y - 46 + Math.sin(a) * 16, h.x + Math.cos(a) * 14, h.y + Math.sin(a) * 8, i % 2 ? '#ffd166' : '#ff6a2a'); }
       G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.3, rad: 34, col: '#ffb347' });
       G.shake = 7; sfx('slam');
-      hz({ shape: 'circle', x: h.x, y: h.y, r: 48, warn: 0.55, dmg: wbDm(m, 1.6), col: '#ff6a2a', after: 0.3, fx: h2 => {
+      hz({ shape: 'circle', x: h.x, y: h.y, r: 54, warn: 0.5, dmg: wbDm(m, 1.8), col: '#ff6a2a', after: 0.3, fx: h2 => {
         burst(h2.x, h2.y, 8, '#ff8a2a', 26, 140, 0.7); burst(h2.x, h2.y, 14, '#ffd166', 14, 90, 0.5);
         G.rings.push({ x: h2.x, y: h2.y, t: 0, life: 0.45, rad: 62, col: '#ffd166' });
         G.shake = 10; G.flash = { x: h2.x, y: h2.y - 10, t: 0.26, r: 84 }; sfx('boom');
@@ -9782,12 +9832,12 @@ function wbInferno(m, dt) {
     } });
   }
   if (m.wb3 <= 0) {
-    m.wb3 = ph >= 3 ? 8.4 : 10.2;
+    m.wb3 = ph >= 3 ? 7.2 : 8.8;
     word(m.x, m.y - 84, '지옥불 파동!', '#ff8a2a'); sfx('fire');
     for (let w = 0; w < 2; w++) {
-      for (let i = 0; i < 9; i++) {
-        const a = i * 6.283 / 9 + w * 0.26, sp = 62 + w * 34;
-        G.shots.push({ k: 'fire', x: m.x + Math.cos(a) * 18, y: m.y - 34 + Math.sin(a) * 12, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, spd: sp, dmg: wbDm(m, 0.55), life: 3.4, r: 5, z: 12, own: 'm', col: '#ff8a2a' });
+      for (let i = 0; i < 10; i++) {
+        const a = i * 6.283 / 10 + w * 0.26, sp = 78 + w * 38;
+        G.shots.push({ k: 'fire', x: m.x + Math.cos(a) * 18, y: m.y - 34 + Math.sin(a) * 12, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, spd: sp, dmg: wbDm(m, 0.62), life: 3.4, r: 5, z: 12, own: 'm', col: '#ff8a2a' });
       }
     }
     G.shake = 8; G.rings.push({ x: m.x, y: m.y - 4, t: 0, life: 0.5, rad: 50, col: '#ffd166' });
@@ -9801,9 +9851,9 @@ function wbKronos(m, dt) {
     if (m.wbShield < (m.wbShieldMax || 1) * 0.999) { m.wbShield = Math.min(m.wbShieldMax, m.wbShield + m.wbShieldMax * 0.035 * dt); }
   }
   if (m.wb1 <= 0) {
-    m.wb1 = ph >= 3 ? 8 : 9.4;
+    m.wb1 = ph >= 3 ? 6.9 : 8.1;
     word(m.x, m.y - 80, '시간 감속 파동!', '#ffe08a'); sfx('vessel');
-    hz({ shape: 'circle', x: m.x, y: m.y - 6, r: 132, warn: 1.35, dmg: wbDm(m, 0.8), col: '#ffe08a', slow: 1.8, after: 0.4, fx: h => {
+    hz({ shape: 'circle', x: m.x, y: m.y - 6, r: 145, warn: 1.22, dmg: wbDm(m, 0.9), col: '#ffe08a', slow: 1.8, after: 0.4, fx: h => {
       for (let i = 0; i < 22; i++) { const a = i * 0.285; G.fx.push({ x: h.x + Math.cos(a) * h.r * 0.9, y: h.y + Math.sin(a) * h.r * 0.65, z: 3, vx: 0, vy: 0, vz: 26 + rnd() * 20, col: i % 2 ? '#ffe08a' : '#ffffff', t: 0, life: 0.55, g: 0, sz: 1.5 }); }
       G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.6, rad: h.r + 20, col: '#ffe08a' });
       G.rings.push({ x: h.x, y: h.y, t: 0.1, life: 0.5, rad: h.r * 0.66, col: '#ffffff' });
@@ -9811,36 +9861,36 @@ function wbKronos(m, dt) {
     } });
   }
   if (m.wb2 <= 0 && m.wbSpin === undefined) {
-    m.wb2 = ph >= 3 ? 10.5 : 12.5; m.wbSpin = 1.9; m.wbSpinA = Math.atan2(p.y - m.y, p.x - m.x); m.wbSpinDmgT = 0;
+    m.wb2 = ph >= 3 ? 9 : 10.8; m.wbSpin = 2.15; m.wbSpinA = Math.atan2(p.y - m.y, p.x - m.x); m.wbSpinDmgT = 0;
     word(m.x, m.y - 86, '회전 레이저!', '#fff2b0'); sfx('kingCharge');
   }
   if (m.wbSpin !== undefined) {
-    m.wbSpin -= dt; m.wbSpinA += dt * 3.4;
+    m.wbSpin -= dt; m.wbSpinA += dt * 3.9;
     if (m.wbSpin < 1.55) {
       m.wbSpinDmgT = (m.wbSpinDmgT || 0) - dt;
       const hit = m.wbSpinDmgT <= 0;
       for (const sg of [0, Math.PI]) {
-        const a = m.wbSpinA + sg, x0 = m.x, y0 = m.y - 30, len = 250;
+        const a = m.wbSpinA + sg, x0 = m.x, y0 = m.y - 30, len = 285;
         const x1 = x0 + Math.cos(a) * len, y1 = y0 + Math.sin(a) * len;
         if (m.wbSpin % 0.14 < dt * 1.2) G.beams.push({ x0, y0, x1, y1, t: 0, life: 0.16, col: '#fff2b0', w: 7 });
         if (hit && !G.p.dead) {
           const vx = x1 - x0, vy = y1 - y0, L2 = vx * vx + vy * vy, t2 = Math.max(0, Math.min(1, ((G.p.x - x0) * vx + (G.p.y - 6 - y0) * vy) / L2));
-          if (Math.hypot(G.p.x - (x0 + vx * t2), G.p.y - 6 - (y0 + vy * t2)) < 13) { hurtPlayer(wbDm(m, 0.62), m); }
+          if (Math.hypot(G.p.x - (x0 + vx * t2), G.p.y - 6 - (y0 + vy * t2)) < 15) { hurtPlayer(wbDm(m, 0.7), m); }
         }
         for (let k = 0; k < 2; k++) G.fx.push({ x: x1 - Math.cos(a) * rnd() * len, y: y1 - Math.sin(a) * rnd() * len, z: 20, vx: 0, vy: 0, vz: 14, col: k ? '#ffffff' : '#ffd166', t: 0, life: 0.22, g: 0, sz: 1.4 });
       }
-      if (hit) m.wbSpinDmgT = 0.32;
+      if (hit) m.wbSpinDmgT = 0.26;
       G.shake = Math.max(G.shake, 3);
       sfx('zap');
     }
     if (m.wbSpin <= 0) { m.wbSpin = undefined; G.rings.push({ x: m.x, y: m.y - 30, t: 0, life: 0.4, rad: 80, col: '#ffe08a' }); }
   }
   if (m.wb3 <= 0) {
-    m.wb3 = ph >= 3 ? 12 : 14;
+    m.wb3 = ph >= 3 ? 10.4 : 12.2;
     word(m.x, m.y - 74, '룬 폭발!', '#ffe08a'); sfx('boom');
-    for (let i = 0; i < 6; i++) {
-      const a = i * 1.047 + m.anim * 0.2;
-      hz({ shape: 'circle', x: m.x + Math.cos(a) * 120, y: m.y - 6 + Math.sin(a) * 80, r: 30, warn: 1.1 + i * 0.1, dmg: wbDm(m, 1.0), col: '#ffd166', fx: h => {
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.8976 + m.anim * 0.2;
+      hz({ shape: 'circle', x: m.x + Math.cos(a) * 126, y: m.y - 6 + Math.sin(a) * 84, r: 34, warn: 1.0 + i * 0.09, dmg: wbDm(m, 1.1), col: '#ffd166', fx: h => {
         G.beams.push({ x0: h.x, y0: h.y - 220, x1: h.x, y1: h.y, t: 0, life: 0.26, col: '#fff2b0', w: 12 });
         burst(h.x, h.y, 8, '#ffd166', 18, 110, 0.55); G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.4, rad: h.r + 12, col: '#ffe08a' }); G.shake = 6; sfx('boom');
       } });
@@ -9912,6 +9962,7 @@ function skillTier(id) {
 }
 function fxTier(id) {
   const s = SK[id]; if (!s || G.curOw || !G.p) return 0;
+  if (id === 'chronoblade' || id === 'chronorewind' || id === 'slowfield') { G.hitStop = Math.max(G.hitStop || 0, 0.03); G.shake = Math.max(G.shake, 2.5); return 3; }   // 크로노 3종은 시전 함수가 연출을 직접 지휘해요
   const tier = skillTier(id); if (!tier) return 0;
   const p = G.p, jg = godJ(), col = s.pri && jg ? jg.c : (D.COLS.find(c => c[0] === s.el) || [0, '#b98cff'])[1];
   const offensive = !!(s.dmg || s.aoe || s.boom || s.dps || s.cnt);
@@ -10778,7 +10829,7 @@ function updMon(m, dt) {
   if (m.ccd <= 0 && !(m.ai === 'king' && m.st === 2) && !m.noTouch) {
     if (tmin && d < m.r + 6) { m.ccd = 0.8; hurtMinion(tmin, m.dmg, m); }   // 소환수가 대신 맞아요
     else if (!p.dead && d < m.r + p.r + 1) {
-      const hp0 = p.hp; hurtPlayer(m.dmg, m); m.ccd = 0.8;
+      const hp0 = p.hp; hurtPlayer(m.wb ? wbDm(m, 1.0) : m.dmg, m); m.ccd = 0.8;
       const ls = D.MON[m.k].ls;   // 흡혈: 준 피해만큼 스스로 낫는다
       if (ls && !m.dead && p.hp < hp0) { const h = Math.max(1, Math.round((hp0 - p.hp) * ls)); m.hp = Math.min(m.mhp, m.hp + h); txt(m.x, m.y - 18, '+' + h, '#ff6a7a'); burst(m.x, m.y - 6, 6, '#c8283f', 6, 40, 0.45); }
     }
@@ -11548,11 +11599,14 @@ NC.riftstep = (e, rec) => {
   p.inv = Math.max(p.inv, 0.2); p.castT = 0.16; sfx('blink');
 };
 NC.slowfield = (e, rec) => {
-  const s = SK.slowfield, sp = spotAt(190), R = s.rad[e.l];
-  G.zones.push({ k: 'slow', el: 'ice', col: '#c9a8ff', x: sp.x, y: sp.y, rad: R, dps: s.dmg[e.l] * e.dm * 0.5, t: s.dur[e.l], life: s.dur[e.l], tick: 0, rec, slowP: 2.2 });
-  _ring(sp.x, sp.y, R, '#c9a8ff', 0.5); _ring(sp.x, sp.y, R * 0.65, '#ffffff', 0.4);
-  for (let i = 0; i < 3; i++) _ring(sp.x, sp.y, R * (0.5 + i * 0.25), '#c9a8ff', 0.7);
-  word(sp.x, sp.y - 24, '슬로우 필드!', '#e0d0ff'); sfx('zero'); credit(rec);
+  const s = SK.slowfield, sp = spotAt(190), R = s.rad[e.l], dur = s.dur[e.l];
+  G.zones.push({ k: 'slow', el: 'ice', col: '#c9a8ff', x: sp.x, y: sp.y, rad: R, dps: s.dmg[e.l] * e.dm * 0.5, t: dur, life: dur, tick: 0, rec, slowP: 2.2 });
+  // 1~3단계 조형: 시계 마법진(바닥) + 성당 기둥·독립 사슬(그 위)
+  artFX('slowClock', { x: sp.x, y: sp.y, a: 0, life: dur + 0.55, r: R, dur });
+  artFX('slowPillar', { x: sp.x, y: sp.y, a: 0, life: dur + 0.55, r: R, dur });
+  _ring(sp.x, sp.y + 2, R * 0.45, '#c9a8ff', 0.5); _ring(sp.x, sp.y + 2, R, '#ffffff', 0.45);
+  word(sp.x, sp.y - 26, '슬로우 필드!', '#e0d0ff');
+  G.shake = Math.max(G.shake, 3); G.p.castT = 0.24; sfx('zero'); credit(rec);
 };
 NC.timestop = (e, rec) => {
   const s = SK.timestop, p = G.p, R = 120, HOLD = Math.max(4, s.hold[e.l] || 4);
@@ -11563,28 +11617,41 @@ NC.timestop = (e, rec) => {
   G.flash = { x: p.x, y: p.y, t: 0.35, r: 130 }; G.shake = 5; p.castT = 0.26; sfx('zero'); 
 };
 NC.chronoblade = (e, rec) => {
-  const s = SK.chronoblade, p = G.p, n = s.cnt[e.l], { ax, ay, b } = _aim(180);
-  ultFx('chronoblade', '#d8c0ff');
-  for (let i = 0; i < n; i++) {
-    const a = b + (i % 2 ? 0.45 : -0.45) * (1 - i * 0.12);
-    G.beams.push({ k: 'fslash', col: '#d8c0ff', neg: 1, core: 1, x0: p.x - Math.cos(a) * 16, y0: p.y - 10 - Math.sin(a) * 16, x1: p.x + Math.cos(a) * 96, y1: p.y - 10 + Math.sin(a) * 96, t: i * 0.06, life: 0.24, w: 3.4, cur: 6, al: 1 });
-    meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), 88, 0.8, s.dmg[e.l] * e.dm, { src: 'chronoblade', rec, kb: 25, col: '#d8c0ff', critPlus: 0.2 });
+  const s = SK.chronoblade, p = G.p, n = s.cnt[e.l], { ax, ay, b } = _aim(200);
+  const tg = _nearest(p.x, p.y, 230);
+  const dist = Math.max(56, Math.min(124, tg ? Math.hypot(tg.x - p.x, tg.y - p.y) : 116));
+  const tx = tg ? tg.x : p.x + ax * dist, ty = tg ? tg.y : p.y + ay * dist;
+  const ang0 = Math.atan2(ty - 10 - (p.y - 6), tx - p.x);
+  ultFx('chronoblade', '#ffd84d');
+  // 1프레임: 황금 네거티브 검광 + 시간의 가위 3개 사출
+  G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: p.x - Math.cos(b) * 24, y0: p.y - 10 - Math.sin(b) * 24, x1: p.x + Math.cos(b) * 106, y1: p.y - 10 + Math.sin(b) * 106, t: 0, life: 0.3, w: 4.8, cur: 7, al: 1 });
+  G.beams.push({ k: 'fslash', col: '#fff2b0', neg: 1, core: 1, x0: p.x - Math.cos(b) * 8, y0: p.y - 12 - Math.sin(b) * 8, x1: p.x + Math.cos(b) * 84, y1: p.y - 12 + Math.sin(b) * 84, t: 0, delay: 0.03, life: 0.22, w: 1.9, cur: -4, al: 0.9 });
+  artFX('chronoScissorCast', { x: p.x + Math.cos(b) * 18, y: p.y - 8 + Math.sin(b) * 12, a: b, life: 0.42 });
+  // 2프레임: 세 가위가 황금 잔상·속도선을 끌며 적을 향해 비행(가는 길 관통)
+  const fly = 0.24 + Math.min(0.18, dist / 800);
+  for (let i = 0; i < 3; i++) {
+    const off = (i - 1) * 0.3, a2 = ang0 + off, d2 = i === 1 ? dist : dist * 0.93;
+    const ex = p.x + Math.cos(a2) * d2, ey = p.y - 12 + Math.sin(a2) * d2;
+    const dl = i * 0.075, fl2 = fly + dl;
+    G.beams.push({ k: 'scissor', x0: p.x, y0: p.y - 12, x1: ex, y1: ey, t: 0, delay: dl, fly: fl2, life: fl2 + 0.2, col: '#ffd84d', w: 15, cur: (i - 1) * 7, spin: i % 2 ? 1 : -1 });
+    _lineHit(p.x, p.y - 10, Math.cos(a2), Math.sin(a2), d2, 14, s.dmg[e.l] * e.dm * 0.3, rec, { src: 'chronoblade', col: '#ffd84d', kb: 18, critPlus: 0.15 });
   }
-  _ring(p.x, p.y - 2, 40, '#d8c0ff', 0.4); p.castT = 0.24; sfx('slash'); word(p.x, p.y - 36, '크로노 블레이드!', '#e0d0ff');
+  // 3프레임: 적 위치에서 날이 맞물리며 겹겹의 황금 참격
+  G.ents.push({ k: 'cb', x: tx, y: ty, t: 0, life: fly + 0.12 + n * 0.055 + 0.5, delay: fly + 0.1, n, i: 0, tick: 0, dmg: s.dmg[e.l] * e.dm, rec, tx, ty, a0: ang0 });
+  p.castT = 0.24; p.inv = Math.max(p.inv, 0.2); G.shake = Math.max(G.shake, 3.5);
+  word(p.x, p.y - 40, '크로노 블레이드!', '#ffe98a'); sfx('slash');
 };
 NC.chronorewind = (e, rec) => {
-  const s = SK.chronorewind, p = G.p, n = s.cnt[e.l];
-  const hp0 = p.hp; p.hp = Math.min(maxHP(), p.hp + maxHP() * 0.25);
-  ultFx('chronorewind', '#e0d0ff'); artSpawn('chronorewind', { x: p.x, y: p.y, a: 0, len: 90 });
-  const ms = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 150);
-  for (let i = 0; i < n; i++) {
-    const a = i * 2.399;
-    G.beams.push({ k: 'fslash', col: '#e0d0ff', neg: 1, core: 1, x0: p.x, y0: p.y - 10, x1: p.x + Math.cos(a) * 110, y1: p.y - 10 + Math.sin(a) * 110, t: i * 0.03, life: 0.22, w: 2.8, cur: 7, al: 1 });
-    for (const m of ms) { if (m.dead) continue; if (Math.hypot(m.x - p.x, m.y - p.y) > 120 + m.r) continue; credit(rec); hurt(m, s.dmg[e.l] * e.dm * 0.55, { el: 'arc', src: 'chronorewind', kx: Math.cos(a), ky: Math.sin(a), kb: 20, col: '#e0d0ff' }); }
-  }
-  for (let i = 0; i < 10; i++) { const a = i * 0.628; G.fx.push({ x: p.x + Math.cos(a) * 16, y: p.y - 9 + Math.sin(a) * 9, z: 6, vx: -Math.cos(a) * 24, vy: -Math.sin(a) * 14, vz: 40, col: i % 2 ? '#e0d0ff' : '#ffffff', t: 0, life: 0.6, g: 0 }); }
-  if (p.hp > hp0) txt(p.x, p.y - 40, '+' + Math.round(p.hp - hp0), '#c8ffb0');
-  G.shake = 7; p.inv = Math.max(p.inv, 0.5); p.castT = 0.3; sfx('heal'); word(p.x, p.y - 42, '크로노 리와인드!', '#f0e6ff');
+  const s = SK.chronorewind, p = G.p, n = Math.max(6, s.cnt[e.l]), R = 92 + e.l * 3;
+  ultFx('chronorewind', '#d8c0ff');
+  // 1단계: 바닥 시계 마법진 + 상단 시공간의 눈 + 시간선 궤도·사슬 결박
+  artFX('rewindDial', { x: p.x, y: p.y, a: 0, life: 2.66, r: R });
+  artFX('rewindEye', { x: p.x, y: p.y, a: 0, life: 2.66, r: R });
+  // 2~3단계는 드라이버가 진행: 슬로우 → 잔상 연쇄 타격 → 시공간 파쇄 + HP 25%
+  G.ents.push({ k: 'rw', x: p.x, y: p.y, r: R, t: 0, life: 2.72, rec, n, i: 0, tick: 0.24, dmg: s.dmg[e.l] * e.dm, shatter: 0 });
+  for (let i = 0; i < 3; i++) _ring(p.x, p.y - 2, R * (0.36 + i * 0.3), i === 1 ? '#ffffff' : '#c9a8ff', 0.6);
+  p.castT = 0.3; p.inv = Math.max(p.inv, 0.6); G.shake = Math.max(G.shake, 4);
+  word(p.x, p.y - 46, '크로노 리와인드!', '#f0e6ff'); sfx('zero');
 };
 NC.portalstep = (e, rec) => {
   const s = SK.portalstep, p = G.p, { ax, ay, b } = _aim(200), tg = _nearest(p.x + ax * 70, p.y + ay * 60, 170);
@@ -11726,10 +11793,7 @@ Object.assign(ART_MAP, {
   // 크로노 시프
   timeaccel: { a: 'chronoSpring', at: 'self', life: 0.6, r: 30 },
   riftstep: { a: 'riftStepArt', at: 'dir', life: 0.4, range: 80 },
-  slowfield: { a: 'slowZone', at: 'spot', life: 0.9, r: 86 },
   timestop: { a: 'chronoDial', at: 'self', life: 1.0, r: 90 },
-  chronoblade: { a: 'chronoStack', at: 'dir', life: 0.45, range: 100 },
-  chronorewind: { a: 'chronoRewind', at: 'self', life: 1.1, r: 90 },
   portalstep: { a: 'portalStep', at: 'dir', life: 0.5, range: 70 },
   blackportal: { a: 'blackVoid', at: 'spot', life: 1.1, r: 70 },
   riftcutter: { a: 'riftCutter', at: 'dir', life: 0.6, range: 230 },
@@ -12585,6 +12649,7 @@ function draw(G, dt) {
   for (const z of G.zones) { const a = Math.min(1, z.t / 0.4) * (0.22 + Math.sin(t * 12) * 0.04);
     if (z.k === 'lava') ell(z.x, z.y, z.rad, z.rad * 0.7, `rgba(200,50,20,${a * 1.8})`, `rgba(255,140,40,${a * 2.4})`);
     else if (z.k === 'void') ell(z.x, z.y, z.rad, z.rad * 0.72, `rgba(86,38,148,${a * 1.6})`, `rgba(196,150,240,${a * 2})`);
+    else if (z.k === 'slow') ell(z.x, z.y, z.rad, z.rad * 0.58, `rgba(150,104,225,${a * 0.5})`, `rgba(214,196,255,${a * 1.2})`);
     else ell(z.x, z.y, z.rad, z.rad * 0.72, `rgba(255,120,40,${a})`, `rgba(255,190,90,${a * 1.8})`); }
   for (const n of G.ents) drawEntGround(n, t);
   for (const h of G.hz) drawHz(h, t);
@@ -15429,32 +15494,173 @@ ART.riftStepArt = { raw: 1, d(n, t, fd) {   // 리프트 스탭: 공간이 갈�
   FXQ.ripple(X, Y + q(2), 6, 12 + Math.min(1, n.t / 0.4) * 14, C[1], fd * 0.6, 0.5);
   FXQ.star(X + Math.cos(a) * L, Y - q(9) + Math.sin(a) * L, 13, { a: fd, c1: '#ffffff', c2: C[1], n: 8, rot: a + t * 4 });
 } };
-ART.slowZone = { raw: 1, d(n, t, fd) {   // 슬로우 필드: 거대 시계 장판 + 느리게 흐르는 모래 + 정지 눈금
-  const R = n.r || 86, X = AX(n), Y = AY(n), C = NCOL.chrono, k = Math.min(1, n.t / 0.24);
-  ctx.save(); ctx.translate(X, Y + q(2)); ctx.scale(1, 0.6);
-  FXQ.glow(0, 0, R * 1.25, C[0], fd * 0.16 * k);
-  FXQ.ring(0, 0, R * k, R * k, C[1], 1.6, fd * 0.85);
-  FXQ.ring(0, 0, R * 0.9 * k, R * 0.9 * k, '#ffffff', 0.8, fd * 0.5);
-  FXQ.ring(0, 0, R * 0.5 * k, R * 0.5 * k, C[0], 0.9, fd * 0.55);
-  FXQ.ticks(0, 0, R * 0.93 * k, R * 0.93 * k, 12, 0, 7, C[2], fd * 0.9, 1.5);
-  FXQ.ticks(0, 0, R * 0.97 * k, R * 0.97 * k, 60, 0, 4, C[1], fd * 0.5, 0.8);
-  // 시침·분침이 아주 느리게
-  ctx.globalAlpha = fd * 0.9; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-1.4 + t * 0.12) * R * 0.42, Math.sin(-1.4 + t * 0.12) * R * 0.42); ctx.stroke();
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(2.2 + t * 0.4) * R * 0.66, Math.sin(2.2 + t * 0.4) * R * 0.66); ctx.stroke();
+// ── 크로노 3종 공용 조형 도우미(시계 마법진·사슬·성당 기둥·시공간의 눈) ──
+// 사슬 한 줄: 고리를 이어 붙여요. 끊어질 때(cut)는 가운데가 벌어져요
+function chrChain(x0, y0, x1, y1, col, al, seed, cut) {
+  if (al <= 0.01) return;
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L, ny = dx / L, ang = Math.atan2(dy, dx);
+  const n = Math.max(3, Math.round(L / 3.2)), sag = Math.sin(seed * 3.1) * Math.min(8, L * 0.09);
+  ctx.save(); ctx.lineCap = 'butt';
+  for (let i = 0; i < n; i++) {
+    const f = (i + 0.5) / n;
+    if (cut && f > 0.36 && f < 0.7) continue;
+    const wob = Math.sin(f * Math.PI) * sag;
+    const px = x0 + dx * f + nx * wob, py = y0 + dy * f + ny * wob;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang + (i % 2 ? 1.5 : 0));
+    ctx.globalAlpha = al * 0.8; ctx.strokeStyle = '#1c1328'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 2.25, 1.2, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.ellipse(0, 0, 2.25, 1.2, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al * 0.8; ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 0.35;
+    ctx.beginPath(); ctx.ellipse(0, 0, 2.15, 1.1, 0, -1.3, 0.5); ctx.stroke();
+    ctx.restore();
+  }
   ctx.restore();
-  for (let i = 0; i < 3; i++) {   // 느리게 번지는 파문
-    const ph = ((n.t * 0.4 + i / 3) % 1), rr = R * (0.4 + ph * 0.7);
-    ctx.globalAlpha = fd * (1 - ph) * 0.55; ctx.strokeStyle = i === 1 ? '#ffffff' : C[0]; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(X, Y + q(2), rr, rr * 0.6, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+// 시공간의 눈: 아몬드 눈꺼풀 + 황금 홍채 + 세로 동공 + 눈썹 광선
+function chrEye(X, Y, s, t, al, open) {
+  if (al <= 0.01 || s < 1) return;
+  const op = open == null ? 1 : Math.max(0.05, open), hw = s, up = s * 1.0 * op, dn = s * 0.72 * op;
+  ctx.save(); ctx.translate(X, Y);
+  FXQ.glow(0, 0, s * 2.6, '#a878e8', al * 0.22);
+  ctx.beginPath(); ctx.moveTo(-hw, 0);
+  ctx.quadraticCurveTo(0, -up * 1.3, hw, 0);
+  ctx.quadraticCurveTo(0, dn * 1.4, -hw, 0); ctx.closePath();
+  ctx.globalAlpha = al * 0.95; ctx.fillStyle = '#241a38'; ctx.fill();
+  ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 1.25; ctx.stroke();
+  ctx.globalAlpha = al * 0.55; ctx.strokeStyle = '#d0b4ff'; ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(-hw * 0.94, -0.15); ctx.quadraticCurveTo(0, -up * 1.16, hw * 0.94, -0.15); ctx.stroke();
+  // 홍채
+  const ir = Math.max(1.2, s * 0.36 * (0.5 + op * 0.5));
+  const g = ctx.createRadialGradient(0, 0, 0.5, 0, 0, ir * 1.1);
+  g.addColorStop(0, '#fff6c8'); g.addColorStop(0.5, '#ffd84d'); g.addColorStop(1, '#7a4fc0');
+  ctx.globalAlpha = al; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, ir, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = '#e0d0ff'; ctx.lineWidth = 0.5; ctx.stroke();
+  // 홍채 눈금(도는 시계)
+  ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 0.4;
+  for (let i = 0; i < 12; i++) { const a = i * 0.5236 + t * 0.25; ctx.beginPath(); ctx.moveTo(Math.cos(a) * ir * 0.72, Math.sin(a) * ir * 0.72); ctx.lineTo(Math.cos(a) * ir * 0.95, Math.sin(a) * ir * 0.95); ctx.stroke(); }
+  // 세로 동공 + 반짝임
+  ctx.globalAlpha = al; ctx.fillStyle = '#180f20';
+  ctx.beginPath(); ctx.ellipse(0, 0, Math.max(0.45, ir * 0.17), ir * 0.66, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = al * 0.95; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(-ir * 0.34, -ir * 0.34, Math.max(0.45, ir * 0.14), 0, 6.283); ctx.fill();
+  // 속눈썹·광선
+  ctx.globalAlpha = al * 0.72; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.5;
+  for (let i = 0; i < 5; i++) {
+    const a = -1.0 + i * 0.5, bx = Math.cos(a) * hw * 0.86, by = -Math.abs(Math.sin(a)) * up * 0.62;
+    ctx.beginPath(); ctx.moveTo(bx, by + 0.8); ctx.lineTo(bx * 1.18, by - 3.4); ctx.stroke();
   }
-  for (let i = 0; i < 12; i++) {   // 흘러내리는 모래
-    const ph = ((t * 0.5 + i / 12) % 1), th = i * 0.524, rr = R * 0.85;
-    ctx.globalAlpha = fd * (1 - ph) * 0.8; ctx.fillStyle = i % 3 ? C[2] : '#ffffff';
-    ctx.fillRect(X + Math.cos(th) * rr, Y + q(2) + Math.sin(th) * rr * 0.6 - ph * 20, 1.6, 3.4);
+  for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sg * hw * 0.97, -0.5); ctx.lineTo(sg * hw * 1.42, -2.4); ctx.stroke(); }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// 성당 기둥: ph(0..1)만큼 땅에서 솟아올라요
+function chrColumn(X, Y, w, h, ph, al, lit) {
+  if (al <= 0.01 || ph <= 0.02) return;
+  const H = Math.max(2.5, h * ph), wd = w;
+  ctx.save();
+  ctx.globalAlpha = al * 0.26; ctx.fillStyle = '#0a0612';
+  ctx.beginPath(); ctx.ellipse(X, Y + 0.4, wd * 2.0, wd * 0.6, 0, 0, 6.283); ctx.fill();
+  // 기단
+  ctx.globalAlpha = al; ctx.fillStyle = '#5d5674'; ctx.fillRect(X - wd * 1.55, Y - H * 0.05 - 1.3, wd * 3.1, H * 0.05 + 1.3);
+  ctx.fillStyle = '#2a2338'; ctx.fillRect(X - wd * 1.55, Y - 1.1, wd * 3.1, 1.1);
+  // 몸통(왼쪽 그늘 → 오른쪽 빛)
+  ctx.fillStyle = '#241d36'; ctx.fillRect(X - wd, Y - H, wd * 2, H);
+  ctx.fillStyle = '#8b849e'; ctx.fillRect(X - wd + 0.45, Y - H + 0.7, wd * 2 - 0.9, H - 0.7);
+  ctx.fillStyle = '#c9c3dc'; ctx.fillRect(X - wd * 0.1, Y - H + 0.7, wd * 1.1, H - 0.7);
+  ctx.fillStyle = '#efeaff'; ctx.fillRect(X + wd * 0.62, Y - H + 0.7, wd * 0.34, H - 0.7);
+  // 세로 홈
+  ctx.globalAlpha = al * 0.4; ctx.fillStyle = '#4c4566';
+  for (let i = -1; i <= 1; i++) ctx.fillRect(X + i * wd * 0.58 - 0.22, Y - H + 1.2, 0.44, H - 1.8);
+  // 기둥머리
+  ctx.globalAlpha = al; ctx.fillStyle = '#241d36'; ctx.fillRect(X - wd * 1.34, Y - H - 2.5, wd * 2.68, 2.7);
+  ctx.fillStyle = '#b9b2cc'; ctx.fillRect(X - wd * 1.22, Y - H - 2.1, wd * 2.44, 1.2);
+  ctx.fillStyle = '#efeaff'; ctx.fillRect(X - wd * 1.22, Y - H - 2.1, wd * 2.44, 0.38);
+  // 금빛 띠 + 꼭대기 빛
+  ctx.globalAlpha = al * 0.85; ctx.fillStyle = '#ffd84d'; ctx.fillRect(X - wd * 1.1, Y - H + 1.4, wd * 2.2, 0.5);
+  if (lit > 0.02) FXQ.star(X, Y - H - 3.2, 3.2 * lit + 1, { a: al * lit * 0.9, c1: '#ffffff', c2: '#ffd84d', n: 4, rot: 0 });
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+ART.slowClock = { g: 1, raw: 1, d(n, t, fd) {   // 슬로우 필드 1~3단계: 시계 마법진(12시 눈금·육망성·시침/분침)이 유지돼요
+  const R = n.r || 86, D = n.dur || (n.life - 0.5), X = AX(n), Y = AY(n) + q(2);
+  const grow = Math.min(1, n.t / 0.36), endK = n.t > D ? Math.max(0, 1 - (n.t - D) / 0.5) : 1;
+  const al = fd * endK;
+  if (al > 0.004 && grow > 0.01) {
+    ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.58);
+    const RR = R * (0.58 + 0.42 * grow);
+    FXQ.glow(0, 0, RR * 1.28, '#a878e8', al * 0.15);
+    ctx.globalAlpha = al * 0.13; ctx.fillStyle = '#7a4fc0'; ctx.beginPath(); ctx.arc(0, 0, RR, 0, 6.283); ctx.fill();
+    FXQ.ring(0, 0, RR, RR, '#ffd84d', 1.5, al * 0.9);
+    FXQ.ring(0, 0, RR * 0.955, RR * 0.955, '#c9a8ff', 0.8, al * 0.72);
+    FXQ.ring(0, 0, RR * 0.8, RR * 0.8, '#c9a8ff', 0.9, al * 0.55);
+    FXQ.ring(0, 0, RR * 0.54, RR * 0.54, '#ffffff', 0.5, al * 0.3);
+    FXQ.ticks(0, 0, RR * 0.9, RR * 0.9, 12, 0, RR * 0.085, '#ffd84d', al * 0.95, 1.5);
+    FXQ.ticks(0, 0, RR * 0.93, RR * 0.93, 60, 0, RR * 0.032, '#e0d0ff', al * 0.5, 0.7);
+    // 육망성: 삼각형 두 개를 겹쳐요
+    for (const rot of [0, 1.0472]) {
+      ctx.globalAlpha = al * 0.5; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      for (let i = 0; i <= 3; i++) { const a = rot - 1.5708 + i * 2.0944, px = Math.cos(a) * RR * 0.64, py = Math.sin(a) * RR * 0.64; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      ctx.stroke();
+    }
+    for (let i = 0; i < 12; i++) { const a = i * 0.5236 + t * 0.04, rr = RR * 0.845;
+      ctx.globalAlpha = al * (i % 3 ? 0.42 : 0.85); ctx.fillStyle = i % 3 ? '#e0d0ff' : '#ffd84d';
+      ctx.fillRect(Math.cos(a) * rr - 1, Math.sin(a) * rr - 1, 2, 2); }
+    // 시침·분침이 천천히 돌아요
+    const ha = -1.2 + t * 0.09, ma = 2.2 + t * 0.32;
+    ctx.globalAlpha = al; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 2.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-Math.cos(ha) * RR * 0.09, -Math.sin(ha) * RR * 0.09); ctx.lineTo(Math.cos(ha) * RR * 0.38, Math.sin(ha) * RR * 0.38); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.moveTo(-Math.cos(ma) * RR * 0.13, -Math.sin(ma) * RR * 0.13); ctx.lineTo(Math.cos(ma) * RR * 0.6, Math.sin(ma) * RR * 0.6); ctx.stroke();
+    ctx.fillStyle = '#ffd84d'; ctx.beginPath(); ctx.arc(0, 0, 2, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#2a1d40'; ctx.beginPath(); ctx.arc(0, 0, 0.9, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 2; i++) { const ph = ((n.t * 0.32 + i / 2) % 1), rr = RR * (0.35 + ph * 0.68);
+      ctx.globalAlpha = al * (1 - ph) * 0.45; ctx.strokeStyle = i ? '#ffffff' : '#c9a8ff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(0, 0, rr, 0, 6.283); ctx.stroke(); }
+    ctx.restore();
   }
-  FXQ.star(X, Y - q(8), 10 * (0.85 + Math.sin(t * 6) * 0.15), { a: fd * 0.75, c1: '#ffffff', c2: C[2], n: 6, rot: t * 0.8 });
+  if (n.t > D) {   // 3단계: 마법진이 갈라지며 사라져요
+    const k2 = Math.min(1, (n.t - D) / 0.5);
+    FXQ.crack(X, Y, R * 0.9 * (0.6 + k2 * 0.5), 7, 7, '#ffd84d', (1 - k2) * 0.7, 0.55);
+    for (let i = 0; i < 10; i++) { const a = i * 0.628 + 0.2, rr = R * (0.55 + k2 * 0.55);
+      FXQ.shard(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.58, a + k2 * 4, 5 * (1 - k2 * 0.5), 1.8, i % 2 ? '#ffd84d' : '#e0d0ff', (1 - k2) * 0.85); }
+  }
+  ctx.globalAlpha = 1;
+} };
+ART.slowPillar = { raw: 1, d(n, t, fd) {   // 슬로우 필드: 성당 기둥이 솟고, 적 몸을 감은 독립 사슬이 조여요
+  const R = n.r || 86, D = n.dur || (n.life - 0.5);
+  const rise = Math.min(1, Math.max(0, n.t / 0.5)), sink = n.t > D ? Math.max(0, 1 - (n.t - D) / 0.45) : 1;
+  const ph = rise * rise * sink, al = fd * Math.min(1, n.t / 0.16);
+  if (ph <= 0.01) return;
+  const X = AX(n), Y = AY(n) + q(3), w = 2.7, h = R * 0.33;
+  for (let i = 0; i < 4; i++) {
+    const a = 0.785 + i * 1.5708;
+    const bx = X + Math.cos(a) * R * 0.9, by = Y + Math.sin(a) * R * 0.52;
+    chrColumn(bx, by, w, h, ph, al * 0.98, ph * (0.75 + Math.sin(t * 2.6 + i * 1.7) * 0.25));
+    ctx.globalAlpha = al * 0.28 * ph; ctx.strokeStyle = '#c9a8ff'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.ellipse(bx, by + 0.4, w * 2.6, w * 0.9, 0, 0, 6.283); ctx.stroke();
+  }
+  const cut = n.t > D;
+  for (const m of GM.G.mons) {
+    if (!m || m.dead) continue;
+    if (Math.hypot(m.x - n.x, (m.y - n.y) * 1.15) > R * 0.98) continue;
+    const ang0 = Math.atan2(m.y - n.y, m.x - n.x);
+    for (const sg of [-0.42, 0.42]) {
+      const a2 = ang0 + sg;
+      const sx = n.x + Math.cos(a2) * R * 0.88, sy = n.y + Math.sin(a2) * R * 0.5;
+      chrChain(sx, sy, m.x + Math.cos(a2 + 3.14) * m.r * 0.55, m.y - 6 + Math.sin(a2) * m.r * 0.35, '#ffd84d', al * 0.95, m.x * 0.13 + sg * 3, cut);
+    }
+    ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.ellipse(q(m.x - camX), q(m.y - 6 - camY), (m.r + 2) * 0.95, (m.r + 2) * 0.42, 0.18 + Math.sin(t + m.x) * 0.06, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al * 0.32; ctx.strokeStyle = '#e0d0ff'; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.ellipse(q(m.x - camX), q(m.y - 6 - camY), (m.r + 3.4) * 1.05, (m.r + 3.4) * 0.5, -0.2, 0, 6.283); ctx.stroke();
+    if (!cut) wordText('SLOW', m.x, m.y - m.r - 12, '#e2d4ff');
+    else for (let j = 0; j < 4; j++) { const a3 = ang0 + (j - 1.5) * 0.3, rr = R * (0.35 + j * 0.1);
+      FXQ.shard(m.x + Math.cos(a3) * rr * 0.5, m.y - 6 + Math.sin(a3) * rr * 0.3, a3, 4, 1.4, j % 2 ? '#ffd84d' : '#e0d0ff', al * 0.7); }
+  }
+  ctx.globalAlpha = 1;
 } };
 ART.chronoDial = { raw: 1, d(n, t, fd) {   // 타임 스톱: 거대 시계 문양 + 맞물린 기어 + 멈춘 초침 + 얼어붙은 파편
   const R = n.r || 90, X = AX(n), Y = AY(n), C = NCOL.chrono, k = Math.min(1, n.t / 0.16);
@@ -15486,49 +15692,133 @@ ART.chronoDial = { raw: 1, d(n, t, fd) {   // 타임 스톱: 거대 시계 문�
   FXQ.ripple(X, Y, R * 0.6, R * (1.05 + Math.sin(t * 4) * 0.04), C[1], fd * 0.75, 0.62, '#ffffff');
   FXQ.star(X, Y - q(4), 16 * (0.9 + Math.sin(t * 20) * 0.1), { a: fd * 0.9, c1: '#ffffff', c2: C[2], n: 8, rot: t });
 } };
-ART.chronoStack = { raw: 1, d(n, t, fd) {   // 크로노 블레이드: 서로 다른 시각의 칼날이 겹쳐 베는 시간차 연격
-  const a = n.a || 0, L = n.len || 96, X = AX(n), Y = AY(n), C = NCOL.chrono;
-  for (let i = 0; i < 4; i++) {
-    const ph = Math.min(1, Math.max(0, n.t * 4.2 - i * 0.16)); if (ph <= 0) continue;
-    const da = a + (i % 2 ? 0.26 : -0.26) * (1 - i * 0.16), al = fd * (0.95 - i * 0.16);
-    ctx.save(); ctx.translate(X, Y - q(9)); ctx.rotate(da);
-    FXQ.band(FXQ.seg(0, (i - 1.5) * 4, L * ph, (i - 1.5) * 1.4, 8), f => (1.4 + 3.4 * Math.sin(Math.PI * Math.min(1, f * 1.04))) * (1 - i * 0.1),
-      [[2.2, C[0], al * 0.2], [1.0, C[1], al * 0.7], [0.28, '#ffffff', al]]);
-    // 칼날 사이 시간의 틈
-    ctx.globalAlpha = al * 0.5; ctx.strokeStyle = '#e0d0ff'; ctx.lineWidth = 0.8;
-    for (let j = 0; j < 4; j++) { const f = 0.18 + j * 0.2; ctx.beginPath(); ctx.moveTo(L * f, -6); ctx.lineTo(L * f + 5, 0); ctx.lineTo(L * f, 6); ctx.stroke(); }
-    ctx.restore();
+ART.chronoScissorCast = { raw: 1, d(n, t, fd) {   // 크로노 블레이드 발동: 황금 시계 고리에서 시간의 가위 세 자루가 열려요
+  const X = AX(n), Y = AY(n) - q(6), a = n.a || 0, k = Math.min(1, n.t / 0.14);
+  ctx.save(); ctx.translate(X, Y);
+  FXQ.glow(0, 0, 30 * k, '#ffd84d', fd * 0.22);
+  FXQ.ring(0, 0, 21 * k, 21 * k, '#ffd84d', 1.3, fd * 0.85);
+  FXQ.ring(0, 0, 15 * k, 15 * k, '#fff2b0', 0.6, fd * 0.6);
+  FXQ.ticks(0, 0, 19 * k, 19 * k, 12, a + t * 1.2, 3.4, '#fff2b0', fd * 0.8, 0.8);
+  FXQ.spiral(0, 0, 3, 16 * k, 1.1, -t * 6, '#ffe98a', fd * 0.7, 0.8);
+  for (let i = 0; i < 3; i++) {
+    const th = a + i * 2.094 + t * 1.8;
+    chrScissorBody(Math.cos(th) * 23 * k, Math.sin(th) * 14 * k, th + 1.5708, 8.5, 0.3, fd * 0.9);
   }
-  FXQ.ripple(X, Y + q(2), 8, 16 + Math.min(1, n.t / 0.4) * 18, C[1], fd * (1 - Math.min(1, n.t / 0.5)) * 0.7, 0.5);
-  for (let i = 0; i < 8; i++) { const ph = ((t * 1.4 + i / 8) % 1); FXQ.star(X + Math.cos(a) * ph * L, Y - q(9) + Math.sin(a) * ph * L, 4, { a: fd * (1 - ph) * 0.85, c1: '#ffffff', c2: C[2], n: 4, rot: ph * 6 }); }
-  FXQ.star(X + Math.cos(a) * L, Y - q(9) + Math.sin(a) * L, 14, { a: fd, c1: '#ffffff', c2: C[1], n: 8, rot: a + t * 3 });
+  ctx.restore(); ctx.globalAlpha = 1;
 } };
-ART.chronoRewind = { raw: 1, d(n, t, fd) {   // 크로노 리와인드: 시계가 거꾸로 돌며 잔상과 모래가 모여들어요
-  const R = n.r || 90, X = AX(n), Y = AY(n), C = NCOL.chrono;
-  for (let k = 0; k < 3; k++) {
-    const rr = R * (1 - k * 0.2), rot = -t * (2.4 + k * 0.6);
-    ctx.save(); ctx.translate(X, Y - q(4)); ctx.scale(1, 0.7);
-    FXQ.ring(0, 0, rr, rr, k === 1 ? '#ffffff' : C[1], 1.3 - k * 0.2, fd * (0.7 - k * 0.12));
-    for (let i = 0; i < 10; i++) { const th = rot + i * 0.628; ctx.globalAlpha = fd * (0.8 - k * 0.15); ctx.strokeStyle = i % 2 ? C[2] : '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Math.cos(th) * rr * 0.86, Math.sin(th) * rr * 0.86); ctx.lineTo(Math.cos(th + 0.1) * rr, Math.sin(th + 0.1) * rr); ctx.stroke(); }
+ART.rewindDial = { g: 1, raw: 1, d(n, t, fd) {   // 크로노 리와인드 1단계: 바닥 시계 마법진(되고감기는 시계)
+  const R = n.r || 92, X = AX(n), Y = AY(n) + q(2);
+  const grow = Math.min(1, n.t / 0.3), brk = Math.max(0, Math.min(1, (n.t - 1.95) / 0.6));
+  const al = fd * (1 - brk * 0.9);
+  if (al > 0.004 && grow > 0.01) {
+    ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.58);
+    const RR = R * (0.58 + 0.42 * grow);
+    FXQ.glow(0, 0, RR * 1.26, '#9a6ae0', al * 0.16);
+    ctx.globalAlpha = al * 0.14; ctx.fillStyle = '#5a3a9a'; ctx.beginPath(); ctx.arc(0, 0, RR, 0, 6.283); ctx.fill();
+    FXQ.ring(0, 0, RR, RR, '#c9a8ff', 1.3, al * 0.85);
+    FXQ.ring(0, 0, RR * 0.95, RR * 0.95, '#ffd84d', 0.7, al * 0.62);
+    FXQ.ring(0, 0, RR * 0.77, RR * 0.77, '#c9a8ff', 0.8, al * 0.5);
+    FXQ.ring(0, 0, RR * 0.5, RR * 0.5, '#ffffff', 0.45, al * 0.25);
+    FXQ.ticks(0, 0, RR * 0.89, RR * 0.89, 12, 0, RR * 0.075, '#ffd84d', al * 0.85, 1.3);
+    FXQ.ticks(0, 0, RR * 0.92, RR * 0.92, 60, 0, RR * 0.03, '#e0d0ff', al * 0.45, 0.6);
+    FXQ.runes(0, 0, RR * 0.64, RR * 0.64, 8, -t * 0.25, 13, '#d0b4ff', al * 0.38);
+    FXQ.spiral(0, 0, RR * 0.12, RR * 0.44, 1.6, t * 1.6, '#ffd84d', al * 0.5, 0.7);
+    const ha = -1.9 - t * 0.16, ma = 0.6 - t * 0.5;
+    ctx.globalAlpha = al; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-Math.cos(ha) * RR * 0.08, -Math.sin(ha) * RR * 0.08); ctx.lineTo(Math.cos(ha) * RR * 0.34, Math.sin(ha) * RR * 0.34); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(-Math.cos(ma) * RR * 0.12, -Math.sin(ma) * RR * 0.12); ctx.lineTo(Math.cos(ma) * RR * 0.56, Math.sin(ma) * RR * 0.56); ctx.stroke();
+    ctx.fillStyle = '#ffd84d'; ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#241a38'; ctx.beginPath(); ctx.arc(0, 0, 0.8, 0, 6.283); ctx.fill();
     ctx.restore();
   }
-  // 거꾸로 도는 태엽 + 시침
-  ctx.save(); ctx.translate(X, Y - q(4));
-  FXQ.spiral(0, 0, 3, R * 0.55, 2.4, -t * 4.2, C[2], fd * 0.85, 1.3);
-  ctx.globalAlpha = fd * 0.9; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-t * 3.4) * R * 0.5, Math.sin(-t * 3.4) * R * 0.34); ctx.stroke();
-  ctx.restore();
-  // 안으로 모여드는 모래와 잔상 조각
-  for (let i = 0; i < 16; i++) {
-    const ph = ((t * 0.9 + i / 16) % 1), th = i * 2.399 - t * 1.6, rr = R * (0.35 + (1 - ph) * 0.9);
-    ctx.globalAlpha = fd * Math.min(1, ph * 2) * 0.9; ctx.fillStyle = i % 3 ? C[2] : '#ffffff';
-    ctx.fillRect(X + Math.cos(th) * rr, Y - q(4) + Math.sin(th) * rr * 0.6, 1.8, 3);
+  if (brk > 0) {   // 3단계: 마법진이 깨지며 갈라져요
+    FXQ.crack(X, Y, R * (0.55 + brk * 0.55), 5, 8, '#ffd84d', (1 - brk) * 0.75, 0.55);
+    for (let i = 0; i < 14; i++) { const a = i * 0.4488 + 0.3, rr = R * (0.35 + brk * 0.8);
+      FXQ.shard(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.58, a + brk * 5, 7 * (1 - brk * 0.4), 2.2, i % 3 ? '#c9a8ff' : '#ffd84d', (1 - brk) * 0.9); }
   }
-  for (let i = 0; i < 6; i++) {
-    const ph = ((t * 0.8 + i / 6) % 1), th = i * 1.047, rr = R * (0.5 + (1 - ph) * 0.7);
-    FXQ.shard(X + Math.cos(th) * rr, Y - q(6) + Math.sin(th) * rr * 0.5, th, 7 * (0.4 + ph), 2.6, C[1], fd * ph * 0.85);
+  ctx.globalAlpha = 1;
+} };
+ART.rewindEye = { raw: 1, d(n, t, fd) {   // 크로노 리와인드: 시간선 궤도 · 시공간의 눈 · 사슬 결박, 마지막엔 파쇄
+  const R = n.r || 92, X = AX(n), Y = AY(n) - q(4);
+  const grow = Math.min(1, n.t / 0.34), brk = Math.max(0, Math.min(1, (n.t - 1.95) / 0.6));
+  const al = fd * (1 - brk);
+  // 시간선 궤도 두 겹 + 궤도 위의 빛 구슬
+  for (let k = 0; k < 2; k++) {
+    const tilt = (k ? -0.5 : 0.34) + Math.sin(t * 0.5 + k * 2) * 0.04, rr = R * (k ? 1.2 : 1.06), rot = t * (k ? -0.22 : 0.3);
+    ctx.save(); ctx.translate(X, Y - q(6)); ctx.rotate(tilt);
+    ctx.globalAlpha = al * (0.42 - k * 0.08) * grow; ctx.strokeStyle = k ? '#ffd84d' : '#c9a8ff'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * grow, rr * 0.4 * grow, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al * (0.26 - k * 0.05) * grow; ctx.strokeStyle = k ? '#ffe98a' : '#e0d0ff'; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.94 * grow, rr * 0.34 * grow, 0, 0, 6.283); ctx.stroke();
+    for (let j = 0; j < 12; j++) { const a = j * 0.5236 + rot; const bx = Math.cos(a) * rr * grow, by = Math.sin(a) * rr * 0.4 * grow;
+      ctx.globalAlpha = al * (j % 3 ? 0.32 : 0.68) * grow; ctx.fillStyle = k ? '#ffd84d' : '#e0d0ff'; ctx.fillRect(bx - 0.5, by - 0.5, 1, 1); }
+    for (let j = 0; j < 2 + k; j++) { const a = rot * 2.2 + j * 2.094; const bx = Math.cos(a) * rr * grow, by = Math.sin(a) * rr * 0.4 * grow;
+      FXQ.star(bx, by, 2.4, { a: al * 0.85 * grow, c1: '#ffffff', c2: k ? '#ffd84d' : '#c9a8ff', n: 4, rot: a * 2 }); }
+    ctx.restore();
   }
-  FXQ.star(X, Y - q(6), 12 * (0.85 + Math.sin(t * 8) * 0.15), { a: fd * 0.8, c1: '#ffffff', c2: C[2], n: 8, rot: -t * 2 });
+  // 시공간의 눈
+  const eyeS = R * 0.2, eyeY = Y - q(R * 0.84);
+  if (al > 0.01) {
+    const op = brk > 0 ? Math.max(0.06, 1 - brk * 1.4) : 0.94 + Math.sin(t * 2.2) * 0.06;
+    chrEye(X, eyeY, eyeS * (0.7 + 0.3 * grow), t, al, op);
+    ctx.globalAlpha = al * 0.32;
+    FXQ.band(FXQ.seg(X, eyeY + eyeS * 0.8, X, Y - q(10), 6), f => 1.6 * (1 - f * 0.65), [[1.3, '#c9a8ff', al * 0.3], [0.4, '#ffffff', al * 0.22]]);
+  }
+  // 결박: 시간선 고리 + 사슬이 적 몸을 감아요
+  const cut = n.t > 2.02;
+  for (const m of GM.G.mons) {
+    if (!m || m.dead) continue;
+    if (Math.hypot(m.x - n.x, (m.y - n.y) * 1.15) > R * 0.98) continue;
+    const ang0 = Math.atan2(m.y - n.y, m.x - n.x);
+    for (const sg of [-0.5, 0.5]) {
+      const a2 = ang0 + sg;
+      const sx = n.x + Math.cos(a2) * R * 0.92, sy = n.y + Math.sin(a2) * R * 0.5;
+      chrChain(sx, sy, m.x + Math.cos(a2 + 3.14) * m.r * 0.5, m.y - 7 + Math.sin(a2) * m.r * 0.3, '#ffd84d', al * 0.9, m.x * 0.13 + sg * 3, cut);
+    }
+    ctx.globalAlpha = al * 0.8; ctx.strokeStyle = '#e0d0ff'; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.ellipse(q(m.x - camX), q(m.y - 7 - camY), (m.r + 2) * 1.0, (m.r + 2) * 0.4, 0.2 + Math.sin(t * 1.6 + m.x) * 0.1, 0, 6.283); ctx.stroke();
+  }
+  if (brk > 0) {   // 3단계: 시공간 파쇄 파동
+    FXQ.ripple(X, Y + q(2), R * (0.7 + brk * 0.5), R * (0.8 + brk * 1.35), '#c9a8ff', (1 - brk) * 0.85, 0.55, '#fff6d0');
+    for (let i = 0; i < 16; i++) { const a = i * 0.3927 + 0.2, rr = R * (0.25 + brk * 1.1);
+      FXQ.shard(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.6, a + brk * 5, 7 * (1 - brk * 0.4), 2.2, i % 3 ? '#c9a8ff' : '#ffd84d', (1 - brk) * 0.9); }
+    FXQ.star(X, Y + q(2), R * 0.5 * (0.4 + brk), { a: (1 - brk) * 0.9, c1: '#ffffff', c2: '#ffd84d', n: 10, rot: brk * 3 });
+  }
+  ctx.globalAlpha = 1;
+} };
+ART.rewindGhost = { raw: 1, d(n, t, fd) {   // 다중 잔상: 겹친 시간의 잔상이 황금 참격을 그어요
+  const X = AX(n), Y = AY(n), a = n.a || 0, k = Math.min(1, n.t / 0.08), out = Math.max(0, (n.t - 0.18) / 0.16);
+  const al = fd * k * (1 - out);
+  if (al <= 0.01) return;
+  for (let i = 0; i < 3; i++) {
+    const ox = -Math.cos(a) * (i * 3.4 + 0.6) * (1 + out * 1.6), oy = -Math.sin(a) * (i * 1.6);
+    ctx.globalAlpha = al * (0.5 - i * 0.135);
+    ctx.fillStyle = i ? '#7a4fc0' : '#b48ae8';
+    ctx.fillRect(X + ox - 2.1, Y + oy - 17, 4.2, 4.2);
+    ctx.fillRect(X + ox - 3.0, Y + oy - 12, 6.0, 12.5);
+    ctx.beginPath(); ctx.moveTo(X + ox - 3.0, Y + oy - 12); ctx.lineTo(X + ox - 5.6, Y + oy + 2 + out * 4); ctx.lineTo(X + ox - 1.8, Y + oy + 2); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = al * (0.75 - i * 0.18); ctx.fillStyle = '#fff6c8';
+    ctx.fillRect(X + ox + 0.3, Y + oy - 16.4, 1.4, 1.4);
+  }
+  const bx = X + Math.cos(a) * 5, by = Y - 8 + Math.sin(a) * 4, px = -Math.sin(a), py = Math.cos(a);
+  FXQ.band(FXQ.seg(bx - px * 13, by - py * 13, bx + px * 13, by + py * 13, 6),
+    f => 2.3 * Math.sin(Math.PI * f) + 0.3, [[1.6, '#ffd84d', al * 0.28], [0.7, '#fff2b0', al * 0.85], [0.2, '#ffffff', al]]);
+  ctx.globalAlpha = al * 0.55; ctx.strokeStyle = '#c9a8ff'; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.ellipse(X, Y - 8, 9, 4.4, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = 1;
+} };
+ART.rewindHeal = { raw: 1, d(n, t, fd) {   // 시공간 파쇄 뒤: 체력이 되감겨 차오르는 빛
+  const X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.2), out = Math.max(0, (n.t - 0.3) / 0.45), al = fd * k * (1 - out);
+  if (al <= 0.01) return;
+  FXQ.ripple(X, Y + q(2), 8, 14 + out * 22, '#8fe07a', al * 0.75, 0.55, '#ffffff');
+  FXQ.ring(X, Y - q(10), 10 + out * 4, 10 + out * 4, '#fff6c8', 0.8, al * 0.7);
+  for (let i = 0; i < 10; i++) {
+    const ph = ((t * 1.1 + i / 10) % 1), a = i * 0.628 + t * 0.6;
+    FXQ.star(X + Math.cos(a) * (6 + ph * 10), Y - q(6) - ph * 26, 2.2, { a: al * (1 - ph) * 0.9, c1: '#ffffff', c2: i % 3 ? '#8fe07a' : '#ffd84d', n: 4, rot: a });
+  }
+  FXQ.star(X, Y - q(14), 8 * (1 + out), { a: al * 0.8, c1: '#ffffff', c2: '#8fe07a', n: 8, rot: t * 2 });
+  ctx.globalAlpha = 1;
 } };
 ART.portalStep = { raw: 1, d(n, t, fd) {   // 포탈 스텝: 겹친 타원 포탈 + 그 너머에서 나오는 칼날
   const a = n.a || 0, L = n.len || 60, X = AX(n), Y = AY(n) - q(8), C = NCOL.void;
@@ -17049,6 +17339,78 @@ function drawFlashSlash(b) {
   for (let i = 0; i < 4; i++) { const a = i * 0.785 + k * 2.2, r = 5 + (1 - k) * 10; ctx.fillRect(tip[0] + Math.cos(a) * r - 0.9, tip[1] + Math.sin(a) * r * 0.72 - 0.9, 1.8, 1.8); }
   ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
 }
+// 시간의 가위: 황금 잔상·속도선을 끌며 날아가 적 앞에서 날이 맞물려요
+function chrScissorBody(X, Y, ang, L, open, al) {
+  if (al <= 0.01) return;
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(ang);
+  for (const sg of [-1, 1]) {
+    const pts = [];
+    for (let i = 0; i <= 7; i++) {
+      const f = i / 7;
+      pts.push([f * L, Math.sin(sg * open) * f * L * 1.05 + Math.sin(f * 2.3) * L * 0.05 * sg]);
+    }
+    FXQ.band(pts, f => (0.55 + 2.5 * Math.sin(Math.PI * Math.min(1, 0.1 + f * 0.94))) * (1 - f * 0.74),
+      [[2.4, '#2a1c08', al * 0.5], [1.05, '#ffd84d', al * 0.95], [0.44, '#fff2b0', al], [0.15, '#ffffff', al]]);
+    // 손잡이 고리
+    ctx.globalAlpha = al * 0.9; ctx.strokeStyle = '#2a1c08'; ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.arc(-2.5, sg * 2.5, 2.0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.arc(-2.5, sg * 2.5, 2.0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 0.4;
+    ctx.beginPath(); ctx.arc(-2.5, sg * 2.5, 1.9, -2.5, -0.7); ctx.stroke();
+    // 날과 손잡이를 잇는 다리
+    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 1.0;
+    ctx.beginPath(); ctx.moveTo(-0.8, sg * 1.0); ctx.lineTo(-2.4, sg * 2.3); ctx.stroke();
+  }
+  ctx.globalAlpha = al; ctx.fillStyle = '#f8e6a4';
+  ctx.beginPath(); ctx.arc(0, 0, 1.4, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#6a4a10'; ctx.fillRect(-1.5, -0.22, 3, 0.44);
+  ctx.restore();
+}
+function drawScissor(b) {
+  const age = b.t - (b.delay || 0); if (age < 0) return;
+  const lifeAge = Math.max(0.05, (b.life || 1) - (b.delay || 0));
+  const fly = Math.max(0.08, b.fly || 0.32), L = b.w || 15;
+  const X0 = q(b.x0 - camX), Y0 = q(b.y0 - camY), X1 = q(b.x1 - camX), Y1 = q(b.y1 - camY);
+  const dx = X1 - X0, dy = Y1 - Y0, D = Math.hypot(dx, dy) || 1;
+  const nx = -dy / D, ny = dx / D, sag = b.cur || 0;
+  const cx = (X0 + X1) / 2 + nx * sag, cy = (Y0 + Y1) / 2 + ny * sag;
+  const at = f => { const it = 1 - f; return [it * it * X0 + 2 * it * f * cx + f * f * X1, it * it * Y0 + 2 * it * f * cy + f * f * Y1]; };
+  const k = Math.min(1, age / fly), aft = age - fly;
+  const P = at(k), Q = at(Math.min(1, k + 0.04));
+  let ang = Math.atan2(Q[1] - P[1], Q[0] - P[0]); if (!isFinite(ang)) ang = Math.atan2(dy, dx);
+  const fin = aft > 0 ? Math.min(1, aft / 0.16) : 0;
+  const al = 1 - Math.max(0, (age - fly - 0.14) / Math.max(0.05, lifeAge - fly - 0.14));
+  if (al <= 0.01) return;
+  ctx.save();
+  if (k < 1) {
+    // 2프레임: 황금 잔상 리본 + 두 줄 속도선 + 흩날리는 금빛
+    const f0 = Math.max(0, k - 0.55), pts = [];
+    for (let i = 0; i <= 8; i++) pts.push(at(f0 + (k - f0) * i / 8));
+    FXQ.band(pts, f => L * (0.06 + f * 0.5), [[2.4, '#7a5c10', al * 0.16], [1.05, '#ffd84d', al * 0.42], [0.34, '#fff6c8', al * 0.75]]);
+    for (const sg of [-1, 1]) {
+      const p2 = pts.map((pp, i) => { const f = i / 8; return [pp[0] - Math.cos(ang) * (5 + f * 13) + nx * sg * (2.4 + f * 2.6), pp[1] - Math.sin(ang) * (5 + f * 13) + ny * sg * (2.4 + f * 2.6)]; });
+      FXQ.band(p2, f => 0.3 * (0.2 + f), [[1.0, '#fff2b0', al * 0.4 * k]]);
+    }
+    for (let i = 0; i < 3; i++) {
+      const ph = ((b.t * 5 + i * 0.33) % 1), pp = at(Math.max(0, k - 0.04 - ph * 0.34));
+      FXQ.star(pp[0], pp[1], 1.5, { a: al * (1 - ph) * 0.75, c1: '#ffffff', c2: '#ffd84d', n: 4, rot: ph * 4 });
+    }
+  }
+  // 잔상 겹 3장 → 본체
+  for (let i = 3; i >= 1; i--) {
+    const pp = at(Math.max(0, k - i * 0.05));
+    chrScissorBody(pp[0], pp[1], ang, L * (1 - i * 0.05), 0.32, al * (0.28 - i * 0.07) * (1 - fin));
+  }
+  const open = k < 1 ? 0.32 : Math.max(0.03, 0.32 - fin * 2.4);
+  chrScissorBody(P[0], P[1], ang, L * (1 + fin * 0.08), open, al);
+  if (k >= 1) {
+    // 날이 맞물린 순간의 섬광
+    FXQ.star(P[0], P[1], 6 * (0.5 + fin), { a: al * (1 - fin) * 0.9, c1: '#ffffff', c2: '#ffd84d', n: 6, rot: ang + fin * 2 });
+    FXQ.ring(P[0], P[1], 3 + fin * 11, 3 + fin * 11, '#ffd84d', 1, al * (1 - fin) * 0.7);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 // 무대 커튼의 진행도: 1(활짝 열려 무대 밖) → 0(중앙에서 만나 닫힘) → 1.3(폭발과 함께 양옆으로 찢겨 사라짐)
 function curtainPhase(t, open0) {
   const o0 = Math.max(0.12, open0 || 0.6);
@@ -17189,6 +17551,7 @@ function drawHeatBeam(b) {   // 폭멸열파: 시작점 응축 폭렬 + 3중 직
   ctx.globalAlpha = 1;
 }
 function drawBeam(b) {
+  if (b.k === 'scissor') return drawScissor(b);
   if (b.k === 'hwBeam') return drawHeatBeam(b);
   if (b.k === 'chunji') return drawChunji(b);
   if (b.k === 'fslash') return drawFlashSlash(b);
