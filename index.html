@@ -4696,7 +4696,9 @@ const ZONES = {
 ZONES.field = { n: '바람의 언덕', ic: '🌾', add: 0, theme: 5, field: 1 };   // 마을 밖 들판(던전 고르기 탭에는 안 나와요)
 const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
-return { SUM_ORDER, ENG_ORDER, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+// 직업별 기본 기술 — 소환사는 sbolt(소환 화살), 공학자는 eshot(기계 탄). 마법사 mm은 마법사만 써요.
+const CLS_BASE = { mage: 'mm', war: 'slash', pri: 'hbolt', bow: 'shot', rogue: 'stab', sum: 'sbolt', eng: 'eshot' };
+return { CLS_BASE, SUM_ORDER, ENG_ORDER, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
 if (typeof module !== 'undefined') module.exports = D;
 
@@ -6384,6 +6386,12 @@ function setLook(d) {
   return { ok: 1, cost };
 }
 function fixSave(s) {
+  if (s && s.cls && D && D.SKILLS) {   // 이 직업이 배울 수 없는 기술(예: 공학자 저장에 남은 마법사 mm·flow)은 습득·슬롯에서 지워요
+    const clsOf = k => k.war ? 'war' : k.pri ? 'pri' : k.bow ? 'bow' : k.rog ? 'rogue' : k.sum ? 'sum' : k.eng ? 'eng' : 'mage';
+    const drop = id => { const k = D.SKILLS[id]; if (!k) return true; if ((s.unl || {})[id]) return false; return clsOf(k) !== s.cls; };
+    if (s.skills) for (const id of Object.keys(s.skills)) if (drop(id)) delete s.skills[id];
+    if (s.slots) s.slots = s.slots.map(x => (x && drop(x)) ? null : x);
+  }
   if (s && Array.isArray(s.slots)) {   // 예전 버전에서 사라진 기술·패시브가 슬롯에 남아 있으면 비워 둬요
     let ch = 0; s.slots = s.slots.map(x => { if (!x) return x; if (D.SKILLS[x] && !D.SKILLS[x].passive) return x; ch = 1; return null; });
     if (ch) s.slots[0] = s.slots[0] || (Object.keys(s.skills || {}).find(id => D.SKILLS[id] && !D.SKILLS[id].passive) || null);
@@ -21391,7 +21399,7 @@ const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
 const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : t;   // 직업마다 자기 스승으로
-let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false;
+let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false;   // sel은 트리를 열 때 그 직업 기본 기술로 맞춰요(openTree)
 
 RD.setup($('#cv'));
 window.addEventListener('resize', () => { RD.resize(); if (panel === 'tree') drawLines(); });
@@ -22128,7 +22136,7 @@ setInterval(() => { if (TR && TR.lock && !TR.done && (TR.rs = (TR.rs || 0) + 1) 
 
 // ---------- 스킬 트리 ----------
 function openTree(atTeacher) {
-  if (atTeacher && G.map.kind === 'village' && G.save.lvl >= D.JOB2_LVL && G.save.job && !G.save.job2 && !G.save.j2hint) { G.save.j2hint = 1; toast(`${D.CLASSES[G.save.cls || 'mage'].ic} 스승: 레벨 30이구나! 마을 아래쪽 길로 나가 <b>${D.promoWho(2, G.save.cls)}</b>를 찾아가 보거라. 2차 전직의 길이 있단다`, 4200); } panel = 'tree'; treeAtTeacher = !!atTeacher && G.map.kind === 'village'; slotPick = false; treeTab = SK[sel] ? SK[sel].col : 0; if (!D.CLS_COLS[G.save.cls || 'mage'].includes(treeTab)) { treeTab = isWar() ? 8 : isPri() ? 11 : isBow() ? 13 : isRogue() ? 16 : 0; sel = isWar() ? 'slash' : isPri() ? 'hbolt' : isBow() ? 'shot' : isRogue() ? 'stab' : 'mm'; } $('#panel').hidden = false; renderTree(); pause(); AU.sfx('ui'); }
+  if (atTeacher && G.map.kind === 'village' && G.save.lvl >= D.JOB2_LVL && G.save.job && !G.save.job2 && !G.save.j2hint) { G.save.j2hint = 1; toast(`${D.CLASSES[G.save.cls || 'mage'].ic} 스승: 레벨 30이구나! 마을 아래쪽 길로 나가 <b>${D.promoWho(2, G.save.cls)}</b>를 찾아가 보거라. 2차 전직의 길이 있단다`, 4200); } panel = 'tree'; treeAtTeacher = !!atTeacher && G.map.kind === 'village'; slotPick = false; treeTab = SK[sel] ? SK[sel].col : 0; if (!D.CLS_COLS[G.save.cls || 'mage'].includes(treeTab)) { const _b = D.CLS_BASE[G.save.cls || 'mage'] || 'mm'; treeTab = D.SKILLS[_b] ? D.SKILLS[_b].col : D.CLS_COLS[G.save.cls || 'mage'][0]; sel = _b; } $('#panel').hidden = false; renderTree(); pause(); AU.sfx('ui'); }
 const canL = id => GM.canLearn(id, treeAtTeacher);
 function closePanel() { panel = null; $('#panel').classList.remove('top'); $('#panel').hidden = true; $('#panel').innerHTML = ''; $('#panel').onclick = null; pause(); }
 function nodeState(id) { const l = GM.lv(id), c = canL(id); return l ? (c.ok ? 'up' : 'got') : (c.ok ? 'can' : (c.teacher ? 'tch' : 'lock')); }
@@ -22154,7 +22162,7 @@ function renderTree() {
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
   if (treeTab === 12) { for (let i = col.length - 1; i >= 0; i--) if (SK[col[i]].god && SK[col[i]].god !== s.god) col.splice(i, 1); }
-  const root = isWar() ? 'slash' : isPri() ? 'hbolt' : isBow() ? 'shot' : isRogue() ? 'stab' : 'mm'; if (!D.BASE_COL[treeTab]) col.unshift(root);
+  const root = D.CLS_BASE[s.cls || 'mage'] || 'mm'; if (!D.BASE_COL[treeTab]) col.unshift(root);   // 탭마다 그 직업의 기본 기술만 머리에 붙여요
   if (treeTab === 12) h += `<div class="jobline2 ult"><span>${s.god ? `${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 기술 · 신앙 1단계부터 · 신상 앞에서` : `⛩️ 레벨 ${D.JOB_LVL}에 신을 모시면 그 신의 기술이 열려요`}</span></div>`;
   const j = D.ALL_JOBS.find(x => D.JOBS[x].col === treeTab), JJ = D.JOBS[j];
   h += `<div class="tcol" style="--tc:${D.COLS[treeTab][1]}">`;
@@ -22209,7 +22217,7 @@ $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.x) { AU.sfx('ui'); closePanel(); return; }
   if (b.dataset.guide) { AU.sfx('ui'); openGuide(); return; }
-  if (b.dataset.tab2 != null) { treeTab = +b.dataset.tab2; const first = D.SKILL_ORDER.find(id => SK[id].col === treeTab && SK[id].row >= 1 && (!SK[id].god || SK[id].god === G.save.god)) || (isWar() ? 'slash' : isPri() ? 'hbolt' : isRogue() ? 'stab' : 'mm'); sel = first; slotPick = false; AU.sfx('ui'); renderTree(); return; }
+  if (b.dataset.tab2 != null) { treeTab = +b.dataset.tab2; const first = D.SKILL_ORDER.find(id => SK[id].col === treeTab && SK[id].row >= 1 && (!SK[id].god || SK[id].god === G.save.god)) || D.CLS_BASE[G.save.cls || 'mage'] || 'mm'; sel = first; slotPick = false; AU.sfx('ui'); renderTree(); return; }
   if (b.dataset.id) { sel = b.dataset.id; slotPick = false; AU.sfx('ui'); renderTree(); return; }
   if (b.dataset.unlock) { const r = GM.unlockSkill(sel); if (r.ok) { toast(`🔓 <b>${SK[sel].n}</b>을(를) 열었어요 (스킬 포인트 ${r.cost}개) · 이제 배울 수 있어요`, 2600); store.save(); } else if (r.why) toast(r.why); renderTree(); return; }
   if (b.dataset.learn) { const r = GM.learn(sel, treeAtTeacher); if (r.ok) { AU.sfx('learn'); toast(`✨ ${SK[sel].n} ${GM.lv(sel) === 1 ? '배웠어요!' : `${GM.lv(sel)}레벨로 강화했어요!`}${r.noSlot ? ' · 장착 칸이 가득 차서 「슬롯에 넣기」로 넣어 주세요' : ''}`, r.noSlot ? 3600 : 1800); store.save(); refreshSkills(); if (r.noSlot) slotPick = true; } else toast(r.why); renderTree(); return; }
