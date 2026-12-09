@@ -20174,7 +20174,17 @@ function lighting(G, t) {
   light(m.portal.x, m.portal.y - 8, 34, 0.8);
   if (m.stairs && !m.stairs.hidden) light(m.stairs.x, m.stairs.y, 22, 0.6);
   for (const z of G.zones) light(z.x, z.y, z.rad + 16, 0.7);
-  for (const n of G.ents) { if (n.k === 'ball') light(n.x, n.y - 10, 30, 0.8); else if (n.k === 'tornado') light(n.x, n.y - 14, 40, 0.5); else if (n.k === 'judge') light(n.x, n.y, n.rad + 20, n.t >= n.delay ? 0.9 : 0.35); else if (n.k === 'grasp') light(n.x, n.y, n.rad, 0.25); else if (n.k === 'zero') light(n.x, n.y, n.rad, 0.6 * (1 - n.t / n.life)); else if (n.k === 'fist' && n.t >= n.delay) light(n.x, n.y, n.rad + 20, 0.5); else if (n.k === 'skel') light(n.x, n.y - 6, 16, 0.25); }
+  for (const n of G.ents) { if (n.k === 'ball') light(n.x, n.y - 10, 30, 0.8); else if (n.k === 'tornado') light(n.x, n.y - 14, 40, 0.5); else if (n.k === 'judge') light(n.x, n.y, n.rad + 20, n.t >= n.delay ? 0.9 : 0.35); else if (n.k === 'grasp') light(n.x, n.y, n.rad, 0.25); else if (n.k === 'zero') light(n.x, n.y, n.rad, 0.6 * (1 - n.t / n.life)); else if (n.k === 'fist' && n.t >= n.delay) light(n.x, n.y, n.rad + 20, 0.5); else if (n.k === 'skel') light(n.x, n.y - 6, 16, 0.25); else if (n.k === 'art') {   // 마검사 3차 3종은 연출 자체가 국소 광원이에요
+    if (n.art === 'reqArc') light(n.x + Math.cos(n.a || 0) * Math.min(n.len || 60, 80) * 0.5, n.y - 8 + Math.sin(n.a || 0) * Math.min(n.len || 60, 80) * 0.5, 78, 0.85);
+    else if (n.art === 'reqBoom') light(n.x, n.y - 8, (n.r || 46) + 18, 0.85);
+    else if (n.art === 'reqPillar') light(n.x, n.y - 30, (n.r || 48) * 2.1, 0.95);
+    else if (n.art === 'iceSword') light(n.x, n.y - 24, 56, 0.75);
+    else if (n.art === 'iceDominion') light(n.x, n.y, (n.r || 110) * 0.85, 0.5);
+    else if (n.art === 'iceStorm') light(n.x, n.y, (n.r || 110) * 0.85, 0.7);
+    else if (n.art === 'stormCloud') light(n.x, n.y - 74, 84, 0.55);
+    else if (n.art === 'boltStrike') light(n.x, n.y - 20, 48, 0.9);
+    else if (n.art === 'elecStorm') light(n.x, n.y, (n.r || 120) * 0.75, 0.85);
+  } }
   for (const b of G.bolts) { const e = b.pts[b.pts.length - 1]; light(e[0], e[1], 36, 0.8); }
   for (const b of G.beams) light((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2 + 8, 60, 0.7);
   for (const h of G.hz) if (!h.done) light(h.x, h.y, (h.r || 30) + 10, 0.25);
