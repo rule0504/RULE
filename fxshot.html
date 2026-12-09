@@ -17401,66 +17401,66 @@ function drawShot(s, t) {
   }
 }
 function drawMeteor(s) {
-  // 1단계(0~0.5초): 거친 불꽃을 휘감은 대형 운석 진입 → 2단계(0.75초): 사방으로 솟구치는 불길과 불티 → 3단계: 착탄 폭발
-  const T = s.life || 0.9, el = Math.max(0, T - s.t), prog = Math.min(1, s.t / T);
-  const z = (1 - prog) * (1 - prog) * 170 + 10, x = s.x + (1 - prog) * 56, y = s.y - z;
-  const pre = s.t / T;   // 착탄 직전일수록 1
-  const ux = 0.33, uy = -0.944, L = 30 + pre * 16;
-  // ── 꼬리: 5겹 빛꼬리(암적 → 주홍 → 주황 → 노랑 → 백색 심)
-  const tail = (ww, cc, al, len) => {
-    const X = q(x - camX), Y = q(y - camY), px = -uy * ww, py = ux * ww;
-    ctx.fillStyle = cc; ctx.globalAlpha = al;
-    ctx.beginPath(); ctx.moveTo(X + px, Y + py); ctx.lineTo(X + ux * len, Y + uy * len); ctx.lineTo(X - px, Y - py); ctx.closePath(); ctx.fill();
-  };
-  tail(9.5, '#a8301a', 0.2, L * 1.15); tail(6.0, '#e2462c', 0.4, L); tail(3.8, '#ff8a2a', 0.62, L * 0.9); tail(1.7, '#ffd166', 0.88, L * 0.72); tail(0.7, '#fff6c8', 0.95, L * 0.5);
-  // 꼬리를 따라 흩어지는 불티(사각 점 대신 ✦·빛줄기)
-  ctx.globalAlpha = 0.7;
-  for (let i = 1; i <= 6; i++) { const f2 = i / 6, sz = Math.max(0.7, 2.4 - i * 0.3); FXQ.spark(q(x - camX) + ux * f2 * L * 1.1, q(y - camY) + uy * f2 * L * 1.1, Math.atan2(uy, ux) + 3.14, 5, sz * 0.6, i < 3 ? '#fff6c8' : i < 5 ? '#ffd166' : '#ff8a2a', 0.8 - f2 * 0.5); }
-  // ── 운석 본체: 울퉁불퉁한 바위 + 거친 불꽃 왕관
-  const R0 = 9 + pre * 2.4, X = q(x - camX), Y = q(y - camY);
-  ctx.globalAlpha = 0.5; FXQ.glow(X, Y, R0 * 2.4, '#ff8a2a', 0.25);
-  // 거친 불꽃 혀: 뒤·옆으로 갈라져 타오르는 9갈래(꽃잎이 아니라 휘어진 빛줄기)
-  // 불꽃 혀는 뒤·위쪽으로만(앞쪽은 타지 않아요) — 대기권을 뚫고 오는 혜성 머리
-  const tongues = [[-2.55, 1.25], [-2.05, 1.55], [-1.55, 1.7], [-1.05, 1.45], [-0.55, 1.15], [2.75, 0.85]];
-  for (let i = 0; i < tongues.length; i++) {
-    const [base2, len2] = tongues[i], wob = Math.sin(s.t * 20 + i * 1.9) * 0.16;
-    const a0 = base2 + wob, L2 = R0 * len2 * (1 + pre * 0.3);
-    const bx0 = X + Math.cos(a0) * R0 * 0.5, by0 = Y + Math.sin(a0) * R0 * 0.5;
-    const pts2 = [];
-    for (let j = 0; j <= 4; j++) { const f = j / 4, aa = a0 + Math.sin(f * 2.4 + i * 1.3) * 0.16; pts2.push([bx0 + Math.cos(aa) * L2 * f, by0 + Math.sin(aa) * L2 * f - f * f * R0 * 0.18]); }
-    FXQ.band(pts2, f => R0 * 0.24 * (1 - f * 0.8), [[1.8, '#c8432a', 0.35], [0.9, '#ff8a2a', 0.7], [0.3, '#ffd166', 0.8]]);
+  // 1단계(0~0.5초): 거친 불꽃을 휘감은 대형 운석 진입 · 2단계(0.75초): 사방으로 솟구치는 불길과 불티 · 3단계(0.9초): 화염 대폭발(착탄)
+  const T = s.life || 0.9, prog = Math.min(1, s.t / T), pre = prog;
+  const z = (1 - prog) * (1 - prog) * 170 + 8, x = s.x + (1 - prog) * 56, y = s.y - z;
+  const X = q(x - camX), Y = q(y - camY), R0 = 9 + pre * 2.2;
+  if (X < -160 || Y < -320 || X > VW + 160 || Y > VH + 160) return;
+  const ux = 0.34, uy = -0.94;   // 꼬리는 진행 반대(오른쪽 위)로
+  // ── 꼬리: 흔들리는 3겹 빛줄기 + 갈라지는 불꽃 갈래
+  const tailPts = [];
+  for (let i = 0; i <= 7; i++) { const f = i / 7, d = f * (54 + pre * 26); tailPts.push([X + ux * d + Math.sin(f * 4.2 + s.t * 9) * (1 - f) * 3.2, Y + uy * d - f * f * 6]); }
+  FXQ.band(tailPts, f => (2.2 + 7.4 * (1 - f)) * (0.7 + pre * 0.3), [[2.6, '#a8301a', 0.4], [1.5, '#ff8a2a', 0.75], [0.7, '#ffd166', 0.9], [0.22, '#fff6c8', 0.9]]);
+  for (const sg of [-0.42, 0.34]) {
+    const p2 = tailPts.map((p, i) => { const f = i / 7; return [p[0] + sg * f * 22, p[1] - sg * f * 8]; });
+    FXQ.band(p2, f => 2.4 * (1 - f) + 0.3, [[1.6, '#c8432a', 0.35], [0.6, '#ffd166', 0.45]]);
   }
-  ctx.globalAlpha = 1;
-  // 울퉁불퉁한 대형 바위: 11각 다각형 + 크레이터 + 갈라진 불빛
-  ctx.globalAlpha = 1;
+  for (let i = 1; i <= 5; i++) {   // 꼬리를 따라 흩어지는 불티(✦)
+    const f = i / 5, d = f * (58 + pre * 26);
+    FXQ.star(X + ux * d + Math.sin(f * 4 + s.t * 7) * 5, Y + uy * d - f * f * 6, 1.8 + (1 - f) * 1.6, { a: 0.8 * (1 - f * 0.5), c1: '#fff6c8', c2: '#ffd166', n: 4, rot: i + s.t * 4 });
+  }
+  // ── 울퉁불퉁한 대형 바위(11각) + 갈라진 용암 빛
   const rockPts = (rr, jt) => { const arr = []; for (let i = 0; i < 11; i++) { const a = i * 0.571 + 0.3, k2 = rr * (1 + Math.sin(i * 2.7 + 1.3) * jt); arr.push([X + Math.cos(a) * k2, Y + Math.sin(a) * k2 * 0.96]); } return arr; };
-  ctx.fillStyle = '#3a2a22'; ctx.beginPath(); rockPts(R0 * 1.16, 0.1).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#6a4c3c'; ctx.beginPath(); rockPts(R0 * 1.0, 0.13).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#8a6a52'; ctx.beginPath(); rockPts(R0 * 0.7, 0.16).forEach((p, i) => i ? ctx.lineTo(p[0] - R0 * 0.16, p[1] - R0 * 0.2) : ctx.moveTo(p[0] - R0 * 0.16, p[1] - R0 * 0.2)); ctx.closePath(); ctx.fill();
-  ctx.globalAlpha = 0.9; ctx.fillStyle = '#2e2018';
-  ctx.beginPath(); ctx.arc(X - R0 * 0.34, Y + R0 * 0.24, R0 * 0.3, 0, 6.283); ctx.fill();
-  ctx.beginPath(); ctx.arc(X + R0 * 0.3, Y + R0 * 0.36, R0 * 0.18, 0, 6.283); ctx.fill();
-  ctx.globalAlpha = 0.95; ctx.strokeStyle = '#ff8a2a'; ctx.lineWidth = 1.6;
-  ctx.beginPath(); ctx.moveTo(X - R0 * 0.5, Y + R0 * 0.05); ctx.lineTo(X - R0 * 0.18, Y - R0 * 0.3); ctx.lineTo(X + R0 * 0.12, Y - R0 * 0.12); ctx.lineTo(X + R0 * 0.5, Y - R0 * 0.46); ctx.stroke();
-  ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 0.8; ctx.stroke();
+  const path = (arr) => { ctx.beginPath(); arr.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+  ctx.globalAlpha = 0.55; FXQ.glow(X, Y, R0 * 2.2, '#ff8a2a', 0.3);
+  ctx.globalAlpha = 1; ctx.fillStyle = '#2a1c16'; path(rockPts(R0 * 1.14, 0.11)); ctx.fill();
+  ctx.fillStyle = '#6a4c3c'; path(rockPts(R0 * 0.98, 0.13)); ctx.fill();
+  ctx.fillStyle = '#9a7658'; path(rockPts(R0 * 0.64, 0.16)); ctx.fill();
+  ctx.globalAlpha = 0.85; ctx.fillStyle = '#2e2018';
+  ctx.beginPath(); ctx.arc(X - R0 * 0.3, Y + R0 * 0.22, R0 * 0.26, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(X + R0 * 0.28, Y + R0 * 0.34, R0 * 0.15, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 0.95; ctx.strokeStyle = '#ff8a2a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(X - R0 * 0.5, Y + R0 * 0.02); ctx.lineTo(X - R0 * 0.16, Y - R0 * 0.3); ctx.lineTo(X + R0 * 0.12, Y - R0 * 0.1); ctx.lineTo(X + R0 * 0.48, Y - R0 * 0.42); ctx.stroke();
+  ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 0.7; ctx.stroke();
   ctx.globalAlpha = 1;
-  // 앞쪽 가장자리를 물고 있는 밝은 불꽃 테
-  FXQ.band(FXQ.seg(X - R0 * 0.9, Y - R0 * 0.55, X + R0 * 0.95, Y - R0 * 0.75, 6), f => R0 * 0.16 * Math.sin(Math.PI * Math.min(1, 0.12 + f)), [[2, '#ff8a2a', 0.5], [1, '#ffd166', 0.8], [0.3, '#fff6c8', 0.9]]);
+  // ── 바위를 감싸 휘감는 불꽃 갈래(불꽃 혀): 타원 덩어리를 겹쳐 부드러운 불길로
+  const lobe = (a0, L, wid, al) => {
+    for (let i = 0; i < 5; i++) {
+      const f = i / 4, aa = a0 + Math.sin(f * 2.2 + s.t * 8 + a0) * 0.26;
+      const px = X + Math.cos(aa) * (R0 * 0.45 + L * f), py = Y + Math.sin(aa) * (R0 * 0.45 + L * f) - f * f * R0 * 0.26;
+      const w = wid * (1 - f * 0.62) * (0.9 + Math.sin(s.t * 16 + i + a0) * 0.14);
+      ctx.globalAlpha = al * (1 - f * 0.3);
+      ctx.fillStyle = f < 0.3 ? '#fff2c0' : f < 0.62 ? '#ffd166' : f < 0.85 ? '#ff8a2a' : '#e2462c';
+      ctx.beginPath(); ctx.ellipse(px, py, w, w * 0.78, aa, 0, 6.283); ctx.fill();
+    }
+  };
+  lobe(-2.5, R0 * 1.15, R0 * 0.44, 0.8); lobe(-1.95, R0 * 1.5, R0 * 0.52, 0.9);
+  lobe(-1.35, R0 * 1.7, R0 * 0.56, 0.95); lobe(-0.75, R0 * 1.3, R0 * 0.44, 0.8);
+  lobe(2.65, R0 * 0.9, R0 * 0.3, 0.55);
   ctx.globalAlpha = 1;
-  // ── 2단계: 사방으로 솟구치는 불길 + 위로 뿜는 불티
+  // ── 2단계: 착탄 직전 사방으로 솟구치는 불길 + 위로 뿜는 불티
   if (pre > 0.5) {
     const burst = (pre - 0.5) / 0.5;
-    for (let i = 0; i < 10; i++) {
-      const a = -2.6 + i * 0.58 + Math.sin(s.t * 14 + i) * 0.1, L2 = R0 * (1.3 + burst * 1.9) * (0.7 + (i % 3) * 0.2);
-      FXQ.band(FXQ.seg(X + Math.cos(a) * R0 * 0.5, Y + Math.sin(a) * R0 * 0.5, X + Math.cos(a) * L2, Y + Math.sin(a) * L2 * 0.92, 4),
-        f => R0 * 0.22 * (1 - f * 0.7), [[2, '#ff6a2a', 0.35 * burst], [1, '#ffd166', 0.6 * burst], [0.3, '#fff6c8', 0.7 * burst]]);
+    for (let i = 0; i < 8; i++) {
+      const a = -2.85 + i * 0.52 + Math.sin(s.t * 13 + i) * 0.08;
+      lobe(a, R0 * (1.5 + burst * 1.6) * (0.75 + (i % 3) * 0.16), R0 * 0.34 * (0.8 + burst), 0.55 + burst * 0.3);
     }
     for (let i = 0; i < 12; i++) {
-      const a = -2.9 + i * 0.5, ph = ((s.t * 2.6 + i / 12) % 1), rr = R0 * (1.1 + ph * 2.4);
-      ctx.globalAlpha = (1 - ph) * 0.9; FXQ.star(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.9, 2.6 * (1 - ph * 0.5), { a: (1 - ph) * 0.9, c1: '#fff6c8', c2: '#ffd166', n: 4, rot: i });
+      const a = -2.9 + i * 0.5, ph = ((s.t * 2.6 + i / 12) % 1), rr = R0 * (1.1 + ph * 2.6);
+      FXQ.star(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.9, 2.6 * (1 - ph * 0.5), { a: (1 - ph) * 0.9, c1: '#fff6c8', c2: '#ffd166', n: 4, rot: i });
     }
-    ctx.globalAlpha = 1;
   }
+  ctx.globalAlpha = 1;
 }
 // 숫자 — 고운 픽셀 1칸 테두리
 function num(str, wx, wy, col, big) {
