@@ -20523,6 +20523,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       });
     },
     snap() { const R = window.__rpg, G = R.G; G.paused = true; return true; },
+    /* 휴대폰 화면 비율(390×844)로 캔버스를 다시 잡아요 — 실제 폰에서 보는 구도 */
+    phone(on) {
+      const W2 = on ? 390 : 1920, H2 = on ? 844 : 916;
+      try { Object.defineProperty(window, 'innerWidth', { get: () => W2, configurable: true }); Object.defineProperty(window, 'innerHeight', { get: () => H2, configurable: true }); } catch (e) {}
+      const cv = document.getElementById('cv');
+      cv.style.position = 'fixed'; cv.style.left = '0'; cv.style.top = '0';
+      window.__rpg.RD.resize();
+      return window.__rpg.RD.view();
+    },
     wb() {
       const R = window.__rpg, G = R.G, GM = R.GM;
       G.paused = true;
