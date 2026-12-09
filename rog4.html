@@ -23272,7 +23272,10 @@ function drawJ4(n, t) {
       ctx.globalAlpha = fade * 0.7;
       FXQ.band([[bx, by - 4], [X + rx * 0.2, Y + ry * 0.2 - 6]], f2 => 4 * (1 - f2 * 0.7), [[2, col, fade * 0.2], [0.6, '#ffffff', fade * 0.5]]);
     }
-    for (let i = 0; i < 6; i++) FXQ.crescent(X, Y - 8, R * (0.3 + (i % 3) * 0.12), 1.0, R * 0.035, [[col, fade * 0.6], [lit, fade * 0.25]], { rot: i * 1.047 + T * 1.6 });
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.047 + T * 1.5, r0 = R * 0.16, r1 = R * 0.62;
+      FXQ.band([[X + Math.cos(a) * r0, Y - 8 + Math.sin(a) * r0 * 0.62], [X + Math.cos(a) * r1, Y - 8 + Math.sin(a) * r1 * 0.62]], f2 => 4.4 * (1 - f2 * 0.62), [[2.6, col, fade * 0.5], [0.9, '#ffffff', fade * 0.88]]);
+    }
     FXQ.star(X, Y - 8, R * 0.22, { a: fade * 0.75, c1: lit, c2: col, n: 8, rot: T * 2 });
   } else if (A === 'w4dance') {
     ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.62);
@@ -23280,8 +23283,8 @@ function drawJ4(n, t) {
     FXQ.ticks(0, 0, R * 0.92, R * 0.92, 24, T * 0.8, R * 0.1, col, fade * 0.5, 1);
     ctx.restore();
     for (let i = 0; i < 6; i++) {
-      const a = i / 6 * 6.283 + T * 1.6;
-      FXQ.crescent(X + Math.cos(a) * R * 0.42, Y - 8 + Math.sin(a) * R * 0.26, R * 0.3, 0.85, R * 0.03, [[col, fade * 0.8], [lit, fade * 0.25]], { rot: a + 1.57 });
+      const a = i / 6 * 6.283 + T * 1.5, r0 = R * 0.2, r1 = R * 0.7;
+      FXQ.band([[X + Math.cos(a) * r0, Y - 8 + Math.sin(a) * r0 * 0.62], [X + Math.cos(a) * r1, Y - 8 + Math.sin(a) * r1 * 0.62]], f2 => 4.0 * (1 - f2 * 0.6), [[2.4, col, fade * 0.45], [0.8, '#ffffff', fade * 0.85]]);
     }
     ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = lit; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.ellipse(X, Y - 12, R * 1.05, R * 0.85, 0, 0, 6.283); ctx.stroke();
