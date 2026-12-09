@@ -17445,14 +17445,22 @@ function drawMeteor(s) {
       ctx.beginPath(); ctx.ellipse(px, py, w, w * 0.78, aa, 0, 6.283); ctx.fill();
     }
   };
-  lobe(-2.35, R0 * 1.05, R0 * 0.62, 0.85); lobe(-1.6, R0 * 1.45, R0 * 0.78, 0.95);
-  lobe(-0.85, R0 * 1.15, R0 * 0.6, 0.85); lobe(2.7, R0 * 0.7, R0 * 0.36, 0.55);
-  // 불꽃 끝: 갈래마다 뾰족하게 타오르는 혀
-  for (const [a0, L] of [[-2.3, 1.5], [-1.62, 1.95], [-0.95, 1.5]]) {
-    const aa = a0 + Math.sin(s.t * 17 + a0) * 0.1, ptsF = [];
-    for (let j = 0; j <= 3; j++) { const f = j / 3, ang = aa + Math.sin(f * 2.5 + s.t * 10) * 0.2; ptsF.push([X + Math.cos(ang) * R0 * (0.6 + L * f), Y + Math.sin(ang) * R0 * (0.6 + L * f) - f * f * R0 * 0.4]); }
-    FXQ.band(ptsF, f => R0 * 0.3 * (1 - f * 0.8), [[1.6, '#ff8a2a', 0.6], [0.7, '#ffd166', 0.85], [0.22, '#fff6c8', 0.9]]);
-  }
+  lobe(-2.4, R0 * 0.9, R0 * 0.5, 0.55); lobe(-0.9, R0 * 0.85, R0 * 0.46, 0.5);
+  // 대형 불꽃: 픽셀 블록을 층층이 쌓아 올린 불기둥(붉음 → 주황 → 노랑 → 백색 심)
+  const pixFlame = (bx, by, w0, h0, seed) => {
+    for (const [col, k, al] of [['#e2462c', 1.0, 0.9], ['#ff8a2a', 0.82, 0.95], ['#ffd166', 0.58, 0.95], ['#fff6c8', 0.3, 0.95]]) {
+      ctx.globalAlpha = al;
+      for (let yy = 0; yy < h0 * k; yy += 2) {
+        const f = yy / Math.max(2, h0 * k), w = Math.max(1.4, w0 * (1 - f) * (0.82 + Math.sin(seed + yy * 0.55 + s.t * 11) * 0.18));
+        const ox = Math.sin(seed * 2.3 + yy * 0.3 + s.t * 8) * 1.8;
+        F(bx - w / 2 + ox, by - yy, w, 2.1, col);
+      }
+    }
+  };
+  pixFlame(X + R0 * 0.15, Y - R0 * 0.72, R0 * 1.25, R0 * 2.6, 1.7);
+  pixFlame(X - R0 * 0.95, Y - R0 * 0.45, R0 * 0.95, R0 * 1.9, 3.1);
+  pixFlame(X + R0 * 1.05, Y - R0 * 0.4, R0 * 0.8, R0 * 1.5, 5.2);
+  ctx.globalAlpha = 1;
   ctx.globalAlpha = 1;
   // ── 2단계: 착탄 직전 사방으로 솟구치는 불길 + 위로 뿜는 불티
   if (pre > 0.5) {
