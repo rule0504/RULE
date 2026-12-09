@@ -10588,21 +10588,9 @@ const SHA_CAST = {
         tg, home: 1.5 + (i % 3) * 0.4, el: '부적', col, col2: i % 2 ? '#ffffff' : SHC.gold2, src: 'bufu', rec, status: 'none' });
       G.fx.push({ star: 1, x: p.x + cx * 10, y: p.y - 12 + cy * 10, z: 12, vx: cx * 120, vy: cy * 120, vz: 0, col: i % 2 ? SHC.gold : SHC.red, t: -i * 0.02, life: 0.28, g: 0, sz: 1.6 });
     }
-    // 끝에서 불꽃 초승달이 크게 휘어 나가요
+    // 끝에서 불꽃 초승달이 크게 휘어 나가요(예고 원 없이 연출만)
     const ex = p.x + ax * 132, ey = p.y - 8 + ay * 132;
-    hz({ shape: 'circle', x: ex, y: ey, r: 62, warn: 0.3, after: 0.34, dmg: 0, col: SHC.gold, rec, ally: 1, fx: h => {
-      G.rings.push({ x: h.x, y: h.y, t: 0, life: 0.34, rad: 58, col: SHC.gold });
-      G.rings.push({ x: h.x, y: h.y, t: 0.04, life: 0.26, rad: 30, col: '#ffffff' });
-      for (const sg of [1, -1]) {
-        const th = b + Math.PI / 2 + sg * 0.75;
-        G.beams.push({ k: 'fslash', col: sg > 0 ? SHC.gold : SHC.red, neg: 1, core: 1, x0: h.x - Math.cos(th) * 54, y0: h.y - Math.sin(th) * 38, x1: h.x + Math.cos(th) * 54, y1: h.y + Math.sin(th) * 38, t: 0, life: 0.22, w: 5.5, cur: 6, al: 0.95 });
-      }
-      for (let i = 0; i < 12; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 130; G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: h.x, y: h.y, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 20 + rnd() * 40, col: i % 3 ? SHC.gold : SHC.red, t: 0, life: 0.5, g: 1, sz: 1.5 }); }
-      for (const m of nearM(h.x, h.y, 62)) { credit(rec); hurt(m, e.d(30), { el: '부적', src: 'bufu', kx: m.x - h.x, ky: m.y - h.y, kb: 46, col: SHC.gold }); }
-      G.shake = Math.max(G.shake, 2.4); sfx('slash');
-      G.flash = { x: h.x, y: h.y, t: 0.2, r: 62 };
-      word(h.x, h.y - 26, '부적 회오리!', SHC.gold);
-    } });
+    G.ents.push({ k: 'shacrescent', x: ex, y: ey, a: b, t: 0, life: 0.72, delay: 0.26, dmg: e.d(30), rad: 62, rec, done: 0 });
     G.p.castT = 0.2;
   },
   // ── 음양 조율: 금방울 울림 + 버프 ──
@@ -11285,6 +11273,19 @@ function updEnts(dt) {
         n.boom = 1;
         bigBoom(n.x, n.y, n.rad, n.dmg * 3, 'phys', '#ffd166', 'finale', n.rec, { kb: 110, stun: 0.8, shake: 10 });
         word(n.x, n.y - 36, '그랜드 피날레!', '#ffd166');
+      }
+    } else if (n.k === 'shacrescent') {
+      // 부적 회오리 마무리: 불꽃 초승달 두 겹이 크게 휘어 나가요
+      if (!n.done && n.t >= n.delay) {
+        n.done = 1;
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.34, rad: n.rad, col: '#ffd166' });
+        G.rings.push({ x: n.x, y: n.y, t: 0.04, life: 0.26, rad: n.rad * 0.5, col: '#ffffff' });
+        for (const sg of [1, -1]) { const th = n.a + Math.PI / 2 + sg * 0.75; G.beams.push({ k: 'fslash', col: sg > 0 ? '#ffd166' : '#e8404f', neg: 1, core: 1, x0: n.x - Math.cos(th) * n.rad * 0.9, y0: n.y - Math.sin(th) * n.rad * 0.6, x1: n.x + Math.cos(th) * n.rad * 0.9, y1: n.y + Math.sin(th) * n.rad * 0.6, t: 0, life: 0.22, w: 5.5, cur: 6, al: 0.95 }); }
+        for (let i = 0; i < 12; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 130; G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: n.x, y: n.y, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 20 + rnd() * 40, col: i % 3 ? '#ffd166' : '#e8404f', t: 0, life: 0.5, g: 1, sz: 1.5 }); }
+        for (const m of near(n.x, n.y, n.rad)) { credit(n.rec); hurt(m, n.dmg, { el: '부적', src: 'bufu', kx: m.x - n.x, ky: m.y - n.y, kb: 46, col: '#ffd166' }); }
+        G.shake = Math.max(G.shake, 2.4); sfx('slash');
+        G.flash = { x: n.x, y: n.y, t: 0.2, r: n.rad };
+        word(n.x, n.y - 26, '부적 회오리!', '#ffd166');
       }
     } else if (n.k === 'shadoll') {
       // 짚인형 결박: 둘레 적을 사슬로 묶어 계속 아프게 하고 방어를 깎아요
@@ -20772,6 +20773,21 @@ function sumDrawEnt(n, t) {
 function drawEntAir(n, t) {
   if (SD_KINDS[n.k] || SD_ENT[n.k]) { sumDrawEnt(n, t); return; }
   if (n.k === 'art') { drawArt(n, t, 0); return; }
+  if (n.k === 'shacrescent') {   // 불꽃 초승달 두 겹
+    const k = Math.max(0, (n.t - n.delay) / 0.4); if (k <= 0) return;
+    const fade = Math.max(0, 1 - k), X = q(n.x - camX), Y = q(n.y - camY), R = n.rad * (0.72 + 0.5 * Math.min(1, k * 1.6));
+    ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.66); ctx.rotate(n.a);
+    for (const [sg, col] of [[1, '#ffd166'], [-1, '#e8404f']]) {
+      ctx.save(); ctx.rotate(sg * 0.85); ctx.scale(1, sg > 0 ? 1 : -0.8);
+      for (let i = 0; i < 14; i++) { const f = i / 13, w = Math.sin(Math.PI * f) * R * 0.2; ctx.globalAlpha = fade * (0.4 + 0.5 * Math.sin(Math.PI * f)); ctx.fillStyle = col; ctx.fillRect(R * (0.35 + f * 0.6), -w, R * 0.12, w * 2); }
+      ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, R * 0.92, -0.9, 0.9); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    ctx.globalAlpha = fade * 0.9; FXQ.ring(X, Y, R * 0.95, R * 0.62, '#fff2b0', 1.4, fade * 0.7);
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 + n.t * 6; F(n.x + Math.cos(a) * R * 0.7, n.y + Math.sin(a) * R * 0.45, 1.4, 1.4, i % 2 ? '#ffd166' : '#ffffff'); }
+    ctx.globalAlpha = 1; return;
+  }
   if (n.k === 'shadoll') {   // 짚인형 + 사슬 + 못
     const fade = Math.min(1, n.t / 0.2, (n.life - n.t) / 0.4) || 0; if (fade <= 0) return;
     if (n.links) for (const m of n.links) shaChain(m.x, m.y - 10, n.x, n.y - 12, '#ff7a92', fade * 0.75, n.t * 1.6);
