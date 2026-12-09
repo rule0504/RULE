@@ -28218,7 +28218,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 /* 교황 촬영 도우미 */
-window.__CAPVER = 'cap-4';
+window.__CAPVER = 'cap-5';
 window.__cap = {
   R() { return window.__rpg; },
   hideUI() {
@@ -28340,6 +28340,46 @@ window.__cap = {
     x.fillStyle = '#9a94c8'; x.font = '14px Galmuri11, sans-serif';
     x.fillText('사제 4차 교황: 각 신 대성당의 제단에서 레벨 100 · 지하 70층 클리어 후 즉위', 16, 56);
     return { w: W, h: H };
+  },
+  /* 교황복 9종 시트: 게임 캐릭터 렌더러로 그린 9신 교황복(서기·시전) + 관 확대 */
+  vest() {
+    const R = window.__rpg, CH = R.CH, D = R.D;
+    const GODS = ['aurela', 'asteron', 'lyra', 'nahgar', 'pesta', 'sargas', 'veratia', 'tana', 'ursa'];
+    const cw = 208, chh = 360, cols = 5, rows = 2;
+    const c = document.createElement('canvas'); c.id = 'vestshot';
+    c.width = cols * cw; c.height = rows * chh + 64;
+    c.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#0c0a16';
+    document.body.appendChild(c);
+    const o = c.getContext('2d'); o.imageSmoothingEnabled = false;
+    o.fillStyle = '#0c0a16'; o.fillRect(0, 0, c.width, c.height);
+    o.fillStyle = '#fff2c8'; o.font = 'bold 24px Galmuri11, sans-serif'; o.textAlign = 'left';
+    o.fillText('👑 사제 4차 교황 — 9신별 고유 교황복(목사 복장 도트)', 18, 40);
+    o.fillStyle = '#9a94c8'; o.font = '15px Galmuri11, sans-serif';
+    o.fillText('왼쪽: 서기 · 오른쪽: 시전 · 위: 관 확대 — 신마다 관·예복·장식이 달라요', 18, 60);
+    GODS.forEach(function (g, i) {
+      const lk = CH.lookStr({ o: CH.VEST_O, hs: 0, h: -1, c: -1, e: -1, w: g, pr: 1 });
+      const fr = CH.get('luna', 0, 'f', lk);
+      const cx = (i % cols) * cw + 6, cy = Math.floor(i / cols) * chh + 76;
+      o.fillStyle = 'rgba(255,255,255,.03)'; o.fillRect(cx, cy, cw - 12, chh - 12);
+      o.strokeStyle = D.GODS[g].c; o.lineWidth = 1.5; o.strokeRect(cx + 1, cy + 1, cw - 14, chh - 14);
+      // 서기 · 시전
+      o.drawImage(fr.r[0], cx + 22, cy + 96, 120, 144);
+      o.drawImage(fr.r[6], cx + 96, cy + 96, 120, 144);
+      // 관 확대(머리 부분)
+      o.drawImage(fr.r[0], 8, 2, 26, 26, cx + 74, cy + 26, 78, 78);
+      o.strokeStyle = 'rgba(255,240,180,.35)'; o.lineWidth = 1; o.strokeRect(cx + 74, cy + 26, 78, 78);
+      o.fillStyle = '#ffe08a'; o.font = 'bold 17px Galmuri11, sans-serif'; o.textAlign = 'left';
+      o.fillText(D.GODS[g].ic + ' ' + D.GODS[g].n, cx + 12, cy + 22);
+      o.fillStyle = '#cfc8e8'; o.font = '13px Galmuri11, sans-serif';
+      o.fillText(D.PRI_SKIN && D.GODS[g].n ? '' : '', cx + 12, cy + 250);
+      const SUB = ['태양 후광 삼중관', '십자관·푸른 망토', '장미 화관·분홍 예복', '눈알 촉수관·심연 로브', '역병 마스크관·청동 로브', '핏빛 가시관·진홍 예복', '주사위 성좌관·은청 로브', '해골 브로치관·흑요 망토', '야수 뿔관·털 망토'][i];
+      o.fillText(SUB, cx + 12, cy + 268);
+      o.fillStyle = D.GODS[g].c; o.fillText(CH.POPE_ROBE[g].crown + ' · ' + CH.POPE_ROBE[g].sym, cx + 12, cy + 290);
+      o.textAlign = 'center'; o.fillStyle = '#fff6d0'; o.font = 'bold 15px Galmuri11, sans-serif';
+      o.fillText(D.SUB4[g], cx + cw / 2 - 6, cy + 320);
+      o.textAlign = 'left';
+    });
+    return { w: c.width, h: c.height };
   },
   /* 교황복 9종 + 스킬 시트를 캔버스 한 장에 모아요 */
   sheet(part) {
