@@ -1020,6 +1020,9 @@ const ICONS = {
   starglyph(p) { p.disc(8, 8, 6.6, '#1b2a55'); p.disc(8, 8, 5.2, '#26397c'); p.line(3, 10, 8, 4, '#bfeaff'); p.line(8, 4, 13, 9, '#bfeaff'); p.line(13, 9, 6, 6, '#8fd0ff'); p.line(6, 6, 3, 10, '#8fd0ff'); for (const [x, y] of [[3, 10], [8, 4], [13, 9], [6, 6], [10, 12], [12, 4]]) { p.set(x, y, '#ffffff'); p.set(x + 1, y, '#8fd0ff'); } p.outline(OUT); },
   spaceimpact(p) { p.rect(1, 6, 14, 3, '#0a1024'); p.line(0, 8, 15, 8, '#7fd0ff'); p.line(2, 6, 13, 10, '#eaf6ff'); for (const [x, y] of [[4, 4], [9, 3], [13, 5], [4, 11], [11, 12], [7, 13]]) { p.set(x, y, '#ffffff'); p.set(x + 1, y, '#9fd8ff'); } p.line(4, 13, 13, 2, '#bfeaff'); p.set(8, 8, '#ffffff'); p.outline(OUT); },
   icefield(p) { p.ell(8, 11, 6, 2.6, '#2a6a9a'); p.ell(8, 11, 4, 1.4, '#bfeaff'); for (let i = 0; i < 6; i++) { const a = i * 1.047 - 0.5; p.line(8, 6, Math.round(8 + Math.cos(a) * 5), Math.round(6 + Math.sin(a) * 5), i % 2 ? '#ffffff' : '#bfeaff'); } p.disc(8, 6, 1.3, '#ffffff'); p.line(2, 7, 4, 5, '#8fd8ff'); p.line(14, 7, 12, 5, '#8fd8ff'); p.outline(OUT); },
+  requiem(p) { p.rect(1, 3, 4, 1, '#ffd166'); p.rect(0, 6, 5, 1, '#ff8a2a'); p.rect(1, 11, 4, 1, '#ffd166'); for (let i = 0; i < 9; i++) { const a = -1.05 + i * 0.27; p.set(Math.round(8 + Math.cos(a) * 5.6), Math.round(9 + Math.sin(a) * 5.6), i < 3 ? '#ffd166' : i < 6 ? '#ff9a2a' : '#ffffff'); } p.set(8, 9, '#fff2c0'); p.set(9, 13, '#ff5a12'); p.set(9, 12, '#ffd166'); p.outline(OUT); },
+  icedom(p) { p.ell(8, 13, 6, 2, '#1a4a6e'); for (let i = 0; i < 6; i++) { const a = i * 1.047; p.set(Math.round(8 + Math.cos(a) * 5), Math.round(13 + Math.sin(a) * 1.6), i % 2 ? '#ffffff' : '#8fe4ff'); } p.rect(7, 1, 2, 9, '#cfefff'); p.rect(7, 1, 1, 9, '#ffffff'); p.rect(4, 3, 8, 1, '#7fd0ff'); p.set(7, 10, '#7fd0ff'); p.set(8, 10, '#7fd0ff'); p.set(8, 4, '#8fe4ff'); p.set(8, 6, '#8fe4ff'); p.outline(OUT); },
+  lstorm(p) { p.ell(8, 4, 6, 2.6, '#3a3158'); p.ell(6, 3, 3.4, 2, '#2e2846'); p.ell(11, 3, 3, 1.8, '#4a3f68'); p.line(7, 6, 9, 9, '#ffe14a'); p.line(9, 9, 7, 11, '#fff6b0'); p.line(7, 11, 8, 14, '#ffe14a'); p.ell(8, 14, 5, 1.4, '#fff6b0'); p.set(4, 8, '#d8e4ff'); p.set(12, 9, '#d8e4ff'); p.outline(OUT); },
   firezone(p) { p.rect(1, 13, 14, 2, '#7a3b2a'); [[4, 12, 4], [8, 12, 6], [12, 12, 4]].forEach(([x, y, h]) => { for (let j = 0; j < h; j++) { const w = Math.max(1, Math.round((h - j) / 2)); p.rect(x - Math.floor(w / 2), y - j, w, 1, j > h * 0.5 ? '#ffd166' : '#ff8a2a'); } p.set(x, y - 1, '#fff2b0'); }); p.outline(OUT); },
   // ---------- 전사 기술 ----------
   slash(p) { for (let i = 0; i < 9; i++) p.rect(3 + i, 11 - i, 2, 2, '#d8e4f0'); p.line(4, 12, 12, 4, '#ffffff'); p.rect(2, 12, 3, 1, '#c8a040'); p.rect(3, 11, 1, 3, '#c8a040'); p.line(1, 15, 2, 13, '#6a4a2a'); for (let a = 0; a < 7; a++) p.set(Math.round(8 + Math.cos(-0.6 + a * 0.35) * 7), Math.round(8 + Math.sin(-0.6 + a * 0.35) * 7), '#bfeaff'); p.outline(OUT); },
@@ -3879,7 +3882,7 @@ const NEW_JOBS = {
   // ── 전사 ──
   magblade: { n: '마검사', ic: '🗡️', col: 23, war: 1, rt: 'mag', c: '#ffb347', d: '검에 마력을 새겨 베는 전사. 칼날마다 불꽃과 별빛이 따라붙어요.', perk: '기술 피해 +12% · 마나 회복 +30% · 마검을 끼면 피해 +10% · 레벨 30에 룬블레이드로 2차 전직 · 투지 폭발은 마검 공명', elem: { 검: 0.12 }, mpRegen: 0.3 },
   rune:     { n: '룬블레이드', ic: '📜', col: 23, war: 1, rt: 'mag', c: '#ffd166', from: 'magblade', who: '마검사', spell: 'thunderblade', d: '검날에 룬을 새겨 넣는 검사. 룬이 터질 때마다 공간이 갈라져요.', perk: '기술 피해 +18% · 스페이스 임팩트 · 마검 피해 +15% · 레벨 50에 아크블레이드로 3차 전직' },
-  arcblade: { n: '아크블레이드', ic: '⚔️', col: 23, war: 1, rt: 'mag', c: '#fff2b0', from: 'rune', who: '룬블레이드', spell: 'aurorasword', d: '오로라를 칼날에 두른 검성. 한 번의 횡베기로 세계가 갈라져요.', perk: '기술 피해 +20% 더 · 오로라 소드 · 마검 피해 +20%' },
+  arcblade: { n: '아크블레이드', ic: '⚔️', col: 23, war: 1, rt: 'mag', c: '#fff2b0', from: 'rune', who: '룬블레이드', spell: 'aurorasword', d: '오로라와 룬을 칼날에 두른 검성. 한 번의 횡베기로 세계가 갈라지고, 전장을 불·얼음·번개로 덮어요.', perk: '기술 피해 +20% 더 · 오로라 소드 · 폭렬 레퀴엠 · 아이스 도미니언 · 라이트닝 스톰 · 마검 피해 +20%' },
   spear:    { n: '창술사', ic: '🔱', col: 24, war: 1, rt: 'spear', c: '#9ad0ff', d: '장창 하나로 찌르고 도약하는 전사. 사거리가 길어 먼저 닿아요.', perk: '기술 피해 +10% · 장창 사거리 +15% · 찌르기 관통 · 레벨 30에 용기사로 2차 전직 · 투지 폭발은 용의 기세' },
   dragoon:  { n: '용기사', ic: '🐉', col: 24, war: 1, rt: 'spear', c: '#bfe0ff', from: 'spear', who: '창술사', spell: 'dragonleap', d: '용의 도약으로 하늘을 가르는 창기사. 착지점이 폭발해요.', perk: '기술 피해 +18% · 용의 도약 · 기절 +30% · 레벨 50에 창성으로 3차 전직', stunMul: 1.3 },
   changsung: { n: '창성', ic: '🌌', col: 24, war: 1, rt: 'spear', c: '#e0f0ff', from: 'dragoon', who: '용기사', spell: 'changsung', d: '하늘에서 창비가 쏟아지는 경지. 창 하나가 별 하나예요.', perk: '기술 피해 +20% 더 · 창천멸살 · 기절 +40%', stunMul: 1.4 },
@@ -3990,6 +3993,18 @@ const NSK = {
     cost: [52, 56, 60, 64, 68], cd: [30, 29, 28, 27, 26], dmg: [42, 49, 57, 67, 78], len: [240, 255, 270, 285, 300],
     d: '오로라 빛을 칼날에 감아 세계를 가로로 베어요. 빛의 띠가 지나간 자리는 오래 남아요. (아크블레이드 전용)',
     st: (l, e) => { const s = SKILLS.aurorasword; return [`피해 ${e.d(s.dmg[l])}`, `사거리 ${s.len[l]}`, '오로라 잔류']; } },
+  requiem: { n: '폭렬 레퀴엠', el: '검', ic: 'requiem', col: 23, row: 6, war: 1, job3: 'arcblade', ult: 1, max: 5, req: ['thunderblade', 2], vl: 36,
+    cost: [56, 60, 64, 68, 72], cd: [30, 29, 28, 27, 26], dmg: [58, 68, 79, 92, 107], len: [228, 244, 260, 276, 292], rad: [42, 46, 50, 54, 58], burn: [4, 4.4, 4.8, 5.2, 5.6], cnt: [5, 6, 7, 8, 9],
+    d: '전장을 뒤덮는 거대한 활형 불꽃 참격을 쏘아요. 참격이 지나간 자리마다 궤적을 따라 연쇄 대폭발이 터지고, 끝 지점에는 진혼의 거대 불꽃 기둥이 솟구쳐요. (아크블레이드 전용)',
+    st: (l, e) => { const s = SKILLS.requiem; return [`참격 ${e.d(s.dmg[l])}`, `연쇄 ${s.cnt[l]}폭발 × ${e.d(s.dmg[l] * 0.34)}`, `불꽃 기둥 · 잔화 ${s.burn[l]}초`]; } },
+  icedominion: { n: '아이스 도미니언', el: '검', ic: 'icedom', col: 23, row: 6, war: 1, job3: 'arcblade', ult: 1, max: 5, req: ['thunderblade', 2], vl: 36,
+    cost: [58, 62, 66, 70, 74], cd: [32, 31, 30, 29, 28], dmg: [40, 47, 55, 65, 77], rad: [94, 104, 114, 124, 136], frz: [1.4, 1.55, 1.7, 1.85, 2], cnt: [10, 12, 14, 16, 18], dur: [2.3, 2.4, 2.5, 2.6, 2.7],
+    d: '룬을 새긴 거대 얼음 대검을 지면에 꽂아 광역 얼음 영역을 펼쳐요. 안의 적은 동결되고, 넓어진 영역 전체에 고밀도 얼음 참격 폭풍이 빗발쳐요. (아크블레이드 전용)',
+    st: (l, e) => { const s = SKILLS.icedominion; return [`영역 반경 ${s.rad[l]}`, `동결 ${s.frz[l]}초 · ${s.dur[l]}초 지속`, `참격 폭풍 ${s.cnt[l]}연 × ${e.d(s.dmg[l] * 0.22)}`]; } },
+  lightningstorm: { n: '라이트닝 스톰', el: '검', ic: 'lstorm', col: 23, row: 6, war: 1, job3: 'arcblade', ult: 1, max: 5, req: ['thunderblade', 2], vl: 36,
+    cost: [54, 58, 62, 66, 70], cd: [28, 27, 26, 25, 24], dmg: [46, 54, 64, 75, 88], rad: [104, 116, 128, 140, 154], cnt: [9, 10, 12, 14, 16],
+    d: '상공에 거대 뇌운 폭풍우를 불러와 무수한 번개 낙뢰를 퍼부어요. 낙뢰 지점들이 전기로 이어지며 전자기 폭풍과 연쇄 감전이 터져요. (아크블레이드 전용)',
+    st: (l, e) => { const s = SKILLS.lightningstorm; return [`낙뢰 ${s.cnt[l]}발 × ${e.d(s.dmg[l] * 0.38)}`, `반경 ${s.rad[l]}`, '전자기 폭풍 · 연쇄 감전']; } },
   // ── 창술사 ──
   flashthrust: { n: '섬광찌르기', el: '검', ic: 'flash', col: 24, row: 1, war: 1, rt: 'spear', max: 5, req: null, vl: 2,
     cost: [9, 10, 11, 12, 14], cd: [5, 4.7, 4.4, 4.1, 3.8], dmg: [30, 35, 41, 48, 56], reach: [70, 75, 80, 85, 90],
@@ -10307,6 +10322,192 @@ function updEnts(dt) {
         for (let i = 0; i < 26; i++) { const a2 = rnd() * 6.283, v = 60 + rnd() * 120; G.fx.push({ x: n.x + Math.cos(a2) * n.rad * 0.5, y: n.y + Math.sin(a2) * n.rad * 0.35, z: 4, vx: Math.cos(a2) * v, vy: Math.sin(a2) * v * 0.5, vz: 40 + rnd() * 70, col: i % 3 ? '#bfeaff' : '#ffffff', t: 0, life: 0.6, g: 1, sz: 1.8 }); }
         G.shake = 9; sfx('frost');
       }
+
+    } else if (n.k === 'requiem') {
+      // 1단계: 거대 활형 불꽃 참격이 전장을 가로지르며 관통
+      if (!n.fired && n.t >= 0.18) {
+        n.fired = 1;
+        G.ents.push({ k: 'art', art: 'reqArc', x: n.x, y: n.y, a: n.b, len: n.len, t: 0, life: 0.7 });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          const f2 = ((m.x - n.x) * n.ax + ((m.y - 8) - (n.y - 8)) * n.ay) / (n.len || 1);
+          if (f2 < -0.03 || f2 > 1.03) continue;
+          const fx2 = Math.max(0, Math.min(1, f2)), cx = n.x + n.ax * n.len * fx2, cy = n.y + n.ay * n.len * fx2;
+          if (Math.hypot(m.x - cx, (m.y - 8) - (cy - 8)) > 18 + m.r) continue;
+          credit(n.rec);
+          hurt(m, n.dmg, { el: 'fire', src: 'requiem', kx: n.ax, ky: n.ay, kb: 90, col: '#ffd166', critPlus: 0.2 });
+          if (!m.dead) applyStatus(m, 'fire', Math.max(1, Math.round(n.dmg * 0.12)), {});
+          word(m.x, m.y - 32, '관통!', '#fff2c0');
+        }
+        G.shake = Math.max(G.shake, 10); G.hitStop = Math.max(G.hitStop || 0, 0.06); sfx('slash');
+      }
+      // 2단계: 참격이 지나간 궤적을 따라 연쇄 대폭발
+      if (n.fired && n.booms < n.cnt && n.t >= 0.36) {
+        if ((n.bt -= dt) <= 0) {
+          n.bt = 0.085; n.booms++;
+          const f2 = 0.16 + 0.78 * (n.booms / n.cnt), bx = n.x + n.ax * n.len * f2, by = n.y + n.ay * n.len * f2;
+          const rr = n.rad * (0.86 + (n.booms % 3) * 0.08);
+          G.ents.push({ k: 'art', art: 'reqBoom', x: bx, y: by, t: 0, life: 0.6, r: rr });
+          G.rings.push({ x: bx, y: by, t: 0, life: 0.36, rad: rr * 0.9, col: '#ff8a2a' });
+          G.rings.push({ x: bx, y: by, t: 0.03, life: 0.28, rad: rr * 0.5, col: '#fff2b0' });
+          burst(bx, by - 4, 8, '#ffd166', 14, 100, 0.45);
+          for (const m of G.mons) {
+            if (m.dead) continue;
+            if (Math.hypot(m.x - bx, (m.y - by) * 1.2) > rr + m.r) continue;
+            credit(n.rec);
+            hurt(m, n.chain, { el: 'fire', src: 'requiem', kx: m.x - bx, ky: m.y - by, kb: 70, col: '#ffd166' });
+            if (!m.dead) applyStatus(m, 'fire', Math.max(1, Math.round(n.chain * 0.2)), {});
+          }
+          if (n.booms === 2 || n.booms === Math.ceil(n.cnt / 2) + 1) word(bx, by - 30, '대폭발!', '#ffd166');
+          G.shake = Math.max(G.shake, 6);
+        }
+      }
+      // 3단계: 끝 지점에 진혼 거대 불꽃 기둥 + 지속 화염 대폭렬
+      if (!n.pillar && n.t >= 1.12) {
+        n.pillar = 1;
+        const ex = n.x + n.ax * n.len * 0.97, ey = n.y + n.ay * n.len * 0.97;
+        G.ents.push({ k: 'art', art: 'reqPillar', x: ex, y: ey, t: 0, life: 2.0, r: n.rad * 1.3 });
+        G.rings.push({ x: ex, y: ey, t: 0, life: 0.55, rad: n.rad * 1.5, col: '#ff8a2a' });
+        G.rings.push({ x: ex, y: ey, t: 0.05, life: 0.4, rad: n.rad * 0.8, col: '#fff2b0' });
+        G.zones.push({ k: 'lava', el: 'fire', col: '#ff6a2a', x: ex, y: ey, rad: n.rad * 0.95, dps: n.dmg * 0.22, t: n.burn, life: n.burn, tick: 0, rec: n.rec });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - ex, (m.y - ey) * 1.2) > n.rad * 1.5 + m.r) continue;
+          credit(n.rec);
+          hurt(m, n.dmg * 1.2, { el: 'fire', src: 'requiem', kx: m.x - ex, ky: m.y - ey, kb: 110, col: '#fff2c0', critPlus: 0.15 });
+          if (!m.dead) applyStatus(m, 'fire', Math.max(1, Math.round(n.dmg * 0.2)), {});
+          word(m.x, m.y - 30, '진혼!', '#fff2c0');
+        }
+        G.shake = Math.max(G.shake, 12); G.hitStop = Math.max(G.hitStop || 0, 0.07); sfx('boom');
+      }
+    } else if (n.k === 'icedom') {
+      // 1단계: 룬 새긴 거대 얼음 대검이 지면을 관통해 꽂힘
+      if (!n.s1 && n.t >= 0.06) {
+        n.s1 = 1;
+        G.ents.push({ k: 'art', art: 'iceSword', x: n.x, y: n.y, t: 0, life: n.dur + 0.85 });
+        for (let i = 0; i < 12; i++) { const a2 = i * 0.5236, rr = 14 + rnd() * 16; G.fx.push({ x: n.x + Math.cos(a2) * rr, y: n.y + Math.sin(a2) * rr * 0.55, z: 2, vx: Math.cos(a2) * 40, vy: Math.sin(a2) * 24, vz: 60 + rnd() * 40, col: i % 3 ? '#bfeaff' : '#ffffff', t: 0, life: 0.5, g: 1, sz: 1.6 }); }
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.42, rad: 26, col: '#bfeaff' });
+        G.shake = Math.max(G.shake, 6); sfx('slam');
+      }
+      // 2단계: 빙정 기둥과 눈꽃 마법진이 광역 얼음 영역으로 전개 · 범위 내 적 동결
+      if (!n.s2 && n.t >= 0.62) {
+        n.s2 = 1;
+        G.ents.push({ k: 'art', art: 'iceDominion', x: n.x, y: n.y, t: 0, life: Math.max(0.8, n.dur - 0.45), r: n.rad });
+        for (let i = 0; i < 8; i++) { const a2 = i * 0.7854 + 0.39, px = n.x + Math.cos(a2) * n.rad * 0.88, py = n.y + Math.sin(a2) * n.rad * 0.54; G.ents.push({ k: 'art', art: 'icePillar', x: px, y: py, a: a2, t: -i * 0.045, life: 1.0 + (n.dur - 0.5) * 0.2 }); }
+        G.zones.push({ k: 'ice', el: 'ice', col: '#bfeaff', x: n.x, y: n.y, rad: n.rad, dps: n.dmg * 0.10, t: Math.max(0.5, n.dur - 0.45), life: Math.max(0.5, n.dur - 0.45), tick: 0, rec: n.rec, slowP: 1.6 });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - n.x, (m.y - n.y) * 1.3) > n.rad + m.r) continue;
+          credit(n.rec);
+          hurt(m, n.dmg * 0.3, { el: 'ice', src: 'icedominion', kb: 0, col: '#bfeaff' });
+          if (m.dead) continue;
+          m.slow = Math.max(m.slow || 0, 1.8);
+          if (!D.MON[m.k].nofreeze) {
+            m.frz = Math.max(m.frz || 0, n.frz * (m.boss ? 0.35 : 1));
+            word(m.x, m.y - 30, '동결!', '#bfeaff');
+            G.ents.push({ k: 'art', art: 'iceJail', x: m.x, y: m.y - 4, t: 0, life: Math.max(0.45, Math.min(n.frz + 0.25, n.dur - 0.75)) });
+          }
+        }
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.5, rad: n.rad, col: '#8fe4ff' });
+        G.rings.push({ x: n.x, y: n.y, t: 0.06, life: 0.36, rad: n.rad * 0.6, col: '#ffffff' });
+        G.shake = Math.max(G.shake, 7); sfx('shield');
+      }
+      // 3단계: 넓어진 영역 전체에 고밀도 얼음 참격 폭풍 · 다단 베기 폭발
+      if (!n.s3 && n.t >= Math.max(1.32, n.dur - 0.62)) {
+        n.s3 = 1;
+        G.ents.push({ k: 'art', art: 'iceStorm', x: n.x, y: n.y, t: 0, life: Math.max(0.6, n.dur - n.t + 0.25), r: n.rad });
+        for (let i = 0; i < 7; i++) {   // 폭풍이 열리는 순간 영역을 가로지르는 큰 참격 7줄
+          const a2 = i * 0.8976 + 0.2, L2 = n.rad * (1.0 + (i % 3) * 0.14), yy = n.y - 4;
+          G.beams.push({ k: 'fslash', col: i % 2 ? '#ffffff' : '#bfeaff', neg: 1, core: 1,
+            x0: n.x - Math.cos(a2) * L2, y0: yy - Math.sin(a2) * L2 * 0.6,
+            x1: n.x + Math.cos(a2) * L2, y1: yy + Math.sin(a2) * L2 * 0.6,
+            t: i * 0.03, life: 0.26, w: 4.2 - (i % 3) * 0.6, cur: (i % 2 ? 1 : -1) * 5, al: 1 });
+        }
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.45, rad: n.rad * 0.9, col: '#bfeaff' });
+        G.shake = Math.max(G.shake, 8); sfx('slash');
+      }
+      if (n.s3 && n.slashes < n.cnt && (n.st -= dt) <= 0) {
+        n.st = Math.max(0.028, (n.dur - 1.3) / Math.max(1, n.cnt));
+        n.slashes++;
+        const a2 = rnd() * 6.283, L2 = n.rad * (0.9 + rnd() * 0.4), yy = n.y - 4;
+        G.beams.push({ k: 'fslash', col: n.slashes % 2 ? '#ffffff' : '#bfeaff', neg: 1, core: 1,
+          x0: n.x - Math.cos(a2) * L2, y0: yy - Math.sin(a2) * L2 * 0.6,
+          x1: n.x + Math.cos(a2) * L2, y1: yy + Math.sin(a2) * L2 * 0.6,
+          t: 0, life: 0.2, w: 2.6 + (n.slashes % 3) * 0.7, cur: 4, al: 1 });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - n.x, (m.y - n.y) * 1.3) > n.rad + m.r) continue;
+          credit(n.rec);
+          hurt(m, n.dmg * 0.22, { el: 'ice', src: 'icedominion', kx: m.x - n.x, ky: m.y - n.y, kb: 12, col: '#e9fbff' });
+          if (!m.dead && n.slashes % 4 === 0) word(m.x, m.y - 26, '다단 베기!', '#e9fbff');
+        }
+      }
+      // 마무리: 얼어붙은 영역이 산산조각 나며 폭발
+      if (!n.fin && n.t >= n.dur) {
+        n.fin = 1;
+        G.ents.push({ k: 'art', art: 'iceShatter', x: n.x, y: n.y, r: n.rad * 0.92, t: 0, life: 0.85 });
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.55, rad: n.rad * 1.1, col: '#bfeaff' });
+        G.rings.push({ x: n.x, y: n.y, t: 0.05, life: 0.4, rad: n.rad * 0.66, col: '#ffffff' });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - n.x, (m.y - n.y) * 1.3) > n.rad + m.r) continue;
+          credit(n.rec);
+          hurt(m, n.dmg * 0.9, { el: 'ice', src: 'icedominion', kx: m.x - n.x, ky: m.y - n.y, kb: 90, col: '#e9fbff' });
+          if (!m.dead) { m.frz = 0; word(m.x, m.y - 28, '빙결 폭발!', '#e9fbff'); }
+        }
+        G.shake = Math.max(G.shake, 10); sfx('frost');
+      }
+    } else if (n.k === 'lstorm') {
+      // 1단계: 상공에 거대 뇌운 폭풍우 소환
+      if (!n.cloud && n.t >= 0.06) {
+        n.cloud = 1;
+        G.ents.push({ k: 'art', art: 'stormCloud', x: n.x, y: n.y, t: 0, life: 2.95, r: n.rad });
+        G.rings.push({ x: n.x, y: n.y, t: 0.1, life: 0.6, rad: n.rad * 0.5, col: '#8f7ae8' });
+        sfx('thunder');
+      }
+      // 2단계: 폭풍우에서 무수한 번개 낙뢰가 지면으로 내리꽂힘
+      if (n.cloud && n.i < n.cnt && n.t >= 0.5) {
+        if ((n.bt -= dt) <= 0) {
+          n.bt = 0.078; n.i++;
+          let tx, ty;
+          const ms = near(n.x, n.y, n.rad);
+          if (ms.length && rnd() < 0.72) { const m = ms[Math.floor(rnd() * ms.length)]; tx = m.x + (rnd() - 0.5) * 8; ty = m.y + (rnd() - 0.5) * 5; }
+          else { const a2 = rnd() * 6.283, rr = Math.sqrt(rnd()) * n.rad * 0.85; tx = n.x + Math.cos(a2) * rr; ty = n.y + Math.sin(a2) * rr * 0.62; }
+          n.pts.push({ x: tx, y: ty });
+          const top = n.y - 92, pts = [];
+          for (let j = 0; j <= 6; j++) { const f2 = j / 6; pts.push([tx + (rnd() - 0.5) * (10 + f2 * 12), top + (ty - top) * f2]); }
+          G.bolts.push({ pts, t: 0, life: 0.19, col: n.i % 3 ? '#fff6b0' : '#ffffff', sky: 1 });
+          G.beams.push({ x0: tx, y0: top, x1: tx, y1: ty - 2, t: 0, life: 0.16, col: '#ffe14a', w: 3.2 });
+          G.rings.push({ x: tx, y: ty, t: 0, life: 0.34, rad: n.rad * 0.24, col: '#ffe14a' });
+          G.rings.push({ x: tx, y: ty, t: 0.03, life: 0.22, rad: n.rad * 0.12, col: '#ffffff' });
+          burst(tx, ty, 2, '#fff6b0', 10, 80, 0.3);
+          for (const m of G.mons) {
+            if (m.dead) continue;
+            if (Math.hypot(m.x - tx, m.y - ty) > 26 + m.r) continue;
+            credit(n.rec);
+            hurt(m, n.dmg * 0.38, { el: 'thunder', src: 'lightningstorm', kx: 0, ky: 1, kb: 30, col: '#fff6b0' });
+            if (!m.dead) applyStatus(m, 'thunder', Math.max(1, Math.round(n.dmg * 0.2)), {});
+          }
+          if (n.i <= 4) word(tx, ty - 34, '낙뢰!', '#fff6b0');
+          G.shake = Math.max(G.shake, 4); G.flash = { x: tx, y: ty, t: 0.1, r: 40 };
+        }
+      }
+      // 3단계: 낙뢰 지점들이 전기로 이어지며 전자기 폭풍 & 연쇄 감전
+      if (!n.storm && n.t >= 1.9) {
+        n.storm = 1;
+        G.ents.push({ k: 'art', art: 'elecStorm', x: n.x, y: n.y, t: 0, life: 1.0, r: n.rad, pts: n.pts.slice() });
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.62, rad: n.rad * 1.05, col: '#ffe14a' });
+        G.rings.push({ x: n.x, y: n.y, t: 0.06, life: 0.46, rad: n.rad * 0.6, col: '#ffffff' });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          if (Math.hypot(m.x - n.x, (m.y - n.y) * 1.2) > n.rad + m.r) continue;
+          credit(n.rec);
+          hurt(m, n.dmg * 1.1, { el: 'thunder', src: 'lightningstorm', kx: m.x - n.x, ky: m.y - n.y, kb: 60, col: '#fff6b0', critPlus: 0.1 });
+          if (!m.dead) { applyStatus(m, 'thunder', Math.max(1, Math.round(n.dmg * 0.32)), {}); word(m.x, m.y - 28, '감전!', '#ffe14a'); }
+        }
+        word(n.x, n.y - 62, '전자기 폭풍!', '#fff6b0');
+        G.shake = Math.max(G.shake, 11); G.hitStop = Math.max(G.hitStop || 0, 0.06); sfx('boom');
+      }
     }
     } finally { if (n.ow) ctxOut(); }
   }
@@ -11092,7 +11293,7 @@ function skillTier(id) {
 function fxTier(id) {
   const s = SK[id]; if (!s || G.curOw || !G.p) return 0;
   if (id === 'chronoblade' || id === 'chronorewind' || id === 'slowfield') { G.hitStop = Math.max(G.hitStop || 0, 0.03); G.shake = Math.max(G.shake, 2.5); return 3; }   // 크로노 3종은 시전 함수가 연출을 직접 지휘해요
-  if (id === 'flameslash' || id === 'runeglyph' || id === 'thunderblade' || id === 'icefield') { G.hitStop = Math.max(G.hitStop || 0, 0.02); G.shake = Math.max(G.shake, 1.6); return 3; }   // 마검사 4종도 시전 함수가 직접
+  if (id === 'flameslash' || id === 'runeglyph' || id === 'thunderblade' || id === 'icefield' || id === 'requiem' || id === 'icedominion' || id === 'lightningstorm') { G.hitStop = Math.max(G.hitStop || 0, 0.02); G.shake = Math.max(G.shake, 1.6); return 3; }   // 마검사 기술은 시전 함수가 연출을 직접 지휘해요
   const tier = skillTier(id); if (!tier) return 0;
   const p = G.p, jg = godJ(), col = s.pri && jg ? jg.c : (D.COLS.find(c => c[0] === s.el) || [0, '#b98cff'])[1];
   const offensive = !!(s.dmg || s.aoe || s.boom || s.dps || s.cnt);
@@ -12430,7 +12631,7 @@ Object.assign(ASKIN, {
   void:  { n: '균열 파편',   main: '#b48ae8', tip: '#f0e6ff', fth: '#7a4fb0', len: 13, w: 1.2, head: 'shard', glow: 0.4, trail: 1 }
 });
 const NC = {};
-const NOAUTO_ART = { iai: 1, echoslash: 1, desperado: 1, railpierce: 1, orbital: 1, threaddance: 1, aurorasword: 1, changsung: 1, phantomstep: 1, heavendance: 1, timestop: 1, chronorewind: 1, portalstep: 1, blackportal: 1, riftcutter: 1, paradoxbreak: 1, timelapse: 1, miragemael: 1 };   // 시전에서 직접 띄우는 조형은 자동 배치를 건너뛰어요
+const NOAUTO_ART = { iai: 1, echoslash: 1, desperado: 1, railpierce: 1, orbital: 1, threaddance: 1, aurorasword: 1, requiem: 1, icedominion: 1, lightningstorm: 1, changsung: 1, phantomstep: 1, heavendance: 1, timestop: 1, chronorewind: 1, portalstep: 1, blackportal: 1, riftcutter: 1, paradoxbreak: 1, timelapse: 1, miragemael: 1 };   // 시전에서 직접 띄우는 조형은 자동 배치를 건너뛰어요
 const _aim = r => { const o = aimAt(r); return { ax: o.ax, ay: o.ay, b: Math.atan2(o.ay, o.ax) }; };
 function _lineLen(x, y, ax, ay, max) { let L = 0; for (let d = 12; d <= max; d += 8) { if (W.solidAt(G.map, Math.floor((x + ax * d) / T), Math.floor((y - 8 + ay * d) / T))) break; L = d; } return Math.max(36, L); }
 function _lineHit(x, y, ax, ay, len, w, dmg, rec, o) {
@@ -12667,6 +12868,31 @@ NC.aurorasword = (e, rec) => {
   _lineHit(x0, y0 + 12, ax, ay, len, 20, s.dmg[e.l] * e.dm, rec, { el: 'holy', src: 'aurorasword', col: '#e0f0ff', kb: 80, critPlus: 0.25, burn: 1 });
   G.flash = { x: x0 + ax * len * 0.55, y: y0 + ay * len * 0.55, t: 0.35, r: 120 }; G.shake = 8; sfx('slash');
   word(p.x, p.y - 42, '오로라 소드!', '#e0f0ff');
+};
+// 폭렬 레퀴엠: 거대 활형 불꽃 참격 → 궤적 연쇄 대폭발 → 진혼 거대 불꽃 기둥
+NC.requiem = (e, rec) => {
+  const s = SK.requiem, p = G.p, { ax, ay, b } = _aim(300);
+  const len = _lineLen(p.x, p.y - 6, ax, ay, s.len[e.l]);
+  p.face = ax >= 0 ? 1 : -1; p.castT = 0.46;
+  ultFx('requiem', '#ff8a2a');
+  G.ents.push({ k: 'requiem', x: p.x, y: p.y - 2, ax, ay, b, len, t: 0, life: 2.7, dmg: s.dmg[e.l] * e.dm, chain: s.dmg[e.l] * e.dm * 0.34, rad: s.rad[e.l], burn: s.burn[e.l], cnt: s.cnt[e.l], rec, fired: 0, booms: 0, bt: 0, pillar: 0 });
+  sfx('vessel');
+};
+// 아이스 도미니언: 거대 얼음 대검 관통 → 광역 얼음 영역·동결 → 고밀도 얼음 참격 폭풍
+NC.icedominion = (e, rec) => {
+  const s = SK.icedominion, p = G.p, sp = spotAt(190), R = s.rad[e.l], x = sp.x, y = sp.y;
+  p.castT = 0.52;
+  ultFx('icedominion', '#8fe4ff');
+  G.ents.push({ k: 'icedom', x, y, t: 0, life: s.dur[e.l] + 0.9, dur: s.dur[e.l], rad: R, dmg: s.dmg[e.l] * e.dm, frz: s.frz[e.l], cnt: s.cnt[e.l], rec, s1: 0, s2: 0, s3: 0, slashes: 0, st: 0, fin: 0 });
+  sfx('frost');
+};
+// 라이트닝 스톰: 거대 뇌운 폭풍우 → 무수한 번개 낙뢰 → 전자기 폭풍·연쇄 감전
+NC.lightningstorm = (e, rec) => {
+  const s = SK.lightningstorm, p = G.p, sp = spotAt(220), R = s.rad[e.l];
+  p.castT = 0.48;
+  ultFx('lightningstorm', '#ffe14a');
+  G.ents.push({ k: 'lstorm', x: sp.x, y: sp.y, t: 0, life: 3.0, rad: R, dmg: s.dmg[e.l] * e.dm, cnt: s.cnt[e.l], rec, cloud: 0, i: 0, bt: 0, pts: [], storm: 0 });
+  sfx('thunder');
 };
 // ── 창술사 ──
 NC.flashthrust = (e, rec) => {
@@ -16679,6 +16905,199 @@ ART.iceShatter = { raw: 1, d(n, t, fd) {   // 아이스 필드 3단계: 얼음 �
   FXQ.star(X, Y, R * 0.24 * (0.9 + k * 0.3), { a: fd, c1: '#ffffff', c2: '#bfeaff', n: 8, rot: t * 3 });
   for (let i = 0; i < 24; i++) { const ph = ((t * 1.2 + i / 24) % 1), a = i * 0.262 + t * 0.3, rr = R * (0.12 + ph * 0.85); FXQ.shard(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.6 - ph * 8, a + ph * 3, 7 * (1 - ph * 0.4), 2.4, i % 3 ? '#bfeaff' : '#ffffff', fd * (1 - ph) * 0.95); }
   for (let i = 0; i < 8; i++) { const ph = ((t * 1.4 + i / 8) % 1), a = i * 0.785; FXQ.spark(X + Math.cos(a) * R * (0.35 + ph * 0.5), Y + Math.sin(a) * R * (0.22 + ph * 0.32), a, 6, 1, '#dff4ff', fd * (1 - ph) * 0.85); }
+} };
+
+// ── 마검사 3차 3종 (폭렬 레퀴엠 · 아이스 도미니언 · 라이트닝 스톰) ──
+ART.reqArc = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 1단계: 전장을 뒤덮는 거대 활형 불꽃 참격 + 후방 수평 속도선
+  const a = n.a || 0, L = n.len || 240, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.1), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.22));
+  const f = fd * fade;
+  ctx.save(); ctx.translate(X, Y - q(10)); ctx.rotate(a);
+  const Rr = L * 0.9 * k, span = 1.12;
+  for (let i = 0; i < 8; i++) {   // 후방 수평 속도선
+    const yy = (i - 3.5) * L * 0.052, ln = L * (0.18 + FXQ.hs(i, 4.2) * 0.22) * k, al = f * (0.3 + (i % 3) * 0.16);
+    FXQ.band(FXQ.seg(-L * 0.3 * k - ln * 0.4, yy, -L * 0.06 + ln * 0.2, yy * 1.06, 3), u => 0.85 * (1 - u * 0.7) + 0.16,
+      [[0.8, '#ff8a2a', al * 0.45], [0.3, i % 2 ? '#ffd166' : '#fff2c0', al]]);
+  }
+  const ARC = [];
+  for (let i = 0; i <= 30; i++) { const th = -span + i * (span * 2 / 30); ARC.push([Math.cos(th) * Rr, Math.sin(th) * Rr * 1.04]); }
+  FXQ.band(ARC, u => 15.5 * Math.pow(Math.sin(Math.PI * u), 0.6) + 1.2, [[2.4, '#b8300c', f * 0.3]]);   // 어두운 주홍 잔광
+  FXQ.band(ARC, u => 11.5 * Math.pow(Math.sin(Math.PI * u), 0.58) + 0.9, [[0, '#ff5a12', f * 0.96], [0, '#ffa733', f * 0.9], [0, '#ffd166', f * 0.9], [0, '#fff6d0', f * 0.95]]);
+  for (let w2 = 0; w2 < 2; w2++) {   // 호를 따라 휘날리는 불꽃 물결
+    const rr0 = Rr + 3 + w2 * 9, amp = 4.6 - w2 * 1.6, pts = [];
+    for (let i = 0; i <= 22; i++) { const th = -span + i * (span * 2 / 22), fl = Math.sin(t * 22 + i * 1.05 + w2 * 2.1) * amp * 0.5; pts.push([Math.cos(th) * (rr0 + fl), Math.sin(th) * (rr0 + fl) * 1.04]); }
+    FXQ.band(pts, u => (5.4 - w2 * 1.8) * Math.pow(Math.sin(Math.PI * u), 0.7) + 0.5, [[0.8, '#ff4a12', f * 0.22], [0.3, w2 ? '#ffb347' : '#ff7a1a', f * 0.82], [0, '#fff2c0', f * 0.6]]);
+  }
+  for (let i = 0; i < 10; i++) { const th = -span + 0.12 + i * (span * 2 - 0.24) / 9, base = Rr + 6; FXQ.spark(Math.cos(th) * base, Math.sin(th) * base, th, 6 + (i % 3) * 3, 1.3, i % 2 ? '#ffd166' : '#fff2c0', f * 0.9); }
+  ctx.restore();
+  const ex = X + Math.cos(a) * L * 0.95, ey = Y - q(10) + Math.sin(a) * L * 0.95;
+  FXQ.star(ex, ey, 20 * k, { a: f, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t * 4 });
+} };
+ART.reqBoom = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 2단계: 궤적 위 볼륨 화염 구름 + 백열 코어 + 충격파
+  const R = n.r || 46, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.13), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.24));
+  const f = fd * fade;
+  FXQ.ring(X, Y + q(2), R * (1.05 + k * 0.9), R * (0.55 + k * 0.5), '#ff8a2a', 2.0, f * (1 - k * 0.35) * 0.9);
+  FXQ.ring(X, Y + q(2), R * (0.7 + k * 0.6), R * (0.38 + k * 0.34), '#fff2c0', 1.1, f * (1 - k * 0.3) * 0.95);
+  for (let i = 0; i < 7; i++) {   // 겹겹 화염 구름
+    const ph = (t * 1.3 + i / 7) % 1, a2 = i * 0.898 + t * 0.7, rr = R * (0.34 + ph * 0.62);
+    ctx.globalAlpha = f * Math.max(0, 0.6 - ph * 0.42);
+    ctx.fillStyle = ['#a82c08', '#d8460f', '#ff6a12', '#ff9a2a', '#ffc23a', '#ffe08a', '#fff6d0'][i];
+    ctx.beginPath(); ctx.ellipse(X + Math.cos(a2) * R * 0.3 * ph, Y - R * 0.2 + Math.sin(a2) * R * 0.22 * ph - ph * 6, rr, rr * 0.82, 0, 0, 6.283); ctx.fill();
+  }
+  for (let i = 0; i < 7; i++) {   // 뿜어져 나오는 불꽃 혀
+    const a2 = i * 0.898 + t * 0.4, L2 = R * (0.9 + (i % 3) * 0.24);
+    FXQ.band(FXQ.seg(X + Math.cos(a2) * R * 0.28, Y - R * 0.2 + Math.sin(a2) * R * 0.2, X + Math.cos(a2) * L2, Y - R * 0.2 + Math.sin(a2) * L2 * 0.72, 3),
+      u => 3.0 * (1 - u), [[1.0, '#e8501a', f * 0.25], [0.5, '#ff9a2a', f * 0.72], [0.15, '#ffe08a', f * 0.55]]);
+  }
+  FXQ.glow(X, Y - R * 0.22, R * 0.6, '#fff2b0', f * 0.9);
+  FXQ.star(X, Y - R * 0.22, R * 0.4, { a: f, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t * 5 });
+  for (let i = 0; i < 12; i++) { const ph = ((t * 1.5 + i / 12) % 1), a2 = i * 0.524 + t; FXQ.spark(X + Math.cos(a2) * R * (0.3 + ph * 1.0), Y - R * 0.2 + Math.sin(a2) * R * (0.2 + ph * 0.7) - ph * 12, a2 + 1.4, 6, 1.2, i % 2 ? '#ffd166' : '#fff2c0', f * (1 - ph) * 0.9); }
+} };
+ART.reqPillar = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 3단계: 진혼 거대 불꽃 기둥(나선 화염 기류 + 바닥 불꽃 구름 + 백열 기둥 코어)
+  const R = n.r || 56, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.2), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.4));
+  const f = fd * fade, H = 108 * (0.3 + 0.7 * k);
+  for (let i = 0; i < 8; i++) {   // 바닥 불꽃 구름
+    const ph = (t * 1.1 + i / 8) % 1, a2 = i * 0.785 + t * 0.5, rr = R * (0.42 + ph * 0.34);
+    ctx.globalAlpha = f * Math.max(0, 0.55 - ph * 0.4);
+    ctx.fillStyle = i % 3 === 0 ? '#ff8a2a' : i % 3 === 1 ? '#ffc23a' : '#d8460f';
+    ctx.beginPath(); ctx.ellipse(X + Math.cos(a2) * R * 0.55, Y - R * 0.1 + Math.sin(a2) * R * 0.28, rr, rr * 0.72, 0, 0, 6.283); ctx.fill();
+  }
+  const col = []; for (let i = 0; i <= 12; i++) { const u = i / 12; col.push([Math.sin(t * 1.4 + u * 2.2) * (2 + u * 2), -H * (0.94 * u) + q(1)]); }
+  FXQ.band(col, u => (R * 0.46) * (1 - Math.pow(u, 0.85) * 0.82) + 1.4, [[2.2, '#a82c08', f * 0.22], [1.15, '#ff6a12', f * 0.9], [0.55, '#ffc23a', f * 0.92], [0.18, '#fffbe0', f * 0.98]]);
+  for (let s2 = 0; s2 < 2; s2++) {   // 나선 화염 기류
+    const pts = [];
+    for (let i = 0; i <= 30; i++) { const u = i / 30, th = s2 * Math.PI + u * 7.0 + t * 2.6, rr = R * 0.46 * (1 - u * 0.62) + 2; pts.push([Math.cos(th) * rr, -H * u * 0.9 + Math.sin(th) * rr * 0.16 + q(1)]); }
+    FXQ.band(pts, u => 2.8 * (1 - u * 0.5), [[1.2, '#ff5a12', f * 0.32], [0.5, '#ffd166', f * 0.9], [0.15, '#fff6d0', f * 0.9]]);
+  }
+  FXQ.glow(X, Y - H * 0.38, R * 0.28, '#fff6c8', f * 0.7);   // 백열 기둥 코어
+  FXQ.band(FXQ.seg(X, Y, X, Y - H * 0.86, 6), u => 2.2 * (1 - u * 0.5) + 0.4, [[1.6, '#ffd166', f * 0.3], [0.5, '#fffbe0', f * 0.95]]);
+  FXQ.star(X, Y - H * 0.42, 17, { a: f * 0.9, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t * 3 });
+  FXQ.ring(X, Y + q(1), R * 1.1, R * 0.55, '#ff8a2a', 2.2, f * 0.9);
+  FXQ.ring(X, Y + q(1), R * 0.72, R * 0.36, '#fff2c0', 1.1, f * 0.7);
+  for (let i = 0; i < 14; i++) { const ph = ((t * 1.2 + i / 14) % 1), a2 = i * 0.449 + t * 0.8, rr = R * (0.3 + ph * 0.7); FXQ.spark(X + Math.cos(a2) * rr, Y - ph * H * 0.9, a2 + 1.5, 7, 1.2, i % 3 ? '#ffd166' : '#fffbe0', f * (1 - ph) * 0.95); }
+} };
+ART.iceSword = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 1단계: 룬 새긴 거대 얼음 대검이 지면을 관통 + 바닥 빙정 파편
+  const X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.22), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.35));
+  const f = fd * fade, H = 66 * (0.35 + 0.65 * k), W = 11.5 * (0.5 + 0.5 * k);
+  ctx.globalAlpha = f * 0.5; ell(n.x, n.y, 30, 15, 'rgba(20,58,96,.92)');
+  ctx.globalAlpha = f * 0.22; ell(n.x, n.y, 24, 12, 'rgba(150,225,255,.95)');
+  FXQ.ring(X, Y, 28, 14, '#8fe4ff', 1.9, f * 0.95);
+  FXQ.ring(X, Y, 20, 10, '#ffffff', 0.8, f * 0.5);
+  FXQ.ticks(X, Y, 29, 14.5, 14, t * 0.18, 2.8, '#bfeaff', f * 0.55, 1);
+  FXQ.runes(X, Y, 23, 11.5, 8, -t * 0.14, 12, '#bfeaff', f * 0.5);
+  for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + 0.3, rr = 20 + (i % 3) * 5; FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.5, a2 + 1.57, 8 + (i % 3) * 3, 2.4, i % 2 ? '#cfefff' : '#ffffff', f * 0.9); }
+  ctx.save(); ctx.translate(X, Y - q(3));
+  const blade = (ww, col, al) => { ctx.globalAlpha = f * al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-ww, -H); ctx.lineTo(ww, -H); ctx.lineTo(ww * 0.66, 3); ctx.lineTo(0, 15); ctx.lineTo(-ww * 0.66, 3); ctx.closePath(); ctx.fill(); };
+  blade(W + 2.6, '#2f6f9e', 0.92); blade(W, '#7fd0ff', 0.95); blade(W * 0.62, '#cfefff', 0.92); blade(W * 0.2, '#ffffff', 0.85);
+  for (let i = 0; i < 4; i++) {   // 룬 각인
+    const yy = -H * 0.86 + i * H * 0.19;
+    ctx.globalAlpha = f * 0.9; ctx.strokeStyle = i % 2 ? '#ffffff' : '#bfeaff'; ctx.lineWidth = 1.1; ctx.beginPath();
+    ctx.moveTo(-3.2, yy); ctx.lineTo(3.2, yy); ctx.moveTo(0, yy); ctx.lineTo(0, yy + 4.2); ctx.moveTo(-2, yy + 4.2); ctx.lineTo(2, yy + 4.2); ctx.stroke();
+  }
+  ctx.globalAlpha = f * 0.95; ctx.fillStyle = '#3a86bc';
+  ctx.beginPath(); ctx.moveTo(-W * 2.1, -H - 5); ctx.lineTo(W * 2.1, -H - 5); ctx.lineTo(W * 1.55, -H + 2.5); ctx.lineTo(-W * 1.55, -H + 2.5); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = f * 0.95; ctx.fillStyle = '#9fe4ff';
+  ctx.beginPath(); ctx.moveTo(-W * 2.1, -H - 5); ctx.lineTo(W * 2.1, -H - 5); ctx.lineTo(W * 1.9, -H - 1.5); ctx.lineTo(-W * 1.9, -H - 1.5); ctx.closePath(); ctx.fill();
+  for (const sg of [-1, 1]) FXQ.shard(sg * W * 2.15, -H - 1.5, -1.57, 10, 3, '#dff4ff', f * 0.9);
+  ctx.globalAlpha = f * 0.95; ctx.fillStyle = '#2f6f9e'; ctx.fillRect(-2.6, -H - 17, 5.2, 13);
+  for (let i = 0; i < 3; i++) { ctx.globalAlpha = f * 0.8; ctx.fillStyle = '#7fd0ff'; ctx.fillRect(-2.6, -H - 15 + i * 4, 5.2, 1.4); }
+  FXQ.glow(0, -H - 20, 7.5, '#bfeaff', f * 0.85);
+  FXQ.star(0, -H - 20, 5, { a: f * 0.9, c1: '#ffffff', c2: '#8fe4ff', n: 6, rot: t * 2 });
+  ctx.restore();
+  for (let i = 0; i < 10; i++) { const ph = ((t * 0.7 + i / 10) % 1), a2 = i * 0.628 + t * 0.3; FXQ.star(X + Math.cos(a2) * (18 + ph * 10), Y - H * 0.4 - ph * 26, 1.6, { a: f * (1 - ph) * 0.9, c1: '#ffffff', c2: '#bfeaff', n: 4, rot: i + t }); }
+} };
+ART.iceDominion = { g: 1, raw: 1, d(n, t, fd) {   // 아이스미니언 2단계: 광역 얼음 영역 + 눈꽃 마법진 + 외곽 빙정 기둥
+  const R = n.r || 110, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.28), R2 = R * (0.55 + 0.45 * k), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.3));
+  const f = fd * fade;
+  ctx.globalAlpha = f * 0.5 * k; ell(n.x, n.y, R2, R2 * 0.58, 'rgba(18,54,92,.92)');
+  ctx.globalAlpha = f * 0.18 * k; ell(n.x, n.y, R2 * 0.82, R2 * 0.47, 'rgba(150,225,255,.95)');
+  FXQ.ring(X, Y, R2, R2 * 0.58, '#8fe4ff', 2.2, f * 0.95);
+  FXQ.ring(X, Y, R2 * 0.985, R2 * 0.572, '#ffffff', 0.8, f * 0.5);
+  FXQ.ring(X, Y, R2 * 0.72, R2 * 0.42, '#59b0ff', 1.0, f * 0.6);
+  FXQ.ticks(X, Y, R2 * 0.98, R2 * 0.568, 26, t * 0.1, 3.6, '#bfeaff', f * 0.55, 1);
+  FXQ.runes(X, Y, R2 * 0.86, R2 * 0.5, 14, -t * 0.08, 21, '#bfeaff', f * 0.45);
+  for (let i = 0; i < 6; i++) {   // 큰 눈꽃 6갈래
+    const th = t * 0.12 + i * 1.047, rr = R2 * 0.86;
+    FXQ.band(FXQ.seg(X, Y, X + Math.cos(th) * rr, Y + Math.sin(th) * rr * 0.58, 5), u => 1.5 * (1 - u * 0.3), [[0.8, '#59b0ff', f * 0.4], [0.2, '#eaf6ff', f * 0.85]]);
+    for (const sgn of [-0.4, 0.4]) {
+      const bx = X + Math.cos(th) * rr * 0.62, by = Y + Math.sin(th) * rr * 0.58 * 0.62;
+      FXQ.band(FXQ.seg(bx, by, bx + Math.cos(th + sgn) * rr * 0.3, by + Math.sin(th + sgn) * rr * 0.3 * 0.58, 3), u => 1.0 * (1 - u * 0.4), [[0.2, '#bfeaff', f * 0.7]]);
+    }
+    FXQ.star(X + Math.cos(th) * rr * 0.9, Y + Math.sin(th) * rr * 0.58 * 0.9, 3, { a: f * 0.8, c1: '#ffffff', c2: '#8fe4ff', n: 4, rot: th });
+  }
+  for (let s2 = 0; s2 < 2; s2++) {   // 작은 눈꽃
+    const cx = X + (s2 ? 1 : -1) * R2 * 0.5, cy = Y + R2 * 0.12;
+    for (let i = 0; i < 6; i++) { const th = t * 0.2 * (s2 ? -1 : 1) + i * 1.047; FXQ.band(FXQ.seg(cx, cy, cx + Math.cos(th) * R2 * 0.2, cy + Math.sin(th) * R2 * 0.12, 3), u => 0.9 * (1 - u * 0.4), [[0.2, '#bfeaff', f * 0.6]]); }
+  }
+  for (let i = 0; i < 12; i++) {   // 외곽 빙정 기둥
+    const th = i * 0.5236 + 0.26 + Math.sin(t * 0.4 + i) * 0.02, px = X + Math.cos(th) * R2 * 0.93, py = Y + Math.sin(th) * R2 * 0.55;
+    const hh = (12 + (i % 4) * 5) * (0.7 + 0.3 * k);
+    ctx.globalAlpha = f * 0.95; ctx.fillStyle = '#3a86bc';
+    ctx.beginPath(); ctx.moveTo(px, py - hh); ctx.lineTo(px + 3.4, py); ctx.lineTo(px, py + 1.6); ctx.lineTo(px - 3.4, py); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = f * 0.9; ctx.fillStyle = '#dff4ff';
+    ctx.beginPath(); ctx.moveTo(px, py - hh * 1.06); ctx.lineTo(px + 1.5, py); ctx.lineTo(px - 1.5, py); ctx.closePath(); ctx.fill();
+  }
+  for (let i = 0; i < 8; i++) {   // 서리 안개
+    const ph = ((t * 0.5 + i / 8) % 1), a2 = i * 0.785 + t * 0.2;
+    ctx.globalAlpha = f * (1 - ph) * 0.2; ctx.fillStyle = '#bfeaff';
+    ctx.beginPath(); ctx.ellipse(X + Math.cos(a2) * R2 * 0.8 + ph * 4, Y + Math.sin(a2) * R2 * 0.46 - ph * 8, 9 + ph * 6, 4 + ph * 3, 0, 0, 6.283); ctx.fill();
+  }
+  for (let i = 0; i < 14; i++) { const ph = ((t * 0.6 + i / 14) % 1), a2 = i * 0.449 + t * 0.25, rr = R2 * (0.2 + (i % 5) * 0.16); FXQ.star(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.55 - ph * 14, 1.6, { a: f * (1 - ph) * 0.85, c1: '#ffffff', c2: '#bfeaff', n: 4, rot: i + t }); }
+} };
+ART.iceStorm = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 3단계: 영역 전체에 빗발치는 고밀도 얼음 참격 폭풍
+  const R = n.r || 110, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.1), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.22));
+  const f = fd * fade * k;
+  for (let i = 0; i < 22; i++) {
+    const s1 = FXQ.hs(i, 3.1), s2 = FXQ.hs(i + 7, 5.7), s3 = FXQ.hs(i + 19, 9.2);
+    const th = s1 * 6.283 + Math.sin(t * 2 + i) * 0.05, off = (s2 - 0.5) * R * 1.0;
+    const cx = X + Math.cos(th + 1.571) * off, cy = Y + Math.sin(th + 1.571) * off * 0.6;
+    const L2 = R * (0.62 + s3 * 0.5), w2 = 1.1 + s1 * 1.7;
+    const dx = Math.cos(th) * L2, dy = Math.sin(th) * L2 * 0.6;
+    FXQ.band(FXQ.seg(cx - dx, cy - dy, cx + dx, cy + dy, 4), u => w2 * (0.2 + Math.pow(Math.sin(Math.PI * u), 0.8) * 1.15), [[1.6, '#4aa5d8', f * 0.16], [0.8, '#bfeaff', f * 0.62], [0.22, '#ffffff', f * 0.95]]);
+  }
+  FXQ.star(X, Y, R * 0.3, { a: f * 0.85, c1: '#ffffff', c2: '#8fe4ff', n: 10, rot: t * 2.4 });
+  for (let i = 0; i < 18; i++) { const ph = ((t * 1.4 + i / 18) % 1), a2 = i * 0.349 + t * 0.6, rr = R * (0.15 + ph * 0.8); FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.58 - ph * 6, a2 + ph * 4, 7 * (1 - ph * 0.4), 2.2, i % 3 ? '#cfefff' : '#ffffff', f * (1 - ph) * 0.9); }
+  FXQ.ring(X, Y, R * 1.02, R * 0.58, '#bfeaff', 2.0, f * 0.7);
+} };
+ART.stormCloud = { raw: 1, d(n, t, fd) {   // 라이트닝 스톰 1단계: 거대 뇌운 폭풍우(먹구름 + 내부 번개 + 빗줄기)
+  const R = n.r || 120, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.3), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.45));
+  const f = fd * fade, cy0 = Y - q(92), RR = R * (0.45 + 0.55 * k);
+  for (let i = 0; i < 30; i++) {   // 빗줄기
+    const s1 = FXQ.hs(i, 2.7), s2 = FXQ.hs(i + 5, 6.3);
+    const x = X + (s1 - 0.5) * RR * 1.55, ph = ((t * 1.5 + s2) % 1), y0 = cy0 + q(10) + ph * q(78);
+    FXQ.band(FXQ.seg(x, y0, x + q(2.2), y0 + q(8), 2), u => 0.55, [[0.25, i % 4 ? '#9fb8e8' : '#d8e4ff', f * 0.5]]);
+  }
+  for (let i = 0; i < 9; i++) {   // 뇌운
+    const oy = Math.sin(i * 1.6 + t * 0.8) * 2 - (i % 3) * 2.4;
+    const ox = (i - 4) * RR * 0.17, rr = RR * (0.17 + (i % 3) * 0.045);
+    ctx.globalAlpha = f * (0.92 - (i % 3) * 0.06);
+    ctx.fillStyle = ['#241f38', '#2e2846', '#3a3158'][i % 3];
+    ctx.beginPath(); ctx.ellipse(X + ox, cy0 + oy, rr * 1.55, rr, 0, 0, 6.283); ctx.fill();
+  }
+  for (let i = 0; i < 6; i++) {   // 아래쪽 보랏빛 번개 빛
+    const s1 = FXQ.hs(i, 1.7);
+    ctx.globalAlpha = f * 0.3; ctx.fillStyle = '#6a5ad0';
+    ctx.beginPath(); ctx.ellipse(X + (s1 - 0.5) * RR * 1.1, cy0 + q(6), RR * 0.2, RR * 0.08, 0, 0, 6.283); ctx.fill();
+  }
+  FXQ.glow(X, cy0 + q(8), RR * 0.6, '#7a5ad0', f * 0.34);
+  for (let i = 0; i < 3; i++) {   // 구름 속 번개
+    if (Math.sin(t * 9 + i * 2.1) > 0.2) FXQ.bolt(X - RR * 0.5 + RR * 0.3 * i, cy0 - q(4), X + (FXQ.hs(i, 2.2) - 0.5) * RR * 0.9, cy0 + q(10), i * 7 + Math.floor(t * 6), 5, i % 2 ? '#fff6b0' : '#d8c8ff', f * 0.95, 1.6, 7);
+  }
+  FXQ.ring(X, cy0, RR * 0.78, RR * 0.3, '#8f7ae8', 1.2, f * 0.35);
+} };
+ART.elecStorm = { raw: 1, d(n, t, fd) {   // 라이트닝 스톰 3단계: 낙뢰 지점을 잇는 전자기 폭풍 & 연쇄 감전
+  const R = n.r || 120, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.1), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.25));
+  const f = fd * fade * k, pts = (n.pts || []).map(p2 => [q(p2.x - camX), q(p2.y - camY)]);
+  ctx.globalAlpha = f * 0.14; ell(n.x, n.y, R * 1.02, R * 0.58, 'rgba(255,225,74,.9)');
+  FXQ.ring(X, Y, R * (1.0 + k * 0.06), R * 0.58, '#ffe14a', 2.2, f * 0.9);
+  FXQ.ring(X, Y, R * 0.7, R * 0.4, '#fff6b0', 1.1, f * 0.7);
+  if (pts.length >= 2) for (let i = 0; i < pts.length; i++) {   // 낙뢰 지점 연결
+    const a2 = pts[i], b2 = pts[(i + 1) % pts.length];
+    FXQ.bolt(a2[0], a2[1], b2[0], b2[1], i * 3.1 + Math.floor(t * 8), 7, '#ffe14a', f * 0.9, 1.7, 14);
+    if (i % 2 === 0) FXQ.bolt(a2[0], a2[1], X + (X - a2[0]) * 0.2, Y + (Y - a2[1]) * 0.2, i * 5.7 + 2 + Math.floor(t * 7), 6, '#fff6b0', f * 0.7, 1.2, 12);
+  }
+  for (const p2 of pts) FXQ.star(p2[0], p2[1], 2.6, { a: f * 0.95, c1: '#ffffff', c2: '#ffe14a', n: 6, rot: t * 5 });
+  FXQ.star(X, Y, R * 0.26, { a: f * 0.9, c1: '#ffffff', c2: '#ffe14a', n: 10, rot: -t * 3 });
+  for (let i = 0; i < 16; i++) { const ph = ((t * 1.6 + i / 16) % 1), a2 = i * 0.393 + t * 0.7, rr = R * (0.2 + ph * 0.8); FXQ.spark(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.58, a2, 6, 1.1, i % 2 ? '#fff6b0' : '#ffffff', f * (1 - ph) * 0.9); }
 } };
 
 // ── 창술사 ──
@@ -21667,7 +22086,7 @@ function renderTree() {
     const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && s.job !== j, isRoot = id === root && !D.BASE_COL[treeTab];
     if (k.pri && k.prk && (n === 0 || SK[col[n - 1]].prk !== k.prk || (k.row === 4 && SK[col[n - 1]].row !== 4))) { const R = D.PRI_RANK[k.prk]; h += `<div class="jobline2 ult"><span>${k.row === 4 ? '👁️ 강림 · 대신관 · 신의 시선이 가득 차면' : `${k.prk === 1 ? '🎓' : '🌟'} ${R.n}(${k.prk + 1}차 · 레벨 ${R.lvl} · 신앙 ${R.ft}단계)의 기술${GM.prk() >= k.prk ? '' : ' · 신전에서 서품'}`}</span></div>`; }
     else if (k.pri) { if (n) h += '<i class="tlink"></i>'; }
-    else if (k.row === 6) { const J3 = D.JOB3[k.job3]; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; }
+    else if (k.row === 6) { if (!n || SK[col[n - 1]].row !== 6) { const J3 = D.JOB3[k.job3]; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } else h += '<i class="tlink"></i>'; }
     else if (k.row === 5) { const J2 = D.JOB2[k.job2]; h += `<div class="jobline2 ult"><span>🎓 ${J2.ic} ${J2.n}(2차 전직 · 레벨 ${D.JOB2_LVL})의 ${D.promoWord(s.cls)}${GM.job2() === k.job2 ? '' : ` · ${D.promoWho(2, s.cls)}에게서<br>${D.promoCond(2, s.cls)}`}</span></div>`; }
     else if (k.row === 4 || (k.row === 2 && D.isAdv(id))) h += `<div class="jobline2${k.row === 4 ? ' ult' : ''}"><span>${k.row === 4 ? (s.job === j ? `👑 ${JJ.ic} ${JJ.n}의 최종 마법` : `👑 ${JJ.ic} ${JJ.n}만 배우는 최종 마법`) : s.job === j ? `${JJ.ic} ${JJ.n}의 상급 마법` : `🎓 ${JJ.ic} ${JJ.n}로 전직하면 배울 수 있어요`}</span></div>`;
     else if (k.row === 2 && treeTab === 0) h += `<div class="jobline2"><span>🔮 비전 마법은 누구나 배워요 · 비전술사면 더 세고 싸요</span></div>`;
