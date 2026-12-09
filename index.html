@@ -10526,12 +10526,12 @@ function shaOfuda(x, y, ang, len, col, a) {
 function shaChain(x0, y0, x1, y1, col, a, phase) {
   const d = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / d, uy = (y1 - y0) / d;
   const n = Math.max(3, Math.round(d / 5));
-  ctx.save(); ctx.globalAlpha = a == null ? 0.9 : a; ctx.strokeStyle = col; ctx.lineWidth = 1;
+  ctx.save(); ctx.globalAlpha = a == null ? 0.9 : a; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   for (let i = 0; i < n; i++) {
     const f = (i + ((phase || 0) % 1)) / n, cx = x0 + ux * d * f, cy = y0 + uy * d * f;
     const wob = Math.sin(f * 9 + (phase || 0) * 6.283) * 1.4, px = -uy * wob, py = ux * wob;
-    F(cx + px - 1.1, cy + py - 0.5, 2.2, 1, i % 2 ? col : SHC.cream);
+    F(cx + px - 1.5, cy + py - 0.8, 3, 1.6, i % 2 ? col : SHC.cream);
   }
   ctx.restore(); ctx.globalAlpha = 1;
 }
@@ -10690,8 +10690,7 @@ const SHA_CAST = {
     ultFx('dollcrush', SHC.ppl);
     const R = s.rad[e.l], dmg = e.d(s.dmg[e.l]), boom = e.d(s.boom[e.l]);
     G.ents.push({ k: 'shadollcrush', x: sp.x, y: sp.y, t: 0, life: 1.45, dmg, boom, rad: R, rec, done: 0 });
-    for (let i = 0; i < 3; i++) G.rings.push({ x: sp.x, y: sp.y, t: -i * 0.05, life: 0.6, rad: R * (0.5 + i * 0.3), col: i % 2 ? SHC.ppl : SHC.blood });
-    word(sp.x, sp.y - 44, '파멸의 저주!', SHC.ppl); G.shake = Math.max(G.shake, 5); sfx('boom'); G.p.castT = 0.4;
+    for (let i = 0; i < 3; i++) G.rings.push({ x: sp.x, y: sp.y, t: -i * 0.05, life: 0.6, rad: R * (0.5 + i * 0.3), col: i % 2 ? SHC.ppl : SHC.blood }); G.shake = Math.max(G.shake, 5); sfx('boom'); G.p.castT = 0.4;
   },
   // ── 강령: 도리이 제단 ──
   torii(e, rec) {
@@ -10722,8 +10721,7 @@ const SHA_CAST = {
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 46, col: '#ff5a5a' });
     G.rings.push({ x: p.x, y: p.y, t: 0.06, life: 0.45, rad: 26, col: '#ffd166' });
     for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, v = 70 + rnd() * 90; G.fx.push({ star: i % 2 ? 1 : 0, x: p.x, y: p.y - 10, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, vz: 30 + rnd() * 30, col: i % 3 ? '#ff5a5a' : '#ffd166', t: 0, life: 0.6, g: 0, sz: 1.8 }); }
-    for (const m of nearM(p.x, p.y, 66)) { credit(rec); hurt(m, e.d(26), { el: '강령', src: 'onipos', kx: m.x - p.x, ky: m.y - p.y, kb: 60, col: '#ff5a5a' }); }
-    word(p.x, p.y - 42, '오니 강림!', '#ff5a5a'); sfx('level'); G.shake = Math.max(G.shake, 3); G.p.castT = 0.28;
+    for (const m of nearM(p.x, p.y, 66)) { credit(rec); hurt(m, e.d(26), { el: '강령', src: 'onipos', kx: m.x - p.x, ky: m.y - p.y, kb: 60, col: '#ff5a5a' }); } sfx('level'); G.shake = Math.max(G.shake, 3); G.p.castT = 0.28;
   },
   // ── 대무당: 백귀야행 요괴 대돌진 ──
   hyakki(e, rec) {
@@ -17813,7 +17811,7 @@ function shaTrigram(X, Y, R, rot, col, a) {
 
 // ---------- 🔮 주술사 픽셀 조형(도트) ----------
 function shaDollPaint(x, y, t, fade, big) {
-  const S = big ? 1.9 : 1, b = Math.sin(t * 3) * 0.8;
+  const S = big ? 1.9 : 1.2, b = Math.sin(t * 3) * 0.8;
   ctx.globalAlpha = 0.3 * fade; shadow(x, y, 5 * S, 1.6 * S, 0.4); ctx.globalAlpha = fade;
   // 몸통(짚)
   F(x - 3 * S, y - 14 * S + b, 6 * S, 10 * S, '#e8c878'); F(x - 3 * S, y - 14 * S + b, 6 * S, 1.2 * S, '#f6e0a0');
@@ -17835,7 +17833,7 @@ function shaDollPaint(x, y, t, fade, big) {
 }
 function shaOniPaint(x, y, t, fade) {   // 캐릭터 뒤의 거대 오니 가면 + 화염 오라
   const fl = Math.sin(t * 8) * 1.4, rot = Math.sin(t * 1.6) * 0.04;
-  ctx.save(); ctx.translate(q(x - camX), q(y - camY)); ctx.rotate(rot);
+  ctx.save(); ctx.translate(q(x - camX), q(y - camY)); ctx.scale(1.32, 1.32); ctx.rotate(rot);
   // 붉은 화염 오라
   ctx.globalAlpha = fade * 0.22; ctx.fillStyle = 'rgba(255,60,60,.55)';
   ctx.beginPath(); ctx.ellipse(0, -20, 26 + fl, 30 + fl, 0, 0, 6.283); ctx.fill();
@@ -20849,10 +20847,12 @@ function drawEntAir(n, t) {
     ctx.fillStyle = '#c86aff'; ctx.fillRect(-1, -19, 2, 3.4);
     ctx.restore();
     if (n.t > 0.42) {
+      const kk = Math.min(1, (n.t - 0.42) / 0.3), RR = 88 * (0.86 + 0.32 * kk), cX = q(n.x - camX), cY = q(n.y - 26 - camY);
       for (const sg of [1, -1]) {
         const pts = [];
-        for (let i = 0; i <= 14; i++) { const th = (sg > 0 ? 0.5 : -0.5) + (-0.9 + i / 14 * 1.8); pts.push([q(n.x - camX) + Math.cos(th) * n.rad * 0.8, q(n.y - 24 - camY) + Math.sin(th) * n.rad * 0.5]); }
-        FXQ.band(pts, f => 8 * Math.sin(Math.PI * f) + 1, [[7, sg > 0 ? '#5a2390' : '#7a1020', fade * 0.2], [3.4, sg > 0 ? '#c86aff' : '#e8284a', fade * 0.55], [1.6, sg > 0 ? '#f0d8ff' : '#ff8a9a', fade * 0.9], [0.5, '#ffffff', fade]]);
+        for (let i = 0; i <= 20; i++) { const f = i / 20, th = sg * 0.7 + (-1.15 + f * 2.3); pts.push([cX + Math.cos(th) * RR, cY + Math.sin(th) * RR * 0.72]); }
+        FXQ.band(pts, f => 11 * Math.sin(Math.PI * f) + 1.2, [[9, sg > 0 ? '#4a1a80' : '#6a0a18', fade * 0.2], [4.6, sg > 0 ? '#c86aff' : '#e8284a', fade * 0.6], [2, sg > 0 ? '#f0d8ff' : '#ff8a9a', fade * 0.92], [0.6, '#ffffff', fade]]);
+        for (const e2 of [0, 20]) FXQ.star(pts[e2][0], pts[e2][1], 9, { a: fade * 0.9, c1: '#ffffff', c2: sg > 0 ? '#c86aff' : '#e8284a', n: 4, rot: n.t * 3 });
       }
     }
     for (let i = 0; i < 10; i++) { const ph = ((n.t * 0.9 + i / 10) % 1), a = i * 0.628; if (n.t > 0.5) { ctx.globalAlpha = fade * (1 - ph) * 0.9; FXQ.shard(q(n.x - camX) + Math.cos(a) * (10 + ph * n.rad * 0.8), q(n.y - 20 - camY) + Math.sin(a) * (6 + ph * n.rad * 0.45), a, 6, 2.2, i % 2 ? '#f0d8ff' : '#ff8a9a', fade * (1 - ph)); } }
@@ -20888,8 +20888,10 @@ function drawEntAir(n, t) {
         const cx = px + ax * n.rad * prog, cy = py + ay * n.rad * 0.8 * prog;
         // 다층 테이퍼 궤적
         const pts = []; for (let i = 0; i <= 6; i++) { const f = i / 6; pts.push([q(cx - ax * n.rad * 0.28 * f - camX), q(cy - ay * n.rad * 0.24 * f - camY)]); }
-        FXQ.band(pts, f => 4.5 * (1 - f * 0.7), [[5, '#1a1030', fade * 0.18], [2.6, r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), fade * 0.45], [1, '#ffffff', fade * 0.7]]);
+        FXQ.band(pts, f => 6 * (1 - f * 0.72), [[7, '#1a1030', fade * 0.16], [3.4, r === 0 ? '#a8202c' : (r < 0 ? '#8a5a0a' : '#1c4a70'), fade * 0.35], [2, r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), fade * 0.55], [0.8, '#ffffff', fade * 0.8]]);
+        ctx.save(); ctx.translate(q(cx - camX), q(cy - camY)); ctx.scale(1.25, 1.25); ctx.translate(-q(cx - camX), -q(cy - camY));
         shaYokaiSprite(kinds[(w + r + 3) % 3], cx, cy, b, t + w, fade);
+        ctx.restore();
       }
     }
     ctx.globalAlpha = 1; return;
