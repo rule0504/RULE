@@ -11274,9 +11274,6 @@ function sumEntAI(n, dt, p) {
     // 1단계: 강림 & X자 교차 빙결 발톱 2연타
     if ((n.clawN || 0) < 2 && n.t >= 0.36 + (n.clawN || 0) * 0.17) {
       n.clawN = (n.clawN || 0) + 1;
-      const ang0 = (n.face || 1) > 0 ? 0 : Math.PI;
-      for (let i = 0; i < 2; i++) { const a = ang0 + (i ? -0.62 : 0.62);
-        G.beams.push({ k: 'claw', x0: n.x - Math.cos(a) * n.rad * 0.45, y0: n.y - 16 - Math.sin(a) * n.rad * 0.16, x1: n.x + Math.cos(a) * n.rad * 0.85, y1: n.y - 10 + Math.sin(a) * n.rad * 0.4, t: 0, life: 0.2, col: i ? '#bfeaff' : '#ffffff', w: 3.2 }); }
       near(n.x, n.y, n.rad * 0.95).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'ice', src: 'tiger', kx: m.x - n.x, ky: m.y - n.y, kb: 26, col: '#dff6ff' }); if (!m.dead) applyStatus(m, 'ice', n.dmg * 0.2, {}); });
       burst(n.x + (rnd() - 0.5) * n.rad * 0.6, n.y - 8, 8, '#e9fbff', 15, 95, 0.34);
       G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.26, rad: n.rad * 0.66, col: '#bfeaff' });
@@ -21637,7 +21634,7 @@ function bufuCard(x, y, rot, sc, al, t) {
 // ── 명계 옥문(백귀야행 V3): 겹처마 기와·금박 장식·시메나와/시데·혼불 석등·심연 소용돌이 포탈 ──
 function shaDemonGate(gx, gy, open, t, fade) {
   const X = q(gx - camX), Y = q(gy - camY);
-  ctx.save(); ctx.translate(X, Y);
+  ctx.save(); ctx.translate(X, Y); ctx.scale(0.55, 0.55);
   ctx.globalAlpha = fade;
   // 돌계단 받침
   ctx.fillStyle = '#241f30'; ctx.fillRect(-36, 6, 72, 7);
@@ -21935,10 +21932,10 @@ function drawEntAir(n, t) {
         const sway = Math.sin(prog * Math.PI * 1.6 + w * 0.9 + r) * n.rad * 0.2 + r * 14;
         const cx = sx + ax * n.rad * prog - ay * sway, cy = sy + ay * n.rad * 0.8 * prog + ax * sway * 0.55;
         const pts = [];
-        for (let i = 0; i <= 7; i++) { const f = i / 7, pb = Math.max(0, prog - f * 0.22);
+        for (let i = 0; i <= 7; i++) { const f = i / 7, pb = Math.max(0, prog - f * 0.1);
           const sw2 = Math.sin(pb * Math.PI * 1.6 + w * 0.9 + r) * n.rad * 0.2 + r * 14;
           pts.push([q(sx + ax * n.rad * pb - ay * sw2 - camX), q(sy + ay * n.rad * 0.8 * pb + ax * sw2 * 0.55 - camY)]); }
-        FXQ.band(pts, f => 7 * (1 - f * 0.7), [[8, '#1a1030', fade * 0.18], [4, r === 0 ? '#a8202c' : (r < 0 ? '#8a5a0a' : '#1c4a70'), fade * 0.38], [2.2, r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), fade * 0.6], [0.9, '#ffffff', fade * 0.85]]);
+        FXQ.band(pts, f => 12 * (1 - f * 0.55), [[10, '#1a1030', fade * 0.16], [6, r === 0 ? '#a8202c' : (r < 0 ? '#8a5a0a' : '#1c4a70'), fade * 0.34], [3, r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), fade * 0.55], [1.1, '#ffffff', fade * 0.8]]);
         shaYokaiFull(kinds[(w + r + 3) % 3], cx, cy, b, t + w + r, fade, 1.15);
       }
     }
