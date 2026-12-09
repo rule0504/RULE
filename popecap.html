@@ -8094,19 +8094,10 @@ function royalCapital() {
     for (let a = 0; a < 5; a++) for (let b = 0; b < 2; b++) set(tx + a, ty + 1 + b, PLAZA);
     // 대성당 앞 광장 + 신 색 바닥 문양
     const cx2 = (tx + 2.5) * T, by = (ty + 1) * T;
-    const ccx = tx + 2.5, ccy = ty + 2;
-    const vx0 = 32 - ccx, vy0 = 22 - ccy, vl0 = Math.hypot(vx0, vy0) || 1, ux = vx0 / vl0, uy = vy0 / vl0;
-    const onRoad = (x, y) => (x >= 29 && x <= 34 && y >= 3 && y <= 45) || (y >= 22 && y <= 27 && x >= 3 && x <= 60);
-    let stx = 0, sty = 0;
-    for (const [ox, oy] of [[ux * 3.6, uy * 3.6], [-uy * 4 - 1, ux * 4], [uy * 4 - 1, -ux * 4], [ux * 5, uy * 5]]) {
-      const cx3 = Math.round(ccx + ox) - 1, cy3 = Math.round(ccy + oy) - 1;
-      if (cx3 < 3 || cx3 > 58 || cy3 < 4 || cy3 > 43) continue;
-      if (onRoad(cx3 + 1, cy3) || onRoad(cx3, cy3 + 1)) continue;
-      stx = cx3; sty = cy3; break;
-    }
-    if (!stx && !sty) { stx = Math.round(ccx) - 1; sty = Math.round(ccy) - 1; }
+    const ccx = tx + 2.5, side = ccx < 32 ? -1 : 1;
+    const stx = Math.max(3, Math.min(58, Math.round(ccx + side * 2.4) - 1)), sty = ty + 1;
     for (let a2 = 0; a2 < 3; a2++) for (let b2 = 0; b2 < 2; b2++) set(stx - 1 + a2, sty - 1 + b2, PLAZA);
-    obj(P.rstatueOf(g), stx, sty, 2, [[0, 0], [1, 0]]);
+    obj(P.rstatueOf(g), stx, sty, 2, [[0, 0], [1, 0]], { sc: 0.85 });
     m.glowStatues.push({ g, x: (stx + 1) * T, y: (sty + 1) * T - 2 });
     m.inter.push({ k: 'rcat', g, x: cx2, y: by + 12, r: 30, label: `${G2.ic} ${G2.n} 대성당` });
     m.inter.push({ k: 'rstatue', g, x: (stx + 1) * T, y: (sty + 1) * T + 6, r: 22, label: `${G2.ic} ${G2.n}의 석상` });
