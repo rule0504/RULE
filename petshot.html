@@ -24486,10 +24486,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return k;
       },
       dummy: function (dx, dy, k) { var m = GM.spawnMon(k || 'skel', G.p.x + dx, G.p.y + dy); m.hp = m.mhp = 9e9; m.aggro = 0; m.spd = 0; m.r = 10; m.tmin = null; return m; },
-      step: function (n, dt) { for (var i = 0; i < n; i++) { G.p.inv = 999; G.p.hp = Math.max(G.p.hp, 9000); G.p.mp = 99999; G.p.arr = 99; G.p.arrT = 0; GM.update(dt || 1 / 60); } },
+      step: function (n, dt) { for (var i = 0; i < n; i++) { if (!G.p) break; G.p.inv = 999; G.p.hp = Math.max(G.p.hp, 9000); G.p.mp = 99999; G.p.arr = 99; G.p.arrT = 0; GM.update(dt || 1 / 60); } },
       draw: function (dt) { G.input.aim = null; G.input.aimSlot = null; R.RD.draw(G, dt || 1 / 60); },
       cast: function (id, ax, ay) { G.cds = {}; G.save.slots[0] = id; R.refreshSkills(); G.p.aimX = ax == null ? 1 : ax; G.p.aimY = ay || 0; G.p.face = 1; GM.tryCast(0, { x: G.p.aimX, y: G.p.aimY }); },
-      clear: function () { G.ents.length = 0; G.fx.length = 0; G.rings.length = 0; G.beams.length = 0; G.bolts.length = 0; G.words.length = 0; G.shots.length = 0; G.slashes.length = 0; if (G.zones) G.zones.length = 0; },
+      clear: function () { ['ents', 'fx', 'rings', 'beams', 'bolts', 'words', 'shots', 'slashes', 'zones', 'mons', 'orbs', 'texts'].forEach(function (kk) { if (G[kk] && G[kk].length != null) G[kk].length = 0; }); },
       hide: function () { ['dlg', 'toast', 'banner', 'party', 'arena', 'bossbar', 'hud', 'ctl', 'mini', 'hQuest', 'hRageB', 'petDot'].forEach(function (id) { var e = document.getElementById(id); if (e) { e.hidden = true; e.style.display = 'none'; } }); },
       /* 한 장면을 여러 프레임 돌려 '가장 화려한 순간'을 골라 타일 캔버스로 */
       tile: function (prep, opts) {
