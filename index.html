@@ -450,6 +450,9 @@ em.cnt{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;borde
 .pc2 b{font-size:12px}
 .pc2 small{font-size:10px;color:#a89cc8}
 .pc2 small i{font-style:normal;color:#ffd166}
+.pc2 small u{text-decoration:none;color:#8fd0ff}
+.pdet .evoN{display:inline-block;margin-left:6px;font-size:10px;background:#3a3150;color:#ffd166;border-radius:3px;padding:1px 5px;vertical-align:2px}
+.btn.evo{background:#5a3a8f;color:#fff2b0;box-shadow:inset 0 0 0 2px #a07ce0}
 .pc2.sel{box-shadow:inset 0 0 0 2px #ffd166}
 .pc2.on{background:#25304a}
 .pc2 em{position:absolute;left:4px;top:4px;font-style:normal;font-size:9px;background:#3fae6a;color:#fff;border-radius:3px;padding:0 4px}
@@ -2983,12 +2986,496 @@ const DRAW = {
     for (const fx of [9, 14]) { P(b, fx, 21, '#5a4a78'); P(b, fx + 1, 21, '#5a4a78'); }
   }
 };
+// ---- PETSP EVO ART BEGIN (work/petart_evo.js에서 생성) ----
+// 펫 진화 도트 — 2단계(각성) · 3단계(최종). 1단계와 같은 28×24·세 자세(서기·걷기·행동) 규칙을 따라요.
+// DRAW에 slime2/slime3처럼 단계별 키로 붙어서 PETSP.get(k, evo)가 골라 그려요.
+const EVO_HELP = (function () {
+  const M = x => 27 - x;   // 좌우 반전 좌표(28칸)
+  // 색만 바꿔 칠하기
+  function tint(b, map) { for (let i = 0; i < b.length; i++) if (b[i] && map[b[i]]) b[i] = map[b[i]]; }
+  // 타원 테두리 — solid면 빽빽, gap이면 점선(오라 고리)
+  function ring(b, cx, cy, rx, ry, c, gap) {
+    const n = Math.max(24, Math.round((rx + ry) * 8));
+    for (let i = 0; i < n; i++) {
+      if (gap && i % gap) continue;
+      const a = i / n * 6.2832;
+      P(b, cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, c);
+    }
+  }
+  // 뾰족한 크리스탈(위로)
+  function spike(b, x, yBase, h, c, lt, dk) {
+    for (let i = 0; i < h; i++) {
+      const w = Math.max(0, Math.round((h - i) / 2.6));
+      for (let k = -w; k <= w; k++) P(b, x + k, yBase - i, k === -w ? lt : k === w ? dk : c);
+    }
+  }
+  // 픽셀 지우기(깃 노치·구멍)
+  function clr(b, x, y) { if (x >= 0 && y >= 0 && x < b.w && y < b.h) b[y * b.w + x] = null; }
+  // 좌우 대칭 날개 — rows는 [y, x0, x1] 왼쪽 기준, 오른쪽은 반전해서 같은 모양
+  function wingPair(b, rows, c, lt, dk) {
+    for (const [y, x0, x1] of rows) {
+      for (let x = x0; x <= x1; x++) { P(b, x, y, c); P(b, M(x), y, c); }
+      P(b, x0, y, lt); P(b, M(x0), y, lt); P(b, x1, y, dk); P(b, M(x1), y, dk);
+    }
+  }
+  // 왼쪽 날개 살(뼈대) — root에서 tip들로
+  function ribs(b, rootX, rootY, tips, c) {
+    for (const [tx, ty] of tips) line(b, rootX, rootY, tx, ty, c);
+  }
+  return { M: M, tint: tint, ring: ring, spike: spike, clr: clr, wingPair: wingPair, ribs: ribs };
+})();
+Object.assign(DRAW, {
+  // ── 말랑이 → 젤리킹: 크리스탈 왕관 · 몸집 한 뼘 · 보석 박힌 몸 ──
+  slime2(b, f) {
+    const dy = f === 2 ? -2 : 0, sq = f === 1 ? 1 : 0, G1 = '#3fbf74';
+    spans(b, [[10 + sq, 11, 16], [11 + sq, 8 - sq, 19 + sq], [12, 7 - sq, 20 + sq], [13, 6 - sq, 21 + sq], [14, 5 - sq, 22 + sq],
+      [15, 4 - sq, 23 + sq], [16, 4 - sq, 23 + sq], [17, 4 - sq, 23 + sq], [18, 4 - sq, 23 + sq], [19, 5 - sq, 22 + sq],
+      [20, 6 - sq, 21 + sq], [21, 7, 20]].map(([y, a, c]) => [y + dy, a, c]), G1);
+    rim(b, G1, '#9df0c0', '#2b7f52');
+    for (let x = 7; x <= 20; x++) P(b, x, 21 + dy, '#2b7f52');
+    // 크리스탈 왕관: 가운데 큰 결정 + 양옆 결정
+    const CY = '#6fe8ff', CY2 = '#e6ffff', CY3 = '#2fa8c8';
+    EVO_HELP.spike(b, 14, 9 + dy, 7, CY, CY2, CY3);
+    EVO_HELP.spike(b, 10, 9 + dy, 4, CY, CY2, CY3);
+    EVO_HELP.spike(b, 18, 9 + dy, 4, CY, CY2, CY3);
+    // 금 띠 + 보석
+    spans(b, [[9 + dy, 8, 20]], '#ffd166', '#fff0b0', '#c89020');
+    P(b, 13, 9 + dy, '#ff5a7a'); P(b, 16, 9 + dy, '#ff5a7a');
+    for (const [x, y] of [[7, 14], [20, 15], [8, 18], [19, 19], [11, 20], [17, 20]]) P(b, x, y + dy, '#bff6ff');
+    P(b, 8, 12 + dy, WH); P(b, 9, 12 + dy, WH); P(b, 8, 13 + dy, WH); P(b, 7, 14 + dy, '#c8fce0');
+    eyes(b, 11, 16, 15 + dy, { happy: f === 2, mouth: [[13, 19 + dy], [14, 19 + dy]] });
+    if (f === 2) for (const [x, y] of [[2, 4], [25, 5], [3, 17], [24, 18], [6, 2]]) P(b, x, y + dy, '#e6ffff');
+  },
+  // ── 엠페러 슬라임: 황금 왕관 · 망토 · 왕홀 ──
+  slime3(b, f) {
+    const dy = f === 2 ? -2 : 0, sq = f === 1 ? 1 : 0, G1 = '#7ac74f';
+    // 망토(어깨에서 바닥까지 흘러내려요)
+    spans(b, [[11 + dy, 4, 6], [12 + dy, 3, 6], [13 + dy, 2, 6], [14 + dy, 2, 6], [15 + dy, 2, 6], [16 + dy, 2, 6], [17 + dy, 3, 6], [18 + dy, 3, 6], [19 + dy, 4, 6]], '#c8405f', '#e86a80', '#8a2038');
+    spans(b, [[11 + dy, 21, 23], [12 + dy, 21, 24], [13 + dy, 21, 25], [14 + dy, 21, 25], [15 + dy, 21, 25], [16 + dy, 21, 25], [17 + dy, 21, 24], [18 + dy, 21, 24], [19 + dy, 20, 23]], '#c8405f', '#e86a80', '#8a2038');
+    // 모피 깃(어깨)
+    spans(b, [[11 + dy, 5, 8], [11 + dy, 19, 22]], '#f6f1e6');
+    // 몸
+    spans(b, [[9 + sq, 10, 17], [10 + sq, 8 - sq, 19 + sq], [11, 7 - sq, 20 + sq], [12, 6 - sq, 21 + sq], [13, 5 - sq, 22 + sq],
+      [14, 4 - sq, 23 + sq], [15, 3 - sq, 24 + sq], [16, 3 - sq, 24 + sq], [17, 3 - sq, 24 + sq], [18, 4 - sq, 23 + sq],
+      [19, 4 - sq, 23 + sq], [20, 5 - sq, 22 + sq], [21, 6, 21]].map(([y, a, c]) => [y + dy, a, c]), G1);
+    rim(b, G1, '#c8f08a', '#4a8a2a');
+    for (let x = 8; x <= 19; x++) P(b, x, 21 + dy, '#4a8a2a');
+    // 황금 왕관(세 뾰족) — 머리 위
+    const GD = '#ffd166', GL = '#fff2c0', GK = '#c89020';
+    EVO_HELP.spike(b, 14, 8 + dy, 5, GD, GL, GK);
+    EVO_HELP.spike(b, 10, 8 + dy, 3, GD, GL, GK);
+    EVO_HELP.spike(b, 18, 8 + dy, 3, GD, GL, GK);
+    spans(b, [[8 + dy, 9, 19]], GD, GL, GK);
+    P(b, 14, 6 + dy, '#ff5a7a'); P(b, 10, 7 + dy, '#5ac8ff'); P(b, 18, 7 + dy, '#5ac8ff');
+    for (const [x, y] of [[6, 13], [21, 14], [7, 17], [20, 18]]) P(b, x, y + dy, '#fff2a8');
+    P(b, 7, 11 + dy, WH); P(b, 8, 11 + dy, WH); P(b, 7, 12 + dy, WH);
+    eyes(b, 11, 16, 14 + dy, { happy: f === 2, mouth: f === 2 ? [[13, 18 + dy], [14, 18 + dy], [15, 18 + dy]] : [[14, 18 + dy]] });
+    if (f === 2) for (const [x, y] of [[1, 2], [26, 3], [2, 20], [25, 20], [4, 8], [23, 8]]) P(b, x, y + dy, '#fff2c0');
+  },
+  // ── 반짝나비 → 루미너스 모스: 빛나는 큰 날개 · 별무리 ──
+  moth2(b, f) {
+    const dy = f === 1 ? 1 : 0, w = f === 1 ? 1 : 0, V = '#8fd0ff';
+    ell(b, 7 + w, 8 + dy, 5.5 - w, 5, V); ell(b, 20 - w, 8 + dy, 5.5 - w, 5, V);
+    ell(b, 8 + w, 15 + dy, 4 - w * 0.5, 3.4, '#d8f4ff'); ell(b, 19 - w, 15 + dy, 4 - w * 0.5, 3.4, '#d8f4ff');
+    rim(b, V, '#eafcff', '#4a8ec8'); rim(b, '#d8f4ff', '#ffffff', '#7ab8e0');
+    for (const [x, y] of [[5, 7], [8, 10], [22, 7], [19, 10], [7, 14], [20, 14]]) P(b, x + (x < 14 ? w : -w), y + dy, '#fff6c8');
+    spans(b, [[7 + dy, 13, 14], [8 + dy, 13, 14], [9 + dy, 13, 14], [10 + dy, 13, 14], [11 + dy, 13, 14], [12 + dy, 13, 14], [13 + dy, 13, 14], [14 + dy, 13, 14], [15 + dy, 13, 14], [16 + dy, 13, 14], [17 + dy, 13, 14]], '#4a7ad0');
+    ell(b, 13.5, 5 + dy, 3.2, 2.8, '#5a8ae0');
+    line(b, 12, 3 + dy, 10, 0 + dy, '#4a7ad0'); line(b, 15, 3 + dy, 17, 0 + dy, '#4a7ad0');
+    P(b, 10, 0 + dy, '#fff6c8'); P(b, 17, 0 + dy, '#fff6c8');
+    P(b, 12, 5 + dy, f === 2 ? WH : E); P(b, 15, 5 + dy, f === 2 ? WH : E); P(b, 12, 4 + dy, WH);
+    if (f === 2) for (const [x, y] of [[2, 3], [25, 4], [1, 16], [26, 17], [3, 10], [24, 11]]) P(b, x, y + dy, '#eafcff');
+  },
+  // ── 아스트랄 세라프: 후광 · 깃 겹친 날개 · 별의 몸 ──
+  moth3(b, f) {
+    const dy = f === 1 ? 1 : 0, w = f === 0 ? 0 : 1;
+    // 후광
+    EVO_HELP.ring(b, 13.5, 2 + dy, 4.4, 1.4, '#ffe14a');
+    EVO_HELP.ring(b, 13.5, 2 + dy, 5.6, 1.9, '#fff6b0', 2);
+    // 위 날개(넓은 두 잎)
+    ell(b, 6.5 + w, 8 + dy, 6 - w, 5.6, '#fff6e0'); ell(b, 21.5 - w, 8 + dy, 6 - w, 5.6, '#fff6e0');
+    // 아래 날개(작은 두 잎)
+    ell(b, 8 + w, 15 + dy, 4.4 - w * 0.4, 3.6, '#ffe8b8'); ell(b, 20 - w, 15 + dy, 4.4 - w * 0.4, 3.6, '#ffe8b8');
+    rim(b, '#fff6e0', '#ffffff', '#e8c888'); rim(b, '#ffe8b8', '#fffbe8', '#d8b060');
+    // 금빛 테두리 점
+    for (const [x, y] of [[1, 6], [3, 4], [2, 10], [5, 3], [26, 6], [24, 4], [25, 10], [22, 3], [4, 16], [23, 16]]) P(b, x + (x < 14 ? w : -w), y + dy, '#ffd166');
+    // 날개 결(금선)
+    for (const sd of [-1, 1]) { line(b, 13.5 + sd * 2.5, 5 + dy, 13.5 + sd * 8, 9 + dy, '#ffd166'); line(b, 13.5 + sd * 2.5, 9 + dy, 13.5 + sd * 7, 13 + dy, '#ffd166'); }
+    // 몸통(별빛)
+    spans(b, [[7 + dy, 13, 14], [8 + dy, 13, 14], [9 + dy, 13, 14], [10 + dy, 13, 14], [11 + dy, 13, 14], [12 + dy, 13, 14], [13 + dy, 13, 14], [14 + dy, 13, 14], [15 + dy, 13, 14], [16 + dy, 13, 14], [17 + dy, 13, 14]], '#8a6ad8');
+    for (const [x, y] of [[13, 12], [14, 13], [13, 15], [14, 16]]) P(b, x, y + dy, '#fff6c8');
+    // 머리
+    ell(b, 13.5, 5 + dy, 2.8, 2.4, '#a88ae8');
+    P(b, 12, 5 + dy, f === 2 ? WH : '#fff6c8'); P(b, 15, 5 + dy, f === 2 ? WH : '#fff6c8');
+    P(b, 13, 3 + dy, '#ffd166'); P(b, 14, 3 + dy, '#ffd166'); P(b, 12, 7 + dy, '#ffd166'); P(b, 15, 7 + dy, '#ffd166');
+    // 별가루
+    for (const [x, y] of [[2, 13], [25, 12], [4, 20], [23, 20], [10, 20], [17, 20]]) P(b, x, y + dy, '#fff6e0');
+    if (f === 2) for (const [x, y] of [[1, 3], [26, 2], [2, 8], [25, 8], [6, 21], [21, 21]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 꼬마용 → 화염 비룡: 커진 날개 · 긴 목 · 불꽃 꼬리 ──
+  sala2(b, f) {
+    const R = '#ec5a3e', dy = f === 1 ? 1 : 0;
+    // 왼쪽 큰 날개(위로 크게 펼침) — 뒤쪽 가장자리에 깃 노치
+    spans(b, [[0 + dy, 7, 8], [1 + dy, 5, 9], [2 + dy, 3, 10], [3 + dy, 2, 10], [4 + dy, 1, 10], [5 + dy, 1, 10], [6 + dy, 2, 10], [7 + dy, 4, 10], [8 + dy, 6, 10]], '#b8402a', '#e8705a', '#7a2010');
+    for (const [x, y] of [[3, 3], [4, 3], [2, 5], [3, 5], [2, 7], [3, 7]]) EVO_HELP.clr(b, x, y + dy);
+    EVO_HELP.ribs(b, 10, 8 + dy, [[6, 1], [2, 4], [1, 7]], '#ffb09a');
+    // 오른쪽 작은 날개(머리 뒤)
+    spans(b, [[5 + dy, 24, 25], [6 + dy, 23, 26], [7 + dy, 23, 27], [8 + dy, 23, 27], [9 + dy, 24, 26], [10 + dy, 25, 26]], '#b8402a', '#e8705a', '#7a2010');
+    // 꼬리 + 불꽃 끝
+    line(b, 6, 19, 2, 21, R); line(b, 6, 20, 2, 22, R); line(b, 5, 19, 1, 20, '#b8402a');
+    spans(b, [[18, 0, 1], [19, 0, 2], [20, 0, 1]], '#ffd166', '#fff2b0');
+    // 몸·목·머리(날개와 구분되도록 한 겹 어두운 테)
+    ell(b, 11, 16, 7.6, 5.8, '#8f2c22'); ell(b, 16, 12, 4.6, 4.6, '#8f2c22'); ell(b, 19, 8.5 + dy, 6.6, 5.8, '#8f2c22');
+    ell(b, 11, 16, 7, 5.2, R); ell(b, 16, 12, 4, 4, R); ell(b, 19, 8.5 + dy, 6, 5.2, R);
+    rim(b, R, '#ff9a7a', '#b8402a');
+    ell(b, 13, 17.5, 4, 3, '#ffe2b0'); P(b, 12, 16, '#fff2d6'); P(b, 15, 18, '#ffd166');
+    // 뿔 두 쌍
+    spans(b, [[2 + dy, 15, 15], [3 + dy, 15, 16], [4 + dy, 15, 16]], '#fff2d6', null, '#d8c09a');
+    spans(b, [[2 + dy, 22, 22], [3 + dy, 21, 22], [4 + dy, 21, 22]], '#fff2d6', null, '#d8c09a');
+    for (const fx of [7, 13]) { P(b, fx, 21, '#b8402a'); P(b, fx + 1, 21, '#b8402a'); P(b, fx + 2, 21, '#b8402a'); }
+    // 얼굴
+    eyes(b, 17, 21, 7 + dy, { happy: f === 2, mouth: [[22, 11 + dy], [23, 11 + dy]] });
+    P(b, 23, 9 + dy, '#8f2c22'); P(b, 24, 8 + dy, '#ff8a2a');
+    if (f === 2) { spans(b, [[10, 25, 27], [11, 24, 27], [12, 25, 27]], '#ffd166'); P(b, 27, 7, '#ff8a2a'); P(b, 26, 13, '#ff8a2a'); }
+  },
+  // ── 인페르노 드래곤: 정면으로 두 날개 활짝 · 용암 몸 · 불꽃 왕관 ──
+  sala3(b, f) {
+    const R = '#c8402a', dy = f === 2 ? -2 : f === 1 ? 1 : 0;
+    // 위로 크게 든 두 날개(어깨에서 위 모서리까지) — 실루엣이 확 달라져요
+    EVO_HELP.wingPair(b, [[1 + dy, 4, 6], [2 + dy, 2, 7], [3 + dy, 1, 8], [4 + dy, 0, 9], [5 + dy, 0, 9], [6 + dy, 1, 10], [7 + dy, 2, 10], [8 + dy, 4, 10], [9 + dy, 6, 10]], '#8a2416', '#d0503a', '#5a1408');
+    for (const [x, y] of [[3, 2], [2, 4], [1, 6], [24, 2], [25, 4], [26, 6]]) EVO_HELP.clr(b, x, y + dy);
+    EVO_HELP.ribs(b, 10, 8 + dy, [[6, 1], [3, 3], [1, 6]], '#ffb347');
+    for (const [x, y] of [[5, 5], [22, 5], [2, 8], [25, 8]]) P(b, x, y + dy, '#ffb347');
+    // 몸(아래) + 머리(가운데) — 날개와 갈라지도록 어두운 테
+    ell(b, 13.5, 18, 6.4, 4.6, '#7a2010');
+    ell(b, 13.5, 11 + dy, 6, 5.4, '#7a2010');
+    ell(b, 13.5, 18, 5.6, 4, R);
+    ell(b, 13.5, 11 + dy, 5.2, 4.8, R);
+    rim(b, R, '#ff7a4a', '#7a2010');
+    for (const [x, y] of [[10, 16], [11, 17], [16, 16], [17, 17], [15, 19], [12, 20]]) P(b, x, y + dy, '#ffb347');
+    for (const [x, y] of [[11, 16], [16, 17]]) P(b, x, y + dy, '#fff2b0');
+    ell(b, 13.5, 19, 3.4, 2.2, '#ffd166');
+    // 뿔 + 불꽃 왕관
+    spans(b, [[6 + dy, 9, 9], [7 + dy, 8, 9], [8 + dy, 8, 9]], '#3a2418');
+    spans(b, [[6 + dy, 18, 18], [7 + dy, 18, 19], [8 + dy, 18, 19]], '#3a2418');
+    for (const [x, y] of [[13, 4], [14, 3], [12, 5], [15, 5], [11, 6], [16, 6]]) P(b, x, y + dy, y < 5 ? '#fff2b0' : '#ff8a2a');
+    // 얼굴(빛나는 눈)
+    for (const x of [10, 16]) { P(b, x, 10 + dy, '#fff2b0'); P(b, x + 1, 10 + dy, '#fff2b0'); P(b, x + 1, 11 + dy, E); }
+    spans(b, [[12 + dy, 12, 15]], '#3a2418'); P(b, 12, 13 + dy, '#fff2b0'); P(b, 14, 13 + dy, '#fff2b0');
+    for (const fx of [9, 15]) { P(b, fx, 21, '#7a2010'); P(b, fx + 1, 21, '#7a2010'); P(b, fx + 2, 21, '#7a2010'); }
+    if (f === 2) for (const [x, y] of [[1, 2], [26, 2], [4, 19], [23, 19], [10, 1], [17, 1]]) P(b, x, y + dy, '#fff2b0');
+  },
+  // ── 눈토끼 → 서리 토끼: 얼음 결정 뿔 · 서리 갑옷 · 눈보라 ──
+  bunny2(b, f) {
+    const Wt = '#eef4ff', IC = '#8fe0ff', dy = f === 1 ? 1 : 0, ear = f === 1 ? 1 : 0;
+    // 얼음 결정(등 뒤)
+    EVO_HELP.spike(b, 4, 18, 7, IC, '#d8f6ff', '#5aa8d8');
+    EVO_HELP.spike(b, 7, 17, 5, IC, '#d8f6ff', '#5aa8d8');
+    EVO_HELP.spike(b, 23, 16, 6, IC, '#d8f6ff', '#5aa8d8');
+    // 귀
+    spans(b, [[1 + ear, 9, 10], [2 + ear, 8, 11], [3, 8, 11], [4, 8, 11], [5, 8, 11], [6, 8, 11], [7, 9, 11], [8, 9, 11]], Wt);
+    spans(b, [[2, 15, 16], [3, 15, 17], [4, 15, 17], [5, 14, 17], [6, 14, 17], [7, 14, 16], [8, 14, 16]].map(([y, a, c]) => [y + (f === 2 ? -1 : 0), a + (f === 1 ? 1 : 0), c + (f === 1 ? 1 : 0)]), Wt);
+    // 몸
+    ell(b, 13.5, 14 + dy, 8, 7, Wt);
+    rim(b, Wt, '#ffffff', '#b8c8e8');
+    for (let y = 3; y <= 7; y++) { P(b, 9, y + ear, IC); P(b, 10, y + ear, IC); P(b, 16 + (f === 1 ? 1 : 0), y + 1 + (f === 2 ? -1 : 0), IC); }
+    // 서리 갑옷(목)
+    spans(b, [[16 + dy, 6, 21], [17 + dy, 6, 21]], '#7fc8ff', '#d8f6ff', '#4a8ec8');
+    for (const [x, y] of [[7, 17], [12, 17], [19, 17]]) P(b, x, y + dy, '#ffffff');
+    for (const [x, y] of [[5, 11], [22, 11], [4, 20], [23, 20]]) P(b, x, y + dy, '#d8f6ff');
+    eyes(b, 10, 15, 12 + dy, { happy: f === 2, col: '#2a4a7a', mouth: [[13, 16 + dy]] });
+    P(b, 13, 15 + dy, '#8fd0ff');
+    for (const [x, y] of [[20, 4], [21, 3], [22, 4], [21, 5]]) P(b, x, y + dy, '#eafcff');
+    if (f === 2) for (const [x, y] of [[2, 6], [25, 8], [3, 15], [24, 17], [8, 22], [18, 22]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 글레이셔 킹: 얼음 왕관 · 빙하 망토 · 푸른 눈 ──
+  bunny3(b, f) {
+    const Wt = '#f6faff', IC = '#7fd8ff', dy = f === 1 ? 1 : 0, ear = f === 1 ? 1 : 0;
+    // 빙하 망토
+    spans(b, [[10 + dy, 2, 5], [11 + dy, 1, 5], [12 + dy, 1, 5], [13 + dy, 0, 5], [14 + dy, 0, 5], [15 + dy, 0, 5], [16 + dy, 1, 5], [17 + dy, 1, 5], [18 + dy, 1, 5], [19 + dy, 2, 5], [20 + dy, 3, 5]], '#8fd0f0', '#d8f6ff', '#4a98c8');
+    spans(b, [[10 + dy, 22, 25], [11 + dy, 22, 26], [12 + dy, 22, 26], [13 + dy, 22, 27], [14 + dy, 22, 27], [15 + dy, 22, 27], [16 + dy, 22, 26], [17 + dy, 22, 26], [18 + dy, 22, 26], [19 + dy, 21, 25], [20 + dy, 21, 24]], '#8fd0f0', '#d8f6ff', '#4a98c8');
+    // 귀(바깥으로 벌림)
+    spans(b, [[1 + ear, 6, 7], [2 + ear, 5, 8], [3, 5, 8], [4, 5, 8], [5, 5, 8], [6, 6, 8], [7, 6, 8]], Wt);
+    spans(b, [[1, 19, 20], [2, 18, 21], [3, 18, 21], [4, 18, 21], [5, 18, 21], [6, 18, 20], [7, 18, 20]].map(([y, a, c]) => [y + (f === 2 ? -1 : 0), a + (f === 1 ? 1 : 0), c + (f === 1 ? 1 : 0)]), Wt);
+    // 몸
+    ell(b, 13.5, 14 + dy, 8.5, 7.4, Wt);
+    rim(b, Wt, '#ffffff', '#b0c8e8');
+    for (let y = 3; y <= 6; y++) { P(b, 6, y + ear, IC); P(b, 7, y + ear, IC); P(b, 19 + (f === 1 ? 1 : 0), y + (f === 2 ? -1 : 0), IC); P(b, 20 + (f === 1 ? 1 : 0), y + (f === 2 ? -1 : 0), IC); }
+    // 얼음 왕관(귀 사이)
+    EVO_HELP.spike(b, 10, 8 + dy, 4, '#bfeaff', '#f0ffff', '#5aa8d8');
+    EVO_HELP.spike(b, 13, 8 + dy, 6, '#bfeaff', '#f0ffff', '#5aa8d8');
+    EVO_HELP.spike(b, 17, 8 + dy, 4, '#bfeaff', '#f0ffff', '#5aa8d8');
+    spans(b, [[8 + dy, 9, 18]], '#8fd0f0', '#d8f6ff', '#4a98c8');
+    P(b, 13, 6 + dy, '#ffffff');
+    // 갑옷 띠
+    spans(b, [[16 + dy, 5, 22], [17 + dy, 5, 22]], '#5aa8d8', '#bfeaff', '#3a78a8');
+    for (const [x, y] of [[8, 17], [13, 17], [19, 17]]) P(b, x, y + dy, '#ffffff');
+    // 푸른 눈
+    for (const x of [10, 15]) { P(b, x, 12 + dy, '#2a4a7a'); P(b, x + 1, 12 + dy, '#4af0ff'); P(b, x, 12 + dy, WH); P(b, x + 1, 13 + dy, '#eaffff'); }
+    P(b, 13, 15 + dy, '#8fd0ff'); P(b, 14, 15 + dy, '#8fd0ff');
+    if (f === 2) for (const [x, y] of [[2, 3], [25, 4], [3, 10], [24, 11], [4, 21], [23, 21]]) P(b, x, y + dy, '#eafcff');
+  },
+  // ── 뭉게 → 뇌운 정령: 먹구름 몸 · 굵은 번개 · 전기 불꽃 ──
+  cloud2(b, f) {
+    const C = '#c0ccec', D2 = '#7a86b8', dy = f === 1 ? 1 : 0;
+    ell(b, 8, 9 + dy, 6, 5.5, C); ell(b, 14, 7 + dy, 7, 6, C); ell(b, 20, 9 + dy, 6, 5.5, C);
+    spans(b, [[9 + dy, 3, 25], [10 + dy, 2, 25], [11 + dy, 2, 25], [12 + dy, 3, 24], [13 + dy, 4, 23], [14 + dy, 6, 21]], C);
+    rim(b, C, '#f0f6ff', '#8a96c8');
+    spans(b, [[12 + dy, 5, 22], [13 + dy, 6, 21], [14 + dy, 8, 19]], D2);
+    // 굵은 번개(구름 아래로)
+    const Y = '#ffe14a';
+    spans(b, [[15 + dy, 14, 16], [16 + dy, 13, 15], [17 + dy, 12, 14], [18 + dy, 13, 15], [19 + dy, 13, 14]], Y, '#fff6b0', '#d8a020');
+    P(b, 13, 18 + dy, '#fff6b0'); P(b, 15, 15 + dy, '#ffffff');
+    // 눈(번쩍)
+    for (const x of [10, 17]) { P(b, x, 8 + dy, E); P(b, x + 1, 8 + dy, E); P(b, x + 1, 9 + dy, E); }
+    if (f === 2) for (const x of [10, 17]) { P(b, x, 8 + dy, WH); P(b, x + 1, 8 + dy, WH); }
+    // 전기 불꽃
+    for (const [x, y] of [[3, 7], [24, 6], [2, 12], [25, 13], [6, 3], [21, 3]]) P(b, x, y + dy, '#fff6b0');
+    if (f === 2) for (const [x, y] of [[1, 8], [26, 9], [6, 20], [21, 20], [9, 2], [19, 2]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 스톰 로드: 거대한 폭풍 구름 · 번개 왕관 · 내리치는 벼락 ──
+  cloud3(b, f) {
+    const C = '#a8b4e0', D2 = '#6a76a8', dy = f === 1 ? 1 : 0;
+    ell(b, 7, 10 + dy, 6.5, 6, C); ell(b, 14, 7 + dy, 8, 6.5, C); ell(b, 21, 10 + dy, 6.5, 6, C);
+    spans(b, [[8 + dy, 2, 25], [9 + dy, 1, 26], [10 + dy, 1, 26], [11 + dy, 1, 26], [12 + dy, 2, 25], [13 + dy, 3, 24], [14 + dy, 5, 22]], C);
+    rim(b, C, '#e0e8ff', '#6a76a8');
+    spans(b, [[12 + dy, 4, 23], [13 + dy, 5, 22], [14 + dy, 7, 20]], D2);
+    // 번개 왕관(위로 솟은 세 갈래)
+    const Y = '#ffe14a';
+    EVO_HELP.spike(b, 8, 8 + dy, 5, Y, '#fff6b0', '#d8a020');
+    EVO_HELP.spike(b, 14, 7 + dy, 7, Y, '#fff6b0', '#d8a020');
+    EVO_HELP.spike(b, 20, 8 + dy, 5, Y, '#fff6b0', '#d8a020');
+    // 내리치는 벼락 세 줄
+    spans(b, [[15 + dy, 12, 14], [16 + dy, 11, 14], [17 + dy, 10, 13], [18 + dy, 11, 14], [19 + dy, 12, 14], [20 + dy, 12, 13]], Y, '#fff6b0', '#d8a020');
+    spans(b, [[16 + dy, 20, 22], [17 + dy, 19, 22], [18 + dy, 19, 21], [19 + dy, 20, 21]], Y, '#fff6b0', '#d8a020');
+    spans(b, [[17 + dy, 4, 6], [18 + dy, 3, 5], [19 + dy, 4, 5]], Y, '#fff6b0', '#d8a020');
+    // 눈(빛남)
+    for (const x of [10, 17]) { P(b, x, 9 + dy, '#ffffff'); P(b, x + 1, 9 + dy, '#ffffff'); P(b, x + 1, 10 + dy, '#4af0ff'); }
+    // 오라 고리(점선)
+    EVO_HELP.ring(b, 13.5, 15 + dy, 11, 3, '#d8e8ff', 2);
+    if (f === 2) for (const [x, y] of [[1, 5], [26, 5], [2, 14], [25, 14], [6, 21], [21, 21], [12, 1], [16, 1]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 솜털새 → 질풍 매: 뒤로 뻗은 날개 · 갈고리 부리 · 바람 자국 ──
+  bird2(b, f) {
+    const M = '#5fc8a8', dy = f === 2 ? -2 : 0;
+    // 뒤로 뻗은 큰 날개
+    spans(b, [[2 + dy, 6, 9], [3 + dy, 4, 9], [4 + dy, 2, 10], [5 + dy, 0, 10], [6 + dy, 0, 10], [7 + dy, 1, 10], [8 + dy, 3, 10], [9 + dy, 6, 10]], '#2a8068', '#8fe8c8', '#1f6a52');
+    for (const [x, y] of [[2, 4], [3, 4], [1, 6], [2, 6], [2, 8]]) EVO_HELP.clr(b, x, y + dy);
+    EVO_HELP.ribs(b, 10, 8 + dy, [[6, 3], [2, 6], [4, 9]], '#8fe8c8');
+    // 몸(유선형) — 날개와 갈라지도록 어두운 테
+    ell(b, 14, 13 + dy, 7.2, 6.6, '#2a8068');
+    ell(b, 14, 13 + dy, 6.5, 6, M);
+    // 머리
+    ell(b, 17, 7 + dy, 5, 4.4, M);
+    // 볏
+    spans(b, [[2 + dy, 17, 18], [3 + dy, 16, 18], [4 + dy, 17, 18]], '#2a8068');
+    rim(b, M, '#a8f0d8', '#2a8068');
+    ell(b, 15, 16 + dy, 4, 3.2, '#e9fff4');
+    // 갈고리 부리
+    spans(b, [[7 + dy, 22, 24], [8 + dy, 22, 24]], '#ffb347', '#ffe0a0', '#c8781a');
+    P(b, 22, 9 + dy, '#c8781a');
+    // 눈(매섭게)
+    P(b, 18, 6 + dy, E); P(b, 18, 5 + dy, '#2a8068'); P(b, 19, 6 + dy, E); P(b, 19, 7 + dy, E);
+    if (f === 2) { P(b, 18, 6 + dy, WH); P(b, 19, 6 + dy, WH); }
+    // 꽁지
+    spans(b, [[15 + dy, 3, 6], [16 + dy, 1, 6], [17 + dy, 2, 5]], '#3fa886', '#a8f0d8', '#2a8068');
+    // 발
+    for (const fx of [11, 16]) { P(b, fx, 20 + dy, '#ff9a2a'); P(b, fx + 1, 20 + dy, '#ff9a2a'); }
+    // 바람 자국
+    for (const [x, y] of [[24, 12], [25, 13], [23, 14], [26, 10]]) P(b, x, y + dy, '#d8ffe8');
+    if (f === 2) for (const [x, y] of [[2, 3], [26, 4], [3, 19], [24, 18], [8, 2]]) P(b, x, y + dy, '#eafff4');
+  },
+  // ── 템페스트 호크: 좌우로 편 거대한 날개 · 볏 · 폭풍 고리 ──
+  bird3(b, f) {
+    const M = '#7fe0c0', dy = f === 2 ? -2 : 0;
+    // 좌우로 뻗은 큰 날개(끝 세 갈래 깃)
+    EVO_HELP.wingPair(b, [[6 + dy, 4, 6], [7 + dy, 2, 8], [8 + dy, 0, 10], [9 + dy, 0, 11], [10 + dy, 1, 11], [11 + dy, 3, 11], [12 + dy, 6, 11]], '#2a9a78', '#b8f5e0', '#1f7a5e');
+    for (const [x, y] of [[1, 7], [2, 9], [4, 11], [26, 7], [25, 9], [23, 11]]) EVO_HELP.clr(b, x, y + dy);
+    for (const [x, y] of [[2, 10], [5, 7], [25, 10], [22, 7]]) P(b, x, y + dy, '#fff6b0');
+    // 몸(날개와 갈라지도록 어두운 테)
+    ell(b, 13.5, 15 + dy, 6, 5.6, '#2a9a78');
+    ell(b, 14, 8 + dy, 5.6, 5, '#2a9a78');
+    ell(b, 13.5, 15 + dy, 5.4, 5, M);
+    ell(b, 14, 8 + dy, 5, 4.4, M);
+    rim(b, M, '#c8ffe8', '#2a9a78');
+    ell(b, 13.5, 17 + dy, 3.4, 2.8, '#f0fff8');
+    // 볏 세 장
+    spans(b, [[2 + dy, 13, 13], [3 + dy, 12, 14], [4 + dy, 13, 15]], '#2a9a78');
+    spans(b, [[3 + dy, 17, 18], [4 + dy, 17, 18]], '#2a9a78');
+    // 부리
+    spans(b, [[8 + dy, 19, 21], [9 + dy, 19, 22]], '#ffb347', '#ffe0a0', '#c8781a');
+    P(b, 21, 10 + dy, '#c8781a');
+    // 눈
+    for (const x of [11, 15]) { P(b, x, 7 + dy, '#2a9a78'); P(b, x + 1, 7 + dy, '#fff6b0'); }
+    // 꽁지
+    spans(b, [[18 + dy, 8, 11], [19 + dy, 7, 11], [20 + dy, 8, 10]], '#2a9a78', '#b8f5e0', '#1f7a5e');
+    // 폭풍 고리
+    EVO_HELP.ring(b, 13.5, 13 + dy, 12, 4, '#d8fff0', 3);
+    for (const fx of [10, 16]) { P(b, fx, 21, '#ff9a2a'); P(b, fx + 1, 21, '#ff9a2a'); }
+    if (f === 2) for (const [x, y] of [[1, 3], [26, 3], [2, 15], [25, 15], [4, 21], [23, 21]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 돌거북 → 암반 거북: 뾰족한 바위 등껍질 · 뿔 ──
+  turtle2(b, f) {
+    const Sh = '#8a7a60', dy = f === 1 ? 1 : 0, hx = f === 2 ? 1 : 0;
+    for (const fx of [6, 10, 15, 18]) { spans(b, [[18, fx, fx + 2], [19, fx, fx + 2], [20, fx, fx + 2]], '#5aa878', null, '#2f7a4a'); }
+    // 머리 + 뿔
+    ell(b, 22 + hx, 13 + dy, 4.4, 3.8, '#7fd09a'); rim(b, '#7fd09a', '#a8e8b8', '#3f8a5a');
+    spans(b, [[9 + dy, 20, 20], [10 + dy, 20, 21], [11 + dy, 21, 21]], '#d8ccb0');
+    P(b, 21 + hx, 12 + dy, E); P(b, 23 + hx, 12 + dy, E); P(b, 21 + hx, 11 + dy, WH); P(b, 23 + hx, 11 + dy, WH);
+    P(b, 20 + hx, 14 + dy, BL); P(b, 24 + hx, 14 + dy, BL); P(b, 22 + hx, 15 + dy, '#3f8a5a');
+    // 바위 등껍질
+    spans(b, [[8, 10, 15], [9, 8, 17], [10, 6, 18], [11, 4, 19], [12, 3, 20], [13, 3, 20], [14, 3, 20], [15, 4, 19], [16, 5, 18], [17, 6, 17]], Sh);
+    rim(b, Sh, '#c8b898', '#5a4a38');
+    // 바위 뾰족이(등 위)
+    EVO_HELP.spike(b, 9, 8, 4, '#b8a888', '#e0d4b8', '#5a4a38');
+    EVO_HELP.spike(b, 14, 7, 5, '#b8a888', '#e0d4b8', '#5a4a38');
+    EVO_HELP.spike(b, 18, 8, 3, '#b8a888', '#e0d4b8', '#5a4a38');
+    // 판금 결
+    for (const [x, y] of [[7, 12], [12, 11], [16, 13], [10, 15], [15, 15]]) { P(b, x, y, '#5a4a38'); P(b, x + 1, y, '#5a4a38'); }
+    for (const [x, y] of [[9, 10], [13, 9], [17, 11], [11, 13]]) P(b, x, y, '#6ac088');
+    for (let x = 5; x <= 18; x++) P(b, x, 17, '#d8c8a0');
+    if (f === 2) for (const [x, y] of [[2, 6], [22, 5], [5, 20], [24, 20]]) P(b, x, y + dy, '#e0d4b8');
+  },
+  // ── 타이탄 현무: 산등성이 등껍질 · 쇠 갑옷 · 빛나는 핵 ──
+  turtle3(b, f) {
+    const Sh = '#6a6a80', dy = f === 1 ? 1 : 0, hx = f === 2 ? 1 : 0;
+    for (const fx of [5, 9, 15, 19]) { spans(b, [[18, fx, fx + 2], [19, fx, fx + 2], [20, fx, fx + 2]], '#4a7a9a', null, '#2a4a6a'); }
+    // 머리 + 뿔
+    ell(b, 22 + hx, 13 + dy, 4.6, 4, '#8ac8b0'); rim(b, '#8ac8b0', '#c0f0e0', '#3a7a68');
+    spans(b, [[8 + dy, 19, 20], [9 + dy, 19, 20], [10 + dy, 20, 21]], '#8a90a8');
+    P(b, 21 + hx, 12 + dy, '#ffffff'); P(b, 23 + hx, 12 + dy, '#ffffff'); P(b, 21 + hx, 13 + dy, '#4af0ff'); P(b, 23 + hx, 13 + dy, '#4af0ff');
+    P(b, 22 + hx, 15 + dy, '#3a7a68');
+    // 산 모양 등껍질(봉우리)
+    spans(b, [[2, 13, 14], [3, 12, 15], [4, 10, 16], [5, 8, 18], [6, 6, 19], [7, 5, 20], [8, 4, 21], [9, 3, 22], [10, 2, 23], [11, 2, 23], [12, 2, 23], [13, 2, 23], [14, 3, 22], [15, 4, 21], [16, 5, 20], [17, 6, 19]], Sh);
+    rim(b, Sh, '#a8a8c8', '#3a3a50');
+    // 눈 덮인 봉우리
+    spans(b, [[1, 13, 14], [2, 12, 15], [3, 11, 16], [4, 12, 15]], '#e8eeff');
+    P(b, 13, 1, '#ffffff'); P(b, 14, 2, '#ffffff'); P(b, 11, 4, '#c8d0e8'); P(b, 16, 4, '#c8d0e8');
+    // 산줄기 결
+    for (let i = 0; i < 5; i++) { P(b, 6 + i, 9 + i, '#3a3a50'); P(b, 21 - i, 9 + i, '#3a3a50'); }
+    // 쇠 갑옷 판 + 빛나는 핵
+    for (let x = 3; x <= 22; x += 3) { P(b, x, 10, '#3a3a50'); P(b, x, 11, '#3a3a50'); }
+    ell(b, 12, 14, 2.6, 2.2, '#4af0ff'); P(b, 12, 14, '#ffffff'); P(b, 11, 13, '#bffaff');
+    // 테두리
+    for (let x = 4; x <= 21; x++) P(b, x, 17, '#a8a8c8');
+    if (f === 2) for (const [x, y] of [[1, 5], [25, 4], [4, 20], [24, 20], [8, 2], [18, 2]]) P(b, x, y + dy, '#c0f0e0');
+  },
+  // ── 별여우 → 삼미호: 세 꼬리 · 별 무늬 · 금빛 털 ──
+  fox2(b, f) {
+    const C = '#ffd88a', dy = f === 1 ? 1 : 0;
+    // 세 꼬리(부채꼴: 위·가운데·아래)
+    ell(b, 4, 11 - (f === 1 ? 1 : 0), 4, 2.6, C);
+    ell(b, 5, 15, 4.4, 2.8, '#ffcf8a');
+    ell(b, 6, 19, 4, 2.6, C);
+    for (const [x, y] of [[0, 9], [0, 11], [1, 15], [0, 17], [2, 20], [2, 22]]) P(b, x, y + dy, '#fff6e8');
+    rim(b, C, '#ffeec0', '#d99a50');
+    // 몸
+    ell(b, 13, 17, 6.4, 4.8, C);
+    // 머리
+    ell(b, 15, 10 + dy, 6.8, 5.6, C);
+    spans(b, [[1 + dy, 10, 10], [2 + dy, 10, 11], [3 + dy, 10, 12], [4 + dy, 10, 13]], C);
+    spans(b, [[1 + dy, 20, 20], [2 + dy, 19, 20], [3 + dy, 18, 20], [4 + dy, 17, 20]], C);
+    rim(b, C, '#fff0cc', '#d99a50');
+    P(b, 11, 3 + dy, '#ff98a8'); P(b, 19, 3 + dy, '#ff98a8');
+    spans(b, [[13 + dy, 12, 18], [14 + dy, 13, 17]], '#fff6e8');
+    // 이마 별
+    P(b, 15, 5 + dy, '#fff2a8'); P(b, 14, 6 + dy, '#fff2a8'); P(b, 15, 6 + dy, '#ffffff'); P(b, 16, 6 + dy, '#fff2a8'); P(b, 15, 7 + dy, '#fff2a8');
+    eyes(b, 12, 17, 9 + dy, { happy: f === 2, iris: '#ffb347', noBlush: 1 });
+    P(b, 15, 13 + dy, E); P(b, 10, 12 + dy, BL); P(b, 20, 12 + dy, BL);
+    for (const fx of [10, 15]) { P(b, fx, 21, '#fff6e8'); P(b, fx + 1, 21, '#fff6e8'); }
+    for (const [x, y] of [[22, 4], [25, 8], [3, 6], [24, 17]]) P(b, x, y + dy, '#fff2a8');
+    if (f === 2) for (const [x, y] of [[23, 3], [26, 5], [2, 3], [21, 20]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 천상의 구미호: 아홉 꼬리 · 후광 · 새하얀 털 ──
+  fox3(b, f) {
+    const C = '#fff4e0', dy = f === 1 ? 1 : 0;
+    // 아홉 꼬리 — 다섯 갈래가 또렷하게 갈라져 보여요
+    for (let i = 0; i < 5; i++) {
+      const yy = 6 + i * 3.1, xx = 5.2 - (i % 2) * 0.6;
+      ell(b, xx, yy, 4, 1.5, i % 2 ? '#ffedc0' : C);
+      ell(b, xx - 1, yy, 2.4, 0.9, '#ffffff');
+      P(b, Math.round(xx - 3.6), Math.round(yy), '#ffd166');
+    }
+    for (let i = 0; i < 4; i++) for (let x = 0; x < 10; x++) { const yy = Math.round(4.6 + i * 3.1); if (b[yy * b.w + x] && b[(yy + 1) * b.w + x]) { } }
+    // 꼬리 사이를 갈라 놓기
+    for (const yy of [5, 8, 11, 14, 17]) for (let x = 0; x <= 3; x++) EVO_HELP.clr(b, x, yy - 1);
+    rim(b, C, '#ffffff', '#e0c890');
+    // 몸
+    ell(b, 13, 17, 6.6, 4.8, C);
+    // 머리
+    ell(b, 15, 10 + dy, 7, 5.8, C);
+    spans(b, [[1 + dy, 10, 10], [2 + dy, 10, 11], [3 + dy, 10, 12], [4 + dy, 10, 13]], C);
+    spans(b, [[1 + dy, 20, 20], [2 + dy, 19, 20], [3 + dy, 18, 20], [4 + dy, 17, 20]], C);
+    rim(b, C, '#ffffff', '#d8bc80');
+    P(b, 11, 3 + dy, '#ffc0d0'); P(b, 19, 3 + dy, '#ffc0d0');
+    spans(b, [[13 + dy, 12, 18], [14 + dy, 13, 17]], '#ffffff');
+    // 후광
+    EVO_HELP.ring(b, 15, 2 + dy, 4.4, 1.5, '#ffe14a');
+    EVO_HELP.ring(b, 15, 2 + dy, 5.6, 2, '#fff6b0', 2);
+    // 이마 별
+    P(b, 15, 5 + dy, '#ffd166'); P(b, 14, 6 + dy, '#ffd166'); P(b, 15, 6 + dy, '#ffffff'); P(b, 16, 6 + dy, '#ffd166'); P(b, 15, 7 + dy, '#ffd166');
+    // 금빛 눈
+    for (const x of [12, 17]) { P(b, x, 9 + dy, '#ffb347'); P(b, x + 1, 9 + dy, '#ffb347'); P(b, x, 10 + dy, '#ffb347'); P(b, x + 1, 10 + dy, '#fff6b0'); P(b, x, 9 + dy, WH); }
+    if (f === 2) for (const x of [12, 17]) { P(b, x, 10 + dy, '#ffffff'); }
+    P(b, 15, 13 + dy, E); P(b, 10, 12 + dy, '#ffc0d0'); P(b, 20, 12 + dy, '#ffc0d0');
+    for (const fx of [10, 15]) { P(b, fx, 21, '#ffffff'); P(b, fx + 1, 21, '#ffffff'); }
+    for (const [x, y] of [[22, 4], [25, 9], [2, 15], [24, 18]]) P(b, x, y + dy, '#fff6c8');
+    if (f === 2) for (const [x, y] of [[23, 2], [26, 6], [1, 3], [21, 20], [12, 1]]) P(b, x, y + dy, '#ffffff');
+  },
+  // ── 그림자냥 → 흑표범: 길고 낮은 몸 · 네 다리 · 긴 꼬리 ──
+  cat2(b, f) {
+    const K = '#3a3050', K2 = '#4a3e66', dy = f === 1 ? 1 : 0;
+    for (let i = 0; i < 10; i++) { const x = 4 - Math.round(i * 0.3), y = 20 - i; P(b, x, y, i % 2 ? K : K2); }
+    P(b, 1, 10, '#b48ae8'); P(b, 2, 10, '#8a5ad0');
+    ell(b, 12, 15, 8.2, 4.2, K);
+    for (const fx of [6, 9, 14, 17]) { spans(b, [[18, fx, fx + 1], [19, fx, fx + 1], [20, fx, fx + 1]], K2); }
+    ell(b, 19, 11 + dy, 5.6, 4.6, K);
+    spans(b, [[7 + dy, 15, 15], [8 + dy, 15, 16], [9 + dy, 15, 17]], K);
+    spans(b, [[7 + dy, 22, 22], [8 + dy, 21, 22], [9 + dy, 20, 22]], K);
+    rim(b, K, '#5a4a78', '#2a2238');
+    for (const x of [17, 21]) { P(b, x, 10 + dy, '#d6b8ff'); P(b, x + 1, 10 + dy, '#d6b8ff'); P(b, x, 11 + dy, '#6a3aa0'); }
+    if (f === 2) for (const x of [17, 21]) { P(b, x, 10 + dy, '#ffffff'); P(b, x + 1, 10 + dy, '#e6d6ff'); }
+    P(b, 20, 13 + dy, '#ff98a8'); P(b, 19, 14 + dy, '#5a4a78'); P(b, 21, 14 + dy, '#5a4a78');
+    for (const [x, y] of [[8, 14], [11, 13], [14, 14], [9, 16], [13, 16]]) P(b, x, y, '#b48ae8');
+    if (f === 2) for (const [x, y] of [[2, 13], [26, 13], [4, 20], [24, 20]]) P(b, x, y + dy, '#b48ae8');
+  },
+  // ── 나이트메어 팬서: 뿔 · 보랏빛 불꽃 갈기 · 쇠사슬 ──
+  cat3(b, f) {
+    const K = '#2a2038', K2 = '#3a2e50', dy = f === 1 ? 1 : 0;
+    // 보랏빛 불꽃 갈기(등 뒤로 타오름)
+    for (const [x, y] of [[7, 6], [9, 5], [11, 7], [8, 9], [6, 11], [10, 10], [4, 13], [6, 15], [3, 17]]) P(b, x, y + dy, y % 2 ? '#b48ae8' : '#7a4fb0');
+    // 꼬리
+    for (let i = 0; i < 10; i++) { const x = 4 - Math.round(i * 0.3), y = 20 - i; P(b, x, y, i % 2 ? '#8a90a8' : '#5a6078'); }
+    P(b, 1, 10, '#b48ae8'); P(b, 2, 11, '#d6b8ff');
+    ell(b, 12, 15, 8.2, 4.6, K);
+    for (const fx of [6, 9, 14, 17]) { spans(b, [[18, fx, fx + 1], [19, fx, fx + 1], [20, fx, fx + 1]], K2); }
+    // 머리 + 뿔
+    ell(b, 19, 11 + dy, 5.8, 4.8, K);
+    spans(b, [[6 + dy, 14, 14], [7 + dy, 13, 15], [8 + dy, 13, 14]], '#8a90a8');
+    spans(b, [[6 + dy, 23, 23], [7 + dy, 22, 24], [8 + dy, 23, 24]], '#8a90a8');
+    spans(b, [[8 + dy, 15, 15], [9 + dy, 15, 16]], K);
+    spans(b, [[8 + dy, 22, 22], [9 + dy, 21, 22]], K);
+    rim(b, K, '#5a4a78', '#1a1424');
+    // 세 번째 눈 + 보랏빛 눈
+    P(b, 20, 8 + dy, '#d6b8ff'); P(b, 20, 9 + dy, '#7a4fb0');
+    for (const x of [17, 22]) { P(b, x, 10 + dy, '#b48ae8'); P(b, x + 1, 10 + dy, '#b48ae8'); }
+    if (f === 2) for (const x of [17, 22]) { P(b, x, 10 + dy, '#ffffff'); P(b, x + 1, 10 + dy, '#e6d6ff'); }
+    for (const [x, y] of [[18, 14], [20, 14]]) P(b, x, y + dy, '#ffffff');
+    P(b, 19, 14 + dy, '#ff98a8');
+    for (const [x, y] of [[8, 13], [11, 12], [14, 13], [10, 16], [13, 15]]) P(b, x, y, '#b48ae8');
+    for (const [x, y] of [[6, 17], [9, 17], [15, 17], [18, 17]]) P(b, x, y, '#8a90a8');
+    if (f === 2) for (const [x, y] of [[2, 4], [26, 5], [3, 20], [24, 20], [12, 2]]) P(b, x, y + dy, '#d6b8ff');
+  }
+});
+// ---- PETSP EVO ART END ----
 const cache = {};
 function flip(c) { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.translate(c.width, 0); x.scale(-1, 1); x.drawImage(c, 0, 0); o.hd = 1; return o; }
-function get(k) {
-  if (cache[k]) return cache[k];
-  const fr = [0, 1, 2].map(f => { const b = mk(W, H); (DRAW[k] || DRAW.slime)(b, f); return toCanvas(outline(b)); });
-  return (cache[k] = { r: fr, l: fr.map(flip) });
+function get(k, e) {
+  e = Math.max(0, Math.min(2, e | 0));
+  const sfx = e ? String(e + 1) : '', key = k + sfx, fn = DRAW[k + sfx] || DRAW[k] || DRAW.slime;
+  if (cache[key]) return cache[key];
+  const fr = [0, 1, 2].map(f => { const b = mk(W, H); fn(b, f); return toCanvas(outline(b)); });
+  return (cache[key] = { r: fr, l: fr.map(flip) });
 }
 // 알: 무늬 색으로 어떤 펫인지 짐작할 수 있어요
 const EGG_COL = { slime: '#5cc25a', moth: '#b98cff', sala: '#ff8a2a', bunny: '#7fd0ff', cloud: '#ffe14a', bird: '#7fe0b0', turtle: '#9a8a70', fox: '#ffd166', cat: '#7a4fb0' };
@@ -4586,21 +5073,92 @@ const QUESTS = [
 // ---------- 펫(꼬마 친구) ----------
 // cd 공격 간격(초), pw 힘 배수. 알에서 깨어나고, 같이 다니며 처치할수록 자라요(최대 10레벨, 같은 펫이 또 나오면 별 +1, 최대 3)
 const PETS = {
-  slime: { n: '말랑이', el: null, ic: '🟢', d: '반짝이는 걸 좋아해서 골드와 물건을 멀리서도 끌어와요', cd: 0, pw: 0 },
-  moth: { n: '반짝나비', el: 'arc', ic: '🦋', d: '날개 가루로 적을 쫓아가는 마법 화살을 쏴요', cd: 1.3, pw: 0.75 },
-  sala: { n: '꼬마용', el: 'fire', ic: '🐉', d: '아기 용. 작은 불덩이를 뱉어 주변까지 태워요', cd: 1.9, pw: 1 },
-  bunny: { n: '눈토끼', el: 'ice', ic: '🐰', d: '눈 뭉치를 던져 느리게, 가끔은 꽁꽁 얼려요', cd: 1.9, pw: 0.8 },
-  cloud: { n: '뭉게', el: 'thunder', ic: '☁️', d: '작은 먹구름. 찌릿! 두 마리까지 감전시켜요', cd: 1.9, pw: 0.7 },
-  bird: { n: '솜털새', el: 'wind', ic: '🐦', d: '날갯짓 바람으로 앞의 적을 밀어내요', cd: 2.3, pw: 0.65 },
-  turtle: { n: '돌거북', el: 'earth', ic: '🐢', d: '단단한 등껍질로 받는 피해를 줄이고 돌을 던져 기절시켜요', cd: 2.8, pw: 0.95 },
-  fox: { n: '별여우', el: 'holy', ic: '🦊', d: '별빛으로 체력을 조금씩 채우고 가까운 적을 태워요', cd: 3, pw: 0.5 },
-  cat: { n: '그림자냥', el: 'dark', ic: '🐈‍⬛', d: '그림자 발톱으로 저주를 걸어요(저주 걸린 적을 잡으면 마나)', cd: 1.6, pw: 0.85 }
+  // st: [기본 1단계, 각성 2단계, 최종 3단계] — 이름·아이콘·소개가 단계마다 바뀌어요
+  // n·ic·d는 1단계 값(옛 저장·다른 코드가 그대로 읽어도 안전하게)
+  slime: { n: '말랑이', el: null, ic: '🟢', d: '반짝이는 걸 좋아해서 골드와 물건을 멀리서도 끌어와요', cd: 0, pw: 0, st: [
+    { n: '말랑이', ic: '🟢', d: '반짝이는 걸 좋아해서 골드와 물건을 멀리서도 끌어와요' },
+    { n: '젤리킹', ic: '💎', d: '크리스탈 왕관을 쓴 젤리 왕. 자석 손길이 훨씬 넓고 골드·드랍이 잘 붙어요' },
+    { n: '엠페러 슬라임', ic: '👑', d: '황금 왕관과 망토를 두른 젤리의 황제. 걸어 다니기만 해도 재물이 따라와요' }] },
+  moth: { n: '반짝나비', el: 'arc', ic: '🦋', d: '날개 가루로 적을 쫓아가는 마법 화살을 쏴요', cd: 1.3, pw: 0.75, st: [
+    { n: '반짝나비', ic: '🦋', d: '날개 가루로 적을 쫓아가는 마법 화살을 쏴요' },
+    { n: '루미너스 모스', ic: '✨', d: '빛나는 날개에서 추적 화살이 두 갈래로 나가고, 주인의 기술 쿨이 짧아져요' },
+    { n: '아스트랄 세라프', ic: '🌌', d: '후광을 두른 별나비. 세 갈래 추적탄과 함께 마나·기력이 쉬지 않고 차올라요' }] },
+  sala: { n: '꼬마용', el: 'fire', ic: '🐉', d: '아기 용. 작은 불덩이를 뱉어 주변까지 태워요', cd: 1.9, pw: 1, st: [
+    { n: '꼬마용', ic: '🐉', d: '아기 용. 작은 불덩이를 뱉어 주변까지 태워요' },
+    { n: '화염 비룡', ic: '🔥', d: '날개가 돋은 어린 비룡. 세 갈래 화염 브레스를 뿜고, 주인의 모든 공격이 세져요' },
+    { n: '인페르노 드래곤', ic: '🌋', d: '온몸이 용암으로 갈라진 성룡. 브레스가 불바다가 되고 모든 피해가 크게 올라요' }] },
+  bunny: { n: '눈토끼', el: 'ice', ic: '🐰', d: '눈 뭉치를 던져 느리게, 가끔은 꽁꽁 얼려요', cd: 1.9, pw: 0.8, st: [
+    { n: '눈토끼', ic: '🐰', d: '눈 뭉치를 던져 느리게, 가끔은 꽁꽁 얼려요' },
+    { n: '서리 토끼', ic: '❄️', d: '얼음 결정 뿔이 자란 토끼. 얼음 파편을 흩뿌리고 주인의 공격이 빨라져요' },
+    { n: '글레이셔 킹', ic: '💎', d: '빙하의 왕. 세 갈래 파편이 적을 얼리고, 주인의 손놀림이 눈처럼 빨라져요' }] },
+  cloud: { n: '뭉게', el: 'thunder', ic: '☁️', d: '작은 먹구름. 찌릿! 두 마리까지 감전시켜요', cd: 1.9, pw: 0.7, st: [
+    { n: '뭉게', ic: '☁️', d: '작은 먹구름. 찌릿! 두 마리까지 감전시켜요' },
+    { n: '뇌운 정령', ic: '⚡', d: '번개를 품은 뇌운. 세 마리에게 연쇄 낙뢰를 내리고 주인의 치명타를 올려요' },
+    { n: '스톰 로드', ic: '🌩️', d: '폭풍의 군주. 네 마리를 한꺼번에 지지고 치명타 확률·피해가 크게 올라요' }] },
+  bird: { n: '솜털새', el: 'wind', ic: '🐦', d: '날갯짓 바람으로 앞의 적을 밀어내요', cd: 2.3, pw: 0.65, st: [
+    { n: '솜털새', ic: '🐦', d: '날갯짓 바람으로 앞의 적을 밀어내요' },
+    { n: '질풍 매', ic: '🌪️', d: '날카로워진 매. 돌풍이 넓게 밀어내고 주인의 발과 몸놀림이 가벼워져요' },
+    { n: '템페스트 호크', ic: '🦅', d: '폭풍을 부르는 거대한 매. 회오리가 적을 쓸어내고 회피·이동이 크게 올라요' }] },
+  turtle: { n: '돌거북', el: 'earth', ic: '🐢', d: '단단한 등껍질로 받는 피해를 줄이고 돌을 던져 기절시켜요', cd: 2.8, pw: 0.95, st: [
+    { n: '돌거북', ic: '🐢', d: '단단한 등껍질로 받는 피해를 줄이고 돌을 던져 기절시켜요' },
+    { n: '암반 거북', ic: '🪨', d: '바위가 돋은 등껍질. 받는 피해가 더 줄고 최대 체력이 올라가요' },
+    { n: '타이탄 현무', ic: '🏔️', d: '산을 이고 있는 현무. 큰 바위를 떨어뜨려 기절시키고 몸이 성벽처럼 단단해져요' }] },
+  fox: { n: '별여우', el: 'holy', ic: '🦊', d: '별빛으로 가까운 적을 태우고 5초마다 작은 회복파를 퍼뜨려요', cd: 3, pw: 0.5, st: [
+    { n: '별여우', ic: '🦊', d: '별빛으로 가까운 적을 태우고 5초마다 작은 회복파를 퍼뜨려요' },
+    { n: '삼미호', ic: '✨', d: '세 꼬리에서 별빛이 흩날려요. 회복파가 커지고 물약·치유가 더 잘 들어요' },
+    { n: '천상의 구미호', ic: '🌟', d: '아홉 꼬리와 후광을 두른 천상의 여우. 회복파가 넓게 퍼지고 치유 효율이 크게 올라요' }] },
+  cat: { n: '그림자냥', el: 'dark', ic: '🐈‍⬛', d: '그림자 발톱으로 저주를 걸고, 적을 잡으면 기운을 빨아들여요', cd: 1.6, pw: 0.85, st: [
+    { n: '그림자냥', ic: '🐈‍⬛', d: '그림자 발톱으로 저주를 걸고, 적을 잡으면 기운을 빨아들여요' },
+    { n: '흑표범', ic: '🌙', d: '밤을 걷는 흑표범. 두 줄 발톱과 함께 적을 잡을 때마다 체력·마나를 채워요' },
+    { n: '나이트메어 팬서', ic: '👁️', d: '악몽을 타고 오는 팬서. 세 줄 발톱과 흡혈로 싸우는 내내 체력을 되찾아요' }] }
 };
+// 함께 다니는 펫의 패시브(단계·레벨·별로 스케일) — 화면과 전투가 같은 숫자를 써요
+const PET_FX0 = { gold: 0, drop: 0, mag: 1, cdr: 0, regen: 0, allDmg: 0, aspd: 0, crit: 0, critD: 0, spd: 0, evade: 0, def: 0, hpPct: 0, heal: 0, lifesteal: 0, killHp: 0, killMp: 0, burn: 0, slow: 0, freeze: 0, wave: 0 };
+function petPassive(k, lv, star, evo) {
+  const o = Object.assign({}, PET_FX0), F = 1 + 0.45 * (evo | 0);
+  lv = Math.max(1, lv | 0); star = Math.max(0, star | 0);
+  if (k === 'slime') {                      // 자석 루팅 · 골드 · 드랍률
+    o.mag = 1.35 + 0.035 * lv + 0.12 * star + 0.2 * (evo | 0);
+    o.gold = (0.05 + 0.01 * lv + 0.02 * star) * F;
+    o.drop = (0.02 + 0.005 * lv + 0.01 * star) * F;
+  } else if (k === 'moth') {                // 스킬 쿨감 · 마나/기력 재생
+    o.cdr = Math.min(0.30, (0.04 + 0.007 * lv + 0.012 * star) * F);
+    o.regen = (0.10 + 0.02 * lv + 0.04 * star) * F;
+  } else if (k === 'sala') {                // 모든 공격 피해 · 화상
+    o.allDmg = (0.04 + 0.008 * lv + 0.015 * star) * F;
+    o.burn = 0.35;
+  } else if (k === 'bunny') {               // 공격 속도 · 감속/동결
+    o.aspd = (0.04 + 0.007 * lv + 0.012 * star) * F;
+    o.slow = 1; o.freeze = Math.min(0.35, 0.12 + 0.01 * lv + 0.03 * star + 0.03 * (evo | 0));
+  } else if (k === 'cloud') {               // 치명타 확률·피해
+    o.crit = (0.015 + 0.004 * lv + 0.008 * star) * F;
+    o.critD = (0.06 + 0.02 * lv + 0.04 * star) * F;
+  } else if (k === 'bird') {                // 이동 속도 · 회피
+    o.spd = (0.03 + 0.006 * lv + 0.01 * star) * F;
+    o.evade = Math.min(0.25, (0.02 + 0.004 * lv + 0.008 * star) * F);
+  } else if (k === 'turtle') {              // 받는 피해 감소 · 최대 체력
+    o.def = Math.min(16, (2.5 + 0.45 * lv + 0.9 * star) * F);
+    o.hpPct = (0.03 + 0.006 * lv + 0.012 * star) * F;
+  } else if (k === 'fox') {                 // 5초마다 회복파(초당 재생 없음) · 치유 효율
+    o.wave = Math.min(0.035, (0.006 + 0.0006 * lv + 0.001 * star) * F);
+    o.heal = (0.06 + 0.015 * lv + 0.03 * star) * F;
+  } else if (k === 'cat') {                 // 흡혈 · 처치 시 체력/마나 회복
+    o.lifesteal = (0.02 + 0.004 * lv + 0.006 * star) * F;
+    o.killHp = (0.01 + 0.002 * lv + 0.003 * star) * F;
+    o.killMp = (0.015 + 0.003 * lv + 0.005 * star) * F;
+  }
+  return o;
+}
 const PET_ORDER = ['slime', 'moth', 'sala', 'bunny', 'cloud', 'bird', 'turtle', 'fox', 'cat'];
-const PET_MAX = 10, STAR_MAX = 3, EGG_MAX = 5, EGG_NEED = 30, EGG_NEED_BOSS = 20;
+const PET_MAX = 10, STAR_MAX = 3, PET_EVO_MAX = 2, EGG_MAX = 5, EGG_NEED = 30, EGG_NEED_BOSS = 20;
 const petNeed = lv => 15 + 10 * lv;
-// 펫 힘: 주인 레벨, 펫 레벨, 별
-const petPow = (plv, lv, star) => (4 + 0.9 * plv) * (1 + 0.08 * (lv - 1)) * (1 + 0.12 * (star || 0));
+// 단계(0·1·2) 이름·아이콘·소개
+const petStage = (k, e) => { const P = PETS[k] || {}; return (P.st && P.st[Math.max(0, Math.min(PET_EVO_MAX, e | 0))]) || (P.st && P.st[0]) || { n: '???', ic: '❔', d: '' }; };
+const petName = (k, e) => petStage(k, e).n;
+const PET_EVO_N = ['1단계', '2단계 · 각성', '3단계 · 최종'];
+// 펫 힘: 주인 레벨, 그 단계의 레벨, 별, 진화 단계 — 단계가 오르면 같은 레벨이라도 훨씬 세져요
+const petEvoMul = e => 1 + 0.62 * (e | 0);
+const petPow = (plv, lv, star, evo) => (4 + 0.9 * plv) * (1 + 0.08 * (lv - 1)) * (1 + 0.12 * (star || 0)) * petEvoMul(evo);
 // ---------- 업적·칭호 ----------
 // s 계정 기록, at 단계별 목표, rw 단계별 보상(g 골드, egg 펫 알, pot 물약 세트, title 칭호)
 const ACH = [
@@ -4698,7 +5256,7 @@ const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
 // 직업별 기본 기술 — 소환사는 sbolt(소환 화살), 공학자는 eshot(기계 탄). 마법사 mm은 마법사만 써요.
 const CLS_BASE = { mage: 'mm', war: 'slash', pri: 'hbolt', bow: 'shot', rogue: 'stab', sum: 'sbolt', eng: 'eshot' };
-return { CLS_BASE, SUM_ORDER, ENG_ORDER, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, PET_MAX, STAR_MAX, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { CLS_BASE, SUM_ORDER, ENG_ORDER, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
 if (typeof module !== 'undefined') module.exports = D;
 
@@ -6493,6 +7051,15 @@ function fixSave(s) {
 let ACC = null, codexC = null;
 function fixAcct(a) {
   a.pets = a.pets || {}; const pt = a.pets; pt.own = pt.own || {}; pt.eggs = pt.eggs || []; pt.bought = pt.bought || 0;
+  // 펫: evo(0·1·2단계) + lv(그 단계 안 레벨) — 옛 저장은 evo 0에서 자연스럽게 이어져요
+  for (const k in pt.own) {
+    const o = pt.own[k];
+    if (!o || typeof o !== 'object') { delete pt.own[k]; continue; }
+    if (typeof o.evo !== 'number' || !(o.evo >= 0)) o.evo = 0; if (o.evo > D.PET_EVO_MAX) o.evo = D.PET_EVO_MAX;
+    if (!(o.lv >= 1)) o.lv = 1; if (o.lv > D.PET_MAX) o.lv = D.PET_MAX;
+    if (!(o.star >= 0)) o.star = 0; if (o.star > D.STAR_MAX) o.star = D.STAR_MAX;
+    if (typeof o.exp !== 'number' || !(o.exp >= 0)) o.exp = 0;
+  }
   a.ach = a.ach || {}; a.codex = a.codex || {}; a.stat = a.stat || {}; a.titles = a.titles || {}; a.bossEgg = a.bossEgg || {};
   if (a.title === undefined) a.title = null;
   a.daily = a.daily || { last: '', day: 0 };
@@ -6512,7 +7079,7 @@ function statVal(k) {
   if (k === 'deep') return Math.max(0, ...charsAll().map(c => c.deepest || 0));
   if (k === 'lvl') return Math.max(1, ...charsAll().map(c => c.lvl || 1));
   if (k === 'pets') return Object.keys(a.pets.own).length;
-  if (k === 'petMax') return Math.max(0, ...Object.values(a.pets.own).map(o => o.lv || 0));
+  if (k === 'petMax') return Math.max(0, ...Object.values(a.pets.own).map(o => (o.evo || 0) * D.PET_MAX + (o.lv || 0)));   // 진화해도 줄지 않게
   if (k === 'stars') return codexStars();
   return a.stat[k] || 0;
 }
@@ -6546,12 +7113,32 @@ const pets = () => acc().pets;
 const petOf = k => pets().own[k];
 const activePet = () => { const k = G.save && G.save.pet; return k && petOf(k) ? k : null; };
 function setPet(k) { if (k && !petOf(k)) return { ok: 0 }; G.save.pet = k || null; spawnPet(); if (k) { sfx('meow'); } emit('save'); return { ok: 1 }; }
-function spawnPet() { const k = activePet(); if (!k || !G.p || G.arena) { G.pet = null; return; } const p = G.p; G.pet = { k, x: p.x - 12, y: p.y + 3, face: 1, t: 0, cd: 1.2, anim: Math.random() * 3, act: 0, moving: 0, heal: 0 }; }
-function petPow() { const k = activePet(); if (!k) return 0; const o = petOf(k); return D.petPow(G.save.lvl, o.lv, o.star) * (1 + codexBonus()); }
-const petStar = k => (petOf(k) || {}).star || 0, petLv = k => (petOf(k) || {}).lv || 0;
-const slimeMag = () => activePet() === 'slime' ? 1.4 + 0.04 * petLv('slime') + 0.1 * petStar('slime') : 1;
-const slimeGold = () => activePet() === 'slime' ? 0.05 + 0.01 * petLv('slime') + 0.02 * petStar('slime') : 0;
-const turtleGuard = () => activePet() === 'turtle' ? 5 + 0.5 * petLv('turtle') + 1.5 * petStar('turtle') : 0;
+function spawnPet() { const k = activePet(); if (!k || !G.p || G.arena) { G.pet = null; return; } const p = G.p, o = petOf(k); G.pet = { k, evo: (o && o.evo) || 0, x: p.x - 12, y: p.y + 3, face: 1, t: 0, cd: 1.2, anim: Math.random() * 3, act: 0, moving: 0, heal: 0, waveT: 5 }; }
+const petStar = k => (petOf(k) || {}).star || 0, petLv = k => (petOf(k) || {}).lv || 0, petEvo = k => (petOf(k) || {}).evo || 0;
+function petPow() { const k = activePet(); if (!k) return 0; const o = petOf(k); return D.petPow(G.save.lvl, o.lv, o.star, o.evo) * (1 + codexBonus()); }
+// 함께 다니는 펫의 패시브 — 단계·레벨·별이 오르면 같이 커져요(모든 직업에 붙어요)
+let petFxC = null, petFxK = '';
+function petFxRaw() {
+  const k = activePet(); if (!k) return D.PET_FX0;
+  const o = petOf(k), key = k + ':' + o.evo + ':' + o.lv + ':' + o.star;
+  if (petFxC && petFxK === key) return petFxC;
+  petFxK = key; petFxC = D.petPassive(k, o.lv, o.star, o.evo || 0); return petFxC;
+}
+const petFx = () => petFxRaw();
+const slimeMag = () => petFx().mag;
+const slimeGold = () => petFx().gold;
+const turtleGuard = () => petFx().def;
+const petDrop = () => petFx().drop;
+// Lv.10을 채우면 다음 단계 Lv.1로 환생(진화)해요
+function petEvolve(k) {
+  k = k || activePet(); const o = petOf(k); if (!o) return { ok: 0, why: '함께 다니는 펫이 없어요' };
+  if ((o.evo || 0) >= D.PET_EVO_MAX) return { ok: 0, why: '이미 최종 단계예요' };
+  if (o.lv < D.PET_MAX) return { ok: 0, why: `Lv.${D.PET_MAX}을 채우면 진화할 수 있어요` };
+  o.evo = (o.evo || 0) + 1; o.lv = 1; o.exp = 0; petFxC = null;
+  if (G.pet && G.pet.k === k) { G.pet.evo = o.evo; G.rings.push({ x: G.pet.x, y: G.pet.y, t: 0, life: 0.9, rad: 40, col: '#ffd166' }); burst(G.pet.x, G.pet.y - 6, 16, '#fff2b0', 26, 90, 0.9); }
+  emit('petevo', { k, evo: o.evo, name: D.petName(k, o.evo) }); sfx('level'); emit('save');
+  return { ok: 1, k, evo: o.evo, name: D.petName(k, o.evo) };
+}
 function addEgg(src) {
   const pt = pets();
   if (pt.eggs.length >= D.EGG_MAX) { G.save.gold += 200; emit('toast', { msg: '🥚 알 바구니가 가득 차서 알을 <b class="gold">200골드</b>로 바꿨어요' }); return null; }
@@ -6563,7 +7150,7 @@ function eggTick(n) { const e = pets().eggs[0]; if (!e) return; e.prog += n; if 
 function hatch() {
   const pt = pets(), e = pt.eggs.shift(); if (!e) return null;
   const o = pt.own[e.k]; let dup = 0;
-  if (!o) { pt.own[e.k] = { lv: 1, exp: 0, star: 0 }; if (!activePet()) { G.save.pet = e.k; spawnPet(); } }
+  if (!o) { pt.own[e.k] = { lv: 1, exp: 0, star: 0, evo: 0 }; if (!activePet()) { G.save.pet = e.k; spawnPet(); } }
   else if (o.star < D.STAR_MAX) { o.star++; dup = 1; }
   else { petGain(e.k, 60); dup = 2; }
   achCheck(); emit('hatch', { k: e.k, dup, star: pt.own[e.k].star }); sfx('level'); emit('save');
@@ -6581,7 +7168,7 @@ const eggPrice = () => Math.min(4000, 800 + 400 * pets().bought);
 const treatPrice = () => { const k = activePet(); return k ? 150 + 30 * petLv(k) : 0; };
 function buyTreat() {
   const k = activePet(); if (!k) return { ok: 0, why: '함께 다니는 펫이 없어요' };
-  if (petLv(k) >= D.PET_MAX) return { ok: 0, why: '이미 최고 레벨이에요' };
+  if (petLv(k) >= D.PET_MAX) return { ok: 0, why: petEvo(k) < D.PET_EVO_MAX ? 'Lv.10을 채웠어요 · 진화하면 다시 자라요' : '이미 최종 단계 최고 레벨이에요' };
   const pr = treatPrice(); if (G.save.gold < pr) return { ok: 0, why: `골드가 ${pr - G.save.gold} 모자라요` };
   G.save.gold -= pr; petGain(k, 15); sfx('drink'); emit('save'); return { ok: 1, pr, k };
 }
@@ -6597,40 +7184,85 @@ function petShot(pe, tg, k, spd, o) { const dx = tg.x - pe.x, dy = tg.y - 6 - (p
 function updPet(dt) {
   const pe = G.pet; if (!pe) return;
   const p = G.p, k = pe.k, P = D.PETS[k], o = petOf(k); if (!o) { G.pet = null; return; }
+  pe.evo = o.evo || 0;
   pe.t += dt; pe.anim += dt; if (pe.act > 0) pe.act -= dt; if (pe.heal > 0) pe.heal -= dt;
   const fx = p.x - (p.face || 1) * 13, fy = p.y + 3, dx = fx - pe.x, dy = fy - pe.y, d = Math.hypot(dx, dy);
   if (d > 160) { pe.x = fx; pe.y = fy; }
   else if (d > 2.5) { const sp = Math.min(d * 6, speed() * 1.5 + 30); pe.x += dx / d * sp * dt; pe.y += dy / d * sp * dt; pe.moving = 1; if (pe.act <= 0 && Math.abs(dx) > 1) pe.face = dx > 0 ? 1 : -1; }
   else { pe.moving = 0; if (pe.act <= 0) pe.face = p.face || 1; }
   if (G.map.kind !== 'dungeon' || p.dead) return;
+  const pf = petFx(), ev = o.evo || 0, mh = maxHP();
+  // 별여우: 초당 재생 없이 5초마다 작은 회복파(최대 HP의 1~3%)
+  if (k === 'fox') {
+    pe.waveT = (pe.waveT == null ? 5 : pe.waveT) - dt;
+    if (pe.waveT <= 0) {
+      pe.waveT = 5;
+      if (p.hp < mh) {
+        const h = Math.max(1, Math.round(mh * pf.wave));
+        p.hp = Math.min(mh, p.hp + h); pe.heal = 0.7; pe.act = 0.45;
+        txt(p.x + 6, p.y - 24, '+' + h, '#fff2a8'); burst(p.x, p.y, 10, '#fff2a8', 8, 30, 0.6);
+        G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.55, rad: 26 + ev * 8, col: '#fff2a8' });
+      }
+    }
+  }
   pe.cd -= dt; if (pe.cd > 0 || !P.cd) return;
   const pw = petPow() * P.pw, cdm = 1 - 0.025 * (o.lv - 1);
   if (k === 'fox') {
     pe.cd = P.cd * cdm;
-    const mh = maxHP(); if (p.hp < mh) { const h = Math.max(1, Math.round(mh * (0.012 + 0.0015 * o.lv) * (1 + 0.12 * o.star))); p.hp = Math.min(mh, p.hp + h); txt(p.x + 6, p.y - 22, '+' + h, '#fff2a8'); pe.heal = 0.6; pe.act = 0.4; burst(p.x, p.y, 6, '#fff2a8', 6, 25, 0.5); }
-    const near = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 44 + m.r);
-    if (near.length) { G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.4, rad: 44, col: '#fff2a8' }); near.forEach(m => hurt(m, pw, { el: 'holy', kx: m.x - p.x, ky: m.y - p.y, kb: 20 })); pe.act = 0.4; }
+    const near = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 44 + 6 * ev + m.r);
+    if (near.length) { G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.4, rad: 44 + 6 * ev, col: '#fff2a8' }); near.forEach(m => hurt(m, pw, { el: 'holy', kx: m.x - p.x, ky: m.y - p.y, kb: 20 })); pe.act = 0.4; }
     return;
   }
   const tg = petTarget(pe, 118); if (!tg) { pe.cd = 0.25; return; }
   pe.face = tg.x > pe.x ? 1 : -1; pe.act = 0.32; pe.cd = P.cd * cdm;
-  if (k === 'moth') petShot(pe, tg, 'pdart', 150, { dmg: pw, el: 'arc', home: 7 });
-  else if (k === 'sala') petShot(pe, tg, 'pfire', 125, { dmg: pw, el: 'fire', aoe: pw * 0.5, rad: 16 });
-  else if (k === 'bunny') petShot(pe, tg, 'psnow', 120, { dmg: pw, el: 'ice' });
-  else if (k === 'turtle') petShot(pe, tg, 'prock', 115, { dmg: pw, el: 'earth', stunP: 0.35 });
-  else if (k === 'cat') petShot(pe, tg, 'pclaw', 175, { dmg: pw, el: 'dark' });
-  else if (k === 'cloud') {
-    const list = G.mons.filter(m => !m.dead && Math.hypot(m.x - pe.x, m.y - pe.y) < 118).sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y)).slice(0, 2);
+  if (k === 'moth') {
+    const n = 1 + ev, others = G.mons.filter(m => !m.dead && m !== tg).sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y));
+    for (let i = 0; i < n; i++) {
+      const t2 = i === 0 ? tg : (others[i - 1] || tg);
+      petShot(pe, t2, ev >= 2 ? 'pstar' : 'pdart', 150 + 14 * ev, { dmg: ev ? pw * 0.78 : pw, el: 'arc', home: 7 });
+    }
+    if (ev) fxPet(pe, '#d6b8ff');
+  } else if (k === 'sala') {
+    if (!ev) petShot(pe, tg, 'pfire', 125, { dmg: pw, el: 'fire', aoe: pw * 0.5, rad: 16 });
+    else {
+      const a0 = Math.atan2(tg.y - (pe.y - 7), tg.x - pe.x), spread = 0.16 + 0.04 * ev, sp = 125 + 10 * ev;
+      for (const sg of [-1, 0, 1]) {
+        const a = a0 + sg * spread;
+        G.shots.push({ k: ev >= 2 ? 'pbreath' : 'pfire', own: 'p', pet: 1, x: pe.x + pe.face * 3, y: pe.y - 4, z: 3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, spd: sp, r: 2, life: 1.1, tg: sg === 0 ? tg : null, dmg: pw * 0.55, el: 'fire', aoe: pw * 0.4, rad: 14 + 4 * ev });
+      }
+      fxPet(pe, '#ffb347');
+    }
+  } else if (k === 'bunny') {
+    const n = 1 + ev, sp = 120 + 10 * ev;
+    for (let i = 0; i < n; i++) {
+      const a = (i - (n - 1) / 2) * 0.14;
+      G.shots.push({ k: ev ? 'pshard' : 'psnow', own: 'p', pet: 1, x: pe.x + pe.face * 3, y: pe.y - 4, z: 3, vx: Math.cos(a) * sp * pe.face, vy: Math.sin(a) * sp, spd: sp, r: 2, life: 1.2, tg: i === 0 ? tg : null, dmg: pw * (ev ? 0.7 : 1), el: 'ice', slowP: 0.35, freezeP: pf.freeze * (i === 0 ? 1 : 0.4) });
+    }
+    if (ev) fxPet(pe, '#bfeaff');
+  } else if (k === 'turtle') {
+    petShot(pe, tg, 'prock', 115, { dmg: pw * (ev ? 1.15 : 1), el: 'earth', stunP: ev >= 2 ? 0.55 : 0.35, aoe: ev >= 2 ? pw * 0.5 : 0, rad: 18 });
+    if (ev) { const near = G.mons.filter(m => !m.dead && m !== tg && Math.hypot(m.x - pe.x, m.y - pe.y) < 110).sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y)); if (near.length) petShot(pe, near[0], 'prock', 110, { dmg: pw * 0.7, el: 'earth', stunP: 0.3 }); }
+  } else if (k === 'cat') {
+    const n = 1 + ev;
+    for (let i = 0; i < n; i++) petShot(pe, tg, 'pclaw', 175 + 10 * ev, { dmg: pw * (ev ? 0.72 : 1), el: 'dark' });
+    if (ev) fxPet(pe, '#b48ae8');
+  } else if (k === 'cloud') {
+    const n = 2 + ev;
+    const list = G.mons.filter(m => !m.dead && Math.hypot(m.x - pe.x, m.y - pe.y) < 118).sort((a, b) => Math.hypot(a.x - pe.x, a.y - pe.y) - Math.hypot(b.x - pe.x, b.y - pe.y)).slice(0, n);
     const pts = [[pe.x, pe.y - 12]]; list.forEach(m => pts.push([m.x, m.y - 8]));
     G.bolts.push({ pts, t: 0, life: 0.14, col: '#fff6b0', star: 1 }); sfx('zap');
     list.forEach(m => hurt(m, pw, { el: 'thunder' }));
+    if (ev >= 2) G.rings.push({ x: pe.x, y: pe.y - 4, t: 0, life: 0.3, rad: 30, col: '#fff6b0' });
   } else if (k === 'bird') {
-    const ax = tg.x - pe.x, ay = tg.y - pe.y, al = Math.hypot(ax, ay) || 1;
-    let n = 0; for (const m of G.mons) { if (m.dead) continue; const mx = m.x - pe.x, my = m.y - pe.y, md = Math.hypot(mx, my); if (md > 80 + m.r || (mx * ax + my * ay) / (md * al || 1) < 0.6) continue; hurt(m, pw, { el: 'wind', kx: mx, ky: my, kb: 90 }); n++; }
-    for (let i = 0; i < 12; i++) { const a = Math.atan2(ay, ax) + (rnd() - 0.5) * 1.1, v = 70 + rnd() * 60; G.fx.push({ x: pe.x, y: pe.y - 6, z: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 0, col: rnd() < 0.5 ? '#d8ffe8' : '#ffffff', t: 0, life: 0.45, g: 0 }); }
+    const ax = tg.x - pe.x, ay = tg.y - pe.y, al = Math.hypot(ax, ay) || 1, reach = 80 + 14 * ev;
+    let n = 0; for (const m of G.mons) { if (m.dead) continue; const mx = m.x - pe.x, my = m.y - pe.y, md = Math.hypot(mx, my); if (md > reach + m.r || (mx * ax + my * ay) / (md * al || 1) < 0.6) continue; hurt(m, pw, { el: 'wind', kx: mx, ky: my, kb: 90 + 25 * ev }); n++; }
+    for (let i = 0; i < 12 + ev * 4; i++) { const a = Math.atan2(ay, ax) + (rnd() - 0.5) * 1.1, v = 70 + rnd() * 60; G.fx.push({ x: pe.x, y: pe.y - 6, z: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: 0, col: rnd() < 0.5 ? '#d8ffe8' : '#ffffff', t: 0, life: 0.45, g: 0 }); }
+    if (ev) G.rings.push({ x: pe.x, y: pe.y - 4, t: 0, life: 0.35, rad: 26 + 6 * ev, col: '#d8ffe8' });
     sfx('gust');
   }
 }
+// 진화 단계 공격의 반짝임
+function fxPet(pe, col) { for (let i = 0; i < 6; i++) { const a = rnd() * 6.283, v = 30 + rnd() * 40; G.fx.push({ x: pe.x, y: pe.y - 8, z: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 12, col: i % 2 ? col : '#ffffff', t: 0, life: 0.4, g: 1 }); } }
 const job = () => ((G.save && G.save.job && D.JOBS[G.save.job]) || null);
 const jobCost = () => 300 + 40 * G.save.lvl;
 // 장비 능력치 합계(장비가 바뀔 때만 다시 계산)
@@ -6698,14 +7330,14 @@ const maxMP = () => {
   if (isPri()) return Math.round(base * (D.PRI_BASE.holyMul || 1) + (eqs().hmp || 0) + (info().holyPlus || 0) + (info().mp || 0));
   return Math.round(base * (isWar() ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : isSum() ? 1.1 : isEng() ? 1.05 : 1) * (1 + ((job() || {}).mpPct || 0) + (j2J().mpPct || 0) + (j3J().mpPct || 0)) + (info().mp || 0) + (eqs().mp || 0));
 };
-const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (dtx().hpPct || 0))) + (eqs().hp || 0);
+const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (dtx().hpPct || 0) + petFx().hpPct)) + (eqs().hp || 0);
 const lv = id => G.save.skills[id] || 0;
 // 처음부터 쥐여 주는 기본 기술은 포인트를 쓰지 않아요(직업마다 1~3개) — 괴도의 카드 평타(toss)도 무료
 const FREE_SK = { mage: ['mm'], war: ['slash', 'roll'], pri: ['hbolt', 'pray'], bow: ['shot', 'fanshot', 'reload'], rogue: ['stab', 'dodge'], sum: ['sbolt'], eng: ['eshot'] };
 const freeSkills = s => { s = s || G.save; const l = (FREE_SK[s.cls] || FREE_SK.mage).filter(id => (s.skills[id] || 0) > 0); if ((s.skills.toss || 0) > 0 && l.indexOf('toss') < 0) l.push('toss'); return l; };
 const spSpent = () => { const s = G.save; let n = 0; for (const id in s.skills) n += s.skills[id] || 0; n -= freeSkills(s).length; n += Object.values(s.unl || {}).reduce((a, b) => a + b, 0); return Math.max(0, n); };
 const job2 = () => G.save.job2 && G.save.lvl >= D.JOB2_LVL ? G.save.job2 : null;
-const healMul = () => ((job() || {}).healMul || 1) * healIn() * (dtx().heal || 1);
+const healMul = () => ((job() || {}).healMul || 1) * healIn() * (dtx().heal || 1) * (1 + petFx().heal);
 const job3 = () => { const k = G.save.job3, J3 = D.JOB3[k]; return k && J3 && G.save.lvl >= D.JOB3_LVL && job2() === J3.from && (!J3.base || J3.base === G.save.job) ? k : null; };
 const j3J = () => { const k = job3(); return (k && D.JOB3[k]) || {}; };   // 저장에 남은 이름 없는 직업도 안전하게
 const j2J = () => { const k = job2(); return (k && D.JOB2[k]) || {}; };
@@ -6715,8 +7347,8 @@ const profRank = id => D.profRank(profN(id));
 const kpv = () => info().kpv || D.KILLS_PER_VL;
 const flowRegen = () => lv('flow') ? SK.flow.regen[lv('flow') - 1] : 0;
 const flowOrb = () => lv('flow') ? SK.flow.orb[lv('flow') - 1] : 0;
-const regen = () => (1 + overRegenPas()) * D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) * (1 + (dtx().regen || 0)) : 1) * (1 + ((job() || {}).mpRegen || 0));
-const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (focusFx() === 'wire' ? 0.25 : 0) + (dtx().spd || 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
+const regen = () => (1 + overRegenPas()) * (1 + petFx().regen) * D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) * (1 + (dtx().regen || 0)) : 1) * (1 + ((job() || {}).mpRegen || 0));
+const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (focusFx() === 'wire' ? 0.25 : 0) + (dtx().spd || 0) + petFx().spd) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
 // 지금 레벨·숙련도·캐릭터를 반영한 실제 숫자
 function eff(id, lvOverride) {
   const s = SK[id], L = lvOverride != null ? lvOverride : lv(id);
@@ -6743,7 +7375,7 @@ function eff(id, lvOverride) {
   const cr = Math.min(0.5, D.PROF.cost * r + (E.cost || 0) / 100 + ((J.costEl || {})[s.el] || 0) + j2c + (info().costMul || 0)), dr = Math.min(0.5, D.PROF.cd * r + (E.cd || 0) / 100 + (E.cdAll || 0));
   const pcut = s.pri ? [0, 0.1, 0.2, 0.3][((G.save.eq || {}).staff || {}).t || 0] + 0.015 * fTier() : 0;
   const cost = s.cost ? Math.round(s.cost[l] * (1 - Math.min(0.6, cr + pcut)) * 10) / 10 : 0;
-  let dr2 = dr + (info().cdAll || 0) + (G.p && G.p.hasteT > 0 ? 0.25 : 0);
+  let dr2 = dr + (info().cdAll || 0) + (G.p && G.p.hasteT > 0 ? 0.25 : 0) + petFx().cdr;
   if (isPri()) dr2 += dtx().cdr || 0;
   if (s.war) {
     // 공속은 직업이 아니라 '손에 쥔 무기'가 정해요 — 대검은 확 느리고, 직검·카타나는 빠르게
@@ -6757,6 +7389,7 @@ function eff(id, lvOverride) {
   let cd = s.cd ? Math.round(s.cd[l] * (1 - Math.min(0.6, dr2)) * 100) / 100 : 0;
   if (s.rog && id === 'toss' && wMode() === 'card') cd = Math.round(cd * 1.42 * 100) / 100;   // 카드 난사는 조금 느긋하게(레이피어는 그대로)
   if (BASIC_ATK[id]) cd = Math.round(cd / ATK_SPEED_MUL * 100) / 100;   // 기본 평타만 0.85배 속도(쿨다운 ÷0.85)
+  if (petFx().aspd && BASIC_ATK[id]) cd = Math.round(cd / (1 + petFx().aspd) * 100) / 100;   // 눈토끼 계열: 주인 공격 속도
   if (id === 'shot' && (G.save.job === 'rail' || G.save.job2 === 'rail2' || G.save.job3 === 'starforge')) cd = Math.round(cd * 1.45 * 100) / 100;   // 레일 평타는 묵직하게(공속 −31%)
   if (id === 'shot' && (G.save.job === 'two' || G.save.job2 === 'twinbow' || G.save.job3 === 'phantoms')) cd = Math.round(cd * 0.82 * 100) / 100;   // 양손 궁수 평타는 경쾌하게(공속 +18%)
   return { l, r, dm: dm2, cost, cd, d: v => Math.round(v * dm2) };
@@ -11262,7 +11895,7 @@ function aimLim(max, cap) { const dl = aimLen(max); return dl ? Math.min(cap, dl
 function blinkEnd(dx, dy, dist) { const p = G.p, tmp = { x: p.x, y: p.y, r: p.r }; for (let d = 0; d < dist; d += 4) { const bx = tmp.x, by = tmp.y; move(tmp, dx * 4, dy * 4); if (Math.hypot(tmp.x - bx, tmp.y - by) < 0.5) break; } return tmp; }
 // 영창: 센 마법일수록 오래 걸려요(매직 미사일·순간 이동은 바로). 영창 중에는 느리게 걸어요
 const CAST_T = [0.2, 0.35, 0.55, 0.8, 1.25], INSTANT = { mm: 1, blink: 1, hbolt: 1, pray: 1, dawn: 1, hymn: 1, beast: 1, descend: 1, purify: 1, vowlife: 1, march: 1, fate: 1, wolf: 1, rebirth: 1, roar: 1, dawnshield: 1, justguard: 1, aria: 1, doubledown: 1, soulchain: 1, beastrush: 1, sbolt: 1, eshot: 1, sum3: 1, sumbear: 1, sumwolf: 1, wraiths: 1, guardian: 1, deploy: 1, drone: 1, landmine: 1, mist: 1, fury: 1, beastroar: 1, overclock: 1, soulbond: 1, timebomb: 1, homun: 1 };
-function castTime(id) { const s = SK[id]; if (!s || INSTANT[id] || s.war || s.bow || s.rog) return 0; return CAST_T[Math.max(0, Math.min(4, s.row | 0))] * Math.max(0.5, 1 - D.PROF.cast * profRank(id)) * (G.save.job === 'arc' && s.el === '비전' ? 0.8 : 1) * (info().castMul || 1) * (job2() === 'sage' && ((job() || {}).elem || {})[s.el] ? 0.85 : 1) * (job2() === 'arch' && s.el === '비전' ? 0.75 : 1) * (job2() === 'lumen' && s.el === '빛' ? 0.85 : 1); }
+function castTime(id) { const s = SK[id]; if (!s || INSTANT[id] || s.war || s.bow || s.rog) return 0; return CAST_T[Math.max(0, Math.min(4, s.row | 0))] * (1 - Math.min(0.25, petFx().aspd * 0.5)) * Math.max(0.5, 1 - D.PROF.cast * profRank(id)) * (G.save.job === 'arc' && s.el === '비전' ? 0.8 : 1) * (info().castMul || 1) * (job2() === 'sage' && ((job() || {}).elem || {})[s.el] ? 0.85 : 1) * (job2() === 'arch' && s.el === '비전' ? 0.75 : 1) * (job2() === 'lumen' && s.el === '빛' ? 0.85 : 1); }
 function tryCast(slot, aim) {
   let id = G.save.slots[slot]; if (!id) return;
   if (id === 'hbolt' && G.p.beastT > 0) return beastClaw(aim);
@@ -11530,10 +12163,10 @@ function hurt(m, dmg, o) {
   if (el && !o.dot && !o.react) mult *= react(m, el, dmg);
   if (m.dead) return;
   if (m.shock > 0) mult *= 1.15;
-  mult *= 1 + codexBonus();
+  mult *= 1 + codexBonus() + petFx().allDmg;
   if (!o.dot && !o.react && !G.curOw) {
-    const E = eqs(), cc = D.CRIT_BASE + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (G.p.ddT > 0 ? (G.p.ddCrit || 0) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
-    if (rnd() < cc) { mult *= D.CRIT_MUL + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (G.p.ddT > 0 ? (G.p.ddCritD || 0) : 0); o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
+    const E = eqs(), cc = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (G.p.ddT > 0 ? (G.p.ddCrit || 0) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
+    if (rnd() < cc) { mult *= D.CRIT_MUL + petFx().critD + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (G.p.ddT > 0 ? (G.p.ddCritD || 0) : 0); o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
   }
   if (!G.curOw && !o.react) {   // 장비 축복·사제 효과
     const E = eqs(), p = G.p;
@@ -11590,6 +12223,9 @@ function hurt(m, dmg, o) {
     if (bp.blessMad && !o.dot && !m.dead && rnd() < 0.15) madden(m, 3);
   }
   if (!G.curOw && !o.dot && el === 'holy' && dtx().burn && !m.dead) { m.burn = Math.max(m.burn || 0, 3); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(dmg * 0.08))); }
+  { const pf2 = petFx();
+    if (!G.curOw && pf2.lifesteal) { const p2 = G.p; if (p2 && !p2.dead) p2.hp = Math.min(maxHP(), p2.hp + dmg * pf2.lifesteal * healIn()); }
+    if (!G.curOw && pf2.burn && !o.dot && !o.react && !m.dead && rnd() < pf2.burn) { m.burn = Math.max(m.burn || 0, 2.5); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(dmg * 0.06))); } }
   if (!G.curOw && G.p && G.p.frenzyT > 0 && o.melee) { const p2 = G.p; p2.hp = Math.min(maxHP(), p2.hp + dmg * 0.21 * healIn()); }
   if (!G.curOw && !m.boss && m.hp > 0 && (eqs().execute || o.exec || descG() === 'tana' || dtx().execute) && m.hp < m.mhp * Math.max(eqs().execute || 0, o.exec || 0, descG() === 'tana' ? 30 : 0, dtx().execute || 0) / 100) { m.hp = 0; word(m.x, m.y - 22, '거둠!', '#b8c0d0'); if (o.exec) { priFaith('tana', 3); G.p.souls = Math.min(5, (G.p.souls || 0) + 1); } }
   if (el === 'dark') { const J = job(), dr = ((J && J.drain) || 0) + (job2() === 'warlock' ? 0.04 : 0) + (info().drain || 0) + (eqs().drain || 0) / 100; if (dr) { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * dr); } }
@@ -11660,6 +12296,9 @@ function kill(m) {
   // 성유물: 몬스터가 아주 드물게, 사제에게는 조금 더 자주 떨궈요(신마다 다른 성유물)
   { const hp = isPri() ? (m.boss ? 0.8 : 0.006) : (m.boss ? 0.35 : 0.0015); if (!G.curOw && rnd() < hp) { const gg = isPri() && G.save.god && rnd() < 0.6 ? G.save.god : D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)]; dropLoot(m.x, m.y - 2, { k: 'item', it: IT.makeHoly(gg, Math.max(1, m.boss ? (G.fe || G.floor) + 2 : (G.fe || G.floor)), m.boss ? 3 : Math.min(2, IT.rollRar('silver')), rnd) }); } }
   if (E.killMp && !isPri()) { G.p.mp = Math.min(maxMP(), G.p.mp + E.killMp); burst(G.p.x, G.p.y, 8, '#7fd0ff', 3, 20, 0.3); }
+  { const pf3 = petFx();
+    if (pf3.killHp && G.p && !G.p.dead) { const h = Math.max(1, Math.round(maxHP() * pf3.killHp)); G.p.hp = Math.min(maxHP(), G.p.hp + h); txt(G.p.x + 6, G.p.y - 26, '+' + h, '#ff9aa8'); }
+    if (pf3.killMp) { const m2 = Math.max(1, Math.round(maxMP() * pf3.killMp)); G.p.mp = Math.min(maxMP(), G.p.mp + m2); } }
   if (m.curse > 0 && !isPri()) { G.p.mp = Math.min(maxMP(), G.p.mp + 3); burst(m.x, m.y, 8, '#b48ae8', 6, 30, 0.4); }
   qev('kill', { mon: m.k });
   { const a = acc(), b4 = codexStarsOf(m.k); a.codex[m.k] = (a.codex[m.k] || 0) + 1; if (codexStarsOf(m.k) > b4) { codexC = null; emit('codex', { k: m.k, st: codexStarsOf(m.k) }); } }
@@ -11684,6 +12323,7 @@ function hurtPlayer(dmg, from) {
   const p = G.p; if (p.dead || p.inv > 0) return;
   if (G.map && G.map.kind === 'village' && !G.arena && !G.map.trial) return;   // 마을·항구·성도는 안전지대 — 어떤 공격에도 다치지 않아요
   if (p.parry > 0) { parryCounter(from); return; }
+  if (petFx().evade && rnd() < petFx().evade) { word(p.x, p.y - 26, '회피!', '#d8ffe8'); p.inv = 0.28; burst(p.x, p.y, 6, '#d8ffe8', 6, 40, 0.3); return; }
   if (isWar() && info().dodge && rnd() < info().dodge) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.25; return; }
   if (isBow() && info().dodge && rnd() < info().dodge) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.25; return; }
   if (isRogue()) { const ev = (info().dodge || 0) + (p.evadeT > 0 ? (p.evadeP || 0) : 0); if (ev && rnd() < ev) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.28; burst(p.x, p.y, 6, '#bff5dc', 6, 40, 0.3); return; } }
@@ -11751,14 +12391,15 @@ function openChest(c) {
   const loot = []; for (let i = 0; i < n; i++) loot.push(IT.make(f + (T2 === 'boss' ? 1 : 0), i === 0 && T2 === 'boss' && rnd() < 0.25 ? 4 : IT.rollRar(T2), null, rnd));
   if (isPri() && !G.party) { G.offer = { gold, items: loot, x: c.x, y: c.y - 6, f }; if (G.save.offerSet.auto) offerResolve(null); else emit('offer'); }
   else { dropGold(c.x, c.y - 6, gold, T2 === 'wood' ? 4 : T2 === 'silver' ? 6 : 9, true); for (const it of loot) dropLoot(c.x, c.y - 6, { k: 'item', it }); }
-  if (rnd() < ({ wood: 0, silver: 0.01, gold: 0.05, boss: 0.2 })[T2]) dropLoot(c.x, c.y - 6, { k: 'item', it: IT.makeRune(f, Math.min(3, IT.rollRar(T2)), D.CHAR_ORDER[Math.floor(rnd() * D.CHAR_ORDER.length)], rnd) });
+  const drp = 1 + petDrop();   // 말랑이 계열: 드랍률 보너스
+  if (rnd() < ({ wood: 0, silver: 0.01, gold: 0.05, boss: 0.2 })[T2] * drp) dropLoot(c.x, c.y - 6, { k: 'item', it: IT.makeRune(f, Math.min(3, IT.rollRar(T2)), D.CHAR_ORDER[Math.floor(rnd() * D.CHAR_ORDER.length)], rnd) });
   // 9신의 성유물: 상자마다 드물게, 사제에게는 더 자주. 모시는 신의 성유물이 나오기 쉬워요
   const holyP = isPri() ? ({ wood: 0.35, silver: 0.45, gold: 0.6, boss: 1 })[T2] : ({ wood: 0.05, silver: 0.1, gold: 0.18, boss: 0.5 })[T2];
-  if (rnd() < holyP) { const g = isPri() && G.save.god && rnd() < 0.55 ? G.save.god : D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)]; dropLoot(c.x, c.y - 6, { k: 'item', it: IT.makeHoly(g, f + (T2 === 'boss' ? 1 : 0), Math.min(4, IT.rollRar(T2)), rnd) }); }
-  if (rnd() < CH_POT[T2]) dropLoot(c.x, c.y - 6, { k: 'pot', which: rnd() < 0.55 ? 'hp' : (isPri() ? 'holy' : 'mp') });
+  if (rnd() < Math.min(1, holyP * drp)) { const g = isPri() && G.save.god && rnd() < 0.55 ? G.save.god : D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)]; dropLoot(c.x, c.y - 6, { k: 'item', it: IT.makeHoly(g, f + (T2 === 'boss' ? 1 : 0), Math.min(4, IT.rollRar(T2)), rnd) }); }
+  if (rnd() < Math.min(1, CH_POT[T2] * drp)) dropLoot(c.x, c.y - 6, { k: 'pot', which: rnd() < 0.55 ? 'hp' : (isPri() ? 'holy' : 'mp') });
   burst(c.x, c.y - 6, 6, '#fff2b0', 16, 60, 0.5); G.flash = { x: c.x, y: c.y - 6, t: 0.3, r: 46 };
   sfx('chest'); emit('chest', { type: T2 }); qev('chest'); stat('chests');
-  if (rnd() < ({ wood: 0.004, silver: 0.015, gold: 0.05, boss: 0.2 })[T2]) addEgg(T2 === 'boss' ? 'boss' : 'chest');
+  if (rnd() < ({ wood: 0.004, silver: 0.015, gold: 0.05, boss: 0.2 })[T2] * drp) addEgg(T2 === 'boss' ? 'boss' : 'chest');
 }
 // 주운 장비는 가방으로(가득 차면 골드로 바꿔요)
 function addItem(it) {
@@ -11888,7 +12529,7 @@ function usePot(k) {
   s.pots[k]--; G.potCd = 0.8;
   if (k === 'hp' && godK() === 'nahgar') sinAdd(35, '체력 물약을 마셨어요');
   if (evilGod()) sinAdd(30, `물약을 마셨어요(${D.GODS[evilGod()].n}은(는) 약을 싫어해요)`);
-  if (k === 'hp') { const h = Math.round(maxHP() * 0.45 * healIn() * Math.max(0.2, 1 - (eqs().potMul || 0) / 100)); p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 24, '+' + h, '#ff8fa0'); burst(p.x, p.y, 8, '#ff8fa0', 10, 40, 0.5); }
+  if (k === 'hp') { const h = Math.round(maxHP() * 0.45 * healIn() * (1 + petFx().heal) * Math.max(0.2, 1 - (eqs().potMul || 0) / 100)); p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 24, '+' + h, '#ff8fa0'); burst(p.x, p.y, 8, '#ff8fa0', 10, 40, 0.5); }
   else { const v = Math.round(maxMP() * (k === 'holy' ? 0.5 : 0.6)); p.mp = Math.min(maxMP(), p.mp + v); const cc = k === 'holy' ? '#ffe08a' : '#7fd0ff'; txt(p.x, p.y - 24, '+' + v, cc); burst(p.x, p.y, 8, cc, 10, 40, 0.5); }
   sfx('drink'); emit('pot', { k }); emit('save'); return true;
 }
@@ -12465,8 +13106,11 @@ function updShots(dt) {
           if (s.k === 'refl' || s.k === 'swave' || s.k === 'bwave') { s.pierce = s.pierce || new Set(); s.pierce.add(m); hurt(m, s.dmg, { el: 'phys', src: s.k === 'refl' ? 'parry' : s.k === 'bwave' ? 'slash' : 'swordwind', kx: s.vx, ky: s.vy, kb: 40, war: 1, col: '#ffffff' }); burst(s.x, s.y, s.z, '#e9fbff', 5, 50, 0.3); if (s.k === 'refl') { dead = true; break; } continue; }
           if (s.pet) {
             hurt(m, s.dmg, { el: s.el, kx: s.vx, ky: s.vy, kb: s.k === 'prock' ? 60 : 20, stun: s.stunP && rnd() < s.stunP ? 0.6 : 0 });
-            if (s.k === 'pfire') { burst(s.x, s.y, 6, '#ff8a2a', 10, 50, 0.35); for (const o2 of G.mons) if (o2 !== m && !o2.dead && Math.hypot(o2.x - s.x, o2.y - s.y) < s.rad + o2.r) hurt(o2, s.aoe, { el: 'fire', kx: o2.x - s.x, ky: o2.y - s.y, kb: 30 }); }
-            else if (s.k === 'psnow') { burst(s.x, s.y, 5, '#ffffff', 8, 40, 0.3); if (!m.dead) { m.slow = Math.max(m.slow || 0, 1.5); if (rnd() < 0.15) m.frz = Math.max(m.frz || 0, m.boss ? 0.25 : 0.6); } }
+            if (s.aoe) for (const o2 of G.mons) if (o2 !== m && !o2.dead && Math.hypot(o2.x - s.x, o2.y - s.y) < (s.rad || 16) + o2.r) hurt(o2, s.aoe, { el: s.el, kx: o2.x - s.x, ky: o2.y - s.y, kb: 28 });
+            if (s.slowP && !m.dead) { m.slow = Math.max(m.slow || 0, 1.6); if (s.freezeP && rnd() < s.freezeP) m.frz = Math.max(m.frz || 0, m.boss ? 0.25 : 0.6); }
+            if (s.k === 'pfire' || s.k === 'pbreath') burst(s.x, s.y, 6, '#ff8a2a', 12, 54, 0.38);
+            else if (s.k === 'psnow' || s.k === 'pshard') burst(s.x, s.y, 5, '#ffffff', 8, 40, 0.3);
+            else if (s.k === 'pstar') { burst(s.x, s.y, 5, '#e6d6ff', 8, 42, 0.3); G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.22, rad: 14, col: '#f1e6ff' }); }
             else burst(s.x, s.y, 5, s.k === 'pdart' ? '#e6d6ff' : s.k === 'pclaw' ? '#b48ae8' : '#d8ccb0', 6, 35, 0.3);
             dead = true;
           }
@@ -13214,7 +13858,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -19899,12 +20543,21 @@ function catFrame(pose, f) {
 }
 // 펫: 날아다니는 친구는 둥실, 걷는 친구는 통통
 const FLYP = { moth: 1, cloud: 1, bird: 1 };
+// 진화 단계 오라 색
+const PET_AURA = { slime: '#7fe8ff', moth: '#fff6c8', sala: '#ffb347', bunny: '#bfeaff', cloud: '#fff6b0', bird: '#d8ffe8', turtle: '#e0d4b8', fox: '#fff2a8', cat: '#b48ae8' };
 function drawPet(pe, t) {
-  const S = PETSP.get(pe.k), fly = FLYP[pe.k];
+  const ev = pe.evo || 0, S = PETSP.get(pe.k, ev), fly = FLYP[pe.k], col = PET_AURA[pe.k] || '#ffd166';
   let i = pe.act > 0 ? 2 : Math.floor(pe.anim * 2.2) % 2, oy = 0;
   if (fly) oy = -7 + q(Math.sin(pe.anim * 3.2) * 1.5);
   else if (pe.moving) oy = -q(Math.abs(Math.sin(pe.anim * 9)) * 2);
   shadow(pe.x, pe.y, fly ? 4 : 5, fly ? 1.2 : 1.8, fly ? 0.18 : 0.3);
+  // 3단계: 발밑 오라 고리·반짝임 / 2단계: 가끔 반짝
+  if (ev >= 2) {
+    ctx.globalAlpha = 0.35;
+    for (let k = 0; k < 8; k++) { const a = t * 1.2 + k * 0.785; F(pe.x + Math.cos(a) * 9 - 0.5, pe.y - 1 + Math.sin(a) * 3 - 0.5, 1, 1, col); }
+    ctx.globalAlpha = 1;
+    if (Math.floor(t * 4) % 3 === 0) F(pe.x - 8 + Math.sin(t * 5) * 2, pe.y - 18 + oy, 1, 1, '#ffffff');
+  } else if (ev >= 1 && Math.floor(t * 3) % 4 === 0) F(pe.x + 7, pe.y - 15 + oy, 1, 1, col);
   img((pe.face >= 0 ? S.r : S.l)[i], pe.x - 7, pe.y - 12 + oy);
   if (pe.heal > 0) for (let k = 0; k < 3; k++) { const a = t * 5 + k * 2.1; F(pe.x + Math.cos(a) * 6, pe.y - 14 + oy + Math.sin(a) * 2, 0.5, 0.5, '#fff2a8'); }
 }
@@ -19964,6 +20617,9 @@ function drawShot(s, t) {
   else if (s.k === 'pdart') { ctx.globalAlpha = 0.4; raw(orbSprite(['#b98cff', '#f1e6ff', '#7c4dc4'], 12), x - 3, y - 3, 6, 6); ctx.globalAlpha = 1; raw(orbSprite(['#d6b8ff', '#ffffff', '#9a6ad8'], 6), x - 1.5, y - 1.5, 3, 3); }
   else if (s.k === 'pfire') { ctx.globalAlpha = 0.4; raw(orbSprite(['#ff8a2a', '#ffd166', '#e2462c'], 14), x - 3.5, y - 3.5, 7, 7); ctx.globalAlpha = 1; raw(orbSprite(['#ff8a2a', '#fff2b0', '#c8432a'], 8), x - 2, y - 2, 4, 4); }
   else if (s.k === 'psnow') { raw(orbSprite(['#f6f6ff', '#ffffff', '#b8c8e8'], 10), x - 2, y - 2, 4, 4); F(x - 1, y - 1, 0.5, 0.5, '#ffffff'); }
+  else if (s.k === 'pstar') { ctx.globalAlpha = 0.5; raw(orbSprite(['#c8a8ff', '#ffffff', '#7a4fb0'], 14), x - 4, y - 4, 8, 8); ctx.globalAlpha = 1; raw(orbSprite(['#e6d6ff', '#ffffff', '#a07ce0'], 8), x - 2, y - 2, 4, 4); F(x - 2.5, y - 0.5, 1, 1, '#fff6c8'); F(x + 1.5, y - 0.5, 1, 1, '#fff6c8'); }
+  else if (s.k === 'pbreath') { const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a); ctx.globalAlpha = 0.45; raw(orbSprite(['#ff8a2a', '#fff2b0', '#c8432a'], 18), x - 4.5, y - 4.5, 9, 9); ctx.globalAlpha = 1; raw(orbSprite(['#ff5a2a', '#ffd166', '#8a2010'], 12), x - 2.5, y - 2.5, 5, 5); for (let i = 1; i <= 3; i++) F(x - c * i * 1.6 - 0.6, y - sn * i * 1.6 - 0.6, 1 + (3 - i) * 0.3, 1 + (3 - i) * 0.3, i < 3 ? '#ffd166' : '#ff5a2a'); }
+  else if (s.k === 'pshard') { const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a); for (let i = 0; i < 8; i++) { const sz = i < 3 ? 1.5 : 1; ctx.fillStyle = i < 3 ? '#ffffff' : i < 6 ? '#bfeaff' : '#7fd0ff'; ctx.fillRect(q(x - c * i * 0.7 - camX - sz / 2), q(y - sn * i * 0.7 - camY - sz / 2), sz, sz); } }
   else if (s.k === 'prock') { raw(orbSprite(['#9a8a70', '#d8ccb0', '#6a5a48'], 10), x - 2, y - 2, 4, 4); }
   else if (s.k === 'pclaw') { const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a); for (let i = -3; i <= 3; i++) { const k = Math.abs(i) / 3, bx = x - c * (k * k * 2.5) - sn * i * 1, by = y - sn * (k * k * 2.5) + c * i * 1; ctx.fillStyle = k < 0.4 ? '#e6d6ff' : '#7a4fb0'; ctx.fillRect(q(bx - camX), q(by - camY), 1, 1); } }
   else if (s.k === 'cannon') { const pu = 1 + Math.sin(t * 20) * 0.08; ctx.globalAlpha = 0.35; raw(orbSprite(['#b98cff', '#f1e6ff', '#5a338f'], 40), x - 12 * pu, y - 12 * pu, 24 * pu, 24 * pu); ctx.globalAlpha = 1; raw(orbSprite(['#b98cff', '#ffffff', '#7c4dc4'], 26), x - 7, y - 7, 14, 14); for (let k = 0; k < 4; k++) { const a = t * 9 + k * 1.57; F(x + Math.cos(a) * 9, y + Math.sin(a) * 6, 1, 1, '#f1e6ff'); } }
@@ -22356,7 +23012,7 @@ function renderShop() {
       h += D.TIP_ORDER.map(k => { const T = D.TIPS[k], n = GM.tipCount(k), on = s.tip === k; return `<div class="pb2"><span style="font-size:24px;width:36px;text-align:center">${T.ic}</span><div><b style="color:${T.c}">${T.n}</b><small>${T.d} · 가진 ${n}개</small></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn sm${on ? ' pri' : ''}" data-tipsel="${k}">${on ? '사용 중' : '고르기'}</button><button class="btn sm" data-tipbuy="${k}"${s.gold < T.price ? ' disabled' : ''}>🪙 ${T.price} <small>+${T.pack}</small></button></div></div>`; }).join('');
       h += `</div><div style="margin:0 0 8px"><button class="btn sm" data-tipsel="">화살촉 끼지 않기</button></div>`;
     }
-    { const pk = GM.activePet(); if (pk) { const o = GM.petOf(pk), pr = GM.treatPrice(), mx = o.lv >= D.PET_MAX; h += `<div class="pb2"><img src="${petIc(pk)}" alt=""><div><b>펫 간식 <small>🍖</small></b><small>${D.PETS[pk].n} 경험치 +15 · Lv ${o.lv}${mx ? ' (최고)' : ` · ${o.exp}/${D.petNeed(o.lv)}`}</small></div><button class="btn sm" data-treat="1"${mx || s.gold < pr ? ' disabled' : ''}>${mx ? '최고' : `🪙 ${pr}`}</button></div>`; } }
+    { const pk = GM.activePet(); if (pk) { const o = GM.petOf(pk), pr = GM.treatPrice(), mx = o.lv >= D.PET_MAX; h += `<div class="pb2"><img src="${petIc(pk)}" alt=""><div><b>펫 간식 <small>🍖</small></b><small>${D.petName(pk, o.evo)} 경험치 +15 · Lv ${o.lv}${mx ? ' (진화 가능)' : ` · ${o.exp}/${D.petNeed(o.lv)}`}</small></div><button class="btn sm" data-treat="1"${mx || s.gold < pr ? ' disabled' : ''}>${mx ? (o.evo < D.PET_EVO_MAX ? '진화' : '만렙') : `🪙 ${pr}`}</button></div>`; } }
     { const A = store.acct(); if (A.slots < SLOT_MAX) { const pr = SLOT_PRICE; h += `<div class="pb2"><span style="font-size:26px;width:36px;text-align:center">📜</span><div><b>캐릭터 칸 늘리기</b><small>새 캐릭터를 하나 더 만들 수 있어요 · 지금 ${A.slots}칸 / 최대 ${SLOT_MAX}칸 · 한 칸에 🪙 ${pr.toLocaleString()}</small></div><button class="btn sm" data-slotbuy="1"${A.gold < pr ? ' disabled' : ''}>🪙 ${pr.toLocaleString()}</button></div>`; } }
     h += `<div class="lab2">장비 <small>· 던전에 다녀오면 새 물건이 들어와요</small></div>`;    h += sh.items.length ? `<div class="slist">${sh.items.map((it, i) => `<button class="srow${pick2 && pick2.from === 'shop' && pick2.i === i ? ' sel' : ''}" data-buy="${i}" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><small>${IT.RAR[it.r].n} ${IT.SLOT_N[it.s]} · Lv ${it.L} · ${IT.lines(it)[0]}</small></div><em class="${s.gold >= IT.price(it) ? '' : 'no'}">🪙 ${IT.price(it)}</em>${better(it) ? '<i class="bt">▲</i>' : ''}</button>`).join('')}</div>` : '<div class="note">다 팔렸어요! 던전에 다녀오면 새 물건이 들어와요.</div>';
   } else {
@@ -22396,7 +23052,7 @@ $('#panel').addEventListener('click', e => {
   if (d.uneq) { const r = GM.unequip(d.uneq); if (!r.ok) toast(r.why || '벗을 수 없어요'); store.save(); rer(); return; }
   if (d.sort) { const order = { staff: 0, robe: 1, charm: 2 }; s.bag.sort((a, c) => order[a.s] - order[c.s] || IT.score(c) - IT.score(a)); AU.sfx('ui'); store.save(); rer(); return; }
   if (d.slotbuy) { const r = store.buySlot(); if (!r.ok) toast(r.why, 2400); else { AU.sfx('coin'); toast(`📜 캐릭터 칸이 ${r.slots}칸이 됐어요! (최대 ${r.max}칸) 처음 화면에서 새 캐릭터를 만들 수 있어요`, 2800); shopLine = r.slots >= r.max ? '한 계정에 이만큼이면 꽤 많은 모험가를 들일 수 있지!' : '새 친구를 데려오면 나한테도 소개해 줘!'; } rer(); return; }
-  if (d.treat) { const r = GM.buyTreat(); if (!r.ok) toast(r.why); else { shopLine = ['냠냠! 맛있게 먹네.', '우리 노점 간식은 펫들이 제일 좋아해!', '쑥쑥 크겠는걸?'][Math.floor(Math.random() * 3)]; toast(`🍖 ${D.PETS[r.k].n} 경험치 +15`, 1200); } store.save(); rer(); return; }
+  if (d.treat) { const r = GM.buyTreat(); if (!r.ok) toast(r.why); else { shopLine = ['냠냠! 맛있게 먹네.', '우리 노점 간식은 펫들이 제일 좋아해!', '쑥쑥 크겠는걸?'][Math.floor(Math.random() * 3)]; toast(`🍖 ${D.petName(r.k, GM.petEvo(r.k))} 경험치 +15`, 1200); } store.save(); rer(); return; }
   if (d.eggbuy) { const r = GM.buyEgg(); if (!r.ok) toast(r.why); else shopLine = '어디서 났냐고? 그건 비밀! 잘 품어 줘.'; store.save(); rer(); return; }
   if (d.pot) { const r = GM.buyPot(d.pot); if (!r.ok) toast(r.why); else shopLine = ['고마워! 조심히 다녀와.', '좋은 선택이야!', '한 병 더? 언제든지!'][Math.floor(Math.random() * 3)]; store.save(); rer(); return; }
   if (d.tipbuy) { const r = GM.buyTip(d.tipbuy); if (!r.ok) toast(r.why || '살 수 없어요'); else { toast(`🪶 <b>${D.TIPS[d.tipbuy].n}</b> ${r.n}개 · 사격에 실을 화살촉으로 골랐어요`, 2400); shopLine = '좋은 화살촉이야! 한 발마다 하나씩 나가니 아껴 써.'; } store.save(); rer(); return; }
@@ -22558,33 +23214,42 @@ $('#panel').addEventListener('click', e => {
 // ---------- 펫·업적·도감·출석 ----------
 const PIC = {};
 function sil(c) { const o = SP.cv(c.width, c.height), x = o.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#3a3150'; x.fillRect(0, 0, o.width, o.height); return o; }
-function petIc(k, dark, f) { const key = k + (dark ? 's' : '') + (f || 0); if (PIC[key]) return PIC[key]; const c = PETSP.get(k).r[f || 0]; return (PIC[key] = SP.dataURL(dark ? sil(c) : c, 2)); }
+function petIc(k, dark, f, evo) { const key = k + (dark ? 's' : '') + (f || 0) + 'e' + (evo || 0); if (PIC[key]) return PIC[key]; const c = PETSP.get(k, evo || 0).r[f || 0]; return (PIC[key] = SP.dataURL(dark ? sil(c) : c, 2)); }
 function eggIc(k) { const key = 'egg' + k; return PIC[key] || (PIC[key] = SP.dataURL(PETSP.egg(k), 2)); }
 function monIc(k, dark) { const key = 'm' + k + (dark ? 's' : ''); if (PIC[key]) return PIC[key]; const c = HD.of(SP.mons()[k].r[0]); return (PIC[key] = SP.dataURL(dark ? sil(c) : c, 1)); }
 const elChip = el => el ? (() => { const c = D.COLS.find(x => x[0] === D.ELN[el]) || []; return `<span class="elc" style="--ec:${c[1] || '#cfc4f2'}">${c[2] || ''} ${D.ELN[el]}</span>`; })() : '<span class="elc" style="--ec:#8fe07a">🪙 도우미</span>';
 function petAbility(k, o) {
-  const P = D.PETS[k]; o = o || { lv: 1, star: 0 };
-  const pw = Math.round(D.petPow(G.save.lvl, o.lv, o.star) * (1 + GM.codexBonus()) * P.pw), cd = (P.cd * (1 - 0.025 * (o.lv - 1))).toFixed(1);
-  if (k === 'slime') return `줍는 거리 ×${(1.4 + 0.04 * o.lv + 0.1 * o.star).toFixed(2)} · 골드 +${Math.round((0.05 + 0.01 * o.lv + 0.02 * o.star) * 100)}%`;
-  if (k === 'fox') return `${cd}초마다 체력 ${((1.2 + 0.15 * o.lv) * (1 + 0.12 * o.star)).toFixed(1)}% 회복 · 가까운 적에게 빛 피해 ${pw}`;
-  if (k === 'turtle') return `받는 피해 −${(5 + 0.5 * o.lv + 1.5 * o.star).toFixed(1)}% · ${cd}초마다 돌 던지기 ${pw}(35% 기절)`;
-  if (k === 'cloud') return `${cd}초마다 두 마리에게 번개 ${pw}`;
-  if (k === 'bird') return `${cd}초마다 앞쪽 바람 ${pw} · 밀어내기`;
-  return `${cd}초마다 ${D.ELN[P.el]} 피해 ${pw}${k === 'sala' ? ' · 주변 절반' : k === 'bunny' ? ' · 느리게(15% 얼림)' : k === 'moth' ? ' · 따라가는 화살' : ''}`;
+  const P = D.PETS[k];
+  o = o || { lv: 1, star: 0, evo: 0 };
+  const lv = o.lv, st = o.star || 0, ev = o.evo || 0;
+  const pf = D.petPassive(k, lv, st, ev);
+  const pw = Math.round(D.petPow(G.save.lvl, lv, st, ev) * (1 + GM.codexBonus()) * P.pw), cd = (P.cd * (1 - 0.025 * (lv - 1))).toFixed(1);
+  const pc = v => (v * 100).toFixed(1).replace('.0', '') + '%';
+  if (k === 'slime') return `줍는 거리 ×${pf.mag.toFixed(2)} · 골드 +${pc(pf.gold)} · 드랍률 +${pc(pf.drop)}`;
+  if (k === 'moth') return `${cd}초마다 추적 화살 ${1 + ev}발 피해 ${pw} · 스킬 쿨 −${pc(pf.cdr)} · 마나·기력 재생 +${pc(pf.regen)}`;
+  if (k === 'sala') return `${cd}초마다 ${ev ? '세 갈래 화염 브레스' : '화염탄'} 피해 ${pw} · 모든 피해 +${pc(pf.allDmg)} · 화상`;
+  if (k === 'bunny') return `${cd}초마다 얼음 ${ev ? '파편 ' + (1 + ev) + '발' : '뭉치'} 피해 ${pw} · 공격 속도 +${pc(pf.aspd)} · 동결 ${pc(pf.freeze)}`;
+  if (k === 'cloud') return `${cd}초마다 연쇄 낙뢰 ${2 + ev}마리 피해 ${pw} · 치명타 +${pc(pf.crit)} · 치명 피해 +${pc(pf.critD)}`;
+  if (k === 'bird') return `${cd}초마다 돌풍 피해 ${pw} · 밀어내기 · 이동 속도 +${pc(pf.spd)} · 회피 +${pc(pf.evade)}`;
+  if (k === 'turtle') return `${cd}초마다 바위 피해 ${pw} · 기절 · 받는 피해 −${pf.def.toFixed(1)}% · 최대 체력 +${pc(pf.hpPct)}`;
+  if (k === 'fox') return `5초마다 회복파 +${(pf.wave * 100).toFixed(1)}% · ${cd}초마다 별빛 피해 ${pw} · 물약·치유 +${pc(pf.heal)}`;
+  if (k === 'cat') return `${cd}초마다 발톱 ${1 + ev}줄 피해 ${pw} · 흡혈 ${pc(pf.lifesteal)} · 처치 시 HP +${pc(pf.killHp)}·MP +${pc(pf.killMp)}`;
+  return `${cd}초마다 피해 ${pw}`;
 }
 let petSel = null;
 function openPets() { panel = 'pets'; petSel = GM.activePet() || petSel || D.PET_ORDER.find(k => GM.petOf(k)) || 'slime'; $('#petDot').hidden = true; $('#panel').hidden = false; renderPets(); pause(); AU.sfx('ui'); }
 function renderPets() {
   const A = GM.acc(), pt = A.pets, act = GM.activePet(), own = Object.keys(pt.own).length;
   let h = `<div class="ph"><b>🐾 펫</b><span class="gch">🐾 <b>${own}</b>/${D.PET_ORDER.length}종</span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
-  h += `<div class="pgrid">${D.PET_ORDER.map(k => { const o = pt.own[k], P = D.PETS[k]; return `<button class="pc2${petSel === k ? ' sel' : ''}${act === k ? ' on' : ''}${o ? '' : ' no'}" data-pet="${k}"><img src="${petIc(k, !o)}" alt=""><b>${o ? P.n : '???'}</b><small>${o ? `Lv ${o.lv}${o.star ? ` <i>${'★'.repeat(o.star)}</i>` : ''}` : '아직 못 만남'}</small>${act === k ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>`;
+  h += `<div class="pgrid">${D.PET_ORDER.map(k => { const o = pt.own[k], P = D.PETS[k]; return `<button class="pc2${petSel === k ? ' sel' : ''}${act === k ? ' on' : ''}${o ? '' : ' no'}" data-pet="${k}"><img src="${petIc(k, !o, 0, o && o.evo)}" alt=""><b>${o ? D.petName(k, o.evo) : '???'}</b><small>${o ? `Lv ${o.lv}${o.evo ? ` <u>${o.evo + 1}단계</u>` : ''}${o.star ? ` <i>${'★'.repeat(o.star)}</i>` : ''}` : '아직 못 만남'}</small>${act === k ? '<em>함께</em>' : ''}</button>`; }).join('')}</div>`;
   const k = petSel, o = pt.own[k], P = D.PETS[k];
   if (o) {
-    const need = D.petNeed(o.lv), mx = o.lv >= D.PET_MAX;
-    h += `<div class="pdet"><img src="${petIc(k, 0, act === k ? 2 : 0)}" alt=""><div><b>${P.n} <small>Lv ${o.lv}</small></b>${elChip(P.el)} <span class="stars">${'★'.repeat(o.star)}${'☆'.repeat(D.STAR_MAX - o.star)}</span><p>${P.d}</p><p class="ab">${petAbility(k, o)}</p>
-      <div class="qbar"><i style="width:${mx ? 100 : o.exp / need * 100}%"></i><span>${mx ? '최고 레벨' : `함께 잡은 몬스터 ${o.exp} / ${need}`}</span></div></div></div>`;
-    h += `<div class="dbtns">${act === k ? '<button class="btn" data-petoff="1">💤 쉬게 하기</button>' : `<button class="btn pri" data-peton="${k}">🐾 같이 다니기</button>`}</div>`;
-    h += `<div class="note">같은 펫이 알에서 또 나오면 <b>별 +1</b>(최대 3개, 별마다 힘 +12%). 레벨은 함께 다니며 몬스터를 잡을수록 올라요(최대 ${D.PET_MAX}).</div>`;
+    const ev = o.evo || 0, need = D.petNeed(o.lv), mx = o.lv >= D.PET_MAX, canEvo = mx && ev < D.PET_EVO_MAX, last = ev >= D.PET_EVO_MAX;
+    h += `<div class="pdet"><img src="${petIc(k, 0, act === k ? 2 : 0, ev)}" alt=""><div><b>${D.petName(k, ev)} <small>Lv ${o.lv}</small></b><span class="evoN">${D.PET_EVO_N[ev]}</span>${elChip(P.el)} <span class="stars">${'★'.repeat(o.star)}${'☆'.repeat(D.STAR_MAX - o.star)}</span><p>${D.petStage(k, ev).d}</p><p class="ab">${petAbility(k, o)}</p>
+      <div class="qbar"><i style="width:${mx ? 100 : o.exp / need * 100}%"></i><span>${mx ? (last ? '최종 단계 최고 레벨' : `Lv.${D.PET_MAX} · 진화할 수 있어요!`) : `함께 잡은 몬스터 ${o.exp} / ${need}`}</span></div></div></div>`;
+    h += `<div class="dbtns">${canEvo ? `<button class="btn evo" data-petevo="${k}">🌟 진화하기 · ${D.petName(k, ev + 1)}</button>` : ''}${act === k ? '<button class="btn" data-petoff="1">💤 쉬게 하기</button>' : `<button class="btn pri" data-peton="${k}">🐾 같이 다니기</button>`}</div>`;
+    if (!last) h += `<div class="note">🌟 <b>${D.petName(k, ev + 1)}</b>(으)로 진화하면 레벨이 <b>Lv.1</b>로 돌아가 다시 자라요 — 대신 단계 값이 붙어 훨씬 세지고, 공격과 패시브가 한 단계 올라가요.</div>`;
+    h += `<div class="note">같은 펫이 알에서 또 나오면 <b>별 +1</b>(최대 3개, 별마다 힘 +12%). 레벨은 함께 다니며 몬스터를 잡을수록 올라요(단계마다 최대 ${D.PET_MAX}, 3단계가 최종).</div>`;
   } else h += `<div class="pdet no"><img src="${petIc(k, 1)}" alt=""><div><b>??? </b>${elChip(P.el)}<p>아직 만나지 못한 친구예요. 알에서 깨어나면 함께 다닐 수 있어요.</p></div></div>`;
   h += `<div class="lab2">🥚 알 바구니 <small>· ${pt.eggs.length}/${D.EGG_MAX} · 맨 앞의 알부터 몬스터를 잡을수록 따뜻해져요</small></div>`;
   h += pt.eggs.length ? `<div class="elist">${pt.eggs.map((e, i) => `<div class="ec${i ? '' : ' warm'}"><img src="${eggIc(e.k)}" alt=""><div><b>${i ? '기다리는 알' : '품는 중'}${e.src === 'boss' ? ' <small>보스 알</small>' : ''}</b><div class="qbar"><i style="width:${e.prog / e.need * 100}%"></i><span>${e.prog} / ${e.need}</span></div></div></div>`).join('')}</div>` : '<div class="note">알이 없어요.</div>';
@@ -22596,7 +23261,8 @@ $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.x) { AU.sfx('ui'); closePanel(); return; }
   if (d.pet) { petSel = d.pet; AU.sfx('ui'); renderPets(); return; }
-  if (d.peton) { GM.setPet(d.peton); toast(`🐾 <b>${D.PETS[d.peton].n}</b>와(과) 함께 다녀요!`, 1600); store.save(); renderPets(); return; }
+  if (d.peton) { GM.setPet(d.peton); const o = GM.petOf(d.peton); toast(`🐾 <b>${D.petName(d.peton, o ? o.evo : 0)}</b>와(과) 함께 다녀요!`, 1600); store.save(); renderPets(); return; }
+  if (d.petevo) { const r = GM.petEvolve(d.petevo); if (r.ok) banner(`🌟 ${r.name} 각성!`, `Lv.1부터 다시 자라요 · ${D.PET_EVO_N[r.evo]}`, 3200); else if (r.why) toast(r.why); store.save(); renderPets(); return; }
   if (d.petoff) { GM.setPet(null); AU.sfx('ui'); store.save(); renderPets(); return; }
 });
 const rwTxt = r => { const [k, v] = r; return k === 'g' ? `🪙 ${v}` : k === 'egg' ? '🥚 펫 알' : k === 'pot' ? `🧪 물약 체력·마나 +${v}` : k === 'title' ? `🎖️ 칭호 '${D.TITLES[v]}'` : ''; };
@@ -23414,8 +24080,9 @@ function onEvents() {
       case 'key': banner('🔑 하늘의 열쇠!', '하늘정원과 평야가 열렸어요 · 마을 동굴 입구에서 골라요', 4200); AU.sfx('level'); break;
       case 'clear': rankPushSoon(500); toast('✨ 이 층의 몬스터를 모두 물리쳤어요!', 2000); break;
       case 'egg': { toast(`🥚 <b>펫 알</b>을 얻었어요!${e.src === 'boss' ? ' 보스가 남긴 알이에요.' : ''}<br><span class="muted">몬스터를 ${e.e.need}마리 잡으면 깨어나요 · 🐾에서 볼 수 있어요</span>`, 3200); const pb = $('#bPet'); pb.classList.remove('pulse2'); void pb.offsetWidth; pb.classList.add('pulse2'); break; }
-      case 'hatch': { const P = D.PETS[e.k]; if (!e.dup) banner(`🐣 ${P.n} 탄생!`, GM.activePet() === e.k ? `${P.d} · 이제 함께 다녀요` : `${P.d} · 🐾에서 함께 다닐 수 있어요`, 3400); else if (e.dup === 1) banner(`⭐ ${P.n} 별 +1`, `같은 친구가 또 나와서 더 강해졌어요 (별 ${e.star}개)`, 2800); else toast(`🐾 ${P.n} 경험치가 크게 올랐어요`, 2000); $('#petDot').hidden = false; break; }
-      case 'petlv': toast(`🐾 <b>${D.PETS[e.k].n}</b> 레벨 ${e.lv}!`, 1600); break;
+      case 'hatch': { const nm = D.petName(e.k, GM.petEvo(e.k)), P = D.PETS[e.k], pd = D.petStage(e.k, GM.petEvo(e.k)).d; if (!e.dup) banner(`🐣 ${nm} 탄생!`, GM.activePet() === e.k ? `${pd} · 이제 함께 다녀요` : `${pd} · 🐾에서 함께 다닐 수 있어요`, 3400); else if (e.dup === 1) banner(`⭐ ${nm} 별 +1`, `같은 친구가 또 나와서 더 강해졌어요 (별 ${e.star}개)`, 2800); else toast(`🐾 ${nm} 경험치가 크게 올랐어요`, 2000); $('#petDot').hidden = false; break; }
+      case 'petlv': toast(`🐾 <b>${D.petName(e.k, GM.petEvo(e.k))}</b> 레벨 ${e.lv}!`, 1600); break;
+      case 'petevo': banner(`🌟 ${e.name} 각성!`, `${D.PET_EVO_N[e.evo]} · Lv.1부터 다시 자라요`, 3400); break;
       case 'ach': { const X = D.ACH.find(a => a.id === e.id); if (X) toast(`🏅 업적 달성! <b>${X.n}</b> ${e.tier}단계<br><span class="muted">☰ 메뉴 → 업적에서 보상을 받아요</span>`, 2800); break; }
       case 'codex': toast(`📖 도감 <b>${D.MON[e.k].n}</b> 별 ${e.st}개!<br><span class="muted">모든 피해·골드 +0.5%</span>`, 2400); break;
       case 'dead': dlg({ who: '쓰러졌어요…', text: `<b>${myTeacher()}</b> 덕분에 마을로 돌아왔어요.<br><span class="muted">레벨·${isPri() ? '신성력' : '마나 그릇'}·배운 ${mySkillWord()}·숙련도는 그대로예요.</span>`, btns: [{ t: '마을에서 다시 시작', pri: 1, cb: () => GM.revive() }] }); break;
