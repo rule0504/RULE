@@ -9603,7 +9603,6 @@ function sumEntAI(n, dt, p) {
       n.nx += 0.17; n.i++;
       const a = (n.i * 1.31) % 3.14 + 0.3, L = n.rad * 1.15;
       const x0 = n.x - Math.cos(a) * L, y0 = n.y - Math.sin(a) * L * 0.8, x1 = n.x + Math.cos(a) * L, y1 = n.y + Math.sin(a) * L * 0.8;
-      for (let k2 = -2; k2 <= 2; k2++) G.beams.push({ k: 'claw', x0: x0 - Math.sin(a) * k2 * 5, y0: y0 + Math.cos(a) * k2 * 3, x1: x1 - Math.sin(a) * k2 * 5, y1: y1 + Math.cos(a) * k2 * 3, t: 0, life: 0.26, col: k2 % 2 ? '#ffffff' : '#9fe6ff', w: 2.4 });
       near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'ice', src: 'tiger', kx: m.x - n.x, ky: m.y - n.y, kb: 30, col: '#cfeeff' }); if (!m.dead) applyStatus(m, 'ice', n.dmg * 0.2, {}); });
       G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.3, rad: n.rad * 0.7, col: '#bfeaff' });
       burst(n.x + (rnd() - 0.5) * n.rad, n.y + (rnd() - 0.5) * n.rad * 0.6, 6, '#e9fbff', 14, 80, 0.4); G.shake = Math.max(G.shake, 3); sfx('slash');
@@ -18090,52 +18089,53 @@ function sumDrawEnt(n, t) {
   }
   // ── 신수 백호 ──
   if (n.k === 'tiger') {
-    const g = Math.min(1, n.t / 0.28);
-    const R0 = n.rad;
-    // 마법진(빙백)
-    ctx.globalAlpha = 0.55 * fade;
-    sumRing(x, y, R0 * 0.92, 0.56, t * 1.1, '#9fe6ff', 0.75 * fade, 48);
-    sumRing(x, y, R0 * 0.72, 0.56, -t * 1.5, '#e9fbff', 0.55 * fade, 44);
-    ctx.globalAlpha = 0.55 * fade;
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + t * 0.5; ctx.strokeStyle = i % 2 ? '#7fd0ff' : '#d8f6ff'; ctx.lineWidth = 1; ctx.beginPath();
-      ctx.moveTo(q(x + Math.cos(a) * R0 - camX), q(y + Math.sin(a) * R0 * 0.56 - camY));
-      ctx.lineTo(q(x + Math.cos(a + 2.094) * R0 - camX), q(y + Math.sin(a + 2.094) * R0 * 0.56 - camY)); ctx.stroke(); }
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + t * 0.4; F(x + Math.cos(a) * R0 * 0.95, y + Math.sin(a) * R0 * 0.53, 1.6, 1.6, i % 2 ? '#ffffff' : '#9fe6ff'); }
-    // 영체 백호: 몸통 + 갈기 + 꼬리
-    const ap = Math.min(1, Math.max(0, (n.t - 0.1) / 0.3));
-    ctx.globalAlpha = 0.42 * ap * fade * Math.min(1, (n.life - n.t) / 0.3);
-    const dir = n.face || -1, bx = x + dir * 6, by = y - 22;
-    ell(bx, by, 26, 13, 'rgba(210,245,255,.5)');
-    ell(bx + dir * 20, by - 9, 11, 9, 'rgba(225,250,255,.55)');
-    ell(bx - dir * 22, by - 6, 9, 6, 'rgba(200,240,255,.4)');
-    for (let i = -3; i <= 3; i++) F(bx + dir * (i * 5 - 3), by - 9 + Math.abs(i) * 0.4, 2, 8, 'rgba(40,110,170,.55)');
-    F(bx + dir * 24, by - 15, 2, 3, 'rgba(20,70,130,.8)'); F(bx + dir * 28, by - 14, 2, 3, 'rgba(20,70,130,.8)');
-    F(bx + dir * 22, by - 12, 8, 1.4, 'rgba(240,255,255,.9)');
-    F(bx + dir * 26, by - 8, 2, 1, 'rgba(20,70,130,.8)'); F(bx + dir * 30, by - 7, 2, 1, 'rgba(20,70,130,.8)');
-    for (let i = 0; i < 6; i++) F(bx + dir * (22 + (i % 3) * 3), by - 4 + (i >> 1) * 2, 3, 1, 'rgba(230,250,255,.75)');
-    ctx.globalAlpha = 1;
-    // 5중 할퀴기: 지나간 자국을 순서대로
+    const g = Math.min(1, n.t / 0.3), R0 = n.rad;
+    // 빙백 마법진(바닥)
+    ctx.globalAlpha = 0.5 * fade;
+    sumRing(x, y, R0 * 0.66, 0.55, t * 1.1, '#9fe6ff', 0.8 * fade, 40);
+    sumRing(x, y, R0 * 0.5, 0.55, -t * 1.6, '#e9fbff', 0.6 * fade, 36);
+    ctx.globalAlpha = 0.45 * fade;
+    for (let i2 = 0; i2 < 6; i2++) { const a = i2 / 6 * 6.283 + t * 0.5; ctx.strokeStyle = i2 % 2 ? '#7fd0ff' : '#d8f6ff'; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.moveTo(q(x + Math.cos(a) * R0 * 0.66 - camX), q(y + Math.sin(a) * R0 * 0.36 - camY));
+      ctx.lineTo(q(x + Math.cos(a + 2.094) * R0 * 0.66 - camX), q(y + Math.sin(a + 2.094) * R0 * 0.36 - camY)); ctx.stroke(); }
+    for (let i2 = 0; i2 < 10; i2++) { const a = i2 / 10 * 6.283 + t * 0.4; F(x + Math.cos(a) * R0 * 0.7, y + Math.sin(a) * R0 * 0.39, 1.6, 1.6, i2 % 2 ? '#ffffff' : '#9fe6ff'); }
+    // 영체 백호
+    const ap = Math.min(1, Math.max(0, (n.t - 0.08) / 0.25)) * Math.min(1, Math.max(0, (n.life - n.t) / 0.3));
+    const dir = (n.face || 1);
+    const bx = x + dir * 4, by = y - 30;
+    ctx.globalAlpha = 0.85 * ap * fade;
+    ell(bx, by, 20, 10, '#dff6ff', '#8fd4ff', 0.8);
+    F(bx - dir * 14, by - 7, 6, 6, '#dff6ff');
+    F(bx - dir * 20, by - 10, 5, 4, '#dff6ff'); F(bx - dir * 24, by - 13, 3, 4, '#bff0ff');
+    F(bx - 12, by + 4, 5, 8, '#cfeaff'); F(bx + 4, by + 4, 5, 8, '#cfeaff');
+    F(bx - 15, by + 11, 8, 2, '#a8e0ff'); F(bx + 2, by + 11, 8, 2, '#a8e0ff');
+    ell(bx + dir * 16, by - 7, 7.5, 6.5, '#f2fdff', '#8fd4ff', 0.8);
+    F(bx + dir * 12, by - 15, 2, 4, '#dff6ff'); F(bx + dir * 19, by - 15, 2, 4, '#dff6ff');
+    F(bx + dir * 16, by - 12, 5, 3, '#e8fbff'); F(bx + dir * 20, by - 10, 3, 1.4, '#7fd0ff');
+    F(bx + dir * 14 - 2, by - 8, 2, 1.6, '#2a6a9a'); F(bx + dir * 14 + 2.4, by - 8, 2, 1.6, '#2a6a9a');
+    F(bx + dir * 13, by - 11, 3, 1.2, '#3a7ab0'); F(bx + dir * 18, by - 11, 3, 1.2, '#3a7ab0');
+    for (let i2 = -3; i2 <= 3; i2++) { F(bx + i2 * 4, by - 8, 1.8, 6, 'rgba(60,140,200,.55)'); }
+    F(bx + dir * 22, by - 6, 4, 3, '#f2fdff');
+    ctx.globalAlpha = 0.5 * ap * fade; sumRing(bx, by, 26, 0.6, t * 2, '#ffffff', 0.4 * fade, 22);
+    // 5중 테이퍼 할퀴기
     for (let k2 = 0; k2 < n.i; k2++) {
       const born = 0.16 + k2 * 0.17, age = n.t - born;
       if (age < 0) continue;
-      const life2 = Math.max(0, 1 - age / 0.55);
-      if (life2 <= 0) continue;
-      const a = ((k2 + 1) * 1.31) % 3.14 + 0.3, L = R0 * 0.72;
-      const cx = Math.cos(a), cy = Math.sin(a) * 0.8;
-      ctx.globalAlpha = 0.9 * life2 * fade;
+      const life2 = Math.max(0, 1 - age / 0.5); if (life2 <= 0) continue;
+      const a = ((k2 + 1) * 1.31) % 3.14 + 0.3, L2 = R0 * 0.62;
+      ctx.save();
+      ctx.translate(q(x - camX), q(y - camY)); ctx.rotate(a);
+      ctx.lineCap = 'round';
       for (let j2 = -2; j2 <= 2; j2++) {
-        const ox = -cy * j2 * 6, oy = cx * j2 * 4;
-        const w0 = (j2 === 0 ? 5 : Math.abs(j2) === 1 ? 3.4 : 2.2) * life2;
-        ctx.strokeStyle = j2 % 2 ? '#ffffff' : '#9fe6ff';
-        ctx.lineWidth = w0;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(q(x - cx * L + ox - camX), q(y - cy * L + oy - camY));
-        ctx.quadraticCurveTo(q(x + ox - cx * L * 0.1 - camY * 0 + -camX), q(y + oy - cy * L * 0.1 - camY), q(x + cx * L + ox - camX), q(y + cy * L + oy - camY));
+        const oy = j2 * 7 * (0.8 + life2 * 0.4);
+        ctx.globalAlpha = 0.9 * life2 * fade;
+        ctx.strokeStyle = j2 === 0 ? '#ffffff' : '#bff0ff';
+        ctx.lineWidth = (2.8 - Math.abs(j2) * 0.4) * (0.5 + life2 * 0.5);
+        ctx.beginPath(); ctx.moveTo(-L2, oy);
+        ctx.quadraticCurveTo(0, oy - 10, L2, oy + 2);
         ctx.stroke();
       }
-      ctx.globalAlpha = 0.5 * life2 * fade;
-      sumRing(x, y, L * 0.9, 0.6, a, '#ffffff', 0.5 * life2 * fade, 20);
+      ctx.restore();
     }
     ctx.globalAlpha = 1; return;
   }
