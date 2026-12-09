@@ -10010,8 +10010,9 @@ function hurtMinion(n, dmg, from) {
     if (!G.curOw) word(n.x, n.y - 26, minionName(n) + ' 소멸', '#e0c0ff');
   }
 }
-function minionRoom(kind, cap, n) {   // 자리가 없으면 가장 오래된 소환수를 정리해 자리를 만들어요
-  const list = G.ents.filter(e => e.k === kind && isMinion(e)).sort((a, b) => b.t - a.t);
+function minionRoom(kind, cap, n) {   // 자리가 없으면 '가장 오래된' 소환수를 정리해 자리를 만들어요
+  if (!(n > 0)) return 0;   // 세울 게 없으면 아무도 회수하지 않아요(회수만 하고 끝나는 버그 방지)
+  const list = G.ents.filter(e => e.k === kind && isMinion(e) && !e.gone && (e.hp === undefined || e.hp > 0)).sort((a, b) => (b.t || 0) - (a.t || 0));   // t는 '나이' — 큰 것이 먼저(가장 오래된) 회수돼요
   let room = cap - list.length;
   for (let i = 0; room < 1 && i < list.length; i++) {
     const o = list[i]; o.hp = 0; o.gone = 1; o.boomed = 1; o.life = Math.min(o.life, o.t + 0.02);
@@ -10736,8 +10737,9 @@ const SUM_CAST = {
   // ── 포탑·메카 ──
   deploy(e, rec) {
     const s = SK.deploy, sp = spotAt(70), p = G.p, cap = minionCap('turret');
-    const want = Math.min(cap, G.ents.filter(n => n.k === 'turret' && isMinion(n)).length + s.cnt[e.l]) - G.ents.filter(n => n.k === 'turret' && isMinion(n)).length;
-    const room = minionRoom('turret', cap, Math.max(0, want));
+    const add = Math.max(1, Math.min(s.cnt[e.l], cap));   // 1회 설치 1기
+    // 상한(기본 3기·강철 사령관 4기)에 닿았으면 가장 오래된 포탑 1기를 정확히 회수하고 새 포탑을 반드시 세워요
+    const room = Math.max(0, minionRoom('turret', cap, add));
     for (let i = 0; i < room; i++) {
       const x = sp.x + (i - (room - 1) / 2) * 22, y = sp.y + 4;
       const n = summonMinion('turret', x, y, { dmg: e.d(s.dmg[e.l]), life: sumLife('turret', s.dur[e.l]), rec, col: '#6fc8ff', sfx: 'thud' });
@@ -21212,18 +21214,19 @@ function sumDrawEnt(n, t) {
         const pts = [];
         for (let i2 = 0; i2 <= 10; i2++) { const f2 = i2 / 10, wob = Math.sin(T * 14 + f2 * 7) * (1.2 + f2 * 7);
           pts.push([q(nozX + ax * L * f2 - ay * wob - camX), q(nozY + ay * L * f2 + ax * wob - camY)]); }
-        FXQ.band(pts, f2 => (5 + Math.sin(Math.min(1, f2 * 1.15) * Math.PI) * 26 + f2 * 6) * (1 + Math.sin(T * 22 + f2 * 16) * 0.16) * (0.5 + spray * 0.5),
-          [[16, '#7a1a0a', 0.18 * fade * spray], [9, '#c8432a', 0.3 * fade * spray], [5, '#ff8a2a', 0.4 * fade * spray], [2.2, '#ffd166', 0.5 * fade * spray]]);
+        FXQ.band(pts, f2 => (3 + Math.sin(Math.min(1, f2 * 1.15) * Math.PI) * 15 + f2 * 4) * (1 + Math.sin(T * 22 + f2 * 16) * 0.18) * (0.45 + spray * 0.55),
+          [[7, '#c8432a', 0.26 * fade * spray], [4, '#ff8a2a', 0.4 * fade * spray], [1.9, '#ffd166', 0.55 * fade * spray], [0.7, '#fff2b0', 0.85 * fade * spray]]);
         // 중심 백열 줄기
         FXQ.band(pts, f2 => (0.9 + f2 * 2.2) * spray, [[2.4, '#ffd166', 0.5 * fade * spray], [1, '#fff2b0', 0.85 * fade * spray]]);
         // 앞쪽 불꽃 덩어리(터지는 혀)
         for (let i2 = 0; i2 < 5; i2++) {
           const f2 = 0.55 + i2 * 0.1, wob = Math.sin(T * 13 + i2 * 2.1) * (3 + f2 * 6);
           const cx2 = nozX + ax * L * f2 - ay * wob, cy2 = nozY + ay * L * f2 + ax * wob;
-          const rr = (10 + f2 * 16) * (0.8 + Math.sin(T * 17 + i2) * 0.2);
-          ctx.globalAlpha = 0.3 * fade * spray; ell(cx2, cy2, rr, rr * 0.8, '#e2462c');
-          ctx.globalAlpha = 0.4 * fade * spray; ell(cx2, cy2, rr * 0.6, rr * 0.46, '#ff8a2a');
-          ctx.globalAlpha = 0.5 * fade * spray; ell(cx2, cy2, rr * 0.3, rr * 0.2, '#ffd166');
+          const rr = (6 + f2 * 11) * (0.82 + Math.sin(T * 17 + i2) * 0.18);
+          ctx.globalAlpha = 0.34 * fade * spray; ell(cx2, cy2, rr, rr * 0.78, '#e2462c');
+          ctx.globalAlpha = 0.44 * fade * spray; ell(cx2, cy2, rr * 0.62, rr * 0.46, '#ff8a2a');
+          ctx.globalAlpha = 0.55 * fade * spray; ell(cx2, cy2, rr * 0.32, rr * 0.2, '#ffd166');
+          ctx.globalAlpha = 0.6 * fade * spray; ell(cx2, cy2, rr * 0.14, rr * 0.08, '#fff2b0');
         }
       }
       // 3단계: 등 뒤 냉각 증기 배기
@@ -21520,15 +21523,15 @@ function sumDrawEnt(n, t) {
   // ── 촉매 연금진(8각) ──
   if (n.k === 'catal') {
     const gg = Math.min(1, (n.t || 0) / 0.18) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.35) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
-    const grow = Math.min(1, (n.t || 0) / 0.4), R2 = (n.rad || 80) * 0.74 * grow;
+    const grow = Math.min(1, (n.t || 0) / 0.4), R2 = (n.rad || 80) * 0.52 * grow;
     ctx.globalAlpha = gg * 0.6;
-    sumRing(x, y, R2, 0.56, t * 0.5, '#e9ffb0', 1.2 * gg, 48);
-    sumRing(x, y, R2 * 0.82, 0.56, -t * 0.7, '#8fbf4a', 0.9 * gg, 40);
-    sumRing(x, y, R2 * 0.42, 0.56, t * 1.1, '#c8e86a', 0.8 * gg, 28);
+    sumRing(x, y, R2, 0.56, t * 0.5, '#c8e86a', 1.8 * gg, 48);
+    sumRing(x, y, R2 * 0.82, 0.56, -t * 0.7, '#8fbf4a', 1.4 * gg, 40);
+    sumRing(x, y, R2 * 0.42, 0.56, t * 1.1, '#e9ffb0', 1.2 * gg, 28);
     ctx.globalAlpha = gg * 0.85;
     for (let i = 0; i < 8; i++) {
       const a1 = i / 8 * 6.283 + t * 0.3, a2 = a1 + 2.356;
-      ctx.strokeStyle = i % 2 ? '#e9ffb0' : '#8fbf4a'; ctx.lineWidth = 1.3;
+      ctx.strokeStyle = i % 2 ? '#a8d84a' : '#6f9a34'; ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(q(x + Math.cos(a1) * R2 - camX), q(y + Math.sin(a1) * R2 * 0.56 - camY));
       ctx.lineTo(q(x + Math.cos(a2) * R2 - camX), q(y + Math.sin(a2) * R2 * 0.56 - camY)); ctx.stroke();
@@ -21536,10 +21539,11 @@ function sumDrawEnt(n, t) {
     // 8각 촉매 비약 노드(초록 발광 + 기포)
     for (let i = 0; i < 8; i++) {
       const a1 = i / 8 * 6.283 + t * 0.3, nx2 = x + Math.cos(a1) * R2, ny2 = y + Math.sin(a1) * R2 * 0.56;
-      ctx.globalAlpha = gg * 0.5; ell(nx2, ny2, 5.5, 4.4, 'rgba(200,232,106,.5)');
-      ctx.globalAlpha = gg * 0.95; F(nx2 - 1.6, ny2 - 3, 3.2, 4.4, i % 2 ? '#ffffff' : '#e9ffb0');
-      F(nx2 - 1, ny2 - 4.2, 2, 1.6, '#8fbf4a');
-      if ((n.t || 0) < 0.7) F(nx2 - 0.8, ny2 - 6 - Math.sin(t * 6 + i) * 2, 1.6, 2, '#c8e86a');
+      ctx.globalAlpha = gg * 0.55; ell(nx2, ny2, 5.5, 4.4, 'rgba(143,191,74,.55)');
+      ctx.globalAlpha = gg; F(nx2 - 1.5, ny2 - 3, 3, 4.2, '#8fbf4a');
+      F(nx2 - 1.1, ny2 - 2.4, 2.2, 3, '#c8e86a');
+      F(nx2 - 1.4, ny2 - 3.6, 2.8, 1.4, '#f6f1e6');
+      if ((n.t || 0) < 0.7) F(nx2 - 0.8, ny2 - 6 - Math.sin(t * 6 + i) * 2, 1.6, 2, '#e9ffb0');
     }
     if (n.lit) {
       ctx.globalAlpha = gg * 0.55; ell(x, y - 2, R2 * 0.85, R2 * 0.48, 'rgba(200,232,106,.35)');
