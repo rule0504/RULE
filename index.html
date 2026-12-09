@@ -8477,7 +8477,7 @@ const CAST = {
     const hp = minionHp('fiend');
     for (let i = 0; i < want; i++) {
       const a = (p.face || 1) > 0 ? -1.15 + i * 0.55 : Math.PI + 1.15 - i * 0.55;
-      G.ents.push({ k: 'fiend', x: p.x + Math.cos(a) * 16, y: p.y - 6 + Math.sin(a) * 9, t: 0, life: s.dur[e.l], tick: 0.15 + i * 0.12, dmg: s.dmg[e.l] * e.dm, boom: s.boom[e.l] * e.dm, rec, face: p.face || 1, hp, mhp: hp, hitT: 0, anim: rnd() * 4, walk: 0 });
+      G.ents.push({ k: 'fiend', x: p.x + Math.cos(a) * 16, y: p.y - 6 + Math.sin(a) * 9, t: 0, life: s.dur[e.l], tick: 0.15 + i * 0.12, dmg: s.dmg[e.l] * e.dm, boom: s.boom[e.l] * e.dm, rec, face: p.face || 1, hp, mhp: hp, hitT: 0, anim: rnd() * 4, walk: 0, slot: i });
     }
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: 26, col: '#9a5ad8' }); burst(p.x, p.y - 10, 10, '#b48ae8', 18, 80, 0.6); word(p.x, p.y - 34, want > 1 ? '박쥐 3마리!' : '박쥐 보충!', '#c9a8ff'); sfx('shield');
   },
@@ -8924,10 +8924,14 @@ function updEnts(dt) {
       if (n.hitT > 0) n.hitT -= dt;
       if (!(n.hp > 0)) { n.gone = 1; n.life = Math.min(n.life, n.t + 0.02); }
       let tg = null, bd = 220; for (const m of G.mons) { if (m.dead || m.pv) continue; const dd = Math.hypot(m.x - n.x, m.y - n.y); if (dd < bd) { bd = dd; tg = m; } }
+      const slot = n.slot || 0;
       if (tg) {
+        // 세 마리가 같은 자리에 겹치지 않게 적을 둘러싸요
+        const reach = (tg.r || 6) + 6, oa = Math.atan2(n.y - tg.y, n.x - tg.x) + (slot - 1) * 0.55;
+        const hx2 = tg.x + Math.cos(oa) * reach, hy2 = tg.y + Math.sin(oa) * reach;
+        const dd = Math.hypot(hx2 - n.x, hy2 - n.y);
         n.face = tg.x >= n.x ? 1 : -1;
-        const reach = (tg.r || 6) + 6;
-        if (bd > reach) { const sp = 165; n.x += (tg.x - n.x) / bd * sp * dt; n.y += (tg.y - n.y) / bd * sp * dt; n.walk = 1; }
+        if (dd > 3.5) { const sp = 165; n.x += (hx2 - n.x) / dd * sp * dt; n.y += (hy2 - n.y) / dd * sp * dt; n.walk = 1; }
         else {
           n.walk = 0;
           if ((n.tick -= dt) <= 0) {   // 물어뜯기
@@ -8938,8 +8942,10 @@ function updEnts(dt) {
           }
         }
       } else {
-        n.walk = 0; const hx = p.x - (p.face || 1) * 12, hy = p.y - 2, d = Math.hypot(hx - n.x, hy - n.y);
-        if (d > 20) { const sp = Math.min(d * 5, 160); n.x += (hx - n.x) / d * sp * dt; n.y += (hy - n.y) / d * sp * dt; }
+        // 적이 없으면 주인 둘레를 세 자리로 나눠 돌아요
+        n.walk = 0; const a2 = (p.face || 1) > 0 ? -0.9 + slot * 0.75 : Math.PI + 0.9 - slot * 0.75;
+        const hx = p.x + Math.cos(a2) * 17, hy = p.y - 9 + Math.sin(a2) * 10, d = Math.hypot(hx - n.x, hy - n.y);
+        if (d > 2) { const sp = Math.min(d * 6, 170); n.x += (hx - n.x) / d * sp * dt; n.y += (hy - n.y) / d * sp * dt; }
         n.face = p.face || 1;
       }
       if (n.t + dt >= n.life && !n.boomed) { n.boomed = 1; bigBoom(n.x, n.y, 44, n.boom, 'dark', '#b48ae8', 'fiend', n.rec, { kb: 60, shake: 6 }); }
