@@ -7983,12 +7983,12 @@ function renderGround(m, wf) {
       }
     }
     if (t === BRICK) {   // 왕도 대로: 큰 판석 + 금장
-      const b1 = ['#bbb5ca', '#b2acc1', '#c4bed2'][hsh % 3];
+      const b1 = ['#d6c9b0', '#cdc0a6', '#ddd0b8'][hsh % 3];
       dot(px, py, 32, 32, b1);
-      dot(px, py, 32, 1, '#8c86a2'); dot(px, py, 1, 32, '#8c86a2');
-      dot(px + 16, py + 16, 16, 1, '#8c86a2'); dot(px + 16, py + 16, 1, 16, '#8c86a2');
-      dot(px, py + 31, 32, 1, '#d6d0e2'); dot(px + 31, py, 1, 32, '#d6d0e2');
-      if (hsh % 5 === 0) { dot(px + 4, py + 6, 7, 1, '#a29cb8'); dot(px + 20, py + 24, 6, 1, '#a29cb8'); }
+      dot(px, py, 32, 1, '#a2927a'); dot(px, py, 1, 32, '#a2927a');
+      dot(px + 16, py + 16, 16, 1, '#a2927a'); dot(px + 16, py + 16, 1, 16, '#a2927a');
+      dot(px, py + 31, 32, 1, '#efe3cc'); dot(px + 31, py, 1, 32, '#efe3cc');
+      if (hsh % 5 === 0) { dot(px + 4, py + 6, 7, 1, '#b8ab90'); dot(px + 20, py + 24, 6, 1, '#b8ab90'); }
       if (hsh % 17 === 0) dot(px + 14, py + 14, 3, 3, '#e8c060');
       if (hsh % 23 === 0) dot(px + 6, py + 22, 2, 2, '#fff2c0');
     }
@@ -8059,12 +8059,12 @@ function royalCapital() {
   const obj = (img, tx, ty, w, foot, extra) => { const o = Object.assign({ img, x: (tx + w / 2) * T, y: (ty + 1) * T }, extra || {}); m.objs.push(o); (foot || []).forEach(([a, b]) => solidTile(tx + a, ty + b)); return o; };
   m.torches = []; m.glowStatues = []; m.npcs = [];
   // 4모서리 망루
-  for (const [tx, ty] of [[2, 2], [58, 2], [2, 42], [58, 42]]) obj(P.rtower, tx, ty, 2, [[0, 0], [1, 0], [0, -1], [1, -1]]);
+  for (const [tx, ty] of [[2, 2], [58, 2], [2, 42], [58, 42]]) obj(P.rtower, tx, ty, 2, [[0, 0], [1, 0], [0, -1], [1, -1]], { sc: 1.35 });
   // 4대문 문루
   for (const [tx, ty, w] of [[27, 0, 4], [27, 46, 4]]) obj(P.rgate, tx, ty, w, []);
   obj(P.rgate, 0, 20, 4, []); obj(P.rgate, 58, 20, 4, []);
   // 중앙 왕성(4첨탑)
-  obj(P.castle, 28, 19, 8, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]], { sc: 1.55 });
+  obj(P.castle, 28, 19, 8, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]], { sc: 1.75 });
   m.objs.push({ img: P.rplaza, x: 32 * T, y: 22 * T + 122, flat: 1 });
   m.inter.push({ k: 'rcastle', x: 32 * T, y: 19 * T + 4, r: 30, label: '👑 중앙 왕성' });
   // 황금 테두리 광장 등불
@@ -8081,7 +8081,7 @@ function royalCapital() {
     const vx0 = 32 - ccx, vy0 = 22 - ccy, vl0 = Math.hypot(vx0, vy0) || 1, ux = vx0 / vl0, uy = vy0 / vl0;
     const onRoad = (x, y) => (x >= 29 && x <= 34 && y >= 3 && y <= 45) || (y >= 22 && y <= 27 && x >= 3 && x <= 60);
     let stx = 0, sty = 0;
-    for (const [ox, oy] of [[ux * 5, uy * 5], [-uy * 5 - 1, ux * 5], [uy * 5 - 1, -ux * 5], [ux * 6 - 2, uy * 3]]) {
+    for (const [ox, oy] of [[ux * 3.6, uy * 3.6], [-uy * 4 - 1, ux * 4], [uy * 4 - 1, -ux * 4], [ux * 5, uy * 5]]) {
       const cx3 = Math.round(ccx + ox) - 1, cy3 = Math.round(ccy + oy) - 1;
       if (cx3 < 3 || cx3 > 58 || cy3 < 4 || cy3 > 43) continue;
       if (onRoad(cx3 + 1, cy3) || onRoad(cx3, cy3 + 1)) continue;
