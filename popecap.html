@@ -28218,7 +28218,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 <script>
 /* 교황 촬영 도우미 */
-window.__CAPVER = 'cap-6';
+window.__CAPVER = 'cap-7';
 window.__cap = {
   R() { return window.__rpg; },
   hideUI() {
@@ -28345,7 +28345,7 @@ window.__cap = {
   vest() {
     const R = window.__rpg, CH = R.CH, D = R.D;
     const GODS = ['aurela', 'asteron', 'lyra', 'nahgar', 'pesta', 'sargas', 'veratia', 'tana', 'ursa'];
-    const cw = 224, chh = 432, cols = 5, rows = 2;
+    const cw = 224, chh = 392, cols = 5, rows = 2;
     const c = document.createElement('canvas'); c.id = 'vestshot';
     c.width = cols * cw; c.height = rows * chh + 70;
     c.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#0c0a16';
@@ -28367,9 +28367,10 @@ window.__cap = {
       o.fillStyle = D.GODS[g].c; o.font = 'bold 18px Galmuri11, sans-serif'; o.textAlign = 'left';
       o.fillText(D.GODS[g].ic + ' ' + D.GODS[g].n, cx + 12, cy + 24);
       // 관 확대
-      o.fillStyle = 'rgba(0,0,0,.35)'; o.fillRect(cx + 128, cy + 34, 84, 84);
-      o.drawImage(fr.r[0], 9, 1, 24, 24, cx + 128, cy + 34, 84, 84);
-      o.strokeStyle = D.GODS[g].c + '99'; o.lineWidth = 1; o.strokeRect(cx + 128, cy + 34, 84, 84);
+      o.fillStyle = 'rgba(0,0,0,.45)'; o.fillRect(cx + 128, cy + 214, 82, 82);
+      o.drawImage(fr.r[0], 9, 1, 24, 24, cx + 128, cy + 214, 82, 82);
+      o.strokeStyle = D.GODS[g].c + '99'; o.lineWidth = 1; o.strokeRect(cx + 128, cy + 214, 82, 82);
+      o.fillStyle = '#8a84b0'; o.font = '11px Galmuri11, sans-serif'; o.fillText('관 확대', cx + 128, cy + 308);
       // 서기(좌) · 시전(우)
       o.drawImage(fr.r[0], cx + 16, cy + 58, 96, 116);
       o.drawImage(fr.r[6], cx + 104, cy + 58, 96, 116);
@@ -28408,7 +28409,8 @@ window.__cap = {
       this.step(2);
       this.dummies(3);
       this.cast(id, 0, -1);
-      this.step(16, 1 / 40);
+      let guard = 0; while (G.p.chan && guard++ < 160) this.step(1, 1 / 40);
+      this.step(14, 1 / 40);
       R.RD.draw(G, 1 / 40);
       const sx = Math.round((src.width - 760) / 2), sy = Math.round((src.height - 470) / 2);
       const col = i % cols, row = Math.floor(i / cols);
