@@ -756,6 +756,7 @@ window.__cap = {
     o.fillText('강화 10 · 실제 인게임 렌더(가운데 확대) · 황천 대옥문/백귀 군단, 대요괴 빙의, 언데드 대군단, 영혼 폭풍, 사신 낫, 사신수 4종, 정령왕 4기', 16, 54);
     const cv = document.getElementById('cv');
     cells.forEach(function (cell, idx) {
+      const jd = D.JOB4[cell.r.k] || (D.JOB3 && D.JOB3[cell.r.k]) || { n: cell.r.n, ic: cell.r.ic, c: '#ffd166' };
       const col = idx % COLS, row = Math.floor(idx / COLS);
       const x = 6 + col * CW, y = 70 + row * CH;
       window.__cap.prep(cell.r);
@@ -766,9 +767,9 @@ window.__cap = {
       const sw = Math.floor(cv.width * f), sh = Math.floor(cv.height * f);
       const sx = Math.max(0, Math.floor(cv.width / 2 - sw / 2)), sy = Math.max(0, Math.floor(cv.height / 2 - sh / 2));
       o.fillStyle = 'rgba(255,255,255,.03)'; o.fillRect(x, y, CW - 6, CH - 6);
-      o.strokeStyle = D.JOB4[cell.r.k].c; o.lineWidth = 1.4; o.strokeRect(x + 1, y + 1, CW - 8, CH - 8);
-      o.fillStyle = D.JOB4[cell.r.k].c; o.font = 'bold 17px Galmuri11, sans-serif';
-      o.fillText(D.JOB4[cell.r.k].ic + ' ' + D.JOB4[cell.r.k].n + ' · ' + D.SKILLS[cell.id].n, x + 10, y + 24);
+      o.strokeStyle = jd.c; o.lineWidth = 1.4; o.strokeRect(x + 1, y + 1, CW - 8, CH - 8);
+      o.fillStyle = jd.c; o.font = 'bold 17px Galmuri11, sans-serif';
+      o.fillText(jd.ic + ' ' + jd.n + ' · ' + D.SKILLS[cell.id].n, x + 10, y + 24);
       o.fillStyle = '#8a84b0'; o.font = '12px Galmuri11, sans-serif';
       o.fillText('강화 10 · ' + D.SKILLS[cell.id].d.split('.')[0].slice(0, 60), x + 10, y + 42);
       o.drawImage(cv, sx, sy, sw, sh, x + 8, y + 48, CW - 22, CH - 60);
