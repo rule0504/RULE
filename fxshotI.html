@@ -11645,12 +11645,14 @@ NC.chronoblade = (e, rec) => {
   artFX('chronoScissorCast', { x: p.x + Math.cos(b) * 18, y: p.y - 8 + Math.sin(b) * 12, a: b, life: 0.42 });
   // 2프레임: 세 가위가 황금 잔상·속도선을 끌며 적을 향해 비행(가는 길 관통)
   const fly = 0.24 + Math.min(0.18, dist / 800);
+  const ux0 = Math.cos(ang0), uy0 = Math.sin(ang0), px0 = -uy0, py0 = ux0;
   for (let i = 0; i < 3; i++) {
-    const off = (i - 1) * 0.3, a2 = ang0 + off, d2 = i === 1 ? dist : dist * 0.93;
-    const ex = p.x + Math.cos(a2) * d2, ey = p.y - 12 + Math.sin(a2) * d2;
-    const dl = i * 0.075, fl2 = fly + dl;
-    G.beams.push({ k: 'scissor', x0: p.x, y0: p.y - 12, x1: ex, y1: ey, t: 0, delay: dl, fly: fl2, life: fl2 + 0.2, col: '#ffd84d', w: 15, cur: (i - 1) * 7, spin: i % 2 ? 1 : -1 });
-    _lineHit(p.x, p.y - 10, Math.cos(a2), Math.sin(a2), d2, 14, s.dmg[e.l] * e.dm * 0.3, rec, { src: 'chronoblade', col: '#ffd84d', kb: 18, critPlus: 0.15 });
+    const o = (i - 1) * 11, d2 = i === 1 ? dist : dist * 0.95;
+    const sx = p.x + px0 * o, sy = p.y - 12 + py0 * o;
+    const ex = sx + ux0 * d2, ey = sy + uy0 * d2;
+    const dl = i * 0.085, fl2 = fly + dl;
+    G.beams.push({ k: 'scissor', x0: sx, y0: sy, x1: ex, y1: ey, t: 0, delay: dl, fly: fl2, life: fl2 + 0.2, col: '#ffd84d', w: 14, cur: o * 0.25 });
+    _lineHit(sx, sy, ux0, uy0, d2, 13, s.dmg[e.l] * e.dm * 0.3, rec, { src: 'chronoblade', col: '#ffd84d', kb: 18, critPlus: 0.15 });
   }
   // 3프레임: 적 위치에서 날이 맞물리며 겹겹의 황금 참격
   G.ents.push({ k: 'cb', x: tx, y: ty, t: 0, life: fly + 0.12 + n * 0.055 + 0.5, delay: fly + 0.1, n, i: 0, tick: 0, dmg: s.dmg[e.l] * e.dm, rec, tx, ty, a0: ang0 });
@@ -17374,32 +17376,37 @@ function chrScissorBody(X, Y, ang, L, open, al) {
   if (al <= 0.01) return;
   ctx.save(); ctx.translate(X, Y); ctx.rotate(ang);
   for (const sg of [-1, 1]) {
-    const pts = [];
-    for (let i = 0; i <= 7; i++) {
-      const f = i / 7;
-      // 곧게 뻗다가 끝에서 살짝 휘는 날
-      pts.push([f * L, Math.sin(sg * open) * f * L + Math.sin(f * 1.6) * L * 0.03 * sg]);
+    const th = sg * open, ct = Math.cos(th), st = Math.sin(th), nx2 = -st, ny2 = ct;
+    const N = 9, up = [], dn = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N;
+      const w = 1.5 * Math.sin(Math.PI * Math.min(1, 0.22 + f * 0.78)) * (1 - f * 0.58) + 0.05;
+      const px = ct * f * L, py = st * f * L;
+      up.push([px + nx2 * w, py + ny2 * w]);
+      dn.push([px - nx2 * w, py - ny2 * w]);
     }
-    FXQ.band(pts, f => (0.3 + 1.05 * Math.sin(Math.PI * Math.min(1, 0.18 + f * 0.84))) * (1 - f * 0.66),
-      [[1.2, '#1a1206', al * 0.85], [0.7, '#e8b830', al * 0.95], [0.34, '#ffd84d', al], [0.12, '#ffffff', al]]);
-    // 등날의 밝은 선
-    ctx.globalAlpha = al * 0.9; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 0.4;
-    ctx.beginPath(); ctx.moveTo(1.5, Math.sin(sg * open) * 1.5); ctx.lineTo(L * 0.92, Math.sin(sg * open) * L * 0.92); ctx.stroke();
+    ctx.beginPath();
+    up.forEach((p2, i) => i ? ctx.lineTo(p2[0], p2[1]) : ctx.moveTo(p2[0], p2[1]));
+    for (let i = dn.length - 1; i >= 0; i--) ctx.lineTo(dn[i][0], dn[i][1]);
+    ctx.closePath();
+    ctx.globalAlpha = al; ctx.fillStyle = '#ffd84d'; ctx.fill();
+    ctx.globalAlpha = al * 0.9; ctx.strokeStyle = '#8a6410'; ctx.lineWidth = 0.5; ctx.stroke();
+    // 등날의 흰 심선
+    ctx.globalAlpha = al * 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.26;
+    ctx.beginPath(); ctx.moveTo(ct * 2.2, st * 2.2); ctx.lineTo(ct * L * 0.95, st * L * 0.95); ctx.stroke();
     // 손잡이 고리
-    ctx.globalAlpha = al * 0.95; ctx.strokeStyle = '#1a1206'; ctx.lineWidth = 2.3;
-    ctx.beginPath(); ctx.arc(-2.4, sg * 2.4, 1.7, 0, 6.283); ctx.stroke();
-    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.9;
-    ctx.beginPath(); ctx.arc(-2.4, sg * 2.4, 1.7, 0, 6.283); ctx.stroke();
-    ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 0.35;
-    ctx.beginPath(); ctx.arc(-2.4, sg * 2.4, 1.62, -2.5, -0.7); ctx.stroke();
+    ctx.globalAlpha = al * 0.95; ctx.strokeStyle = '#6a4a10'; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(-2.2, sg * 2.2, 1.55, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.75;
+    ctx.beginPath(); ctx.arc(-2.2, sg * 2.2, 1.55, 0, 6.283); ctx.stroke();
     // 날과 손잡이를 잇는 다리
-    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.9;
-    ctx.beginPath(); ctx.moveTo(-0.7, sg * 0.9); ctx.lineTo(-2.3, sg * 2.2); ctx.stroke();
+    ctx.globalAlpha = al; ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.moveTo(-0.6, sg * 0.8); ctx.lineTo(-2.1, sg * 2.0); ctx.stroke();
   }
   ctx.globalAlpha = al; ctx.fillStyle = '#f8e6a4';
-  ctx.beginPath(); ctx.arc(0, 0, 1.4, 0, 6.283); ctx.fill();
-  ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#6a4a10'; ctx.fillRect(-1.5, -0.22, 3, 0.44);
-  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, 1.25, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#6a4a10'; ctx.fillRect(-1.4, -0.2, 2.8, 0.4);
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 function drawScissor(b) {
   const age = b.t - (b.delay || 0); if (age < 0) return;
@@ -17418,13 +17425,13 @@ function drawScissor(b) {
   if (al <= 0.01) return;
   ctx.save();
   if (k < 1) {
-    // 2프레임: 황금 잔상 리본 + 두 줄 속도선 + 흩날리는 금빛
-    const f0 = Math.max(0, k - 0.55), pts = [];
+    // 2프레임: 뒤로 가늘게 흐르는 황금 잔상 + 두 줄 속도선
+    const f0 = Math.max(0, k - 0.6), pts = [];
     for (let i = 0; i <= 8; i++) pts.push(at(f0 + (k - f0) * i / 8));
-    FXQ.band(pts, f => L * (0.05 + f * 0.34), [[1.2, '#7a5c10', al * 0.14], [0.62, '#ffd84d', al * 0.34], [0.22, '#fff6c8', al * 0.7]]);
+    FXQ.band(pts, f => 0.55 * (0.25 + f * 0.9), [[1.3, '#ffd84d', al * 0.22], [0.4, '#fffbe0', al * 0.42]]);
     for (const sg of [-1, 1]) {
-      const p2 = pts.map((pp, i) => { const f = i / 8; return [pp[0] - Math.cos(ang) * (5 + f * 13) + nx * sg * (2.4 + f * 2.6), pp[1] - Math.sin(ang) * (5 + f * 13) + ny * sg * (2.4 + f * 2.6)]; });
-      FXQ.band(p2, f => 0.3 * (0.2 + f), [[1.0, '#fff2b0', al * 0.4 * k]]);
+      const p2 = pts.map((pp, i) => { const f = i / 8; return [pp[0] + nx * sg * (1.8 + f * 2.2), pp[1] + ny * sg * (1.8 + f * 2.2)]; });
+      FXQ.band(p2, f => 0.5 * (0.2 + f * 0.8), [[0.9, '#ffd84d', al * 0.3 * k], [0.25, '#ffffff', al * 0.4 * k]]);
     }
     for (let i = 0; i < 3; i++) {
       const ph = ((b.t * 5 + i * 0.33) % 1), pp = at(Math.max(0, k - 0.04 - ph * 0.34));
@@ -17432,10 +17439,7 @@ function drawScissor(b) {
     }
   }
   // 잔상 겹 3장 → 본체
-  for (let i = 2; i >= 1; i--) {
-    const pp = at(Math.max(0, k - i * 0.075));
-    chrScissorBody(pp[0], pp[1], ang, L * (1 - i * 0.06), 0.34, al * (0.22 - i * 0.06) * (1 - fin));
-  }
+  if (k < 1) { const pp = at(Math.max(0, k - 0.11)); chrScissorBody(pp[0], pp[1], ang, L * 0.94, 0.34, al * 0.16 * (1 - fin)); }
   const open = k < 1 ? 0.32 : Math.max(0.03, 0.32 - fin * 2.4);
   chrScissorBody(P[0], P[1], ang, L * (1 + fin * 0.08), open, al);
   if (k >= 1) {
