@@ -732,7 +732,7 @@ window.__cap = {
     GM.enterFloor(3, 'cave');
     G.mons.length = 0; G.ents.length = 0; G.shots.length = 0; G.rings.length = 0; G.fx.length = 0; G.beams.length = 0; G.slashes.length = 0;
     const p = G.p; p.hp = p.mp = 999999; p.dead = 0; p.inv = 999; p.chan = null; p.arr = 99; p.arrT = 0;
-    G.cds = {}; G.paused = true;
+    G.cds = {}; G.paused = false; G.fadeIn = 0;
     p.x = 320; p.y = 300; p.face = 1; p.aimX = 1; p.aimY = 0;
     G.cam.x = p.x; G.cam.y = p.y;
     this.hideUI();
@@ -750,28 +750,28 @@ window.__cap = {
     return G.mons.length;
   },
   step(n, dt) {
-    const R = window.__rpg, G = R.G; G.paused = true;
+    const R = window.__rpg, G = R.G; G.paused = false; G.fadeIn = 0;
     for (let i = 0; i < (n || 1); i++) { G.p.hitStop = 0; G.hitStop = 0; G.p.inv = 999; G.p.hp = G.p.mp = 999999; R.GM.update(dt || 1 / 60); }
     return true;
   },
   draw() { const R = window.__rpg; R.RD.draw(R.G, 1 / 60); return true; },
   cast(id, frames, ax, ay) {
     const R = window.__rpg, G = R.G, GM = R.GM, p = G.p;
-    G.paused = true;
+    G.paused = false; G.fadeIn = 0;
     G.save.skills[id] = 10; G.save.slots = [id, null, null, null, null, null, null, null];
     if (R.refreshSkills) R.refreshSkills();
     G.cds = {}; p.mp = 999999; p.hp = 999999; p.dead = 0; p.chan = null; p.hitStop = 0;
     p.aimX = ax == null ? 1 : ax; p.aimY = ay == null ? 0 : ay; p.face = p.aimX >= 0 ? 1 : -1;
     G.cam.x = p.x; G.cam.y = p.y;
     try { GM.tryCast(0, { x: p.aimX, y: p.aimY }); } catch (e) { window.__errs.push('cast ' + id + ': ' + e.message); }
-    for (let i = 0; i < (frames || 30); i++) { G.p.hitStop = 0; G.hitStop = 0; G.p.inv = 999; G.p.hp = p.mp = 999999; GM.update(1 / 60); }
+    for (let i = 0; i < (frames || 30); i++) { G.p.hitStop = 0; G.hitStop = 0; G.fadeIn = 0; G.p.inv = 999; G.p.hp = p.mp = 999999; GM.update(1 / 60); }
     R.RD.draw(G, 1 / 60);
     return true;
   },
   build() {
     const R = window.__rpg, G = R.G, D = R.D, RD = R.RD;
     const rows = window.__cap.ROUTES;
-    const cellW = 594, cellH = 322, headH = 420, W = 1212, H = headH + rows.length * 2 * cellH + 16;
+    const cellW = 594, cellH = 322, headH = 420, W = 1212, H = headH + Math.ceil((rows.length * 2) / 2) * cellH + 16;
     const c = document.createElement('canvas'); c.id = 'archershot'; c.width = W; c.height = H;
     c.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#0d0c18';
     document.body.appendChild(c);
@@ -3044,7 +3044,7 @@ const CLOTHS = ['#6a44b0', '#3f5fc4', '#26306a', '#3fa6a0', '#3f8a5a', '#7a8a3a'
 const EYES = ['#4a6ad8', '#2a8a5a', '#e03a4a', '#ffb030', '#8a5ad8', '#5a3a2a', '#3fa6a0', '#9aa0c8'];
 // 전직하면 직업마다 다른 지팡이를 들어요
 const WEAPON = { staff: 'staff', robe: '', wand_r: 'baton', rod: 'trirod', bate: 'tigertotem', soul_lantern: 'soullantern', wrench: 'wrench', arifle: 'arifle', flamec: 'flamer', alch_flask: 'alchflask', spirit: 'baton', beast: 'tigertotem', soul: 'soullantern', greatspirit: 'baton', beastking: 'tigertotem', hierophant: 'soullantern', elementlord: 'trirod', divinebeast: 'tigertotem', soullord: 'soullantern', turret: 'wrench', demo: 'flamer', alchemy: 'alchflask', automaton: 'arifle', powder: 'flamer', elixir: 'alchflask', ironcommander: 'arifle', doomsday: 'flamer', philosopher: 'alchflask', twinbow: 'twinbow', railbow: 'railbow', hookbow: 'hookbow', magsword: 'magsword', spear: 'spear', twinsaber: 'twinsaber', chronodagger: 'chronodagger', two: 'twinbow', twinbow: 'twinbow', phantoms: 'twinbow', rail: 'railbow', rail2: 'railbow', starforge: 'railbow', wire: 'hookbow', wire2: 'hookbow', winddancer: 'hookbow', magblade: 'magsword', rune: 'magsword', arcblade: 'magsword', spear: 'spear', dragoon: 'spear', changsung: 'spear', dancer: 'twinsaber', shadowdancer: 'twinsaber', illusion: 'twinsaber', chrono: 'chronodagger', timekeeper: 'chronodagger', chronomaster: 'chronodagger', voidwalker: 'chronodagger', voidreaper: 'chronodagger', echoer: 'chronodagger', mirageloop: 'chronodagger', arc: 'crystal', arch: 'astaff', fire: 'flame', ice: 'shard', thunder: 'bolt', wind: 'leaf', earth: 'rock', holy: 'ring', dark: 'skull', sage: 'prism', war: 'tsword', sword: 'sword', gsword: 'gsword', pri: 'holysym', aurela: 'chalice', asteron: 'mace', lyra: 'harp', nahgar: 'idol', pesta: 'censer', sargas: 'bdagger', veratia: 'dice', tana: 'lantern', ursa: 'totem', lumen: 'lance', warlock: 'moon', sun: 'sun', star: 'nova', lava: 'magma', glacier: 'glacier', cloud: 'tcloud', typhoon: 'swirl', titan: 'titan', necro: 'necro', bow: 'bow', marks: 'bow', gale: 'bow', sky: 'bow', xbow: 'xbow', ballista: 'xbow', wyrm: 'xbow', rogue: 'dagger', assassin: 'sdagger', tracker: 'sdagger', shadsin: 'sdagger', sdagger: 'sdagger', ninja: 'shuriken', jounin: 'shuriken', mirage: 'shuriken', swift: 'sword', blader: 'sword', ronin: 'katana', kensei: 'katana', berserk: 'gsword', crusher: 'gsword', guard: 'gsword', bastion: 'gsword', trick: 'rapier', trickster: 'rapier', phantom: 'rapier', trickcard: 'card', trickrapier: 'rapier', katana: 'katana', ofudafan: 'ofudafan', eumbell: 'eumbell', dollstaff: 'dollstaff', needlerod: 'needlerod', altarbell: 'altarbell', honlantern: 'honlantern', sha: 'ofudafan', ofuda: 'ofudafan', eumyangsa: 'ofudafan', cheonji: 'eumbell', doll: 'dollstaff', jeoju: 'dollstaff', daejeoju: 'needlerod', yeongmae: 'altarbell', gangnyeong: 'altarbell', daemudang: 'honlantern', stargod: 'bow', wyrmking: 'xbow', desperado: 'twinbow', omegalord: 'railbow', acrobat: 'hookbow' };
-const LOOK_RE = /^(\d)\.(\d)\.(-?\d{1,2})\.(-?\d{1,2})\.(-?\d{1,2})\.([a-z]{0,14})([0-4]?)(p?)$/;
+const LOOK_RE = /^(\d)\.(\d)\.(-?\d{1,2})\.(-?\d{1,2})\.(-?\d{1,2})\.([a-z]{0,14}?)([0-4]?)(p?)$/;
 // 무기마다 손에 쥔 모양과 싸움의 결이 달라요 — 직검·장검·대검·카타나·쌍단검·단검·표창
 const WPROF = {
   tsword:  { n: '직검',   aspd: 0,    dmg: 0.92, reach: 0.9,  half: 0.92,  stun: 0,   desc: '균형 잡힌 한손 검' },
