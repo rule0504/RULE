@@ -9986,7 +9986,7 @@ function doCast(id, e, aim, slot) {
   G.aimOv = aim && isFinite(aim.x) && isFinite(aim.y) ? aim : null;
   G.castRng = !!(G.save && !G.curOw && !s.war && !s.rog);   // 마법·사제·궁수 기술만 사거리 배율
   const _s0 = SK[id];
-  const _sigOnly = _s0 && SIGIL_ART[_s0.el] && !_s0.war && !_s0.rog && !_s0.pri;
+  const _sigOnly = _s0 && SIGIL_ART[_s0.el] && !_s0.war && !_s0.rog && !_s0.pri && ((_s0.row || 0) >= 2 || _s0.ult);   // 2차 이상 마법만 발밑에 마법진
   const _artCfg = ART_MAP[id] || (_sigOnly ? { at: AIM_SELF[id] ? 'self' : (AIM_SPOT[id] ? 'spot' : 'dir'), range: AIM_R[id] || 160 } : null);
   const _artPos = _artCfg ? artSpot(_artCfg) : null;   // 조형 자리는 조준 상태에서 미리 재요
   let r; try { r = CAST[id](e, rec); } finally { G.aimOv = null; G.castRng = 0; }
@@ -10076,8 +10076,8 @@ function artSpawn(id, pos) {
   const cfg = ART_MAP[id], s = SK[id];
   if (cfg) artFX(cfg.a, { x: pos.x, y: pos.y, a: pos.a, len: pos.len, life: cfg.life, r: cfg.r, h: cfg.h, col: cfg.col });
   // 법사·궁수 기술에는 발밑(또는 조준한 자리)에 원소 마법진을 한 겹 깔아요
-  if (s && SIGIL_ART[s.el] && !s.war && !s.rog && !s.pri && G.ents.length < 90) {
-    const r = (cfg && cfg.r ? cfg.r * 0.5 : 10 + (s.row || 0) * 3);
+  if (s && SIGIL_ART[s.el] && !s.war && !s.rog && !s.pri && ((s.row || 0) >= 2 || s.ult || cfg) && G.ents.length < 90) {
+    const r = (cfg && cfg.r ? cfg.r * 0.46 : 9 + (s.row || 0) * 2.6);
     artFX(SIGIL_ART[s.el], { x: pos.x, y: pos.y, a: 0, r, life: (cfg && cfg.life ? cfg.life : 0.55) + 0.15, col: null });
   }
 }
