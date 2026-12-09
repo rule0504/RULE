@@ -3564,10 +3564,40 @@ function bow4Cape(c, k, hy, sh0, lt, sw) {
     for (let i = 0; i < 6; i++) set(c, 14 - 1 + (i % 2), lt + 1 + i * 0.6, i % 2 ? R.h : '#ffffff');
   }
 }
+// 가슴판·견갑·벨트 — 망토 위에 갑옷/재킷을 입혀 루트 색이 확실히 보이게
+function bow4Torso(c, k, sh0, lt, sw, back) {
+  const R = BOW4_ROBE[k]; if (!R) return;
+  const A = mat(R.s), B = mat(R.r), G = mat(R.trim);
+  fillPoly(c, [[9.4 - sw, sh0 + 0.4], [18.6 + sw, sh0 + 0.4], [18.2, lt - 3], [9.8, lt - 3]], A, { deep: 1 });
+  fillPoly(c, [[11.2, sh0 + 1], [16.8, sh0 + 1], [16.4, lt - 4.4], [11.6, lt - 4.4]], B);
+  for (const sg of [-1, 1]) { fillEll(c, 14 + sg * 5.8, sh0 + 0.7, 3.1, 2.1, A); set(c, 14 + sg * 6.4, sh0 + 0.4, R.g1); }
+  for (let x = 9.2; x < 18.9; x++) set(c, x, lt - 3.2, G.b, G);
+  if (back) return;
+  if (k === 'stargod') {
+    for (const [dx, dy] of [[14, 3.4], [13, 4.4], [15, 4.4], [14, 5.4], [12, 5.4], [16, 5.4]]) set(c, dx, sh0 + dy, (dx + dy) % 2 ? R.g1 : R.g2);
+    for (let y = sh0 + 1; y < sh0 + 8; y++) { set(c, 10.4, y, R.g1); set(c, 17.6, y, R.g1); }
+  } else if (k === 'wyrmking') {
+    for (let y = sh0 + 2; y < lt - 4; y += 2.4) for (let x = 11; x < 18; x += 2.2) set(c, x + (y % 2 ? 1 : 0), y, R.h);
+    fillEll(c, 14, sh0 + 4.6, 2.1, 1.7, mat(R.g1));
+  } else if (k === 'desperado') {
+    for (let i = 0; i < 4; i++) { set(c, 12.6 + i, sh0 + 3 + i, R.g1); set(c, 15.4 - i, sh0 + 3 + i, R.g1); }
+    for (let y = sh0 + 2; y < lt - 4; y += 3) set(c, 14, y, R.g1);
+  } else if (k === 'omegalord') {
+    fillEll(c, 14, sh0 + 4.6, 1.8, 1.8, mat(R.g1));
+    set(c, 14, sh0 + 4.6, '#ffffff');
+    for (const y of [sh0 + 2.2, sh0 + 7.4]) for (let x = 11.6; x < 16.6; x++) set(c, x, y, R.h);
+  } else {
+    for (let i = 0; i < 4; i++) set(c, 13 + i, sh0 + 3.4 + (i % 2), R.g2);
+    fillPoly(c, [[12.4, sh0 + 1.2], [15.6, sh0 + 1.2], [15, sh0 + 2.8], [13, sh0 + 2.8]], mat(R.crest));
+  }
+}
 // 투구·관·바이저(머리 위) — 앞모습에서 얼굴을 가리지 않게 눈 위쪽만
 function bow4Head(c, k, hy, sh0, back, cast) {
   const R = BOW4_ROBE[k]; if (!R) return;
-  const cx = 14;
+  const cx = 14, HR = mat(R.s), HG = mat(R.h);
+  fillEll(c, cx, hy - 3.6, 7.6, 3.4, HR);
+  fillPoly(c, [[cx - 7.6, hy - 3.2], [cx + 7.6, hy - 3.2], [cx + 7.2, hy + 0.2], [cx - 7.2, hy + 0.2]], HR, { deep: 1 });
+  for (let x = cx - 7; x <= cx + 7; x++) set(c, x, hy - 6.6, HG.b, HG);
   if (k === 'stargod') {          // 황금 월계관 + 별빛
     fillEll(c, cx, hy - 4.4, 6.4, 1.5, mat(R.g1));
     for (let i = -3; i <= 3; i++) { const x = cx + i * 1.9, y = hy - 4.8 - Math.cos(i * 0.42) * 1.1; set(c, x, y, i % 2 ? R.g1 : R.g2); if (i % 2 === 0) set(c, x, y - 1.2, R.h); }
@@ -3725,6 +3755,7 @@ function draw(def, P, g, f, L) {
   if (vest) { const ST = GR ? mat(GR.s) : C2, HM = GR ? mat(GR.h) : CL; for (let x = 8.6; x < 20; x++) set(c, x, 39.4, HM.b, HM); if (!back) for (let y = lt - 3; y < 40; y++) { set(c, 12, y, ST.b, ST); set(c, 16, y, ST.b, ST); } }
   if (def.acc === 'elf' && !male && !back && garb === 'dress') fillPoly(c, [[9.5, lt - 3], [18.5, lt - 3], [19.5, lt + 3], [8.5, lt + 3]], IN);
   for (let x = 9.4; x < 18.8; x++) set(c, x, lt - 3 + bob, C2.b, C2); if (!back) set(c, 14, lt - 3 + bob, '#ffe08a');
+  if (BOW4M) bow4Torso(c, L.w, sh0, lt, sw, back);
   if (def.acc === 'smith' && !back) fillPoly(c, [[10.5, sh0 + 2], [17.5, sh0 + 2], [18, lt + 3], [10, lt + 3]], mat('#6a4a2a'));   // 앞치마
   if (back && cape) capeShape();
   // 목·깃
