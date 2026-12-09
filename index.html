@@ -2620,6 +2620,25 @@ function godIdolP(g) {   // 9신 우상: 대신전 지붕 위에 얹히는 64×4
     p.rect(8, 34, 10, 6, '#5a3a22'); p.rect(9, 35, 8, 4, '#e8c060'); p.set(12, 37, '#3a2a1a'); p.set(14, 37, '#3a2a1a');
     p.outline(OUT); return p.canvas();
   }
+  function royalPlaza() {   // 중앙 광장 황금 테두리 문양(바닥)
+    const p = new Px(272, 252), GOLD = '#e8c060', GD = '#b8912f', GL = '#fff2c0', SH = '#8a6a2a';
+    const cx = 136, cy = 126;
+    p.ell(cx, cy, 126, 118, (x, y, dx, dy) => {
+      const d = Math.sqrt(dx * dx + dy * dy); if (d > 1) return null;
+      const a = Math.atan2(dy, dx);
+      if (d > 0.945) return (Math.floor((a + 3.15) * 27) % 2) ? GOLD : GD;
+      if (d > 0.905) return GL;
+      if (d > 0.875) return SH;
+      if (d > 0.855) return GD;
+      if (d > 0.80 && d < 0.83) return Math.floor((a + 3.15) * 34) % 2 ? GOLD : null;
+      if (d < 0.30 && d > 0.26) return GOLD;
+      if (d < 0.23 && d > 0.20) return GD;
+      if (d > 0.32 && d < 0.78) { const m = Math.abs((((a + 3.15) / (6.283 / 36)) % 1) - 0.5); if (m < 0.028 && Math.floor(d * 12) % 3 === 0) return GOLD; }
+      if (d > 0.36 && d < 0.40) return Math.floor((a + 3.15) * 18) % 2 ? null : GD;
+      return null;
+    });
+    p.outline(OUT); return p.canvas();
+  }
   function royalStatue(g) {   // 신별 최고 퀄리티 석상(금장 대리석) — 왕도 대성당 앞
     const p = new Px(88, 150), G2 = (typeof D !== 'undefined' && D.GODS[g]) ? D.GODS[g] : { c: '#ffe08a' };
     const c = G2.c, cb = tintc(c, 0.5), cd = tintc(c, -0.45);
@@ -2714,7 +2733,7 @@ function godIdolP(g) {   // 9신 우상: 대신전 지붕 위에 얹히는 64×4
   propS.shrineOf = (c, g) => propS.shrine[g || c] || (propS.shrine[g || c] = (g ? shrineB2(c, g) : shrineB(c)));
   propS.hallOf = (k, c, st) => propS.hall[k] || (propS.hall[k] = hallB(c, st));
   propS.sigilOf = c => propS.sigil[c] || (propS.sigil[c] = godSigilP(c));
-  propS.castle = royalCastle(); propS.rgate = royalGate(); propS.rtower = royalTower(); propS.inn = royalInn();
+  propS.castle = royalCastle(); propS.rgate = royalGate(); propS.rtower = royalTower(); propS.inn = royalInn(); propS.rplaza = royalPlaza();
   propS.rcat = {}; propS.rhall = {}; propS.rstatue = {};
   propS.rcatOf = (c, g) => propS.rcat[g || c] || (propS.rcat[g || c] = royalCathedral(c, g));
   propS.rhallOf = (k, c) => propS.rhall[k] || (propS.rhall[k] = royalHall4(c));
@@ -8020,7 +8039,7 @@ function royalCapital() {
   rect(30, 4, 4, 10, PATH); rect(30, 30, 4, 16, PATH);
   rect(4, 23, 16, 4, PATH); rect(44, 23, 16, 4, PATH);
   // 중앙 광장(왕성 + 황금 테두리) + 둘레길
-  rect(23, 14, 18, 16, PLAZA);
+  rect(24, 14, 16, 16, PLAZA);
   for (let ty = 13; ty <= 30; ty++) for (let tx = 22; tx <= 41; tx++) {
     const qx = (tx + 0.5 - 32) / 10.2, qy = (ty + 0.5 - 22) / 8.2, d = Math.sqrt(qx * qx + qy * qy);
     if (d >= 0.9 && d <= 1.06) set(tx, ty, PATH);
@@ -8035,7 +8054,8 @@ function royalCapital() {
   for (const [tx, ty, w] of [[27, 0, 4], [27, 46, 4]]) obj(P.rgate, tx, ty, w, []);
   obj(P.rgate, 0, 20, 4, []); obj(P.rgate, 58, 20, 4, []);
   // 중앙 왕성(4첨탑)
-  obj(P.castle, 28, 18, 8, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]]);
+  obj(P.castle, 28, 19, 8, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]], { sc: 1.55 });
+  m.objs.push({ img: P.rplaza, x: 32 * T, y: 22 * T + 122, flat: 1 });
   m.inter.push({ k: 'rcastle', x: 32 * T, y: 19 * T + 4, r: 30, label: '👑 중앙 왕성' });
   // 황금 테두리 광장 등불
   for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.4; const tx = Math.round(32 + Math.cos(a) * 12), ty = Math.round(22 + Math.sin(a) * 9); m.torches.push({ tx, ty, x: (tx + 0.5) * T, y: (ty + 0.55) * T, ph: i * 0.7 }); }
@@ -8049,6 +8069,7 @@ function royalCapital() {
     const cx2 = (tx + 2.5) * T, by = (ty + 1) * T;
     const stx = Math.max(3, Math.min(58, Math.round(32 + (tx + 2 - 32) * 0.62) - 1));
     const sty = Math.max(5, Math.min(44, Math.round(22 + (ty + 2 - 22) * 0.62)));
+    for (let a2 = 0; a2 < 3; a2++) for (let b2 = 0; b2 < 2; b2++) set(stx - 1 + a2, sty - 1 + b2, PLAZA);
     obj(P.rstatueOf(g), stx, sty, 2, [[0, 0], [1, 0]]);
     m.glowStatues.push({ g, x: (stx + 1) * T, y: (sty + 1) * T - 2 });
     m.inter.push({ k: 'rcat', g, x: cx2, y: by + 12, r: 30, label: `${G2.ic} ${G2.n} 대성당` });
@@ -17114,7 +17135,11 @@ function draw(G, dt) {
   shadow(G.p.x, G.p.y, 6, 2);
   for (const mo of G.mons) if (!mo.pv) shadow(mo.x, mo.y, mo.boss ? 13 : mo.r, mo.boss ? 4 : 2, mo.ai === 'fly' || mo.ai === 'ghost' ? 0.2 : 0.35);
   const list = [];
-  for (const o of m.objs) if (!o.flat) list.push({ y: o.y, d: () => { if (o.anim === 'fountain') img(P.fountain[Math.floor(t * 4) % 2], o.x - 16, o.y - 32); else img(o.img, o.x - o.img.width / 2, o.y - o.img.height); } });
+  for (const o of m.objs) if (!o.flat) list.push({ y: o.y, d: () => {
+    if (o.anim === 'fountain') { img(P.fountain[Math.floor(t * 4) % 2], o.x - 16, o.y - 32); return; }
+    if (o.sc && o.sc !== 1) { const w = o.img.width * o.sc, h = o.img.height * o.sc; ctx.drawImage(o.img, q(o.x - w / 2 - camX), q(o.y - h - camY), q(w), q(h)); return; }
+    img(o.img, o.x - o.img.width / 2, o.y - o.img.height);
+  } });
   if (m.npcs) for (const np of m.npcs) list.push({ y: np.y, d: () => { const nf = CH.get(np.char, 0), right = G.p.x >= np.x; shadow(np.x, np.y, 6, 2); img((right ? nf.r : nf.l)[blinkF(t, np.bl || 1.3)], np.x - 10, np.y - 23, null, HD.CHAR); for (let i = 0; i < 2; i++) { const a2 = t * 1.5 + i * 3.14; F(np.x + Math.cos(a2) * 10, np.y - 26 + Math.sin(a2) * 3, 1, 1, np.col || '#ffd166'); } } });
   if (m.warp) list.push({ y: m.warp.y, d: () => { img(P.portal[Math.floor(t * 10) % 6], m.warp.x - 9, m.warp.y - 20); ctx.globalAlpha = 0.3 + Math.sin(t * 3) * 0.14; ell(m.warp.x, m.warp.y - 2, 15, 5, 'rgba(200,168,255,.35)', '#c9a8ff', 1); ctx.globalAlpha = 1; } });
   for (const st2 of m.glowStatues || []) { const GG = D.GODS[st2.g]; if (!GG) continue; list.push({ y: st2.y - 0.6, d: () => { const aa = 0.2 + Math.sin(t * 2.2) * 0.07; ctx.globalAlpha = aa; ell(st2.x, st2.y - 2, 32, 9, GG.c); ctx.globalAlpha = aa * 1.7; ell(st2.x, st2.y - 2, 21, 5.5, null, GG.c, 1); ctx.globalAlpha = 1; for (let i = 0; i < 3; i++) { const ph = ((t * 0.4 + i / 3) % 1); F(st2.x - 13 + i * 13, st2.y - 12 - ph * 56, 1.1, 1.1, GG.c); } } }); }
