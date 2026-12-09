@@ -10368,8 +10368,8 @@ function updEnts(dt) {
         const ex = n.x + n.ax * n.len * 0.97, ey = n.y + n.ay * n.len * 0.97;
         G.ents.push({ k: 'art', art: 'reqPillar', x: ex, y: ey, t: 0, life: 2.0, r: n.rad * 0.82 });
         word(ex, ey - 92, '진혼!', '#fff2c0');
-        G.rings.push({ x: ex, y: ey, t: 0, life: 0.55, rad: n.rad * 1.5, col: '#ff8a2a' });
-        G.rings.push({ x: ex, y: ey, t: 0.05, life: 0.4, rad: n.rad * 0.8, col: '#fff2b0' });
+        G.rings.push({ x: ex, y: ey, t: 0, life: 0.5, rad: n.rad * 1.02, col: '#ff8a2a' });
+        G.rings.push({ x: ex, y: ey, t: 0.04, life: 0.34, rad: n.rad * 0.6, col: '#fff2b0' });
         G.zones.push({ k: 'lava', el: 'fire', col: '#ff6a2a', x: ex, y: ey, rad: n.rad * 0.95, dps: n.dmg * 0.22, t: n.burn, life: n.burn, tick: 0, rec: n.rec });
         for (const m of G.mons) {
           if (m.dead) continue;
@@ -16989,7 +16989,7 @@ ART.reqPillar = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 3단계: 진혼 �
 } };
 ART.iceSword = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 1단계: 룬 새긴 거대 얼음 대검이 지면을 관통 + 바닥 빙정 파편
   const X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.22), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.35));
-  const f = fd * fade, H = 66 * (0.35 + 0.65 * k), W = 11.5 * (0.5 + 0.5 * k);
+  const f = fd * fade, H = 76 * (0.35 + 0.65 * k), W = 12.5 * (0.5 + 0.5 * k);
   ctx.globalAlpha = f * 0.5; ell(n.x, n.y, 30, 15, 'rgba(20,58,96,.92)');
   ctx.globalAlpha = f * 0.22; ell(n.x, n.y, 24, 12, 'rgba(150,225,255,.95)');
   FXQ.ring(X, Y, 28, 14, '#8fe4ff', 1.9, f * 0.95);
@@ -16999,8 +16999,8 @@ ART.iceSword = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 1단계: 룬 
   for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + 0.3, rr = 20 + (i % 3) * 5; FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.5, a2 + 1.57, 8 + (i % 3) * 3, 2.4, i % 2 ? '#cfefff' : '#ffffff', f * 0.9); }
   ctx.save(); ctx.translate(X, Y - q(3));
   const blade = (ww, col, al) => { ctx.globalAlpha = f * al; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-ww, -H); ctx.lineTo(ww, -H); ctx.lineTo(ww * 0.66, 3); ctx.lineTo(0, 15); ctx.lineTo(-ww * 0.66, 3); ctx.closePath(); ctx.fill(); };
-  FXQ.glow(0, -H * 0.5, W * 2.6, '#7fd0ff', f * 0.4);
-  blade(W + 3.2, '#2a6fa8', 0.95); blade(W + 1.2, '#7fd0ff', 0.97); blade(W * 0.86, '#cfefff', 0.96); blade(W * 0.44, '#ffffff', 0.96);
+  FXQ.glow(0, -H * 0.5, W * 2.8, '#7fd0ff', f * 0.45);
+  blade(W + 4.4, '#08243c', 1); blade(W + 2.8, '#2f7fb8', 1); blade(W + 0.6, '#7fd0ff', 1); blade(W * 0.8, '#cfefff', 0.98); blade(W * 0.36, '#ffffff', 0.98);
   // 날의 면 하이라이트(비스듬한 빛) + 가운데 백색 심
   ctx.globalAlpha = f * 0.75; ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.moveTo(-W * 0.3, -H * 0.94); ctx.lineTo(-W * 0.06, -H * 0.94); ctx.lineTo(W * 0.1, -H * 0.1); ctx.lineTo(-W * 0.14, -H * 0.1); ctx.closePath(); ctx.fill();
@@ -17070,9 +17070,9 @@ ART.iceStorm = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 3단계: 영�
     const s1 = FXQ.hs(i, 3.1), s2 = FXQ.hs(i + 7, 5.7), s3 = FXQ.hs(i + 19, 9.2);
     const th = s1 * 6.283 + Math.sin(t * 2 + i) * 0.05, off = (s2 - 0.5) * R * 0.96;
     const cx = X + Math.cos(th + 1.571) * off, cy = Y + Math.sin(th + 1.571) * off * 0.58;
-    const L2 = R * (0.5 + s3 * 0.42), w2 = 1.0 + s1 * 1.9;
+    const L2 = R * (0.5 + s3 * 0.42), w2 = 1.6 + s1 * 2.4;
     const dx = Math.cos(th) * L2, dy = Math.sin(th) * L2 * 0.58;
-    FXQ.band(FXQ.seg(cx - dx, cy - dy, cx + dx, cy + dy, 4), u => w2 * (0.16 + Math.pow(Math.sin(Math.PI * u), 0.8) * 1.1), [[1.8, '#2f8cc8', f * 0.2], [0.9, '#bfeaff', f * 0.72], [0.24, '#ffffff', f]]);
+    FXQ.band(FXQ.seg(cx - dx, cy - dy, cx + dx, cy + dy, 4), u => w2 * (0.16 + Math.pow(Math.sin(Math.PI * u), 0.8) * 1.1), [[1.9, '#1f6fa8', f * 0.3], [1.0, '#bfeaff', f * 0.85], [0.3, '#ffffff', f]]);
   }
   FXQ.star(X, Y, R * 0.22, { a: f * 0.9, c1: '#ffffff', c2: '#8fe4ff', n: 10, rot: t * 2.4 });
   for (let i = 0; i < 18; i++) { const ph = ((t * 1.4 + i / 18) % 1), a2 = i * 0.349 + t * 0.6, rr = R * (0.12 + ph * 0.72); FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.58 - ph * 6, a2 + ph * 4, 7 * (1 - ph * 0.4), 2.2, i % 3 ? '#cfefff' : '#ffffff', f * (1 - ph) * 0.95); }
@@ -17080,7 +17080,7 @@ ART.iceStorm = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 3단계: 영�
 } };
 ART.stormCloud = { raw: 1, d(n, t, fd) {   // 라이트닝 스톰 1단계: 거대 뇌운 폭풍우(먹구름 + 내부 번개 + 빗줄기)
   const R = n.r || 120, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.3), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.45));
-  const f = fd * fade, cy0 = Y - q(82), RR = Math.min(R, 112) * (0.5 + 0.5 * k);
+  const f = fd * fade, cy0 = Y - q(76), RR = Math.min(R, 100) * (0.5 + 0.5 * k);
   for (let i = 0; i < 40; i++) {   // 빗줄기
     const s1 = FXQ.hs(i, 2.7), s2 = FXQ.hs(i + 5, 6.3);
     const x = X + (s1 - 0.5) * RR * 1.7, ph = ((t * 1.7 + s2) % 1), y0 = cy0 + q(6) + ph * q(74);
@@ -17089,16 +17089,19 @@ ART.stormCloud = { raw: 1, d(n, t, fd) {   // 라이트닝 스톰 1단계: 거�
   for (let i = 0; i < 11; i++) {   // 뇌운 덩어리
     const oy = Math.sin(i * 1.6 + t * 0.8) * 2 - (i % 3) * 2.6 - (i % 4 === 0 ? 5 : 0);
     const ox = (i - 5) * RR * 0.16, rr = RR * (0.16 + (i % 3) * 0.04);
-    ctx.globalAlpha = f * 0.95;
-    ctx.fillStyle = ['#3a3358', '#463c66', '#514474'][i % 3];
+    ctx.globalAlpha = f * 0.98;
+    ctx.fillStyle = ['#4a4370', '#585080', '#665a90'][i % 3];
     ctx.beginPath(); ctx.ellipse(X + ox, cy0 + oy, rr * 1.6, rr, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = f * 0.5; ctx.strokeStyle = '#8f7ae8'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(X + ox, cy0 + oy + rr * 0.55, rr * 1.5, rr * 0.5, 0, 0.15, 2.99); ctx.stroke();
   }
   for (let i = 0; i < 7; i++) {   // 구름 아래 보랏빛 속빛
     const s1 = FXQ.hs(i, 1.7);
     ctx.globalAlpha = f * 0.4; ctx.fillStyle = '#8a6ae0';
     ctx.beginPath(); ctx.ellipse(X + (s1 - 0.5) * RR * 1.15, cy0 + q(7), RR * 0.2, RR * 0.07, 0, 0, 6.283); ctx.fill();
   }
-  FXQ.glow(X, cy0 + q(10), RR * 0.62, '#8a6ae0', f * 0.4);
+  FXQ.glow(X, cy0 + q(12), RR * 0.7, '#9a7ae8', f * 0.55);
+  ctx.globalAlpha = f * 0.3; ell(n.x, cy0 + q(14), RR * 1.2, RR * 0.16, 'rgba(200,180,255,.9)');
   FXQ.ring(X, cy0 - q(2), RR * 0.82, RR * 0.3, '#8f7ae8', 1.4, f * 0.5);   // 구름 테두리 광
   for (let i = 0; i < 3; i++) {   // 구름 속 번개
     if (Math.sin(t * 9 + i * 2.1) > 0.1) FXQ.bolt(X - RR * 0.55 + RR * 0.36 * i, cy0 - q(6), X + (FXQ.hs(i, 2.2) - 0.5) * RR * 0.95, cy0 + q(12), i * 7 + Math.floor(t * 6), 6, i % 2 ? '#fff6b0' : '#d8c8ff', f * 0.95, 2.4, 9);
