@@ -16981,26 +16981,46 @@ ART.reqBoom = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 2단계: 궤적 위 
 } };
 ART.reqPillar = { raw: 1, d(n, t, fd) {   // 폭렬 레퀴엠 3단계: 진혼 거대 불꽃 기둥(나선 화염 기류 + 바닥 불꽃 구름 + 백열 기둥 코어)
   const R = n.r || 48, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.18), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.38));
-  const f = fd * fade, H = 122 * (0.25 + 0.75 * k);
+  const f = fd * fade, H = 128 * (0.25 + 0.75 * k);
   for (let i = 0; i < 7; i++) {   // 바닥 불꽃 구름
-    const ph = (t * 1.2 + i / 7) % 1, a2 = i * 0.898 + t * 0.5, rr = R * (0.4 + ph * 0.32);
+    const ph = (t * 1.2 + i / 7) % 1, a2 = i * 0.898 + t * 0.5, rr = R * (0.34 + ph * 0.3);
     ctx.globalAlpha = f * Math.max(0, 0.66 - ph * 0.44);
     ctx.fillStyle = i % 3 === 0 ? '#ff8a2a' : i % 3 === 1 ? '#ffc23a' : '#c83c0a';
-    ctx.beginPath(); ctx.ellipse(X + Math.cos(a2) * R * 0.45, Y - R * 0.08 + Math.sin(a2) * R * 0.2, rr, rr * 0.68, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(X + Math.cos(a2) * R * 0.4, Y - R * 0.08 + Math.sin(a2) * R * 0.2, rr, rr * 0.66, 0, 0, 6.283); ctx.fill();
   }
-  const col = []; for (let i = 0; i <= 12; i++) { const u = i / 12; col.push([Math.sin(t * 1.4 + u * 2.2) * (1.2 + u * 1.4), -H * (0.95 * u) + q(1)]); }
-  FXQ.band(col, u => (R * 0.17) * (1 - Math.pow(u, 0.8) * 0.86) + 1.2, [[1.5, '#c8340c', f * 0.26], [1.3, '#ff6a12', f * 0.95], [0.62, '#ffc23a', f * 0.95], [0.2, '#fffbe6', f]]);
-  for (let s2 = 0; s2 < 2; s2++) {   // 나선 화염 기류
+  ctx.save(); ctx.translate(X, Y);
+  // 기둥 몸통: 아래는 넓고 위로 갈수록 뾰족한 불꽃 기둥
+  const wB = R * 0.52, wT = R * 0.05;
+  const colPoly = (wf, colr, al) => {
+    ctx.globalAlpha = f * al; ctx.fillStyle = colr;
+    ctx.beginPath();
+    ctx.moveTo(-wB * wf, q(1)); ctx.lineTo(wB * wf, q(1));
+    ctx.lineTo(wT * wf + 1.2, -H * 0.96);
+    ctx.quadraticCurveTo(0, -H * 1.05, -wT * wf - 1.2, -H * 0.96);
+    ctx.closePath(); ctx.fill();
+  };
+  colPoly(1.16, '#a82a08', 0.34); colPoly(0.98, '#e8500f', 0.95); colPoly(0.74, '#ff8a1e', 0.96); colPoly(0.48, '#ffc23a', 0.96); colPoly(0.24, '#fffbe6', 0.98);
+  // 세로로 흐르는 밝은 결
+  for (let i = -2; i <= 2; i++) {
+    const bx = i * wB * 0.26;
+    ctx.globalAlpha = f * (0.5 - Math.abs(i) * 0.08); ctx.fillStyle = '#fff6d0';
+    ctx.beginPath(); ctx.moveTo(bx - 1.1, q(1)); ctx.lineTo(bx + 1.1, q(1)); ctx.lineTo(bx * 0.25 + 0.5, -H * 0.86); ctx.lineTo(bx * 0.25 - 0.5, -H * 0.86); ctx.closePath(); ctx.fill();
+  }
+  // 나선형 화염 기류 두 줄
+  for (let s2 = 0; s2 < 2; s2++) {
     const pts = [];
-    for (let i = 0; i <= 34; i++) { const u = i / 34, th = s2 * Math.PI + u * 7.6 + t * 2.8, rr = R * 0.34 * (1 - u * 0.7) + 2; pts.push([Math.cos(th) * rr, -H * u * 0.92 + Math.sin(th) * rr * 0.16 + q(1)]); }
-    FXQ.band(pts, u => 2.4 * (1 - u * 0.45), [[1.3, '#ff5a12', f * 0.35], [0.55, '#ffd166', f * 0.95], [0.15, '#fff6d0', f * 0.95]]);
+    for (let i = 0; i <= 30; i++) { const u = i / 30, th = s2 * Math.PI + u * 7.4 + t * 2.8, rr = wB * (0.95 - u * 0.62); pts.push([Math.cos(th) * rr, -H * u * 0.9 + Math.sin(th) * rr * 0.22 + q(1)]); }
+    FXQ.band(pts, u => (3.0 - u * 1.2) + 0.4, [[0.6, '#c8340c', f * 0.4, 1.5], [0.2, '#ffb347', f * 0.95, 0.8], [0, '#fff6d0', f * 0.9, 0.28]]);
   }
-  FXQ.glow(X, Y - H * 0.4, R * 0.2, '#fff6c8', f * 0.75);   // 백열 기둥 코어
-  FXQ.band(FXQ.seg(X, Y, X, Y - H * 0.88, 6), u => 2.0 * (1 - u * 0.45) + 0.4, [[1.8, '#ffd166', f * 0.32], [0.55, '#fffbe0', f * 0.98]]);
-  FXQ.star(X, Y - H * 0.44, 14, { a: f * 0.9, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t * 3 });
-  FXQ.ring(X, Y + q(1), R * 1.15, R * 0.5, '#ff8a2a', 2.4, f * 0.95);
-  FXQ.ring(X, Y + q(1), R * 0.72, R * 0.32, '#fff2c0', 1.2, f * 0.75);
-  for (let i = 0; i < 14; i++) { const ph = ((t * 1.2 + i / 14) % 1), a2 = i * 0.449 + t * 0.8, rr = R * (0.26 + ph * 0.6); FXQ.spark(X + Math.cos(a2) * rr, Y - ph * H * 0.92, a2 + 1.5, 7, 1.2, i % 3 ? '#ffd166' : '#fffbe0', f * (1 - ph) * 0.95); }
+  // 백열 기둥 코어
+  FXQ.glow(0, -H * 0.36, R * 0.26, '#fff6c8', f * 0.8);
+  FXQ.band(FXQ.seg(0, q(1), 0, -H * 0.9, 6), u => 2.2 * (1 - u * 0.45) + 0.5, [[1.8, '#ffd166', f * 0.35, 1.6], [0.5, '#fffbe0', f * 0.98, 0.6]]);
+  FXQ.star(0, -H * 0.5, 12, { a: f * 0.85, c1: '#ffffff', c2: '#ffd166', n: 6, rot: t * 3 });
+  ctx.restore();
+  // 바닥 충격 링 + 불티
+  FXQ.ring(X, Y + q(1), R * 0.88, R * 0.42, '#ff8a2a', 2.4, f * 0.95);
+  FXQ.ring(X, Y + q(1), R * 0.56, R * 0.26, '#fff2c0', 1.2, f * 0.75);
+  for (let i = 0; i < 14; i++) { const ph = ((t * 1.2 + i / 14) % 1), a2 = i * 0.449 + t * 0.8, rr = R * (0.24 + ph * 0.55); FXQ.spark(X + Math.cos(a2) * rr, Y - ph * H * 0.92, a2 + 1.5, 7, 1.2, i % 3 ? '#ffd166' : '#fffbe0', f * (1 - ph) * 0.95); }
 } };
 ART.iceSword = { raw: 1, d(n, t, fd) {   // 아이스 도미니언 1단계: 룬 새긴 거대 얼음 대검이 지면을 관통 + 바닥 빙정 파편
   const X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.22), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.35));
