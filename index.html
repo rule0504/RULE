@@ -9378,6 +9378,8 @@ const WB_LIST = [
   { k: 'wbkronos', n: '크로노스 타이탄', tag: '태초의 거신', ic: '⏳', c: '#ffd166', c2: '#fff6d0', dark: '#123a4a', aura: '#ffe08a', hp: 56000, dmg: 19, r: 32, desc: '태초의 시간을 감은 황금 거신. 시간을 늦추고 회전 레이저를 쓸며, 룬 보호막이 깨지면 무릎을 꿇어요.' }
 ];
 const WB_TITLE = { wbastra: 'wb1', wbinferno: 'wb2', wbkronos: 'wb3' };
+// 레이드 체력: 레벨이 높을수록 크게 늘어요(레벨 60이면 기본의 30배) — 혼자 몇 대로 녹지 않는 존재감
+const wbHpFor = (B, lvl) => Math.round((B.hp || 44000) * (0.9 + 0.5 * Math.max(0, Math.min(200, lvl || 1) - 1)));
 G.wb = null;
 // ---- 출현 계산(같은 시각이면 누구나 같은 보스) ----
 function wbNow(ts) {
@@ -9419,7 +9421,7 @@ function wbEnter() {
   const p = G.p; p.x = G.map.start.x; p.y = G.map.start.y; p.dead = 0; p.shield = 0; p.slowT = 0; p.hp = maxHP(); p.mp = maxMP(); p.inv = 1.6;
   G.deadShown = 0; G.deadT = 0; G.pet = null;
   const m = spawnMon(w.boss.k, G.map.bossAt.x, G.map.bossAt.y);
-  m.wb = 1; m.hp = m.mhp = w.boss.hp; m.dmg = w.boss.dmg; m.exp = 0; m.gold = 0; m.noCount = 1;
+  m.wb = 1; m.hp = m.mhp = wbHpFor(w.boss, G.save.lvl); m.dmg = w.boss.dmg; m.wbBaseDmg = w.boss.dmg; m.wbBaseSpd = D.MON[w.boss.k].spd; m.exp = 0; m.gold = 0; m.noCount = 1;
   m.aggro = 1; m.spd = D.MON[w.boss.k].spd; m.wbPh = 1; m.wb1 = 2.6; m.wb2 = 5.4; m.wb3 = 8.6; m.wbInv = 0; m.wbShield = 0;
   G.bossM = m; G.floorTotal = 1; G.floorKills = 0;
   G.cam.x = p.x; G.cam.y = p.y; G.fadeIn = 0.6;
@@ -9595,7 +9597,9 @@ function wbChain(x, y, x2, y2, col) {
 function wbPhaseCut(m, ph) {
   m.wbPh = ph; m.wbInv = 1.3; m.wbDmgCut = 0;
   m.wb1 = 1.6; m.wb2 = 2.4; m.wb3 = 3.4;
-  m.spd *= 1.1; m.dmg = Math.round(m.dmg * 1.12);
+  const bd = m.wbBaseDmg || m.dmg, bs = m.wbBaseSpd || m.spd;
+  m.dmg = Math.round(bd * (ph === 2 ? 1.35 : ph === 3 ? 1.85 : 1));   // 페이즈마다 피해가 크게 올라요
+  m.spd = bs * (ph === 2 ? 1.15 : ph === 3 ? 1.45 : 1);
   const L = WB_LIST[G.wb ? G.wb.idx : 0];
   G.shake = 14; G.flash = { x: m.x, y: m.y - 40, t: 0.42, r: 180 };
   for (let i = 0; i < 4; i++) G.rings.push({ x: m.x, y: m.y - 4, t: i * 0.07, life: 0.8, rad: 50 + i * 22, col: i % 2 ? '#ffffff' : L.c });
