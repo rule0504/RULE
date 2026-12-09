@@ -9134,8 +9134,8 @@ function updEnts(dt) {
       if (n.t >= n.delay && n.i < n.n && (n.tick -= dt) <= 0) {
         n.tick = 0.055; n.i++;
         const a = n.a0 + (n.i % 2 ? 1 : -1) * (0.35 + (n.i % 3) * 0.16) + (rnd() - 0.5) * 0.12, L = 30 + (n.i % 3) * 7;
-        G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L, y0: n.ty - 12 - Math.sin(a) * L * 0.66, x1: n.tx + Math.cos(a) * L, y1: n.ty - 12 + Math.sin(a) * L * 0.66, t: 0, life: 0.26, w: 5.4 - (n.i % 3) * 0.6, cur: (n.i % 2 ? 1 : -1) * 5, al: 1 });
-        G.beams.push({ k: 'fslash', col: '#fff2b0', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L * 0.55, y0: n.ty - 12 - Math.sin(a) * L * 0.36, x1: n.tx + Math.cos(a) * L * 0.7, y1: n.ty - 12 + Math.sin(a) * L * 0.46, t: 0, delay: 0.02, life: 0.2, w: 1.6, cur: -3, al: 0.9 });
+        G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L, y0: n.ty - 12 - Math.sin(a) * L * 0.66, x1: n.tx + Math.cos(a) * L, y1: n.ty - 12 + Math.sin(a) * L * 0.66, t: 0, life: 0.26, w: 3.6 - (n.i % 3) * 0.4, cur: (n.i % 2 ? 1 : -1) * 5, al: 1 });
+        G.beams.push({ k: 'fslash', col: '#fff2b0', neg: 1, core: 1, x0: n.tx - Math.cos(a) * L * 0.55, y0: n.ty - 12 - Math.sin(a) * L * 0.36, x1: n.tx + Math.cos(a) * L * 0.7, y1: n.ty - 12 + Math.sin(a) * L * 0.46, t: 0, delay: 0.02, life: 0.2, w: 1.1, cur: -3, al: 0.9 });
         near(n.tx, n.ty - 8, 46).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'arc', src: 'chronoblade', kx: Math.cos(a), ky: Math.sin(a), kb: 22, col: '#ffd84d', critPlus: 0.2 }); });
         if (n.i >= n.n) {
           G.rings.push({ x: n.tx, y: n.ty - 8, t: 0, life: 0.45, rad: 54, col: '#ffd84d' });
@@ -11626,7 +11626,7 @@ NC.chronoblade = (e, rec) => {
   const ang0 = Math.atan2(ty - 10 - (p.y - 6), tx - p.x);
   ultFx('chronoblade', '#ffd84d');
   // 1프레임: 황금 네거티브 검광 + 시간의 가위 3개 사출
-  G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: p.x - Math.cos(b) * 24, y0: p.y - 10 - Math.sin(b) * 24, x1: p.x + Math.cos(b) * 106, y1: p.y - 10 + Math.sin(b) * 106, t: 0, life: 0.32, w: 6.6, cur: 7, al: 1 });
+  G.beams.push({ k: 'fslash', col: '#ffd84d', neg: 1, core: 1, x0: p.x - Math.cos(b) * 24, y0: p.y - 10 - Math.sin(b) * 24, x1: p.x + Math.cos(b) * 106, y1: p.y - 10 + Math.sin(b) * 106, t: 0, life: 0.32, w: 3.6, cur: 7, al: 1 });
   artFX('chronoScissorCast', { x: p.x + Math.cos(b) * 18, y: p.y - 8 + Math.sin(b) * 12, a: b, life: 0.42 });
   // 2프레임: 세 가위가 황금 잔상·속도선을 끌며 적을 향해 비행(가는 길 관통)
   const fly = 0.24 + Math.min(0.18, dist / 800);
@@ -17365,8 +17365,8 @@ function chrScissorBody(X, Y, ang, L, open, al) {
       // 곧게 뻗다가 끝에서 살짝 휘는 날
       pts.push([f * L, Math.sin(sg * open) * f * L + Math.sin(f * 1.6) * L * 0.03 * sg]);
     }
-    FXQ.band(pts, f => (0.5 + 2.0 * Math.sin(Math.PI * Math.min(1, 0.16 + f * 0.86))) * (1 - f * 0.62),
-      [[2.8, '#1a1206', al * 0.9], [1.15, '#e8b830', al * 0.95], [0.5, '#ffd84d', al], [0.16, '#ffffff', al]]);
+    FXQ.band(pts, f => (0.3 + 1.05 * Math.sin(Math.PI * Math.min(1, 0.18 + f * 0.84))) * (1 - f * 0.66),
+      [[1.2, '#1a1206', al * 0.85], [0.7, '#e8b830', al * 0.95], [0.34, '#ffd84d', al], [0.12, '#ffffff', al]]);
     // 등날의 밝은 선
     ctx.globalAlpha = al * 0.9; ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 0.4;
     ctx.beginPath(); ctx.moveTo(1.5, Math.sin(sg * open) * 1.5); ctx.lineTo(L * 0.92, Math.sin(sg * open) * L * 0.92); ctx.stroke();
@@ -17406,7 +17406,7 @@ function drawScissor(b) {
     // 2프레임: 황금 잔상 리본 + 두 줄 속도선 + 흩날리는 금빛
     const f0 = Math.max(0, k - 0.55), pts = [];
     for (let i = 0; i <= 8; i++) pts.push(at(f0 + (k - f0) * i / 8));
-    FXQ.band(pts, f => L * (0.06 + f * 0.5), [[2.4, '#7a5c10', al * 0.16], [1.05, '#ffd84d', al * 0.42], [0.34, '#fff6c8', al * 0.75]]);
+    FXQ.band(pts, f => L * (0.05 + f * 0.34), [[1.2, '#7a5c10', al * 0.14], [0.62, '#ffd84d', al * 0.34], [0.22, '#fff6c8', al * 0.7]]);
     for (const sg of [-1, 1]) {
       const p2 = pts.map((pp, i) => { const f = i / 8; return [pp[0] - Math.cos(ang) * (5 + f * 13) + nx * sg * (2.4 + f * 2.6), pp[1] - Math.sin(ang) * (5 + f * 13) + ny * sg * (2.4 + f * 2.6)]; });
       FXQ.band(p2, f => 0.3 * (0.2 + f), [[1.0, '#fff2b0', al * 0.4 * k]]);
