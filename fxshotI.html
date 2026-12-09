@@ -10217,8 +10217,8 @@ function updEnts(dt) {
         for (let i = 0; i < n.pts.length; i++) {
           const pt = n.pts[i], lay = i * 0.05;
           G.ents.push({ k: 'art', art: 'blastBoom', x: pt.x, y: pt.y - 4, t: -lay, life: 0.55 });
-          G.rings.push({ x: pt.x, y: pt.y - 2, t: lay, life: 0.34, rad: n.rad * 1.2, col: '#ff8a2a' });
-          G.rings.push({ x: pt.x, y: pt.y - 2, t: lay + 0.04, life: 0.26, rad: n.rad * 0.72, col: '#fff2b0' });
+          G.rings.push({ x: pt.x, y: pt.y - 2, t: lay, life: 0.34, rad: n.rad * 0.6, col: '#ff8a2a' });
+          G.rings.push({ x: pt.x, y: pt.y - 2, t: lay + 0.04, life: 0.26, rad: n.rad * 0.36, col: '#fff2b0' });
           burst(pt.x, pt.y - 4, 8, '#ffd166', 20, 110, 0.5);
           word(pt.x, pt.y - 34 - lay * 30, '폭렬!', '#ffd166');
           for (const m of G.mons) {
@@ -10229,8 +10229,8 @@ function updEnts(dt) {
             if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
           }
           // 3단계: 타오르는 바닥 용암 균열 + 연기·불티 확산 잔화 지대
-          G.ents.push({ k: 'art', art: 'blastCrack', x: pt.x, y: pt.y, t: -lay, life: n.burn + 0.4 });
-          G.zones.push({ k: 'lava', el: 'fire', col: '#ff6a2a', x: pt.x, y: pt.y, rad: n.rad * 0.95, dps: n.dmg * 0.30, t: n.burn, life: n.burn, tick: 0, rec: n.rec });
+          G.ents.push({ k: 'art', art: 'blastCrack', x: pt.x, y: pt.y, t: -lay, life: n.burn + 0.4, r: n.rad * 0.72 });
+          G.zones.push({ k: 'lava', el: 'fire', col: '#ff6a2a', x: pt.x, y: pt.y, rad: n.rad * 0.62, dps: n.dmg * 0.30, t: n.burn, life: n.burn, tick: 0, rec: n.rec });
         }
         G.shake = Math.max(G.shake, 7); G.hitStop = Math.max(G.hitStop || 0, 0.05); sfx('boom');
       }
@@ -10272,8 +10272,8 @@ function updEnts(dt) {
             t: i * 0.02, life: 0.34 - i * 0.01, w: 4.2 - (i % 3) * 0.5, cur: (i % 2 ? 1 : -1) * 6, al: 1 });
         }
         G.ents.push({ k: 'art', art: 'spaceBurst', x: cx, y: cy, a: n.b, len: n.rad, t: 0, life: 0.6 });
-        G.rings.push({ x: cx, y: cy, t: 0, life: 0.48, rad: n.rad * 1.35, col: '#bfeaff' });
-        G.rings.push({ x: cx, y: cy, t: 0.04, life: 0.34, rad: n.rad * 0.8, col: '#ffffff' });
+        G.rings.push({ x: cx, y: cy, t: 0, life: 0.48, rad: n.rad * 0.62, col: '#bfeaff' });
+        G.rings.push({ x: cx, y: cy, t: 0.04, life: 0.34, rad: n.rad * 0.36, col: '#ffffff' });
         for (const m of G.mons) {
           if (m.dead) continue;
           if (Math.hypot(m.x - cx, m.y - cy) > n.rad + m.r) continue;
@@ -11107,6 +11107,7 @@ function skillTier(id) {
 function fxTier(id) {
   const s = SK[id]; if (!s || G.curOw || !G.p) return 0;
   if (id === 'chronoblade' || id === 'chronorewind' || id === 'slowfield') { G.hitStop = Math.max(G.hitStop || 0, 0.03); G.shake = Math.max(G.shake, 2.5); return 3; }   // 크로노 3종은 시전 함수가 연출을 직접 지휘해요
+  if (id === 'flameslash' || id === 'runeglyph' || id === 'thunderblade' || id === 'icefield') { G.hitStop = Math.max(G.hitStop || 0, 0.02); G.shake = Math.max(G.shake, 1.6); return 3; }   // 마검사 4종도 시전 함수가 직접
   const tier = skillTier(id); if (!tier) return 0;
   const p = G.p, jg = godJ(), col = s.pri && jg ? jg.c : (D.COLS.find(c => c[0] === s.el) || [0, '#b98cff'])[1];
   const offensive = !!(s.dmg || s.aoe || s.boom || s.dps || s.cnt);
@@ -16510,14 +16511,14 @@ ART.blastArc = { raw: 1, d(n, t, fd) {   // 폭렬참 1단계: 초고열 초승�
   const a = n.a || 0, L = n.len || 62, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.06);
   FXQ.ripple(X, Y + q(2), 6, 14 + Math.min(1, n.t / 0.3) * 14, '#ff8a2a', fd * (1 - Math.min(1, n.t / 0.5)) * 0.8, 0.55, '#fff2b0');
   ctx.save(); ctx.translate(X, Y - q(9)); ctx.rotate(a);
-  const Rr = L * 0.86 * k;
-  // 검기: 어두운 주홍 외곽 → 주황 몸통 → 금색 심 → 백색 심 (양끝이 뾰족한 초승달)
-  FXQ.crescent(0, 0, Rr, 1.02, 8.0 * k + 0.8, [['#b32d0a', fd * 0.5, -2.4, 1.9], ['#ff6a12', fd * 0.95, 0, 1], ['#ffc23a', fd * 0.95, 0, 0.4], ['#fff6c8', fd, 0, 0.13]], { prof: 0.8 });
-  // 검기 뒤로 남는 잔광 호
-  FXQ.crescent(0, 0, Rr * 1.03, 1.02, 2.4 * k + 0.4, [['#ff8a2a', fd * 0.35, 0, 1]], { prof: 0.85 });
+  const Rr = L * 0.86 * k, ARC = [];
+  for (let i = 0; i <= 18; i++) { const th = -1.0 + i * (2.0 / 18); ARC.push([Math.cos(th) * Rr, Math.sin(th) * Rr * 1.02]); }
+  // 검기: 어두운 주홍 잔광 → 주황 몸통 → 금색 심 → 백색 심 (양끝이 뾰족한 초승달)
+  FXQ.band(ARC, f => 9.5 * Math.pow(Math.sin(Math.PI * f), 0.8) + 0.3, [[2.0, '#c8300f', fd * 0.16]]);
+  FXQ.band(ARC, f => 4.6 * Math.pow(Math.sin(Math.PI * f), 0.72) + 0.3, [[0, '#ff6a12', fd * 0.92], [0, '#ffc23a', fd * 0.8], [0, '#fff6c8', fd * 0.95]]);
   // 휘날리는 불꽃 물결 두 줄: 호를 따라 흔들리며 번져요
   for (let w = 0; w < 2; w++) {
-    const rr = Rr + 1 + w * 5.5, amp = 4.2 - w * 1.6, pts = [];
+    const rr = Rr + 1 + w * 4.5, amp = 3.6 - w * 1.4, pts = [];
     for (let i = 0; i <= 16; i++) { const th = -1.0 + i * 0.125, fl = Math.sin(t * 24 + i * 1.1 + w * 2) * amp * 0.5; pts.push([Math.cos(th) * (rr + fl), Math.sin(th) * (rr + fl) * 1.02]); }
     FXQ.band(pts, f => (2.6 - w * 0.8) * Math.sin(Math.PI * f) + 0.35, [[0, '#ff4a12', fd * 0.22], [0, w ? '#ffb347' : '#ff7a1a', fd * 0.8], [0, '#fff2c0', fd * 0.5]]);
   }
@@ -16533,9 +16534,9 @@ ART.blastArc = { raw: 1, d(n, t, fd) {   // 폭렬참 1단계: 초고열 초승�
   for (let i = 0; i < 8; i++) { const ph = ((t * 1.5 + i / 8) % 1), th = a + (i - 3.5) * 0.18; FXQ.spark(X + Math.cos(th) * (12 + ph * L * 0.75), Y - q(9) + Math.sin(th) * (9 + ph * L * 0.45) - ph * 12, th + 1.3, 6, 1.1, i % 3 ? '#ff8a2a' : '#fff2c0', fd * (1 - ph) * 0.95); }
 } };
 ART.blastBoom = { raw: 1, d(n, t, fd) {   // 폭렬참 2단계: 볼륨 화염 구름 + 백열 코어 + 이중 충격파
-  const k = Math.min(1, n.t / 0.14), X = AX(n), Y = AY(n), R = 16 * (0.8 + k * 0.5);
-  FXQ.ring(X, Y, R * (1.15 + k * 1.35), R * (0.66 + k * 0.85), '#ff8a2a', 2.2, fd * (1 - k * 0.45) * 0.9);
-  FXQ.ring(X, Y, R * (0.8 + k * 1.0), R * (0.46 + k * 0.62), '#fff2c0', 1.2, fd * (1 - k * 0.35) * 0.95);
+  const k = Math.min(1, n.t / 0.14), X = AX(n), Y = AY(n), R = 9 * (0.8 + k * 0.5);
+  FXQ.ring(X, Y, R * (1.1 + k * 1.1), R * (0.62 + k * 0.7), '#ff8a2a', 1.8, fd * (1 - k * 0.45) * 0.9);
+  FXQ.ring(X, Y, R * (0.75 + k * 0.85), R * (0.44 + k * 0.5), '#fff2c0', 1.0, fd * (1 - k * 0.35) * 0.95);
   for (let i = 0; i < 5; i++) {   // 겹겹 화염 구름
     const ph = (t * 1.4 + i / 5) % 1, a = i * 1.26 + t * 0.8, rr = R * (0.4 + ph * 0.7);
     ctx.globalAlpha = fd * Math.max(0, 0.62 - ph * 0.42);
@@ -16583,8 +16584,8 @@ ART.starGlyph = { g: 1, raw: 1, d(n, t, fd) {   // 룬 각인 1단계: 밤하늘
 } };
 ART.spaceCharge = { raw: 1, d(n, t, fd) {   // 스페이스 임팩트 1단계: 검 끝 푸른 마력 응축 + 집중선 (캐릭터 주변 국소 공간 오라만)
   const a = n.a || 0, X = AX(n), Y = AY(n) - q(10), k = Math.min(1, n.t / 0.4), fade = Math.min(1, Math.max(0, (n.life - n.t) / 0.16));
-  ctx.globalAlpha = 0.3 * fade * k; ctx.fillStyle = 'rgba(8,14,34,.85)';
-  ctx.beginPath(); ctx.ellipse(X, Y + q(5), 16 + k * 5, 12 + k * 3.5, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 0.26 * fade * k; ctx.fillStyle = 'rgba(8,14,34,.85)';
+  ctx.beginPath(); ctx.ellipse(X, Y + q(5), 11 + k * 3, 8.5 + k * 2.5, 0, 0, 6.283); ctx.fill();
   const tx = X + Math.cos(a) * 18, ty = Y + Math.sin(a) * 18;
   for (let i = 0; i < 10; i++) {   // 집중선
     const th = a + Math.PI + (i - 4.5) * 0.26, L2 = (20 + (i % 3) * 9) * (1 - k * 0.55);
@@ -16601,20 +16602,20 @@ ART.spaceRift = { raw: 1, d(n, t, fd) {   // 스페이스 임팩트 2단계: 우
   const a = n.a || 0, L = n.len || 200, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.1);
   ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
   const HW = 6 + k * 3;
-  FXQ.band(FXQ.seg(-L * 0.5 * k, 0, L * 0.5 * k, 0, 10), f => HW * Math.sin(Math.PI * Math.min(1, f * 1.04)) + 0.5,
-    [[1.8, '#3a7ad0', fd * 0.35], [0.8, '#8fe4ff', fd * 0.7], [0.28, '#ffffff', fd]]);
-  FXQ.band(FXQ.seg(-L * 0.47 * k, 0, L * 0.47 * k, 0, 8), f => HW * 0.68 * Math.sin(Math.PI * Math.min(1, f * 1.06)), [[0, '#060a18', fd * 0.92]]);   // 안쪽 우주면
-  for (let i = 0; i < 13; i++) { const f = i / 12, x2 = (-0.44 + f * 0.88) * L * k, yy = Math.sin(t * 6 + i * 2.1) * HW * 0.4; FXQ.star(x2, yy, 1.4 + (i % 3) * 1.1, { a: fd * (0.5 + Math.sin(t * 8 + i) * 0.3), c1: '#ffffff', c2: '#9fd8ff', n: 4, rot: i + t * 2 }); }
-  FXQ.band(FXQ.seg(-L * 0.48 * k, 0, L * 0.48 * k, 0, 10), f => 0.55 * Math.sin(Math.PI * f) + 0.12, [[0, '#ffffff', fd * 0.6]]);   // 백색 심선
+  FXQ.band(FXQ.seg(-L * 0.5 * k, 0, L * 0.5 * k, 0, 10), f => HW * Math.sin(Math.PI * Math.min(1, f * 1.04)) + 0.6,
+    [[2.4, '#59b0ff', fd * 0.4], [1.3, '#9fe4ff', fd * 0.85], [0.5, '#ffffff', fd]]);
+  FXQ.band(FXQ.seg(-L * 0.47 * k, 0, L * 0.47 * k, 0, 8), f => HW * 0.66 * Math.sin(Math.PI * Math.min(1, f * 1.06)), [[0, '#060a18', fd * 0.95]]);   // 안쪽 우주면
+  for (let i = 0; i < 16; i++) { const f = i / 15, x2 = (-0.44 + f * 0.88) * L * k, yy = Math.sin(t * 6 + i * 2.1) * HW * 0.42; FXQ.star(x2, yy, 1.8 + (i % 3) * 1.5, { a: fd * (0.6 + Math.sin(t * 8 + i) * 0.3), c1: '#ffffff', c2: '#9fd8ff', n: 4, rot: i + t * 2 }); }
+  FXQ.band(FXQ.seg(-L * 0.48 * k, 0, L * 0.48 * k, 0, 10), f => 0.7 * Math.sin(Math.PI * f) + 0.14, [[1.4, '#8fe4ff', fd * 0.45], [0, '#ffffff', fd * 0.85]]);   // 백색 심선
   for (let i = 0; i < 9; i++) { const ph = ((t * 1.5 + i / 9) % 1), x2 = (-0.45 + ph * 0.9) * L * k, side = i % 2 ? 1 : -1; FXQ.spark(x2, side * HW * 0.55, side > 0 ? 1.57 : -1.57, 5, 0.9, '#dff4ff', fd * 0.75); }
   ctx.restore();
-  for (let i = 0; i < 3; i++) { const f = 0.2 + i * 0.3, px = X + Math.cos(a) * L * f, py = Y + Math.sin(a) * L * f; FXQ.ring(px, py, 3.4 + i * 0.9, 10 + i * 2.4, '#bfeaff', 1.2, fd * 0.85); FXQ.ring(px, py, 1.7, 5.4 + i * 1.3, '#ffffff', 0.8, fd * 0.7); }
+  for (let i = 0; i < 3; i++) { const f = 0.2 + i * 0.3, px = X + Math.cos(a) * L * f, py = Y + Math.sin(a) * L * f; FXQ.ring(px, py, 2.1 + i * 0.5, 6.5 + i * 1.4, '#bfeaff', 1.1, fd * 0.9); FXQ.ring(px, py, 1.0, 3.4 + i * 0.8, '#ffffff', 0.8, fd * 0.75); }
 } };
 ART.spaceBurst = { raw: 1, d(n, t, fd) {   // 스페이스 임팩트 3단계: 교차 참격 뒤 별빛 십자 + 충격파 + 파편
   const X = AX(n), Y = AY(n), R = n.len || 50, k = Math.min(1, n.t / 0.12);
-  FXQ.ring(X, Y, R * 0.78 * (0.85 + k * 0.45), R * 0.47 * (0.85 + k * 0.45), '#7fd0ff', 2.2, fd * (1 - k * 0.4) * 0.9);
-  FXQ.ring(X, Y, R * 0.5 * (0.9 + k * 0.35), R * 0.3 * (0.9 + k * 0.35), '#ffffff', 1.1, fd * (1 - k * 0.3) * 0.95);
-  FXQ.star(X, Y, R * 0.26 * (0.9 + k * 0.3), { a: fd, c1: '#ffffff', c2: '#9fd8ff', n: 8, rot: t * 4 });
+  FXQ.ring(X, Y, R * 0.36 * (0.85 + k * 0.4), R * 0.22 * (0.85 + k * 0.4), '#7fd0ff', 1.8, fd * (1 - k * 0.4) * 0.9);
+  FXQ.ring(X, Y, R * 0.23 * (0.9 + k * 0.3), R * 0.14 * (0.9 + k * 0.3), '#ffffff', 1.0, fd * (1 - k * 0.3) * 0.95);
+  FXQ.star(X, Y, R * 0.16 * (0.9 + k * 0.3), { a: fd, c1: '#ffffff', c2: '#9fd8ff', n: 8, rot: t * 4 });
   for (let i = 0; i < 20; i++) { const ph = ((t * 1.3 + i / 20) % 1), a = i * 0.314 + t * 0.4; FXQ.shard(X + Math.cos(a) * R * (0.14 + ph * 0.8), Y + Math.sin(a) * R * (0.1 + ph * 0.55), a + 1.2, 6 * (1 - ph * 0.45), 2, i % 3 ? '#bfeaff' : '#ffffff', fd * (1 - ph) * 0.9); }
   for (let i = 0; i < 8; i++) { const ph = ((t * 1.6 + i / 8) % 1), a = i * 0.785; FXQ.spark(X + Math.cos(a) * R * (0.3 + ph * 0.5), Y + Math.sin(a) * R * (0.2 + ph * 0.3), a, 5, 1, '#dff4ff', fd * (1 - ph) * 0.85); }
 } };
