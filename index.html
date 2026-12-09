@@ -21526,17 +21526,28 @@ function sumDrawEnt(n, t) {
   if (n.k === 'catal') {
     const gg = Math.min(1, (n.t || 0) / 0.18) * Math.min(1, ((n.life || 1) - (n.t || 0)) / 0.35) || 0; if (gg <= 0) { ctx.globalAlpha = 1; return; }
     const grow = Math.min(1, (n.t || 0) / 0.4), R2 = (n.rad || 80) * 0.52 * grow;
-    ctx.globalAlpha = gg * 0.6;
-    sumRing(x, y, R2, 0.56, t * 0.5, '#c8e86a', 1.8 * gg, 48);
-    sumRing(x, y, R2 * 0.82, 0.56, -t * 0.7, '#8fbf4a', 1.4 * gg, 40);
-    sumRing(x, y, R2 * 0.42, 0.56, t * 1.1, '#e9ffb0', 1.2 * gg, 28);
-    ctx.globalAlpha = gg * 0.85;
-    for (let i = 0; i < 8; i++) {
-      const a1 = i / 8 * 6.283 + t * 0.3, a2 = a1 + 2.356;
-      ctx.strokeStyle = i % 2 ? '#a8d84a' : '#6f9a34'; ctx.lineWidth = 1.8;
+    // 바닥 어두운 원판(대비)
+    ctx.globalAlpha = gg * 0.42; ell(x, y, R2 * 1.03, R2 * 0.6, 'rgba(22,40,10,.6)');
+    // 이중 고리
+    for (const [rw, col, lw, rot2] of [[1, '#c8e86a', 3, t * 0.5], [0.82, '#8fbf4a', 2, -t * 0.7], [0.42, '#e9ffb0', 1.6, t * 1.1]]) {
+      ctx.globalAlpha = gg; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+      for (let i = 0; i <= 48; i++) { const a = rot2 + i / 48 * 6.283;
+        const px = q(x + Math.cos(a) * R2 * rw - camX), py = q(y + Math.sin(a) * R2 * rw * 0.56 - camY);
+        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = gg;
+    for (let i = 0; i < 8; i++) {   // 8각 테두리(굵게) + 마법진 별
+      const a1 = i / 8 * 6.283 + t * 0.3, a2 = i / 8 * 6.283 + t * 0.3 + 0.785, a3 = a1 + 2.356;
+      ctx.strokeStyle = '#a8d84a'; ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(q(x + Math.cos(a1) * R2 - camX), q(y + Math.sin(a1) * R2 * 0.56 - camY));
       ctx.lineTo(q(x + Math.cos(a2) * R2 - camX), q(y + Math.sin(a2) * R2 * 0.56 - camY)); ctx.stroke();
+      ctx.globalAlpha = gg * 0.7; ctx.strokeStyle = '#e9ffb0'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(q(x + Math.cos(a1) * R2 - camX), q(y + Math.sin(a1) * R2 * 0.56 - camY));
+      ctx.lineTo(q(x + Math.cos(a3) * R2 - camX), q(y + Math.sin(a3) * R2 * 0.56 - camY)); ctx.stroke();
+      ctx.globalAlpha = gg;
     }
     // 8각 촉매 비약 노드(초록 발광 + 기포)
     for (let i = 0; i < 8; i++) {
