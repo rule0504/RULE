@@ -5209,8 +5209,8 @@ const SSK = {
     st: (l, e) => [`${SSK.drone.cnt[l]}기 × ${e.d(SSK.drone.dmg[l])}`, `${SSK.drone.dur[l]}초`, '레이저'] },
   overclock: { n: '과충전', el: '포탑', ic: 'overtune', col: 30, row: 5, eng: 1, rt: 'turret', job2: 'automaton', max: 5, req: ['drone', 2], vl: 28,
     cost: [22, 24, 26, 28, 31], cd: [22, 21, 20, 19, 18], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55],
-    d: '동력로를 과충전해요. 잠시 포탑과 드론의 공격 속도와 피해가 크게 올라가요. (오토마톤 마스터 전용)',
-    st: l => [`${SSK.overclock.dur[l]}초`, `포탑 피해 +${Math.round(SSK.overclock.pow[l] * 100)}%`, '공격 속도 +60%'] },
+    d: '동력로를 과충전해요. 잠시 포탑·드론·메카가 강화되고, 다음에 쓰는 기술 딱 1회가 초강화돼요 — 포탑 전개는 거대 포탑(체력 2배·피해 ×1.65), 호위 드론 편대는 관통 사격 드론 6기, 자폭 드론 편대는 2배 수·피해 ×1.2, 메카 강림은 화력·체력 강화. (오토마톤 마스터 전용)',
+    st: l => [`${SSK.overclock.dur[l]}초 강화`, '다음 기술 1회 초강화', '거대 포탑 · 관통 드론 · 자폭 2배'] },
   mecha: { n: '강철 메카 강림', el: '포탑', ic: 'mechai', col: 30, row: 6, eng: 1, rt: 'turret', job3: 'ironcommander', ult: 1, max: 5, req: ['overclock', 2], vl: 36,
     cost: [58, 62, 66, 70, 74], cd: [34, 33, 32, 31, 30], dmg: [30, 35, 41, 48, 56], dur: [12, 13, 14, 15, 16], volley: [24, 27, 30, 34, 38],
     d: '중장갑 거대 메카가 내려앉아요. 미사일·개틀링·아크 리액터로 적을 갈고, 전 포탑이 다층 빔을 일제 사격해요. (강철 사령관 전용)',
@@ -10736,14 +10736,27 @@ const SUM_CAST = {
   },
   // ── 포탑·메카 ──
   deploy(e, rec) {
-    const s = SK.deploy, sp = spotAt(70), p = G.p, cap = minionCap('turret');
-    const add = Math.max(1, Math.min(s.cnt[e.l], cap));   // 1회 설치 1기
-    // 상한(기본 3기·강철 사령관 4기)에 닿았으면 가장 오래된 포탑 1기를 정확히 회수하고 새 포탑을 반드시 세워요
-    const room = Math.max(0, minionRoom('turret', cap, add));
+    const s = SK.deploy, sp = spotAt(70), p = G.p;
+    const capRaw = (typeof minionCap === 'function') ? minionCap('turret') : 3;
+    const cap = Math.max(1, Number.isFinite(capRaw) ? capRaw : 3);
+    const oc = p.oc ? 1 : 0; if (oc) p.oc = 0;   // 과충전 1회 소모
+    const add = Math.max(1, Math.min(s.cnt[e.l] || 1, cap));   // 1회 설치 1기
+    // 상한(기본 3기·강철 사령관 4기)에 닿았으면 가장 오래된 포탑을 정확히 회수해 자리를 만들고, 새 포탑은 반드시 세워요
+    const isT = n => n.k === 'turret' && isMinion(n) && !n.gone && (n.hp === undefined || n.hp > 0);
+    const list = G.ents.filter(isT).sort((a, b) => (b.t || 0) - (a.t || 0));   // t는 나이 → 큰 것이 가장 오래된 포탑
+    let guard = 0;
+    while (list.length + add > cap && list.length && guard++ < 16) {
+      const old2 = list.shift();
+      old2.hp = 0; old2.gone = 1; old2.life = Math.min(old2.life, (old2.t || 0) + 0.02);
+      burst(old2.x, old2.y - 6, 6, '#9ad0ff', 10, 50, 0.35);
+      word(old2.x, old2.y - 28, '회수', '#9ad0ff');
+    }
+    const room = add;
     for (let i = 0; i < room; i++) {
       const x = sp.x + (i - (room - 1) / 2) * 22, y = sp.y + 4;
-      const n = summonMinion('turret', x, y, { dmg: e.d(s.dmg[e.l]), life: sumLife('turret', s.dur[e.l]), rec, col: '#6fc8ff', sfx: 'thud' });
+      const n = summonMinion('turret', x, y, { dmg: e.d(s.dmg[e.l]) * (oc ? 1.65 : 1), hpMul: oc ? 2 : 1, life: sumLife('turret', s.dur[e.l]) * (oc ? 1.2 : 1), rec, col: oc ? '#fff2b0' : '#6fc8ff', sfx: 'thud' });
       n.arm = 0.35; n.tick = 0.3;
+      if (oc) { n.big = 1.7; n.oc = 1; G.rings.push({ x, y: y - 4, t: 0, life: 0.5, rad: 34, col: '#fff2b0' }); word(x, y - 34, '초강화 포탑!', '#fff2b0'); }
     }
     G.rings.push({ x: sp.x, y: sp.y, t: 0, life: 0.45, rad: 26, col: '#6fc8ff' });
     for (let i = 0; i < 6; i++) G.fx.push({ x: sp.x + (rnd() - 0.5) * 30, y: sp.y, z: 0, vx: (rnd() - 0.5) * 20, vy: -8, vz: 20, col: '#9ad0ff', t: 0, life: 0.4, g: 0 });
@@ -10751,29 +10764,36 @@ const SUM_CAST = {
   },
   drone(e, rec) {
     const s = SK.drone, p = G.p, cap = minionCap('drone');
-    const room = minionRoom('drone', cap, s.cnt[e.l]);
-    for (let i = 0; i < room; i++) { const a = i / Math.max(1, s.cnt[e.l]) * 6.283;
-      const n = summonMinion('drone', p.x + Math.cos(a) * 22, p.y - 18 + Math.sin(a) * 12, { dmg: e.d(s.dmg[e.l]), life: sumLife('drone', s.dur[e.l]), rec, col: '#6fc8ff', sfx: 'zap', slot: i });
-      n.ang = a; n.tick = 0.25; }
-    word(p.x, p.y - 36, '호위 드론!', '#6fc8ff'); sfx('zap');
+    const oc = p.oc ? 1 : 0; if (oc) p.oc = 0;   // 과충전 1회 소모
+    const cntD = oc ? 6 : s.cnt[e.l], eCap = oc ? Math.max(cap, 6) : cap;
+    const room = minionRoom('drone', eCap, cntD);
+    for (let i = 0; i < room; i++) { const a = i / Math.max(1, cntD) * 6.283;
+      const n = summonMinion('drone', p.x + Math.cos(a) * 22, p.y - 18 + Math.sin(a) * 12, { dmg: e.d(s.dmg[e.l]) * (oc ? 1.15 : 1), life: sumLife('drone', s.dur[e.l]), rec, col: oc ? '#fff2b0' : '#6fc8ff', sfx: 'zap', slot: i });
+      n.ang = a; n.tick = 0.25; if (oc) { n.pierce = 1; n.oc = 1; } }
+    word(p.x, p.y - 36, oc ? '관통 드론 6기!' : '호위 드론!', oc ? '#fff2b0' : '#6fc8ff'); sfx('zap');
   },
   overclock(e, rec) {
     const s = SK.overclock, p = G.p; p.ovT = s.dur[e.l]; p.ovP = s.pow[e.l];
+    p.oc = 1; p.ocP = s.pow[e.l];   // 다음 기술 딱 1회를 초강화해요(그 기술을 쓰면 즉시 소모)
     for (const n of G.ents) if (n.k === 'turret' || n.k === 'drone' || n.k === 'mech') { n.hp = n.mhp; n.ov = 1; }
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.55, rad: 40, col: '#6fc8ff' });
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; G.fx.push({ x: p.x + Math.cos(a) * 20, y: p.y - 8 + Math.sin(a) * 12, z: 8, vx: 0, vy: 0, vz: 40, col: i % 2 ? '#6fc8ff' : '#ffffff', t: 0, life: 0.5, g: 0 }); }
-    word(p.x, p.y - 36, '과충전!', '#6fc8ff'); sfx('level');
+    word(p.x, p.y - 36, '과충전!', '#6fc8ff'); word(p.x, p.y - 50, '다음 기술 1회 초강화', '#fff2b0'); sfx('level');
   },
   mecha(e, rec) {
     const s = SK.mecha, p = G.p, sp = spotAt(60); ultFx('mecha', '#8fd4ff');
-    const mn = summonMinion('mech', sp.x, sp.y, { dmg: e.d(s.dmg[e.l]), life: s.dur[e.l], rec, col: '#8fd4ff', sfx: 'boom' });
+    const oc = p.oc ? 1 : 0; if (oc) p.oc = 0;   // 과충전 1회 소모
+    const mn = summonMinion('mech', sp.x, sp.y, { dmg: e.d(s.dmg[e.l]) * (oc ? 1.3 : 1), hpMul: oc ? 1.4 : 1, life: s.dur[e.l], rec, col: oc ? '#fff2b0' : '#8fd4ff', sfx: 'boom' });
+    if (oc) mn.oc = 1;
     mn.tick = 0.5; mn.volley = e.d(s.volley[e.l]); mn.rad = 60; mn.land = 0; mn.dr = 0.15;
     // 전 포탑 다층 빔 일제 사격 (첫 일제 사격)
-    G.ents.push({ k: 'volley', x: sp.x, y: sp.y, t: 0, life: 1.1, dmg: e.d(s.volley[e.l]), rec, n: 0 });
+    G.ents.push({ k: 'volley', x: sp.x, y: sp.y, t: 0, life: 1.1, dmg: e.d(s.volley[e.l]) * (oc ? 1.3 : 1), rec, n: 0 });
     G.shake = Math.max(G.shake, 8); sfx('boom');
   },
   autodrone(e, rec) {
-    const s = SK.autodrone, p = G.p, n0 = s.cnt[e.l], dm = e.d(s.dmg[e.l]);
+    const s = SK.autodrone, p = G.p;
+    const oc = p.oc ? 1 : 0; if (oc) p.oc = 0;   // 과충전 1회 소모
+    const n0 = Math.min(14, s.cnt[e.l] * (oc ? 2 : 1)), dm = e.d(s.dmg[e.l]) * (oc ? 1.2 : 1);
     const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 320).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
     for (let i = 0; i < n0; i++) {
       const a = -0.85 + (n0 > 1 ? i * (1.7 / (n0 - 1)) : 0.85);
@@ -11205,8 +11225,22 @@ function sumEntAI(n, dt, p) {
     n.x = p.x + Math.cos(n.ang) * 30; n.y = p.y - 20 + Math.sin(n.ang) * 13;
     if (tgt && tgt.d < 175 && (n.tick -= dt) <= 0) {
       n.tick = 0.78 / H;
-      G.beams.push({ x0: n.x, y0: n.y - 3, x1: tgt.m.x, y1: tgt.m.y - 6, t: 0, life: 0.09, col: n.ov ? '#ffffff' : '#8fd4ff', w: 1.5 });
-      sumHit(n, tgt.m, n.dmg, { el: 'turret', kb: 6, col: '#8fd4ff' }); burst(tgt.m.x, tgt.m.y - 4, 4, '#bfeaff', 5, 40, 0.22);
+      if (n.pierce) {   // 과충전 관통 사격: 표적 너머 일직선의 적을 모두 꿰뚫어요
+        const ax2 = tgt.m.x - n.x, ay2 = tgt.m.y - (n.y - 3), L2 = Math.hypot(ax2, ay2) || 1, ux = ax2 / L2, uy = ay2 / L2;
+        const ex2 = n.x + ux * (L2 + 110), ey2 = n.y - 3 + uy * (L2 + 110);
+        G.beams.push({ x0: n.x, y0: n.y - 3, x1: ex2, y1: ey2, t: 0, life: 0.1, col: '#fff2b0', w: 1.8 });
+        for (const m of G.mons) {
+          if (m.dead) continue;
+          const px2 = m.x - n.x, py2 = (m.y - 4) - (n.y - 3), pr = px2 * ux + py2 * uy;
+          if (pr < -6 || pr > L2 + 110) continue;
+          if (Math.abs(px2 * uy - py2 * ux) > (m.r || 8) + 5) continue;
+          sumHit(n, m, n.dmg * (m === tgt.m ? 1 : 0.75), { el: 'turret', kb: 6, col: '#fff2b0' });
+          burst(m.x, m.y - 4, 4, '#fff2b0', 5, 40, 0.22);
+        }
+      } else {
+        G.beams.push({ x0: n.x, y0: n.y - 3, x1: tgt.m.x, y1: tgt.m.y - 6, t: 0, life: 0.09, col: n.ov ? '#ffffff' : '#8fd4ff', w: 1.5 });
+        sumHit(n, tgt.m, n.dmg, { el: 'turret', kb: 6, col: '#8fd4ff' }); burst(tgt.m.x, tgt.m.y - 4, 4, '#bfeaff', 5, 40, 0.22);
+      }
     }
     if (rnd() < 0.4) G.fx.push({ x: n.x, y: n.y + 2, z: 6, vx: 0, vy: 0, vz: -10, col: '#6fc8ff', t: 0, life: 0.2, g: 0 });
   } else if (n.k === 'mech') {
@@ -21089,6 +21123,7 @@ function sumDrawEnt(n, t) {
   }
   // ── 포탑 ──
   if (n.k === 'turret') {
+    if (n.big) { const X0 = q(x - camX), Y0 = q(y - camY); ctx.save(); ctx.translate(X0, Y0); ctx.scale(n.big, n.big); ctx.translate(-X0, -Y0); }
     ctx.globalAlpha = 0.32 * fade; shadow(x, y, 10, 3, 0.42); ctx.globalAlpha = fade;
     const ar = Math.min(1, (0.35 - (n.arm || 0)) / 0.35);
     const hh = -6 - ar * 6;
@@ -21100,6 +21135,13 @@ function sumDrawEnt(n, t) {
     F(x + (n.face > 0 ? 1 : -5), y + hh - 4.6, 3.4, 2, '#6fc8ff'); F(x + (n.face > 0 ? 1.6 : -4.4), y + hh - 4.2, 1.2, 1.2, '#ffffff');
     if (n.tick && n.tick < 0.1) { ctx.globalAlpha = 0.9 * fade; F(x + (n.face > 0 ? 11 : -13), y + hh - 1.6, 3, 3, '#fff2b0'); ctx.globalAlpha = fade; }
     if (n.ov) { F(x - 1, y + hh - 10, 1.2, 1.2, '#bfeaff'); F(x + 1.6, y + hh - 12, 1, 1, '#ffffff'); sumRing(x, y - 8, 12, 0.5, t * 2, '#6fc8ff', 0.4 * fade, 16); }
+    if (n.big) {   // 초강화 포탑: 금빛 과충전 코일
+      ctx.globalAlpha = 0.85 * fade;
+      F(x - 7, y + hh - 8.4, 2, 2, '#ffd166'); F(x + 5, y + hh - 8.4, 2, 2, '#ffd166');
+      sumRing(x, y - 6, 15, 0.5, -t * 2.4, '#ffd166', 0.5 * fade, 20);
+      ctx.globalAlpha = fade;
+    }
+    if (n.big) ctx.restore();
     minionBar(n, x, y - 20); return;
   }
   // ── 호위 드론 ──
