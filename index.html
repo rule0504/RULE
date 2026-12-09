@@ -10526,12 +10526,18 @@ function shaOfuda(x, y, ang, len, col, a) {
 function shaChain(x0, y0, x1, y1, col, a, phase) {
   const d = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / d, uy = (y1 - y0) / d;
   const n = Math.max(3, Math.round(d / 5));
-  ctx.save(); ctx.globalAlpha = a == null ? 0.9 : a; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+  const aa = a == null ? 0.9 : a;
+  ctx.save();
+  ctx.globalAlpha = aa * 0.28; ctx.strokeStyle = col; ctx.lineWidth = 6.5;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.globalAlpha = aa; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.globalAlpha = aa * 0.8; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   for (let i = 0; i < n; i++) {
     const f = (i + ((phase || 0) % 1)) / n, cx = x0 + ux * d * f, cy = y0 + uy * d * f;
     const wob = Math.sin(f * 9 + (phase || 0) * 6.283) * 1.4, px = -uy * wob, py = ux * wob;
-    F(cx + px - 1.5, cy + py - 0.8, 3, 1.6, i % 2 ? col : SHC.cream);
+    F(cx + px - 2.2, cy + py - 1.2, 4.4, 2.4, i % 2 ? col : '#ffe0e6');
   }
   ctx.restore(); ctx.globalAlpha = 1;
 }
