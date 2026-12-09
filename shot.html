@@ -343,6 +343,10 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .srow em.no{color:#ff8a96}
 .srow .bt{right:6px;top:2px}
 .sellall{width:100%;margin-bottom:8px}
+.sellrar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.sellrar .btn{flex:1 1 auto;min-width:58px;padding:6px 4px;font-size:11px}
+.sellrow{display:flex;flex-direction:column;gap:6px}
+.sellall.all{background:linear-gradient(#4a2038,#2c1226);color:#ffd0d8}
 .dhint{font-size:12px;color:#a89cc8;text-align:center;padding:4px 0}
 
 /* 0.4: 전직·대장간 */
@@ -10454,6 +10458,24 @@ function sell(ids) {
   if (n) { s.gold += g; sfx('coin'); emit('save'); }
   return { ok: n > 0, g, n };
 }
+// 등급 이하 일괄 판매 · 전체 판매: 장착품·성물/사제복·잠금·더 좋은 장비는 건드리지 않아요
+function sellList(maxRar) {
+  const s = G.save;
+  return s.bag.filter(it => {
+    if (!it || it.lock || it.s === 'relic' || it.s === 'vest' || it.s === 'holy' || it.s === 'rune') return false;   // 성물·사제복·성유물·룬은 팔지 않아요
+    if (maxRar != null && (it.r | 0) > maxRar) return false;
+    try { if (better(it)) return false; } catch (e) { }
+    return true;
+  });
+}
+function sellBulk(maxRar) {
+  const s = G.save, all = sellList(maxRar);
+  const ids = all.map(it => it.id);
+  const holy = all.filter(it => it.s === 'holy' || it.s === 'rune').length, leg = all.filter(it => (it.r | 0) >= 4).length;
+  const up = all.filter(it => { try { return !!better(it); } catch (e) { return false; } }).length;
+  const r = sell(ids);
+  return Object.assign(r, { holy, leg, up, picked: all.length });
+}
 function enhance(ref) {
   const s = G.save, it = ref.slot ? s.eq[ref.slot] : s.bag.find(x => x.id === ref.id);
   if (!it) return { ok: 0, why: '장비가 없어요' };
@@ -11634,7 +11656,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -19041,6 +19063,22 @@ function openShop() {
   G.save.metPipo = 1; store.save();
   $('#panel').hidden = false; renderShop(); pause(); AU.sfx('ui');
 }
+// 등급 일괄 판매 / 전체 판매 — 고가(전설·성유물·룬)가 섞이면 한 번 확인해요
+function wbDoSell(list, mode) {
+  const s = G.save;
+  if (!list.length) { toast('팔 장비가 없어요', 1400); return; }
+  const gold = list.reduce((a, it) => a + IT.sellPrice(it), 0);
+  const risky = list.filter(it => (it.r | 0) >= 4);
+  const go = () => {
+    const r = GM.sellBulk(mode === 'all' ? null : (s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)));
+    if (r.ok) { toast(`🪙 ${r.n}개를 팔아 <b class="gold">+${r.g.toLocaleString()}골드</b>`, 2000); shopLine = mode === 'all' ? '가방을 싹 비웠구나! 다음에 또 모아 와.' : '와, 많이도 모았네! 다 사 줄게.'; AU.sfx('coin'); }
+    else toast('팔 장비가 없어요', 1400);
+    pick2 = null; store.save(); renderShop();
+  };
+  if (!risky.length) { go(); return; }
+  const names = risky.slice(0, 3).map(it => `<b style="color:${IT.color(it)}">${esc(IT.name(it))}</b>`).join(', ') + (risky.length > 3 ? ` 외 ${risky.length - 3}개` : '');
+  dlg({ who: '🪙 정말 팔까요?', text: `${mode === 'all' ? '가방의 장비를 전부' : `${IT.RAR[Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : s.opt.sellRar))].n} 이하 장비 ${list.length}개를`} 팔면 <b class="gold">+${gold.toLocaleString()}골드</b>를 받아요.<br><span class="muted">귀한 장비가 섞여 있어요: ${names}</span>`, btns: [{ t: `팔기 · 🪙 +${gold.toLocaleString()}`, pri: 1, cb: go }, { t: '그만두기' }] });
+}
 function renderShop() {
   const s = G.save, sh = GM.shop();
   let h = `<div class="ph"><img class="npc" src="${face('pipo', 0)}" alt=""><b>피포의 노점</b><span class="gch">🪙 <b>${s.gold}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
@@ -19058,8 +19096,16 @@ function renderShop() {
     { const A = store.acct(); if (A.slots < SLOT_MAX) { const pr = SLOT_PRICE[A.slots - SLOT_BASE]; h += `<div class="pb2"><span style="font-size:26px;width:36px;text-align:center">📜</span><div><b>캐릭터 칸 늘리기</b><small>새 캐릭터를 하나 더 만들 수 있어요 · 지금 ${A.slots}칸</small></div><button class="btn sm" data-slotbuy="1"${A.gold < pr ? ' disabled' : ''}>🪙 ${pr}</button></div>`; } }
     h += `<div class="lab2">장비 <small>· 던전에 다녀오면 새 물건이 들어와요</small></div>`;    h += sh.items.length ? `<div class="slist">${sh.items.map((it, i) => `<button class="srow${pick2 && pick2.from === 'shop' && pick2.i === i ? ' sel' : ''}" data-buy="${i}" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><small>${IT.RAR[it.r].n} ${IT.SLOT_N[it.s]} · Lv ${it.L} · ${IT.lines(it)[0]}</small></div><em class="${s.gold >= IT.price(it) ? '' : 'no'}">🪙 ${IT.price(it)}</em>${better(it) ? '<i class="bt">▲</i>' : ''}</button>`).join('')}</div>` : '<div class="note">다 팔렸어요! 던전에 다녀오면 새 물건이 들어와요.</div>';
   } else {
-    const junk = s.bag.filter(it => it.r <= 1 && !better(it));
-    h += junk.length ? `<button class="btn sellall" data-sellall="1">일반·고급 ${junk.length}개 한꺼번에 팔기 · 🪙 +${junk.reduce((a, it) => a + IT.sellPrice(it), 0)}</button>` : '';
+    const mx = Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)));
+    const list = GM.sellList(mx), gold = list.reduce((a, it) => a + IT.sellPrice(it), 0);
+    const allList = GM.sellList(null), allGold = allList.reduce((a, it) => a + IT.sellPrice(it), 0);
+    h += `<div class="lab2">팔 등급 <small>· 이 등급 이하만 골라 팔아요</small></div>
+      <div class="sellrar">${IT.RAR.map((R2, i) => `<button class="btn sm${i === mx ? ' pri' : ''}" data-sellrar="${i}">${R2.n}${i === 4 ? '까지' : ' 이하'}</button>`).join('')}</div>
+      <div class="sellrow">
+        <button class="btn sellall" data-sellbulk="1"${list.length ? '' : ' disabled'}>${IT.RAR[mx].n}${mx === 4 ? '까지' : ' 이하'} ${list.length}개 팔기 · 🪙 +${gold.toLocaleString()}</button>
+        <button class="btn sellall all" data-sellall="1"${allList.length ? '' : ' disabled'}>전체 판매 ${allList.length}개 · 🪙 +${allGold.toLocaleString()}</button>
+      </div>
+      <div class="muted" style="font-size:10.5px;line-height:1.4;margin:-2px 0 8px">장착 중인 장비·지금보다 좋은 장비·성물·사제복·성유물·룬·잠금 장비는 팔지 않아요 · 전설이 섞이면 한 번 더 물어봐요</div>`;
     h += s.bag.length ? grid(true) : '<div class="note">가방이 비어 있어요. 던전 상자에서 장비를 모아 와요!</div>';
   }
   h += `<div class="detail">${shopDetail()}</div>`;
@@ -19093,7 +19139,9 @@ $('#panel').addEventListener('click', e => {
   if (d.tipsel != null) { const k = d.tipsel || null, r = GM.setTip(k); if (!r.ok) toast(r.why || ''); else toast(k ? `🪶 <b>${D.TIPS[k].n}</b>을(를) 사격에 실어요` : '🪶 화살촉을 끼지 않아요', 1800); store.save(); rer(); return; }
   if (d.dobuy != null) { const r = GM.buy(+d.dobuy); if (r.ok) { toast(`🛒 <b style="color:${IT.color(r.it)}">${esc(IT.name(r.it))}</b>를 샀어요! 가방에 넣었어요`, 2000); shopLine = '거래 고마워! 바로 껴 봐, 가방에 들어 있어.'; pick2 = { from: 'bag', id: r.it.id }; } else toast(r.why); store.save(); rer(); return; }
   if (d.sell) { const r = GM.sell(+d.sell); if (r.ok) { toast(`🪙 +${r.g}골드`, 1200); shopLine = '좋아, 잘 받았어!'; } pick2 = null; store.save(); rer(); return; }
-  if (d.sellall) { const ids = s.bag.filter(it => it.r <= 1 && !better(it)).map(it => it.id); const r = GM.sell(ids); if (r.ok) { toast(`🪙 ${r.n}개 팔아서 +${r.g}골드`, 1600); shopLine = '와, 많이도 모았네! 다 사 줄게.'; } pick2 = null; store.save(); rer(); return; }
+  if (d.sellrar != null) { s.opt.sellRar = Math.max(0, Math.min(4, +d.sellrar | 0)); store.save(); rer(); return; }
+  if (d.sellbulk) { wbDoSell(GM.sellList(Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)))), 'grade'); return; }
+  if (d.sellall) { wbDoSell(GM.sellList(null), 'all'); return; }
 });
 
 // ---------- 의상실(실비) ----------
@@ -20552,9 +20600,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       if (ph >= 3) { m.hp = m.mhp * 0.24; m.wbShield = 0; }
       m.aggro = 1; m.wb1 = 0; m.wb2 = 0.4; m.wb3 = 0.8;
       for (let i = 0; i < 26; i++) { G.p.hp = 1e9; G.p.inv = 9; GM.update(1 / 60); }
-      m.wb1 = 0.2; m.wb2 = 0.5;
+      m.wb1 = 0.2; m.wb2 = 0.5; m.wb3 = 0.9;
       for (let i = 0; i < 6; i++) { G.p.inv = 9; GM.update(1 / 60); }
-      G.paused = true;
+      G.paused = false;
       return { k: m.k, ph: m.wbPh, hp: m.hp / m.mhp, hz: G.hz.length, beams: G.beams.length, fx: G.fx.length, shots: G.shots.length };
     },
     portal() {
