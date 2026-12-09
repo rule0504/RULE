@@ -28259,7 +28259,7 @@ window.__cap = {
   /* 도시 전경: 게임이 미리 그려 둔 땅 + 실제 오브젝트 그림을 한 장으로 합쳐요 */
   city() {
     const R = window.__rpg, G = R.G, D = R.D, m = G.map;
-    const s = 1.30, W = Math.round(m.w * 16 * s), H = Math.round(m.h * 16 * s) + 96;
+    const s = 1.55, W = Math.round(m.w * 16 * s), H = Math.round(m.h * 16 * s) + 96;
     const c = document.createElement('canvas'); c.id = 'cityshot'; c.width = W; c.height = H;
     c.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;background:#0e0d18';
     document.body.appendChild(c);
@@ -28270,7 +28270,7 @@ window.__cap = {
     const objs = m.objs.slice().sort((a, b) => a.y - b.y);
     for (const o of objs) {
       const img = o.img; if (!img) continue;
-      const iw = img.width, ih = img.height;
+      const iw = img.width / 2, ih = img.height / 2;
       x.drawImage(img, (o.x - iw / 2) * s, 96 + (o.y - ih) * s, iw * s, ih * s);
     }
     // 성문·망루·석상 빛무리
@@ -28282,7 +28282,7 @@ window.__cap = {
     }
     // 이름표(대성당·전당·왕성)
     x.font = 'bold 13px Galmuri11, sans-serif'; x.textAlign = 'center';
-    const tag = (tx, ty, t, col) => { x.font = 'bold 13px Galmuri11, sans-serif'; const w2 = x.measureText(t).width + 10; x.fillStyle = 'rgba(12,10,22,.78)'; x.fillRect(tx * s - w2 / 2, 96 + ty * s - 6, w2, 17); x.strokeStyle = col; x.lineWidth = 1; x.strokeRect(tx * s - w2 / 2, 96 + ty * s - 6, w2, 17); x.fillStyle = '#fff6d0'; x.fillText(t, tx * s, 96 + ty * s + 7); };
+    const tag = (tx, ty, t, col) => { x.font = 'bold 14px Galmuri11, sans-serif'; const X2 = tx * 16 * s, Y2 = 96 + ty * 16 * s; const w2 = x.measureText(t).width + 12; x.fillStyle = 'rgba(12,10,22,.82)'; x.fillRect(X2 - w2 / 2, Y2 - 8, w2, 19); x.strokeStyle = col; x.lineWidth = 1; x.strokeRect(X2 - w2 / 2, Y2 - 8, w2, 19); x.fillStyle = '#fff6d0'; x.fillText(t, X2, Y2 + 7); };
     tag(32, 11.5, '👑 중앙 왕성', '#e8c060');
     const GODS = [['aurela', 26.5, 3.6], ['asteron', 40.5, 3.6], ['lyra', 51.5, 10.6], ['veratia', 54.5, 14.6], ['tana', 51.5, 28.6], ['ursa', 38.5, 35.6], ['sargas', 26.5, 35.6], ['pesta', 16.5, 28.6], ['nahgar', 11.5, 14.6]];
     for (const [g, tx, ty] of GODS) tag(tx, ty, D.GODS[g].n + ' 대성당', D.GODS[g].c);
