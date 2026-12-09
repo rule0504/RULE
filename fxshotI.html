@@ -16607,9 +16607,13 @@ ART.spaceRift = { raw: 1, d(n, t, fd) {   // 스페이스 임팩트 2단계: 우
   const a = n.a || 0, L = n.len || 200, X = AX(n), Y = AY(n), k = Math.min(1, n.t / 0.1);
   ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
   const HW = 6 + k * 3;
-  FXQ.band(FXQ.seg(-L * 0.5 * k, 0, L * 0.5 * k, 0, 10), f => HW * Math.sin(Math.PI * Math.min(1, f * 1.04)) + 0.6,
-    [[2.4, '#59b0ff', fd * 0.4], [1.3, '#9fe4ff', fd * 0.85], [0.5, '#ffffff', fd]]);
-  FXQ.band(FXQ.seg(-L * 0.47 * k, 0, L * 0.47 * k, 0, 8), f => HW * 0.66 * Math.sin(Math.PI * Math.min(1, f * 1.06)), [[0, '#070c1e', fd * 0.95]]);   // 안쪽 우주면
+  FXQ.band(FXQ.seg(-L * 0.5 * k, 0, L * 0.5 * k, 0, 10), f => (HW + 3.2) * Math.sin(Math.PI * Math.min(1, f * 1.04)) + 0.8, [[1.6, '#3a8ae0', fd * 0.22]]);   // 바깥 푸른 잔광
+  FXQ.band(FXQ.seg(-L * 0.47 * k, 0, L * 0.47 * k, 0, 8), f => HW * 0.62 * Math.sin(Math.PI * Math.min(1, f * 1.06)), [[0, '#070c1e', fd * 0.95]]);   // 안쪽 우주면
+  for (const sg of [-1, 1]) {   // 균열 경계를 따라 빛나는 선
+    const edge = [];
+    for (let i = 0; i <= 10; i++) { const f = i / 10, x2 = (-0.5 + f) * L * k, hw2 = HW * Math.sin(Math.PI * Math.min(1, f * 1.04)); edge.push([x2, sg * hw2]); }
+    FXQ.band(edge, f => 1.1, [[0.8, '#59b0ff', fd * 0.4], [0, '#cfefff', fd * 0.95]]);
+  }
   for (let nb = 0; nb < 4; nb++) {   // 성운: 균열 안쪽의 옅은 보라·청록 얼룩
     const f = 0.14 + nb * 0.24, cx2 = (-0.46 + f * 0.92) * L * k, cy2 = Math.sin(nb * 2.1) * HW * 0.22, rr = HW * (0.32 + (nb % 2) * 0.16);
     ctx.globalAlpha = fd * 0.3; ctx.fillStyle = nb % 2 ? '#3a2a8a' : '#1a5a9a';
@@ -16619,7 +16623,7 @@ ART.spaceRift = { raw: 1, d(n, t, fd) {   // 스페이스 임팩트 2단계: 우
   FXQ.band(FXQ.seg(-L * 0.48 * k, 0, L * 0.48 * k, 0, 10), f => 0.7 * Math.sin(Math.PI * f) + 0.14, [[1.4, '#8fe4ff', fd * 0.45], [0, '#ffffff', fd * 0.85]]);   // 백색 심선
   for (let i = 0; i < 9; i++) { const ph = ((t * 1.5 + i / 9) % 1), x2 = (-0.45 + ph * 0.9) * L * k, side = i % 2 ? 1 : -1; FXQ.spark(x2, side * HW * 0.55, side > 0 ? 1.57 : -1.57, 5, 0.9, '#dff4ff', fd * 0.75); }
   ctx.restore();
-  for (let i = 0; i < 3; i++) { const f = 0.2 + i * 0.3, px = X + Math.cos(a) * L * f, py = Y + Math.sin(a) * L * f; FXQ.ring(px, py, 2.1 + i * 0.5, 6.5 + i * 1.4, '#bfeaff', 1.1, fd * 0.9); FXQ.ring(px, py, 1.0, 3.4 + i * 0.8, '#ffffff', 0.8, fd * 0.75); }
+  for (let i = 0; i < 3; i++) { const f = 0.2 + i * 0.3, px = X + Math.cos(a) * L * f, py = Y + Math.sin(a) * L * f; FXQ.ring(px, py, 1.8 + i * 0.4, 6 + i * 1.3, '#9fe4ff', 1.4, fd * 0.95); FXQ.ring(px, py, 0.8, 3.2 + i * 0.7, '#ffffff', 0.9, fd * 0.9); }
 } };
 ART.spaceBurst = { raw: 1, d(n, t, fd) {   // 스페이스 임팩트 3단계: 교차 참격 뒤 별빛 십자 + 충격파 + 파편
   const X = AX(n), Y = AY(n), R = n.len || 50, k = Math.min(1, n.t / 0.12);
