@@ -24970,7 +24970,7 @@ function drawRest4(n, t) {
     ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.5);
     for (let k = 3; k >= 1; k--) {
       const rad = rr * (0.35 + k * 0.24);
-      ctx.globalAlpha = fade * (0.16 + k * 0.06); ctx.fillStyle = k === 3 ? '#ff8a2a' : k === 2 ? '#c8401a' : '#5a1a08';
+      ctx.globalAlpha = fade * (0.07 + k * 0.045); ctx.fillStyle = k === 3 ? '#ff8a2a' : k === 2 ? '#c8401a' : '#5a1a08';
       ctx.beginPath();
       for (let i = 0; i <= 44; i++) { const ang = i / 44 * 6.283, wob = 1 + Math.sin(ang * 5 + T * 4 + k) * 0.05; const px = Math.cos(ang) * rad * wob, py = Math.sin(ang) * rad * wob; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
       ctx.closePath(); ctx.fill();
@@ -24981,7 +24981,7 @@ function drawRest4(n, t) {
     for (let i = 0; i < 5; i++) {
       const ang0 = i * 1.257 + T * 0.5, pts = [];
       for (let k = 0; k <= 8; k++) { const ang = ang0 + k * 0.24, rad = rr * (0.85 + 0.06 * Math.sin(T * 4 + k)); pts.push([X + Math.cos(ang) * rad, Y + Math.sin(ang) * rad * 0.5 - R * 0.1 * Math.sin(k / 8 * 3.14)]); }
-      FXQ.band(pts, f => R * 0.13 * (0.35 + 0.9 * Math.sin(f * 3.14)), [[3.4, '#c8401a', fade * 0.5], [1.6, '#ff8a2a', fade * 0.85], [0.55, '#fff2b0', fade * 0.9]]);
+      FXQ.band(pts, f => R * 0.075 * (0.3 + 1.0 * Math.sin(f * 3.14)), [[2.8, '#c8401a', fade * 0.45], [1.3, '#ff8a2a', fade * 0.9], [0.4, '#ffd166', fade * 0.8]]);
     }
     // 솟는 불기둥
     for (let i = 0; i < 12; i++) {
@@ -24989,7 +24989,7 @@ function drawRest4(n, t) {
       const px = X + Math.cos(ang) * d, py = Y + Math.sin(ang) * d * 0.5;
       const h = R * 0.26 * (0.4 + 0.6 * Math.abs(Math.sin(T * 8 + i * 1.7)));
       if (h < 2) continue;
-      FXQ.band([[px, py], [px - R * 0.02, py - h * 0.5], [px + R * 0.02, py - h]], f => R * 0.07 * (1 - f * 0.7), [[2.6, '#ff6a1a', fade * 0.6], [0.9, '#ffd166', fade * 0.85], [0.3, '#ffffff', fade * 0.5]]);
+      FXQ.band([[px, py], [px - R * 0.02, py - h * 0.5], [px + R * 0.02, py - h]], f => R * 0.045 * (1 - f * 0.7), [[2.2, '#ff6a1a', fade * 0.6], [0.8, '#ffd166', fade * 0.9], [0.25, '#fff2b0', fade * 0.6]]);
     }
     for (let i = 0; i < 18; i++) { const ang = i * 0.349 + T * 0.7, rr2 = rr * (0.3 + ((i * 0.13 + T * 0.4) % 1) * 0.85); FXQ.spark(X + Math.cos(ang) * rr2, Y - ((T * 90 + i * 21) % 150), -1.57, R * 0.09, 0.8, i % 3 ? '#ff8a2a' : '#fff2b0', fade * 0.55); }
     rest4Shock(X, Y, rr * 1.02, '#ff8a2a', fade * 0.5, 0.5);
@@ -25011,7 +25011,7 @@ function drawRest4(n, t) {
     rest4Shock(X, Y, R * (0.6 + ((T * 1.4) % 1) * 0.8), col, fade * 0.55);
   } else if (art === 'm4berg') {                  // 거대 빙산 붕괴
     const rise = Math.min(1, Math.max(0, T / 0.85)), sink = T > 1.0 ? Math.min(1, (T - 1.0) / 0.6) : 0;
-    const h = R * 1.85 * rise * (1 - sink * 0.5), base = Y + R * 0.05;
+    const h = R * 1.55 * rise * (1 - sink * 0.5), base = Y + R * 0.05;
     FXQ.glow(X, base - h * 0.4, R * 1.1, '#bfeaff', fade * 0.35);
     const OUT2 = [[X - R * 0.82, base], [X - R * 0.52, base - h * 0.42], [X - R * 0.24, base - h * 0.78], [X - R * 0.02, base - h], [X + R * 0.28, base - h * 0.7], [X + R * 0.54, base - h * 0.36], [X + R * 0.78, base]];
     r4poly(OUT2, '#1a4a6e', fade * 0.95);
@@ -25021,11 +25021,11 @@ function drawRest4(n, t) {
     r4poly([[X + R * 0.28, base - h * 0.7], [X - R * 0.02, base - h], [X + R * 0.08, base - h * 0.52]], '#eaf8ff', fade * 0.8);
     r4poly([[X - R * 0.24, base - h * 0.78], [X - R * 0.02, base - h], [X - R * 0.12, base - h * 0.86]], '#ffffff', fade * 0.9);
     // 윤곽·면 갈라진 결
-    ctx.globalAlpha = fade * 0.85; ctx.strokeStyle = '#eaf8ff'; ctx.lineWidth = 1.4; ctx.beginPath();
+    ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#eaf8ff'; ctx.lineWidth = 2; ctx.beginPath();
     OUT2.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
     for (const [x0, y0, x1, y1] of [[-0.24, 0.78, 0.08, 0.52], [0.28, 0.7, -0.02, 1], [-0.52, 0.42, -0.06, 0.0], [0.28, 0.7, 0.54, 0.36]]) r4line(X + R * x0, base - h * y0, X + R * x1, base - h * y1, '#bfeaff', 0.9, fade * 0.5);
     for (let i = 0; i < 5; i++) { const yy = base - h * (0.2 + i * 0.15); r4line(X - R * 0.42 + i * R * 0.1, yy, X - R * 0.2 + i * R * 0.14, yy - h * 0.1, '#ffffff', 0.8, fade * 0.35); }
-    for (let i = 0; i < 8; i++) { const ang = i * 0.9 + T * 0.7, d = R * (0.45 + 0.4 * Math.abs(Math.sin(T * 3 + i))); FXQ.shard(X + Math.cos(ang) * d, base - h * 0.42 + Math.sin(ang) * d * 0.45, ang, R * 0.14, R * 0.05, i % 2 ? '#ffffff' : '#bfeaff', fade * 0.75); }
+    for (let i = 0; i < 14; i++) { const ang = i * 0.55 + T * 0.7, d = R * (0.4 + 0.5 * Math.abs(Math.sin(T * 3 + i))); FXQ.shard(X + Math.cos(ang) * d, base - h * 0.42 + Math.sin(ang) * d * 0.45, ang, R * 0.14, R * 0.05, i % 2 ? '#ffffff' : '#bfeaff', fade * 0.8); if (i % 3 === 0) FXQ.spark(X + Math.cos(ang) * d, base - h * 0.42 + Math.sin(ang) * d * 0.45, ang, R * 0.12, 0.9, '#ffffff', fade * 0.6); }
     if (sink > 0) {
       rest4Shock(X, Y, R * (0.75 + sink * 1.2), '#bfeaff', fade * (1 - sink) * 0.9);
       for (let i = 0; i < 4; i++) FXQ.ring(X, Y, R * (0.3 + i * 0.2 + sink * 0.2), R * (0.18 + i * 0.1), '#eaf8ff', 1.1, fade * (1 - sink) * 0.6);
