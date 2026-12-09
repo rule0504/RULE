@@ -105,6 +105,13 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .sk.empty{opacity:.3}
 .sk .cost{position:absolute;right:2px;bottom:-2px;font-size:10px;font-weight:700;color:#7fd0ff;text-shadow:1px 1px 0 #0d0a14,-1px -1px 0 #0d0a14,1px -1px 0 #0d0a14,-1px 1px 0 #0d0a14;pointer-events:none}
 .sk .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(10,6,20,.72) var(--cd,0deg),transparent 0);pointer-events:none}
+.sk .stk{display:none}
+.sk.stack .stk{display:block;position:absolute;right:-4px;top:-6px;min-width:15px;padding:0 2px;height:15px;line-height:14px;border-radius:8px;border:1.5px solid #0d0a14;background:#1b2b48;color:#ffd166;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;pointer-events:none;box-shadow:0 0 0 1px rgba(111,200,255,.35) inset;text-shadow:1px 1px 0 #0d0a14}
+.sk.stack .stk.zero{color:#8f8aa8;background:#241d33;box-shadow:none}
+.sk .chg{display:none}
+.sk.stack .chg{display:block;position:absolute;left:3px;right:3px;bottom:2px;height:3px;border-radius:2px;background:rgba(13,10,20,.8);overflow:hidden;pointer-events:none}
+.sk.stack .chg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6fc8,#8fd4ff)}
+.sk.stack .cost{bottom:4px}
 .sk.down{transform:scale(.93);box-shadow:inset 0 0 0 2px #ffd166}
 .sk.nomp img{filter:grayscale(1) brightness(.7)}
 .sk.nomp{box-shadow:inset 0 0 0 2px #e8404f}
@@ -1319,7 +1326,307 @@ const ICONS = {
     p.disc(8, 11, 2.6, '#7fd0ff'); p.set(7, 10, '#ffffff'); p.set(9, 10, '#ffffff');
     for (let i = 0; i < 4; i++) p.set(1 + i * 2, 14, i % 2 ? '#ffd166' : '#c86aff'); p.outline(OUT);
   },
-  wyrmshot(p) { p.rect(2, 5, 9, 3, '#9aa0b0'); p.rect(2, 5, 9, 1, '#d8dce4'); p.rect(11, 4, 2, 5, '#ffd166'); p.set(13, 6, '#ffffff'); p.rect(0, 5, 2, 3, '#9be07a'); for (const [x, y] of [[10, 12], [12, 13], [8, 14], [13, 10]]) p.set(x, y, '#ff8a2a'); p.set(11, 12, '#ffd166'); p.set(6, 3, '#bff5dc'); p.set(6, 10, '#bff5dc'); p.outline(OUT); }
+  wyrmshot(p) { p.rect(2, 5, 9, 3, '#9aa0b0'); p.rect(2, 5, 9, 1, '#d8dce4'); p.rect(11, 4, 2, 5, '#ffd166'); p.set(13, 6, '#ffffff'); p.rect(0, 5, 2, 3, '#9be07a'); for (const [x, y] of [[10, 12], [12, 13], [8, 14], [13, 10]]) p.set(x, y, '#ff8a2a'); p.set(11, 12, '#ffd166'); p.set(6, 3, '#bff5dc'); p.set(6, 10, '#bff5dc'); p.outline(OUT); },
+  // ---------- 전 직업 스킬 아이콘 100% 고유화(중복 0) ----------
+  kamidrone(p) {   // 자폭 드론: 프로펠러 + 발광 코어 + 폭심
+    p.rect(2, 2, 12, 1, '#9ad0ff'); p.rect(2, 1, 3, 1, '#ffffff'); p.rect(11, 1, 3, 1, '#ffffff');
+    p.rect(7, 3, 2, 2, '#6fc8ff'); p.rect(5, 5, 6, 5, '#2f4a6a'); p.rect(6, 6, 4, 3, '#8fd4ff'); p.set(7, 7, '#ffffff'); p.set(8, 7, '#ffffff');
+    p.rect(3, 6, 2, 1, '#5a7a99'); p.rect(11, 6, 2, 1, '#5a7a99');
+    p.set(4, 12, '#ff7a3a'); p.set(11, 12, '#ffd166'); p.set(8, 13, '#ff5a2a'); p.set(6, 11, '#e2462c'); p.set(9, 11, '#e2462c');
+    p.outline(OUT);
+  },
+  carpet(p) {   // 융단 폭격: 사선 미사일 + 겹쳐 뭉친 폭발 고리
+    for (const [x, y] of [[2, 1], [6, 0], [10, 2]]) { p.line(x, y, x + 3, y + 6, '#d8dce4'); p.set(x + 1, y, '#ffffff'); p.set(x + 3, y + 6, '#ffd166'); }
+    p.ell(8, 11, 6.4, 2.6, '#5a2a12'); p.ell(8, 11, 4.6, 1.8, '#ff9a4a');
+    p.disc(4, 10, 2.4, '#ff8a2a'); p.disc(12, 10, 2.4, '#ff8a2a'); p.disc(8, 12, 2.2, '#ffd166');
+    p.set(4, 9, '#fff2b0'); p.set(12, 9, '#fff2b0'); p.set(8, 11, '#ffffff');
+    p.outline(OUT);
+  },
+  catalyst(p) {   // 촉매 연금진: 8각 별 + 비약 + 초록 기폭
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; p.set(Math.round(8 + Math.cos(a) * 6), Math.round(8 + Math.sin(a) * 6), '#c8e86a'); p.line(Math.round(8 + Math.cos(a) * 2.4), Math.round(8 + Math.sin(a) * 2.4), Math.round(8 + Math.cos(a + 0.785) * 6), Math.round(8 + Math.sin(a + 0.785) * 6), '#8fbf4a'); }
+    p.rect(7, 4, 2, 3, '#e9ffb0'); p.disc(8, 10, 2.2, '#c8e86a'); p.set(8, 9, '#ffffff');
+    p.set(2, 3, '#e9ffb0'); p.set(13, 4, '#e9ffb0'); p.set(3, 13, '#8fbf4a'); p.set(12, 12, '#8fbf4a');
+    p.outline(OUT);
+  },
+  ovcharge(p) {   // 과충전(사격): 활 + 감긴 전류
+    p.line(2, 13, 8, 4, '#c8a040'); p.line(3, 13, 9, 4, '#e8c86a'); p.line(8, 4, 13, 8, '#c8a040'); p.line(2, 13, 13, 8, '#8a6a3a');
+    p.line(5, 5, 9, 9, '#ffe14a'); p.line(9, 9, 6, 11, '#fff6b0'); p.line(9, 5, 12, 8, '#ffe14a');
+    p.set(4, 3, '#ffffff'); p.set(12, 12, '#ffe14a'); p.outline(OUT);
+  },
+  taccel(p) {   // 타임 액셀: 시계 + 속도선
+    p.disc(8, 8, 5.4, '#2a3a5a'); p.disc(8, 8, 4.2, '#5a7ab0'); p.rect(7, 3, 1, 5, '#e9f2ff'); p.rect(8, 7, 4, 1, '#e9f2ff'); p.set(8, 8, '#ffffff');
+    for (let i = 0; i < 3; i++) p.line(13, 6 + i * 2, 15, 6 + i * 2, '#bfeaff'); p.outline(OUT);
+  },
+  crewind(p) {   // 크로노 리와인드: 시계 + 되감는 화살표
+    p.disc(8, 8, 5.4, '#2e2a4a'); p.disc(8, 8, 4.2, '#7a6ac8'); p.rect(7, 4, 1, 4, '#e9e6ff'); p.rect(5, 8, 3, 1, '#e9e6ff');
+    for (let a = 0.6; a < 4.2; a += 0.5) p.set(Math.round(8 + Math.cos(a) * 6.4), Math.round(8 + Math.sin(a) * 6.4), '#c8b0ff');
+    p.set(2, 6, '#ffffff'); p.set(3, 5, '#ffffff'); p.outline(OUT);
+  },
+  tlapse(p) {   // 타임 랩스: 모래시계 + 겹친 잔상
+    p.rect(4, 1, 8, 1, '#c8b0ff'); p.rect(4, 14, 8, 1, '#c8b0ff'); p.line(5, 2, 10, 8, '#8a8ab8'); p.line(10, 2, 5, 8, '#8a8ab8'); p.line(5, 14, 10, 8, '#8a8ab8'); p.line(10, 14, 5, 8, '#8a8ab8');
+    p.rect(7, 6, 2, 3, '#ffe08a'); p.rect(6, 12, 4, 2, '#ffe08a'); p.set(2, 5, '#bfeaff'); p.set(13, 10, '#bfeaff'); p.outline(OUT);
+  },
+  pstep(p) {   // 환영 스텝: 잔상 발자국
+    for (let i = 0; i < 3; i++) { const x = 3 + i * 4; p.rect(x, 9 - i * 2, 2, 3, '#b48ae8'); p.rect(x + 2, 6 - i * 2, 2, 2, '#e6d6ff'); }
+    p.line(7, 6, 13, 2, '#e6d6ff'); p.line(7, 7, 12, 3, '#b48ae8'); p.outline(OUT);
+  },
+  rstep(p) {   // 리프트 스탭: 찢어진 균열 사이로 한 걸음
+    p.line(3, 15, 5, 9, '#b48ae8'); p.line(5, 9, 4, 5, '#e6d6ff'); p.line(4, 5, 7, 1, '#b48ae8');
+    p.line(12, 15, 11, 10, '#b48ae8'); p.line(11, 10, 12, 6, '#e6d6ff'); p.line(12, 6, 10, 2, '#b48ae8');
+    p.rect(7, 7, 2, 2, '#ffffff'); p.set(8, 10, '#e6d6ff'); p.outline(OUT);
+  },
+  postep(p) {   // 포탈 스텝: 열린 포탈 + 안쪽 빛
+    p.ell(8, 8, 6, 4.6, (x, y, dx, dy) => (dx * dx + dy * dy > 0.55 ? '#8a6ae0' : 'rgba(40,20,70,.85)'));
+    p.ell(8, 8, 4.2, 3.1, '#2a1a40'); p.disc(8, 8, 1.6, '#e6d6ff'); p.set(8, 7, '#ffffff');
+    p.set(1, 6, '#b48ae8'); p.set(14, 9, '#b48ae8'); p.outline(OUT);
+  },
+  thdance(p) {   // 실의 춤: 실패 + 흔들리는 실
+    p.rect(5, 3, 6, 10, '#e8d0a0'); p.rect(5, 3, 6, 1, '#fff2c8'); p.rect(5, 12, 6, 1, '#c8a878'); for (let i = 0; i < 3; i++) p.rect(6, 5 + i * 2, 4, 1, '#ff8ac4');
+    for (let x = 1; x < 5; x++) p.set(x, 6 + Math.round(Math.sin(x * 1.3) * 2), '#ff8ac4'); for (let x = 11; x < 15; x++) p.set(x, 10 + Math.round(Math.cos(x) * 2), '#e8d0a0');
+    p.outline(OUT);
+  },
+  dblade(p) {   // 춤추는 칼날: 두 곡선 칼날이 교차
+    for (let a = -1.2; a <= 1.2; a += 0.18) p.set(Math.round(8 + Math.cos(a + 0.6) * 6.4), Math.round(9 + Math.sin(a + 0.6) * 6.4), '#d8e4f0');
+    for (let a = -1.2; a <= 1.2; a += 0.18) p.set(Math.round(8 + Math.cos(a + 0.6) * 4.4), Math.round(9 + Math.sin(a + 0.6) * 4.4), '#ffffff');
+    for (let a = 2.0; a <= 4.2; a += 0.18) p.set(Math.round(8 + Math.cos(a) * 5.6), Math.round(9 + Math.sin(a) * 5.6), '#9ad0ff');
+    p.rect(7, 2, 2, 2, '#c8a040'); p.set(12, 3, '#ffffff'); p.outline(OUT);
+  },
+  hdance(p) {   // 천화난무: 사방으로 흩날리는 꽃잎 칼날
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; const x = Math.round(8 + Math.cos(a) * 5.6), y = Math.round(8 + Math.sin(a) * 5.6);
+      p.rect(x - 1, y, 2, 1, i % 2 ? '#ffb3d9' : '#ffffff'); p.set(Math.round(8 + Math.cos(a) * 7), Math.round(8 + Math.sin(a) * 7), '#ff8ac4'); }
+    p.disc(8, 8, 1.8, '#fff2f8'); p.outline(OUT);
+  },
+  elechaini(p) {   // 원소 사슬: 세 색 고리 사슬
+    for (let i = 0; i < 3; i++) { const x = 3 + i * 4, y = 8 + (i % 2 ? -2 : 2); p.ell(x, y, 2.6, 1.8, ['#ff8a2a', '#7fd0ff', '#7fe0b0'][i]); }
+    p.line(1, 12, 3, 6, '#ffd166'); p.line(13, 12, 11, 6, '#7fe0b0'); p.outline(OUT);
+  },
+  whook(p) {   // 와이어 후크: 갈고리 + 감긴 줄
+    p.line(2, 14, 10, 4, '#9aa0b0'); p.line(3, 14, 11, 4, '#d8dce4');
+    p.line(10, 4, 13, 2, '#d8dce4'); p.line(13, 2, 14, 5, '#d8dce4'); p.line(14, 5, 11, 6, '#d8dce4'); p.set(10, 4, '#ffffff');
+    for (let i = 0; i < 4; i++) p.set(2 + i, 13 - i, '#6fc8ff'); p.outline(OUT);
+  },
+  sumbeari(p) {   // 철갑 곰: 곰 얼굴 + 강철 어깨판
+    p.disc(8, 9, 5.4, '#8a5a35'); p.disc(4, 4, 2.4, '#8a5a35'); p.disc(12, 4, 2.4, '#8a5a35');
+    p.rect(3, 7, 10, 3, '#a8b0c0'); p.rect(3, 7, 10, 1, '#e4ecf8');
+    p.rect(5, 9, 1, 4, '#c8323a'); p.rect(10, 9, 1, 4, '#c8323a');
+    p.ell(8, 11, 2.4, 1.8, '#d8b890'); p.set(7, 10, '#2a1a1a'); p.set(9, 10, '#2a1a1a'); p.set(8, 11, '#3a2418'); p.outline(OUT);
+  },
+  tigeri(p) {   // 신수 백호: 흰 호랑이 얼굴 + 검은 줄무늬
+    p.disc(8, 9, 5.4, '#eef8ff'); p.disc(4, 4, 2.2, '#eef8ff'); p.disc(12, 4, 2.2, '#eef8ff');
+    for (let i = 0; i < 3; i++) { p.rect(3, 6 + i * 2, 2, 1, '#3a5a7a'); p.rect(11, 6 + i * 2, 2, 1, '#3a5a7a'); }
+    p.set(6, 9, '#2a4a7a'); p.set(10, 9, '#2a4a7a'); p.ell(8, 11, 1.8, 1.4, '#cfe6f8'); p.rect(7, 12, 3, 1, '#5a7a9a');
+    p.set(8, 2, '#7fd0ff'); p.set(8, 1, '#ffffff'); p.outline(OUT);
+  },
+  cblade(p) {   // 크로노 블레이드: 검 + 시계 눈금
+    p.line(2, 14, 13, 3, '#cfe6ff'); p.line(3, 14, 14, 3, '#8fb8e8'); p.rect(12, 1, 3, 3, '#ffffff'); p.rect(2, 13, 3, 2, '#8a6a3a');
+    for (let i = 0; i < 6; i++) { const a = i * 1.047; p.set(Math.round(8 + Math.cos(a) * 5.6), Math.round(8 + Math.sin(a) * 5.6), '#7fd0ff'); }
+    p.outline(OUT);
+  },
+  eslash(p) {   // 에코 슬래시: 겹친 초승달 세 겹
+    for (let k = 0; k < 3; k++) { const r = 4 + k * 2, a0 = -0.9 + k * 0.1;
+      for (let a = a0; a <= a0 + 1.8; a += 0.14) p.set(Math.round(8 + Math.cos(a) * r), Math.round(9 + Math.sin(a) * r), k === 0 ? '#ffffff' : k === 1 ? '#9ae8ff' : '#4a8ab8'); }
+    p.set(13, 3, '#ffffff'); p.set(2, 13, '#9ae8ff'); p.outline(OUT);
+  },
+  tstop(p) {   // 타임 스톱: 시계 + 멈춤 막대
+    p.disc(8, 8, 5, '#2a3a5a'); p.disc(8, 8, 4, '#9fd8ff'); p.rect(7, 4, 1, 4, '#0d2a44'); p.rect(8, 7, 3, 1, '#0d2a44');
+    p.rect(3, 2, 2, 12, '#ffffff'); p.rect(11, 2, 2, 12, '#ffffff'); p.set(1, 5, '#bfeaff'); p.set(14, 11, '#bfeaff'); p.outline(OUT);
+  },
+  pbreak(p) {   // 패러독스 브레이크: 끊긴 무한 고리
+    for (let a = 0; a < 6.28; a += 0.3) { if (a > 4.6 && a < 5.4) continue; p.set(Math.round(5 + Math.cos(a) * 2.8), Math.round(8 + Math.sin(a) * 2.8), '#c8b0ff'); p.set(Math.round(11 + Math.cos(a) * 2.8), Math.round(8 + Math.sin(a) * 2.8), '#8a6ae0'); }
+    p.line(8, 3, 6, 6, '#ffffff'); p.line(8, 13, 10, 10, '#ffffff'); p.set(8, 8, '#ff5a8a'); p.outline(OUT);
+  },
+  railp(p) {   // 초전자 관통탄: 레일 두 줄 + 가속 탄환
+    p.rect(2, 3, 12, 1, '#8fb8e8'); p.rect(2, 12, 12, 1, '#8fb8e8');
+    p.rect(3, 5, 2, 6, '#9aa0b0'); p.rect(4, 6, 1, 4, '#e9f2ff');
+    for (let i = 0; i < 4; i++) p.line(6 + i * 2, 6, 8 + i * 2, 10, '#7fd0ff');
+    p.disc(10, 8, 2, '#ffffff'); p.set(12, 8, '#bfeaff'); p.outline(OUT);
+  },
+  changsungi(p) {   // 창천멸살: 하늘에서 내리꽂히는 창 여러 자루
+    for (const [x, y] of [[3, 1], [8, 0], [13, 2]]) { p.line(x, y, x - 1, y + 8, '#ffd166'); p.line(x + 1, y, x, y + 8, '#fff2b0'); p.set(x, y + 9, '#ffffff'); }
+    for (let i = 0; i < 5; i++) p.set(2 + i * 3, 14, '#ffe08a'); p.outline(OUT);
+  },
+  bportal(p) {   // 블랙 포탈: 어두운 타원 + 보랏빛 테두리
+    p.ell(8, 8, 6.4, 5, (x, y, dx, dy) => (dx * dx + dy * dy > 0.62 ? '#8a5ae0' : '#0b0714'));
+    for (let a = 0; a < 6.28; a += 0.4) p.set(Math.round(8 + Math.cos(a) * 6.2), Math.round(8 + Math.sin(a) * 4.8), a % 0.8 < 0.4 ? '#e6d6ff' : '#a888ff');
+    p.outline(OUT);
+  },
+  netheri(p) {   // 명계 대폭발: 보라 육망성 + 해골
+    for (let i = 0; i < 2; i++) for (let a = i * 1.047; a < i * 1.047 + 6.283; a += 0.09) p.set(Math.round(8 + Math.cos(a) * 6.4), Math.round(8 + Math.sin(a) * 6.4), i ? '#8a5ae0' : '#c8a8ff');
+    p.disc(8, 9, 2.8, '#efe6ff'); p.set(7, 8, '#2a1a40'); p.set(9, 8, '#2a1a40'); p.rect(7, 10, 3, 1, '#2a1a40'); p.outline(OUT);
+  },
+  furyi(p) {   // 정령 폭주: 세 빛 정령이 부채꼴로 뻗는다
+    for (let i = 0; i < 3; i++) { const a = -1.2 + i * 1.2, c = ['#ff8a2a', '#7fd0ff', '#7fe0b0'][i]; p.line(8, 13, 8 + Math.cos(a) * 6, 13 + Math.sin(a) * 6, c); p.disc(8 + Math.cos(a) * 7.4, 13 + Math.sin(a) * 7.4, 2, c); }
+    p.disc(8, 13, 2, '#ffffff'); p.outline(OUT);
+  },
+  overtune(p) {   // 과충전(포탑): 톱니 + 번개
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; p.rect(Math.round(8 + Math.cos(a) * 5.6), Math.round(8 + Math.sin(a) * 5.6), 2, 2, '#8fd4ff'); }
+    p.disc(8, 8, 4, '#3a6a9a'); p.disc(8, 8, 2.4, '#bfeaff');
+    p.line(9, 1, 6, 7, '#ffe14a'); p.line(6, 7, 9, 7, '#ffe14a'); p.line(9, 7, 6, 12, '#fff6b0'); p.outline(OUT);
+  },
+  dronei(p) {   // 호위 드론: 네 로터 + 매달린 몸체
+    for (const x of [3, 12]) { p.line(x - 2, 4, x + 2, 4, '#9ad0ff'); p.rect(x, 3, 1, 3, '#3a6a9a'); }
+    p.rect(6, 6, 4, 3, '#6fc8ff'); p.rect(6, 6, 4, 1, '#e9fbff'); p.set(7, 7, '#ffffff'); p.set(9, 7, '#ffffff');
+    p.line(6, 6, 4, 4, '#8fd4ff'); p.line(10, 6, 12, 4, '#8fd4ff');
+    p.rect(7, 10, 2, 2, '#3a6a9a'); p.set(8, 13, '#6fc8ff'); p.outline(OUT);
+  },
+  mechai(p) {   // 강철 메카: 기계 머리 + 붉은 눈
+    p.rect(4, 4, 8, 7, '#8fb0cc'); p.rect(4, 4, 8, 2, '#d8ecff'); p.rect(3, 6, 1, 3, '#5a7a99'); p.rect(12, 6, 1, 3, '#5a7a99');
+    p.rect(5, 7, 2, 2, '#ff4a4a'); p.rect(9, 7, 2, 2, '#ff4a4a'); p.rect(6, 10, 4, 1, '#3a5a7a');
+    p.rect(6, 11, 4, 3, '#5a7a99'); p.rect(2, 12, 3, 1, '#8fb0cc'); p.rect(11, 12, 3, 1, '#8fb0cc'); p.outline(OUT);
+  },
+  tbomb(p) {   // 점착 시한 폭탄: 둥근 폭탄 + 접착 테이프 + 초침
+    p.disc(8, 10, 4.6, '#2a2a3a'); p.disc(8, 10, 3.4, '#43435a'); p.rect(4, 9, 8, 2, '#c8323a'); p.rect(4, 9, 8, 1, '#ff6a7a');
+    p.rect(7, 4, 2, 2, '#8a8aa0'); p.line(8, 4, 8, 1, '#e8c86a'); p.set(8, 1, '#ffd166');
+    p.rect(9, 5, 3, 1, '#e8c86a'); p.set(12, 5, '#ff5a3a'); p.set(3, 13, '#ffd166'); p.outline(OUT);
+  },
+  orbstrikei(p) {   // 전술 궤도 폭격: 조준선 + 궤도에서 내려오는 빔
+    p.rect(1, 1, 14, 1, '#3a4a6a'); p.disc(11, 3, 1.6, '#8fb8e8');
+    p.rect(7, 3, 2, 7, '#bfeaff'); p.rect(7, 3, 1, 7, '#ffffff'); p.disc(8, 11, 2.4, '#ffe08a');
+    p.ell(8, 12, 5.4, 2, '#ff9a4a'); p.set(3, 10, '#ffd166'); p.set(13, 10, '#ffd166'); p.outline(OUT);
+  },
+  homuni(p) {   // 호문쿨루스: 황금 날개 + 플라스크 몸
+    p.ell(8, 10, 3.4, 4, '#cfe8b0'); p.ell(8, 10, 2.2, 2.6, '#c8e86a'); p.rect(7, 4, 2, 3, '#e9ffb0');
+    p.line(5, 6, 1, 2, '#ffe9a8'); p.line(11, 6, 15, 2, '#ffe9a8'); p.line(5, 8, 2, 5, '#ffd166'); p.line(11, 8, 14, 5, '#ffd166');
+    p.set(7, 9, '#3a4a2a'); p.set(9, 9, '#3a4a2a'); p.set(8, 12, '#ffffff'); p.outline(OUT);
+  },
+  philosi(p) {   // 현자의 돌: 황금 다이아몬드 + 광선
+    p.ell(8, 8, 4.4, 5.4, '#ffe08a'); p.ell(8, 8, 2.6, 3.4, '#fff6d0'); p.rect(7, 5, 2, 6, '#ffffff');
+    for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785; p.line(Math.round(8 + Math.cos(a) * 5), Math.round(8 + Math.sin(a) * 6), Math.round(8 + Math.cos(a) * 7), Math.round(8 + Math.sin(a) * 7.4), '#ffd166'); }
+    p.outline(OUT);
+  },
+  flameri(p) {   // 화염방사기: 굵은 포신 + 압력 게이지 + 불줄기
+    p.rect(2, 8, 7, 3, '#8a95a8'); p.rect(2, 8, 7, 1, '#d8e0ea'); p.rect(1, 9, 2, 4, '#5a6372');
+    p.disc(5, 6, 1.6, '#ffd166'); p.set(5, 5, '#ffffff');
+    for (let i = 0; i < 4; i++) p.disc(9 + i * 1.6, 9 - i * 0.4, 1.4 - i * 0.2, i < 2 ? '#ffd166' : i < 3 ? '#ff8a2a' : '#e2462c');
+    p.set(13, 5, '#fff2b0'); p.set(14, 11, '#ff8a2a'); p.outline(OUT);
+  },
+  guardiani(p) {   // 수호령 방패: 초승달 방패 + 안쪽 혼령 눈
+    p.ell(8, 8, 6, 6.4, (x, y, dx, dy) => (dx * dx + dy * dy > 0.5 && dy < 0.35 ? '#c08aff' : 'rgba(90,60,140,.5)'));
+    p.set(6, 7, '#ffffff'); p.set(9, 7, '#ffffff'); p.rect(6, 9, 4, 1, '#e9dcff'); p.set(8, 4, '#c08aff'); p.outline(OUT);
+  },
+  sfield(p) {   // 슬로우 필드: 눈송이 + 느려지는 발판
+    for (let i = 0; i < 6; i++) { const a = i * 1.047; p.line(8, 8, Math.round(8 + Math.cos(a) * 5), Math.round(8 + Math.sin(a) * 5), '#bfeaff'); }
+    p.set(8, 8, '#ffffff'); p.rect(6, 12, 4, 1, '#7fd0ff'); p.rect(4, 13, 8, 1, '#7fd0ff');
+    p.set(2, 4, '#8fe4ff'); p.set(13, 3, '#8fe4ff'); p.outline(OUT);
+  },
+  bstorm(p) {   // 블릿 스톰: 사방으로 뿜는 탄환
+    for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2;
+      p.line(Math.round(8 + Math.cos(a) * 3), Math.round(8 + Math.sin(a) * 3), Math.round(8 + Math.cos(a) * 7), Math.round(8 + Math.sin(a) * 7), i % 2 ? '#d8e4f0' : '#ffd166');
+      p.set(Math.round(8 + Math.cos(a) * 7.4), Math.round(8 + Math.sin(a) * 7.4), '#ffffff'); }
+    p.disc(8, 8, 1.6, '#9ad0ff'); p.outline(OUT);
+  },
+  eburst(p) {   // 에코 버스트: 겹겹 파동 + 파열 균열
+    for (let k = 0; k < 3; k++) { const r = 2 + k * 2.2; for (let a = 0; a < 6.283; a += 0.22) p.set(Math.round(8 + Math.cos(a) * r), Math.round(8 + Math.sin(a) * r), k === 0 ? '#ffffff' : k === 1 ? '#7fd0ff' : '#3f8ad8'); }
+    p.line(8, 1, 8, 5, '#ffffff'); p.line(8, 11, 8, 15, '#ffffff'); p.line(1, 8, 5, 8, '#ffffff'); p.line(11, 8, 15, 8, '#ffffff'); p.outline(OUT);
+  },
+  wraithsi(p) {   // 원혼 3기: 뿔 달린 혼령 셋
+    for (const [x, y, s] of [[4, 10, 1], [8, 7, 1.15], [12, 10, 1]]) {
+      p.disc(x, y, 2.6 * s, '#c08aff'); p.ell(x, y + 2.6 * s, 2.4 * s, 1.6 * s, '#8a5ac8');
+      p.line(x - 2, y - 2, x - 3, y - 5, '#e9dcff'); p.line(x + 2, y - 2, x + 3, y - 5, '#e9dcff');
+      p.set(x - 1, y - 1, '#2a1a40'); p.set(x + 1, y - 1, '#2a1a40'); }
+    p.outline(OUT);
+  },
+  breathi(p) {   // 정령 융합 브레스: 세 색 줄기가 하나로 합쳐지는 빔
+    p.line(2, 3, 8, 8, '#ff8a2a'); p.line(2, 13, 8, 8, '#7fd0ff'); p.line(2, 8, 8, 8, '#7fe0b0');
+    p.rect(8, 6, 6, 4, '#e9fbff'); p.rect(8, 7, 6, 2, '#ffffff'); p.disc(13, 8, 1.8, '#ffffff');
+    p.set(2, 2, '#fff2b0'); p.set(2, 14, '#bfeaff'); p.outline(OUT);
+  },
+  misti(p) {   // 회복 연금 안개: 연금 구름 + 십자
+    p.disc(5, 8, 3.2, '#c8e86a'); p.disc(9, 6, 3.6, '#a8d84a'); p.disc(12, 9, 2.6, '#c8e86a'); p.rect(4, 9, 10, 1, '#a8d84a');
+    p.rect(7, 9, 2, 5, '#ffffff'); p.rect(5, 11, 6, 2, '#ffffff'); p.set(3, 12, '#e9ffb0'); p.set(13, 13, '#e9ffb0'); p.outline(OUT);
+  },
+  sumwolfi(p) {   // 늑대 떼: 늑대 머리 + 뒤따르는 무리
+    p.ell(9, 9, 4.4, 3.6, '#8a8f9a'); p.rect(6, 3, 2, 4, '#8a8f9a'); p.rect(11, 3, 2, 4, '#8a8f9a');
+    p.ell(12, 10, 2.4, 1.6, '#d8dce4'); p.set(7, 8, '#ffd166'); p.set(10, 8, '#ffd166');
+    p.ell(3, 12, 2.2, 1.6, '#6a6f7a'); p.set(2, 11, '#ff5a5a'); p.rect(2, 9, 1, 2, '#6a6f7a'); p.outline(OUT);
+  },
+  soulbondi(p) {   // 영혼 링크: 두 혼을 잇는 사슬
+    p.disc(4, 6, 2.4, '#c08aff'); p.disc(12, 10, 2.4, '#c08aff'); p.set(4, 6, '#e9dcff'); p.set(12, 10, '#e9dcff');
+    for (let i = 0; i < 3; i++) { const f = (i + 0.5) / 3, x = 4 + 8 * f, y = 6 + 4 * f; p.ell(x, y, 1.4, 1, '#e9dcff'); }
+    p.outline(OUT);
+  },
+  bcharge(p) {   // 야수 돌진: 앞으로 내민 발톱 + 속도선
+    for (let i = 0; i < 3; i++) p.line(0, 4 + i * 4, 5, 4 + i * 4, '#8fb8e8');
+    p.disc(9, 8, 3.4, '#8a5a35'); for (let i = 0; i < 3; i++) { p.line(10 + i * 2, 5, 13 + i * 2, 3, '#ffffff'); p.line(10 + i * 2, 11, 13 + i * 2, 13, '#ffffff'); }
+    p.set(8, 7, '#ffd166'); p.outline(OUT);
+  },
+  broari(p) {   // 맹수의 포효: 벌린 아가리 + 퍼지는 음파
+    p.disc(5, 8, 3.6, '#8a5a35'); p.ell(5, 9, 1.6, 1.6, '#2a1a12'); p.set(4, 6, '#ffd166');
+    for (let i = 0; i < 3; i++) { const r = 2 + i * 2; for (let a = -0.7; a <= 0.7; a += 0.2) p.set(Math.round(9 + Math.cos(a) * r), Math.round(8 + Math.sin(a) * r), i === 1 ? '#ffd166' : '#ffffff'); }
+    p.outline(OUT);
+  },
+  tstep(p) {   // 회전 무도: 회전 궤적 + 막대
+    for (let a = 0; a < 6.283; a += 0.25) p.set(Math.round(8 + Math.cos(a) * 6), Math.round(8 + Math.sin(a) * 4), '#ffb3d9');
+    p.rect(7, 3, 2, 10, '#e8d0e8'); p.disc(8, 3, 1.6, '#ffffff'); p.set(3, 12, '#ffffff'); p.set(13, 12, '#ffffff'); p.outline(OUT);
+  },
+  tvolley(p) {   // 초고속 연사: 겹겹 화살
+    for (let i = 0; i < 3; i++) { p.line(1, 4 + i * 4, 11, 3 + i * 4, i ? '#d8e4f0' : '#ffffff'); p.set(12, 3 + i * 4, '#ffd166'); }
+    p.line(13, 2, 15, 6, '#ffd166'); p.line(13, 14, 15, 10, '#ffd166'); p.outline(OUT);
+  },
+  fthrust(p) {   // 섬광찌르기: 가는 검 + 찌르는 섬광
+    p.line(1, 14, 11, 4, '#e8f4ff'); p.line(2, 14, 12, 4, '#ffffff'); p.rect(11, 2, 3, 3, '#ffffff');
+    p.line(13, 1, 15, 3, '#ffe14a'); p.line(15, 1, 13, 3, '#ffe14a'); p.set(4, 5, '#bfeaff'); p.set(6, 3, '#bfeaff'); p.outline(OUT);
+  },
+  rcutter(p) {   // 리프트 커터: 시공 균열 + 칼날
+    p.line(4, 15, 7, 8, '#b48ae8'); p.line(7, 8, 5, 3, '#e6d6ff'); p.line(5, 3, 9, 0, '#b48ae8');
+    p.line(9, 15, 11, 9, '#b48ae8'); p.line(11, 9, 10, 4, '#e6d6ff');
+    p.line(9, 2, 14, 12, '#d8e4f0'); p.set(14, 13, '#ffffff'); p.set(8, 6, '#ffffff'); p.outline(OUT);
+  },
+  dleap(p) {   // 용의 도약: 위로 솟구치는 창 + 용 꼬리
+    p.line(6, 15, 11, 2, '#ffe08a'); p.rect(10, 0, 3, 3, '#fff6d0');
+    for (let i = 0; i < 4; i++) p.set(4 + i, 12 - i * 2, '#ffd166');
+    p.line(3, 14, 6, 9, '#ff8a2a'); p.line(6, 9, 4, 6, '#ffd166'); p.set(2, 12, '#ffffff'); p.outline(OUT);
+  },
+  asword(p) {   // 오로라 소드: 오로라 리본을 두른 검
+    for (let a = 0; a < 3.6; a += 0.2) p.set(Math.round(8 + Math.cos(a) * 5), Math.round(9 + Math.sin(a) * 5), a < 1.2 ? '#7fe0b0' : a < 2.4 ? '#7fd0ff' : '#c8a8ff');
+    p.line(3, 13, 12, 3, '#e8f4ff'); p.rect(11, 1, 3, 3, '#ffffff'); p.set(13, 12, '#bff5dc'); p.outline(OUT);
+  },
+  orbitali(p) {   // 오비탈 레일건: 궤도 고리 + 지상으로 내려꽂는 포
+    for (let a = 0; a < 6.283; a += 0.2) p.set(Math.round(8 + Math.cos(a) * 6.4), Math.round(4 + Math.sin(a) * 2.2), '#8fb8e8');
+    p.rect(7, 2, 2, 2, '#ffffff'); p.rect(7, 5, 2, 6, '#bfeaff'); p.rect(7, 5, 1, 6, '#ffffff');
+    p.ell(8, 13, 4, 1.6, '#ffd166'); p.set(3, 12, '#ffd166'); p.set(13, 12, '#ffd166'); p.outline(OUT);
+  },
+  crossshoti(p) {   // 교차 사격: X자로 교차하는 두 화살
+    p.line(1, 2, 13, 13, '#d8e4f0'); p.rect(13, 12, 3, 3, '#ffd166');
+    p.line(14, 2, 2, 13, '#9ad0ff'); p.rect(0, 12, 3, 3, '#ffd166'); p.set(8, 8, '#ffffff'); p.outline(OUT);
+  },
+  cshot(p) {   // 집속 사격: 한 점으로 모이는 화살 셋
+    for (const [x, y] of [[2, 2], [14, 2], [8, 0]]) { p.line(x, y, 8, 8, '#d8e4f0'); p.set(x, y, '#ffffff'); }
+    p.disc(8, 9, 2.6, '#ffd166'); p.set(8, 9, '#ffffff'); p.rect(2, 12, 12, 1, '#c8a040'); p.outline(OUT);
+  },
+  spinshoti(p) {   // 회전 사격: 소용돌이 화살
+    for (let i = 0; i < 18; i++) { const a = i * 0.42, r = 1.5 + i * 0.33; p.set(Math.round(8 + Math.cos(a) * r), Math.round(8 + Math.sin(a) * r), i % 3 ? '#d8e4f0' : '#ffd166'); }
+    p.rect(12, 1, 3, 2, '#ffffff'); p.outline(OUT);
+  },
+  abarrage(p) {   // 공중 난사: 위에서 쏟아지는 화살비
+    for (let i = 0; i < 5; i++) { const x = 1 + i * 3; p.line(x, 0, x - 1, 8 + (i % 3) * 2, '#d8e4f0'); p.set(x - 1, 8 + (i % 3) * 2, '#ffffff'); }
+    p.rect(0, 12, 16, 1, '#8fb8e8'); p.set(4, 12, '#ffd166'); p.set(11, 12, '#ffd166'); p.outline(OUT);
+  },
+  wtrap(p) {   // 와이어 트랩: 두 말뚝 사이 팽팽한 철사
+    p.rect(1, 4, 2, 9, '#9aa0b0'); p.rect(13, 4, 2, 9, '#9aa0b0'); p.rect(0, 3, 4, 1, '#d8dce4'); p.rect(12, 3, 4, 1, '#d8dce4');
+    p.line(3, 7, 13, 9, '#e8f0ff'); p.line(3, 10, 13, 8, '#bfd8ff'); p.set(8, 8, '#ffd166'); p.set(8, 9, '#ffffff'); p.outline(OUT);
+  },
+  rocketi(p) {   // 집속 로켓: 사출된 로켓 + 연기 꼬리
+    p.rect(10, 4, 4, 7, '#cfd6e4'); p.rect(10, 4, 4, 1, '#ffffff'); p.rect(9, 7, 1, 2, '#ff7a3a'); p.rect(14, 7, 1, 2, '#ff7a3a');
+    p.rect(11, 1, 2, 3, '#ff5a3a'); p.set(12, 1, '#ffd166');
+    for (let i = 0; i < 3; i++) p.disc(6 - i * 2, 11 + i * 1.4, 1.8 - i * 0.3, i === 2 ? 'rgba(180,180,190,.55)' : '#b8bcc8');
+    p.outline(OUT);
+  },
+  desperadoi(p) {   // 데스페라도 피날레: 교차하는 두 볼트 + 마지막 불꽃
+    p.line(1, 13, 12, 3, '#ffd166'); p.line(3, 14, 14, 4, '#ff8a2a'); p.rect(11, 1, 3, 3, '#ffffff');
+    p.line(13, 12, 3, 2, '#d8e4f0'); p.set(2, 2, '#ffffff');
+    p.set(8, 8, '#ff5a3a'); p.set(7, 9, '#ffd166'); p.set(9, 7, '#ffd166'); p.outline(OUT);
+  },
+  mmael(p) {   // 미라지 템페스트: 겹치는 잔상 표창 소용돌이
+    for (let i = 0; i < 4; i++) { const a = i * 1.2, r = 2 + i * 1.5; p.rect(Math.round(8 + Math.cos(a) * r), Math.round(8 + Math.sin(a) * r), 2, 2, i % 2 ? '#c8a8ff' : '#ffffff'); }
+    for (let a = 0; a < 6.283; a += 0.2) p.set(Math.round(8 + Math.cos(a) * 6.4), Math.round(8 + Math.sin(a) * 6.4), '#b48ae8');
+    p.outline(OUT);
+  },
+  eshoti(p) {   // 기계 탄: 쇠구슬 + 압축 공기 고리
+    p.disc(9, 8, 3.4, '#9aa0b0'); p.disc(8.4, 7.4, 2, '#d8dce4'); p.set(7, 6, '#ffffff');
+    for (let i = 0; i < 3; i++) for (let a = -0.8; a <= 0.8; a += 0.2) p.set(Math.round(5 - i * 1.6 + Math.cos(a) * 1.2), Math.round(8 + Math.sin(a) * (3 - i * 0.6)), '#6fc8ff');
+    p.set(13, 8, '#bfeaff'); p.set(14, 6, '#bfeaff'); p.outline(OUT);
+  },
 };
 let iconS = null;
 function icons() { if (iconS) return iconS; iconS = {}; for (const k in ICONS) { const p = new Px(16, 16); ICONS[k](p); iconS[k] = p.canvas(); } return iconS; }
@@ -4577,57 +4884,57 @@ CLS_COLS.rogue = [16, 17, 18, 19, 25, 26];
 
 const NSK = {
   // ── 양손 궁수 ──
-  twinvolley: { n: '초고속 연사', el: '사격', ic: 'rapid', col: 20, row: 1, bow: 1, rt: 'two', max: 5, req: null, vl: 2,
+  twinvolley: { n: '초고속 연사', el: '사격', ic: 'tvolley', col: 20, row: 1, bow: 1, rt: 'two', max: 5, req: null, vl: 2,
     cost: [10, 11, 12, 13, 15], cd: [6, 5.7, 5.4, 5.1, 4.8], dmg: [9, 11, 13, 16, 19], cnt: [6, 7, 8, 9, 10],
     d: '쌍손쇠뇌 두 자루를 좌우로 번갈아 갈겨요. 짧은 순간에 볼트가 부채처럼 쏟아져요.',
     st: (l, e) => { const s = SKILLS.twinvolley; return [`${s.cnt[l]}연발 × ${e.d(s.dmg[l])}`, '좌우 교차 사격']; } },
-  crossshot: { n: '교차 사격', el: '사격', ic: 'multishot', col: 20, row: 2, bow: 1, rt: 'two', max: 5, req: ['twinvolley', 2], vl: 8,
+  crossshot: { n: '교차 사격', el: '사격', ic: 'crossshoti', col: 20, row: 2, bow: 1, rt: 'two', max: 5, req: ['twinvolley', 2], vl: 8,
     cost: [14, 15, 16, 18, 20], cd: [9, 8.6, 8.2, 7.8, 7.4], dmg: [16, 19, 23, 27, 32], cnt: [4, 5, 5, 6, 6],
     d: '양쪽에서 볼트가 X자로 엇갈려 날아가요. 한 점에 모이는 자리에서 크게 터져요.',
     st: (l, e) => { const s = SKILLS.crossshot; return [`${s.cnt[l]}×2발 × ${e.d(s.dmg[l])}`, 'X자 교차', '모이는 자리 폭발']; } },
-  blitstorm: { n: '블릿 스톰', el: '사격', ic: 'storm', col: 20, row: 5, bow: 1, job2: 'twinbow', max: 5, req: ['crossshot', 2], vl: 28,
+  blitstorm: { n: '블릿 스톰', el: '사격', ic: 'bstorm', col: 20, row: 5, bow: 1, job2: 'twinbow', max: 5, req: ['crossshot', 2], vl: 28,
     cost: [26, 28, 30, 32, 35], cd: [14, 13.5, 13, 12.5, 12], dmg: [12, 14, 17, 20, 24], cnt: [18, 20, 22, 24, 28],
     d: '정면에 볼트 폭풍을 열어요. 조금씩 방향이 흔들리며 빗발치듯 쏟아져요. (쌍궁사 전용)',
     st: (l, e) => { const s = SKILLS.blitstorm; return [`${s.cnt[l]}발 × ${e.d(s.dmg[l])}`, '정면 폭풍', '연사 중 이동']; } },
-  desperado: { n: '데스페라도 피날레', el: '사격', ic: 'finale', col: 20, row: 6, bow: 1, job3: 'phantoms', ult: 1, max: 5, req: ['blitstorm', 2], vl: 36,
+  desperado: { n: '데스페라도 피날레', el: '사격', ic: 'desperadoi', col: 20, row: 6, bow: 1, job3: 'phantoms', ult: 1, max: 5, req: ['blitstorm', 2], vl: 36,
     cost: [50, 54, 58, 62, 66], cd: [26, 25, 24, 23, 22], dmg: [30, 35, 41, 48, 56], cnt: [20, 22, 24, 26, 30],
     d: '두 쇠뇌를 사방으로 돌리며 온 탄창을 비워요. 마지막 한 발이 터지면 화면이 하얗게 젖어요. (팬텀 슈터 전용)',
     st: (l, e) => { const s = SKILLS.desperado; return [`${s.cnt[l]}발 × ${e.d(s.dmg[l])}`, '360도 난사', '마지막 일제 폭발']; } },
   // ── 레일건 ──
-  chargeshot: { n: '집속 사격', el: '사격', ic: 'pierce', col: 21, row: 1, bow: 1, rt: 'rail', max: 5, req: null, vl: 2,
+  chargeshot: { n: '집속 사격', el: '사격', ic: 'cshot', col: 21, row: 1, bow: 1, rt: 'rail', max: 5, req: null, vl: 2,
     cost: [14, 15, 16, 17, 19], cd: [8, 7.6, 7.2, 6.8, 6.4], dmg: [34, 40, 47, 55, 64], len: [150, 165, 180, 195, 210],
     d: '마력을 한 점에 모아 레일활로 쏴요. 탄도가 곧은 빛줄기로 적을 꿰뚫어요.',
     st: (l, e) => { const s = SKILLS.chargeshot; return [`관통 ${e.d(s.dmg[l])}`, `사거리 ${s.len[l]}`, '직선 관통']; } },
-  overcharge: { n: '과충전', el: '사격', ic: 'flow', col: 21, row: 2, bow: 1, rt: 'rail', max: 5, req: ['chargeshot', 2], vl: 8, passive: 1,
+  overcharge: { n: '과충전', el: '사격', ic: 'ovcharge', col: 21, row: 2, bow: 1, rt: 'rail', max: 5, req: ['chargeshot', 2], vl: 8, passive: 1,
     mreg: [0.25, 0.35, 0.45, 0.55, 0.65], boost: [0.30, 0.38, 0.45, 0.52, 0.60],
     d: '늘 켜져 있어요. 축전기가 마나를 스스로 모아 마나 회복이 빨라지고(강화할수록 +25%→+65%), 평타·기술을 4번 쓸 때마다 축전기가 가득 차요 — 그다음 1발은 마나를 쓰지 않고 적을 꿰뚫으며 강화된 전류 피해(+30%→+60%)로 발사돼요.',
     st: l => { const s = SKILLS.overcharge; return [`마나 회복 +${Math.round(s.mreg[l] * 100)}%`, '4회마다 다음 1발 축전', `축전탄 관통 · 피해 +${Math.round(s.boost[l] * 100)}%`]; } },
-  railpierce: { n: '초전자 관통탄', el: '사격', ic: 'spear', col: 21, row: 5, bow: 1, job2: 'rail2', max: 5, req: ['overcharge', 2], vl: 28,
+  railpierce: { n: '초전자 관통탄', el: '사격', ic: 'railp', col: 21, row: 5, bow: 1, job2: 'rail2', max: 5, req: ['overcharge', 2], vl: 28,
     cost: [22, 24, 26, 28, 31], cd: [13, 12.4, 11.8, 11.2, 10.6], dmg: [55, 65, 76, 89, 104], len: [220, 240, 260, 280, 300],
     d: '전자를 가득 실은 관통탄을 쏴요. 벽과 적을 순서대로 꿰뚫고, 지나간 자리에 전류가 남아요. (아크 스나이퍼 전용)',
     st: (l, e) => { const s = SKILLS.railpierce; return [`관통 ${e.d(s.dmg[l])}`, `사거리 ${s.len[l]}`, '전류 잔류']; } },
-  orbital: { n: '오비탈 레일건', el: '사격', ic: 'starfall', col: 21, row: 6, bow: 1, job3: 'starforge', ult: 1, max: 5, req: ['railpierce', 2], vl: 36,
+  orbital: { n: '오비탈 레일건', el: '사격', ic: 'orbitali', col: 21, row: 6, bow: 1, job3: 'starforge', ult: 1, max: 5, req: ['railpierce', 2], vl: 36,
     cost: [52, 56, 60, 64, 68], cd: [30, 29, 28, 27, 26], dmg: [60, 70, 82, 96, 112], cnt: [3, 4, 4, 5, 6],
     d: '하늘의 궤도에 걸어 둔 레일건을 불러요. 조준한 자리에 별빛 기둥이 연달아 꽂혀요. (성광 포수 전용)',
     st: (l, e) => { const s = SKILLS.orbital; return [`${s.cnt[l]}기둥 × ${e.d(s.dmg[l])}`, '궤도 조준', '연속 낙하']; } },
   // ── 와이어 ──
-  wirehook: { n: '와이어 후크', el: '사격', ic: 'chain', col: 22, row: 1, bow: 1, rt: 'wire', max: 5, req: null, vl: 2,
+  wirehook: { n: '와이어 후크', el: '사격', ic: 'whook', col: 22, row: 1, bow: 1, rt: 'wire', max: 5, req: null, vl: 2,
     cost: [10, 11, 12, 13, 14], cd: [7, 6.6, 6.2, 5.8, 5.4], dmg: [20, 24, 28, 33, 38], dist: [90, 100, 110, 120, 130],
     d: '갈고리 활의 와이어를 쏘아 적을 끌어당기고, 벽에 걸면 그쪽으로 몸을 당겨요.',
     st: (l, e) => { const s = SKILLS.wirehook; return [`피해 ${e.d(s.dmg[l])}`, `거리 ${s.dist[l]}`, '끌어당기기']; } },
-  spinshot: { n: '회전 사격', el: '사격', ic: 'arrowstorm', col: 22, row: 2, bow: 1, rt: 'wire', max: 5, req: ['wirehook', 2], vl: 8,
+  spinshot: { n: '회전 사격', el: '사격', ic: 'spinshoti', col: 22, row: 2, bow: 1, rt: 'wire', max: 5, req: ['wirehook', 2], vl: 8,
     cost: [16, 17, 19, 21, 23], cd: [9, 8.5, 8, 7.5, 7], dmg: [14, 17, 20, 24, 28], cnt: [8, 9, 10, 11, 12],
     d: '제자리에서 한 바퀴 돌며 사방으로 화살을 뿌려요. 와이어가 풀리며 화살이 더 멀리 날아가요.',
     st: (l, e) => { const s = SKILLS.spinshot; return [`${s.cnt[l]}발 × ${e.d(s.dmg[l])}`, '360도']; } },
-  wiretrap: { n: '와이어 트랩', el: '사격', ic: 'snare', col: 22, row: 5, bow: 1, job2: 'wire2', max: 5, req: ['spinshot', 2], vl: 28,
+  wiretrap: { n: '와이어 트랩', el: '사격', ic: 'wtrap', col: 22, row: 5, bow: 1, job2: 'wire2', max: 5, req: ['spinshot', 2], vl: 28,
     cost: [20, 21, 23, 25, 27], cd: [14, 13.4, 12.8, 12.2, 11.6], dmg: [22, 26, 31, 37, 44], hold: [1.2, 1.4, 1.6, 1.8, 2], rad: [40, 44, 48, 52, 56], dur: [4, 4.5, 5, 5.5, 6],
     d: '바닥에 와이어 덫을 깔아요. 밟은 적은 묶여서 움직이지 못하고 계속 베여요. (스카이 레인저 전용)',
     st: (l, e) => { const s = SKILLS.wiretrap; return [`${s.dur[l]}초`, `반경 ${s.rad[l]}`, `묶임 ${s.hold[l]}초`]; } },
-  airbarrage: { n: '공중 난사', el: '사격', ic: 'skyfall', col: 22, row: 5, bow: 1, job2: 'wire2', max: 5, req: ['spinshot', 2], vl: 28,
+  airbarrage: { n: '공중 난사', el: '사격', ic: 'abarrage', col: 22, row: 5, bow: 1, job2: 'wire2', max: 5, req: ['spinshot', 2], vl: 28,
     cost: [28, 30, 33, 36, 39], cd: [18, 17, 16, 15, 14], dmg: [16, 19, 22, 26, 31], cnt: [12, 14, 16, 18, 20],
     d: '와이어에 매달려 뛰어올라 아래로 화살을 퍼부어요. 내려오면서 사방을 훑어요. (스카이 레인저 전용)',
     st: (l, e) => { const s = SKILLS.airbarrage; return [`${s.cnt[l]}발 × ${e.d(s.dmg[l])}`, '공중', '착지 폭발']; } },
-  threaddance: { n: '실의 춤', el: '사격', ic: 'whirl', col: 22, row: 6, bow: 1, job3: 'winddancer', ult: 1, max: 5, req: ['airbarrage', 2], vl: 36,
+  threaddance: { n: '실의 춤', el: '사격', ic: 'thdance', col: 22, row: 6, bow: 1, job3: 'winddancer', ult: 1, max: 5, req: ['airbarrage', 2], vl: 36,
     cost: [52, 56, 60, 64, 68], cd: [28, 27, 26, 25, 24], dmg: [30, 35, 41, 48, 56], cnt: [16, 18, 20, 22, 26], rad: [90, 100, 110, 120, 132],
     d: '하늘에 실을 쳐 거미줄 같은 무대를 만들어요. 실마다 화살이 달려 사방을 가로질러요. (윈드 댄서 전용)',
     st: (l, e) => { const s = SKILLS.threaddance; return [`${s.cnt[l]}발 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '실에 닿으면 묶임']; } },
@@ -4648,7 +4955,7 @@ const NSK = {
     cost: [15, 16, 18, 20, 22], cd: [11.5, 11, 10.5, 10, 9.5], dmg: [34, 40, 47, 55, 64], cnt: [4, 5, 6, 7, 8], len: [180, 195, 210, 225, 240], rad: [46, 50, 54, 58, 62],
     d: '칼집에 푸른 마력을 모아 일직선으로 발도해요. 우주가 비치는 공간 균열이 지나가고, 수많은 직선 참격이 교차하며 충격파와 함께 일제히 폭발해요. (룬블레이드 전용)',
     st: (l, e) => { const s = SKILLS.thunderblade; return [`일섬 ${e.d(s.dmg[l])}`, `연쇄 ${s.cnt[l]}연 × ${e.d(s.dmg[l] * 0.5)}`, `사거리 ${s.len[l]}`]; } },
-  aurorasword: { n: '오로라 소드', el: '검', ic: 'solar', col: 23, row: 6, war: 1, job3: 'arcblade', ult: 1, max: 5, req: ['thunderblade', 2], vl: 36,
+  aurorasword: { n: '오로라 소드', el: '검', ic: 'asword', col: 23, row: 6, war: 1, job3: 'arcblade', ult: 1, max: 5, req: ['thunderblade', 2], vl: 36,
     cost: [52, 56, 60, 64, 68], cd: [31.5, 30.5, 29.5, 28.5, 27.5], dmg: [42, 49, 57, 67, 78], len: [240, 255, 270, 285, 300],
     d: '오로라 빛을 칼날에 감아 세계를 가로로 베어요. 빛의 띠가 지나간 자리는 오래 남아요. (아크블레이드 전용)',
     st: (l, e) => { const s = SKILLS.aurorasword; return [`피해 ${e.d(s.dmg[l])}`, `사거리 ${s.len[l]}`, '오로라 잔류']; } },
@@ -4665,89 +4972,89 @@ const NSK = {
     d: '상공에 거대 뇌운 폭풍우를 불러와 무수한 번개 낙뢰를 퍼부어요. 낙뢰 지점들이 전기로 이어지며 전자기 폭풍과 연쇄 감전이 터져요. (아크블레이드 전용)',
     st: (l, e) => { const s = SKILLS.lightningstorm; return [`낙뢰 ${s.cnt[l]}발 × ${e.d(s.dmg[l] * 0.38)}`, `반경 ${s.rad[l]}`, '전자기 폭풍 · 연쇄 감전']; } },
   // ── 창술사 ──
-  flashthrust: { n: '섬광찌르기', el: '검', ic: 'flash', col: 24, row: 1, war: 1, rt: 'spear', max: 5, req: null, vl: 2,
+  flashthrust: { n: '섬광찌르기', el: '검', ic: 'fthrust', col: 24, row: 1, war: 1, rt: 'spear', max: 5, req: null, vl: 2,
     cost: [9, 10, 11, 12, 14], cd: [5, 4.7, 4.4, 4.1, 3.8], dmg: [30, 35, 41, 48, 56], reach: [70, 75, 80, 85, 90],
     d: '장창을 섬광처럼 내질러요. 한 줄로 선 적을 꿰뚫어요.',
     st: (l, e) => { const s = SKILLS.flashthrust; return [`관통 ${e.d(s.dmg[l])}`, `사거리 ${s.reach[l]}`]; } },
-  dragonleap: { n: '용의 도약', el: '검', ic: 'uplift', col: 24, row: 5, war: 1, job2: 'dragoon', max: 5, req: ['flashthrust', 2], vl: 28,
+  dragonleap: { n: '용의 도약', el: '검', ic: 'dleap', col: 24, row: 5, war: 1, job2: 'dragoon', max: 5, req: ['flashthrust', 2], vl: 28,
     cost: [20, 22, 24, 26, 29], cd: [12, 11.4, 10.8, 10.2, 9.6], dmg: [40, 47, 55, 64, 75], rad: [40, 44, 48, 52, 56],
     d: '하늘로 뛰어올라 창을 내리꽂아요. 착지점이 폭발하고 주변이 기절해요. (용기사 전용)',
     st: (l, e) => { const s = SKILLS.dragonleap; return [`피해 ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '기절']; } },
-  changsung: { n: '창천멸살', el: '검', ic: 'spear', col: 24, row: 6, war: 1, job3: 'changsung', ult: 1, max: 5, req: ['dragonleap', 2], vl: 36,
+  changsung: { n: '창천멸살', el: '검', ic: 'changsungi', col: 24, row: 6, war: 1, job3: 'changsung', ult: 1, max: 5, req: ['dragonleap', 2], vl: 36,
     cost: [50, 54, 58, 62, 66], cd: [28, 27, 26, 25, 24], dmg: [34, 40, 47, 55, 64], cnt: [9, 10, 12, 14, 16], rad: [110, 120, 130, 140, 150],
     d: '하늘에서 창비가 쏟아져요. 창마다 번개가 달려 땅을 갈라놓아요. (창성 전용)',
     st: (l, e) => { const s = SKILLS.changsung; return [`${s.cnt[l]}창 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '낙뢰']; } },
   // ── 무희 ──
-  danceblade: { n: '춤추는 칼날', el: '검', ic: 'whirl', col: 25, row: 1, rog: 1, rt: 'dance', max: 5, req: null, vl: 2,
+  danceblade: { n: '춤추는 칼날', el: '검', ic: 'dblade', col: 25, row: 1, rog: 1, rt: 'dance', max: 5, req: null, vl: 2,
     cost: [10, 11, 12, 13, 15], cd: [7, 6.6, 6.2, 5.8, 5.4], dmg: [12, 14, 16, 19, 22], cnt: [4, 5, 6, 7, 8],
     d: '쌍곡도를 사방으로 휘둘러 춤을 춰요. 칼날이 돌면서 주변을 베어요.',
     st: (l, e) => { const s = SKILLS.danceblade; return [`${s.cnt[l]}회전 × ${e.d(s.dmg[l])}`, '주변 베기']; } },
-  twirlstep: { n: '회전 무도', el: '검', ic: 'roll', col: 25, row: 2, rog: 1, rt: 'dance', max: 5, req: ['danceblade', 2], vl: 8,
+  twirlstep: { n: '회전 무도', el: '검', ic: 'tstep', col: 25, row: 2, rog: 1, rt: 'dance', max: 5, req: ['danceblade', 2], vl: 8,
     cost: [14, 15, 16, 18, 20], cd: [9, 8.6, 8.2, 7.8, 7.4], dmg: [18, 21, 25, 30, 35], cnt: [3, 4, 4, 5, 6],
     d: '내 몸을 중심으로 0.95초 동안 사방 360도로 칼날을 휘둘러요(8연타). 주변 모든 적을 동시에 베고, 움직여도 회전이 따라와요. 돌 때는 잠깐 공격을 흘려요.',
     st: (l, e) => { const s = SKILLS.twirlstep; return ['8연타 × ' + e.d(s.dmg[l] * 0.55), '360도 · 내 몸 추종', '회피']; } },
-  phantomstep: { n: '환영 스텝', el: '검', ic: 'blink', col: 25, row: 5, rog: 1, job2: 'shadowdancer', max: 5, req: ['twirlstep', 2], vl: 28,
+  phantomstep: { n: '환영 스텝', el: '검', ic: 'pstep', col: 25, row: 5, rog: 1, job2: 'shadowdancer', max: 5, req: ['twirlstep', 2], vl: 28,
     cost: [18, 19, 20, 22, 23], cd: [11, 10.5, 10, 9.5, 9], dmg: [26, 30, 35, 41, 48], cnt: [3, 3, 4, 4, 5],
     d: '그림자 스텝으로 적 뒤로 미끄러지며 연속으로 베어요. 지나간 자리에 잔상이 남아요. (섀도우댄서 전용)',
     st: (l, e) => { const s = SKILLS.phantomstep; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, '순간이동', '잔상']; } },
-  heavendance: { n: '천화난무', el: '검', ic: 'whirl', col: 25, row: 6, rog: 1, job3: 'illusion', ult: 1, max: 5, req: ['phantomstep', 2], vl: 36,
+  heavendance: { n: '천화난무', el: '검', ic: 'hdance', col: 25, row: 6, rog: 1, job3: 'illusion', ult: 1, max: 5, req: ['phantomstep', 2], vl: 36,
     cost: [50, 54, 58, 62, 66], cd: [26, 25, 24, 23, 22], dmg: [24, 28, 33, 39, 45], cnt: [14, 16, 18, 20, 24], rad: [100, 110, 120, 130, 142],
     d: '꽃잎과 환영이 함께 소용돌이쳐요. 1.7초 동안 내 몸을 따라 360도로 14연타를 퍼붓고, 칼날이 끝나면 꽃잎이 크게 터져요. (환영무희 전용)',
     st: (l, e) => { const s = SKILLS.heavendance; return ['14연타 × ' + e.d(s.dmg[l] * 0.44), `반경 ${s.rad[l]} · 내 몸 추종`, '꽃잎 폭발']; } },
   // ── 크로노 시프 ──
-  timeaccel: { n: '타임 액셀', el: '검', ic: 'flow', col: 26, row: 1, rog: 1, rt: 'chrono', max: 5, req: null, vl: 2,
+  timeaccel: { n: '타임 액셀', el: '검', ic: 'taccel', col: 26, row: 1, rog: 1, rt: 'chrono', max: 5, req: null, vl: 2,
     cost: [12, 13, 14, 15, 17], cd: [19.5, 18.5, 17.5, 16.5, 15.5], dur: [5, 5.5, 6, 6.5, 7],
     d: '자기 시간을 가속해요. 잠시 이동·공격 속도가 크게 올라요.',
     st: (l, e) => { const s = SKILLS.timeaccel; return [`${s.dur[l]}초`, '이동 +35%', '공격 속도 +30%']; } },
-  riftstep: { n: '리프트 스탭', el: '검', ic: 'blink', col: 26, row: 2, rog: 1, rt: 'chrono', max: 5, req: ['timeaccel', 2], vl: 8,
+  riftstep: { n: '리프트 스탭', el: '검', ic: 'rstep', col: 26, row: 2, rog: 1, rt: 'chrono', max: 5, req: ['timeaccel', 2], vl: 8,
     cost: [14, 15, 16, 18, 20], cd: [9.5, 9.1, 8.7, 8.3, 7.9], dmg: [24, 28, 33, 38, 45],
     d: '앞으로 순간이동하며 지나친 자리를 베어요. 남은 잔상이 한 번 더 베어요.',
     st: (l, e) => { const s = SKILLS.riftstep; return [`피해 ${e.d(s.dmg[l])}`, '순간이동', '잔상 한 번 더']; } },
-  slowfield: { n: '슬로우 필드', el: '검', ic: 'frost', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 28,
+  slowfield: { n: '슬로우 필드', el: '검', ic: 'sfield', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [20, 21, 23, 25, 27], cd: [15.5, 14.9, 14.3, 13.7, 13.1], dmg: [10, 12, 14, 16, 19], rad: [70, 78, 86, 94, 102], dur: [3, 3.5, 4, 4.5, 5],
     d: '시계 마법진이 깔리고 외곽 네 곳에 성당 기둥이 솟아올라요. 안의 적은 사슬에 묶여 느려지고, 시침·분침이 도는 동안 계속 피해를 받아요. (타임 키퍼 전용)',
     st: (l, e) => { const s = SKILLS.slowfield; return [`${s.dur[l]}초`, `반경 ${s.rad[l]}`, '사슬 속박 · SLOW']; } },
-  timestop: { n: '타임 스톱', el: '검', ic: 'zero', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 28,
+  timestop: { n: '타임 스톱', el: '검', ic: 'tstop', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [30, 32, 34, 36, 39], cd: [27.5, 26.5, 25.5, 24.5, 23.5], dmg: [20, 23, 27, 32, 38], hold: [4, 4, 4, 4, 4],
     d: '주변의 시간을 4초 동안 멈춰요. 화면이 흑백으로 얼고, 적은 그대로 굳어 버려요(보스는 덜 멈춰요). (타임 키퍼 전용)',
     st: (l, e) => { const s = SKILLS.timestop; return [`${s.hold[l]}초 정지`, `피해 ${e.d(s.dmg[l])}`, '흑백 연출']; } },
-  chronoblade: { n: '크로노 블레이드', el: '검', ic: 'thousand', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 30,
+  chronoblade: { n: '크로노 블레이드', el: '검', ic: 'cblade', col: 26, row: 5, rog: 1, job2: 'timekeeper', max: 5, req: ['riftstep', 2], vl: 30,
     cost: [22, 23, 25, 27, 29], cd: [14.5, 14, 13.5, 13, 12.5], dmg: [30, 35, 41, 48, 56], cnt: [3, 4, 4, 5, 6],
     d: '황금 검광과 함께 시간의 가위 3개를 내던져요. 가위는 날아가는 길의 적을 베고, 적 앞에서 날이 맞물려 겹겹의 황금 참격을 터뜨려요. (타임 키퍼 전용)',
     st: (l, e) => { const s = SKILLS.chronoblade; return ['시간의 가위 3', `${s.cnt[l]}겹 황금 참격`]; } },
-  chronorewind: { n: '크로노 리와인드', el: '검', ic: 'flow', col: 26, row: 6, rog: 1, job3: 'chronomaster', ult: 1, max: 5, req: ['chronoblade', 2], vl: 36,
+  chronorewind: { n: '크로노 리와인드', el: '검', ic: 'crewind', col: 26, row: 6, rog: 1, job3: 'chronomaster', ult: 1, max: 5, req: ['chronoblade', 2], vl: 36,
     cost: [55, 58, 62, 66, 70], cd: [33.5, 32.5, 31.5, 30.5, 29.5], dmg: [50, 58, 67, 78, 90], cnt: [6, 7, 8, 9, 10],
     d: '시간선과 사슬로 영역을 묶어요. 안의 적은 느려지고 다중 잔상들이 연달아 베다가, 마지막에 시공간이 깨지며 크게 터지고 체력을 25% 회복해요. (크로노 마스터 전용)',
     st: (l, e) => { const s = SKILLS.chronorewind; return ['영역 슬로우', `${s.cnt[l]}연 잔상 타격`, '파쇄 + HP 25%']; } },
-  portalstep: { n: '포탈 스텝', el: '검', ic: 'blink', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 28,
+  portalstep: { n: '포탈 스텝', el: '검', ic: 'postep', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [18, 19, 20, 22, 23], cd: [11.5, 11.1, 10.7, 10.3, 9.9], dmg: [34, 40, 47, 55, 64],
     d: '적 뒤에 포탈을 열고 나와 급소를 찔러요. 포탈이 닫히며 한 번 더 베어요. (보이드 워커 전용)',
     st: (l, e) => { const s = SKILLS.portalstep; return [`피해 ${e.d(s.dmg[l])}×2`, '적 뒤로', '포탈 폭발']; } },
-  blackportal: { n: '블랙 포탈', el: '검', ic: 'void', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 28,
+  blackportal: { n: '블랙 포탈', el: '검', ic: 'bportal', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [26, 28, 30, 32, 35], cd: [17.5, 16.9, 16.3, 15.7, 15.1], dmg: [14, 16, 19, 22, 26], rad: [56, 62, 68, 74, 80], dur: [2.5, 2.8, 3.1, 3.4, 3.7],
     d: '검은 구멍을 열어 적을 빨아들이고 갈아요. 구멍이 닫힐 때 크게 터져요. (보이드 워커 전용)',
     st: (l, e) => { const s = SKILLS.blackportal; return [`${s.dur[l]}초`, `반경 ${s.rad[l]}`, `초당 ${e.d(s.dmg[l])}`]; } },
-  riftcutter: { n: '리프트 커터', el: '검', ic: 'swordwind', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 30,
+  riftcutter: { n: '리프트 커터', el: '검', ic: 'rcutter', col: 26, row: 5, rog: 1, job2: 'voidwalker', max: 5, req: ['riftstep', 2], vl: 30,
     cost: [24, 25, 27, 29, 31], cd: [13.5, 13, 12.5, 12, 11.5], dmg: [45, 52, 61, 71, 83], len: [170, 185, 200, 215, 230],
     d: '공간을 초승달 모양으로 찢어 베어요. 찢어진 틈으로 검기가 새어 나와요. (보이드 워커 전용)',
     st: (l, e) => { const s = SKILLS.riftcutter; return [`피해 ${e.d(s.dmg[l])}`, `사거리 ${s.len[l]}`, '균열']; } },
-  paradoxbreak: { n: '패러독스 브레이크', el: '검', ic: 'zero', col: 26, row: 6, rog: 1, job3: 'voidreaper', ult: 1, max: 5, req: ['riftcutter', 2], vl: 36,
+  paradoxbreak: { n: '패러독스 브레이크', el: '검', ic: 'pbreak', col: 26, row: 6, rog: 1, job3: 'voidreaper', ult: 1, max: 5, req: ['riftcutter', 2], vl: 36,
     cost: [58, 62, 66, 70, 74], cd: [35.5, 34.5, 33.5, 32.5, 31.5], dmg: [70, 80, 94, 109, 127], hold: [1.6, 1.8, 2, 2.2, 2.4],
     d: '같은 순간에 두 가지 결과를 겹쳐요. 시간이 멈춘 사이 두 갈래 칼날이 동시에 베어요. (보이드 리퍼 전용)',
     st: (l, e) => { const s = SKILLS.paradoxbreak; return [`피해 ${e.d(s.dmg[l])}×2`, `${s.hold[l]}초 정지`, '공간 절단']; } },
-  echoslash: { n: '에코 슬래시', el: '검', ic: 'thousand', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 28,
+  echoslash: { n: '에코 슬래시', el: '검', ic: 'eslash', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [16, 17, 19, 21, 23], cd: [10.5, 10.1, 9.7, 9.3, 8.9], dmg: [22, 26, 30, 35, 41], cnt: [3, 3, 4, 4, 5],
     d: '베고 나면 반 박자 늦게 같은 칼날이 다시 들려와요. (에코 스트라이커 전용)',
     st: (l, e) => { const s = SKILLS.echoslash; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, '지연 재타격']; } },
-  echoburst: { n: '에코 버스트', el: '검', ic: 'quake', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 28,
+  echoburst: { n: '에코 버스트', el: '검', ic: 'eburst', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 28,
     cost: [22, 23, 25, 27, 29], cd: [13.5, 13, 12.5, 12, 11.5], dmg: [26, 30, 35, 41, 48], rad: [50, 55, 60, 65, 70], hold: [8, 8, 8, 8, 8],
     d: '조준한 자리에 푸른 시간 잔상 비콘을 8초 동안 세워 둬요. 8초 안에 다시 쓰면 비콘 자리로 곧바로 순간 귀환하고, 돌아온 자리에서 메아리 충격파가 크게 터져요. 8초가 지나면 비콘이 사라지고 정식 재사용 대기로 들어가요. (에코 스트라이커 전용)',
     st: (l, e) => { const s = SKILLS.echoburst; return [`비콘 ${s.hold[l]}초`, '재사용 = 귀환 폭발', `폭발 ${e.d(s.dmg[l])}`]; } },
-  timelapse: { n: '타임 랩스', el: '검', ic: 'flow', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 30,
+  timelapse: { n: '타임 랩스', el: '검', ic: 'tlapse', col: 26, row: 5, rog: 1, job2: 'echoer', max: 5, req: ['riftstep', 2], vl: 30,
     cost: [20, 21, 23, 25, 27], cd: [17.5, 16.9, 16.3, 15.7, 15.1], dmg: [18, 21, 25, 30, 35], dur: [3, 3.4, 3.8, 4.2, 4.6],
     d: '지금 한 공격을 기록해 두었다가 3초 뒤 그대로 다시 재생해요. (에코 스트라이커 전용)',
     st: (l, e) => { const s = SKILLS.timelapse; return [`${s.dur[l]}초 기록`, `재생 ${e.d(s.dmg[l])}`]; } },
-  miragemael: { n: '미라지 템페스트', el: '검', ic: 'cloneStorm', col: 26, row: 6, rog: 1, job3: 'mirageloop', ult: 1, max: 5, req: ['echoslash', 2], vl: 36,
+  miragemael: { n: '미라지 템페스트', el: '검', ic: 'mmael', col: 26, row: 6, rog: 1, job3: 'mirageloop', ult: 1, max: 5, req: ['echoslash', 2], vl: 36,
     cost: [52, 56, 60, 64, 68], cd: [29.5, 28.5, 27.5, 26.5, 25.5], dmg: [26, 30, 35, 41, 48], cnt: [16, 18, 20, 22, 26], rad: [100, 110, 120, 130, 142],
     d: '같은 순간의 나를 여럿 겹쳐 사방에서 베어요. 잔상이 끝나면 마지막 칼날이 남아요. (미라지 루프 전용)',
     st: (l, e) => { const s = SKILLS.miragemael; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '잔상 폭풍']; } }
@@ -4795,13 +5102,13 @@ const SUM_J2 = {
     perk: '영혼 피해 +20% · 수호령 방패 강화 · 영혼 링크(소환수 타격 시 마나·HP 흡수) · 레벨 50에 영혼 지배자로 3차 전직', elem: { 영혼: 0.2 }, linkMul: 1.5 },
   automaton: { n: '오토마톤 마스터', ic: '🤖', c: '#bfe6ff', from: 'turret', who: '포탑공', spell: 'overclock', rt: 'turret', eng: 1,
     d: '태엽과 회로의 지휘자. 포탑과 드론이 동시에 과충전돼요.',
-    perk: '포탑 피해 +20% · 호위 드론 편대 · 과충전(포탑·드론 공속·피해 ↑) · 레벨 50에 강철 사령관으로 3차 전직', elem: { 포탑: 0.2 } },
+    perk: '포탑 피해 +20% · 호위 드론 편대 · 자폭 드론 편대 · 과충전(포탑·드론 공속·피해 ↑) · 레벨 50에 강철 사령관으로 3차 전직', elem: { 포탑: 0.2 } },
   powder: { n: '화약 장인', ic: '🧨', c: '#ffb07a', from: 'demo', who: '폭파광', spell: 'rocket', rt: 'demo', eng: 1,
     d: '화약의 배합을 끝까지 파고든 공학자. 폭발이 두 배로 번져요.',
-    perk: '화기 피해 +20% · 폭발 반경 +20% · 집속 로켓 · 화염방사기 · 레벨 50에 둠스데이로 3차 전직', elem: { 폭파: 0.2 }, boomRad: 0.2 },
+    perk: '화기 피해 +20% · 폭발 반경 +20% · 집속 로켓 · 화염방사기 · 군집 융단 폭격 · 레벨 50에 둠스데이로 3차 전직', elem: { 폭파: 0.2 }, boomRad: 0.2 },
   elixir: { n: '비약 장인', ic: '🧪', c: '#d8f09a', from: 'alchemy', who: '연금술사', spell: 'homun', rt: 'alch', eng: 1,
     d: '황금빛 비약을 빚는 장인. 결정 날개 달린 호문쿨루스가 함께 싸워요.',
-    perk: '연금 피해 +20% · 치유 +15% · 호문쿨루스 소환 · 레벨 50에 현자의 돌로 3차 전직', elem: { 연금: 0.2 }, healMul: 1.15 }
+    perk: '연금 피해 +20% · 치유 +15% · 호문쿨루스 소환 · 촉매 연쇄 기폭 · 레벨 50에 현자의 돌로 3차 전직', elem: { 연금: 0.2 }, healMul: 1.15 }
 };
 const SUM_J3 = {
   elementlord: { n: '원소 군주', ic: '🌈', c: '#cff4ff', from: 'greatspirit', who: '대정령사', spell: 'breath', rt: 'spirit', sum: 1,
@@ -4832,7 +5139,7 @@ const SSK = {
     cost: [4, 5, 6, 7, 8], cd: [0.52, 0.51, 0.5, 0.49, 0.48], dmg: [8, 10, 12, 15, 18], cnt: [1, 1, 1, 2, 2],
     d: '손끝에 모은 정령의 기운을 화살로 쏴요. 가까운 적을 쫓아가고, 정령이 곁에 있으면 함께 날아가요.',
     st: (l, e) => [`피해 ${e.d(SSK.sbolt.dmg[l])}`, `화살 ${SSK.sbolt.cnt[l]}개`, '적을 쫓아감'] },
-  eshot: { n: '기계 탄', el: '포탑', ic: 'sumbolt', col: 30, row: 0, eng: 1, max: 5, req: null, vl: 1,
+  eshot: { n: '기계 탄', el: '포탑', ic: 'eshoti', col: 30, row: 0, eng: 1, max: 5, req: null, vl: 1,
     cost: [4, 5, 6, 7, 8], cd: [0.55, 0.54, 0.53, 0.52, 0.51], dmg: [9, 11, 14, 17, 21], cnt: [1, 1, 1, 2, 2],
     d: '스패너 끝의 압축 공기로 쇠구슬을 쏴요. 직선으로 날아가 첫 적을 맞혀요.',
     st: (l, e) => [`피해 ${e.d(SSK.eshot.dmg[l])}`, `탄 ${SSK.eshot.cnt[l]}발`] },
@@ -4841,70 +5148,70 @@ const SSK = {
     cost: [20, 22, 24, 26, 29], cd: [15, 14.2, 13.4, 12.6, 11.8], dmg: [11, 13, 16, 19, 23], dur: [22, 24, 26, 28, 30],
     d: '불·물·바람 정령을 한 번에 불러요. 불은 달려들어 터지고, 물은 나를 낫게 하며 얼리고, 바람은 빠르게 연사해요.',
     st: (l, e) => [`정령 피해 ${e.d(SSK.sum3.dmg[l])}`, `${SSK.sum3.dur[l]}초`, '불·물·바람'] },
-  fury: { n: '정령 폭주', el: '정령', ic: 'frenzy', col: 27, row: 2, sum: 1, rt: 'spirit', max: 5, req: ['sum3', 2], vl: 8,
+  fury: { n: '정령 폭주', el: '정령', ic: 'furyi', col: 27, row: 2, sum: 1, rt: 'spirit', max: 5, req: ['sum3', 2], vl: 8,
     cost: [16, 17, 19, 21, 23], cd: [22, 21, 20, 19, 18], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55],
     d: '정령에게 정령의 힘을 부어 넣어요. 잠시 정령의 공격 속도와 피해가 크게 오르고, 상처가 회복돼요.',
     st: l => [`${SSK.fury.dur[l]}초`, `정령 피해 +${Math.round(SSK.fury.pow[l] * 100)}%`, '공격 속도 +50%'] },
-  elechain: { n: '원소 사슬', el: '정령', ic: 'chain', col: 27, row: 5, sum: 1, rt: 'spirit', job2: 'greatspirit', max: 5, req: ['fury', 2], vl: 28,
+  elechain: { n: '원소 사슬', el: '정령', ic: 'elechaini', col: 27, row: 5, sum: 1, rt: 'spirit', job2: 'greatspirit', max: 5, req: ['fury', 2], vl: 28,
     cost: [24, 26, 28, 31, 34], cd: [12, 11.4, 10.8, 10.2, 9.6], dmg: [21, 24, 28, 33, 39], cnt: [4, 5, 6, 7, 8],
     d: '불·물·바람 세 사슬이 적 사이를 튕기며 연쇄해요. 튈 때마다 원소가 바뀌어 다른 상태를 남겨요. (대정령사 전용)',
     st: (l, e) => [`${SSK.elechain.cnt[l]}연쇄 × ${e.d(SSK.elechain.dmg[l])}`, '불→물→바람', '원소 상태'] },
-  breath: { n: '정령 융합 브레스', el: '정령', ic: 'prism', col: 27, row: 6, sum: 1, rt: 'spirit', job3: 'elementlord', ult: 1, max: 5, req: ['elechain', 2], vl: 36,
+  breath: { n: '정령 융합 브레스', el: '정령', ic: 'breathi', col: 27, row: 6, sum: 1, rt: 'spirit', job3: 'elementlord', ult: 1, max: 5, req: ['elechain', 2], vl: 36,
     cost: [55, 58, 62, 66, 70], cd: [30, 29, 28, 27, 26], dmg: [58, 68, 79, 92, 107], boom: [40, 47, 55, 64, 75], rad: [40, 44, 48, 52, 56],
     d: '세 정령이 하나로 융합해 3색 프리즘으로 모인 뒤, 세 겹 마디 빔을 내뿜어요. 빔이 끝나면 파편과 스파크가 터져요. (원소 군주 전용)',
     st: (l, e) => [`빔 ${e.d(SSK.breath.dmg[l])} ×3`, `폭발 ${e.d(SSK.breath.boom[l])}`, '3색 프리즘'] },
   // ── 야수 루트 ──
-  sumbear: { n: '철갑 곰 소환', el: '야수', ic: 'beast', col: 28, row: 2, sum: 1, rt: 'beast', max: 5, req: null, vl: 2,
+  sumbear: { n: '철갑 곰 소환', el: '야수', ic: 'sumbeari', col: 28, row: 2, sum: 1, rt: 'beast', max: 5, req: null, vl: 2,
     cost: [22, 24, 26, 29, 32], cd: [18, 17, 16, 15, 14], dmg: [15, 18, 22, 26, 31], dur: [24, 26, 28, 30, 32], taunt: [0.5, 0.6, 0.7, 0.8, 0.9],
     d: '강철 어깨 갑옷을 두른 철갑 곰을 부러요. 곰은 앞으로 나가며 적의 주의를 끌어당겨요(도발).',
     st: (l, e) => [`곰 피해 ${e.d(SSK.sumbear.dmg[l])}`, `${SSK.sumbear.dur[l]}초`, `도발 ${SSK.sumbear.taunt[l]}초`] },
-  sumwolf: { n: '늑대 떼 소환', el: '야수', ic: 'wolf', col: 28, row: 2, sum: 1, rt: 'beast', max: 5, req: ['sumbear', 1], vl: 8,
+  sumwolf: { n: '늑대 떼 소환', el: '야수', ic: 'sumwolfi', col: 28, row: 2, sum: 1, rt: 'beast', max: 5, req: ['sumbear', 1], vl: 8,
     cost: [18, 20, 22, 24, 27], cd: [14, 13.4, 12.8, 12.2, 11.6], dmg: [9, 11, 13, 16, 19], cnt: [3, 3, 4, 4, 5], dur: [20, 22, 24, 26, 28],
     d: '전투 늑대 세 마리를 풀어놓아요. 늑대는 빠르게 달려들어 물고, 물린 적은 출혈로 계속 아파해요.',
     st: (l, e) => [`${SSK.sumwolf.cnt[l]}마리 × ${e.d(SSK.sumwolf.dmg[l])}`, `${SSK.sumwolf.dur[l]}초`, '출혈'] },
-  beastroar: { n: '맹수의 포효', el: '야수', ic: 'roar', col: 28, row: 5, sum: 1, rt: 'beast', job2: 'beastking', max: 5, req: ['sumwolf', 2], vl: 28,
+  beastroar: { n: '맹수의 포효', el: '야수', ic: 'broari', col: 28, row: 5, sum: 1, rt: 'beast', job2: 'beastking', max: 5, req: ['sumwolf', 2], vl: 28,
     cost: [20, 21, 23, 25, 27], cd: [20, 19.2, 18.4, 17.6, 16.8], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55], stun: [0.5, 0.6, 0.7, 0.8, 0.9],
     d: '맹수가 포효해요. 둘레 적이 굳고, 잠시 야수의 공격 속도와 피해가 크게 올라요. (맹수왕 전용)',
     st: l => [`${SSK.beastroar.dur[l]}초`, `야수 피해 +${Math.round(SSK.beastroar.pow[l] * 100)}%`, `경직 ${SSK.beastroar.stun[l]}초`] },
-  beastcharge: { n: '야수 돌진', el: '야수', ic: 'beastrush', col: 28, row: 5, sum: 1, rt: 'beast', job2: 'beastking', max: 5, req: ['sumwolf', 2], vl: 30,
+  beastcharge: { n: '야수 돌진', el: '야수', ic: 'bcharge', col: 28, row: 5, sum: 1, rt: 'beast', job2: 'beastking', max: 5, req: ['sumwolf', 2], vl: 30,
     cost: [24, 26, 28, 31, 34], cd: [13, 12.4, 11.8, 11.2, 10.6], dmg: [34, 40, 47, 55, 64], len: [200, 220, 240, 260, 280],
     d: '야수들이 내가 가리킨 곳으로 한꺼번에 돌진해요. 지나간 자리의 적은 밀려나고 출혈해요. (맹수왕 전용)',
     st: (l, e) => [`피해 ${e.d(SSK.beastcharge.dmg[l])}`, `거리 ${SSK.beastcharge.len[l]}`, '출혈·밀쳐냄'] },
-  tiger: { n: '신수 백호 강림', el: '야수', ic: 'beast', col: 28, row: 6, sum: 1, rt: 'beast', job3: 'divinebeast', ult: 1, max: 5, req: ['beastcharge', 2], vl: 36,
+  tiger: { n: '신수 백호 강림', el: '야수', ic: 'tigeri', col: 28, row: 6, sum: 1, rt: 'beast', job3: 'divinebeast', ult: 1, max: 5, req: ['beastcharge', 2], vl: 36,
     cost: [56, 60, 64, 68, 72], cd: [32, 31, 30, 29, 28], dmg: [34, 40, 47, 55, 64], cnt: [5, 5, 6, 6, 7], rad: [110, 120, 130, 140, 152],
-    d: '빙백 마법진이 열리고 신수 백호가 내려와 다섯 번 할퀴어요. 마지막엔 얼음 파편이 사방으로 부서져요. (신수 계약자 전용)',
-    st: (l, e) => [`${SSK.tiger.cnt[l]}연 × ${e.d(SSK.tiger.dmg[l])}`, `반경 ${SSK.tiger.rad[l]}`, '얼음 파편'] },
+    d: '빙백 소환진 위로 이마에 王자 문양이 새겨진 거대 백호가 강림해요. 앞발 X자 교차 빙결 발톱 2연타 → 거대한 빙결 턱·송곳니가 위아래로 맞물리는 3연 분쇄 → 빙결 포효와 함께 전방 부채꼴 음파 링 3겹과 바닥 얼음 가시가 솟구쳐요. (신수 계약자 전용)',
+    st: (l, e) => [`발톱 2연 + 깨물기 3연 × ${e.d(SSK.tiger.dmg[l])}`, '빙결 포효 · 음파 3겹', `얼음 가시 반경 ${SSK.tiger.rad[l]}`] },
   // ── 영혼 루트 ──
-  wraiths: { n: '원혼 3기 소환', el: '영혼', ic: 'wraith', col: 29, row: 2, sum: 1, rt: 'soul', max: 5, req: null, vl: 2,
+  wraiths: { n: '원혼 3기 소환', el: '영혼', ic: 'wraithsi', col: 29, row: 2, sum: 1, rt: 'soul', max: 5, req: null, vl: 2,
     cost: [20, 22, 24, 26, 29], cd: [15, 14.2, 13.4, 12.6, 11.8], dmg: [10, 12, 15, 18, 22], dur: [22, 24, 26, 28, 30],
     d: '뿔 달린 원혼 세 기를 불러요. 원혼은 적을 쫓아가 몸을 던져 할퀴고, 부서져도 다시 일어나요.',
     st: (l, e) => [`원혼 피해 ${e.d(SSK.wraiths.dmg[l])}`, `${SSK.wraiths.dur[l]}초`, '3기'] },
-  guardian: { n: '수호령 방패', el: '영혼', ic: 'shield', col: 29, row: 2, sum: 1, rt: 'soul', max: 5, req: ['wraiths', 2], vl: 8,
+  guardian: { n: '수호령 방패', el: '영혼', ic: 'guardiani', col: 29, row: 2, sum: 1, rt: 'soul', max: 5, req: ['wraiths', 2], vl: 8,
     cost: [16, 17, 19, 21, 23], cd: [16, 15.2, 14.4, 13.6, 12.8], shield: [0.22, 0.26, 0.3, 0.34, 0.38], dur: [5, 5.5, 6, 6.5, 7],
     d: '수호령이 초승달 방패로 나를 감싸요. 방패가 살아 있는 동안 받는 피해를 대신 흡수해요.',
     st: l => [`최대 체력의 ${Math.round(SSK.guardian.shield[l] * 100)}% 흡수`, `${SSK.guardian.dur[l]}초`, '수호령 방패'] },
-  soulbond: { n: '영혼 링크', el: '영혼', ic: 'soulchain', col: 29, row: 5, sum: 1, rt: 'soul', job2: 'hierophant', max: 5, req: ['guardian', 2], vl: 28,
+  soulbond: { n: '영혼 링크', el: '영혼', ic: 'soulbondi', col: 29, row: 5, sum: 1, rt: 'soul', job2: 'hierophant', max: 5, req: ['guardian', 2], vl: 28,
     cost: [22, 24, 26, 28, 31], cd: [18, 17.2, 16.4, 15.6, 14.8], dur: [8, 8.5, 9, 9.5, 10], steal: [0.03, 0.04, 0.05, 0.06, 0.07],
     d: '소환수와 사슬로 이어져요. 소환수가 적을 때릴 때마다 마나와 체력을 조금씩 나눠 받아요. (성령사 전용)',
     st: l => [`${SSK.soulbond.dur[l]}초`, `타격당 흡수 ${Math.round(SSK.soulbond.steal[l] * 100)}%`, '마나·HP'] },
-  nether: { n: '명계 대폭발', el: '영혼', ic: 'void', col: 29, row: 6, sum: 1, rt: 'soul', job3: 'soullord', ult: 1, max: 5, req: ['soulbond', 2], vl: 36,
+  nether: { n: '명계 대폭발', el: '영혼', ic: 'netheri', col: 29, row: 6, sum: 1, rt: 'soul', job3: 'soullord', ult: 1, max: 5, req: ['soulbond', 2], vl: 36,
     cost: [58, 62, 66, 70, 74], cd: [32, 31, 30, 29, 28], dmg: [42, 50, 59, 69, 81], tick: [14, 17, 20, 24, 28], rad: [120, 132, 144, 156, 170],
     d: '보라 육망성이 시공간을 찢어요. 안의 적이 계속 갈리고, 마지막에 보라 파편이 사방으로 터져요. (영혼 지배자 전용)',
     st: (l, e) => [`파쇄 ${e.d(SSK.nether.dmg[l])}`, `초당 ${e.d(SSK.nether.tick[l])}`, `반경 ${SSK.nether.rad[l]}`] },
   // ── 포탑·메카 루트 ──
-  deploy: { n: '포탑 전개', el: '포탑', ic: 'turret', col: 30, row: 2, eng: 1, rt: 'turret', max: 5, req: null, vl: 2,
-    cost: [18, 20, 22, 24, 27], cd: [9, 8.4, 7.8, 7.2, 6.6], dmg: [10, 12, 15, 18, 22], dur: [22, 24, 26, 28, 30], cnt: [1, 1, 1, 2, 2],
-    d: '기관총 포탑을 세워요. 포탑은 제자리에서 가까운 적을 자동으로 갈겨요(최대 3기, 오래된 포탑부터 교체).',
-    st: (l, e) => [`포탑 피해 ${e.d(SSK.deploy.dmg[l])}`, `최대 3기 · ${SSK.deploy.dur[l]}초`, `${SSK.deploy.cnt[l]}기 전개`] },
-  drone: { n: '호위 드론 편대', el: '포탑', ic: 'turret', col: 30, row: 2, eng: 1, rt: 'turret', max: 5, req: ['deploy', 2], vl: 8,
+  deploy: { n: '포탑 전개', el: '포탑', ic: 'turret', col: 30, row: 2, eng: 1, rt: 'turret', max: 5, req: null, vl: 2, stk: 3,
+    cost: [18, 20, 22, 24, 27], cd: [9, 8.4, 7.8, 7.2, 6.6], dmg: [10, 12, 15, 18, 22], dur: [22, 24, 26, 28, 30], cnt: [1, 1, 1, 1, 1],
+    d: '기관총 포탑을 원하는 자리에 한 기씩 세워요. 충전은 최대 3스택까지 차곡차곡 쌓여서, 스택이 남아 있으면 연달아 세울 수 있어요(스택은 쿨마다 하나씩 자동 충전). 포탑은 제자리에서 가까운 적을 자동으로 갈겨요(최대 3기).',
+    st: (l, e) => [`포탑 피해 ${e.d(SSK.deploy.dmg[l])}`, `충전 최대 3스택 · 1회 설치 1기`, `${SSK.deploy.dur[l]}초 지속`] },
+  drone: { n: '호위 드론 편대', el: '포탑', ic: 'dronei', col: 30, row: 2, eng: 1, rt: 'turret', max: 5, req: ['deploy', 2], vl: 8,
     cost: [20, 22, 24, 26, 29], cd: [16, 15.2, 14.4, 13.6, 12.8], dmg: [8, 10, 12, 15, 18], cnt: [2, 2, 3, 3, 4], dur: [18, 20, 22, 24, 26],
     d: '내 둘레를 도는 호위 드론을 띄워요. 드론은 따라다니며 가까운 적에게 레이저를 쏴요.',
     st: (l, e) => [`${SSK.drone.cnt[l]}기 × ${e.d(SSK.drone.dmg[l])}`, `${SSK.drone.dur[l]}초`, '레이저'] },
-  overclock: { n: '과충전', el: '포탑', ic: 'frenzy', col: 30, row: 5, eng: 1, rt: 'turret', job2: 'automaton', max: 5, req: ['drone', 2], vl: 28,
+  overclock: { n: '과충전', el: '포탑', ic: 'overtune', col: 30, row: 5, eng: 1, rt: 'turret', job2: 'automaton', max: 5, req: ['drone', 2], vl: 28,
     cost: [22, 24, 26, 28, 31], cd: [22, 21, 20, 19, 18], dur: [6, 6.5, 7, 7.5, 8], pow: [0.3, 0.36, 0.42, 0.48, 0.55],
     d: '동력로를 과충전해요. 잠시 포탑과 드론의 공격 속도와 피해가 크게 올라가요. (오토마톤 마스터 전용)',
     st: l => [`${SSK.overclock.dur[l]}초`, `포탑 피해 +${Math.round(SSK.overclock.pow[l] * 100)}%`, '공격 속도 +60%'] },
-  mecha: { n: '강철 메카 강림', el: '포탑', ic: 'turret', col: 30, row: 6, eng: 1, rt: 'turret', job3: 'ironcommander', ult: 1, max: 5, req: ['overclock', 2], vl: 36,
+  mecha: { n: '강철 메카 강림', el: '포탑', ic: 'mechai', col: 30, row: 6, eng: 1, rt: 'turret', job3: 'ironcommander', ult: 1, max: 5, req: ['overclock', 2], vl: 36,
     cost: [58, 62, 66, 70, 74], cd: [34, 33, 32, 31, 30], dmg: [30, 35, 41, 48, 56], dur: [12, 13, 14, 15, 16], volley: [24, 27, 30, 34, 38],
     d: '중장갑 거대 메카가 내려앉아요. 미사일·개틀링·아크 리액터로 적을 갈고, 전 포탑이 다층 빔을 일제 사격해요. (강철 사령관 전용)',
     st: (l, e) => [`메카 ${e.d(SSK.mecha.dmg[l])}`, `일제 사격 ${e.d(SSK.mecha.volley[l])}×3`, `${SSK.mecha.dur[l]}초`] },
@@ -4913,19 +5220,19 @@ const SSK = {
     cost: [12, 13, 14, 15, 17], cd: [6, 5.5, 5, 4.5, 4], dmg: [34, 40, 47, 55, 64], cnt: [2, 2, 2, 3, 3], rad: [38, 41, 44, 47, 50],
     d: '발밑에 근접 지뢰를 묻어요. 적이 다가오면 터져 주변을 밀어내고 불태워요.',
     st: (l, e) => [`${SSK.landmine.cnt[l]}개 · 피해 ${e.d(SSK.landmine.dmg[l])}`, `반경 ${SSK.landmine.rad[l]}`, '접근하면 폭발'] },
-  timebomb: { n: '점착 시한 폭탄', el: '폭파', ic: 'bomb', col: 31, row: 2, eng: 1, rt: 'demo', max: 5, req: ['landmine', 2], vl: 8,
+  timebomb: { n: '점착 시한 폭탄', el: '폭파', ic: 'tbomb', col: 31, row: 2, eng: 1, rt: 'demo', max: 5, req: ['landmine', 2], vl: 8,
     cost: [16, 17, 19, 21, 23], cd: [11, 10.4, 9.8, 9.2, 8.6], dmg: [58, 68, 79, 92, 107], delay: [2.2, 2.1, 2, 1.9, 1.8], rad: [44, 47, 50, 53, 56],
     d: '적 몸에 시한 폭탄을 붙여요. 잠깐 뒤에 크게 터지고, 터질 때 주변 적도 함께 날아가요.',
     st: (l, e) => [`피해 ${e.d(SSK.timebomb.dmg[l])}`, `${SSK.timebomb.delay[l]}초 뒤`, `반경 ${SSK.timebomb.rad[l]}`] },
-  flamer: { n: '화염방사기', el: '폭파', ic: 'fireball', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 28,
+  flamer: { n: '화염방사기', el: '폭파', ic: 'flameri', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 28,
     cost: [14, 15, 16, 18, 20], cd: [7, 6.6, 6.2, 5.8, 5.4], dps: [13, 16, 19, 23, 27], dur: [1.2, 1.35, 1.5, 1.65, 1.8], len: [150, 165, 180, 195, 210],
     d: '중화기 화염포를 1.5초 동안 뿜어요. 부채꼴로 뻗는 불길이 적을 태우고 계속 불을 붙여요. (화약 장인 전용)',
     st: (l, e) => [`0.2초마다 ${e.d(SSK.flamer.dps[l])}`, `사거리 ${SSK.flamer.len[l]}`, '불꽃'] },
-  rocket: { n: '집속 로켓', el: '폭파', ic: 'blast', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 30,
+  rocket: { n: '집속 로켓', el: '폭파', ic: 'rocketi', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 30,
     cost: [26, 28, 31, 34, 37], cd: [14, 13.4, 12.8, 12.2, 11.6], dmg: [48, 56, 66, 77, 90], cnt: [3, 3, 4, 4, 5], rad: [40, 43, 46, 49, 52],
     d: '세 방향에서 로켓이 한 점으로 모여들어 터져요. 모인 자리의 적은 뿌리째 흔들려요. (화약 장인 전용)',
     st: (l, e) => [`${SSK.rocket.cnt[l]}발 × ${e.d(SSK.rocket.dmg[l])}`, `반경 ${SSK.rocket.rad[l]}`, '집속 폭발'] },
-  orbstrike: { n: '전술 궤도 폭격', el: '폭파', ic: 'bomb', col: 31, row: 6, eng: 1, rt: 'demo', job3: 'doomsday', ult: 1, max: 5, req: ['rocket', 2], vl: 36,
+  orbstrike: { n: '전술 궤도 폭격', el: '폭파', ic: 'orbstrikei', col: 31, row: 6, eng: 1, rt: 'demo', job3: 'doomsday', ult: 1, max: 5, req: ['rocket', 2], vl: 36,
     cost: [60, 64, 68, 72, 76], cd: [36, 35, 34, 33, 32], dmg: [62, 72, 84, 98, 114], tick: [16, 19, 22, 26, 30], rad: [110, 120, 130, 140, 152],
     d: '육망성 폭격 표적을 찍고 궤도에서 다층 고열 플라즈마 빔을 내려꽂아요. 마지막엔 14방향 불꽃 혀와 파쇄 파편이 터져요. (둠스데이 전용)',
     st: (l, e) => [`직격 ${e.d(SSK.orbstrike.dmg[l])}`, `초당 ${e.d(SSK.orbstrike.tick[l])}`, `반경 ${SSK.orbstrike.rad[l]}`] },
@@ -4934,18 +5241,31 @@ const SSK = {
     cost: [14, 15, 16, 18, 20], cd: [7, 6.6, 6.2, 5.8, 5.4], dmg: [12, 14, 17, 20, 24], tick: [6, 7, 9, 11, 13], dur: [4, 4.5, 5, 5.5, 6], rad: [34, 37, 40, 43, 46],
     d: '산성 플라스크를 던져 바닥에 부식 장판을 만들어요. 안의 적은 방어가 깎이고 계속 녹아요.',
     st: (l, e) => [`초당 ${e.d(SSK.flask.tick[l])}`, `${SSK.flask.dur[l]}초`, '방어 −20%'] },
-  mist: { n: '회복 연금 안개', el: '연금', ic: 'purify', col: 32, row: 2, eng: 1, rt: 'alch', max: 5, req: ['flask', 2], vl: 8,
+  mist: { n: '회복 연금 안개', el: '연금', ic: 'misti', col: 32, row: 2, eng: 1, rt: 'alch', max: 5, req: ['flask', 2], vl: 8,
     cost: [18, 20, 22, 24, 27], cd: [16, 15.2, 14.4, 13.6, 12.8], heal: [0.03, 0.035, 0.04, 0.045, 0.05], dur: [4, 4.5, 5, 5.5, 6], rad: [60, 66, 72, 78, 84],
     d: '연금 안개를 피워요. 안에 있는 나와 소환수가 0.5초마다 체력을 회복하고, 나쁜 기운이 씻겨요.',
     st: l => [`${SSK.mist.dur[l]}초`, `0.5초마다 최대 체력 ${(SSK.mist.heal[l] * 100).toFixed(1)}%`, `반경 ${SSK.mist.rad[l]}`] },
-  homun: { n: '호문쿨루스 소환', el: '연금', ic: 'flask', col: 32, row: 5, eng: 1, rt: 'alch', job2: 'elixir', max: 5, req: ['mist', 2], vl: 28,
+  homun: { n: '호문쿨루스 소환', el: '연금', ic: 'homuni', col: 32, row: 5, eng: 1, rt: 'alch', job2: 'elixir', max: 5, req: ['mist', 2], vl: 28,
     cost: [26, 28, 31, 34, 37], cd: [26, 25, 24, 23, 22], dmg: [12, 14, 17, 20, 24], heal: [0.012, 0.015, 0.018, 0.021, 0.024], dur: [26, 28, 30, 32, 34],
     d: '황금 날개 결정 호문쿨루스를 불러요. 호문쿨루스는 산성 결정을 쏘고, 주인을 계속 낫게 해요. (비약 장인 전용)',
     st: (l, e) => [`결정 ${e.d(SSK.homun.dmg[l])}`, `${SSK.homun.dur[l]}초`, '주인 치유'] },
-  philos: { n: '현자의 돌 해방', el: '연금', ic: 'flask', col: 32, row: 6, eng: 1, rt: 'alch', job3: 'philosopher', ult: 1, max: 5, req: ['homun', 2], vl: 36,
+  philos: { n: '현자의 돌 해방', el: '연금', ic: 'philosi', col: 32, row: 6, eng: 1, rt: 'alch', job3: 'philosopher', ult: 1, max: 5, req: ['homun', 2], vl: 36,
     cost: [60, 64, 68, 72, 76], cd: [38, 37, 36, 35, 34], dmg: [54, 63, 74, 86, 100], boom: [46, 54, 63, 73, 85], rad: [120, 132, 144, 156, 170], inv: [1.6, 1.8, 2, 2.2, 2.4],
     d: '24각 황금 연금진이 열리고 모든 것이 황금으로 굳어요. 적은 석화 파편으로 부서지고, 나와 소환수는 잠깐 무적이 돼요. (현자의 돌 전용)',
-    st: (l, e) => [`황금화 ${e.d(SSK.philos.dmg[l])}`, `폭발 ${e.d(SSK.philos.boom[l])}`, `무적 ${SSK.philos.inv[l]}초`] }
+    st: (l, e) => [`황금화 ${e.d(SSK.philos.dmg[l])}`, `폭발 ${e.d(SSK.philos.boom[l])}`, `무적 ${SSK.philos.inv[l]}초`] },
+  // ── 2차 추가 기술: 오토마톤 마스터 · 화약 장인 · 비약 장인 ──
+  autodrone: { n: '자폭 드론 편대', el: '포탑', ic: 'kamidrone', col: 30, row: 5, eng: 1, rt: 'turret', job2: 'automaton', max: 5, req: ['drone', 2], vl: 32,
+    cost: [30, 32, 35, 38, 41], cd: [16, 15.2, 14.4, 13.6, 12.8], dmg: [26, 31, 37, 44, 52], cnt: [4, 4, 5, 5, 6], rad: [40, 43, 46, 49, 52],
+    d: '프로펠러와 코어를 단 자폭 드론 편대를 사출해요. 드론은 적을 뒤쫓아 붙어 터지며 플라즈마 충격파를 일으키고, 파편이 연쇄로 폭발해요. (오토마톤 마스터 전용)',
+    st: (l, e) => [`${SSK.autodrone.cnt[l]}기 × ${e.d(SSK.autodrone.dmg[l])}`, `충격파 반경 ${SSK.autodrone.rad[l]}`, '파편 연쇄 폭발'] },
+  carpet: { n: '군집 융단 폭격', el: '폭파', ic: 'carpet', col: 31, row: 5, eng: 1, rt: 'demo', job2: 'powder', max: 5, req: ['timebomb', 2], vl: 33,
+    cost: [34, 37, 40, 43, 46], cd: [19, 18, 17, 16, 15], dmg: [30, 35, 41, 48, 56], cnt: [7, 7, 8, 8, 9], rad: [36, 38, 40, 42, 44],
+    d: '목표 구역에 미사일이 사선으로 쏟아져 뭉쳐 터지는 융단 폭격. 넓은 구역이 겹겹이 불길에 잠기고, 남은 자리엔 네이팜 화염이 타올라요. (화약 장인 전용)',
+    st: (l, e) => [`${SSK.carpet.cnt[l]}발 × ${e.d(SSK.carpet.dmg[l])}`, `반경 ${SSK.carpet.rad[l]}`, '겹쳐 뭉치는 화염 폭풍'] },
+  catalyst: { n: '촉매 연쇄 기폭', el: '연금', ic: 'catalyst', col: 32, row: 5, eng: 1, rt: 'alch', job2: 'elixir', max: 5, req: ['flask', 2], vl: 33,
+    cost: [30, 33, 36, 39, 42], cd: [17, 16, 15, 14, 13], dmg: [40, 47, 55, 64, 74], rad: [74, 80, 86, 92, 96],
+    d: '8각 연금진을 펼쳐 촉매 비약을 터뜨려요. 독·산성·화상에 걸린 적이 기폭되며 광역 부식 대폭발이 연쇄하고, 남은 적은 방어가 크게 깎여요. (비약 장인 전용)',
+    st: (l, e) => [`기폭 ${e.d(SSK.catalyst.dmg[l])} (상태이상 ×1.6)`, `반경 ${SSK.catalyst.rad[l]}`, '방어 −20%'] }
 };
 Object.assign(SKILLS, SSK);
 for (const id in SSK) SKILL_ORDER.push(id);
@@ -5001,8 +5321,8 @@ const SHASK = {
   // ── 음양·부적 ──
   bufu: { n: '부적 회오리 연타', el: '부적', ic: 'ofudavortex', col: 33, row: 2, sha: 1, rt: 'ofuda', max: 5, req: null, vl: 2,
     cost: [16, 17, 19, 21, 23], cd: [8, 7.6, 7.2, 6.8, 6.4], dmg: [12, 14, 17, 20, 24], cnt: [6, 7, 8, 9, 10],
-    d: '붉은·황금 부적 다발을 부채처럼 펼쳐 던져요. 부적이 나선으로 몰려가며 적을 베고, 끝에서 불꽃 초승달이 터져요.',
-    st: (l, e) => [`${SHASK.bufu.cnt[l]}장 × ${e.d(SHASK.bufu.dmg[l])}`, '나선 회오리', '초승달 마무리'] },
+    d: '금박 테두리 붉은 부적 7장을 불꽃 궤적으로 일제 사출해요. 부적이 적 둘레에 모여 금·적 영력 사슬로 포위 결속한 뒤, 이중 화염 초승달과 별빛 섬광, 부적 조각이 일제히 터지는 연쇄 대폭발로 마무리해요.',
+    st: (l, e) => [`${SHASK.bufu.cnt[l]}장 × ${e.d(SHASK.bufu.dmg[l])}`, '불꽃 궤적 사출', '사슬 결속 → 일제 기폭'] },
   eumyang: { n: '음양 조율', el: '부적', ic: 'eumbell', col: 33, row: 2, sha: 1, rt: 'ofuda', max: 5, req: ['bufu', 1], vl: 8,
     cost: [18, 20, 22, 24, 27], cd: [18, 17, 16, 15, 14], dmg: [18, 21, 25, 30, 35], dur: [6, 6.5, 7, 7.5, 8],
     d: '금방울을 흔들어 음과 양을 고르게 해요. 둘레 적이 울림에 밀려나고, 잠시 치명타·공격 속도·재사용이 좋아져요.',
@@ -5047,8 +5367,8 @@ const SHASK = {
     st: (l, e) => [`${SHASK.onipos.dur[l]}초`, `피해 +${Math.round(SHASK.onipos.pow[l] * 100)}%`, '공속·이속 +35%'] },
   hyakki: { n: '백귀야행', el: '강령', ic: 'hyakki', col: 35, row: 6, sha: 1, rt: 'ghost', job3: 'daemudang', ult: 1, max: 5, req: ['onipos', 2], vl: 36,
     cost: [58, 62, 66, 70, 74], cd: [34, 33, 32, 31, 30], dmg: [30, 35, 41, 48, 56], cnt: [5, 6, 7, 8, 9], rad: [112, 122, 132, 142, 154],
-    d: '오니 가면·여우 요괴·푸른 원혼 군단이 다층 궤적을 끌며 전장을 떼로 휩쓸어요. 요괴 떼가 지나간 자리마다 충격파가 터져요. (대무당 전용)',
-    st: (l, e) => [`요괴 ${SHASK.hyakki.cnt[l]}떼 × ${e.d(SHASK.hyakki.dmg[l])}`, `반경 ${SHASK.hyakki.rad[l]}`, '다중 충격파'] }
+    d: '묵직한 명계 옥문이 열리고 전신 백귀 군단이 소용돌이에서 S자 곡선을 그리며 쏟아져 나와요. 철퇴 오니·부채꼴 꼬리 구미호·도깨비불 검 해골 무사가 적진을 관통한 뒤 홍·자·청 3색 충격파 링과 4각 별빛, 파편이 대폭발해요. (대무당 전용)',
+    st: (l, e) => [`백귀 9기 × ${e.d(SHASK.hyakki.dmg[l])}`, `반경 ${SHASK.hyakki.rad[l]}`, 'S자 곡선 출격 · 3색 대폭발'] }
 };
 Object.assign(SKILLS, SHASK);
 for (const id in SHASK) SKILL_ORDER.push(id);
@@ -5420,10 +5740,10 @@ function petPassive(k, lv, star, evo) {
   } else if (k === 'fox') {                 // 5초마다 회복파(초당 재생 없음) · 치유 효율
     o.wave = Math.min(0.035, (0.006 + 0.0006 * lv + 0.001 * star) * F);
     o.heal = (0.06 + 0.015 * lv + 0.03 * star) * F;
-  } else if (k === 'cat') {                 // 흡혈 · 처치 시 체력/마나 회복
-    o.lifesteal = (0.02 + 0.004 * lv + 0.006 * star) * F;
-    o.killHp = (0.01 + 0.002 * lv + 0.003 * star) * F;
-    o.killMp = (0.015 + 0.003 * lv + 0.005 * star) * F;
+  } else if (k === 'cat') {                 // 흡혈 · 처치 시 체력/마나 회복 (너프: 3단계 Lv.10 ★3 최대 4.5%)
+    o.lifesteal = Math.min(0.045, (0.0069 + 0.0011 * lv + 0.00193 * star) * F);
+    o.killHp = Math.min(0.03, (0.004 + 0.0008 * lv + 0.0012 * star) * F);
+    o.killMp = Math.min(0.04, (0.0055 + 0.0011 * lv + 0.0016 * star) * F);
   }
   return o;
 }
@@ -7255,7 +7575,7 @@ const ATK_SPEED_MUL = 0.85;
 const BASIC_ATK = { mm: 1, hbolt: 1, slash: 1, shot: 1, stab: 1, toss: 1, sbolt: 1, eshot: 1, shabolt: 1 };
 const G = {
   save: null, map: null, floor: 0, time: 0, mons: [], shots: [], fx: [], orbs: [], texts: [], zones: [], strikes: [], auras: [], rings: [], slashes: [], corpses: [], amb: [],
-  cds: {}, input: { mx: 0, my: 0, hold: [0, 0, 0, 0, 0, 0, 0, 0], tap: [0, 0, 0, 0, 0, 0, 0, 0] }, ev: [], shake: 0, near: null, cam: { x: 0, y: 0 },
+  cds: {}, stk: {}, stkCd: {}, input: { mx: 0, my: 0, hold: [0, 0, 0, 0, 0, 0, 0, 0], tap: [0, 0, 0, 0, 0, 0, 0, 0] }, ev: [], shake: 0, near: null, cam: { x: 0, y: 0 },
   p: null, paused: false, floorTotal: 0, floorKills: 0, bossM: null, deadT: 0, seed: 1, fadeIn: 0, cat: null
 };
 const rnd = Math.random;
@@ -10382,8 +10702,10 @@ const SUM_CAST = {
     word(p.x + ax * L * 0.6, p.y - 30, '야수 돌진!', '#ffd166'); sfx('roar');
   },
   tiger(e, rec) {
-    const s = SK.tiger, sp = spotAt(170); ultFx('tiger', '#cfeeff');
-    G.ents.push({ k: 'tiger', x: sp.x, y: sp.y, t: 0, life: 1.75, dmg: e.d(s.dmg[e.l]), n: s.cnt[e.l], i: 0, nx: 0.14, rad: s.rad[e.l], rec, done: 0 });
+    // 고퀄 3연타: ① 강림 + X자 교차 빙결 발톱 2연타 → ② 빙결 턱·송곳니 분쇄 3타 → ③ 빙결 포효 + 음파 링 3겹 + 얼음 가시
+    const s = SK.tiger, sp = spotAt(170), p = G.p; ultFx('tiger', '#cfeeff');
+    G.ents.push({ k: 'tiger', x: sp.x, y: sp.y, t: 0, life: 2.15, dmg: e.d(s.dmg[e.l]), n: s.cnt[e.l], i: 0, nx: 0.14, rad: s.rad[e.l], rec, done: 0,
+      face: sp.x >= p.x ? 1 : -1, clawN: 0, biteN: 0, roared: 0 });
     G.shake = Math.max(G.shake, 4); sfx('roar');
   },
   // ── 영혼 ──
@@ -10448,6 +10770,17 @@ const SUM_CAST = {
     G.ents.push({ k: 'volley', x: sp.x, y: sp.y, t: 0, life: 1.1, dmg: e.d(s.volley[e.l]), rec, n: 0 });
     G.shake = Math.max(G.shake, 8); sfx('boom');
   },
+  autodrone(e, rec) {
+    const s = SK.autodrone, p = G.p, n0 = s.cnt[e.l], dm = e.d(s.dmg[e.l]);
+    for (let i = 0; i < n0; i++) {
+      const a = -0.85 + (n0 > 1 ? i * (1.7 / (n0 - 1)) : 0.85);
+      G.ents.push({ k: 'kamidr', x: p.x + Math.cos(a) * 6, y: p.y - 22 + Math.sin(a) * 4, t: 0, life: 2.7, dmg: dm, rad: s.rad[e.l], rec,
+        slot: i, face: p.face || 1, spd: 150 + i * 6, delay: 0.07 * i, sp: Math.random() * 6.283, tg: null, ox: p.x, oy: p.y });
+    }
+    for (let i = 0; i < 6; i++) G.fx.push({ x: p.x + (rnd() - 0.5) * 16, y: p.y - 20, z: 14, vx: (rnd() - 0.5) * 30, vy: -10, vz: 14, col: i % 2 ? '#8fd4ff' : '#ffffff', t: 0, life: 0.4, g: 0 });
+    G.rings.push({ x: p.x, y: p.y - 8, t: 0, life: 0.4, rad: 24, col: '#6fc8ff' });
+    word(p.x, p.y - 42, '자폭 드론 편대!', '#8fd4ff'); sfx('zap');
+  },
   // ── 폭파·화기 ──
   landmine(e, rec) {
     const s = SK.landmine, p = G.p;
@@ -10467,7 +10800,12 @@ const SUM_CAST = {
   },
   rocket(e, rec) {
     const s = SK.rocket, sp = spotAt(s.len || 190), p = G.p;
-    G.ents.push({ k: 'rkt', x: p.x, y: p.y - 14, tx: sp.x, ty: sp.y - 4, t: 0, life: 0.55, n: s.cnt[e.l], dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0, i: 0 });
+    const n0 = s.cnt[e.l], tgts = [];
+    const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - sp.x, m.y - sp.y) < 130).sort((a, b) => Math.hypot(a.x - sp.x, a.y - sp.y) - Math.hypot(b.x - sp.x, b.y - sp.y));
+    for (let i = 0; i < n0; i++) { const m = foes[i];
+      if (m) tgts.push({ x: m.x, y: m.y - 2, m });
+      else { const a = i / n0 * 6.283 + 0.4, r = i ? 18 + (i % 3) * 9 : 0; tgts.push({ x: sp.x + Math.cos(a) * r, y: sp.y + Math.sin(a) * r * 0.6 }); } }
+    G.ents.push({ k: 'rkt', x: p.x, y: p.y - 14, tx: sp.x, ty: sp.y - 4, t: 0, life: 0.78, n: n0, tgts, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0, i: 0, lock: 0, fired: 0 });
     word(p.x, p.y - 34, '집속 로켓!', '#ff7a3a'); sfx('fire');
   },
   orbstrike(e, rec) {
@@ -10492,6 +10830,17 @@ const SUM_CAST = {
     const n = summonMinion('homun', p.x + dir * 26, p.y - 6, { dmg: e.d(s.dmg[e.l]), life: sumLife('homun', s.dur[e.l]), rec, col: '#c8e86a', sfx: 'heal' });
     n.heal = s.heal[e.l]; n.tick = 0.3;
     word(p.x, p.y - 36, '호문쿨루스!', '#ffe9a8'); sfx('heal');
+  },
+  catalyst(e, rec) {
+    const s = SK.catalyst, sp = spotAt(170), p = G.p;
+    G.ents.push({ k: 'catal', x: sp.x, y: sp.y, t: 0, life: 1.7, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0, lit: 0 });
+    word(p.x, p.y - 36, '촉매 기폭!', '#c8e86a'); sfx('ui');
+  },
+  carpet(e, rec) {
+    const s = SK.carpet, sp = spotAt(210), p = G.p;
+    G.ents.push({ k: 'carpet', x: sp.x, y: sp.y, t: 0, life: 1.15, n: s.cnt[e.l], dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, shot: 0 });
+    G.rings.push({ x: sp.x, y: sp.y, t: 0, life: 0.45, rad: s.rad[e.l] * 1.05, col: '#ff9a4a' });
+    word(p.x, p.y - 38, '융단 폭격!', '#ffb07a'); sfx('ui');
   },
   philos(e, rec) {
     const s = SK.philos, sp = spotAt(160), p = G.p; ultFx('philos', '#ffe08a');
@@ -10584,19 +10933,18 @@ const SHA_CAST = {
   },
   // ── 음양: 부적 회오리 연타 ──
   bufu(e, rec) {
-    const s = SK.bufu, p = G.p, n = s.cnt[e.l];
-    const { ax, ay } = aimAt(200), b = Math.atan2(ay, ax), tg = target(200);
+    // V2: 금박 부적 7장 일제 사출 → 영력 사슬 포위 결속 → 이중 화염 초승달 + 부적 조각 일제 연쇄 대폭발
+    const s = SK.bufu, p = G.p, n0 = s.cnt[e.l];
+    const { ax, ay } = aimAt(200), b = Math.atan2(ay, ax), sp = spotAt(200);
     ultFx('bufu', SHC.gold);
-    shaCharge(p.x, p.y - 12, SHC.gold, 18);
-    for (let i = 0; i < n; i++) {
-      const a = b + (i - (n - 1) / 2) * 0.17, cx = Math.cos(a), cy = Math.sin(a), col = i % 2 ? SHC.gold : SHC.red;
-      G.shots.push({ k: 'ofuda', own: 'p', x: p.x + cx * 8, y: p.y - 12 + cy * 8, z: 12, vx: cx * 300, vy: cy * 300, spd: 300, dmg: e.d(s.dmg[e.l]), life: 0.66, r: 4,
-        tg, home: 1.5 + (i % 3) * 0.4, el: '부적', col, col2: i % 2 ? '#ffffff' : SHC.gold2, src: 'bufu', rec, status: 'none' });
-      G.fx.push({ star: 1, x: p.x + cx * 10, y: p.y - 12 + cy * 10, z: 12, vx: cx * 120, vy: cy * 120, vz: 0, col: i % 2 ? SHC.gold : SHC.red, t: -i * 0.02, life: 0.28, g: 0, sz: 1.6 });
+    shaCharge(p.x, p.y - 12, SHC.gold, 22);
+    for (let i = 0; i < n0; i++) {   // 사출 화염 테이퍼·금빛 불티
+      const a = b + (i - (n0 - 1) / 2) * 0.17, cx = Math.cos(a), cy = Math.sin(a);
+      G.fx.push({ star: 1, x: p.x + cx * 10, y: p.y - 12 + cy * 10, z: 12, vx: cx * 130, vy: cy * 130, vz: 0, col: i % 2 ? SHC.gold : SHC.red, t: -i * 0.02, life: 0.26, g: 0, sz: 1.7 });
+      G.fx.push({ x: p.x + cx * 16, y: p.y - 12 + cy * 16, z: 11, vx: cx * 90, vy: cy * 90, vz: 4, col: i % 2 ? '#fff2b0' : '#ff8a2a', t: -i * 0.015, life: 0.3, g: 0 });
     }
-    // 끝에서 불꽃 초승달이 크게 휘어 나가요(예고 원 없이 연출만)
-    const ex = p.x + ax * 132, ey = p.y - 8 + ay * 132;
-    G.ents.push({ k: 'shacrescent', x: ex, y: ey, a: b, t: 0, life: 0.72, delay: 0.26, dmg: e.d(30), rad: 62, rec, done: 0 });
+    G.ents.push({ k: 'bufuv2', x: sp.x, y: sp.y - 4, ox: p.x, oy: p.y - 12, a: b, t: 0, life: 1.62,
+      dmg: e.d(s.dmg[e.l]), rad: 70, rec, n: n0, bound: 0, boomed: 0, bx: sp.x, by: sp.y - 4 });
     G.p.castT = 0.2;
   },
   // ── 음양 조율: 금방울 울림 + 버프 ──
@@ -10731,9 +11079,12 @@ const SHA_CAST = {
   },
   // ── 대무당: 백귀야행 요괴 대돌진 ──
   hyakki(e, rec) {
+    // V3: 명계 옥문 개방 → 전신 백귀 군단 S자 곡선 출격 → 대유린 & 홍·자·청 3색 대폭발
     const s = SK.hyakki, p = G.p, { ax, ay } = aimAt(240), b = Math.atan2(ay, ax);
     ultFx('hyakki', SHC.blue);
-    G.ents.push({ k: 'shahyak', x: p.x, y: p.y, t: 0, life: 1.55, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], cnt: s.cnt[e.l], a: b, rec, wave: 0, nx: 0.08 }); G.p.castT = 0.4;
+    G.ents.push({ k: 'shahyak', x: p.x, y: p.y, t: 0, life: 2.35, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], cnt: s.cnt[e.l], a: b, rec,
+      wave: 0, nx: 0.62, squad: 9, opening: 0, rammed: 0, gy: p.y });
+    G.p.castT = 0.4;
   }
 };
 Object.assign(CAST, SHA_CAST);
@@ -10741,7 +11092,7 @@ Object.assign(CAST, SHA_CAST);
 // 원소 마법이 남기는 것들(번개 구슬·뇌우·회오리·가시·지진·빛기둥·손아귀·치유 파동)
 
 // ---------- 소환수·포탑·메카·연금체 AI (소환사·공학자) ----------
-const SUM_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1 };
+const SUM_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1, kamidr: 1, fragb: 1, carpet: 1, cmiss: 1, cflame: 1, catal: 1, napalm: 1, evortex: 1 };
 function sumNearest(n, r) { let tg = null, bd = r; for (const m of G.mons) { if (m.dead) continue; const d = Math.hypot(m.x - n.x, m.y - n.y); if (d < bd) { bd = d; tg = m; } } return tg ? { m: tg, d: bd } : null; }
 function sumHit(n, m, dmg, o) { credit(n.rec); hurt(m, dmg * sumBuffed(n), Object.assign({ el: o.el || 'phys', src: o.src || n.k, kx: m.x - n.x, ky: m.y - n.y, kb: o.kb || 16, col: o.col }, o)); soulSiphon(dmg * sumBuffed(n)); }
 function sumEntAI(n, dt, p) {
@@ -10913,24 +11264,45 @@ function sumEntAI(n, dt, p) {
       if (n.t >= 1.55 && !n.boomed) {
         n.boomed = 1; const ex = n.x + Math.cos(n.a) * 300, ey = n.y + Math.sin(n.a) * 300;
         bigBoom(ex, ey, n.rad + 10, n.boom, 'ice', '#bfeaff', 'breath', n.rec, { kb: 90, shake: 8 });
+        // 3단계: 불·물·바람이 섞여 도는 3원소 소용돌이 영역(화상·침수·강풍)
+        G.ents.push({ k: 'evortex', x: ex, y: ey, t: 0, life: 2.4, tick: 0, dmg: n.boom * 0.3, rad: n.rad, rec: n.rec });
         for (let i = 0; i < 14; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 120; G.fx.push({ star: rnd() < 0.5 ? 1 : 0, x: ex, y: ey, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 60 + rnd() * 80, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#bfeaff' : '#bff5dc', t: 0, life: 0.7, g: 1, sz: 1.6 }); }
       }
     }
   } else if (n.k === 'tiger') {
-    if (n.t >= 0.16 && n.i < n.n && n.t >= n.nx) {
-      n.nx += 0.17; n.i++;
-      const a = (n.i * 1.31) % 3.14 + 0.3, L = n.rad * 1.15;
-      const x0 = n.x - Math.cos(a) * L, y0 = n.y - Math.sin(a) * L * 0.8, x1 = n.x + Math.cos(a) * L, y1 = n.y + Math.sin(a) * L * 0.8;
-      near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'ice', src: 'tiger', kx: m.x - n.x, ky: m.y - n.y, kb: 30, col: '#cfeeff' }); if (!m.dead) applyStatus(m, 'ice', n.dmg * 0.2, {}); });
-      G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.3, rad: n.rad * 0.7, col: '#bfeaff' });
-      burst(n.x + (rnd() - 0.5) * n.rad, n.y + (rnd() - 0.5) * n.rad * 0.6, 6, '#e9fbff', 14, 80, 0.4); G.shake = Math.max(G.shake, 3); sfx('slash');
+    // 1단계: 강림 & X자 교차 빙결 발톱 2연타
+    if ((n.clawN || 0) < 2 && n.t >= 0.36 + (n.clawN || 0) * 0.17) {
+      n.clawN = (n.clawN || 0) + 1;
+      const ang0 = (n.face || 1) > 0 ? 0 : Math.PI;
+      for (let i = 0; i < 2; i++) { const a = ang0 + (i ? -0.62 : 0.62);
+        G.beams.push({ k: 'claw', x0: n.x - Math.cos(a) * n.rad * 0.45, y0: n.y - 16 - Math.sin(a) * n.rad * 0.16, x1: n.x + Math.cos(a) * n.rad * 0.85, y1: n.y - 10 + Math.sin(a) * n.rad * 0.4, t: 0, life: 0.2, col: i ? '#bfeaff' : '#ffffff', w: 3.2 }); }
+      near(n.x, n.y, n.rad * 0.95).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'ice', src: 'tiger', kx: m.x - n.x, ky: m.y - n.y, kb: 26, col: '#dff6ff' }); if (!m.dead) applyStatus(m, 'ice', n.dmg * 0.2, {}); });
+      burst(n.x + (rnd() - 0.5) * n.rad * 0.6, n.y - 8, 8, '#e9fbff', 15, 95, 0.34);
+      G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.26, rad: n.rad * 0.66, col: '#bfeaff' });
+      G.shake = Math.max(G.shake, 3); sfx('slash');
     }
-    if (n.t >= 1.35 && !n.done) {
-      n.done = 1;
-      bigBoom(n.x, n.y, n.rad, n.dmg * 1.4, 'ice', '#cfeeff', 'tiger', n.rec, { kb: 100, shake: 7 });
-      for (let i = 0; i < 16; i++) { const a = rnd() * 6.283, v = 70 + rnd() * 130; G.fx.push({ star: 1, x: n.x, y: n.y - 4, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 50 + rnd() * 60, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#9fe6ff' : '#7fd0ff', t: 0, life: 0.6, g: 1, sz: 1.7 }); }
+    // 2단계: 신수의 맹렬한 깨물기 — 빙결 턱·송곳니 분쇄 3타 + 충격파 링
+    if ((n.biteN || 0) < 3 && n.t >= 0.86 + (n.biteN || 0) * 0.17) {
+      n.biteN = (n.biteN || 0) + 1;
+      near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg * 0.8, { el: 'ice', src: 'tiger', kx: (m.x - n.x) * 0.2, ky: -28, kb: 14, col: '#cfeeff' }); if (!m.dead) applyStatus(m, 'ice', n.dmg * 0.25, {}); });
+      G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.3, rad: n.rad * (0.8 + n.biteN * 0.2), col: '#9fe6ff' });
+      G.rings.push({ x: n.x, y: n.y, t: 0.05, life: 0.24, rad: n.rad * 0.52, col: '#ffffff' });
+      burst(n.x, n.y - 6, 7, '#dff6ff', 13, 82, 0.3);
+      G.shake = Math.max(G.shake, 4); sfx('boom');
     }
-  } else if (n.k === 'nether') {
+    // 3단계: 빙결 포효 & 얼음 폭풍 — 음파 링 3겹 + 얼음 가시(빙결·동결)
+    if (n.t >= 1.42 && !n.roared) {
+      n.roared = 1;
+      near(n.x, n.y, n.rad * 1.2).forEach(m => { credit(n.rec); hurt(m, n.dmg * 1.6, { el: 'ice', src: 'tiger', kx: m.x - n.x, ky: m.y - n.y, kb: 92, col: '#cfeeff' });
+        if (!m.dead) { applyStatus(m, 'ice', n.dmg * 0.4, {}); if (!m.boss && !(D.MON[m.k] || {}).nofreeze) m.frz = Math.max(m.frz || 0, 1.3); } });
+      for (let i = 0; i < 3; i++) G.rings.push({ x: n.x + (n.face || 1) * 12, y: n.y - 8, t: -i * 0.06, life: 0.42 + i * 0.06, rad: n.rad * (0.55 + i * 0.28), col: i % 2 ? '#e9fbff' : '#9fe6ff' });
+      bigBoom(n.x, n.y, n.rad, 0, 'ice', '#cfeeff', 'tiger', n.rec, { kb: 100, shake: 8 });
+      for (let i = 0; i < 18; i++) { const a = rnd() * 6.283, v = 70 + rnd() * 140;
+        G.fx.push({ star: rnd() < 0.5 ? 1 : 0, x: n.x, y: n.y - 4, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 50 + rnd() * 60, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#9fe6ff' : '#7fd0ff', t: 0, life: 0.6, g: 1, sz: 1.7 }); }
+      word(n.x, n.y - 48, 'ROOOAR!!', '#cfeeff');
+      sfx('roar');
+    }
+  } else if (n.k === 'nether') {  } else if (n.k === 'nether') {
     if ((n.tick -= dt) <= 0 && n.t < 1.45) {
       n.tick = 0.22;
       near(n.x, n.y, n.rad * 0.9).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'dark', src: 'nether', dot: 1, col: '#b06aff' }); if (!m.dead) applyStatus(m, 'dark', n.dmg, {}); });
@@ -10980,23 +11352,61 @@ function sumEntAI(n, dt, p) {
     }
     if (rnd() < 0.6) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad; G.fx.push({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * 0.6, z: 2, vx: 0, vy: -4, vz: 10, col: rnd() < 0.5 ? '#c8e86a' : '#e9ffb0', t: 0, life: 0.6, g: 0 }); }
   } else if (n.k === 'jet') {
-    if ((n.tick -= dt) <= 0) {
+    // 화염방사기 3단계: ① 연료 가압(PRESSURE MAX)·노즐 점화 → ② 압력 링 + 다층 볼륨 화염 고압 방사 → ③ 냉각 증기 배기 + 지면 균열 위 네이팜 연소 장판
+    const sp0 = 0.34, sp1 = Math.max(0.52, n.life - 0.36);
+    if (n.t >= sp0 && !n.ign) {
+      n.ign = 1;
+      if (!G.curOw) { G.flash = { x: n.x + n.ax * 16, y: n.y + n.ay * 8, t: 0.08, r: 24 }; G.rings.push({ x: n.x + n.ax * 10, y: n.y + n.ay * 5, t: 0, life: 0.24, rad: 18, col: '#ffd166' }); sfx('fire'); }
+    }
+    if (n.t >= sp0 && n.t < sp1 && (n.tick -= dt) <= 0) {
       n.tick = 0.2;
       for (const m of G.mons) {
         if (m.dead) continue;
         const px2 = m.x - n.x, py2 = (m.y - 4) - n.y, f = Math.max(0, Math.min(1, (px2 * n.ax + py2 * n.ay) / n.len));
         const cx = n.x + n.ax * n.len * f, cy = n.y + n.ay * n.len * f;
-        if (Math.hypot(m.x - cx, (m.y - 4) - cy) > (10 + f * 26) + m.r) continue;
+        if (Math.hypot(m.x - cx, (m.y - 4) - cy) > (10 + f * 30) + m.r) continue;
         credit(n.rec); hurt(m, n.dmg, { el: 'fire', src: 'flamer', kx: n.ax, ky: n.ay, kb: 12, dot: 1, col: '#ff7a3a' });
         if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
       }
+      if (!G.curOw) { const fr = Math.min(0.9, (n.t - sp0) / Math.max(0.01, sp1 - sp0)); G.rings.push({ x: n.x + n.ax * n.len * fr, y: n.y + n.ay * n.len * fr, t: 0, life: 0.22, rad: 12 + fr * 26, col: '#ffb07a' }); }
     }
-    for (let i = 0; i < 4; i++) { const f = rnd(), sc = (rnd() - 0.5) * (10 + f * 40);
-      G.fx.push({ x: n.x + n.ax * n.len * f - n.ay * sc, y: n.y + n.ay * n.len * f + n.ax * sc, z: 4 + rnd() * 10, vx: n.ax * 70, vy: n.ay * 70, vz: (rnd() - 0.2) * 26, col: rnd() < 0.45 ? '#ffd166' : rnd() < 0.7 ? '#ff8a2a' : '#ff5a2a', t: 0, life: 0.3, g: 0 }); }
+    if (n.t >= sp1 && !n.nap) {
+      n.nap = 1;
+      const nx = n.x + n.ax * n.len * 0.6, ny = n.y + n.ay * n.len * 0.6;
+      G.ents.push({ k: 'napalm', x: nx, y: ny, t: 0, life: 3.4, tick: 0, dmg: n.dmg * 0.5, rad: Math.max(38, n.len * 0.3), rec: n.rec });
+      if (!G.curOw) { G.rings.push({ x: nx, y: ny, t: 0, life: 0.55, rad: Math.max(38, n.len * 0.32), col: '#ff7a3a' }); G.shake = Math.max(G.shake, 3); }
+    }
+    if (n.t < sp0) {
+      if (rnd() < 0.7) G.fx.push({ x: n.x - n.ax * 8 + (rnd() - 0.5) * 8, y: n.y - 2, z: 8 + rnd() * 4, vx: 0, vy: -6, vz: 6, col: rnd() < 0.5 ? '#ff7a3a' : '#ffd166', t: 0, life: 0.3, g: 0 });
+      if (rnd() < 0.5) G.fx.push({ x: n.x + n.ax * 12, y: n.y + n.ay * 6, z: 9, vx: 0, vy: 0, vz: 30, col: '#fff2b0', t: 0, life: 0.16, g: 0 });
+    } else if (n.t < sp1) {
+      for (let i = 0; i < 5; i++) { const f = rnd(), sc = (rnd() - 0.5) * (12 + f * 46);
+        G.fx.push({ x: n.x + n.ax * n.len * f - n.ay * sc, y: n.y + n.ay * n.len * f + n.ax * sc, z: 3 + rnd() * 12, vx: n.ax * 80, vy: n.ay * 80, vz: (rnd() - 0.2) * 30, col: rnd() < 0.4 ? '#ffd166' : rnd() < 0.7 ? '#ff8a2a' : '#ff5a2a', t: 0, life: 0.3 + rnd() * 0.12, g: 0, sz: 1.2 + rnd() * 0.8 });
+      }
+    } else {
+      for (let i = 0; i < 2; i++) G.fx.push({ x: n.x - n.ax * 8 + (rnd() - 0.5) * 4, y: n.y - 4 + (rnd() - 0.5) * 4, z: 6 + rnd() * 6, vx: -n.ax * 34 + (rnd() - 0.5) * 10, vy: -14 - rnd() * 8, vz: 12, col: rnd() < 0.5 ? '#e9f2ff' : '#c8d8ea', t: 0, life: 0.55, g: 0 });
+    }
   } else if (n.k === 'rkt') {
+    // 집속 로켓 3단계: ① 어깨 포드 연기 꼬리 다발 발사 → ② 탄두 분리·적 발밑 붉은 록온 조준 → ③ 동시 착탄 화염 폭풍 + 방사형 섬광
+    if (!n.lock && n.tgts && n.t >= n.life * 0.36) { n.lock = 1; if (!G.curOw) sfx('ui'); }
     if (n.t >= n.life && !n.boomed) {
-      n.boomed = 1; bigBoom(n.tx, n.ty, n.rad, n.dmg, 'fire', '#ff9a4a', 'rocket', n.rec, { kb: 100, shake: 6 });
-      for (const m of near(n.tx, n.ty, n.rad)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+      n.boomed = 1;
+      const tg = (n.tgts && n.tgts.length) ? n.tgts : null, n0 = tg ? tg.length : 1;
+      bigBoom(n.tx, n.ty, n.rad, n.dmg * (tg ? 0.35 : 1), 'fire', '#ff9a4a', 'rocket', n.rec, { kb: 100, shake: 7 });
+      if (tg) {
+        for (const t2 of tg) {
+          const x2 = (t2.m && !t2.m.dead) ? t2.m.x : t2.x, y2 = (t2.m && !t2.m.dead) ? t2.m.y - 2 : t2.y;
+          bigBoom(x2, y2, Math.max(20, n.rad * 0.72), n.dmg * 0.65 / n0, 'fire', '#ffd166', 'rocket', n.rec, { kb: 60, shake: 2 });
+          for (const m of near(x2, y2, n.rad * 0.8)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+          if (!G.curOw) G.rings.push({ x: x2, y: y2, t: 0, life: 0.26, rad: n.rad * 0.55, col: '#ffffff' });
+        }
+      } else for (const m of near(n.tx, n.ty, n.rad)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+      if (!G.curOw) {
+        G.flash = { x: n.tx, y: n.ty - 4, t: 0.12, r: Math.max(42, n.rad * 1.15) };
+        for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, L = n.rad * (0.9 + rnd() * 0.7);
+          G.beams.push({ x0: n.tx, y0: n.ty - 4, x1: n.tx + Math.cos(a) * L, y1: n.ty - 4 + Math.sin(a) * L * 0.62, t: 0, life: 0.14 + rnd() * 0.1, col: i % 2 ? '#fff2b0' : '#ffb07a', w: 1.6 }); }
+      }
+      G.shake = Math.max(G.shake, 8); sfx('boom');
     }
     for (let i = 0; i < 2; i++) G.fx.push({ x: n.x + (n.tx - n.x) * Math.min(1, n.t / n.life) + (rnd() - 0.5) * 6, y: n.y + (n.ty - n.y) * Math.min(1, n.t / n.life), z: 10, vx: (rnd() - 0.5) * 20, vy: (rnd() - 0.5) * 20, vz: 10, col: rnd() < 0.5 ? '#ffd166' : '#9a95b0', t: 0, life: 0.3, g: 0 });
   } else if (n.k === 'orb') {
@@ -11019,6 +11429,118 @@ function sumEntAI(n, dt, p) {
       G.ents.push({ k: 'rkt', x: n.x, y: n.y - 30, tx: n.x, ty: n.y, t: 0, life: 0.35, n: 1, dmg: n.boom, rad: Math.max(30, n.rad * 0.5), rec: n.rec, boomed: 0 });
       for (let i = 0; i < 20; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 140; G.fx.push({ star: 1, x: n.x, y: n.y - 4, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7, vz: 50 + rnd() * 70, col: rnd() < 0.4 ? '#ffffff' : rnd() < 0.6 ? '#ffe9a8' : '#d8a840', t: 0, life: 0.8, g: 1, sz: 1.8 }); }
     }
+  } else if (n.k === 'kamidr') {
+    // 자폭 드론: 프로펠러로 적을 추적 → 플라즈마 충격파 + 파편 연쇄 폭발
+    if ((n.delay = (n.delay || 0) - dt) > 0) return;
+    if (!n.tg || n.tg.dead) { const t2 = sumNearest(n, 340); n.tg = t2 ? t2.m : null; }
+    const boom = () => {
+      if (n.gone) return;
+      n.gone = 1; n.life = Math.min(n.life, n.t + 0.02);
+      const dm = n.dmg, R = n.rad;
+      for (const m of near(n.x, n.y - 2, R)) { credit(n.rec); hurt(m, dm, { el: 'turret', src: 'autodrone', kx: m.x - n.x, ky: m.y - n.y, kb: 46, col: '#8fd4ff' }); }
+      if (!G.curOw) {
+        G.rings.push({ x: n.x, y: n.y - 2, t: 0, life: 0.34, rad: R, col: '#bfeaff' });
+        G.rings.push({ x: n.x, y: n.y - 2, t: 0.05, life: 0.26, rad: R * 0.55, col: '#ffffff' });
+        G.flash = { x: n.x, y: n.y - 4, t: 0.09, r: 34 };
+        burst(n.x, n.y - 2, 9, '#bfeaff', 16, 96, 0.38); burst(n.x, n.y - 2, 5, '#ffffff', 8, 60, 0.26);
+        for (let i = 0; i < 4; i++) { const a = i * 1.571 + rnd() * 0.6, rr = R * (0.45 + rnd() * 0.35);
+          G.ents.push({ k: 'fragb', x: n.x + Math.cos(a) * rr, y: n.y - 2 + Math.sin(a) * rr * 0.6, t: 0, life: 0.42 + i * 0.05, delay: 0.05 + i * 0.05, dmg: dm * 0.55, rad: Math.max(14, R * 0.5), rec: n.rec }); }
+        G.shake = Math.max(G.shake, 3);
+      }
+      sfx('boom');
+    };
+    if (n.tg) {
+      const dx = n.tg.x - n.x, dy = (n.tg.y - 6) - n.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 14 + (n.tg.r || 0)) boom();
+      else { n.x += dx / d * n.spd * dt; n.y += dy / d * n.spd * dt; n.face = dx >= 0 ? 1 : -1; }
+    } else n.y -= 24 * dt;
+    if (n.t >= n.life) boom();
+    if (rnd() < 0.55) G.fx.push({ x: n.x + (rnd() - 0.5) * 4, y: n.y + 4, z: 10, vx: 0, vy: 4, vz: -12, col: rnd() < 0.5 ? '#6fc8ff' : '#bfeaff', t: 0, life: 0.26, g: 0 });
+  } else if (n.k === 'fragb') {
+    if ((n.delay = (n.delay || 0) - dt) > 0) return;
+    if (!n.done) { n.done = 1;
+      for (const m of near(n.x, n.y, n.rad)) { credit(n.rec); hurt(m, n.dmg, { el: 'turret', src: 'autodrone', kb: 30, col: '#9ad0ff' }); }
+      if (!G.curOw) { G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.22, rad: n.rad, col: '#9ad0ff' }); burst(n.x, n.y, 5, '#e9fbff', 10, 62, 0.28); }
+      sfx('zap');
+    }
+  } else if (n.k === 'carpet') {
+    // 군집 융단 폭격: 목표 구역에 미사일이 사선으로 낙하(겹쳐 뭉쳐 터짐)
+    const every = 0.078;
+    while (n.shot < n.n && n.t >= 0.16 + n.shot * every) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad * 0.95;
+      const tx2 = n.x + Math.cos(a) * r, ty2 = n.y + Math.sin(a) * r * 0.62;
+      G.ents.push({ k: 'cmiss', sx: n.x - 120 - rnd() * 50, sy: n.y - 190 - rnd() * 40, x: tx2, y: ty2, tx: tx2, ty: ty2, t: 0, life: 0.33, dmg: n.dmg, rad: n.rad * 0.62, rec: n.rec });
+      n.shot++;
+    }
+    if (rnd() < 0.5) G.fx.push({ x: n.x + (rnd() - 0.5) * n.rad * 1.6, y: n.y + (rnd() - 0.5) * n.rad * 0.9, z: 0, vx: 0, vy: 0, vz: 10, col: '#ff9a4a', t: 0, life: 0.3, g: 0 });
+  } else if (n.k === 'cmiss') {
+    if (n.t >= n.life && !n.landed) {
+      n.landed = 1;
+      bigBoom(n.tx, n.ty, n.rad, n.dmg, 'fire', '#ff9a4a', 'carpet', n.rec, { kb: 66, shake: 3 });
+      for (const m of near(n.tx, n.ty, n.rad)) if (!m.dead) applyStatus(m, 'fire', n.dmg, {});
+      if (!G.curOw) { G.rings.push({ x: n.tx, y: n.ty, t: 0, life: 0.26, rad: n.rad, col: '#ffb07a' }); G.rings.push({ x: n.tx, y: n.ty, t: 0.04, life: 0.2, rad: n.rad * 0.5, col: '#fff2b0' }); }
+      if (rnd() < 0.55) G.ents.push({ k: 'cflame', x: n.tx, y: n.ty, t: 0, life: 1.5, tick: 0, dmg: n.dmg * 0.16, rad: Math.max(20, n.rad * 0.8), rec: n.rec });
+    }
+  } else if (n.k === 'cflame') {
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 0.5;
+      near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'fire', src: 'carpet', dot: 1, col: '#ff8a2a' }); if (!m.dead) applyStatus(m, 'fire', n.dmg, {}); });
+    }
+  } else if (n.k === 'catal') {
+    // 촉매 연쇄 기폭: 8각 연금진 → 상태이상 적 기폭(연쇄 부식 대폭발) → 남은 적 방어 −20%
+    if (n.t >= 0.62 && !n.lit) {
+      n.lit = 1;
+      let chained = 0;
+      for (const m of near(n.x, n.y, n.rad)) {
+        const sick = (m.burn > 0) || (m.poison > 0) || ((m.weakT || 0) > 0) || (m.shock > 0) || (m.curse > 0);
+        credit(n.rec);
+        hurt(m, n.dmg * (sick ? 1.6 : 0.7), { el: 'alch', src: 'catalyst', kx: m.x - n.x, ky: m.y - n.y, kb: sick ? 62 : 26, col: sick ? '#e9ffb0' : '#c8e86a' });
+        if (sick && !m.dead) { chained++; m.burn = 0; m.poison = 0; m.weakT = 0; m.curse = 0; m.shock = 0; }
+        if (!m.dead) { m.weakT = Math.max(m.weakT || 0, 4); m.weakP = Math.max(m.weakP || 0, 20); }
+        if (sick && !m.dead) {
+          if (!G.curOw) {
+            G.rings.push({ x: m.x, y: m.y - 4, t: 0, life: 0.3, rad: 26, col: '#e9ffb0' });
+            G.beams.push({ x0: n.x, y0: n.y - 4, x1: m.x, y1: m.y - 4, t: 0, life: 0.2, col: '#c8e86a', w: 1.8 });
+            bigBoom(m.x, m.y - 2, Math.max(26, n.rad * 0.42), n.dmg * 0.8, 'alch', '#c8e86a', 'catalyst', n.rec, { kb: 42, shake: 2 });
+          }
+        }
+      }
+      if (chained && !G.curOw) word(n.x, n.y - 34, '연쇄 기폭 ' + chained + '!', '#e9ffb0');
+      if (!G.curOw) G.shake = Math.max(G.shake, chained ? 6 : 3);
+      sfx('ui');
+    }
+    if (n.t >= 1.02 && !n.boomed) {
+      n.boomed = 1;
+      if (!G.curOw) {
+        bigBoom(n.x, n.y, n.rad * 0.8, 0, 'alch', '#c8e86a', 'catalyst', n.rec, { kb: 24, shake: 5 });
+        for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283;
+          G.fx.push({ x: n.x + Math.cos(a) * n.rad * 0.52, y: n.y + Math.sin(a) * n.rad * 0.32, z: 6, vx: Math.cos(a) * 40, vy: Math.sin(a) * 24, vz: 60 + rnd() * 40, col: i % 2 ? '#e9ffb0' : '#8fbf4a', t: 0, life: 0.6, g: 1, sz: 1.4 }); }
+      }
+      sfx('boom');
+    }
+  } else if (n.k === 'napalm') {
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 0.55;
+      near(n.x, n.y, n.rad).forEach(m => { credit(n.rec); hurt(m, n.dmg, { el: 'fire', src: 'flamer', dot: 1, col: '#ff8a2a' }); if (!m.dead) applyStatus(m, 'fire', n.dmg, {}); });
+    }
+    if (rnd() < 0.7) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad * 0.85;
+      G.fx.push({ x: n.x + Math.cos(a) * r, y: n.y + Math.sin(a) * r * 0.55, z: 0, vx: (rnd() - 0.5) * 8, vy: 0, vz: 26 + rnd() * 26, col: rnd() < 0.4 ? '#ffd166' : rnd() < 0.7 ? '#ff8a2a' : '#e2462c', t: 0, life: 0.5, g: 0 }); }
+  } else if (n.k === 'evortex') {
+    // 정령 융합 브레스 3단계: 불·물·바람이 섞여 도는 3원소 소용돌이 (화상·침수·강풍)
+    if ((n.tick -= dt) <= 0) {
+      n.tick = 0.42;
+      near(n.x, n.y, n.rad).forEach((m, i2) => {
+        credit(n.rec);
+        hurt(m, n.dmg, { el: 'wind', src: 'breath', dot: 1, col: '#e9fbff' });
+        if (m.dead) return;
+        const kind = (Math.floor(n.t * 3) + i2) % 3;
+        if (kind === 0) applyStatus(m, 'fire', n.dmg, {});
+        else if (kind === 1) applyStatus(m, 'ice', n.dmg, {});
+        else { const dx = m.x - n.x, dy = m.y - n.y, l = Math.hypot(dx, dy) || 1; m.kx = (m.kx || 0) + dx / l * 24; m.ky = (m.ky || 0) + dy / l * 24; }
+      });
+    }
+    if (rnd() < 0.75) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad * 0.9, C = rnd() < 0.34 ? '#ff8a2a' : rnd() < 0.5 ? '#7fd0ff' : '#7fe0b0';
+      G.fx.push({ x: n.x + Math.cos(a) * r, y: n.y + Math.sin(a) * r * 0.55, z: 4 + rnd() * 10, vx: -Math.sin(a) * 70, vy: Math.cos(a) * 40, vz: 16, col: C, t: 0, life: 0.5, g: 0, star: rnd() < 0.3 ? 1 : 0, sz: 1.3 }); }
   } else if (n.k === 'volley') {
     if (!n.v1 && n.t > 0.1) {
       n.v1 = 1;
@@ -11284,6 +11806,35 @@ function updEnts(dt) {
         G.shake = Math.max(G.shake, 2.4); sfx('slash');
         G.flash = { x: n.x, y: n.y, t: 0.2, r: n.rad };
       }
+    } else if (n.k === 'bufuv2') {
+      // 2단계: 적 주위로 모여든 부적이 금·적 영력 사슬로 포위 결속
+      if (!n.bound && n.t >= 0.72) {
+        n.bound = 1;
+        let best = null, bd = 84;
+        for (const m of G.mons) { if (m.dead) continue; const d = Math.hypot(m.x - n.x, m.y - n.y); if (d < bd) { bd = d; best = m; } }
+        if (best) { n.bx = best.x; n.by = best.y - 4; }
+        G.rings.push({ x: n.bx, y: n.by, t: 0, life: 0.34, rad: 34, col: '#ffd166' });
+        G.rings.push({ x: n.bx, y: n.by, t: 0.05, life: 0.26, rad: 18, col: '#e8404f' });
+        for (const m of near(n.bx, n.by, 48)) { credit(n.rec); hurt(m, n.dmg * 0.35, { el: '부적', src: 'bufu', kx: m.x - n.bx, ky: m.y - n.by, kb: 10, col: '#ffd166' }); if (!m.dead) m.slow = Math.max(m.slow || 0, 0.8); }
+        sfx('ui');
+      }
+      // 3단계: 이중 화염 초승달 + 별빛 섬광 + 부적 조각 비산 일제 연쇄 대폭발
+      if (!n.boomed && n.t >= 1.02) {
+        n.boomed = 1; n.life = Math.min(n.life, n.t + 0.5);
+        const bx = n.bx, by = n.by;
+        G.flash = { x: bx, y: by, t: 0.22, r: 88 };
+        for (const sg of [1, -1]) { const th = (n.a || 0) + Math.PI / 2 + sg * 0.7;
+          G.beams.push({ k: 'fslash', neg: 1, core: 1, col: sg > 0 ? '#ffd166' : '#e8404f', x0: bx - Math.cos(th) * 62, y0: by - Math.sin(th) * 40, x1: bx + Math.cos(th) * 62, y1: by + Math.sin(th) * 40, t: 0, life: 0.24, w: 6, cur: 6, al: 0.95 }); }
+        bigBoom(bx, by, 74, n.dmg * 0.7, '부적', '#ffd166', 'bufu', n.rec, { kb: 52, shake: 5 });
+        for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + 0.5;
+          bigBoom(bx + Math.cos(a) * 30, by + Math.sin(a) * 18, 34, n.dmg * 0.3, '부적', '#e8404f', 'bufu', n.rec, { kb: 34, shake: 2 }); }
+        for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, L = 40 + rnd() * 30;
+          G.beams.push({ x0: bx, y0: by, x1: bx + Math.cos(a) * L, y1: by + Math.sin(a) * L * 0.6, t: 0, life: 0.16 + rnd() * 0.1, col: i % 2 ? '#fff2b0' : '#ffffff', w: 1.5 }); }
+        for (let i = 0; i < 18; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 150;
+          G.fx.push({ x: bx, y: by, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 30 + rnd() * 50, col: i % 3 === 0 ? '#e8404f' : i % 3 === 1 ? '#ffd166' : '#ffffff', t: 0, life: 0.55, g: 1, sz: 1.4, star: i % 4 === 0 ? 1 : 0 }); }
+        word(bx, by - 40, '부적 일제 기폭!', '#ffd166');
+        G.shake = Math.max(G.shake, 6); sfx('boom');
+      }
     } else if (n.k === 'shadoll') {
       // 짚인형 결박: 둘레 적을 사슬로 묶어 계속 아프게 하고 방어를 깎아요
       const links = near(n.x, n.y, n.rad).slice(0, 4);
@@ -11349,22 +11900,47 @@ function updEnts(dt) {
       if (!p.dead) { n.x = p.x; n.y = p.y; }
       if ((n.tick -= dt) <= 0) { n.tick = 0.12; for (let i = 0; i < 2; i++) G.fx.push({ x: n.x + (rnd() - 0.5) * 22, y: n.y - 4 - rnd() * 16, z: 6, vx: (rnd() - 0.5) * 16, vy: -10, vz: 34, col: rnd() < 0.5 ? '#ff5a5a' : '#ffd166', t: 0, life: 0.4, g: 0 }); }
     } else if (n.k === 'shahyak') {
-      // 백귀야행: 세 차례 요괴 떼가 다층 궤적으로 돌진
+      // 1단계: 명계 옥문이 열린다(바닥 8각 주술진 + 심연 소용돌이)
+      if (!n.opening && n.t >= 0.12) { n.opening = 1; G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.6, rad: n.rad * 0.28, col: '#c86aff' }); sfx('dark'); }
+      // 2단계: 전신 백귀 군단이 S자 곡선으로 3파 출격
       if (n.wave < 3 && n.t >= n.nx) {
-        n.nx += 0.3; n.wave++;
+        n.nx += 0.2; n.wave++;
         const b = n.a, ax = Math.cos(b), ay = Math.sin(b);
+        const kinds = ['oni', 'fox', 'skull'];
         for (let r = -1; r <= 1; r++) {
-          const px = n.x - ay * r * 20, py = n.y - 10 + ax * r * 14;
-          const pts = []; for (let i = 0; i <= 8; i++) pts.push([px + ax * n.rad * i / 8, py + ay * n.rad * 0.8 * i / 8]);
-          pathHit(pts, 18, n.dmg, { src: 'hyakki', rec: n.rec, kb: 60 }, new Set());
-          G.beams.push({ k: 'fslash', col: r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), neg: 1, core: 1, x0: px, y0: py, x1: px + ax * n.rad, y1: py + ay * n.rad * 0.8, t: 0, life: 0.28, w: 5, cur: 6, al: 0.9 });
+          const sx = n.x - ay * r * 16, sy = n.y - 12 + ax * r * 10;
+          const pts = [];
+          for (let i = 0; i <= 10; i++) {
+            const f = i / 10, sway = Math.sin(f * Math.PI * 1.6 + n.wave * 0.9 + r) * n.rad * 0.2 + r * 14;
+            pts.push([sx + ax * n.rad * f - ay * sway, sy + ay * n.rad * 0.8 * f + ax * sway * 0.55]);
+          }
+          pathHit(pts, 18, n.dmg * 0.5, { src: 'hyakki', rec: n.rec, kb: 55 }, new Set());
+          G.beams.push({ k: 'fslash', col: r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), neg: 1, core: 1, x0: pts[0][0], y0: pts[0][1], x1: pts[10][0], y1: pts[10][1], t: 0, life: 0.3, w: 5, cur: 6, al: 0.9 });
+          const ex = pts[10][0], ey = pts[10][1];
+          G.rings.push({ x: ex, y: ey, t: 0, life: 0.36, rad: 34, col: kinds[(n.wave + r + 3) % 3] === 'oni' ? '#ff5a5a' : kinds[(n.wave + r + 3) % 3] === 'fox' ? '#c86aff' : '#7fd0ff' });
+          for (let i = 0; i < 6; i++) { const a2 = rnd() * 6.283, v = 60 + rnd() * 110; G.fx.push({ star: 1, x: ex, y: ey, z: 8, vx: Math.cos(a2) * v, vy: Math.sin(a2) * v * 0.6, vz: 40, col: i % 2 ? '#ffffff' : '#c8a8ff', t: 0, life: 0.45, g: 1, sz: 1.5 }); }
         }
         G.shake = Math.max(G.shake, 4); sfx('slash');
-        const ex = n.x + ax * n.rad * 0.9, ey = n.y - 10 + ay * n.rad * 0.7;
-        G.rings.push({ x: ex, y: ey, t: 0, life: 0.4, rad: 40, col: '#7fd0ff' });
-        for (let i = 0; i < 10; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 120; G.fx.push({ star: 1, x: ex, y: ey, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40, col: i % 2 ? '#7fd0ff' : '#ffffff', t: 0, life: 0.5, g: 1, sz: 1.5 }); }
       }
-    } else if (n.k === 'echohit') {
+      // 3단계: 백귀야행 대유린 — 홍·자·청 3색 충격파 링 + 4각 별빛 + 파편 대폭발
+      if (n.t >= 1.62 && !n.rammed) {
+        n.rammed = 1;
+        const b = n.a, ax = Math.cos(b), ay = Math.sin(b);
+        const cx = n.x + ax * n.rad * 0.75, cy = n.y - 10 + ay * n.rad * 0.6;
+        for (const m of near(cx, cy, n.rad * 0.85)) {
+          credit(n.rec); hurt(m, n.dmg * 1.25, { el: 'phys', src: 'hyakki', kx: m.x - cx, ky: m.y - cy, kb: 90, critPlus: 0.2, stun: 0.4, col: '#c8a8ff' });
+          if (!m.dead) { m.weakT = Math.max(m.weakT || 0, 2); m.weakP = Math.max(m.weakP || 0, 10); }
+        }
+        for (let i = 0; i < 3; i++) G.rings.push({ x: cx, y: cy, t: -i * 0.06, life: 0.5, rad: n.rad * (0.5 + i * 0.3), col: ['#ff5a5a', '#c86aff', '#7fd0ff'][i] });
+        bigBoom(cx, cy, n.rad * 0.85, n.dmg * 0.8, 'phys', '#c8a8ff', 'hyakki', n.rec, { kb: 80, shake: 7 });
+        for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.4, L = n.rad * (0.35 + rnd() * 0.4);
+          G.beams.push({ k: 'fslash', neg: 1, core: 1, col: i % 3 === 0 ? '#ff5a5a' : i % 3 === 1 ? '#c86aff' : '#7fd0ff', x0: cx, y0: cy, x1: cx + Math.cos(a) * L, y1: cy + Math.sin(a) * L * 0.6, t: 0, life: 0.2, w: 3.4, cur: 5, al: 0.9 }); }
+        for (let i = 0; i < 20; i++) { const a = rnd() * 6.283, v = 80 + rnd() * 170;
+          G.fx.push({ star: i % 4 === 0 ? 1 : 0, x: cx, y: cy, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 60, col: i % 3 === 0 ? '#ff5a5a' : i % 3 === 1 ? '#c86aff' : '#7fd0ff', t: 0, life: 0.65, g: 1, sz: 1.7 }); }
+        word(cx, cy - 44, '백귀야행!', '#c8a8ff');
+        G.shake = Math.max(G.shake, 7); sfx('boom');
+      }
+    } else if (n.k === 'echohit') {    } else if (n.k === 'echohit') {
       // 에코 포위 난타: 중앙으로 몰려든 분신들이 시차를 두고 연속 참격
       const hits = n.hits || 8;
       if (n.i < hits && (n.tick -= dt) <= 0) {
@@ -12605,7 +13181,7 @@ function wbKronos(m, dt) {
 
 const kit = { G, hurt, hurtPlayer, burst, spawnMon, move, blocked, los, hz, txt, word, rnd: () => rnd(), sfx: k => sfx(k), emit, T, wallLen: (x, y, a, max) => { let L = 0; for (let d = 8; d <= max; d += 8) { if (blocked(x + Math.cos(a) * d, y + Math.sin(a) * d, 8)) break; L = d; } return L; } };
 // 조준 표시용: 마법마다 사거리와 모양(spot 떨어지는 자리 · dir 날아가는 방향 · blink 순간 이동)
-const AIM_R = { shabolt: 165, bufu: 200, eumyang: 10, shiki: 10, palgye: 170, dollbind: 140, juon: 190, needles: 240, dollcrush: 160, torii: 10, honbul: 220, onipos: 10, hyakki: 240, sbolt: 160, eshot: 190, sum3: 10, sumbear: 60, sumwolf: 60, wraiths: 10, guardian: 10, fury: 10, elechain: 170, breath: 240, beastroar: 10, beastcharge: 240, tiger: 170, soulbond: 10, nether: 160, deploy: 70, drone: 10, overclock: 10, mecha: 60, landmine: 10, timebomb: 180, flamer: 190, rocket: 190, orbstrike: 180, flask: 170, mist: 10, homun: 60, philos: 160, hzone: 150, plague: 150, spring: 150, abyss: 150, judgehammer: 150, tentacle: 150, astorm: 160, rain: 180, skyfall: 200, finale: 62, cannon: 200, phoenix: 200, spear: 220, fist: 170, void: 160, mm: 150, fireball: 160, frost: 170, firezone: 150, meteor: 170, chain: 150, ball: 160, blade: 170, tornado: 150, rock: 160, spikes: 150, ray: 170, judge: 170, shadow: 160, grasp: 150, lance: 170, solar: 160, starfall: 170, volcano: 290, eye: 160, slash: 50, dash: 120, flash: 120, swordwind: 170, quake: 160, smash: 50, uplift: 40, rapid: 40, roll: 70, blinkcut: 150, iai: 180, bladedance: 60, kenseiUlt: 240, frenzy: 10, bulwark: 10, crush: 60, aegis: 10, stab: 50, dodge: 70, fanblade: 50, venom: 60, eviscerate: 50, stealth: 10, backstab: 60, shadowfang: 120, shuriken: 220, smoke: 10, kunai: 180, mark: 200, pursuit: 170, cloneStrike: 60, ninpo: 200, cloneStorm: 220, justguard: 150, aria: 170, voidgaze: 170, bloodlance: 160, soulchain: 140, beastrush: 150 };
+const AIM_R = { shabolt: 165, bufu: 200, eumyang: 10, shiki: 10, palgye: 170, dollbind: 140, juon: 190, needles: 240, dollcrush: 160, torii: 10, honbul: 220, onipos: 10, hyakki: 240, sbolt: 160, eshot: 190, sum3: 10, sumbear: 60, sumwolf: 60, wraiths: 10, guardian: 10, fury: 10, elechain: 170, breath: 240, beastroar: 10, beastcharge: 240, tiger: 170, soulbond: 10, nether: 160, deploy: 70, drone: 10, autodrone: 10, overclock: 10, mecha: 60, landmine: 10, timebomb: 180, flamer: 190, rocket: 190, carpet: 210, orbstrike: 180, flask: 170, catalyst: 170, mist: 10, homun: 60, philos: 160, hzone: 150, plague: 150, spring: 150, abyss: 150, judgehammer: 150, tentacle: 150, astorm: 160, rain: 180, skyfall: 200, finale: 62, cannon: 200, phoenix: 200, spear: 220, fist: 170, void: 160, mm: 150, fireball: 160, frost: 170, firezone: 150, meteor: 170, chain: 150, ball: 160, blade: 170, tornado: 150, rock: 160, spikes: 150, ray: 170, judge: 170, shadow: 160, grasp: 150, lance: 170, solar: 160, starfall: 170, volcano: 290, eye: 160, slash: 50, dash: 120, flash: 120, swordwind: 170, quake: 160, smash: 50, uplift: 40, rapid: 40, roll: 70, blinkcut: 150, iai: 180, bladedance: 60, kenseiUlt: 240, frenzy: 10, bulwark: 10, crush: 60, aegis: 10, stab: 50, dodge: 70, fanblade: 50, venom: 60, eviscerate: 50, stealth: 10, backstab: 60, shadowfang: 120, shuriken: 220, smoke: 10, kunai: 180, mark: 200, pursuit: 170, cloneStrike: 60, ninpo: 200, cloneStorm: 220, justguard: 150, aria: 170, voidgaze: 170, bloodlance: 160, soulchain: 140, beastrush: 150 };
 const AIM_SPOT = { nether: 1, orbstrike: 1, tiger: 1, philos: 1, breath: 1, fist: 1, void: 1, firezone: 1, meteor: 1, tornado: 1, judge: 1, grasp: 1, lance: 1, solar: 1, starfall: 1, eye: 1, hzone: 1, plague: 1, spring: 1, abyss: 1, judgehammer: 1, tentacle: 1, astorm: 1, rain: 1, skyfall: 1, voidgaze: 1, soulchain: 1 };
 // 내 몸을 중심으로 터지는 기술(끌어도 놓을 자리가 없어요) — 미리보기는 발밑 범위만
 const AIM_SELF = { eumyang: 1, shiki: 1, torii: 1, onipos: 1, sum3: 1, wraiths: 1, guardian: 1, fury: 1, beastroar: 1, soulbond: 1, drone: 1, overclock: 1, mecha: 1, landmine: 1, mist: 1, homun: 1, sumbear: 1, sumwolf: 1, nova: 1, blizzard: 1, quake: 1, thundercloud: 1, permafrost: 1, zero: 1, tempest: 1, storm: 1, gust: 1, raise: 1, golem: 1, fiend: 1, heal: 1, bless: 1, pray: 1, hymn: 1, march: 1, fate: 1, vowlife: 1, purify: 1, beast: 1, wolf: 1, rebirth: 1, dawn: 1, bloodpact: 1, pandemic: 1, discord: 1, jackpot: 1, deathgate: 1, altar: 1, whisper: 1, dice: 1, warcry: 1, whirl: 1, shield: 1, bulwark: 1, aegis: 1, frenzy: 1, stealth: 1, smoke: 1, finaljudge: 1, angel: 1, wraith: 1, harvest: 1, rats: 1, finale: 1, taunt: 1, roar: 1, descend: 1, parry: 1, uplift: 1, colossus: 1, smash: 1, dawnshield: 1, plagueburst: 1, doubledown: 1 };
@@ -12631,6 +13207,23 @@ function blinkEnd(dx, dy, dist) { const p = G.p, tmp = { x: p.x, y: p.y, r: p.r 
 // 영창: 센 마법일수록 오래 걸려요(매직 미사일·순간 이동은 바로). 영창 중에는 느리게 걸어요
 const CAST_T = [0.2, 0.35, 0.55, 0.8, 1.25], INSTANT = { mm: 1, blink: 1, hbolt: 1, pray: 1, dawn: 1, hymn: 1, beast: 1, descend: 1, purify: 1, vowlife: 1, march: 1, fate: 1, wolf: 1, rebirth: 1, roar: 1, dawnshield: 1, justguard: 1, aria: 1, doubledown: 1, soulchain: 1, beastrush: 1, sbolt: 1, eshot: 1, sum3: 1, sumbear: 1, sumwolf: 1, wraiths: 1, guardian: 1, deploy: 1, drone: 1, landmine: 1, mist: 1, fury: 1, beastroar: 1, overclock: 1, soulbond: 1, timebomb: 1, homun: 1 };
 function castTime(id) { const s = SK[id]; if (!s || INSTANT[id] || s.war || s.bow || s.rog) return 0; return CAST_T[Math.max(0, Math.min(4, s.row | 0))] * (1 - Math.min(0.25, petFx().aspd * 0.5)) * Math.max(0.5, 1 - D.PROF.cast * profRank(id)) * (G.save.job === 'arc' && s.el === '비전' ? 0.8 : 1) * (info().castMul || 1) * (job2() === 'sage' && ((job() || {}).elem || {})[s.el] ? 0.85 : 1) * (job2() === 'arch' && s.el === '비전' ? 0.75 : 1) * (job2() === 'lumen' && s.el === '빛' ? 0.85 : 1); }
+// ---------- 스택형 기술(포탑 전개 ×3): 쿨마다 한 칸씩 자동 충전, 한 번 누를 때 1기 설치 ----------
+const STK_SK = { deploy: 3 };
+function stkMax(id) { return STK_SK[id] || 0; }
+function stkOf(id) { const m = stkMax(id); if (!m) return 0; if (G.stk[id] == null) G.stk[id] = m; return Math.max(0, Math.min(m, Math.floor(G.stk[id]))); }
+function stkProg(id, cdm) { const m = stkMax(id), n = stkOf(id); if (!m || n >= m) return 1; return Math.max(0, Math.min(1, 1 - (G.cds[id] || 0) / Math.max(0.01, cdm || 1))); }
+function stkTick(cr) {
+  for (const id in STK_SK) {
+    const m = STK_SK[id]; if (G.stk[id] == null) G.stk[id] = m;
+    if (G.stk[id] >= m) { G.cds[id] = 0; continue; }
+    G.cds[id] = Math.max(0, (G.cds[id] || 0) - cr);
+    if (G.cds[id] <= 0) {
+      G.stk[id] = Math.min(m, G.stk[id] + 1);
+      G.cds[id] = G.stk[id] < m ? (G.stkCd[id] || 8) : 0;
+      const p = G.p; if (!G.curOw && p && !p.dead && G.rings.length < 50) { G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.26, rad: 15, col: '#6fc8ff' }); }
+    }
+  }
+}
 function tryCast(slot, aim) {
   let id = G.save.slots[slot]; if (!id) return;
   if (id === 'hbolt' && G.p.beastT > 0) return beastClaw(aim);
@@ -12638,7 +13231,8 @@ function tryCast(slot, aim) {
   if (SK[id] && (SK[id].god || id === 'descend') && G.p.silT > 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🤐 신의 침묵 · ${Math.ceil(G.p.silT)}초 동안 신의 기술을 못 써요` }); G.lowT = 1.2; } return; }
   const e = eff(id); if (!e) return;
   const s = SK[id]; if (s.passive || G.p.dead || G.p.chan) return;
-  if ((G.cds[id] || 0) > 0) return;
+  if (stkMax(id)) { if (stkOf(id) <= 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `⚙️ 포탑 충전 중 · ×0 (${Math.ceil(G.cds[id] || 0)}초 뒤 +1)` }); G.lowT = 1.2; } return; } }
+  else if ((G.cds[id] || 0) > 0) return;
   if (id === 'shield' && G.p.shield > 0) return;   // 보호막이 켜져 있는 동안에는 다시 걸 수 없어요(끝난 뒤부터 쿨)
   if (G.p.mp < e.cost) { if ((G.lowT || 0) <= 0) { emit('lowmp'); G.lowT = 1.2; } return; }
   const ct = castTime(id);
@@ -12653,7 +13247,7 @@ function chanTick(dt) {
   if (rnd() < 0.6) { const a = rnd() * 6.283; G.fx.push({ x: p.x + Math.cos(a) * 12, y: p.y + Math.sin(a) * 5, z: 1, vx: -Math.cos(a) * 14, vy: -Math.sin(a) * 6, vz: 10, col: c.col, t: 0, life: 0.4, g: 0 }); }
   if (c.t < c.T) return;
   p.chan = null;
-  const e = eff(c.id); if (!e || p.dead || p.mp < e.cost || (G.cds[c.id] || 0) > 0) return;
+  const e = eff(c.id); if (!e || p.dead || p.mp < e.cost || (!stkMax(c.id) && (G.cds[c.id] || 0) > 0)) return;
   { const s2 = SK[c.id], cj2 = godJ(), col2 = (s2.pri && cj2) ? cj2.c : (D.COLS.find(x => x[0] === s2.el) || [0, '#b98cff'])[1]; if (G.rings.length < 50) G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.34, rad: 26 + (s2.row || 0) * 5, col: col2 }); for (let i = 0; i < 8 + (s2.row || 0) * 2; i++) { const a = i * 0.785, sp2 = 26 + rnd() * 30; G.fx.push({ x: p.x + Math.cos(a) * 6, y: p.y - 8 + Math.sin(a) * 4, z: 4 + rnd() * 10, vx: Math.cos(a) * sp2, vy: Math.sin(a) * sp2 * 0.6, vz: 20 + rnd() * 30, col: i % 2 ? col2 : '#ffffff', t: 0, life: 0.35, g: 0 }); } }
   doCast(c.id, e, c.aim, c.slot);
 }
@@ -12775,7 +13369,9 @@ function doCast(id, e, aim, slot) {
   if (s.pri && (s.god || s.prk) && !G.curOw) godFxCast(id, s);
   if (s.pri && !G.curOw) priCastTrack(id);
   if (!s.war && !s.bow && !s.rog) { const p = G.p, c = s.pri ? (godJ() ? godJ().c : '#fff2a8') : (D.COLS.find(x => x[0] === s.el) || [0, '#b98cff'])[1]; burst(p.x + (p.face || 1) * 7, p.y - 12, 6, c, 5, 40, 0.3); if (G.rings.length < 50) G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.22, rad: 14, col: c }); }
-  G.p.mp -= e.cost; G.cds[id] = e.cd; G.p.castT = 0.22;
+  G.p.mp -= e.cost; G.p.castT = 0.22;
+  if (stkMax(id)) { const m = stkMax(id); stkOf(id); G.stk[id] = Math.max(0, G.stk[id] - 1); if (!(G.cds[id] > 0)) { G.cds[id] = e.cd; G.stkCd[id] = e.cd; } }
+  else G.cds[id] = e.cd;
   if (id === 'shield') { G.p.shieldCd = e.cd; G.cds[id] = 0; }   // 마나 실드: 지속 중에는 재사용 대기 없이, 보호막이 끝나면 그때부터 쿨
   // 과충전 패시브: 평타·기술 4회마다 축전기가 가득 차 다음 1발이 강화돼요
   if (!G.curOw && info().starHit && !G.multiX) { const p2 = G.p; if ((p2.starN = (p2.starN || 0) + 1) >= 4) { p2.starN = 0; solStar(rec); } }
@@ -13726,7 +14322,7 @@ function sumTick(dt) {
     }
   }
   if (G.lowT > 0) G.lowT -= dt;
-  { const cr = dt * (1 + (G.p.marchT > 0 ? (G.p.marchP || 0) / 100 : 0) + (descG() === 'lyra' ? 1 : 0)); for (const k in G.cds) if (G.cds[k] > 0) G.cds[k] -= cr; }
+  { const cr = dt * (1 + (G.p.marchT > 0 ? (G.p.marchP || 0) / 100 : 0) + (descG() === 'lyra' ? 1 : 0)); for (const k in G.cds) if (G.cds[k] > 0) G.cds[k] -= cr; stkTick(cr); }
   if (G.arena || G.party || G.town || G.wb) ghostTick(dt);
   if (G.arena) arenaTick(dt);
   if (G.party && !G.arena) partyTick(dt);
@@ -14618,7 +15214,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, setJob3, startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -20355,7 +20951,7 @@ function godArtFx(n, t) {
 // =================== 🐾 소환수 · ⚙️ 공학체 그리기 ===================
 const rnd = Math.random;
 const SD_KINDS = { shicrane: 1, shifox: 1, spf: 1, spw: 1, spa: 1, bear: 1, wolf: 1, swraith: 1, turret: 1, drone: 1, mech: 1, homun: 1 };
-const SD_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1 };
+const SD_ENT = { sbreath: 1, tiger: 1, nether: 1, lmn: 1, pbomb: 1, acidb: 1, acid: 1, mist: 1, jet: 1, rkt: 1, orb: 1, philos: 1, volley: 1, bufuv2: 1 };
 function sumRing(x, y, R, ry, rot, col, al, seg) {
   ctx.globalAlpha = al; ctx.strokeStyle = col; ctx.lineWidth = 1;
   ctx.beginPath();
@@ -20646,86 +21242,85 @@ function sumDrawEnt(n, t) {
     }
     return;
   }
-  // ── 신수 백호 ──
+  // ── 신수 백호(고퀄 3연타) ──
   if (n.k === 'tiger') {
-    const g = Math.min(1, n.t / 0.3), R0 = n.rad;
-    // 빙백 마법진(바닥)
-    ctx.globalAlpha = 0.5 * fade;
-    sumRing(x, y, R0 * 0.56, 0.55, t * 1.1, '#9fe6ff', 0.75 * fade, 40);
-    sumRing(x, y, R0 * 0.42, 0.55, -t * 1.6, '#e9fbff', 0.55 * fade, 36);
+    const T = n.t, R0 = n.rad, dir = (n.face || 1);
+    const fade = Math.min(1, T / 0.2, (n.life - T) / 0.3) || 0; if (fade <= 0) return;
+    // 소환진: 빙백 이중 고리 + 육망성 + 눈꽃 룬
+    ctx.globalAlpha = 0.55 * fade;
+    sumRing(x, y, R0 * 0.6, 0.55, t * 1.1, '#9fe6ff', 0.8, 44);
+    sumRing(x, y, R0 * 0.44, 0.55, -t * 1.7, '#e9fbff', 0.6, 36);
     ctx.globalAlpha = 0.45 * fade;
-    for (let i2 = 0; i2 < 6; i2++) { const a = i2 / 6 * 6.283 + t * 0.5; ctx.strokeStyle = i2 % 2 ? '#7fd0ff' : '#d8f6ff'; ctx.lineWidth = 1; ctx.beginPath();
-      ctx.moveTo(q(x + Math.cos(a) * R0 * 0.56 - camX), q(y + Math.sin(a) * R0 * 0.31 - camY));
-      ctx.lineTo(q(x + Math.cos(a + 2.094) * R0 * 0.56 - camX), q(y + Math.sin(a + 2.094) * R0 * 0.31 - camY)); ctx.stroke(); }
-    for (let i2 = 0; i2 < 10; i2++) { const a = i2 / 10 * 6.283 + t * 0.4; F(x + Math.cos(a) * R0 * 0.6, y + Math.sin(a) * R0 * 0.33, 1.6, 1.6, i2 % 2 ? '#ffffff' : '#9fe6ff'); }
-    // 영체 백호
-    const ap = Math.min(1, Math.max(0, (n.t - 0.08) / 0.25)) * Math.min(1, Math.max(0, (n.life - n.t) / 0.3));
-    const dir = (n.face || 1);
-    const bx = x + dir * 4, by = y - 17;
-    ctx.globalAlpha = 0.95 * ap * fade;
-    ell(bx, by, 20, 10, '#e8faff', '#7fd0ff', 0.9);
-    F(bx - dir * 14, by - 7, 6, 6, '#dff6ff');
-    F(bx - dir * 20, by - 10, 5, 4, '#dff6ff'); F(bx - dir * 24, by - 13, 3, 4, '#bff0ff');
-    F(bx - 12, by + 4, 5, 8, '#cfeaff'); F(bx + 4, by + 4, 5, 8, '#cfeaff');
-    F(bx - 15, by + 11, 8, 2, '#a8e0ff'); F(bx + 2, by + 11, 8, 2, '#a8e0ff');
-    ell(bx + dir * 16, by - 7, 7.5, 6.5, '#f2fdff', '#8fd4ff', 0.8);
-    F(bx + dir * 12, by - 15, 2, 4, '#dff6ff'); F(bx + dir * 19, by - 15, 2, 4, '#dff6ff');
-    F(bx + dir * 16, by - 12, 5, 3, '#e8fbff'); F(bx + dir * 20, by - 10, 3, 1.4, '#7fd0ff');
-    F(bx + dir * 14 - 2, by - 8, 2, 1.6, '#2a6a9a'); F(bx + dir * 14 + 2.4, by - 8, 2, 1.6, '#2a6a9a');
-    F(bx + dir * 13, by - 11, 3, 1.2, '#3a7ab0'); F(bx + dir * 18, by - 11, 3, 1.2, '#3a7ab0');
-    for (let i2 = -3; i2 <= 3; i2++) { F(bx + i2 * 4, by - 8, 1.8, 6, 'rgba(60,140,200,.55)'); }
-    F(bx + dir * 22, by - 6, 4, 3, '#f2fdff');
-    ctx.globalAlpha = 0.5 * ap * fade; sumRing(bx, by, 26, 0.6, t * 2, '#ffffff', 0.4 * fade, 22);
-    // 5중 테이퍼 할퀴기(월드 좌표로 그려요)
-    for (let k2 = 0; k2 < n.i; k2++) {
-      const born = 0.16 + k2 * 0.17, age = n.t - born;
-      if (age < 0) continue;
-      const life2 = Math.max(0, 1 - age / 0.5); if (life2 <= 0) continue;
-      const a = ((k2 + 1) * 1.31) % 3.14 + 0.3, L2 = R0 * 0.2;
-      const cx2 = Math.cos(a), cy2 = Math.sin(a) * 0.8, px2 = -cy2, py2 = cx2;
-      ctx.lineCap = 'round';
-      for (let j2 = -2; j2 <= 2; j2++) {
-        const ox = px2 * j2 * 6.5, oy = py2 * j2 * 5;
-        const w0 = (2.2 - Math.abs(j2) * 0.35) * (0.35 + life2 * 0.65);
-        ctx.globalAlpha = 0.95 * life2 * fade;
-        ctx.strokeStyle = j2 === 0 ? '#ffffff' : '#bff0ff';
-        ctx.lineWidth = w0;
-        ctx.beginPath();
-        ctx.moveTo(q(x - cx2 * L2 + ox - camX), q(y - cy2 * L2 + oy - camY));
-        ctx.lineTo(q(x - cx2 * L2 * 0.35 + ox * 0.7 - camX), q(y - cy2 * L2 * 0.35 + oy * 0.7 - 4 - camY));
-        ctx.lineTo(q(x + cx2 * L2 + ox * 0.6 - camX), q(y + cy2 * L2 + oy * 0.6 - camY));
-        ctx.stroke();
+    ctx.strokeStyle = '#bfeaff'; ctx.lineWidth = 1;
+    for (let i2 = 0; i2 < 6; i2++) { const a = i2 / 6 * 6.283 + t * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(q(x + Math.cos(a) * R0 * 0.6 - camX), q(y + Math.sin(a) * R0 * 0.33 - camY));
+      ctx.lineTo(q(x + Math.cos(a + 2.094) * R0 * 0.6 - camX), q(y + Math.sin(a + 2.094) * R0 * 0.33 - camY)); ctx.stroke(); }
+    for (let i2 = 0; i2 < 14; i2++) { const a = i2 / 14 * 6.283 + t * 0.35; F(x + Math.cos(a) * R0 * 0.66, y + Math.sin(a) * R0 * 0.36, 1.4, 1.4, i2 % 2 ? '#ffffff' : '#9fe6ff'); }
+    // 백호 본체(푸른 윤곽광 + 王자 이마)
+    const ap = Math.min(1, Math.max(0, (T - 0.05) / 0.26)) * Math.min(1, Math.max(0, (n.life - T) / 0.32));
+    const bx = x + dir * 2, by = y - 20 + Math.sin(t * 2.2) * 1.2;
+    ctx.globalAlpha = 0.3 * ap * fade; ell(bx, by + 5, 27, 13, 'rgba(120,200,255,.5)');
+    ctx.globalAlpha = ap * fade;
+    for (let i2 = 0; i2 < 5; i2++) { const ph = i2 / 5, tx2 = bx - dir * (17 + ph * 15), ty2 = by - 2 - Math.sin(t * 2.6 + ph * 2) * 5 - ph * 4; F(tx2, ty2, 3.4 - ph * 0.4, 3.4 - ph * 0.4, i2 % 2 ? '#cfe8f8' : '#eef8ff'); }
+    ell(bx, by, 20, 10, '#eef8ff', '#7fb8dc', 0.9);
+    for (let i2 = -2; i2 <= 2; i2++) F(bx + i2 * 5.5, by - 8, 2, 9, 'rgba(40,80,120,.5)');
+    F(bx - 12, by + 6, 5, 8, '#dff0fb'); F(bx + 6, by + 6, 5, 8, '#dff0fb');
+    F(bx - 13, by + 13, 7, 2, '#9fd4ec'); F(bx + 5, by + 13, 7, 2, '#9fd4ec');
+    const hx = bx + dir * 18, hy = by - 8;
+    ell(hx, hy, 9, 7.5, '#f6fdff', '#7fb8dc', 0.9);
+    F(hx - dir * 7, hy - 10, 3, 3, '#eef8ff'); F(hx + dir * 2, hy - 10, 3, 3, '#eef8ff');
+    F(hx - 3, hy - 4, 6, 1, '#2a5a80'); F(hx - 1, hy - 4, 1, 4, '#2a5a80'); F(hx - 3, hy - 1, 6, 1, '#2a5a80');
+    F(hx + dir * 1, hy - 1, 2.4, 2, '#1a3a55'); F(hx + dir * 5, hy - 1, 2.4, 2, '#1a3a55');
+    F(hx + dir * 7, hy + 3, 3, 2, '#cfe8f8'); F(hx + dir * 8, hy + 3, 1.4, 1.4, '#2a5a80');
+    for (let i2 = 0; i2 < 3; i2++) F(hx + dir * 8, hy + 1 + i2, 1.2, 0.6, '#ffffff');
+    // 1단계: X자 교차 빙결 발톱
+    for (let k2 = 0; k2 < (n.clawN || 0); k2++) {
+      const born = 0.36 + k2 * 0.17, age = T - born; if (age < 0 || age > 0.34) continue;
+      const kk = 1 - age / 0.34;
+      for (let sgn = -1; sgn <= 1; sgn += 2) {
+        const ang = sgn * 0.78, cx2 = x + dir * 30, cy2 = y - 16, pts = [];
+        for (let i2 = 0; i2 <= 8; i2++) { const f2 = i2 / 8; pts.push([q(cx2 + dir * Math.cos(ang) * (f2 - 0.5) * R0 * 1.35 - camX), q(cy2 + Math.sin(ang) * (f2 - 0.5) * R0 * 0.95 - camY)]); }
+        FXQ.band(pts, f2 => 5.2 * Math.sin(Math.PI * f2) + 0.6, [[9, '#3a7ab0', 0.16 * kk * fade], [4.4, '#9fe6ff', 0.5 * kk * fade], [1.6, '#ffffff', 0.92 * kk * fade]]);
       }
     }
-    ctx.globalAlpha = 1; return;
-  }
-  // ── 명계 대폭발 ──
-  if (n.k === 'nether') {
-    const g = Math.min(1, n.t / 0.3);
-    const R0 = Math.min(n.rad, 96) * g;
-    // 어둠 소용돌이
-    ctx.globalAlpha = 0.5 * fade;
-    for (let i = 4; i >= 1; i--) { ctx.globalAlpha = 0.055 * fade * i / 4; ell(x, y, R0 * (0.2 + i * 0.2), R0 * (0.12 + i * 0.11), i % 2 ? 'rgba(140,80,220,.45)' : 'rgba(90,40,150,.4)'); }
-    ctx.globalAlpha = 0.9 * fade;
-    // 육망성(두 삼각)
-    for (let sgn = 0; sgn < 2; sgn++) {
-      ctx.strokeStyle = sgn ? '#e0c0ff' : '#b06aff'; ctx.lineWidth = 1.5 * g; ctx.beginPath();
-      for (let i = 0; i <= 3; i++) { const a = (i + sgn * 0.5) / 3 * 6.283 + t * 0.3; const px = q(x + Math.cos(a) * R0 * 0.82 - camX), py = q(y + Math.sin(a) * R0 * 0.82 * 0.58 - camY); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-      ctx.stroke();
+    // 2단계: 빙결 턱·송곳니가 위아래로 맞물림
+    if (T > 0.76) {
+      const jk = Math.min(1, (T - 0.76) / 0.12), bitePh = ((T - 0.86) % 0.17) / 0.17;
+      const close = 0.35 + 0.65 * (T > 0.86 ? Math.abs(Math.cos(bitePh * Math.PI)) : 0.5);
+      const jx = x + dir * 34, jy = y - 12;
+      ctx.globalAlpha = jk * fade * (T > 1.4 ? 0.4 : 1);
+      for (let sgn = -1; sgn <= 1; sgn += 2) {
+        const gap = 15 * close * sgn;
+        ctx.strokeStyle = sgn > 0 ? '#cfeeff' : '#9fe6ff'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(q(jx - 17 - camX), q(jy + gap - camY)); ctx.lineTo(q(jx + 15 - camX), q(jy + gap - 3 * sgn - camY)); ctx.stroke();
+        for (let i2 = 0; i2 < 5; i2++) {
+          const fx2 = jx - 13 + i2 * 6.4, fy2 = jy + gap - 3 * sgn;
+          ctx.fillStyle = sgn > 0 ? 'rgba(233,251,255,.92)' : 'rgba(159,230,255,.92)';
+          ctx.beginPath(); ctx.moveTo(q(fx2 - 2.4 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 + 2.4 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 - camX), q(fy2 - 7 * sgn - camY)); ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = fade;
     }
-    // 회전 고리 두 겹 + 룬
-    ctx.globalAlpha = 0.7 * fade; sumRing(x, y, R0 * 1.06, 0.58, -t * 1.4, '#b06aff', 0.8, 44); sumRing(x, y, R0 * 0.5, 0.58, t * 2.2, '#e0c0ff', 0.6, 32);
-    for (let i = 0; i < 8; i++) { const a = -t * 1.4 + i / 8 * 6.283; F(x + Math.cos(a) * R0 * 1.06, y + Math.sin(a) * R0 * 0.61, 1.8, 1.8, i % 2 ? '#ffffff' : '#c9a8ff'); }
-    // 시공간 균열
-    ctx.globalAlpha = 0.55 * fade * Math.min(1, n.t / 0.4);
-    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + t * 0.6; const r1 = R0 * 0.3, r2 = R0 * (0.55 + (i % 3) * 0.16);
-      ctx.strokeStyle = i % 2 ? '#8a4fe0' : '#d8b8ff'; ctx.lineWidth = 1.4; ctx.beginPath();
-      ctx.moveTo(q(x + Math.cos(a) * r1 - camX), q(y + Math.sin(a) * r1 * 0.58 - camY));
-      ctx.lineTo(q(x + Math.cos(a + 0.12) * r2 - camX), q(y + Math.sin(a + 0.12) * r2 * 0.58 - camY)); ctx.stroke(); }
-    // 떠오르는 보라 파편
-    ctx.globalAlpha = 0.75 * fade;
-    for (let i = 0; i < 6; i++) { const a = t * 1.4 + i * 1.05, r = R0 * (0.24 + (i % 3) * 0.18); F(x + Math.cos(a) * r, y - 16 - (i % 3) * 12 + Math.sin(t * 2 + i) * 3, 2.2, 2.6, i % 2 ? '#c08aff' : '#7a3fd0'); }
-    if (n.t > 1.45) { const k3 = Math.min(1, (n.t - 1.45) / 0.25); ctx.globalAlpha = 0.8 * (1 - k3) * fade; ell(x, y, R0 * (1 + k3 * 0.6), R0 * 0.6 * (1 + k3 * 0.6), 'rgba(200,150,255,.5)'); }
+    // 3단계: 빙결 포효 — 전방 부채꼴 음파 링 3겹 + 얼음 가시
+    if (T > 1.4) {
+      for (let i2 = 0; i2 < 3; i2++) {
+        const ph = Math.min(1, Math.max(0, (T - 1.4 - i2 * 0.07) / 0.45)); if (ph <= 0) continue;
+        const rr = 18 + ph * R0 * 0.95;
+        ctx.globalAlpha = (1 - ph) * fade * 0.9;
+        ctx.strokeStyle = i2 % 2 ? '#ffffff' : '#9fe6ff'; ctx.lineWidth = 2.6 - i2 * 0.5;
+        ctx.beginPath(); ctx.ellipse(q(x + dir * 12 - camX), q(y - 16 - camY), rr, rr * 0.62, 0, dir > 0 ? -0.85 : 2.3, dir > 0 ? 0.85 : 3.99); ctx.stroke();
+      }
+      for (let i2 = 0; i2 < 7; i2++) {
+        const a = -0.7 + i2 * 0.23, fx2 = x + dir * (14 + Math.cos(a) * 34), fy2 = y + Math.sin(a) * 13;
+        const h = Math.min(1, Math.max(0, (T - 1.44 - i2 * 0.02) / 0.3)) * (26 + (i2 % 3) * 12);
+        if (h <= 1) continue;
+        ctx.globalAlpha = fade * 0.95; ctx.fillStyle = i2 % 2 ? 'rgba(233,251,255,.95)' : 'rgba(159,230,255,.9)';
+        ctx.beginPath(); ctx.moveTo(q(fx2 - 5 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 + 5 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 - camX), q(fy2 - h - camY)); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = fade * 0.5; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(q(fx2 - 1.4 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 + 1.4 - camX), q(fy2 - camY)); ctx.lineTo(q(fx2 - camX), q(fy2 - h * 0.8 - camY)); ctx.closePath(); ctx.fill();
+      }
+    }
     ctx.globalAlpha = 1; return;
   }
   // ── 전술 궤도 폭격 ──
@@ -20768,10 +21363,194 @@ function sumDrawEnt(n, t) {
   }
 }
 
+// 주술사 부적 카드(금박 테두리·두 갈래 종이 꼬리·금 매듭·주사 서예 획·붉은 도장 인장)
+function bufuCard(x, y, rot, sc, al, t) {
+  const X = q(x - camX), Y = q(y - camY);
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.globalAlpha = al * 0.9;
+  ctx.fillStyle = '#ff8a2a';
+  ctx.beginPath(); ctx.moveTo(-2.8, 6.2); ctx.lineTo(-1.4, 13.4 + Math.sin(t * 11) * 1.8); ctx.lineTo(-0.2, 6.2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e2462c';
+  ctx.beginPath(); ctx.moveTo(0.5, 6.2); ctx.lineTo(2.1, 12.4 + Math.cos(t * 11) * 1.5); ctx.lineTo(3.3, 6.2); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = al;
+  ctx.fillStyle = '#a87c22'; ctx.fillRect(-4.6, -8.8, 9.2, 16.4);
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-4, -8.3, 8, 15.4);
+  ctx.fillStyle = '#f6f1e6'; ctx.fillRect(-3.1, -7.5, 6.2, 13.8);
+  ctx.fillStyle = '#fff6d0'; ctx.fillRect(-3.1, -7.5, 6.2, 1);
+  ctx.fillStyle = '#c8323a'; ctx.fillRect(-0.9, -9.4, 1.8, 1.8);
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-1.4, -9.8, 2.8, 1);
+  ctx.fillStyle = '#2a1a1a';
+  ctx.fillRect(-1.7, -5.6, 1, 6.8); ctx.fillRect(-1.7, -3.4, 3.4, 0.9); ctx.fillRect(-0.7, 1.2, 2.5, 0.9);
+  ctx.fillStyle = '#c8323a'; ctx.fillRect(0.5, 2.9, 2.6, 2.6);
+  ctx.fillStyle = '#ffe9e0'; ctx.fillRect(1, 3.4, 1.6, 0.5); ctx.fillRect(1, 4.4, 1.6, 0.5);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// ── 명계 옥문(백귀야행 V3): 겹처마 기와·금박 장식·시메나와/시데·혼불 석등·심연 소용돌이 포탈 ──
+function shaDemonGate(gx, gy, open, t, fade) {
+  const X = q(gx - camX), Y = q(gy - camY);
+  ctx.save(); ctx.translate(X, Y);
+  ctx.globalAlpha = fade;
+  // 돌계단 받침
+  ctx.fillStyle = '#241f30'; ctx.fillRect(-36, 6, 72, 7);
+  ctx.fillStyle = '#3a3348'; ctx.fillRect(-31, 2, 62, 5);
+  // 붉은 기둥 둘(금띠)
+  for (const sx of [-27, 19]) {
+    ctx.fillStyle = '#7a1f22'; ctx.fillRect(sx, -48, 8, 52);
+    ctx.fillStyle = '#c8403a'; ctx.fillRect(sx, -48, 3, 52);
+    ctx.fillStyle = '#c8a040'; ctx.fillRect(sx, -22, 8, 2);
+  }
+  // 겹처마 기와 3단
+  for (let k = 0; k < 3; k++) {
+    const w = 42 - k * 4, yy = -52 - k * 7;
+    ctx.fillStyle = '#16202c'; ctx.fillRect(-w, yy, w * 2, 6);
+    ctx.fillStyle = '#2f4a63'; ctx.fillRect(-w, yy, w * 2, 2);
+    for (let i = -w + 3; i < w - 1; i += 6) { ctx.fillStyle = '#0f1720'; ctx.fillRect(i, yy + 1.4, 2, 4.6); }
+    ctx.fillStyle = '#c8a040'; ctx.fillRect(-w - 1.2, yy + 6, w * 2 + 2.4, 1.4);
+  }
+  // 금박 마루 장식 + 창 끝
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-46, -52, 6, 3); ctx.fillRect(40, -52, 6, 3);
+  ctx.fillStyle = '#c8a040'; ctx.fillRect(-44, -72, 2, 21); ctx.fillRect(42, -72, 2, 21);
+  ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-45, -75, 4, 3); ctx.fillRect(41, -75, 4, 3);
+  // 시메나와 + 시데
+  ctx.strokeStyle = '#e8d8a0'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(-27, -30); ctx.quadraticCurveTo(0, -23, 27, -30); ctx.stroke();
+  ctx.strokeStyle = '#fff2c8'; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.moveTo(-27, -31.4); ctx.quadraticCurveTo(0, -24.4, 27, -31.4); ctx.stroke();
+  for (let i = -2; i <= 2; i++) {
+    const px = i * 9.5, py = -27 + Math.abs(i) * 1.7;
+    ctx.fillStyle = '#f6f1e6'; ctx.fillRect(px - 1.8, py, 3.6, 6);
+    ctx.fillStyle = '#cfc4a0'; ctx.fillRect(px - 1.8, py + 3.6, 3.6, 1.1);
+  }
+  // 혼불 석등
+  for (const sg of [-1, 1]) {
+    const lx = sg * 35;
+    ctx.fillStyle = '#3a3348'; ctx.fillRect(lx - 3, -24, 6, 30);
+    ctx.fillStyle = '#4a4258'; ctx.fillRect(lx - 6, -33, 12, 9);
+    ctx.fillStyle = '#2a2535'; ctx.fillRect(lx - 7, -35, 14, 2);
+    ctx.globalAlpha = fade * (0.55 + Math.sin(t * 6 + sg * 1.7) * 0.25);
+    ctx.fillStyle = '#7fd0ff'; ctx.fillRect(lx - 2.4, -31, 4.8, 5.6);
+    ctx.globalAlpha = fade * (0.7 + Math.sin(t * 9 + sg) * 0.3); ctx.fillStyle = '#ffffff'; ctx.fillRect(lx - 1, -29.5, 2, 3);
+    ctx.globalAlpha = fade;
+  }
+  // 어둠 삼중 심연 소용돌이 포탈
+  const op = Math.min(1, open);
+  if (op > 0.02) {
+    for (let k = 2; k >= 0; k--) {
+      const rr = (11 + k * 7) * op;
+      ctx.globalAlpha = fade * (0.75 - k * 0.16);
+      ctx.strokeStyle = k === 0 ? '#e6d6ff' : k === 1 ? '#a86ae0' : '#4a1f78';
+      ctx.lineWidth = 2.6 - k * 0.6;
+      ctx.beginPath(); ctx.ellipse(0, -30, rr, rr * 0.74, t * (1.4 + k * 0.5), 0, 6.283); ctx.stroke();
+    }
+    ctx.globalAlpha = fade * 0.85; ctx.fillStyle = '#0a0614';
+    ctx.beginPath(); ctx.ellipse(0, -30, 13 * op, 10 * op, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 6; i++) { const a = t * 2 + i * 1.047, r2 = 16 * op; ctx.globalAlpha = fade * 0.5; ctx.fillStyle = i % 2 ? '#c8a8ff' : '#7fd0ff'; ctx.fillRect(Math.cos(a) * r2 - 0.7, -30 + Math.sin(a) * r2 * 0.7 - 0.7, 1.4, 1.4); }
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// ── 전신 요괴(철퇴 오니 · 부채꼴 꼬리 구미호 · 도깨비불 검 해골 무사) ──
+function shaYokaiFull(kind, x, y, ang, t, fade, sc) {
+  const X = q(x - camX), Y = q(y - camY);
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(ang); ctx.scale(sc || 1, sc || 1);
+  ctx.globalAlpha = fade;
+  if (kind === 'oni') {
+    // 다리
+    ctx.fillStyle = '#8a2a24'; ctx.fillRect(-5, 6, 4, 8); ctx.fillRect(2, 6, 4, 8);
+    ctx.fillStyle = '#c8a040'; ctx.fillRect(-5.5, 13, 5, 1.6); ctx.fillRect(1.5, 13, 5, 1.6);
+    // 몸통(근육) + 호랑이 가죽 허리
+    ctx.fillStyle = '#c8323a'; ctx.beginPath(); ctx.ellipse(0, -1, 7.4, 8, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#e05a4a'; ctx.beginPath(); ctx.ellipse(-1.4, -2, 4.4, 5.6, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#ffc86a'; ctx.fillRect(-7, 4, 14, 3.2);
+    ctx.fillStyle = '#3a2410'; for (let i = -2; i <= 2; i++) ctx.fillRect(i * 2.6, 4, 1.1, 3.2);
+    // 팔 + 철퇴
+    ctx.fillStyle = '#a82a2e'; ctx.fillRect(4.5, -5, 3.4, 9);
+    ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(7, -5); ctx.lineTo(13, -13); ctx.stroke();
+    ctx.fillStyle = '#5a5a68'; ctx.beginPath(); ctx.ellipse(14, -15, 3.6, 4.2, 0.4, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 5; i++) { const a = i * 1.256; ctx.fillStyle = '#c8d0dc'; ctx.fillRect(14 + Math.cos(a) * 3.6 - 0.7, -15 + Math.sin(a) * 4.2 - 0.7, 1.4, 1.4); }
+    ctx.fillStyle = '#2a2a34'; ctx.fillRect(-6.5, -6, 3.4, 8);
+    // 머리 + 뿔 + 송곳니
+    ctx.fillStyle = '#c8323a'; ctx.beginPath(); ctx.ellipse(0, -12, 5.6, 5, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.moveTo(-4, -15); ctx.lineTo(-7, -21); ctx.lineTo(-1.6, -16.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(4, -15); ctx.lineTo(7, -21); ctx.lineTo(1.6, -16.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(-3.6, -13, 2.6, 1.6); ctx.fillRect(1, -13, 2.6, 1.6);
+    ctx.fillStyle = '#3a0a0a'; ctx.fillRect(-2.6, -9.6, 5.2, 1.6);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(-1.8, -9.6, 1.2, 1.6); ctx.fillRect(0.6, -9.6, 1.2, 1.6);
+  } else if (kind === 'fox') {
+    // 부채꼴 다섯 꼬리
+    for (let i = 0; i < 5; i++) {
+      const a = -0.85 + i * 0.42 + Math.sin(t * 4 + i) * 0.1, L = 13 + (i === 2 ? 4 : 0);
+      ctx.strokeStyle = i % 2 ? '#ffd166' : '#fff2b0'; ctx.lineWidth = 2.6 - Math.abs(i - 2) * 0.3;
+      ctx.beginPath(); ctx.moveTo(-4, -2); ctx.quadraticCurveTo(-10 - L * 0.4, -6 + a * 4, -6 - L, -10 - Math.cos(a) * 5); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-4, -2); ctx.quadraticCurveTo(-10 - L * 0.3, -6 + a * 3, -5 - L * 0.9, -10 - Math.cos(a) * 4); ctx.stroke();
+    }
+    // 몸통·다리·머리
+    ctx.fillStyle = '#f6f1e6'; ctx.beginPath(); ctx.ellipse(0, 0, 7.4, 4.4, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#e8e0d0'; ctx.fillRect(-5, 3, 3, 6); ctx.fillRect(2, 3, 3, 6);
+    ctx.fillStyle = '#f6f1e6'; ctx.beginPath(); ctx.ellipse(6, -4, 4.6, 4, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(8, -7); ctx.lineTo(10, -13); ctx.lineTo(5.6, -8.4); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(3.4, -7); ctx.lineTo(2.4, -12.6); ctx.lineTo(1.4, -7.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c86aff'; ctx.fillRect(5, -5, 1.8, 1.8); ctx.fillRect(8, -5, 1.8, 1.8);
+    ctx.fillStyle = '#e8404f'; ctx.fillRect(9.6, -2.6, 2, 1.2);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(-7.4, -2, 2.6, 2.6);
+  } else {
+    // 해골 무사: 다리·늑골·해골투구·도깨비불 검
+    ctx.fillStyle = '#cfd6e0'; ctx.fillRect(-4.4, 6, 3, 8); ctx.fillRect(1.4, 6, 3, 8);
+    ctx.fillStyle = '#8a96a8'; ctx.beginPath(); ctx.ellipse(0, -1, 5.4, 6.6, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#3a4250'; for (let i = 0; i < 3; i++) ctx.fillRect(-3.6, -3 + i * 2.6, 7.2, 1.3);
+    ctx.fillStyle = '#6a7484'; ctx.fillRect(-8, -6, 3, 7);
+    // 도깨비불 검(푸른 불꽃)
+    ctx.strokeStyle = '#cfd6e0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(-13, -17); ctx.stroke();
+    for (let i = 0; i < 4; i++) { const ph = (t * 3 + i / 4) % 1; ctx.globalAlpha = fade * (1 - ph) * 0.85; ctx.fillStyle = i % 2 ? '#7fd0ff' : '#e9fbff'; ctx.fillRect(-13 - 1.4 + Math.sin(t * 7 + i) * 2, -17 - ph * 8, 2.4, 3); }
+    ctx.globalAlpha = fade;
+    // 해골 머리(투구)
+    ctx.fillStyle = '#efe8d8'; ctx.beginPath(); ctx.ellipse(0, -11, 4.8, 4.4, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#1a1424'; ctx.fillRect(-3, -12, 2.2, 2.2); ctx.fillRect(1, -12, 2.2, 2.2);
+    ctx.fillStyle = '#7fd0ff'; ctx.fillRect(-2.8, -11.8, 1.6, 1.6); ctx.fillRect(1.2, -11.8, 1.6, 1.6);
+    ctx.fillStyle = '#3a4250'; ctx.fillRect(-5, -15, 10, 2.2);
+    ctx.fillStyle = '#c8a040'; ctx.fillRect(-1, -18, 2, 3);
+    ctx.fillStyle = '#1a1424'; ctx.fillRect(-1.6, -7.4, 3.2, 1.2);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
 function drawEntAir(n, t) {
   if (SD_KINDS[n.k] || SD_ENT[n.k]) { sumDrawEnt(n, t); return; }
   if (n.k === 'art') { drawArt(n, t, 0); return; }
-  if (n.k === 'shacrescent') {   // 불꽃 초승달 두 겹(끝이 뾰족한 테이퍼 호)
+  if (n.k === 'bufuv2') {   // 부적 회오리 V2: 사출(불꽃 테이퍼) → 사슬 포위 결속 → 일제 기폭
+    const T = n.t, bx = (n.bx != null ? n.bx : n.x), by = (n.by != null ? n.by : n.y);
+    const fade = Math.min(1, T / 0.14, (n.life - T) / 0.3) || 0; if (fade <= 0) return;
+    const e0 = Math.min(1, Math.max(0, (T - 0.3) / 0.42)), ee = e0 * e0 * (3 - 2 * e0);
+    if (T < 1.16) {
+      const n0 = n.n || 7, ringT = T * 1.6, rr = 30;
+      if (ee > 0.5) {
+        for (let i = 0; i < n0; i++) {
+          const a1 = ringT + i / n0 * 6.283, a2 = ringT + (i + 1) / n0 * 6.283;
+          shaChain(bx + Math.cos(a1) * rr, by + Math.sin(a1) * rr * 0.62, bx + Math.cos(a2) * rr, by + Math.sin(a2) * rr * 0.62,
+            i % 2 ? SHC.gold : SHC.red, fade * 0.9 * Math.min(1, (ee - 0.5) * 3), T * 2 + i);
+        }
+        sumRing(bx, by, rr * 1.06, 0.62, -ringT * 0.5, SHC.gold, 0.45 * fade, 30);
+        sumRing(bx, by, rr * 0.7, 0.62, ringT * 0.8, SHC.red, 0.32 * fade, 24);
+      }
+      for (let i = 0; i < n0; i++) {
+        const a0 = (n.a || 0) + (i - (n0 - 1) / 2) * 0.17, sp = 46 + (i % 3) * 15;
+        const px1 = n.ox + Math.cos(a0) * sp, py1 = n.oy + Math.sin(a0) * sp * 0.8;
+        const ringA = ringT + i / n0 * 6.283;
+        const rx2 = bx + Math.cos(ringA) * rr, ry2 = by + Math.sin(ringA) * rr * 0.62;
+        const px = px1 + (rx2 - px1) * ee, py = py1 + (ry2 - py1) * ee - Math.sin(ee * Math.PI) * 9;
+        if (ee < 0.92 && i % 2 === 0) {
+          const pts = [];
+          for (let j = 0; j <= 8; j++) { const f2 = j / 8;
+            pts.push([q(n.ox + (px - n.ox) * f2 - camX + Math.sin(f2 * 6 + T * 10) * 2), q(n.oy + (py - n.oy) * f2 - camY)]); }
+          FXQ.band(pts, f2 => 3.6 * Math.sin(Math.PI * f2) + 0.5, [[7, '#a8301a', 0.13 * fade], [3.4, '#ff8a2a', 0.3 * fade], [1.2, '#ffd166', 0.72 * fade]]);
+        }
+        bufuCard(px, py, (i % 2 ? 1 : -1) * (0.5 + T * 3.2), 0.92 + (1 - ee) * 0.32, fade, T * 2 + i);
+      }
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  if (n.k === 'shacrescent') {
     const k = Math.max(0, (n.t - n.delay) / 0.46); if (k <= 0) return;
     const fade = Math.max(0, 1 - k * 0.85), X = q(n.x - camX), Y = q(n.y - camY);
     const R0 = n.rad * (0.82 + 0.35 * Math.min(1, k * 1.5));
@@ -20882,23 +21661,50 @@ function drawEntAir(n, t) {
     shaOniPaint(n.x, n.y, t, fade * 0.92);
     ctx.globalAlpha = 1; return;
   }
-  if (n.k === 'shahyak') {   // 요괴 군단이 다층 궤적으로 돌진
-    const fade = Math.min(1, n.t / 0.12, (n.life - n.t) / 0.3) || 0; if (fade <= 0) return;
+  if (n.k === 'shahyak') {   // 백귀야행 V3: 명계 옥문 → 전신 백귀 군단 S자 출격 → 3색 대폭발
+    const fade = Math.min(1, n.t / 0.16, (n.life - n.t) / 0.4) || 0; if (fade <= 0) return;
     const b = n.a, ax = Math.cos(b), ay = Math.sin(b);
-    const kinds = ['oni', 'fox', 'wraith'];
+    const open = Math.min(1, Math.max(0, (n.t - 0.08) / 0.45));
+    // 바닥 8각 주술진
+    ctx.globalAlpha = fade * 0.5 * Math.min(1, n.t / 0.25);
+    sumRing(n.x, n.y + 2, n.rad * 0.3, 0.5, t * 0.8, '#c86aff', 0.85, 8);
+    sumRing(n.x, n.y + 2, n.rad * 0.19, 0.5, -t * 1.2, '#7fd0ff', 0.65, 8);
+    ctx.strokeStyle = '#a86ae0'; ctx.lineWidth = 0.8;
+    for (let i = 0; i < 8; i++) { const a1 = i / 8 * 6.283 + t * 0.3, a2 = a1 + 2.356;
+      ctx.beginPath();
+      ctx.moveTo(q(n.x + Math.cos(a1) * n.rad * 0.3 - camX), q(n.y + 2 + Math.sin(a1) * n.rad * 0.15 - camY));
+      ctx.lineTo(q(n.x + Math.cos(a2) * n.rad * 0.3 - camX), q(n.y + 2 + Math.sin(a2) * n.rad * 0.15 - camY)); ctx.stroke(); }
+    // 옥문
+    ctx.globalAlpha = 1;
+    shaDemonGate(n.x, n.y, open, t, fade);
+    // 백귀 군단 S자 곡선 출격
+    const kinds = ['oni', 'fox', 'skull'];
     for (let w = 0; w < 3; w++) {
       for (let r = -1; r <= 1; r++) {
-        const t0 = 0.07 + w * 0.3 + Math.abs(r) * 0.055, prog = Math.min(1, Math.max(0, (n.t - t0) / 0.42));
+        const t0 = 0.62 + w * 0.2 + Math.abs(r) * 0.03, prog = Math.min(1, Math.max(0, (n.t - t0) / 0.62));
         if (prog <= 0 || prog >= 1) continue;
-        const px = n.x - ay * r * 30, py = n.y - 10 + ax * r * 22;
-        const cx = px + ax * n.rad * prog, cy = py + ay * n.rad * 0.8 * prog;
-        // 다층 테이퍼 궤적
-        const pts = []; for (let i = 0; i <= 6; i++) { const f = i / 6; pts.push([q(cx - ax * n.rad * 0.28 * f - camX), q(cy - ay * n.rad * 0.24 * f - camY)]); }
-        FXQ.band(pts, f => 6 * (1 - f * 0.72), [[7, '#1a1030', fade * 0.16], [3.4, r === 0 ? '#a8202c' : (r < 0 ? '#8a5a0a' : '#1c4a70'), fade * 0.35], [2, r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), fade * 0.55], [0.8, '#ffffff', fade * 0.8]]);
-        ctx.save(); ctx.translate(q(cx - camX), q(cy - camY)); ctx.scale(1.25, 1.25); ctx.translate(-q(cx - camX), -q(cy - camY));
-        shaYokaiSprite(kinds[(w + r + 3) % 3], cx, cy, b, t + w, fade);
-        ctx.restore();
+        const sx = n.x - ay * r * 16, sy = n.y - 12 + ax * r * 10;
+        const sway = Math.sin(prog * Math.PI * 1.6 + w * 0.9 + r) * n.rad * 0.2 + r * 14;
+        const cx = sx + ax * n.rad * prog - ay * sway, cy = sy + ay * n.rad * 0.8 * prog + ax * sway * 0.55;
+        const pts = [];
+        for (let i = 0; i <= 7; i++) { const f = i / 7, pb = Math.max(0, prog - f * 0.22);
+          const sw2 = Math.sin(pb * Math.PI * 1.6 + w * 0.9 + r) * n.rad * 0.2 + r * 14;
+          pts.push([q(sx + ax * n.rad * pb - ay * sw2 - camX), q(sy + ay * n.rad * 0.8 * pb + ax * sw2 * 0.55 - camY)]); }
+        FXQ.band(pts, f => 7 * (1 - f * 0.7), [[8, '#1a1030', fade * 0.18], [4, r === 0 ? '#a8202c' : (r < 0 ? '#8a5a0a' : '#1c4a70'), fade * 0.38], [2.2, r === 0 ? '#ff5a5a' : (r < 0 ? '#ffd166' : '#7fd0ff'), fade * 0.6], [0.9, '#ffffff', fade * 0.85]]);
+        shaYokaiFull(kinds[(w + r + 3) % 3], cx, cy, b, t + w + r, fade, 1.15);
       }
+    }
+    // 3단계: 3색 충격파 링 + 4각 별빛 + 파편
+    if (n.t > 1.6) {
+      const cx2 = n.x + ax * n.rad * 0.75, cy2 = n.y - 10 + ay * n.rad * 0.6;
+      for (let i = 0; i < 3; i++) {
+        const ph = Math.min(1, Math.max(0, (n.t - 1.62 - i * 0.05) / 0.5)); if (ph <= 0) continue;
+        sumRing(cx2, cy2, n.rad * (0.35 + ph * 0.55), 0.6, ph * 1.2 + i, ['#ff5a5a', '#c86aff', '#7fd0ff'][i], (1 - ph) * fade * 0.9, 30);
+      }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + n.t * 1.4, L = n.rad * 0.45;
+        FXQ.star(cx2 + Math.cos(a) * L, cy2 + Math.sin(a) * L * 0.6, 6 * Math.min(1, (n.t - 1.62) * 3), { a: fade * 0.85, c1: '#ffffff', c2: ['#ff5a5a', '#c86aff', '#7fd0ff'][i % 3], n: 4, rot: n.t * 3 + i }); }
+      for (let i = 0; i < 10; i++) { const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * n.rad * 0.5;
+        FXQ.shard(cx2 + Math.cos(a) * rr, cy2 + Math.sin(a) * rr * 0.6, a, 8, 2.4, i % 2 ? '#e6d6ff' : '#7fd0ff', fade * 0.7 * (1 - Math.min(1, (n.t - 1.62) / 0.6))); }
     }
     ctx.globalAlpha = 1; return;
   }
@@ -25164,8 +25970,8 @@ function refreshSkills() {
   skBtns.forEach((b, i) => {
     const id = sl[i], e = id && SK[id] ? SK[id] : null;   // 예전 저장에 남은 이름 없는 기술은 빈칸으로(크래시 방지)
     if (!e) { if (b.innerHTML) b.innerHTML = ''; b.classList.add('empty'); b.setAttribute('aria-label', '빈 슬롯'); b.dataset.cost = ''; return; }
-    b.innerHTML = `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span>`;
-    b.classList.remove('empty'); b.setAttribute('aria-label', e.n); b.dataset.cost = '';
+    b.innerHTML = `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span><span class="stk"></span><span class="chg"><i></i></span>`;
+    b.classList.remove('empty'); b.classList.toggle('stack', GM.stkMax(id) > 0); b.setAttribute('aria-label', e.n); b.dataset.cost = '';
   });
 }
 let mdT = 0;
@@ -25208,11 +26014,24 @@ function updHUD() {
   s.slots.forEach((id, i) => {
     const b = skBtns[i]; if (!b || !id) return;
     const e = GM.eff(id); if (!e) return;
+    const sm = GM.stkMax(id), sn = sm ? GM.stkOf(id) : 0, sfull = !sm || sn >= sm;
     const shOn = id === 'shield' && p.shield > 0;
-    const cd = Math.max(0, G.cds[id] || 0), k = shOn ? Math.min(1, p.shield / Math.max(0.1, p.shieldMax || 1)) : e.cd ? cd / e.cd : 0;
+    const cd = Math.max(0, G.cds[id] || 0);
+    const k = sm ? (sfull ? 0 : 1 - GM.stkProg(id, e.cd)) : shOn ? Math.min(1, p.shield / Math.max(0.1, p.shieldMax || 1)) : e.cd ? cd / e.cd : 0;
     b.style.setProperty('--cd', (Math.min(1, k) * 360).toFixed(0) + 'deg');
-    b.classList.toggle('cool', cd > 0.05 || shOn); b.classList.toggle('nomp', p.mp < e.cost);
-    { const tt = shOn ? `마나 실드 ${p.shield.toFixed(1)}초` : ''; if (b.title !== tt) b.title = tt; }
+    b.classList.toggle('cool', sm ? !sfull : (cd > 0.05 || shOn)); b.classList.toggle('nomp', p.mp < e.cost);
+    if (sm) {
+      b.classList.add('stack');
+      const se = b.querySelector('.stk'), tx = '×' + sn;
+      if (se && se.textContent !== tx) { se.textContent = tx; se.classList.toggle('zero', sn <= 0); }
+      const bar = b.querySelector('.chg i'); if (bar) bar.style.width = (GM.stkProg(id, e.cd) * 100).toFixed(1) + '%';
+      const tt = `포탑 ${sn}/${sm}기 설치 가능${sn < sm ? ` · 다음 충전 ${cd.toFixed(1)}초` : ''}`;
+      if (b.title !== tt) b.title = tt;
+    } else {
+      b.classList.remove('stack');
+      const tt = shOn ? `마나 실드 ${p.shield.toFixed(1)}초` : '';
+      if (b.title !== tt) b.title = tt;
+    }
     const c = String(e.cost); if (b.dataset.cost !== c) { b.dataset.cost = c; const el = b.querySelector('.cost'); if (el) el.textContent = c; }
   });
   const nr = G.near && !p.dead ? G.near : null;
@@ -25573,7 +26392,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-window.__rpg = { D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
+window.__rpg = { skIcon: id => icon(id), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
