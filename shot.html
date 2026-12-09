@@ -9438,7 +9438,7 @@ function wbEnter() {
   const p = G.p; p.x = G.map.start.x; p.y = G.map.start.y; p.dead = 0; p.shield = 0; p.slowT = 0; p.hp = maxHP(); p.mp = maxMP(); p.inv = 1.6;
   G.deadShown = 0; G.deadT = 0; G.pet = null;
   const m = spawnMon(w.boss.k, G.map.bossAt.x, G.map.bossAt.y);
-  m.wb = 1; m.hp = m.mhp = wbHpFor(w.boss, G.save.lvl); m.dmg = w.boss.dmg; m.wbBaseDmg = w.boss.dmg; m.wbBaseSpd = D.MON[w.boss.k].spd; m.exp = 0; m.gold = 0; m.noCount = 1;
+  m.wb = 1; m.hp = m.mhp = Math.round(wbHpFor(w.boss, G.save.lvl) * 0.55);   // 페이즈마다 이 체력을 가득 채워요(총 3줄) m.dmg = w.boss.dmg; m.wbBaseDmg = w.boss.dmg; m.wbBaseSpd = D.MON[w.boss.k].spd; m.exp = 0; m.gold = 0; m.noCount = 1;
   m.aggro = 1; m.spd = D.MON[w.boss.k].spd; m.wbPh = 1; m.wb1 = 2.6; m.wb2 = 5.4; m.wb3 = 8.6; m.wbInv = 0; m.wbShield = 0;
   G.bossM = m; G.floorTotal = 1; G.floorKills = 0;
   G.cam.x = p.x; G.cam.y = p.y; G.fadeIn = 0.6;
@@ -9628,18 +9628,21 @@ function wbChain(x, y, x2, y2, col) {
   G.bolts.push({ pts, t: 0, life: 0.42, col });
 }
 function wbPhaseCut(m, ph) {
-  m.wbPh = ph; m.wbInv = 1.3; m.wbDmgCut = 0;
+  m.wbPh = ph;
+  m.hp = m.mhp;                       // 다음 형태로 변신하며 체력이 가득 회복돼요
+  m.wbInv = 1.6; m.wbDmgCut = 0; m.wbGroggy = 0; m.wbShield = 0;
   m.wb1 = 1.6; m.wb2 = 2.4; m.wb3 = 3.4;
   const bd = m.wbBaseDmg || m.dmg, bs = m.wbBaseSpd || m.spd;
-  m.dmg = Math.round(bd * (ph === 2 ? 1.35 : ph === 3 ? 1.85 : 1));   // 페이즈마다 피해가 크게 올라요
-  m.spd = bs * (ph === 2 ? 1.15 : ph === 3 ? 1.45 : 1);
+  m.dmg = Math.round(bd * (ph === 2 ? 1.35 : ph === 3 ? 1.9 : 1));   // 페이즈마다 피해가 크게 올라요
+  m.spd = bs * (ph === 2 ? 1.18 : ph === 3 ? 1.5 : 1);
   const L = WB_LIST[G.wb ? G.wb.idx : 0];
   G.shake = 14; G.flash = { x: m.x, y: m.y - 40, t: 0.42, r: 180 };
   for (let i = 0; i < 4; i++) G.rings.push({ x: m.x, y: m.y - 4, t: i * 0.07, life: 0.8, rad: 50 + i * 22, col: i % 2 ? '#ffffff' : L.c });
   burst(m.x, m.y - 40, 20, L.c, 46, 190, 1.02);
   burst(m.x, m.y - 60, 30, '#ffffff', 26, 130, 0.8);
   for (let i = 0; i < 8; i++) { const a = i * 0.785; G.beams.push({ x0: m.x + Math.cos(a) * 240, y0: m.y - 40 + Math.sin(a) * 240, x1: m.x, y1: m.y - 40, t: 0.02 * i, life: 0.4, col: i % 2 ? '#ffffff' : L.c, w: 7 }); }
-  word(m.x, m.y - 92, ph === 2 ? '각성!' : '광폭화!', L.c2 || '#ffffff');
+  word(m.x, m.y - 96, ph === 2 ? '제2형태 · 각성!' : '최종 각성!', L.c2 || '#ffffff');
+  word(m.x, m.y - 82, '체력 완전 회복', '#8fe07a');
   sfx('roar'); sfx('boom');
   emit('wbt', { ph, name: L.n });
   if (ph === 3) {   // 3페이즈: 부하를 부르고 광폭
@@ -9653,9 +9656,6 @@ function wbExtra(m, dt) {
   if (m.wbInv > 0) m.wbInv -= dt;
   if (m.wbGroggy > 0) { m.wbGroggy -= dt; if (m.wbGroggy <= 0) word(m.x, m.y - 70, '보호막 재생', '#ffe08a'); return; }
   const p = G.p; if (!p || p.dead || !m.aggro || tsHold()) return;
-  const f = m.hp / Math.max(1, m.mhp);
-  const ph = f > 0.65 ? 1 : f > 0.30 ? 2 : 3;
-  if (ph > (m.wbPh || 1)) wbPhaseCut(m, ph);
   m.wb1 -= dt; m.wb2 -= dt; m.wb3 -= dt;
   if (m.k === 'wbastra') wbAstra(m, dt);
   else if (m.k === 'wbinferno') wbInferno(m, dt);
@@ -10154,6 +10154,7 @@ function kill(m) {
   if (!m || m.dead) return;
   if (m.pv) { if (!G.arena) return; m.dead = 1; return; }   // 다른 사람 프록시는 투기장 밖(마을·던전)에서 처치되지 않아요
   if (G.arena) { m.dead = 1; burst(m.x, m.y, 6, '#c8a46e', 14, 70, 0.6); sfx('kill'); if (m.dummy) AR.dq.push({ t: 2, x: m.hx, y: m.hy }); return; }
+  if (m.wb && (m.wbPh || 1) < 3) { wbPhaseCut(m, (m.wbPh || 1) + 1); return; }   // 월드보스: 쓰러지지 않고 다음 페이즈로 각성
   m.dead = 1;
   if (m.wb) { wbKill(m); return; }
   if (m.k === 'fireelem' && !G.curOw) {   // 화염 정령의 마지막 불꽃
@@ -13458,7 +13459,7 @@ function drawWb(m, t) {
     for (let i = 0; i < 8; i++) { const a = t * 0.7 + i * 0.785, rr = 44 + ((t * 12 + i * 9) % 18); F(m.x + Math.cos(a) * rr - 1, m.y - 40 - ((t * 26 + i * 13) % 70) + Math.sin(a) * 6, 1.8, 1.8, i % 2 ? '#ffb347' : '#ff6a2a'); }
   }
   // 몸통
-  const sc = 1 + (ph >= 3 ? 0.03 : 0);
+  const sc = 1 + (ph === 2 ? 0.03 : ph >= 3 ? 0.08 : 0);   // 페이즈가 오를수록 덩치도 커져요
   ctx.drawImage(art.c, q(m.x - camX - W / 2 + shake2), q(m.y - camY - H + bob + 4), W * sc, H * sc);
   // 2·3페이즈 오라 · 눈빛
   if (ph >= 2) {
@@ -19655,7 +19656,7 @@ function openWb() {
     who: `🌌 차원 균열 · ${B.tag}`, 
     text: `<div class="wbinfo"><div class="wbname">${B.ic} <b style="color:${B.c}">${esc(B.n)}</b></div>
       <div class="muted" style="font-size:11.5px;line-height:1.5;margin:4px 0 6px">${esc(B.desc)}</div>
-      <div class="wbspec">🩸 ${feat}<br>💫 3페이즈 각성 — 체력 65%·30%에서 광폭화<br>👥 같은 시간대 모험가와 실시간 협동(체력·기여도 공유)</div>
+      <div class="wbspec">🩸 ${feat}<br>💫 3페이즈 변신 — 체력을 다 깎을 때마다 <b>완전 회복 + 더 강한 형태</b>로 각성(3페이즈를 모두 깎아야 토벌)<br>👥 같은 시간대 모험가와 실시간 협동(체력·기여도 공유)</div>
       <div style="margin:6px 0 3px">${time}</div>${phTxt}
       <div class="wbtitle">🏆 실시간 기여도</div>${wbRankHTML(I.rank)}
       <div class="wbtitle">🎁 보상</div><div class="muted" style="font-size:11px;line-height:1.45">${reward}</div></div>`,
@@ -20117,7 +20118,7 @@ function updHUD() {
       if (wh.dataset.tm !== tm) { wh.dataset.tm = tm; $('#wbTimer').textContent = tm; }
       const list = I.rank, mi = list.findIndex(r => r.me), n = list.length;
       const my = mi >= 0 ? list[mi] : null;
-      const phTxt = wm.wbGroggy > 0 ? '💫 그로기!' : wm.wbShield > 0 ? '🛡️ 룬 보호막' : `${ph}페이즈`;
+      const phTxt = wm.wbGroggy > 0 ? '💫 그로기!' : wm.wbShield > 0 ? '🛡️ 룬 보호막' : `페이즈 ${ph}/3`;
       const rk = `내 기여 ${my ? Math.round(my.d).toLocaleString() : 0} · ${mi >= 0 ? mi + 1 : n}위/${Math.max(1, n)}명`;
       const key = phTxt + rk;
       if (wh.dataset.f !== key) { wh.dataset.f = key; $('#wbPhase').textContent = phTxt; $('#wbRank').textContent = rk; }
