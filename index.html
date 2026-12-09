@@ -9332,7 +9332,7 @@ const SUM_CAST = {
   tiger(e, rec) {
     const s = SK.tiger, sp = spotAt(170); ultFx('tiger', '#cfeeff');
     G.ents.push({ k: 'tiger', x: sp.x, y: sp.y, t: 0, life: 1.75, dmg: e.d(s.dmg[e.l]), n: s.cnt[e.l], i: 0, nx: 0.14, rad: s.rad[e.l], rec, done: 0 });
-    word(sp.x, sp.y - 60, '신수 백호 강림!', '#cfeeff'); G.shake = Math.max(G.shake, 4); sfx('roar');
+    G.shake = Math.max(G.shake, 4); sfx('roar');
   },
   // ── 영혼 ──
   wraiths(e, rec) {
@@ -9357,7 +9357,7 @@ const SUM_CAST = {
   nether(e, rec) {
     const s = SK.nether, sp = spotAt(160); ultFx('nether', '#b06aff');
     G.ents.push({ k: 'nether', x: sp.x, y: sp.y, t: 0, life: 1.7, tick: 0, dmg: e.d(s.tick[e.l]), boom: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, boomed: 0 });
-    word(sp.x, sp.y - 50, '명계 대폭발!', '#c08aff'); G.shake = Math.max(G.shake, 5); sfx('dark');
+    G.shake = Math.max(G.shake, 5); sfx('dark');
   },
   // ── 포탑·메카 ──
   deploy(e, rec) {
@@ -9394,7 +9394,7 @@ const SUM_CAST = {
     mn.tick = 0.5; mn.volley = e.d(s.volley[e.l]); mn.rad = 60; mn.land = 0; mn.dr = 0.15;
     // 전 포탑 다층 빔 일제 사격 (첫 일제 사격)
     G.ents.push({ k: 'volley', x: sp.x, y: sp.y, t: 0, life: 1.1, dmg: e.d(s.volley[e.l]), rec, n: 0 });
-    word(p.x, p.y - 42, '강철 메카 강림!', '#8fd4ff'); G.shake = Math.max(G.shake, 8); sfx('boom');
+    G.shake = Math.max(G.shake, 8); sfx('boom');
   },
   // ── 폭파·화기 ──
   landmine(e, rec) {
@@ -9421,7 +9421,7 @@ const SUM_CAST = {
   orbstrike(e, rec) {
     const s = SK.orbstrike, sp = spotAt(180); ultFx('orbstrike', '#ff9a4a');
     G.ents.push({ k: 'orb', x: sp.x, y: sp.y, t: 0, life: 2.3, tick: 0, dmg: e.d(s.tick[e.l]), boom: e.d(s.dmg[e.l]), rad: s.rad[e.l], rec, beam: 0, boomed: 0 });
-    word(sp.x, sp.y - 60, '전술 궤도 폭격!', '#ff9a4a'); G.shake = Math.max(G.shake, 4); sfx('ui');
+    G.shake = Math.max(G.shake, 4); sfx('ui');
   },
   // ── 연금 ──
   flask(e, rec) {
@@ -9446,7 +9446,7 @@ const SUM_CAST = {
     G.ents.push({ k: 'philos', x: sp.x, y: sp.y, t: 0, life: 1.8, dmg: e.d(s.dmg[e.l]), boom: e.d(s.boom[e.l]), rad: s.rad[e.l], rec, boomed: 0 });
     p.inv = Math.max(p.inv || 0, s.inv[e.l]);
     for (const n of G.ents) if (isMinion(n)) n.invT = Math.max(n.invT || 0, s.inv[e.l]);
-    word(sp.x, sp.y - 56, '현자의 돌 해방!', '#ffe9a8'); G.shake = Math.max(G.shake, 5); sfx('level');
+    G.shake = Math.max(G.shake, 5); sfx('level');
   }
 };
 
@@ -18193,14 +18193,15 @@ function sumDrawEnt(n, t) {
   if (n.k === 'philos') {
     const g = Math.min(1, n.t / 0.8);
     ctx.globalAlpha = fade * 0.9;
-    sumRing(x, y, n.rad * 0.95 * g, 0.55, t * 0.6, '#ffe08a', 0.8, 64);
-    sumRing(x, y, n.rad * 0.7 * g, 0.55, -t * 0.9, '#fff6d0', 0.6, 48);
+    const R0 = Math.min(n.rad, 104);
+    sumRing(x, y, R0 * 0.95 * g, 0.55, t * 0.6, '#ffe08a', 0.8, 64);
+    sumRing(x, y, R0 * 0.7 * g, 0.55, -t * 0.9, '#fff6d0', 0.6, 48);
     for (let i = 0; i < 24; i++) {
       const a = i / 24 * 6.283 + t * 0.25;
       ctx.strokeStyle = i % 3 ? '#d8a840' : '#ffe9a8'; ctx.lineWidth = i % 3 ? 0.8 : 1.4;
-      ctx.beginPath(); ctx.moveTo(q(x + Math.cos(a) * n.rad * 0.3 * g - camX), q(y + Math.sin(a) * n.rad * 0.18 * g - camY));
-      ctx.lineTo(q(x + Math.cos(a) * n.rad * 0.95 * g - camX), q(y + Math.sin(a) * n.rad * 0.55 * g - camY)); ctx.stroke();
-      F(x + Math.cos(a) * n.rad * 0.95 * g, y + Math.sin(a) * n.rad * 0.55 * g, i % 2 ? 1.4 : 1, i % 2 ? 1.4 : 1, i % 2 ? '#ffffff' : '#ffe08a');
+      ctx.beginPath(); ctx.moveTo(q(x + Math.cos(a) * R0 * 0.3 * g - camX), q(y + Math.sin(a) * R0 * 0.18 * g - camY));
+      ctx.lineTo(q(x + Math.cos(a) * R0 * 0.95 * g - camX), q(y + Math.sin(a) * R0 * 0.55 * g - camY)); ctx.stroke();
+      F(x + Math.cos(a) * R0 * 0.95 * g, y + Math.sin(a) * R0 * 0.55 * g, i % 2 ? 1.4 : 1, i % 2 ? 1.4 : 1, i % 2 ? '#ffffff' : '#ffe08a');
     }
     if (t * 2 > Math.PI) { ctx.globalAlpha = fade * 0.6; for (const [sx, sy] of [[-0.35, 0], [0.35, 0], [0, -0.3], [0, 0.3]]) { ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = 1; ctx.beginPath();
       ctx.moveTo(q(x + sx * n.rad - camX), q(y + sy * n.rad * 0.55 - camY)); ctx.lineTo(q(x - sy * n.rad - camX), q(y + sx * n.rad * 0.55 - camY)); ctx.stroke(); } }
