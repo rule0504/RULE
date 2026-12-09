@@ -10543,9 +10543,9 @@ function shaTrigram(X, Y, R, rot, col, a) {
     const th = rot + i * 0.785, cx = X + Math.cos(th) * R, cy = Y + Math.sin(th) * R * 0.56;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(th + Math.PI / 2);
     for (let j = 0; j < 3; j++) {
-      const w = 5.2 - j * 0.5, yy = (j - 1) * 2.1, gap = (i + j) % 3 === 0;
-      if (gap) { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w * 0.42, 1.2); ctx.fillRect(w * 0.08, yy, w * 0.42, 1.2); }
-      else { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w, 1.2); }
+      const w = 6.4 - j * 0.6, yy = (j - 1) * 2.5, gap = (i + j) % 3 === 0;
+      if (gap) { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w * 0.42, 1.5); ctx.fillRect(w * 0.08, yy, w * 0.42, 1.5); }
+      else { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w, 1.5); }
     }
     ctx.restore();
   }
@@ -11308,8 +11308,8 @@ function updEnts(dt) {
         n.tick = 0.12; n.i++;
         const a = rnd() * 6.283, r = Math.sqrt(rnd()) * n.rad * 0.92;
         const bx = n.x + Math.cos(a) * r, by = n.y + Math.sin(a) * r * 0.62;
-        G.beams.push({ x0: bx + (rnd() - 0.5) * 40, y0: by - 170, x1: bx, y1: by - 4, t: 0, life: 0.2, col: '#fff2b0', w: 3.6 });
-        G.beams.push({ x0: bx + (rnd() - 0.5) * 20, y0: by - 170, x1: bx, y1: by - 4, t: 0.02, life: 0.14, col: '#ffffff', w: 1.2 });
+        (n.bolts = n.bolts || []).push({ x: bx, y: by, y0: by - 168 - rnd() * 30, t: n.t, life: 0.26, seed: rnd() * 99 });
+        if (G.beams.length < 60) G.beams.push({ x0: bx, y0: by - 168, x1: bx, y1: by - 4, t: 0, life: 0.18, col: '#fff2b0', w: 3 });
         G.rings.push({ x: bx, y: by, t: 0, life: 0.24, rad: 20, col: '#ffd166' });
         for (const m of near(bx, by, 24)) { credit(n.rec); hurt(m, n.dmg * 0.4, { el: '부적', src: 'palgye', kx: m.x - bx, ky: m.y - by, kb: 30, col: '#fff2b0' }); }
         burst(bx, by, 6, '#ffd166', 8, 60, 0.3); sfx('zap');
@@ -17802,9 +17802,9 @@ function shaTrigram(X, Y, R, rot, col, a) {
     const th = rot + i * 0.785, cx = X + Math.cos(th) * R, cy = Y + Math.sin(th) * R * 0.56;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(th + Math.PI / 2);
     for (let j = 0; j < 3; j++) {
-      const w = 5.2 - j * 0.5, yy = (j - 1) * 2.1, gap = (i + j) % 3 === 0;
-      if (gap) { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w * 0.42, 1.2); ctx.fillRect(w * 0.08, yy, w * 0.42, 1.2); }
-      else { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w, 1.2); }
+      const w = 6.4 - j * 0.6, yy = (j - 1) * 2.5, gap = (i + j) % 3 === 0;
+      if (gap) { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w * 0.42, 1.5); ctx.fillRect(w * 0.08, yy, w * 0.42, 1.5); }
+      else { ctx.fillStyle = col; ctx.fillRect(-w / 2, yy, w, 1.5); }
     }
     ctx.restore();
   }
@@ -19871,7 +19871,7 @@ function drawEntGround(n, t) {
     FXQ.ring(0, 0, R, R, '#ffd166', 1.9, fade * 0.9);
     FXQ.ring(0, 0, R * 0.82, R * 0.82, '#fff2b0', 0.8, fade * 0.4);
     FXQ.ring(0, 0, R * 0.36, R * 0.36, '#ffe9a8', 0.8, fade * 0.55);
-    shaTrigram(0, 0, R * 0.64, rot * 0.5, '#ffd166', fade * 0.8);
+    shaTrigram(0, 0, R * 0.8, rot * 0.5, '#ffe9a8', fade * 0.9);
     FXQ.ticks(0, 0, R * 0.92, R * 0.92, 20, -rot * 0.4, 3.4, '#fff2b0', fade * 0.45, 1);
     ctx.save(); ctx.rotate(rot * 1.6); ctx.globalAlpha = fade * 0.9;
     const tr = R * 0.15;
@@ -20797,7 +20797,7 @@ function drawEntAir(n, t) {
   if (n.k === 'shapal') {   // 나선 용오름 + 거대 황금 천벌 기둥(화면 기준 고정 크기)
     const fade = Math.min(1, n.t / 0.2, (n.life - n.t) / 0.45) || 0; if (fade <= 0) return;
     const X = q(n.x - camX), Y = q(n.y - camY);
-    const grow = Math.min(1, Math.max(0, (n.t - 0.18) / 0.34)), H = 132 * grow;
+    const grow = Math.min(1, Math.max(0, (n.t - 0.18) / 0.34)), H = 106 * grow;
     ctx.save();
     for (let i = 0; i < 2; i++) { const ph = (n.t * 1.1 + i / 2) % 1; if (ph < 0.8) FXQ.ring(X, Y, 26 + ph * 40, (26 + ph * 40) * 0.5, i ? '#ffd166' : '#fff2b0', 1.6 * (1 - ph), fade * (1 - ph) * 0.75); }
     // 용오름: 기둥을 감는 세 줄기(반경 26 → 12)
@@ -20809,6 +20809,18 @@ function drawEntAir(n, t) {
       }
       FXQ.band(pts, f => (1.9 + 1.4 * (1 - f)) * Math.min(1, grow * 1.7),
         [[3.4, '#8a5a0a', fade * 0.14], [1.7, '#ffb21a', fade * 0.42], [0.7, '#fff2b0', fade * 0.85], [0.22, '#ffffff', fade]]);
+    }
+    // 지그재그 낙뢰(3겹)
+    if (n.bolts) for (const b of n.bolts) {
+      const life = b.life + 0.06, age = n.t - (b.t || 0);
+      if (age < 0 || age > life) continue;
+      const bf = 1 - Math.max(0, age - b.life) / 0.06;
+      const pts = []; const seg = 7;
+      for (let i = 0; i <= seg; i++) {
+        const f = i / seg, jx = (i === 0 || i === seg) ? 0 : Math.sin(b.seed + i * 12.9) * 7 * Math.sin(Math.PI * f);
+        pts.push([q(b.x - camX) + jx, q(b.y0 - camY) + (q(b.y - camY) - q(b.y0 - camY)) * f]);
+      }
+      FXQ.band(pts, f => 4.6 * Math.sin(Math.PI * f) * bf + 0.5, [[4, '#8a5a0a', 0.12 * bf], [2.2, '#ffd166', 0.5 * bf], [1, '#fff2b0', 0.85 * bf], [0.35, '#ffffff', bf]]);
     }
     if (grow > 0.04) {
       // 천벌 기둥: 폭 18 → 9 (아래가 넓고 위가 가늘어요)
