@@ -30085,7 +30085,7 @@ function mini(c, G) {
   const ox = Math.floor((c.width - m.w * s) / 2), oy = Math.floor((c.height - m.h * s) / 2);
   for (let ty = 0; ty < m.h; ty++) for (let tx = 0; tx < m.w; tx++) { const i = ty * m.w + tx; if (!m.explored[i] || m.t[i] !== W.FLOOR) continue; x.fillStyle = 'rgba(190,180,220,.55)'; x.fillRect(ox + tx * s, oy + ty * s, s, s); }
   const dot = (px, py, col, r) => { x.fillStyle = col; x.fillRect(ox + Math.floor(px / T * s) - r, oy + Math.floor(py / T * s) - r, r * 2 + 1, r * 2 + 1); };
-  if (m.explored[Math.floor(m.portal.y / T) * m.w + Math.floor(m.portal.x / T)]) dot(m.portal.x, m.portal.y, '#b98cff', 1);
+  if (m.portal && m.explored[Math.floor(m.portal.y / T) * m.w + Math.floor(m.portal.x / T)]) dot(m.portal.x, m.portal.y, '#b98cff', 1);
   if (m.stairs && !m.stairs.hidden && m.explored[Math.floor(m.stairs.y / T) * m.w + Math.floor(m.stairs.x / T)]) dot(m.stairs.x, m.stairs.y, '#ffd166', 1);
   for (const ch of m.chests || []) if (!ch.open && m.explored[Math.floor(ch.y / T) * m.w + Math.floor(ch.x / T)]) dot(ch.x, ch.y, '#f2c14e', 0);
   for (const mo of G.mons) if (mo.boss) dot(mo.x, mo.y, '#ff5d6c', 2);
