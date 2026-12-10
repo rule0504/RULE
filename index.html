@@ -16786,6 +16786,7 @@ function wbRoomJoin(hourKey) {
 function wbRoomLeave() {
   WB.offs.forEach(f => { try { f(); } catch (e) { } }); WB.offs = [];
   const r = WB.room; WB.room = null; WB.myPeer = null; WB.peers = []; WB.lead = null; WB.isLead = true; WB.bpT = 0;
+  if (G.bossM) G.bossM.wbRemote = false;   // 방을 떠나면 보스는 다시 내 화면에서 움직여요(멈춰 서지 않게)
   if (r) { try { r.leave(); } catch (e) { } }
   if (!G.party && !G.town) for (const k in AR.gh) delete AR.gh[k];   // 월드보스에서 보이던 유령을 지워요
 }
