@@ -664,7 +664,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div class="nx" id="hNext"></div>
   </div>
   <div id="tr">
-    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
+    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bMap" aria-label="지도">🗺️</button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
     <div id="hLoc">🏠 마을</div>
     <div id="hGold">🪙 <b id="hG">0</b></div>
     <button id="hQuest" hidden></button>
@@ -8552,14 +8552,13 @@ let villageCache = null;function village() {
   m.inter.push({ k: 'smith', x: 35.2 * T, y: 20.4 * T, r: 24, label: '🔨 장비 강화' });
   m.inter.push({ k: 'arena', x: 10.5 * T, y: 28.2 * T, r: 22, label: '⚔️ 투기장 가기' });
   m.inter.push({ k: 'temple', x: 17.5 * T, y: 9.6 * T, r: 28, label: '⛩️ 대신전 들어가기' });
-  const sv0 = (typeof GM !== 'undefined' && GM.G) ? GM.G.save : null;
-  if (!sv0 || sv0.cls === 'mage' || !sv0.cls) {   // 마법사 스승(루멘)은 마법사에게만
-    m.teacher = { x: 7 * T, y: 9.2 * T };
-    m.inter.push({ k: 'teacher', x: m.teacher.x, y: m.teacher.y, r: 24, label: '💬 스승 루멘' });
-  }
+  // 1차 전직 스승은 직업과 상관없이 모두 마을에 서 있어요(자기 직업 스승에게만 배울 수 있어요)
+  m.teacher = { x: 6.5 * T, y: 8.6 * T };      // 마법진 위의 스승 루멘
+  m.inter.push({ k: 'teacher', x: m.teacher.x, y: m.teacher.y, r: 24, label: '💬 스승 루멘' });
   m.inter.push({ k: 'knight', x: m.knight.x, y: m.knight.y, r: 24, label: '⚔️ 기사 단테' });
   m.inter.push({ k: 'archer', x: m.archer.x, y: m.archer.y, r: 24, label: '🏹 사냥꾼 세라' });
-  m.inter.push({ k: 'rogue', x: 26.5 * T, y: 10.2 * T, r: 24, label: '🗡️ 그림자 길드의 베일' });
+  m.rogue = { x: 26.5 * T, y: 10.2 * T };      // 그림자 길드 깔개 앞의 베일(그림이 안 그려지던 자리)
+  m.inter.push({ k: 'rogue', x: m.rogue.x, y: m.rogue.y, r: 24, label: '🗡️ 그림자 길드의 베일' });
   m.inter.push({ k: 'sumteacher', x: m.sumT.x, y: m.sumT.y, r: 24, label: '🐾 정령을 부르는 미레아' });
   m.inter.push({ k: 'engteacher', x: m.engT.x, y: m.engT.y, r: 24, label: '⚙️ 태엽의 장인 볼트' });
   m.inter.push({ k: 'shateacher', x: m.shaT.x, y: m.shaT.y, r: 24, label: '🔮 무당 청하' });
@@ -9107,23 +9106,23 @@ function bfs(m, sx, sy) {
 
 // ---------- 땅 그리기(한 번만, 2배 해상도) ----------
 function temple() {
-  const m = mk('village', 30, 22, FLOOR); m.temple = 1;
+  const m = mk('village', 23, 17, FLOOR); m.temple = 1;
   const tpCARPET = PLAZA;
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const wall = y <= 1 || y === m.h - 1 || x === 0 || x === m.w - 1;
     m.t[y * m.w + x] = wall ? WALL : FLOOR;
   }
-  m.t[(m.h - 1) * m.w + 14] = tpCARPET;
-  for (let y = 6; y < m.h - 1; y++) m.t[y * m.w + 14] = tpCARPET;
-  for (let x = 7; x <= 22; x++) m.t[6 * m.w + x] = tpCARPET;
+  m.t[(m.h - 1) * m.w + 11] = tpCARPET;
+  for (let y = 5; y < m.h - 1; y++) m.t[y * m.w + 11] = tpCARPET;
+  for (let x = 5; x <= 17; x++) m.t[5 * m.w + x] = tpCARPET;
   finishSolid(m);
   m.statues = [];
   const solidTile = (x, y) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.solid[y * m.w + x] = 1; };
   const obj = (img, tx, ty, w, foot, extra) => { const o = Object.assign({ img, x: (tx + w / 2) * T, y: (ty + 1) * T }, extra || {}); m.objs.push(o); (foot || []).forEach(([a, b]) => solidTile(tx + a, ty + b)); return o; };
   const spots = [
-    ['aurela', 4, 3], ['asteron', 8, 3], ['lyra', 12, 3],
-    ['veratia', 16, 3], ['tana', 20, 3], ['ursa', 24, 3],
-    ['nahgar', 4, 9], ['pesta', 24, 9], ['sargas', 14, 15]
+    ['aurela', 4, 10], ['asteron', 4, 7], ['lyra', 6, 4],
+    ['veratia', 9, 3], ['tana', 11, 3], ['ursa', 13, 3],
+    ['nahgar', 16, 4], ['pesta', 18, 7], ['sargas', 18, 10]
   ];
   for (const [g, tx, ty] of spots) {
     obj(IT.statue(g), tx, ty, 1, [[0, 0]]);
@@ -9131,11 +9130,11 @@ function temple() {
     m.statues.push({ g, x: sx, y: sy });
     m.inter.push({ k: 'statue', g, x: sx, y: sy + 12, r: 20, label: `${D.GODS[g].ic} ${D.GODS[g].n}의 신상` });
   }
-  for (const [tx, ty] of [[2, 5], [2, 11], [27, 5], [27, 11], [8, 17], [20, 17]]) {
+  for (const [tx, ty] of [[2, 5], [2, 11], [20, 5], [20, 11], [8, 12], [14, 12]]) {
     m.torches.push({ tx, ty, x: (tx + 0.5) * T, y: (ty + 0.55) * T, ph: tx * 0.7 + ty });
   }
-  m.spawn = { x: 14.5 * T, y: 19 * T };
-  m.inter.push({ k: 'templeOut', x: 14.5 * T, y: 19.8 * T, r: 24, label: '🚪 마을로 나가기' });
+  m.spawn = { x: 11.5 * T, y: 14.5 * T };
+  m.inter.push({ k: 'templeOut', x: 11.5 * T, y: 15.4 * T, r: 24, label: '🚪 마을로 나가기' });
   m.explored.fill(1);
   m.ground = renderGround(m);
   return m;
@@ -11012,7 +11011,9 @@ const BOW_CAST = {
       else if (p.mp >= rc) { p.mp -= rc; railMul = (p.railT > 0 ? 1.9 : 1.95) + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 0.1 : 0); if (p.railT > 0) railP = 99; railCol = '#7fd0ff'; }
       else { railMul = 0.45; p.mp = Math.min(maxMP(), p.mp + 1); if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⚡ 마나가 모자라 약한 기본 탄이 나가요 · 잠시 뒤 마나가 차요' }); G.lowT = 2; } }
     } else if (ov) { railMul = 1 + overBoostPas(); railP = 99; }
-    const sdmg = s.dmg[e.l] * e.dm * (xb ? 1.2 : 1) * m.mul * (enh ? 1.3 : 1) * railMul;
+    // 🌠 팬텀 슈터: 쌍발·삼연 쌍발로 탄이 많아 기본 평타 피해는 0.7배로 낮춰요
+    const phMul = G.save.job3 === 'phantoms' ? 0.7 : 1;
+    const sdmg = s.dmg[e.l] * e.dm * (xb ? 1.2 : 1) * m.mul * (enh ? 1.3 : 1) * railMul * phMul;
     if (ov) { word(p.x, p.y - 42, '과충전!', '#bfeaff'); G.rings.push({ x: p.x, y: p.y - 6, t: 0, life: 0.3, rad: 20, col: '#bfeaff' }); burst(p.x + ax * 10, p.y - 10, 8, '#bfeaff', 14, 80, 0.35); sfx('thunder'); }
     { const ca = Math.cos(hAng), sa = Math.sin(hAng), a2 = ax * ca - ay * sa, b2 = ax * sa + ay * ca;
       fireArrow({ ax: a2, ay: b2, yOff: hOff, spd: xb ? 250 : 235, dmg: sdmg, tg, home: enh ? 3.4 : 1.6, pierceLeft: (enh || ov) ? 99 : railP, critPlus: critP, kb: enh ? 72 : 0, r: enh ? 5 : 3, tip: tk, rec, src: 'shot', skin: railJ ? ASKIN.rail : ASKIN.shot, bolt: railJ ? 1 : 0, railHot });
@@ -30853,6 +30854,7 @@ const SB_STORE = 'manaDungeon.sb.v1';
 const SB_DOMAIN = '@mana.dungeon.app';
 const SB_MIN_GAP = 4000, SB_DEBOUNCE = 1200;
 let sbSess = null, sbTimer = null, sbSending = false, sbDirty = false, sbLastPush = 0, sbAuthBusy = false, sbPulled = false, sbPulling = false, sbLastPull = 0;
+let sbPending = null, sbLastOk = 0, sbCloudSig = '';   // sbPending: 던전 중이라 미뤄 둔 합친 기록 · sbLastOk: 마지막으로 클라우드와 통한 시각 · sbCloudSig: 클라우드에 있는 내용 지문
 
 function sbRead() {
   if (sbSess) return sbSess;
@@ -30967,46 +30969,134 @@ async function sbSignUp(raw, pw) {
   return await sbSignIn(raw, pw);   // 바로 세션을 주지 않는 설정이면 그대로 로그인으로 마무리해요
 }
 
-// 계정의 '진행도' 점수 — 기기 것과 클라우드 것 중 어느 쪽이 더 나아갔는지 비교해요
-// 되돌아가지 않는 값(캐릭터 수·레벨·최심층·쓴 스킬·보낸 골드)만 세요. 돈을 써도 점수가 줄지 않아 이 기기가 손해 보지 않아요.
+// 계정의 '진행도' 점수 — 같은 캐릭터의 두 사본 중 어느 쪽이 더 나아갔는지 비교해요
+// 되돌아가지 않는 값(레벨·최심층·보스·잡은 수·쓴 스킬)만 세요.
 function acctScore(A) {
   if (!A || !Array.isArray(A.chars)) return -1;
-  let sc = A.chars.length * 100000 + (A.slots || 0) * 10;
-  for (const c of A.chars) {
-    if (!c) continue;
-    sc += (c.lvl | 0) * 1000 + (c.deepest | 0) * 20 + (c.vl | 0) * 5 + Object.keys(c.skills || {}).length * 3
-      + (c.bosses | 0) * 10 + (c.b50 ? 500 : 0) + (c.b40 ? 300 : 0) + (c.b20 ? 150 : 0) + (c.b5 ? 60 : 0)
-      + Math.min(1e6, (c.kills | 0)) * 0.02 + Math.min(1e5, (c.stat && c.stat.kills) || 0) * 0.0015;
-  }
+  let sc = 0;
+  for (const c of A.chars) if (c) sc += chScore(c);
   sc += Math.max(0, A.gold || 0) * 0.001 + Math.min(1e9, (A.stat && A.stat.goldEarned) || 0) * 0.002;
   return Math.round(sc);
 }
-// 두 기록 중 어느 쪽을 내 것으로 삼을까 — 진행도가 앞선 쪽이 이기고, 같으면 최근에 저장한 쪽이 이겨요
-function sbAdoptCloud(A, R, force) {
-  if (!A || !Array.isArray(A.chars)) return true;
-  if (!A.chars.length) return R.chars.length > 0;
-  if (!R.chars.length) return false;
-  const sA = acctScore(A), sR = acctScore(R);
-  if (sR > sA) return true;      // 다른 기기가 더 앞서 갔어요 → 클라우드 기록으로
-  if (sA > sR) return false;     // 이 기기가 더 앞서 갔어요 → 이 기기 기록을 올려요
-  const vA = Number(A.updatedAt || 0), vR = Number(R.updatedAt || 0);
-  if (vR > vA + 400) return true;
-  if (vA > vR + 400) return false;
-  return !!force && R.chars.length > A.chars.length;   // 방금 로그인했고 캐릭터가 더 있으면 클라우드부터
+function chScore(c) {
+  if (!c) return 0;
+  return (c.lvl | 0) * 1e6 + (c.deepest | 0) * 1e4 + (c.bosses | 0) * 100 + Math.min(1e7, c.kills | 0) * 0.5
+    + (c.play || 0) * 0.01 + Object.keys(c.skills || {}).length * 20 + (c.b50 ? 5e4 : 0) + (c.b40 ? 3e4 : 0) + (c.b20 ? 1e4 : 0) + (c.b5 ? 3e3 : 0);
 }
-// 클라우드 기록을 이 기기에 그대로 적용 — 게임 중이면 같은 캐릭터로 이어서, 아니면 타이틀에서 새 기록으로
+// 두 값을 '더 나아간 쪽'으로 합쳐요 — 숫자는 큰 값, 참/거짓은 OR, 그 밖(글자·목록)은 기준 쪽 것
+function maxObj(a, b) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return b;
+  for (const k in b) {
+    const v = b[k], o = a[k];
+    if (o == null) { a[k] = v; continue; }
+    if (typeof v === 'number') { if (!(o >= v)) a[k] = v; continue; }
+    if (v === true) { if (!o) a[k] = true; continue; }
+    if (v && typeof v === 'object' && !Array.isArray(v)) a[k] = maxObj(o && typeof o === 'object' && !Array.isArray(o) ? o : {}, v);
+  }
+  return a;
+}
+// 같은 캐릭터의 두 사본 → 진행이 앞선 쪽을 바탕으로, 다른 쪽에만 있는 것도 잃지 않게 합쳐요
+// (기준 쪽 객체를 그대로 돌려줘요. 지금 플레이 중인 캐릭터가 이기면 세션이 끊기지 않아요)
+function chKey(c) { return c ? ((c.name || '') + '|' + (c.char || '') + '|' + (c.cls || '')) : ''; }
+function mergeChar(a, b) {
+  const base = chScore(b) > chScore(a) ? b : a, other = base === a ? b : a;
+  for (const k in other) {
+    if (k === 'gold') continue;                     // 골드는 계정 것이에요
+    const v = other[k], o = base[k];
+    if (o === undefined || o === null) { base[k] = v; continue; }
+    if (typeof v === 'number') { if (o < v) base[k] = v; continue; }
+    if (v === true) { if (!o) base[k] = true; continue; }
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      if (k === 'skills' || k === 'prof' || k === 'pots') {    // 배운 스킬·숙련·물약은 많은 쪽
+        base[k] = base[k] && typeof base[k] === 'object' ? base[k] : {};
+        for (const id in v) if (!(base[k][id] >= v[id])) base[k][id] = v[id];
+      }
+      // 장비·모습·상점·의뢰처럼 '지금 상태'인 객체는 기준 쪽 것을 그대로 둬요
+      continue;
+    }
+    if (k === 'bag' && Array.isArray(v) && Array.isArray(base.bag)) {   // 가방은 합집합(같은 아이템은 한 번만)
+      const has = {}; base.bag.forEach(it => { try { has[JSON.stringify(it)] = 1; } catch (e) {} });
+      v.forEach(it => { let kk = ''; try { kk = JSON.stringify(it); } catch (e) { kk = ''; } if (kk && !has[kk]) { base.bag.push(it); has[kk] = 1; } });
+      continue;
+    }
+    // 그 밖의 목록(스킬 칸 배치·의뢰)은 기준 쪽 것
+  }
+  return base;
+}
+// 이 기기 기록과 클라우드 기록을 하나로 — 어느 쪽도 잃지 않게 합쳐요(예전엔 점수가 큰 쪽만 골라 다른 쪽을 버렸어요)
+function sbMergeAccounts(A, R) {
+  const out = { v: 3, gold: Math.max(0, A.gold || 0, R.gold || 0), slots: Math.max(A.slots || 0, R.slots || 0), chars: [], cur: 0, best: { gold: Math.max(0, (A.best && A.best.gold) || 0, (R.best && R.best.gold) || 0) } };
+  const used = {}, took = {};    // took[R 인덱스] = 합친 뒤 자리
+  const curC = A.chars[A.cur] || A.chars[0] || null;
+  let curAt = -1;
+  A.chars.forEach(c => {
+    if (!c) return;
+    let mi = -1;
+    for (let j = 0; j < R.chars.length; j++) if (!used[j] && R.chars[j] && chKey(R.chars[j]) === chKey(c)) { mi = j; break; }
+    let use = c;
+    if (mi >= 0) { used[mi] = 1; use = mergeChar(c, R.chars[mi]); }
+    out.chars.push(use);
+    if (c === curC) curAt = out.chars.length - 1;
+  });
+  R.chars.forEach((r, j) => { if (!r || used[j]) return; out.chars.push(r); if (curAt < 0 && A.cur === j) curAt = out.chars.length - 1; });
+  out.cur = curAt >= 0 ? curAt : 0;
+  // 계정 전체 기록: 펫·업적·도장·도감·누적 기록은 합집합/최댓값
+  const pA = A.pets || {}, pR = R.pets || {};
+  out.pets = { own: {}, eggs: [], bought: Math.max(pA.bought || 0, pR.bought || 0) };
+  const own = {};
+  [pA.own || {}, pR.own || {}].forEach(o => { for (const k in o) if (o[k] && typeof o[k] === 'object') own[k] = own[k] ? maxObj(own[k], o[k]) : Object.assign({}, o[k]); });
+  out.pets.own = own;
+  const eggs = [], seenEgg = {};
+  (pA.eggs || []).concat(pR.eggs || []).forEach(e => { let kk = ''; try { kk = JSON.stringify(e); } catch (er) { kk = ''; } if (!kk) return; if (!seenEgg[kk]) { seenEgg[kk] = 1; eggs.push(e); } });
+  out.pets.eggs = eggs;
+  out.ach = maxObj(Object.assign({}, A.ach || {}), R.ach || {});
+  out.codex = maxObj(Object.assign({}, A.codex || {}), R.codex || {});
+  out.stat = maxObj(Object.assign({}, A.stat || {}), R.stat || {});
+  out.titles = maxObj(Object.assign({}, A.titles || {}), R.titles || {});
+  out.bossEgg = maxObj(Object.assign({}, A.bossEgg || {}), R.bossEgg || {});
+  const dA = A.daily || { last: '', day: 0 }, dR = R.daily || { last: '', day: 0 };
+  out.daily = String(dR.last || '') > String(dA.last || '') ? { last: dR.last, day: dR.day || 0 } : { last: dA.last || '', day: Math.max(dA.day || 0, dR.day || 0) };
+  const newer = Number(R.updatedAt || 0) > Number(A.updatedAt || 0) ? R : A, older = newer === A ? R : A;
+  out.title = newer.title != null ? newer.title : (older.title != null ? older.title : null);
+  for (const k in newer) if (!(k in out) && k !== 'achN' && k !== 'updatedAt') out[k] = newer[k];
+  for (const k in older) if (!(k in out) && k !== 'achN' && k !== 'updatedAt') out[k] = older[k];
+  out.updatedAt = Math.max(Number(A.updatedAt || 0), Number(R.updatedAt || 0));
+  return out;
+}
+// 두 계정이 같은 내용인지 보는 지문(키 순서에 흔들리지 않게 정렬해서)
+function stableStr(o) {
+  try {
+    return JSON.stringify(o, (k, v) => {
+      if (v && typeof v === 'object' && !Array.isArray(v)) {
+        const s = {}; Object.keys(v).sort().forEach(kk => { s[kk] = v[kk]; }); return s;
+      }
+      return v;
+    });
+  } catch (e) { return ''; }
+}
+// 클라우드에서 내려받은 뒤 메모리·화면도 새 기록으로 — 게임 중이면 같은 캐릭터로 이어서
 function sbApplyCloud(R, quiet) {
   acct = R; GM.setAcct(acct); RANK.push(acct);
   try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {}
   const cur = acct.chars[acct.cur] || acct.chars[0] || null;
   if (!G.map) { try { creating = false; toTitle(); } catch (e) {} }
+  else if (G.save && acct.chars.indexOf(G.save) >= 0) {
+    // 지금 플레이 중인 캐릭터가 합쳐진 기록 안에 그대로 있어요 → 하던 대로 이어서(세션 유지)
+    try { if (G.map.kind === 'village') { hud.gold = -1; refreshSaveBadge(); } } catch (e) {}
+  }
   else {
     const live = G.save ? acct.chars.find(c => c && c.name === G.save.name && c.char === G.save.char && c.cls === G.save.cls) : null;
     const safe = !!(G.map && (G.map.kind === 'village') && !G.arena);
     try { if (live && safe) begin(live); else toTitle(); } catch (e) { try { toTitle(); } catch (e2) {} }
   }
   refreshSaveBadge();
-  if (!quiet) { try { toast(`☁️ 다른 기기의 최신 기록을 불러왔어요${cur ? ` · <b>${esc(cur.name)}</b> Lv${cur.lvl}` : ''}`, 3600); } catch (e) {} }
+  if (!quiet) { try { toast(`☁️ 폰·다른 기기 기록을 합쳤어요${cur ? ` · <b>${esc(cur.name)}</b> Lv${cur.lvl}` : ''}`, 3600); } catch (e) {} }
+}
+// 던전 한복판에서 다른 기기 기록이 더 앞서 있으면, 마을로 돌아올 때 적용해요(하던 판을 끊지 않게)
+function sbFlushPending() {
+  const M = sbPending; if (!M) return;
+  sbPending = null;
+  sbApplyCloud(M);
 }
 async function sbPull(force) {
   const s = sbRead(); if (!s || sbPulling) return false;
@@ -31014,27 +31104,46 @@ async function sbPull(force) {
   try {
     let r;
     try { r = await sbRest('/rest/v1/player_saves?user_id=eq.' + encodeURIComponent(s.user.id) + '&select=acct,updated_at'); }
-    catch (e) { return false; }
-    if (!r.ok) return false;
-    sbPulled = true;   // 이제부터는 기기 저장을 올려도 안전해요(빈 저장으로 남의 기록을 덮지 않게)
+    catch (e) { srvState = false; return false; }
+    if (!r.ok) { srvState = false; if (r.status === 401 && !sbRead()) { try { toast('☁️ 로그인이 만료됐어요 · 다시 로그인하면 폰 기록을 불러와요', 4200); } catch (e) {} } return false; }
+    sbPulled = true; srvState = true; sbLastOk = Date.now();
     const row = Array.isArray(r.d) ? r.d[0] : null;
     const A = store.acct();
     if (row && row.acct && row.acct.v === 3 && Array.isArray(row.acct.chars)) {
       const R = row.acct;
-      if (sbAdoptCloud(A, R, force)) { sbApplyCloud(R); return true; }
+      sbCloudSig = stableStr(R);
+      const M = sbMergeAccounts(A, R);
+      const changedLocal = stableStr(M) !== stableStr(A), changedCloud = stableStr(M) !== sbCloudSig;
+      if (changedLocal) {
+        const live = G.save;
+        if (G.map && G.map.kind !== 'village' && !(live && M.chars.indexOf(live) >= 0)) {
+          sbPending = M;          // 던전에서는 마을로 돌아올 때 적용
+        } else sbApplyCloud(M);
+        sbPulled = true;
+      }
+      if (changedCloud && !sbPending) { sbDirty = true; sbQueue(600); }   // 이 기기에만 있는 기록도 올려 둬요
+      refreshSaveBadge();
+      return true;
     }
-    if (A.chars.length) { sbDirty = true; sbQueue(500); }   // 서버에 없거나 기기 것이 더 새로우면 올려 둬요
+    sbCloudSig = row && row.acct ? stableStr(row.acct) : '';
+    if (A.chars.length) { sbDirty = true; sbQueue(600); }   // 서버에 아직 내 기록이 없어요 — 이 기기 것을 첫 기록으로
     return true;
   } finally { sbPulling = false; }
 }
 async function sbPush() {
   const s = sbRead();
   if (!s || !acct || sbSending) return false;
-  if (sbPulling) { sbDirty = true; sbQueue(1500); return false; }   // 지금 클라우드를 읽는 중이면 그 결과를 본 뒤에 올려요
-  if (!sbPulled && !(acct.chars || []).length && !(acct.gold || 0)) return false;   // 아직 클라우드를 못 읽었어요 — 빈 저장으로 덮지 않게
+  if (sbPending) return false;                                        // 합칠 기록이 남아 있으면 먼저 적용해요
+  if (sbPulling) { sbDirty = true; sbQueue(1500); return false; }      // 클라우드를 읽는 중이면 그 결과를 본 뒤에
+  if (!sbPulled) {                                                     // 아직 클라우드를 못 읽었어요 — 기기 기록으로 남의 기록을 덮지 않게 먼저 읽어요
+    sbDirty = true;
+    try { await sbPull(); } catch (e) {}
+    if (!sbPulled) { srvState = false; sbQueue(20000); return false; }
+  }
+  if (sbCloudSig && stableStr(acct) === sbCloudSig) { sbDirty = false; srvState = true; return true; }   // 이미 같아요
   let body = '';
   try { body = JSON.stringify(acct); } catch (e) { return false; }
-  if (!body || body.length > SRV_MAX_BYTES) return false;   // 너무 큰 저장은 올리지 않아요(기기 저장은 그대로)
+  if (!body || body.length > SRV_MAX_BYTES) { srvState = false; refreshSaveBadge(); try { toast('⚠️ 저장이 너무 커서 클라우드에 못 올렸어요 · 기기에는 저장돼요', 3600); } catch (e) {} return false; }
   sbSending = true; sbDirty = false;
   let ok = false;
   try {
@@ -31045,9 +31154,9 @@ async function sbPush() {
     });
     ok = r.ok || r.status === 201 || r.status === 204;
     if (!ok) { sbDirty = true; srvState = false; }
-  } catch (e) { sbDirty = true; }
+  } catch (e) { sbDirty = true; srvState = false; }
   sbSending = false; sbLastPush = Date.now();
-  if (ok) srvState = true;
+  if (ok) { srvState = true; sbLastOk = Date.now(); sbCloudSig = stableStr(acct); }
   refreshSaveBadge();
   if (sbDirty && sbRead()) sbQueue();
   return ok;
@@ -31058,20 +31167,38 @@ function sbQueue(delay) {
   const wait = Math.max(delay == null ? SB_DEBOUNCE : delay, SB_MIN_GAP - (Date.now() - sbLastPush));
   sbTimer = setTimeout(() => { sbTimer = null; sbPush(); }, Math.max(300, wait));
 }
+// 수동 동기화 — 기기에서 직접 '지금 동기화'를 누를 때
+async function sbSyncNow() {
+  if (!sbRead()) { try { openAuth(); } catch (e) {} return false; }
+  if (sbPending) { sbFlushPending(); return true; }
+  const ok = await sbPull(true);
+  if (!ok) { try { await sbPush(); } catch (e) {} }
+  const done = srvState === true;
+  try { toast(done ? `☁️ 동기화했어요 · ${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}` : '⚠️ 클라우드에 연결하지 못했어요 · 기기에는 저장돼요', 3000); } catch (e) {}
+  refreshSaveBadge();
+  return done;
+}
 
-// ---------- 로그인 바(처음 화면·내 정보) ----------
+function sbWhen(t) {
+  if (!t) return '';
+  const d = new Date(t), now = new Date();
+  const hm = d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return hm;
+  return `${d.getMonth() + 1}/${d.getDate()} ${hm}`;
+}
 function authBarHTML() {
   const s = sbRead();
   if (s) {
     const ok = srvState === true;
-    return `<div class="sbar on${ok ? '' : ' wait'}"><span class="sbn">☁️ <b>${esc(sbName())}</b> · ${ok ? '클라우드 저장됨' : '연결 확인 필요'}</span><button class="btn sm" data-sb="out">로그아웃</button></div>`;
+    return `<div class="sbar on${ok ? '' : ' wait'}"><span class="sbn">☁️ <b>${esc(sbName())}</b> · ${ok ? '클라우드 저장됨' : '연결 확인 필요'}</span><button class="btn sm" data-sb="sync">지금 동기화</button><button class="btn sm" data-sb="out">로그아웃</button></div>`;
   }
   return `<div class="sbar"><button class="btn sb-login" data-sb="in">☁️ 로그인 · 회원가입<small>기록을 클라우드에 영구 저장해요</small></button></div>`;
 }
 function saveBadgeHTML() {
   const cls = srvState === true ? 'ok' : srvState === false ? 'off' : '';
-  const txt = srvState === true ? '☁️ 클라우드 저장 연결됨 · 기기에도 저장돼요'
-    : srvState === false ? (sbRead() ? '⚠️ 클라우드 저장에 연결하지 못했어요 · 기기에는 저장돼요' : '💾 기기 저장 중 · 로그인하면 클라우드에 영구 저장돼요')
+  const when = sbWhen(sbLastOk);
+  const txt = srvState === true ? `☁️ 클라우드 저장 연결됨${when ? ` · ${when} 동기화` : ''} · 기기에도 저장돼요`
+    : srvState === false ? (sbRead() ? `⚠️ 클라우드에 연결하지 못했어요 · 기기에는 저장돼요<span class="muted"> · '지금 동기화'를 눌러 보세요</span>` : '💾 기기 저장 중 · 로그인하면 클라우드에 영구 저장돼요')
     : '⏳ 저장 상태 확인 중 · 기기에는 저장돼요';
   return `<div id="svwrap"><div class="svstat ${cls}" id="svstat">${txt}</div>${authBarHTML()}</div>`;
 }
@@ -31115,7 +31242,7 @@ async function authGo(mode) {
   } finally { sbAuthBusy = false; }
 }
 async function afterAuth() {
-  srvReady = true; srvState = null;
+  srvReady = true; srvState = null; sbPending = null; sbPulled = false; sbCloudSig = '';
   if (!$('#panel').hidden) { try { openMenu(); } catch (e) {} }
   refreshSaveBadge();
   const ok = await sbPull(1);
@@ -31138,7 +31265,7 @@ async function doLogout() {
   try { if (s && s.access_token) await sbHttp('/auth/v1/logout', { method: 'POST', token: s.access_token }); } catch (e) {}
   acct = { v: 3, gold: 0, slots: SLOT_BASE, chars: [], cur: 0, best: {} };
   try { localStorage.setItem(AKEY, JSON.stringify(acct)); localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch (e) {}
-  GM.setAcct(acct); creating = true; srvState = false; sbDirty = false;
+  GM.setAcct(acct); creating = true; srvState = false; sbDirty = false; sbPending = null; sbCloudSig = ''; sbPulled = false; sbLastOk = 0;
   if (!$('#panel').hidden) closePanel();
   toast('☁️ 로그아웃했어요 · 기기 기록을 비웠어요', 2800);
   try { toTitle(); } catch (e) {}
@@ -31148,6 +31275,7 @@ document.addEventListener('click', e => {
   if (!b) return;
   e.preventDefault(); e.stopPropagation();
   if (b.dataset.sb === 'in') openAuth();
+  else if (b.dataset.sb === 'sync') sbSyncNow();
   else if (b.dataset.sb === 'out') askLogout();
 }, true);
 document.addEventListener('keydown', e => {
@@ -31241,6 +31369,7 @@ function retryServerSave() {
 }
 // 기기 사이 실시간 동기화 — 로그인했으면 15초마다, 그리고 창으로 돌아올 때마다 클라우드의 최신 기록을 확인해요
 function syncNow() {
+  if (sbPending) { try { sbFlushPending(); } catch (e) {} return; }
   if (sbRead()) { try { sbPull(true); } catch (e) {} return; }
   retryServerSave();
 }
@@ -33352,7 +33481,7 @@ function onEvents() {
         AU.play(v ? 'village' : (G.map.boss ? 'boss' : 'dungeon'));
         if (e.why === 'harbor') { banner('⛵ 별빛 항구', GM.job2() ? '바닷바람이 시원해요' : `${D.promoWho(2, GM.G.save.cls)}에게 가요`, 2600); store.save(); break; }
         if (e.why === 'field') { banner('🌾 바람의 언덕', `몬스터가 계속 다시 나타나요 · 60마리마다 들판의 주인이 나와요`, 2800); store.save(); break; }
-        if (v) { if (e.why !== 'start') banner('🏠 마을', e.why === 'gate' ? '마을로 돌아왔어요' : e.why === 'dead' ? '스승 루멘이 데려왔어요' : e.why === 'arena' ? `투기장에서 돌아왔어요${G.ar.k || G.ar.d ? ` · ${G.ar.k}처치 ${G.ar.d}쓰러짐` : ''}` : '무사히 돌아왔어요'); RANK.push(store.acct()); rankPushSoon(900); if (G.save.intro && GM.dailyState().can) setTimeout(() => { if (G.save && !panel && $('#dlg').hidden && GM.dailyState().can) showDaily(); }, e.why === 'start' ? 900 : 2200); }
+        if (v) { if (sbPending) { try { sbFlushPending(); } catch (er) {} } if (e.why !== 'start') banner('🏠 마을', e.why === 'gate' ? '마을로 돌아왔어요' : e.why === 'dead' ? '스승 루멘이 데려왔어요' : e.why === 'arena' ? `투기장에서 돌아왔어요${G.ar.k || G.ar.d ? ` · ${G.ar.k}처치 ${G.ar.d}쓰러짐` : ''}` : '무사히 돌아왔어요'); RANK.push(store.acct()); rankPushSoon(900); if (G.save.intro && GM.dailyState().can) setTimeout(() => { if (G.save && !panel && $('#dlg').hidden && GM.dailyState().can) showDaily(); }, e.why === 'start' ? 900 : 2200); }
         else if (G.curse) banner(`☠️ ${G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].n : '던전'} ${G.floor}층 · 저주 층`, `${G.curse.n} — ${G.curse.d}`, 3000);
         else banner(`${G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].n : '던전'} ${G.floor}층`, G.map.boss ? `👑 ${D.MON[G.bossM ? G.bossM.k : D.bossFor(G.floor)].intro}` : `${D.THEMES[G.map.theme]} — ${D.mixTip(G.floor, G.zone)} · 몬스터 ${G.floorTotal}마리`, 2000);
         if (!v && G.floor === 1 && !G.save.tut1) { G.save.tut1 = 1; setTimeout(() => toast('🔮 오른쪽 큰 버튼을 누르고 있으면 가장 가까운 적에게 매직 미사일을 쏴요', 3400), 2100); }
@@ -33523,6 +33652,7 @@ $('#bTree').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg
 })();
 $('#bPet').addEventListener('click', () => { AU.resume(); if (G.map && !panel && $('#dlg').hidden) openPets(); });
 $('#bMenu').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg').hidden) openMenu(); });
+$('#bMap').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg').hidden && G.map) openMapOverlay(); });
 $('#hQuest').addEventListener('click', e => { e.stopPropagation(); AU.resume(); if (panel || !$('#dlg').hidden) return; if (G.map && G.map.kind === 'village') openBoard(); else toast('📜 의뢰 보상은 마을 게시판에서 받아요', 1800); });
 $('#bBag').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg').hidden) openBag(); });
 [['hp', '$pHp'], [IT.pot2(), '$pMp']].forEach(([k, id]) => { const b = $(id.replace('$', '#')); b.querySelector('img').src = potIc(k); b.setAttribute('aria-label', IT.POT[k].n); b.addEventListener('pointerdown', e => { AU.resume(); e.preventDefault(); e.stopPropagation(); if (G.paused) return; b.classList.add('down'); GM.usePot(k); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, () => b.classList.remove('down'))); });
@@ -33558,6 +33688,7 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) 
 let pick = 'luna', pickV = 0, pickG = 'f', pickCls = 'mage', pickSave = null, oldName = '';
 let creating = false;
 function toTitle() {
+  if (sbPending) { const M = sbPending; sbPending = null; acct = M; GM.setAcct(acct); RANK.push(acct); try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {} }
   if (G.arena) GM.arenaEnd();
   if (NET.party()) NET.partyLeave();
   G.map = null; G.save = null; $('#title').hidden = false; $('#hud').hidden = true; $('#ctl').hidden = true; AU.play(null);
@@ -33650,6 +33781,108 @@ function drawPreview(t) {
   if (i === 6) { const col = fr.shot; x.fillStyle = col[0]; x.fillRect(c.width / 2 + 54 + (k % 2) * 6, c.height - 108, 10, 10); x.fillStyle = col[1]; x.fillRect(c.width / 2 + 56 + (k % 2) * 6, c.height - 106, 6, 6); }
 }
 
+// ---------- 🗺️ 안전지대 지도(마을·항구·성도·왕도·신전) ----------
+// 미니맵이 안 보이는 안전지대에서 지금 내 위치·건물·NPC·상점·포탈을 한눈에 보고, M 키나 버튼으로 크게 펼쳐요.
+let mapOv = null, mapOvPaused = 0;
+const MAP_NPC = { teacher: 1, knight: 1, archer: 1, rogue: 1, sumteacher: 1, engteacher: 1, shateacher: 1, tailor: 1, sage: 1, merchant: 1, smith: 1, statue: 1, idol: 1, wbportal: 1 };
+const MAP_WAY = { cave: 1, temple: 1, gate: 1, warp: 1, templeOut: 1, temple2: 1, field: 1, harbor: 1, wb: 1, arena: 1, portal: 1, stairs: 1 };
+function mapTileColor(t) {
+  if (t === W.WALL) return '#191824';
+  if (t === W.FLOOR || t === W.BRICK) return '#5f5c74';
+  if (t === W.PATH) return '#c9a86e';
+  if (t === W.PLAZA) return '#b9bcc8';
+  if (t === W.WATER) return '#3f6fc8';
+  if (t === W.CLIFF) return '#52506a';
+  if (t === W.FOOT) return '#7d7a92';
+  if (t === W.FLOWER) return '#4f8a45';
+  return '#437a3a';
+}
+function drawMapOverlay(S) {
+  const m = G ? G.map : null, c = document.getElementById('mapC');
+  if (!m || !c) return;
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  for (let ty = 0; ty < m.h; ty++) for (let tx = 0; tx < m.w; tx++) {
+    x.fillStyle = mapTileColor(W.tAt(m, tx, ty));
+    x.fillRect(tx * S, ty * S, S, S);
+  }
+  // 건물·큰 소품(그림 크기만큼 자리를 차지해요)
+  for (const o of m.objs || []) {
+    if (!o.img || o.tree) continue;
+    const w = Math.max(1, o.img.width / W.T), h = Math.max(1, o.img.height / W.T);
+    x.fillStyle = o.flat ? 'rgba(120,110,160,.30)' : 'rgba(24,22,34,.62)';
+    x.fillRect(o.x / W.T * S - w * S / 2, o.y / W.T * S - h * S, w * S, h * S);
+  }
+  // 상호작용 지점(스승·상점·포탈…) — 이름표가 겹치면 그림만 그려요
+  const used = [];
+  const marks = (m.inter || []).filter(it => it && it.x != null && it.y != null);
+  for (const it of marks) {
+    const px = it.x / W.T * S, py = it.y / W.T * S;
+    const kind = MAP_NPC[it.k] ? '#ffd166' : MAP_WAY[it.k] ? '#c9a8ff' : '#7fe0c0';
+    x.beginPath(); x.arc(px, py, Math.max(3, S * 0.34), 0, 6.283); x.fillStyle = kind; x.fill();
+    x.lineWidth = 1; x.strokeStyle = 'rgba(10,8,16,.85)'; x.stroke();
+    const txt = String(it.label || '');
+    if (!txt) continue;
+    x.font = '600 10px system-ui,sans-serif';
+    const tw = x.measureText(txt).width + 6, th = 13;
+    let bx = px + 5, by = py - th - 3;
+    if (bx + tw > m.w * S) bx = px - tw - 5;
+    if (by < 0) by = py + 4;
+    let clash = false;
+    for (const r of used) if (bx < r[0] + r[2] && bx + tw > r[0] && by < r[1] + r[3] && by + th > r[1]) { clash = true; break; }
+    if (clash) continue;
+    used.push([bx, by, tw, th]);
+    x.fillStyle = 'rgba(12,10,20,.86)'; x.fillRect(bx, by, tw, th);
+    x.fillStyle = '#f2ecff'; x.fillText(txt, bx + 3, by + 10);
+  }
+  // 내 위치
+  if (G.p) {
+    const px = G.p.x / W.T * S, py = G.p.y / W.T * S;
+    x.beginPath(); x.arc(px, py, Math.max(4, S * 0.5), 0, 6.283); x.fillStyle = '#ffd166'; x.fill();
+    x.lineWidth = 2; x.strokeStyle = '#2a1f00'; x.stroke();
+    x.font = '700 10px system-ui,sans-serif'; x.fillStyle = '#fffbe8'; x.fillText('나', px + S * 0.7, py + 4);
+  }
+}
+function closeMapOverlay() {
+  if (!mapOv) return;
+  try { mapOv.remove(); } catch (e) {}
+  mapOv = null;
+  if (mapOvPaused) { mapOvPaused = 0; G.paused = false; }
+}
+function openMapOverlay() {
+  if (mapOv) { closeMapOverlay(); return; }
+  const m = G ? G.map : null;
+  if (!m || !m.t) { try { toast('지도는 안전지대(마을·항구·성도·왕도)에서 열 수 있어요', 2000); } catch (e) {} return; }
+  if (m.kind === 'dungeon') { try { toast('던전에서는 오른쪽 위 미니맵을 봐요', 1800); } catch (e) {} return; }
+  const S = Math.max(5, Math.min(14, Math.floor(Math.min(720 / m.w, 560 / m.h))));
+  const wrap = document.createElement('div');
+  wrap.id = 'mapov';
+  wrap.innerHTML = `<div class="mapcard"><div class="maphd"><b>${esc((document.getElementById('hLoc') && document.getElementById('hLoc').textContent) || '🗺️ 지도')}</b><span>${m.w}×${m.h} · M 키·✕로 닫아요</span><button class="btn sm" id="mapClose" aria-label="지도 닫기">✕</button></div><div class="mapcv"><canvas id="mapC" width="${m.w * S}" height="${m.h * S}"></canvas></div><div class="maplg"><span><i class="dot me"></i>내 위치</span><span><i class="dot np"></i>NPC</span><span><i class="dot wy"></i>상점·포탈</span><span><i class="dot bd"></i>건물</span></div></div>`;
+  const st = document.createElement('style');
+  st.id = 'mapovcss';
+  st.textContent = '#mapov{position:fixed;inset:0;z-index:70;background:rgba(8,7,14,.84);display:flex;align-items:center;justify-content:center;padding:10px}'
+    + '#mapov .mapcard{background:#161421;border:1px solid #3a3550;border-radius:14px;padding:10px;max-width:94vw;max-height:92vh;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.55)}'
+    + '#mapov .maphd{display:flex;align-items:center;gap:8px;color:#efe9ff;font-size:14px}'
+    + '#mapov .maphd span{color:#9a92b5;font-size:11px;flex:1;text-align:right}'
+    + '#mapov .mapcv{overflow:auto;max-width:92vw;max-height:72vh;border-radius:8px;background:#0c0b12}'
+    + '#mapov canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}'
+    + '#mapov .maplg{display:flex;gap:12px;font-size:11px;color:#b7b0cf;flex-wrap:wrap}'
+    + '#mapov .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}'
+    + '#mapov .dot.me{background:#ffd166}#mapov .dot.np{background:#ffd166}#mapov .dot.wy{background:#c9a8ff}#mapov .dot.bd{background:#6a6480}';
+  if (!document.getElementById('mapovcss')) document.head.appendChild(st);
+  document.body.appendChild(wrap);
+  mapOv = wrap;
+  drawMapOverlay(S);
+  if (!G.paused) { G.paused = true; mapOvPaused = 1; }
+  const cl = document.getElementById('mapClose');
+  if (cl) cl.addEventListener('click', closeMapOverlay);
+  wrap.addEventListener('click', e => { if (e.target === wrap) closeMapOverlay(); });
+}
+window.addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '')) return;
+  if (e.code === 'KeyM') { if (!G.map || !$('#title').hidden) return; e.preventDefault(); e.stopPropagation(); openMapOverlay(); return; }
+  if (e.code === 'Escape' && mapOv) { e.preventDefault(); e.stopPropagation(); closeMapOverlay(); }
+}, true);
 // ---------- 반복 ----------
 let lastT = performance.now(), saveT = 0;
 function frame(now) {
@@ -33664,7 +33897,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-window.__rpg = { skIcon: id => icon(id), talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL };
+window.__rpg = { skIcon: id => icon(id), talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
