@@ -960,7 +960,7 @@ window.__p = (function () {
 <div id="title">
   <div class="tw">
     <div class="logo">마나 던전</div>
-    <div class="sub">도트 RPG · 8직업 모험 <span>시험판 2.4</span></div>
+    <div class="sub">도트 RPG · 8직업 모험 <span>시험판 2.5</span></div>
     <canvas id="tPrev" width="160" height="150"></canvas>
     <div id="tBody"></div>
     <div class="credit">그림·음악·글은 이 게임을 위해 새로 만들었어요.<br>글꼴: 갈무리(Galmuri) © Lee Minseo · SIL OFL 1.1</div>
@@ -8832,8 +8832,8 @@ let villageCache = null;function village() {
   m.inter.push({ k: 'smith', x: 35.2 * T, y: 20.4 * T, r: 24, label: '🔨 장비 강화' });
   m.inter.push({ k: 'arena', x: 10.5 * T, y: 28.2 * T, r: 22, label: '⚔️ 투기장 가기' });
   // 🔥 보스 러시 깃발 — 투기장 깃발 바로 옆(검은 깃발에 불꽃)
-  m.brFlag = { x: 13.6 * T, y: 27 * T }; solidTile(13, 27);
-  m.inter.push({ k: 'bossrush', x: 13.6 * T, y: 28.2 * T, r: 22, label: '🔥 보스 러시 · 타임어택' });
+  m.brFlag = { x: 13.6 * T, y: 29.4 * T }; solidTile(13, 29);
+  m.inter.push({ k: 'bossrush', x: 13.6 * T, y: 30.4 * T, r: 22, label: '🔥 보스 러시 · 타임어택' });
   m.inter.push({ k: 'temple', x: 17.5 * T, y: 9.6 * T, r: 28, label: '⛩️ 대신전 들어가기' });
   // 1차 전직 스승은 직업과 상관없이 모두 마을에 서 있어요(자기 직업 스승에게만 배울 수 있어요)
   m.teacher = { x: 6.5 * T, y: 8.6 * T };      // 마법진 위의 스승 루멘
@@ -10485,7 +10485,7 @@ function start(save) {
   G.p = { x: 0, y: 0, r: 5, hp: maxHP(), mp: maxMP(), face: 1, aimX: 1, aimY: 0, moving: 0, anim: 0, castT: 0, inv: 0, shield: 0, shieldRate: 1, dead: 0, dustT: 0 };
   toVillage('start');
 }
-function resetLayer() { if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; G.p.windT = 0; G.p.swT = 0; G.p.pilT = 0; } G.decoy = null; G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.trial = null; G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.wb = null; G.wbRank = {}; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; G.tstop = null; if (G.p) { G.p.echo = null; G.p.echoShort = 0; } if (G.p) G.p.slowT = 0; }
+function resetLayer() { if (G.br) G.br = null; if (G.sec) G.sec = null; if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; G.p.windT = 0; G.p.swT = 0; G.p.pilT = 0; } G.decoy = null; G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.trial = null; G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.wb = null; G.wbRank = {}; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; G.tstop = null; if (G.p) { G.p.echo = null; G.p.echoShort = 0; } if (G.p) G.p.slowT = 0; }
 function toVillage(why) {
   plagueCheck();
   if (G.arena) { arenaEnd(); why = 'arena'; }
@@ -16967,6 +16967,7 @@ function brStart(opt) {
   p.x = sp.x; p.y = sp.y; p.dead = 0; p.shield = 0; p.hp = maxHP(); p.mp = maxMP(); p.inv = 1.6; p.slowT = 0;
   G.deadShown = 0; G.deadT = 0; G.floorTotal = 0; G.floorKills = 0; G.pet = null;
   G.cam.x = p.x; G.cam.y = p.y; G.fadeIn = 0.55;
+  G.spawning = 0;
   emit('map', { why: 'br' });
   if (G.party && PT.send) PT.send('brs', { list: G.br.list, seed: G.br.seed, n: size, lv: lvl });
   return { ok: 1, list: G.br.list.slice(), size: size };
@@ -17079,7 +17080,7 @@ function enterSecret(kind) {
   const ret = { zone: G.zone || 'cave', floor: G.fe || G.floor || 1, seed: G.seed, x: G.p.x, y: G.p.y, stairs: !!(m.stairs && !m.stairs.hidden) };
   resetLayer();
   G.sec = { kind: kind, ret: ret, t: 0, done: 0, timer: 0, killed: 0, need: 0, bonus: 0, gold: 0, curse: 0, atk: 0 };
-  G.map = W.secret(kind);
+  W.secClear(); G.map = W.secret(kind);   // 들어갈 때마다 상자·제단 상태를 새로 그려요
   const p = G.p; p.x = G.map.start.x; p.y = G.map.start.y; p.dead = 0; p.shield = 0; p.inv = 1.4; p.slowT = 0;
   G.cam.x = p.x; G.cam.y = p.y; G.fadeIn = 0.45;
   G.floor = ret.floor; G.fe = ret.floor; G.floorTotal = 0; G.floorKills = 0;
@@ -21324,14 +21325,27 @@ function drawGate(g, top) {
   ctx.font = '4.5px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#4a2e18'; ctx.fillText(lock ? '🔒 Lv30' : (top ? '🗺️ 밖으로' : '🗺️ 밖으로'), q(x - camX), q(y - 16.5 - camY)); ctx.textAlign = 'left';
 }
 // 마을의 투기장 깃발(바람에 펄럭여요)
-function drawBrFlag(f, t) {   // 🔥 보스 러시: 검붉은 깃발에 불꽃
-  shadow(f.x, f.y, 4, 1.5);
-  F(f.x - 0.5, f.y - 28, 1.6, 28, '#3a2a22'); F(f.x - 0.5, f.y - 28, 0.6, 28, '#7a5a44');
-  F(f.x - 1.6, f.y - 30, 3.4, 2.4, '#ffb43a'); F(f.x - 1, f.y - 31.4, 2, 1.6, '#ffe08a');
-  for (let i = 0; i < 11; i++) { const w = Math.sin(t * 6 - i * 0.55) * 1.3, h = 9 - i * 0.35; F(f.x + 1 + i, f.y - 27 + w, 1, h, i % 3 === 2 ? '#2a1016' : '#5a1420'); }
-  for (let i = 0; i < 5; i++) { const ph = (t * 1.6 + i / 5) % 1, w = Math.sin(t * 6 - (i + 1) * 0.55) * 1.3; F(f.x + 2.4 + i * 1.4, f.y - 26 + w - ph * 3, 1, 2, i % 2 ? '#ffb43a' : '#ffe08a'); }
-  F(f.x + 4, f.y - 23 + Math.sin(t * 6 - 3 * 0.55) * 1.3, 1, 3.4, '#ffd166'); F(f.x + 6, f.y - 23 + Math.sin(t * 6 - 5 * 0.55) * 1.3, 1, 2.4, '#ffb43a');
-  ctx.globalAlpha = 0.35 + Math.sin(t * 4) * 0.12; FXQ.glow(q(f.x - camX), q(f.y - 12 - camY), 14, '#ff8a3a', 0.6); ctx.globalAlpha = 1;
+function drawBrFlag(f, t) {   // 🔥 보스 러시: 검붉은 깃발에 타오르는 불꽃
+  shadow(f.x, f.y, 5, 2);
+  // 기둥(금장 테) + 화로
+  F(f.x - 1, f.y - 30, 2, 30, '#241a2c'); F(f.x - 1, f.y - 30, 0.8, 30, '#6a4a3a');
+  F(f.x - 2.4, f.y - 31.4, 4.8, 2.6, '#3a2430'); F(f.x - 2.4, f.y - 31.4, 4.8, 0.8, '#ffb43a');
+  // 깃발 천(검붉은 + 금테 + 해골 불꽃 문양)
+  for (let i = 0; i < 13; i++) {
+    const w = Math.sin(t * 5.4 - i * 0.52) * 1.5, h = 11 - i * 0.32;
+    F(f.x + 2 + i, f.y - 29 + w, 1, h, i % 4 === 3 ? '#3a0a12' : i % 3 === 2 ? '#7a1020' : '#a81828');
+  }
+  F(f.x + 2, f.y - 29.6 + Math.sin(t * 5.4) * 1.2, 12, 0.8, '#e8b048');
+  F(f.x + 2, f.y - 19.6 + Math.sin(t * 5.4 - 12 * 0.52) * 1.1, 12, 0.8, '#e8b048');
+  for (let i = 0; i < 4; i++) {
+    const ph = (t * 1.9 + i / 4) % 1, bx = f.x + 4 + i * 2.6, by = f.y - 27 + Math.sin(t * 5.4 - (i + 2) * 0.52) * 1.4;
+    F(bx, by - ph * 5, 1.4, 2.4 - ph, i % 2 ? '#ffb43a' : '#ffe08a');
+  }
+  // 화로 불꽃 + 불티
+  const fl = 5 + Math.sin(t * 9) * 1.2;
+  ctx.globalAlpha = 0.9; F(f.x - 1.6, f.y - 33 - fl, 3.2, fl, '#ff7a2a'); F(f.x - 0.8, f.y - 33 - fl * 0.7, 1.6, fl * 0.7, '#ffd166'); F(f.x - 0.4, f.y - 33 - fl * 0.45, 0.8, fl * 0.4, '#fff6d0'); ctx.globalAlpha = 1;
+  for (let i = 0; i < 4; i++) { const ph = (t * 1.4 + i / 4) % 1; F(f.x + Math.sin(t * 3 + i * 2) * 4, f.y - 34 - ph * 14, 1, 1, i % 2 ? '#ffb43a' : '#ffe08a'); }
+  ctx.globalAlpha = 0.4 + Math.sin(t * 4) * 0.12; FXQ.glow(q(f.x - camX), q(f.y - 14 - camY), 20, '#ff7a2a', 0.65); ctx.globalAlpha = 1;
 }
 function drawFlag(f, t) {
   shadow(f.x, f.y, 4, 1.5);
@@ -33455,6 +33469,7 @@ function giftCode() {   // 내 친구 코드 — 로그인했으면 계정, 아�
   for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
   return 'f' + h.toString(36).padStart(6, '0').slice(0, 6);
 }
+function gUnread() { return (GIFT.mail || []).length + (GIFT.out || []).length; }
 function gInit() { GIFT.code = giftCode(); try { GM.G.ar.fc = GIFT.code; } catch (e) { } gLoad(); gFlushOut(); }
 async function gTable(force) {
   if (!force && GIFT.table !== null && Date.now() - GIFT.tableAt < 60000) return GIFT.table;
@@ -34448,7 +34463,7 @@ function openMenu() {
   <button class="btn" data-m="party">👥 파티${NET.party() ? ` · ${esc(NET.party().code)} (${NET.party().members.length + 1}명)` : ''}</button>
   <button class="btn" data-m="arena">${G.arena ? '🚪 투기장 나가기' : '⚔️ 투기장'}</button>
   <button class="btn${G.br ? ' hot' : ''}" data-m="bossrush">${G.br ? '🔥 보스 러시 진행 중' : '🔥 보스 러시 · 타임어택'}</button>
-  <button class="btn" data-m="gift">🎁 선물 · 우편함${GIFT.unread() ? ` <em class="cnt">${GIFT.unread()}</em>` : ''}</button>
+  <button class="btn" data-m="gift">🎁 선물 · 우편함${gUnread() ? ` <em class="cnt">${gUnread()}</em>` : ''}</button>
   <button class="btn${GM.wbInfo().open ? ' hot' : ''}" data-m="wb">${G.wb ? '🌌 월드보스 진행 중' : `🌌 월드보스${GM.wbInfo().open ? ' · 열림' : ' · ' + GM.wbCLK(GM.wbInfo().nextIn)}`}</button>
   <button class="btn" data-m="rank">🏆 랭킹</button>
   <button class="btn" data-m="qr">📱 QR로 친구 부르기</button>
