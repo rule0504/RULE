@@ -27610,12 +27610,12 @@ function k4Subspace(n, X, Y, U, T, fade) {
   gg.addColorStop(0, 'rgba(56,189,248,0.06)'); gg.addColorStop(0.5, 'rgba(56,189,248,0.2)'); gg.addColorStop(0.84, 'rgba(125,211,252,0.5)'); gg.addColorStop(1, 'rgba(186,230,253,0.85)');
   ctx.strokeStyle = gg; ctx.globalAlpha = fade; ctx.lineWidth = 0.85;
   ctx.beginPath();
-  const ringRs = [0.14, 0.27, 0.39, 0.5, 0.6, 0.69, 0.77, 0.84, 0.9, 0.955];
+  const ringRs = [0.18, 0.36, 0.52, 0.65, 0.77, 0.88, 0.955];
   for (const rr of ringRs) { ctx.moveTo(Rx * rr, -Rx * 0.055 * (1 - rr)); ctx.arc(0, -Rx * 0.055 * (1 - rr), Rx * rr, 0, 6.283); }
   ctx.stroke();
   ctx.beginPath();
-  for (let i = 0; i < 18; i++) {
-    const a = i / 18 * 6.283 + T * 0.035;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * 6.283 + T * 0.035;
     ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * Rx * 0.995, Math.sin(a) * Rx * 0.995);
   }
   ctx.globalAlpha = fade * 0.9; ctx.stroke();
@@ -27644,8 +27644,8 @@ function k4Subspace(n, X, Y, U, T, fade) {
     FXQ.spark(cx2 + dx2 * sz * 1.85, cy2 + dy2 * sz * 1.85, sp, sz * 1.4, 0.9, '#eaf7ff', fade * (0.35 + 0.3 * Math.abs(Math.sin(T * 3 + i))));
   }
   // 영역의 호를 따라 감긴 사슬
-  for (let i = 0; i < 3; i++) {
-    const a0 = i * 2.094 + T * 0.24, span = 1.2 + i * 0.16, rr = 0.97 - i * 0.095, arcPts = [];
+  for (let i = 0; i < 2; i++) {
+    const a0 = i * 3.14 + T * 0.24, span = 1.35 + i * 0.2, rr = 0.97 - i * 0.1, arcPts = [];
     for (let k = 0; k <= 10; k++) { const a = a0 + span * k / 10; arcPts.push([X + Math.cos(a) * Rx * rr, Y + Math.sin(a) * Ry * rr]); }
     k4Chain(arcPts, { col: i === 1 ? '#bae6fd' : '#7dd3fc', al: fade * 0.95, sz: U * 0.029, flow: 0.35 + i * 0.12, from: 0.03, to: 0.97, t: T });
   }
@@ -27659,8 +27659,8 @@ function k4Subspace(n, X, Y, U, T, fade) {
   }
   // 특이점으로 말려 들어가는 사슬(빨아들이는 단계)
   if (T < burstAt) {
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.571 + 0.62 + T * 0.42, r0 = Rx * 0.95, r1 = Rx * (0.5 - 0.26 * pull);
+    for (let i = 0; i < 3; i++) {
+      const a = i * 2.094 + 0.62 + T * 0.42, r0 = Rx * 0.95, r1 = Rx * (0.5 - 0.26 * pull);
       const A = [X + Math.cos(a) * r0, Y + Math.sin(a) * Ry / Rx * r0];
       const B = [X + Math.cos(a + 0.5 * pull) * r1, Yc + Math.sin(a + 0.5 * pull) * (Ry / Rx) * r1];
       k4Chain(k4Curve(A, B, U * 0.05 * Math.sin(i * 1.7), 8), { col: '#7dd3fc', al: fade * 0.92, sz: U * 0.026, flow: -0.75 - i * 0.1, to: 0.94, t: T });
