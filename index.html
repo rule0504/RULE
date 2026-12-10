@@ -33856,7 +33856,7 @@ function openMapOverlay() {
   if (!m || !m.t) { try { toast('지도는 안전지대(마을·항구·성도·왕도)에서 열 수 있어요', 2000); } catch (e) {} return; }
   if (m.kind === 'dungeon') { try { toast('던전에서는 오른쪽 위 미니맵을 봐요', 1800); } catch (e) {} return; }
   const vw = Math.max(320, window.innerWidth || 390), vh = Math.max(420, window.innerHeight || 780);
-  const S = Math.max(4, Math.min(16, Math.floor(Math.min((vw - 46) / m.w, (vh - 150) / m.h))));   // 화면에 꼭 맞는 크기(폰에서도 이름표가 읽히게)
+  const S = Math.max(4, Math.min(16, Math.floor(Math.min((vw - 46) / m.w, (vh - 250) / m.h))));   // 화면에 꼭 맞는 크기(폰에서도 이름표가 읽히게)
   const wrap = document.createElement('div');
   wrap.id = 'mapov';
   wrap.innerHTML = `<div class="mapcard"><div class="maphd"><b>${esc((document.getElementById('hLoc') && document.getElementById('hLoc').textContent) || '🗺️ 지도')}</b><span>${m.w}×${m.h} · M 키·✕로 닫아요</span><button class="btn sm" id="mapClose" aria-label="지도 닫기">✕</button></div><div class="mapcv"><canvas id="mapC" width="${m.w * S}" height="${m.h * S}"></canvas></div><div class="maplg"><span><i class="dot me"></i>내 위치</span><span><i class="dot np"></i>NPC</span><span><i class="dot wy"></i>상점·포탈</span><span><i class="dot bd"></i>건물</span></div></div>`;
@@ -33882,7 +33882,7 @@ function openMapOverlay() {
 }
 window.addEventListener('keydown', e => {
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '')) return;
-  if (e.code === 'KeyM') { if (!G.map || !$('#title').hidden) return; e.preventDefault(); e.stopPropagation(); openMapOverlay(); return; }
+  if (e.code === 'KeyM') { if (!G.map || !$('#title').hidden || panel || !$('#dlg').hidden) return; e.preventDefault(); e.stopPropagation(); openMapOverlay(); return; }
   if (e.code === 'Escape' && mapOv) { e.preventDefault(); e.stopPropagation(); closeMapOverlay(); }
 }, true);
 // ---------- 반복 ----------
