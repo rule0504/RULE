@@ -33270,13 +33270,22 @@ function gLoad() {
   } catch (e) { GIFT.out = []; GIFT.pend = []; }
 }
 function gStore() { try { localStorage.setItem(GKEY, JSON.stringify({ out: GIFT.out.slice(-20), pend: GIFT.pend.slice(-20) })); } catch (e) { } }
+function gCodeFrom(raw) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < String(raw).length; i++) { h ^= String(raw).charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return 'f' + h.toString(36).padStart(6, '0').slice(0, 6);
+}
 function giftCode() {   // 내 친구 코드 — 로그인했으면 계정, 아니면 이 기기 키로 만들어요
   let raw = '';
   try { const s2 = sbRead(); if (s2 && s2.user && s2.user.id) raw = 'u' + s2.user.id; } catch (e) { }
   if (!raw) { try { raw = 'd' + (rankAcctKey() || 'anon'); } catch (e) { raw = 'anon'; } }
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-  return 'f' + h.toString(36).padStart(6, '0').slice(0, 6);
+  return gCodeFrom(raw);
+}
+function giftCodes() {   // 지금 코드 + 계정 코드 + 기기 코드 — 로그인 전에 보낸 선물도 받을 수 있게
+  const out = [GIFT.code || giftCode()];
+  try { const s2 = sbRead(); if (s2 && s2.user && s2.user.id) out.push(gCodeFrom('u' + s2.user.id)); } catch (e) { }
+  try { out.push(gCodeFrom('d' + (rankAcctKey() || 'anon'))); } catch (e) { }
+  return out.filter((v, i) => v && out.indexOf(v) === i);
 }
 function gUnread() { return (GIFT.mail || []).length + (GIFT.out || []).length; }
 function gInit() { GIFT.code = giftCode(); try { GM.G.ar.fc = GIFT.code; } catch (e) { } gLoad(); gFlushOut(); }
@@ -33342,8 +33351,8 @@ async function gPull(force) {
     const q = '/rest/v1/gifts?select=id,to_name,to_code,from_name,from_code,gold,items,note,status,created_at&to_name=eq.' + encodeURIComponent(name) + '&status=eq.open&order=created_at.desc&limit=30';
     const r = await sbHttp(q, {});
     if (!r.ok) return { ok: 0, why: r.status === 404 ? 'nosql' : 'denied' };
-    const code = GIFT.code || giftCode();
-    GIFT.mail = (Array.isArray(r.d) ? r.d : []).filter(x => !x.to_code || x.to_code === code).map(x => ({
+    const codes = giftCodes();
+    GIFT.mail = (Array.isArray(r.d) ? r.d : []).filter(x => !x.to_code || codes.indexOf(x.to_code) >= 0).map(x => ({
       id: String(x.id || ''), from: rankSan(x.from_name, 12) || '친구', fromCode: rankSan(x.from_code, 10),
       gold: Math.max(0, Math.min(1e8, Number(x.gold) || 0)), items: Array.isArray(x.items) ? x.items.slice(0, 8) : [],
       note: rankSan(x.note, 40), at: x.created_at ? Date.parse(x.created_at) || 0 : 0
@@ -33469,8 +33478,7 @@ function gOnTown(k, peer, d) {
   if (k === 'gift') {
     const me = String(G.save.name || '');
     if (String(d.to || '') !== me) return;
-    const code = GIFT.code || giftCode();
-    if (d.code && d.code !== code) return;   // 같은 닉네임의 다른 사람에게 온 선물
+    if (d.code && giftCodes().indexOf(d.code) < 0) return;   // 같은 닉네임의 다른 사람에게 온 선물
     if (d.live) {   // 우편함 표가 없을 때: 실시간으로 바로 받기
       if (!Array.isArray(d.items) && !(d.gold > 0)) return;
       const r2 = gApply(String(d.id || ('live' + Date.now())), d.gold | 0, Array.isArray(d.items) ? d.items : []);
@@ -35209,7 +35217,11 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 gInit();
-setInterval(() => { if (!G.map || G.map.kind !== 'village' || panel) return; if (Date.now() - (GIFT.mailAt || 0) > 60000) gPull(0).then(() => { if (panel === 'gift') renderGift(); }); }, 20000);
+setInterval(() => {
+  const code = giftCode(); if (GM.G.ar && GM.G.ar.fc !== code) GM.G.ar.fc = code;   // 로그인·로그아웃으로 코드가 바뀌면 프레즌스도 갱신
+  if (!G.map || G.map.kind !== 'village' || panel) return;
+  if (Date.now() - (GIFT.mailAt || 0) > 60000) gPull(0).then(() => { if (panel === 'gift') renderGift(); });
+}, 20000);
 window.__rpg = { skIcon: id => icon(id), onEvents, updParty, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
