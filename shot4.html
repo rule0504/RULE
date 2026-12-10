@@ -776,7 +776,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     var s = String((u && u.url) || u);
     var i = s.indexOf('/rest/v1/');
     if (i < 0) return Promise.reject(new Error('mock-rest: ' + s.slice(0, 40)));
-    var path = s.slice(i + '/rest/v1'.length);
+    var path = s.slice(i + '/rest/v1'.length).replace(/^\//, '');
     var method = String((o && o.method) || 'GET').toUpperCase();
     var body = null; if (o && o.body != null) { try { body = JSON.parse(o.body); } catch (e) { body = null; } }
     var res = handle(method, path, body, (o && o.headers) || {});
