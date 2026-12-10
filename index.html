@@ -62,6 +62,9 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 @keyframes pulse{50%{box-shadow:inset 0 0 0 2px #ffd166,0 0 10px #ffd166}}
 #spDot{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e8404f;color:#fff;font-size:11px;font-style:normal;line-height:18px;font-weight:700;border:2px solid #0d0a14}
 #mini{width:96px;height:96px;background:rgba(13,10,20,.6);border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #4a3d73;border-radius:6px;image-rendering:pixelated}
+#miniOff{width:96px;max-width:96px;padding:3px 5px;font-size:9px;line-height:1.4;color:#cfc4ea;background:rgba(22,16,34,.78);border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #3f7d48;border-radius:6px;white-space:normal;word-break:keep-all}
+#miniOff b{display:block;color:#8fe07a;font-size:9px;margin-bottom:1px}
+#miniOff .muted{color:#8a80a8}
 #bossbar{position:absolute;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top));width:min(70vw,300px);text-align:center;font-size:12px;text-shadow:1px 1px 0 #0d0a14}
 #bossbar .bb{height:10px;background:#2c2236;border:2px solid #0d0a14;border-radius:3px;overflow:hidden;margin-top:2px}
 #bossbar i{display:block;height:100%;background:linear-gradient(#a6f08f,#46a24a);transition:width .2s}
@@ -669,6 +672,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div id="hGold">🪙 <b id="hG">0</b></div>
     <button id="hQuest" hidden></button>
     <canvas id="mini" width="96" height="96" hidden></canvas>
+    <div id="miniOff" hidden></div>
   </div>
   <div id="arena" hidden></div>
   <div id="party" hidden></div>
@@ -16490,7 +16494,7 @@ function casterSave(d) {
 }
 // 상대가 쓴 마법을 상대 자리에서 다시 펼쳐요
 function arenaCast(peer, d) {
-  const g = AR.gh[peer]; if (!(G.arena || G.party || G.town) || !g || g.ghost.dead || !d || typeof d.id !== 'string' || !CAST.hasOwnProperty(d.id) || !SK[d.id] || SK[d.id].passive) return;
+  const g = AR.gh[peer]; if (!(G.arena || G.party || G.town || G.wb) || !g || g.ghost.dead || !d || typeof d.id !== 'string' || !CAST.hasOwnProperty(d.id) || !SK[d.id] || SK[d.id].passive) return;
   const dm = Number(d.dm); if (!(dm > 0 && dm < 1e4)) return;
   const l = Math.max(0, Math.min(4, d.l | 0)), gh = g.ghost, num = (v, a, b) => typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, v)) : null;
   const e = { l, r: 0, dm, cost: 0, cd: 0, d: v => Math.round(v * dm), mn: Math.max(0, Math.min(12, d.mn | 0)), ch: D.CHARS[d.ch] ? d.ch : null };
@@ -16646,7 +16650,7 @@ function wbInfo() {
   const w = wbNow(), m = G.bossM, run = G.wb;
   return {
     open: w.open, cleared: w.cleared, left: w.left, nextIn: w.nextIn, minute: w.minute, idx: w.idx, boss: w.boss, dbg: !!(G.wbDbg && G.wbDbg.force),
-    live: run ? { key: run.key, dmg: Math.round(run.dmg), hp: m && !m.dead ? Math.max(0, m.hp / m.mhp) : 0, ph: m ? (m.wbPh || 1) : 1, n: 1 + wbRankList().filter(r => !r.me).length, t: run.t, end: run.end } : null,
+    live: run ? { key: run.key, dmg: Math.round(run.dmg), hp: m && !m.dead ? Math.max(0, m.hp / m.mhp) : 0, ph: m ? (m.wbPh || 1) : 1, n: 1 + wbRankList().filter(r => !r.me).length, peers: 1 + WB.peers.length, t: run.t, end: run.end } : null,
     rank: wbRankList()
   };
 }
@@ -16670,6 +16674,7 @@ function wbEnter() {
   G.bossM = m; G.floorTotal = 1; G.floorKills = 0;
   G.cam.x = p.x; G.cam.y = p.y; G.fadeIn = 0.6;
   WB.dmgAcc = 0; WB.rank = {};
+  for (const k in AR.gh) delete AR.gh[k];   // 마을에서 보이던 유령은 이 무대에 없어요
   wbRoomJoin(w.hourKey);
   emit('map', { why: 'wb' });
   sfx('roar');
@@ -16713,6 +16718,13 @@ function wbRemoteState(peer, d) {
   if (Number.isFinite(r) && r >= 0 && r <= 1000) { const hp = Math.round(m.mhp * r / 1000); if (hp < m.hp - m.mhp * 0.01) { m.hp = Math.max(0, hp); if (m.hp <= 0) kill(m); } }
   if (d.n) { const k = String(d.n).slice(0, 12); const rr = G.wbRank[k] || (G.wbRank[k] = { n: k, lv: 1, d: 0 }); rr.d = Math.max(rr.d, Math.min(1e6, Number(d.d) || 0)); rr.lv = Math.max(1, Math.min(200, d.lv | 0)); }
 }
+// 방의 lead가 보낸 보스 위치 — 모두 같은 보스를 같은 자리에서 봐요
+function wbRemoteBoss(d) {
+  const m = G.bossM; if (!m || m.dead || !d || typeof d !== 'object') return;
+  const x = Number(d.x), y = Number(d.y);
+  if (isFinite(x) && isFinite(y) && x > 0 && y > 0 && x < 4096 && y < 4096) { m.wbTX = x; m.wbTY = y; }
+  if (d.f === 1 || d.f === -1) m.wbTF = d.f;
+}
 // 같은 방의 다른 모험가가 토벌했어요 — 이번 시간대 기록만 남기고 참여 보상을 받아요
 function wbRemoteClear(d) {
   const run = G.wb; if (!run || !d || (d.hk | 0) !== run.hourKey) return;
@@ -16755,24 +16767,27 @@ function wbKill(m) {
   return { rank, gold };
 }
 // ---- 실시간 방 ----
-const WB = { room: null, offs: [], myPeer: null, dmgAcc: 0, sendT: 0, stT: 0, posT: 0, peers: [] };
+const WB = { room: null, offs: [], myPeer: null, dmgAcc: 0, sendT: 0, stT: 0, posT: 0, peers: [], lead: null, isLead: true, bpT: 0, pk: '', idleT: 0 };
 function wbRoomJoin(hourKey) {
   wbRoomLeave();
   if (typeof RT === 'undefined' || !RT || typeof RT.ok !== 'function' || !RT.ok()) return;
   const name = 'wb' + hourKey;
   Promise.race([RT.join(name), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 15000))]).then(rm => {
     if (!rm || !G.wb || G.wb.hourKey !== hourKey) { if (rm) { try { rm.leave(); } catch (e) { } } return; }
-    WB.room = rm; WB.myPeer = rm.myId; WB.dmgAcc = 0; WB.stT = 1;
+    WB.room = rm; WB.myPeer = rm.myId; WB.dmgAcc = 0; WB.stT = 1; WB.pk = ''; WB.idleT = 0; WB.lead = null;
     WB.offs.push(rm.on('hit', msg => { if (!msg.sameTab) wbRemoteHit(msg.peer, msg.data); }));
     WB.offs.push(rm.on('st', msg => { if (!msg.sameTab) wbRemoteState(msg.peer, msg.data); }));
+    WB.offs.push(rm.on('bp', msg => { if (!msg.sameTab) wbRemoteBoss(msg.data); }));
+    WB.offs.push(rm.on('cast', msg => { if (!msg.sameTab) arenaCast(msg.peer, msg.data); }));
     WB.offs.push(rm.on('clear', msg => { if (!msg.sameTab) wbRemoteClear(msg.data); }));
     try { if (rm.pos) rm.pos(arenaPres()); } catch (e) { }
   }).catch(() => { });
 }
 function wbRoomLeave() {
   WB.offs.forEach(f => { try { f(); } catch (e) { } }); WB.offs = [];
-  const r = WB.room; WB.room = null; WB.myPeer = null; WB.peers = [];
+  const r = WB.room; WB.room = null; WB.myPeer = null; WB.peers = []; WB.lead = null; WB.isLead = true; WB.bpT = 0;
   if (r) { try { r.leave(); } catch (e) { } }
+  if (!G.party && !G.town) for (const k in AR.gh) delete AR.gh[k];   // 월드보스에서 보이던 유령을 지워요
 }
 function wbClean(p) {
   if (!p || typeof p !== 'object') return null;
@@ -16790,7 +16805,13 @@ function wbClean(p) {
 function wbNetTick(dt) {
   const m = G.bossM;
   if (!WB.room) return;
-  if ((WB.posT -= dt) <= 0) { WB.posT = 0.18; try { if (WB.room.pos) WB.room.pos(arenaPres()); } catch (e) { } }
+  // 위치는 '바뀌었을 때만' 브로드캐스트해요(가만히 있으면 1.5초에 한 번) — 서버 메시지 한도를 아껴요
+  if ((WB.posT -= dt) <= 0) {
+    WB.posT = 1 / 6;
+    const pp = arenaPres(), pk = `${Math.round(pp.x)},${Math.round(pp.y)},${pp.f},${pp.mv},${pp.ct},${pp.hp},${pp.sh},${pp.dd},${pp.dr}`;
+    const idle = (WB.idleT = (WB.idleT || 0) + dt) >= 1.5;
+    if (pk !== WB.pk || idle) { WB.pk = pk; WB.idleT = 0; try { if (WB.room.pos) WB.room.pos(pp); else WB.room.presence(pp).catch(() => { }); } catch (e) { } }
+  }
   if ((WB.sendT -= dt) <= 0 && WB.dmgAcc >= 1) {
     WB.sendT = 0.15;
     const d = Math.round(WB.dmgAcc); WB.dmgAcc -= d;
@@ -16809,6 +16830,25 @@ function wbNetTick(dt) {
     list.push({ peer: pp.peer, pr });
   }
   WB.peers = list;
+  // 보스는 방에서 가장 앞선 사람(lead) 한 명이 움직이고, 나머지는 그 위치를 받아 따라가요 — 모두 같은 자리에서 보여요
+  const ids = [WB.myPeer].concat(list.map(p => p.peer)).filter(Boolean).sort();
+  const lead = ids.length ? ids[0] : null;
+  if (lead !== WB.lead) { WB.lead = lead; WB.isLead = lead === WB.myPeer || !list.length; if (m) { m.wbTX = null; m.wbTY = null; } }
+  WB.isLead = lead === WB.myPeer || !list.length;
+  if (m && !m.dead) m.wbRemote = !WB.isLead && list.length > 0;
+  if (WB.isLead && list.length && (WB.bpT -= dt) <= 0) {
+    WB.bpT = 0.22;
+    if (m && !m.dead) { try { WB.room.emit('bp', { x: Math.round(m.x), y: Math.round(m.y), f: m.face >= 0 ? 1 : -1 }); } catch (e) { } }
+  }
+  if (m && !m.dead && m.wbRemote) {   // 받은 위치로 부드럽게 붙어요(멀리 튀면 그대로, 가까우면 따라가며)
+    const tx = m.wbTX, ty = m.wbTY;
+    if (isFinite(tx) && isFinite(ty)) {
+      const dd = Math.hypot(tx - m.x, ty - m.y);
+      if (!isFinite(dd) || dd > 240) { m.x = tx; m.y = ty; }
+      else { const k = Math.min(1, dt * 8); m.x += (tx - m.x) * k; m.y += (ty - m.y) * k; }
+      if (m.wbTF === 1 || m.wbTF === -1) m.face = m.wbTF;
+    }
+  }
   arenaSync(list);
 }
 // ---- 한 프레임 ----
@@ -16841,6 +16881,7 @@ function wbTick(dt) {
 // ---- 보스 이동 ----
 function wbMove(m, dt, dx, dy, d) {
   m.vx = 0; m.vy = 0;
+  if (m.wbRemote) return;   // 방의 lead가 움직임을 맡았어요(내 화면은 받은 위치를 따라가요)
   if (!m.aggro) return;
   if (m.wbGroggy > 0) return;
   const want = d > 130 ? 1 : d < 84 ? -0.6 : 0;
@@ -17222,10 +17263,13 @@ function doCast(id, e, aim, slot) {
     }
   }
   if (aim) { G.p.aimX = aim.x; G.p.aimY = aim.y; }
-  if ((G.arena || G.party || G.town) && AR.send) { const p = G.p;
-    AR.send('cast', { mo: aim ? { x: Math.round(aim.x * 1000) / 1000, y: Math.round(aim.y * 1000) / 1000, k: Math.round((aim.k || 0.6) * 100) / 100 } : null, id, l: e.l, dm: Math.round(e.dm * 1000) / 1000, x: Math.round(p.x), y: Math.round(p.y), ax: Math.round(p.aimX * 1000) / 1000, ay: Math.round(p.aimY * 1000) / 1000, mn: id === 'mm' ? SK.mm.cnt[e.l] + (eqs().mmPlus || 0) + ((job() || {}).mmPlus || 0) + (info().mmPlus || 0) + (job2() === 'arch' ? 1 : 0) : 0, ch: G.save.char,
+  if (G.arena || G.party || G.town || G.wb) { const p = G.p;
+    const cm = { mo: aim ? { x: Math.round(aim.x * 1000) / 1000, y: Math.round(aim.y * 1000) / 1000, k: Math.round((aim.k || 0.6) * 100) / 100 } : null, id, l: e.l, dm: Math.round(e.dm * 1000) / 1000, x: Math.round(p.x), y: Math.round(p.y), ax: Math.round(p.aimX * 1000) / 1000, ay: Math.round(p.aimY * 1000) / 1000, mn: id === 'mm' ? SK.mm.cnt[e.l] + (eqs().mmPlus || 0) + ((job() || {}).mmPlus || 0) + (info().mmPlus || 0) + (job2() === 'arch' ? 1 : 0) : 0, ch: G.save.char,
       // 시전자 정보 — 상대 화면에서 '그 사람의 색·신'으로 그리게
-      cs: G.save.cls || 'mage', jb: G.save.job || '', jb2: G.save.job2 || '', jb3: G.save.job3 || '', gd: (G.save.god || ''), pk: G.save.prk || 0, dt: G.save.doct || '', wm: G.save.wm === 'rapier' ? 'rapier' : 'card', lv: G.save.lv || 0 }); }
+      cs: G.save.cls || 'mage', jb: G.save.job || '', jb2: G.save.job2 || '', jb3: G.save.job3 || '', gd: (G.save.god || ''), pk: G.save.prk || 0, dt: G.save.doct || '', wm: G.save.wm === 'rapier' ? 'rapier' : 'card', lv: G.save.lv || 0 };
+    if (G.wb && WB.room) { try { WB.room.emit('cast', cm); } catch (e) { } }   // 🌌 월드보스: 같은 방 사람들 화면에도 내 기술이 보여요
+    else if (AR.send) AR.send('cast', cm);
+  }
   fxTier(id);
   if (s.pri && (s.god || s.prk) && !G.curOw) godFxCast(id, s);
   if (s.pri && !G.curOw) priCastTrack(id);
@@ -30048,7 +30092,7 @@ function lighting(G, t) {
   const light = (x, y, r, a) => { if (budget <= 0 || !(r > 0) || !(a > 0) || !isFinite(r) || !isFinite(a) || !isFinite(x) || !isFinite(y)) return; x = Math.round(x - camX); y = Math.round(y - camY); if (x < -r || y < -r || x > VW + r || y > VH + r) return; budget--; L.globalAlpha = Math.min(1, a); L.drawImage(spr, x - r, y - r, r * 2, r * 2); };
   light(G.p.x, G.p.y - 8, 80, 1);
   if (G.flash) light(G.flash.x, G.flash.y, Math.min(96, G.flash.r), Math.min(0.8, G.flash.t * 4));   // 섬광은 반경·밝기를 묶어 화면이 하얗게 덮이지 않게
-  if (G.ar && (G.arena || G.party || G.town)) for (const k in G.ar.gh) { const g = G.ar.gh[k]; if (!g.ghost.dead) light(g.ghost.x, g.ghost.y - 8, 50, 0.8); }
+  if (G.ar && (G.arena || G.party || G.town || G.wb)) for (const k in G.ar.gh) { const g = G.ar.gh[k]; if (!g.ghost.dead) light(g.ghost.x, g.ghost.y - 8, 50, 0.8); }
   const m = G.map;
   for (const tc of m.torches) light(tc.x, tc.y, 46 + Math.sin(t * 9 + tc.ph) * 3, 0.85);
   light(m.portal.x, m.portal.y - 8, 34, 0.8);
@@ -30089,8 +30133,30 @@ function mini(c, G) {
   if (m.portal && m.explored[Math.floor(m.portal.y / T) * m.w + Math.floor(m.portal.x / T)]) dot(m.portal.x, m.portal.y, '#b98cff', 1);
   if (m.stairs && !m.stairs.hidden && m.explored[Math.floor(m.stairs.y / T) * m.w + Math.floor(m.stairs.x / T)]) dot(m.stairs.x, m.stairs.y, '#ffd166', 1);
   for (const ch of m.chests || []) if (!ch.open && m.explored[Math.floor(ch.y / T) * m.w + Math.floor(ch.x / T)]) dot(ch.x, ch.y, '#f2c14e', 0);
-  for (const mo of G.mons) if (mo.boss) dot(mo.x, mo.y, '#ff5d6c', 2);
-  if (G.ar && (G.arena || G.party || G.town)) for (const k in G.ar.gh) { const g = G.ar.gh[k]; if (!g.ghost.dead) dot(g.ghost.x, g.ghost.y, G.arena ? '#ff5d6c' : '#8fe07a', 1); }
+  for (const mo of G.mons) if (mo.boss && !mo.dead) {
+    const bx = ox + Math.floor(mo.x / T * s), by = oy + Math.floor(mo.y / T * s);
+    x.fillStyle = 'rgba(10,6,14,.8)'; x.fillRect(bx - 3, by - 3, 7, 7);
+    x.fillStyle = '#ff5d6c'; x.fillRect(bx - 2, by - 2, 5, 5);
+    x.fillStyle = '#fff2d0'; x.fillRect(bx, by, 1, 1);
+  }
+  // 같은 자리에 있는 파티원·월드보스 참가자 — 점마다 색과 이름표를 붙여 누가 어디 있는지 보여요
+  if (G.ar && (G.arena || G.party || G.town || G.wb)) {
+    const PAL = ['#8fe07a', '#8fd8ff', '#ffd166', '#ff9ad5'];
+    const gs = Object.keys(G.ar.gh).sort();
+    for (let i = 0; i < gs.length; i++) {
+      const g = G.ar.gh[gs[i]]; if (!g || g.ghost.dead) continue;
+      const col = G.arena ? '#ff5d6c' : PAL[i % PAL.length];
+      const px = ox + Math.floor(g.ghost.x / T * s), py = oy + Math.floor(g.ghost.y / T * s);
+      dot(g.ghost.x, g.ghost.y, col, 1);
+      const nm = String(g.pr.n || '').slice(0, 3);
+      if (!nm || c.width < 70) continue;
+      x.font = '4.5px Galmuri11, sans-serif'; x.textAlign = 'center';
+      const lx = Math.max(11, Math.min(c.width - 11, px)), ly = Math.max(6, Math.min(c.height - 2, py - 3));
+      x.lineWidth = 2; x.strokeStyle = 'rgba(10,6,14,.92)'; x.strokeText(nm, lx, ly);
+      x.fillStyle = col; x.fillText(nm, lx, ly);
+      x.textAlign = 'left';
+    }
+  }
   dot(G.p.x, G.p.y, '#ffffff', 1);
 }
 return { setup, resize, draw, view, mini, curtainPhase, art: ART, wbArt, drawWb, drawWbPortal };
@@ -30733,9 +30799,10 @@ const NET = (() => {
       if ((A.presT -= dt) <= 0) { A.presT = 1 / 12; if (A.room.pos) A.room.pos(GM.arenaPres()); else A.room.presence(GM.arenaPres()).catch(() => { }); }
     }
     // 마을·필드: 파티·투기장이 아닐 때 같은 자리(loc)의 사람들을 보여 줘요
+    // 🌌 월드보스 안에서는 이 채널로 유령을 만들지 않아요 — WB 방 하나로만 그려요(같은 사람이 둘로 보이지 않게)
     if (T.room && G.map && !G.arena && !P.room) {
       const me = GM.locKey(), list = [];
-      for (const p of T.room.peers()) {
+      if (!G.wb) for (const p of T.room.peers()) {
         if (p.isMe && p.sameTab) continue;
         if (p.kind !== 'viewer') continue;
         const pr = clean(p.presence); if (!pr) continue;
@@ -30743,10 +30810,11 @@ const NET = (() => {
         if (pr.loc && pr.loc === me) list.push({ peer: p.peer, pr });
       }
       T.list = list;
-      GM.arenaSync(list);
+      if (!G.wb) GM.arenaSync(list);
       const meT = GM.locKey();
       // 마을 자리에서는 내 기술을 이 채널로도 알려요(던전 안이면 안 보내요)
-      if (!G.arena) G.ar.send = (meT === 'v' || meT === 't2' || meT === 't3' || meT === 'tp' || meT === 'tp2' || meT === 'sh' || meT === 'hl') ? emitter(T.room) : null;
+      if (G.wb) G.ar.send = null;   // 월드보스에서는 WB 방으로 기술을 보내요
+      else if (!G.arena) G.ar.send = (meT === 'v' || meT === 't2' || meT === 't3' || meT === 'tp' || meT === 'tp2' || meT === 'sh' || meT === 'hl') ? emitter(T.room) : null;
       if (T.loc !== meT) { T.loc = meT; T.room.presence(GM.arenaPres()).catch(() => { }); }   // 프레즌스는 접속·자리 이동 때만(서버 5회/30초 제한)
       // 위치는 브로드캐스트로 — 움직임·상태가 바뀔 때만 초당 8번까지, 가만히 있으면 2초에 한 번(서버 메시지 한도 아껴요)
       if ((T.presT -= dt) <= 0) {
@@ -30758,26 +30826,35 @@ const NET = (() => {
         } else T.presT = 1 / 8;
       }
     }
+    // 파티: 같은 파티원은 층이 달라도 위치·자리(loc)를 다 나눠요 — 같은 자리에 있으면 화면에, 다른 층이면 HUD·미니맵에 보여요
     if (P.room && G.map) {
       const me = GM.locKey(), list = [], mem = [];
       for (const p of P.room.peers()) {
         if (p.isMe && p.sameTab) { P.myPeer = p.peer; continue; }
         if (p.kind !== 'viewer') continue;
         const pr = clean(p.presence); if (!pr) continue;
-        const afk = Date.now() - (p.updatedAt || 0) > 4000;
+        const afk = Date.now() - (p.updatedAt || 0) > 7000;
         mem.push({ peer: p.peer, pr, afk });
         if (pr.loc && pr.loc === me && !afk) list.push({ peer: p.peer, pr });
       }
-      P.members = mem; G.pt.size = mem.length + 1;
+      P.members = mem; P.here = list; P.away = mem.filter(m => m.pr.loc !== me);
+      G.pt.size = mem.length + 1;
       { const ids = [P.myPeer].concat(mem.map(m => m.peer)).filter(Boolean).sort(); G.pt.leadPeer = ids[0] || null; }
-      if (!G.arena) { G.ar.send = G.pt.send; GM.arenaSync(list); }
+      if (G.wb) G.ar.send = null;   // 월드보스 안에서는 WB 방이 유령·기술을 맡아요
+      else if (!G.arena) { G.ar.send = G.pt.send; GM.arenaSync(list); }
       const meP = GM.locKey();
       if (P.loc !== meP) { P.loc = meP; P.room.presence(GM.arenaPres()).catch(() => { }); }
-      if ((P.presT -= dt) <= 0) { P.presT = 1 / 10; if (P.room.pos) P.room.pos(GM.arenaPres()); else P.room.presence(GM.arenaPres()).catch(() => { }); }
+      // 위치는 브로드캐스트로 — 움직임·상태가 바뀔 때만 초당 8번까지, 가만히 있으면 1.5초에 한 번(서버 메시지 한도 아껴요)
+      if ((P.presT -= dt) <= 0) {
+        P.presT = 1 / 8;
+        const pp = GM.arenaPres(), pk = `${Math.round(pp.x)},${Math.round(pp.y)},${pp.f},${pp.mv},${pp.ct},${pp.hp},${pp.sh},${pp.dd},${pp.dr},${pp.loc}`;
+        const idle = (P.idleT = (P.idleT || 0) + dt) >= 1.5;
+        if (pk !== P.pk || idle) { P.pk = pk; P.idleT = 0; if (P.room.pos) P.room.pos(pp); else P.room.presence(pp).catch(() => { }); }
+      }
     }
   }
   const people = () => { let n = 0; const r = A.room || T.room; if (r) n = r.peers().filter(p => p.kind === 'viewer' && p.presence && p.presence.v === 1).length; return Math.max(1, n); };
-  const party = () => P.room ? { code: P.code, members: P.members, online: P.conn, myPeer: P.myPeer } : null;
+  const party = () => P.room ? { code: P.code, members: P.members, here: P.here || [], away: P.away || [], online: P.conn, myPeer: P.myPeer } : null;
   const psend = (t, d) => { if (P.room) P.room.emit(t, d).catch(() => { }); };
   return { has, web: () => !inClaude(), enter, leave, tick, people, room: () => A.name, online: () => !!A.room && A.conn, codeOf, partyJoin, partyLeave, party, newCode, psend, onParty: f => { onPartyEv = f; }, townStart, townStop,
     townPeers, tsend, onTown: f => { onTownEv = f; }, townConn: () => !!(T.room && T.conn), town: () => T.room ? { conn: T.conn, n: T.list.length } : null, realtime: () => !!(typeof RT !== 'undefined' && RT.ok()),
@@ -32025,7 +32102,9 @@ function updArena() {
 }
 
 // ---------- 파티(함께 던전) ----------
-const locName = l => !l ? '연결 중' : l === 'tr' ? '⚔️ 시련의 방' : l === 'v' ? '🏠 마을' : l === 'a' ? '⚔️ 투기장' : l === 't2' ? '⛵ 별빛 항구' : l === 't3' ? '🏛️ 성도' : l === 'tp' ? '⛩️ 신전' : l === 'tp2' ? '⛩️ 항구 대신전' : l === 'sh' ? '⛩️ 대신전' : l === 'hl' ? '🏟️ 전직장' : (() => { const [z, f] = l.split(':'); return `${D.ZONES[z] ? D.ZONES[z].ic : ''} ${f}층`; })();
+// 파티원을 따라갈 수 있는 자리인지(던전/들판 좌표가 있는 loc)
+const canFollow = l => /^[a-z]+:\d+:\d+$/.test(String(l || ''));
+const locName = l => !l ? '연결 중' : l === 'wb' ? '🌌 월드보스' : l === 'tr' ? '⚔️ 시련의 방' : l === 'v' ? '🏠 마을' : l === 'a' ? '⚔️ 투기장' : l === 't2' ? '⛵ 별빛 항구' : l === 't3' ? '🏛️ 성도' : l === 'tp' ? '⛩️ 신전' : l === 'tp2' ? '⛩️ 항구 대신전' : l === 'sh' ? '⛩️ 대신전' : l === 'hl' ? '🏟️ 전직장' : (() => { const [z, f] = l.split(':'); return `${D.ZONES[z] ? D.ZONES[z].ic : ''} ${f}층`; })();
 // ---------- 링크 없이 쓰는 파티: 접속자 목록·공개 파티 ----------
 // 공개 파티 목록(마을 채널로 알린 것)과 받은 초대를 잠깐 모아 둬요.
 let PUBL = {}, INV = [], myPub = '', pubT = 0;
@@ -32106,11 +32185,11 @@ function openParty() {
   if (!NET.has()) { dlg({ who: '👥 파티', text: '이 화면에서는 다른 사람과 연결할 수 없어요.<br><span class="muted">게임 링크를 친구와 공유해서 열면 파티를 만들 수 있어요.</span>' }); return; }
   const P = NET.party();
   if (!P) { partyLobby(0); return; }
-  const rows = P.members.map(m => `<div class="pmem"><img src="${face(m.pr.c, m.pr.cl, m.pr.g, m.pr.lk)}" alt=""><span><b>${esc(m.pr.n)}</b> <small>Lv ${m.pr.lv} · ${locName(m.pr.loc)}${m.afk ? ' 💤' : ''}</small></span>${m.pr.loc && m.pr.loc !== 'v' && m.pr.loc !== 'a' && m.pr.loc !== GM.locKey() ? `<button class="btn sm" data-pfol="${esc(m.peer)}">따라가기</button>` : ''}${m.pr.loc === 'v' && GM.locKey() === 'v' ? `<button class="btn sm pri" data-ptr="${esc(m.peer)}">🤝 거래</button>` : ''}</div>`).join('') || '<div class="muted">아직 아무도 없어요. 친구에게 코드를 알려 주세요!</div>';
+  const rows = P.members.map(m => `<div class="pmem"><img src="${face(m.pr.c, m.pr.cl, m.pr.g, m.pr.lk)}" alt=""><span><b>${esc(m.pr.n)}</b> <small>Lv ${m.pr.lv} · ${locName(m.pr.loc)}${m.afk ? ' 💤' : ''}</small></span>${canFollow(m.pr.loc) && m.pr.loc !== GM.locKey() ? `<button class="btn sm" data-pfol="${esc(m.peer)}">따라가기</button>` : ''}${m.pr.loc === 'v' && GM.locKey() === 'v' ? `<button class="btn sm pri" data-ptr="${esc(m.peer)}">🤝 거래</button>` : ''}</div>`).join('') || '<div class="muted">아직 아무도 없어요. 친구에게 코드를 알려 주세요!</div>';
   dlg({ who: `👥 파티 · 코드 ${P.code}`, text: `<div class="pcode">링크 없이도 돼요 — <b>📩 파티원 초대</b>로 같이 접속한 사람을 바로 부를 수 있어요 · 코드 <b>${esc(P.code)}</b></div>${rows}<div class="muted" style="margin-top:6px">던전 입구에서 층을 고르면 파티원도 같은 층으로 와요 · 거래는 둘 다 마을에 있을 때</div>`,
     btns: [{ t: '📩 파티원 초대', pri: 1, cb: () => { pubT = 0; openInviteList(); } }, { t: myPub === P.code ? '🌐 공개 중 · 숨기기' : '🌐 공개 파티로 알리기', cb: () => { myPub = myPub === P.code ? '' : P.code; if (myPub) partyAnnounce(1); toast(myPub ? '🌐 접속한 사람들의 공개 파티 목록에 올렸어요' : '공개 목록에서 내렸어요', 2400); openParty(); } },
       { t: '🚪 파티 나가기', cb: () => { const c = P.code; NET.partyLeave(); if (myPub === c) myPub = ''; toast('파티에서 나왔어요'); } }, { t: '닫기' }] });
-  $('#dlg').querySelectorAll('[data-pfol]').forEach(b => b.onclick = e => { e.stopPropagation(); const m = NET.party().members.find(x => x.peer === b.dataset.pfol); if (!m) return; const [z, f, seed] = m.pr.loc.split(':'); closeDlg(); if (GM.partyFollow({ f: +f, z, seed: +seed, n: NET.party().members.length + 1 })) { AU.sfx('stairs'); } });
+  $('#dlg').querySelectorAll('[data-pfol]').forEach(b => b.onclick = e => { e.stopPropagation(); const m = NET.party().members.find(x => x.peer === b.dataset.pfol); if (!m || !canFollow(m.pr.loc)) return; const [z, f, seed] = m.pr.loc.split(':'); closeDlg(); if (GM.partyFollow({ f: +f, z, seed: +seed, n: NET.party().members.length + 1 })) { AU.sfx('stairs'); } });
   $('#dlg').querySelectorAll('[data-ptr]').forEach(b => b.onclick = e => { e.stopPropagation(); closeDlg(); tradeAsk(b.dataset.ptr); });
 }
 function openInviteList() {
@@ -32168,14 +32247,31 @@ NET.onParty((k, peer, d) => {
   if (k === 'tr') tradeMsg(peer, who, d);
 });
 function updParty() {
-  const el = $('#party'), P = NET.party(), on = !!P && !G.arena;
+  const el = $('#party'), P = NET.party(), on = !!P && !G.arena, offEl = $('#miniOff');
   if (el.hidden === on) el.hidden = !on;
-  if (!on) return;
+  if (!on) { if (offEl && !offEl.hidden) { offEl.hidden = true; offEl.dataset.h = ''; } return; }
   if ((updParty.t = (updParty.t || 0) + 1) % 12) return;
   if (myPub && P.code === myPub) partyAnnounce(0);   // 공개 파티는 8초에 한 번 목록에 알려요(브로드캐스트라 프레즌스 한도와 무관)
   const me = GM.locKey();
-  const html = `<b>👥 ${esc(P.code)}${P.online ? '' : ' · 연결 중…'}</b>` + P.members.map(m => { const hp = Math.max(0, Math.min(1, m.pr.hp / m.pr.mh)); return `<div class="pm${m.pr.loc === me ? ' here' : ''}"><span>${esc(m.pr.n)}</span><i><em style="width:${(hp * 100).toFixed(0)}%"></em></i><small>${m.pr.dd ? '💫' : locName(m.pr.loc)}${m.afk ? '💤' : ''}</small></div>`; }).join('');
+  // 같은 자리면 몇 칸 떨어졌는지까지 — 다른 층·다른 방이면 그 자리 이름을 보여 줘요
+  const html = `<b>👥 ${esc(P.code)}${P.online ? '' : ' · 연결 중…'}</b>` + P.members.map(m => {
+    const hp = Math.max(0, Math.min(1, m.pr.hp / m.pr.mh)), same = !!m.pr.loc && m.pr.loc === me;
+    const dist = same && isFinite(m.pr.x) && isFinite(m.pr.y) && !m.afk ? Math.max(0, Math.round(Math.hypot(m.pr.x - G.p.x, m.pr.y - G.p.y) / 16)) : null;
+    return `<div class="pm${same ? ' here' : ''}"><span>${esc(m.pr.n)}</span><i><em style="width:${(hp * 100).toFixed(0)}%"></em></i><small>${m.pr.dd ? '💫' : esc(locName(m.pr.loc))}${dist != null ? ` · ${dist}칸` : ''}${m.afk ? '💤' : ''}</small></div>`;
+  }).join('');
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  // 미니맵 아래: 다른 층·다른 방에 있는 파티원
+  if (offEl) {
+    const away = P.members.filter(m => m.pr.loc && m.pr.loc !== me);
+    const show = away.length > 0 && !$('#mini').hidden;
+    if (offEl.hidden === show) offEl.hidden = !show;
+    if (show) {
+      const rows = away.slice(0, 3).map(m => `${esc(m.pr.n)} · ${esc(locName(m.pr.loc))}`).join('<br>');
+      const more = away.length > 3 ? `<br><span class="muted">외 ${away.length - 3}명</span>` : '';
+      const h2 = `<b>👥 다른 곳</b>${rows}${more}`;
+      if (offEl.dataset.h !== h2) { offEl.dataset.h = h2; offEl.innerHTML = h2; }
+    }
+  }
 }
 // ---------- 거래 ----------
 // 신호: req(요청) acc(수락) no(거절) offer(내놓은 것) lock(확정) done(끝) bye(취소)
@@ -33449,7 +33545,8 @@ function updHUD() {
       const list = I.rank, mi = list.findIndex(r => r.me), n = list.length;
       const my = mi >= 0 ? list[mi] : null;
       const phTxt = wm.wbGroggy > 0 ? '💫 그로기!' : wm.wbShield > 0 ? '🛡️ 룬 보호막' : `페이즈 ${ph}/3`;
-      const rk = `내 기여 ${my ? Math.round(my.d).toLocaleString() : 0} · ${mi >= 0 ? mi + 1 : n}위/${Math.max(1, n)}명`;
+      const peers = (I.live && I.live.peers) || 1;
+      const rk = `내 기여 ${my ? Math.round(my.d).toLocaleString() : 0} · ${mi >= 0 ? mi + 1 : n}위/${Math.max(1, n)}명 · 👥 ${peers}`;
       const key = phTxt + rk;
       if (wh.dataset.f !== key) { wh.dataset.f = key; $('#wbPhase').textContent = phTxt; $('#wbRank').textContent = rk; }
     } }
@@ -33475,7 +33572,7 @@ function onEvents() {
       case 'save': store.save(); break;
       case 'map': {
         const v = G.map.kind === 'village';
-        $('#mini').hidden = v || !!G.arena || !!G.wb; hud.loc = '';
+        $('#mini').hidden = v || !!G.arena; hud.loc = '';
         if (e.why === 'wb') { AU.play('boss'); $('#bWb') && $('#bWb').classList.remove('hot'); const I = GM.wbInfo(); banner(`${I.boss.ic} 월드보스 · ${I.boss.n}`, `${I.boss.tag} — 같은 시간대 모험가와 실시간 협동!`, 3200); store.save(); break; }
         if (e.why === 'arena') { AU.play('boss'); banner('⚔️ 투기장', G.ar.net ? '다른 마법사를 쓰러뜨려요 · 붉은 이름이 상대예요' : '허수아비로 마법을 시험해 봐요 · 아래 포털로 나가요', 2400); break; }
         AU.play(v ? 'village' : (G.map.boss ? 'boss' : 'dungeon'));
@@ -33783,7 +33880,7 @@ function drawPreview(t) {
 
 // ---------- 🗺️ 안전지대 지도(마을·항구·성도·왕도·신전) ----------
 // 미니맵이 안 보이는 안전지대에서 지금 내 위치·건물·NPC·상점·포탈을 한눈에 보고, M 키나 버튼으로 크게 펼쳐요.
-let mapOv = null, mapOvPaused = 0;
+let mapOv = null, mapOvPaused = 0, mapOvLive = 0;
 const MAP_NPC = { teacher: 1, knight: 1, archer: 1, rogue: 1, sumteacher: 1, engteacher: 1, shateacher: 1, tailor: 1, sage: 1, merchant: 1, smith: 1, statue: 1, idol: 1, wbportal: 1 };
 const MAP_WAY = { cave: 1, temple: 1, gate: 1, warp: 1, templeOut: 1, temple2: 1, field: 1, harbor: 1, wb: 1, arena: 1, portal: 1, stairs: 1 };
 function mapTileColor(t) {
@@ -33836,6 +33933,32 @@ function drawMapOverlay(S) {
     x.fillStyle = 'rgba(12,10,20,.86)'; x.fillRect(bx, by, tw, th);
     x.fillStyle = '#f2ecff'; x.fillText(txt, bx + 3, by + th - 4);
   }
+  // 같은 자리에 있는 파티원·월드보스 참가자 — 누가 어디에 있는지 이름표와 함께
+  if (G.ar && (G.party || G.town || G.wb)) {
+    const PAL = ['#8fe07a', '#8fd8ff', '#ffd166', '#ff9ad5'], gs = Object.keys(G.ar.gh).sort();
+    for (let i = 0; i < gs.length; i++) {
+      const g = G.ar.gh[gs[i]]; if (!g || g.ghost.dead) continue;
+      const px = g.ghost.x / W.T * S, py = g.ghost.y / W.T * S, col = PAL[i % PAL.length];
+      x.beginPath(); x.arc(px, py, Math.max(3, S * 0.4), 0, 6.283); x.fillStyle = col; x.fill();
+      x.lineWidth = 1; x.strokeStyle = 'rgba(10,8,16,.9)'; x.stroke();
+      const txt = String(g.pr.n || '').slice(0, 6), fs2 = Math.max(9, Math.min(12, S));
+      x.font = `600 ${fs2}px system-ui,sans-serif`;
+      const tw = x.measureText(txt).width + 6, th = fs2 + 3;
+      let bx = px + 5, by = py - th - 3;
+      if (bx + tw > m.w * S) bx = px - tw - 5;
+      if (by < 0) by = py + 4;
+      x.fillStyle = 'rgba(12,10,20,.86)'; x.fillRect(bx, by, tw, th);
+      x.fillStyle = col; x.fillText(txt, bx + 3, by + th - 4);
+    }
+  }
+  // 월드보스 자리(모두에게 같은 자리로 보여요)
+  if (G.wb && G.bossM && !G.bossM.dead) {
+    const b = G.bossM, px = b.x / W.T * S, py = b.y / W.T * S;
+    x.beginPath(); x.arc(px, py, Math.max(6, S * 0.9), 0, 6.283); x.fillStyle = 'rgba(255,93,108,.22)'; x.fill();
+    x.beginPath(); x.arc(px, py, Math.max(4, S * 0.6), 0, 6.283); x.fillStyle = '#ff5d6c'; x.fill();
+    x.lineWidth = 2; x.strokeStyle = '#2a0a10'; x.stroke();
+    x.font = '700 11px system-ui,sans-serif'; x.fillStyle = '#ffd6dc'; x.fillText('👑', px + S * 0.9, py + 4);
+  }
   // 내 위치
   if (G.p) {
     const px = G.p.x / W.T * S, py = G.p.y / W.T * S;
@@ -33848,18 +33971,19 @@ function closeMapOverlay() {
   if (!mapOv) return;
   try { mapOv.remove(); } catch (e) {}
   mapOv = null;
+  if (mapOvLive) { clearInterval(mapOvLive); mapOvLive = 0; }
   if (mapOvPaused) { mapOvPaused = 0; G.paused = false; }
 }
 function openMapOverlay() {
   if (mapOv) { closeMapOverlay(); return; }
   const m = G ? G.map : null;
   if (!m || !m.t) { try { toast('지도는 안전지대(마을·항구·성도·왕도)에서 열 수 있어요', 2000); } catch (e) {} return; }
-  if (m.kind === 'dungeon') { try { toast('던전에서는 오른쪽 위 미니맵을 봐요', 1800); } catch (e) {} return; }
+  if (m.kind === 'dungeon' && !m.wb) { try { toast('던전에서는 오른쪽 위 미니맵을 봐요', 1800); } catch (e) {} return; }
   const vw = Math.max(320, window.innerWidth || 390), vh = Math.max(420, window.innerHeight || 780);
   const S = Math.max(4, Math.min(16, Math.floor(Math.min((vw - 46) / m.w, (vh - 250) / m.h))));   // 화면에 꼭 맞는 크기(폰에서도 이름표가 읽히게)
   const wrap = document.createElement('div');
   wrap.id = 'mapov';
-  wrap.innerHTML = `<div class="mapcard"><div class="maphd"><b>${esc((document.getElementById('hLoc') && document.getElementById('hLoc').textContent) || '🗺️ 지도')}</b><span>${m.w}×${m.h} · M 키·✕로 닫아요</span><button class="btn sm" id="mapClose" aria-label="지도 닫기">✕</button></div><div class="mapcv"><canvas id="mapC" width="${m.w * S}" height="${m.h * S}"></canvas></div><div class="maplg"><span><i class="dot me"></i>내 위치</span><span><i class="dot np"></i>NPC</span><span><i class="dot wy"></i>상점·포탈</span><span><i class="dot bd"></i>건물</span></div></div>`;
+  wrap.innerHTML = `<div class="mapcard"><div class="maphd"><b>${esc((document.getElementById('hLoc') && document.getElementById('hLoc').textContent) || '🗺️ 지도')}</b><span>${m.w}×${m.h} · M 키·✕로 닫아요</span><button class="btn sm" id="mapClose" aria-label="지도 닫기">✕</button></div><div class="mapcv"><canvas id="mapC" width="${m.w * S}" height="${m.h * S}"></canvas></div><div class="maplg"><span><i class="dot me"></i>내 위치</span><span><i class="dot pt"></i>파티원</span><span><i class="dot np"></i>NPC</span><span><i class="dot wy"></i>상점·포탈</span><span><i class="dot bd"></i>건물</span></div></div>`;
   const st = document.createElement('style');
   st.id = 'mapovcss';
   st.textContent = '#mapov{position:fixed;inset:0;z-index:70;background:rgba(8,7,14,.84);display:flex;align-items:center;justify-content:center;padding:10px}'
@@ -33870,12 +33994,14 @@ function openMapOverlay() {
     + '#mapov canvas{display:block;image-rendering:pixelated;max-width:100%;height:auto}'
     + '#mapov .maplg{display:flex;gap:12px;font-size:11px;color:#b7b0cf;flex-wrap:wrap}'
     + '#mapov .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}'
-    + '#mapov .dot.me{background:#ffd166}#mapov .dot.np{background:#ffd166}#mapov .dot.wy{background:#c9a8ff}#mapov .dot.bd{background:#6a6480}';
+    + '#mapov .dot.me{background:#ffd166}#mapov .dot.pt{background:#8fe07a}#mapov .dot.np{background:#ffd166}#mapov .dot.wy{background:#c9a8ff}#mapov .dot.bd{background:#6a6480}';
   if (!document.getElementById('mapovcss')) document.head.appendChild(st);
   document.body.appendChild(wrap);
   mapOv = wrap;
   drawMapOverlay(S);
-  if (!G.paused) { G.paused = true; mapOvPaused = 1; }
+  const live = !!(G.wb && m.wb);   // 월드보스 전투 중에는 게임을 멈추지 않고 지도 위에서도 실시간으로 움직여요
+  if (live) { mapOvLive = setInterval(() => { if (!mapOv) { clearInterval(mapOvLive); mapOvLive = 0; return; } drawMapOverlay(S); }, 300); }
+  else if (!G.paused) { G.paused = true; mapOvPaused = 1; }
   const cl = document.getElementById('mapClose');
   if (cl) cl.addEventListener('click', closeMapOverlay);
   wrap.addEventListener('click', e => { if (e.target === wrap) closeMapOverlay(); });
@@ -33899,7 +34025,7 @@ function frame(now) {
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
-window.__rpg = { skIcon: id => icon(id), talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
+window.__rpg = { skIcon: id => icon(id), onEvents, updParty, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
