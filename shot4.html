@@ -667,6 +667,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
 #arteam .tt.red s{color:#ff9aa8} #arteam .tt.blue s{color:#9fc4ff}
 #arteam .tt .dot{width:7px;height:7px;border-radius:50%;background:#8fe07a;box-shadow:0 0 5px #8fe07a}
 #arteam .tt .dot.off{background:#5a5060;box-shadow:none}
+#spec[hidden],#arteam[hidden],#brhud[hidden],#sechud[hidden]{display:none!important}
 /* 관전 모드 */
 #spec{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 12px;background:linear-gradient(180deg,rgba(20,14,30,.9),rgba(12,8,18,.92));border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #6a5ac0,0 0 16px rgba(140,120,255,.25);border-radius:10px;font-size:12px;color:#e6dcff;z-index:5}
 #spec>b{color:#c9b8ff;font-size:12px;letter-spacing:.4px}
@@ -9331,7 +9332,6 @@ function secret(kind) {
   } else if (kind === 'gamble') {
     m.secMerchant = { x: 10.5 * T, y: 4.6 * T };
     m.inter.push({ k: 'secgamble', x: 10.5 * T, y: 7.4 * T, r: 30, label: '🎲 도박 상인에게 말 걸기' });
-    m.objs.push({ img: P.darkMat, x: 10.5 * T, y: 8.4 * T, flat: 1 });
     m.objs.push({ img: P.crates, x: 6.5 * T, y: 5.4 * T, sc: 1 });
     m.objs.push({ img: P.crates, x: 14.6 * T, y: 5.6 * T, sc: 1 });
     m.objs.push({ img: P.darkLantern, x: 5.2 * T, y: 9.4 * T });
@@ -21328,7 +21328,7 @@ function drawGate(g, top) {
 function drawBrFlag(f, t) {   // 🔥 보스 러시: 검붉은 깃발에 타오르는 불꽃
   shadow(f.x, f.y, 5, 2);
   // 기둥(금장 테) + 화로
-  F(f.x - 1, f.y - 30, 2, 30, '#241a2c'); F(f.x - 1, f.y - 30, 0.8, 30, '#6a4a3a');
+  F(f.x - 1, f.y - 30, 2, 30, '#4a3428'); F(f.x - 1, f.y - 30, 0.8, 30, '#8a6a4a'); F(f.x - 2, f.y - 2, 4, 2, '#2a1c14');
   F(f.x - 2.4, f.y - 31.4, 4.8, 2.6, '#3a2430'); F(f.x - 2.4, f.y - 31.4, 4.8, 0.8, '#ffb43a');
   // 깃발 천(검붉은 + 금테 + 해골 불꽃 문양)
   for (let i = 0; i < 13; i++) {
@@ -21714,6 +21714,15 @@ function drawSecPortal(x, y, t, kind) {
   const C = secCols(kind), c1 = C[0], c2 = C[1], c3 = C[2];
   const X = q(x - camX), Y = q(y - camY), R0 = 19;
   ctx.globalAlpha = 0.55 + Math.sin(t * 2.4) * 0.1; ell(x, y, R0 * 1.2, R0 * 0.42, c3); ctx.globalAlpha = 1;
+  // 포탈 구멍(어둡게) + 안쪽 소용돌이
+  ctx.save(); ctx.beginPath(); ctx.ellipse(X, Y - R0 * 0.55, R0 * 0.62, R0 * 0.86, 0, 0, 6.283); ctx.clip();
+  const vg = ctx.createRadialGradient(X, Y - R0 * 0.55, 1, X, Y - R0 * 0.55, R0 * 0.9);
+  vg.addColorStop(0, '#ffffff'); vg.addColorStop(0.28, c1); vg.addColorStop(0.72, c3); vg.addColorStop(1, '#05030a');
+  ctx.fillStyle = vg; ctx.fillRect(X - R0, Y - R0 * 1.6, R0 * 2, R0 * 2);
+  for (let i = 0; i < 3; i++) FXQ.spiral(X, Y - R0 * 0.55, R0 * 0.1, R0 * 0.66, 1.35, t * (1.2 + i * 0.5) * (i % 2 ? -1 : 1) + i, i === 1 ? '#ffffff' : c2, 0.55 - i * 0.12, 1.1);
+  ctx.restore();
+  FXQ.ring(X, Y - R0 * 0.55, R0 * 0.64, R0 * 0.88, c1, 1.3, 0.9);
+  FXQ.ring(X, Y - R0 * 0.55, R0 * 0.5, R0 * 0.7, '#ffffff', 0.7, 0.45);
   FXQ.ring(X, Y, R0 * 0.95, R0 * 0.34, c1, 1.7, 0.9);
   FXQ.ring(X, Y, R0 * 0.72, R0 * 0.26, '#ffffff', 0.8, 0.5);
   FXQ.runes(X, Y, R0 * 0.88, R0 * 0.32, 11, t * 0.55, kind === 'gold' ? 91 : 71, c2, 0.85);
@@ -21721,8 +21730,8 @@ function drawSecPortal(x, y, t, kind) {
   FXQ.spiral(X, Y - R0 * 0.1, R0 * 0.18, R0 * 1.02, 1.7, -t * 1.5, c1, 0.7, 1.2);
   const g = ctx.createLinearGradient(X, Y - R0 * 2.4, X, Y);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, c1); g.addColorStop(1, c2);
-  ctx.globalAlpha = 0.16 + Math.sin(t * 3) * 0.05; ctx.fillStyle = g;
-  ctx.beginPath(); ctx.moveTo(X - R0 * 0.7, Y); ctx.lineTo(X - R0 * 0.22, Y - R0 * 2.5); ctx.lineTo(X + R0 * 0.22, Y - R0 * 2.5); ctx.lineTo(X + R0 * 0.7, Y); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.26 + Math.sin(t * 3) * 0.06; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(X - R0 * 0.78, Y); ctx.lineTo(X - R0 * 0.26, Y - R0 * 2.8); ctx.lineTo(X + R0 * 0.26, Y - R0 * 2.8); ctx.lineTo(X + R0 * 0.78, Y); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 1;
   for (let i = 0; i < 8; i++) {
     const ph = ((t * 0.55 + i / 8) % 1), th = i * 1.13 + t * 0.9;
@@ -21774,17 +21783,33 @@ function drawSecProp(m, t) {
     g.addColorStop(0, 'rgba(180,138,232,0)'); g.addColorStop(0.6, 'rgba(180,138,232,.28)'); g.addColorStop(1, 'rgba(240,230,255,.5)');
     ctx.globalAlpha = 0.55 + Math.sin(t * 2) * 0.1; ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(X - 16, Y); ctx.lineTo(X - 6, Y - 92); ctx.lineTo(X + 6, Y - 92); ctx.lineTo(X + 16, Y); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-    // 석단(3단)
-    const st = (px, py, w, h, c, c2) => { ctx.fillStyle = c; ctx.fillRect(q(px - camX), q(py - camY), w, h); ctx.fillStyle = c2; ctx.fillRect(q(px - camX), q(py - camY), w, 2); };
-    st(x - 22, y - 8, 44, 10, '#2a2036', '#4a3d66');
-    st(x - 17, y - 18, 34, 11, '#342842', '#5a4a78');
-    st(x - 12, y - 26, 24, 9, '#3e3050', '#6a5a8a');
-    // 피·보랏빛 수정
-    ctx.fillStyle = '#8a2a6a'; ctx.fillRect(q(x - 3 - camX), q(y - 26 - camY), 6, 4);
+    // 석단(3단) — 밝은 돌 + 윗면 하이라이트 + 앞면 룬
+    const st = (px, py, w, h, c, c2, face) => {
+      ctx.fillStyle = '#120c1a'; ctx.fillRect(q(px - camX) - 1, q(py - camY) - 1, w + 2, h + 2);
+      ctx.fillStyle = c; ctx.fillRect(q(px - camX), q(py - camY), w, h);
+      ctx.fillStyle = c2; ctx.fillRect(q(px - camX), q(py - camY), w, 2.4);
+      ctx.fillStyle = face || '#3a3050'; ctx.fillRect(q(px - camX), q(py - camY) + h - 3, w, 3);
+    };
+    st(x - 24, y - 9, 48, 11, '#4a4460', '#7a7298', '#2e2842');
+    st(x - 18, y - 20, 36, 12, '#585274', '#8a82aa', '#3a3352');
+    st(x - 13, y - 28, 26, 9, '#655e86', '#9a92bc', '#453d63');
+    // 앞면 룬 세 줄(보랏빛으로 은은하게 빛나요)
+    for (let i = 0; i < 5; i++) {
+      const rx = x - 9 + i * 4.5, ry = y - 24 + (i % 2) * 2;
+      ctx.globalAlpha = 0.35 + Math.sin(t * 2.4 + i) * 0.2; ctx.fillStyle = i % 2 ? '#c9a8ff' : '#e878ff';
+      ctx.fillRect(q(rx - camX), q(ry - camY), 1, 3); ctx.fillRect(q(rx - 1 - camX), q(ry - 1 - camY), 3, 1);
+    }
+    ctx.globalAlpha = 1;
+    // 피가 흐르는 홈 + 수정
+    ctx.fillStyle = '#6a1030'; ctx.fillRect(q(x - 12 - camX), q(y - 30 - camY), 24, 2);
+    ctx.fillStyle = '#a81840'; ctx.fillRect(q(x - 6 - camX), q(y - 30.5 - camY), 12, 1);
     for (let i = 0; i < 3; i++) {
-      const hh = 10 + i * 4, wob = Math.sin(t * 2.2 + i) * 0.8;
-      ctx.fillStyle = i === 1 ? '#e879f0' : '#b44ae0';
-      ctx.beginPath(); ctx.moveTo(q(x + wob - camX), q(y - 30 - camY)); ctx.lineTo(q(x - 4 + i * 2 + wob - camX), q(y - 30 - hh - camY)); ctx.lineTo(q(x + 4 - i * 2 + wob - camX), q(y - 30 - hh - camY)); ctx.closePath(); ctx.fill();
+      const hh = 13 + i * 5, wob = Math.sin(t * 2.2 + i) * 1.1, bx = x + (i - 1) * 5;
+      ctx.globalAlpha = 0.95; ctx.fillStyle = i === 1 ? '#f090ff' : i === 0 ? '#8a2ae0' : '#c050f0';
+      ctx.beginPath(); ctx.moveTo(q(bx + wob - camX), q(y - 30 - camY)); ctx.lineTo(q(bx - 3 + wob - camX), q(y - 30 - hh - camY)); ctx.lineTo(q(bx + 3 + wob - camX), q(y - 30 - hh - camY)); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 0.6; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.moveTo(q(bx + wob - camX), q(y - 30 - camY)); ctx.lineTo(q(bx + wob - camX), q(y - 30 - hh * 0.8 - camY)); ctx.lineTo(q(bx + 1.2 + wob - camX), q(y - 30 - hh * 0.5 - camY)); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1;
     }
     ctx.globalAlpha = 0.75; FXQ.glow(X, Y - 44, 16 + Math.sin(t * 3) * 2, '#e878ff', 0.7); ctx.globalAlpha = 1;
     for (let i = 0; i < 5; i++) { const ph = ((t * 0.5 + i / 5) % 1); FXQ.spark(X + Math.sin(i * 2.4 + t) * 9, Y - 40 - ph * 46, -1.571, 6, 0.8, i % 2 ? '#f0c8ff' : '#ffffff', (1 - ph) * 0.8); }
@@ -21793,11 +21818,15 @@ function drawSecProp(m, t) {
     const x = m.secMerchant.x, y = m.secMerchant.y, X = q(x - camX), Y = q(y - camY);
     // 어두운 등불 빛
     ctx.globalAlpha = 0.28 + Math.sin(t * 2.6) * 0.06; FXQ.glow(X, Y - 12, 46, '#ff9a4a', 0.55); ctx.globalAlpha = 1;
-    // 책상
-    ctx.fillStyle = '#2a1a14'; ctx.fillRect(q(x - 20 - camX), q(y - 14 - camY), 40, 6);
-    ctx.fillStyle = '#6a3a22'; ctx.fillRect(q(x - 20 - camX), q(y - 18 - camY), 40, 5);
-    ctx.fillStyle = '#8a5a32'; ctx.fillRect(q(x - 20 - camX), q(y - 18 - camY), 40, 1.5);
-    ctx.fillStyle = '#4a2418'; ctx.fillRect(q(x - 16 - camX), q(y - 8 - camY), 3, 8); ctx.fillRect(q(x + 13 - camX), q(y - 8 - camY), 3, 8);
+    // 어두운 망토를 두른 몸
+    ctx.fillStyle = '#1c1226'; ctx.beginPath(); ctx.moveTo(q(x - 11 - camX), q(y - 16 - camY)); ctx.lineTo(q(x - 8 - camX), q(y - 38 - camY)); ctx.lineTo(q(x + 8 - camX), q(y - 38 - camY)); ctx.lineTo(q(x + 11 - camX), q(y - 16 - camY)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2e2040'; ctx.fillRect(q(x - 9 - camX), q(y - 24 - camY), 18, 9);
+    // 책상(두껍게)
+    ctx.fillStyle = '#120c10'; ctx.fillRect(q(x - 24 - camX), q(y - 13 - camY), 48, 9);
+    ctx.fillStyle = '#6a3a22'; ctx.fillRect(q(x - 23 - camX), q(y - 19 - camY), 46, 7);
+    ctx.fillStyle = '#a06a3a'; ctx.fillRect(q(x - 23 - camX), q(y - 19 - camY), 46, 2);
+    ctx.fillStyle = '#3a2014'; ctx.fillRect(q(x - 23 - camX), q(y - 12 - camY), 46, 2);
+    ctx.fillStyle = '#4a2418'; ctx.fillRect(q(x - 18 - camX), q(y - 5 - camY), 4, 6); ctx.fillRect(q(x + 14 - camX), q(y - 5 - camY), 4, 6);
     // 후드 쓴 상인(눈만 노랗게 빛나요)
     ctx.fillStyle = '#241830'; ctx.beginPath(); ctx.moveTo(q(x - 9 - camX), q(y - 20 - camY)); ctx.lineTo(q(x - 6 - camX), q(y - 40 - camY)); ctx.lineTo(q(x + 6 - camX), q(y - 40 - camY)); ctx.lineTo(q(x + 9 - camX), q(y - 20 - camY)); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#3a2a4a'; ctx.fillRect(q(x - 7 - camX), q(y - 34 - camY), 14, 14);
