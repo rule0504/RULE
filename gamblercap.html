@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>
+/* 촬영용 안전장치: 저장·클라우드·실시간 통신을 쓰지 않아요 */
+(function () {
+  window.__CAP = 1;
+  try { window.WebSocket = undefined; } catch (e) {}
+  try {
+    var _set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (String(k).indexOf('manaDungeon') === 0) return; return _set.call(this, k, v); };
+    var _get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (k) { if (String(k).indexOf('manaDungeon') === 0) return null; return _get.call(this, k); };
+  } catch (e) {}
+  try { var _f = window.fetch; window.fetch = function (u) { var s = String((u && u.url) || u); if (s.indexOf('supabase') >= 0) return Promise.reject(new Error('capture')); return _f.apply(window, arguments); }; } catch (e) {}
+  try { window.XMLHttpRequest = function () { throw new Error('capture'); } } catch (e) {}
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push('error: ' + (e && e.message)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + (e && e.reason && e.reason.message)); });
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0a14">
@@ -38171,24 +38189,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 <script>
-/* 촬영용 안전장치: 저장·클라우드·실시간 통신을 쓰지 않아요 */
-(function () {
-  window.__CAP = 1;
-  try { window.WebSocket = undefined; } catch (e) {}
-  try {
-    var _set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k, v) { if (String(k).indexOf('manaDungeon') === 0) return; return _set.call(this, k, v); };
-    var _get = Storage.prototype.getItem;
-    Storage.prototype.getItem = function (k) { if (String(k).indexOf('manaDungeon') === 0) return null; return _get.call(this, k); };
-  } catch (e) {}
-  try { var _f = window.fetch; window.fetch = function (u) { var s = String((u && u.url) || u); if (s.indexOf('supabase') >= 0) return Promise.reject(new Error('capture')); return _f.apply(window, arguments); }; } catch (e) {}
-  try { window.XMLHttpRequest = function () { throw new Error('capture'); } } catch (e) {}
-  window.__errs = [];
-  window.addEventListener('error', function (e) { window.__errs.push('error: ' + (e && e.message)); });
-  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + (e && e.reason && e.reason.message)); });
-})();
-</script>
-<script>
 /* 도박사 촬영 도우미 — 장면을 만들고 원하는 프레임에서 멈춰요 */
 (function () {
   var Q = new URLSearchParams(location.search);
@@ -38200,7 +38200,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   window.__errs = window.__errs || [];
   function ready(fn) {
     var t = setInterval(function () {
-      if (window.__rpg && window.__rpg.G && window.__rpg.GM && window.__rpg.store && document.getElementById('cv')) { clearInterval(t); setTimeout(fn, 300); }
+      if (window.__rpg && window.__rpg.G && window.__rpg.GM && window.__rpg.store && document.getElementById('cv')) { clearInterval(t); setTimeout(function(){ fn(window.__rpg); }, 300); }
     }, 60);
   }
   function mk(R, cfg) {
