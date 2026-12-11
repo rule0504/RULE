@@ -7587,7 +7587,7 @@ const GAM_J2 = {
   cardshark: { n: '카드 샤크', ic: '🃏', c: '#ff8a9a', from: 'poker', who: '포커꾼', rt: 'poker', gam: 1, spell: 'cardcount',
     d: '카드를 세고 판을 읽는 도박사. 장전이 빨라지고, 마지막 두 발은 급소를 꿰뚫어요.',
     perk: '포커 피해 +20% · 최대 칩 +10% · 속사 데글 · 카드 카운팅 · 레벨 50에 로열 딜러로 3차 전직', elem: { 포커: 0.2 }, mpPct: 0.1 },
-  norumkkun: { n: '노름꾼', ic: '🀄', c: '#ffcf7a', from: 'tat', who: '타짜', rt: 'tat', gam: 1, spell: 'doubledown',
+  norumkkun: { n: '노름꾼', ic: '🀄', c: '#ffcf7a', from: 'tat', who: '타짜', rt: 'tat', gam: 1, spell: 'gdoubledown',
     d: '판돈을 두 배로 올리는 도박사. 손목 스냅으로 탄환에 정을 붙이고, 더블 다운으로 판을 키워요.',
     perk: '화투 피해 +20% · 더블 다운 · 손목 스냅 · 레벨 50에 백전노장으로 3차 전직', elem: { 화투: 0.2 } }
 };
@@ -7704,10 +7704,10 @@ const GAMSK = {
     bump: [0.15, 0.21, 0.27, 0.34, 0.4],
     d: '소매에서 한 장을 빼서 판을 뒤집어요. 광과 땡이 나올 확률이 오르고 골드도 조금 더 떨어져요. 슬롯에 장착해야 켜져요.',
     st: l => [`광·땡 확률 +${Math.round(GAMSK.mitjang.bump[l] * 100)}%`] },
-  doubledown: { n: '더블 다운', el: '화투', ic: 'gdoubledown', col: 40, row: 3, gam: 1, eqp: 1, rt: 'tat', job2: 'norumkkun', max: 5, req: null, vl: 28,
+  gdoubledown: { n: '더블 다운', el: '화투', ic: 'gdoubledown', col: 40, row: 3, gam: 1, eqp: 1, rt: 'tat', job2: 'norumkkun', max: 5, req: null, vl: 28,
     chance: [0.14, 0.18, 0.22, 0.26, 0.3], mul: [1.6, 1.7, 1.8, 1.9, 2],
     d: '판돈을 두 배로 걸어요 — 폭쇄가 한 번 더 크게 터질 확률이 생겨요. 슬롯에 장착해야 켜져요.',
-    st: l => [`${Math.round(GAMSK.doubledown.chance[l] * 100)}% 확률로 ×${GAMSK.doubledown.mul[l]} 재폭발`] },
+    st: l => [`${Math.round(GAMSK.gdoubledown.chance[l] * 100)}% 확률로 ×${GAMSK.gdoubledown.mul[l]} 재폭발`] },
   wristsnap: { n: '손목 스냅', el: '화투', ic: 'gwristsnap', col: 40, row: 3, gam: 1, eqp: 1, rt: 'tat', job2: 'norumkkun', max: 5, req: null, vl: 28,
     crit: [0.2, 0.25, 0.3, 0.35, 0.4],
     d: '탄창의 마지막 두 발에 정을 붙여요 — 그 두 발은 치명타로 꽂혀요. 슬롯에 장착해야 켜져요.',
@@ -8236,6 +8236,8 @@ ZONES.field = { n: '바람의 언덕', ic: '🌾', add: 0, theme: 5, field: 1 };
 const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
 // 직업별 기본 기술 — 소환사는 sbolt(소환 화살), 공학자는 eshot(기계 탄). 마법사 mm은 마법사만 써요.
+// 같은 id가 두 번 들어간 기술 목록은 한 번만 남겨요 — 탭 노드가 두 개로 겹치고 포인트 합계가 두 배로 세지 않게
+{ const _seen = Object.create(null), _ord = []; for (const _id of SKILL_ORDER) { if (!_seen[_id]) { _seen[_id] = 1; _ord.push(_id); } } SKILL_ORDER.length = 0; for (const _id of _ord) SKILL_ORDER.push(_id); }
 const CLS_BASE = { mage: 'mm', war: 'slash', pri: 'hbolt', bow: 'shot', rogue: 'stab', sum: 'sbolt', eng: 'eshot', sha: 'shabolt', gam: 'deagle' };
 return { CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
@@ -10325,6 +10327,11 @@ function fixSave(s) {
     if (s.skills && s.skills.raise && !s.skills.graise) s.skills.graise = s.skills.raise;
     if (s.skills) delete s.skills.raise;
     if (Array.isArray(s.slots)) s.slots = s.slots.map(x => x === 'raise' ? 'graise' : x);
+  }
+  if (s && s.cls === 'gam' && D && D.SKILLS && D.SKILLS.gdoubledown) {   // 3.2: 도박사 '더블 다운' id를 gdoubledown으로 분리했어요(베라티아 사제 '더블 다운'과 충돌 제거)
+    if (s.skills && s.skills.doubledown && !s.skills.gdoubledown) s.skills.gdoubledown = s.skills.doubledown;
+    if (s.skills) delete s.skills.doubledown;
+    if (Array.isArray(s.slots)) s.slots = s.slots.map(x => x === 'doubledown' ? 'gdoubledown' : x);
   }
   if (s && s.cls && D && D.SKILLS) {   // 이 직업이 배울 수 없는 기술(예: 공학자 저장에 남은 마법사 mm·flow)은 습득·슬롯에서 지워요
     const clsOf = k => k.war ? 'war' : k.pri ? 'pri' : k.bow ? 'bow' : k.rog ? 'rogue' : k.sum ? 'sum' : k.eng ? 'eng' : k.sha ? 'sha' : k.gam ? 'gam' : 'mage';
@@ -16121,7 +16128,7 @@ const gamPv = (id, arr) => { const k = gamEqL(id); return k < 0 ? 0 : (arr[Math.
 let gamBC = null, gamBK = '';
 function gamB() {
   const s = G.save, j4 = (s && s.job4) || '';
-  const key = [s && s.char, s && s.eq && s.eq.rune ? 1 : 0, s && s.skills.allin, s && s.skills.chipdiv, s && s.skills.faceset, s && s.skills.reroll, s && s.skills.chipover, s && s.skills.golddice, s && s.skills.highrisk, s && s.skills.suitplus, s && s.skills.cardcount, s && s.skills.fulldeck, s && s.skills.spadebloom, s && s.skills.mitjang, s && s.skills.doubledown, s && s.skills.wristsnap, s && s.skills.samdo, s && s.skills.tatseons, s && s.skills.fatedice, s && s.skills.highroller, s && s.skills.godhand, (s && s.slots || []).join('|'), j4, s && s.lvl].join(',');
+  const key = [s && s.char, s && s.eq && s.eq.rune ? 1 : 0, s && s.skills.allin, s && s.skills.chipdiv, s && s.skills.faceset, s && s.skills.reroll, s && s.skills.chipover, s && s.skills.golddice, s && s.skills.highrisk, s && s.skills.suitplus, s && s.skills.cardcount, s && s.skills.fulldeck, s && s.skills.spadebloom, s && s.skills.mitjang, s && s.skills.gdoubledown, s && s.skills.wristsnap, s && s.skills.samdo, s && s.skills.tatseons, s && s.skills.fatedice, s && s.skills.highroller, s && s.skills.godhand, (s && s.slots || []).join('|'), j4, s && s.lvl].join(',');
   if (gamBC && gamBK === key) return gamBC;
   const J4 = (typeof D !== 'undefined' && D.JOB4 && D.JOB4[j4]) || {};
   const b = {
@@ -16139,8 +16146,8 @@ function gamB() {
     crit: gamPv('cardcount', GAMSK.cardcount.crit) + gamPv('wristsnap', GAMSK.wristsnap.crit) + (J4.crit || 0),
     wrist: gamEq('wristsnap') ? GAMSK.wristsnap.crit[gamEqL('wristsnap')] : 0,
     quick: gamEq('quickdeal') ? GAMSK.quickdeal.dmgUp[gamEqL('quickdeal')] : 0,
-    dblCh: gamEq('doubledown') ? GAMSK.doubledown.chance[gamEqL('doubledown')] : 0,
-    dblMul: gamEq('doubledown') ? GAMSK.doubledown.mul[gamEqL('doubledown')] : 1,
+    dblCh: gamEq('gdoubledown') ? GAMSK.gdoubledown.chance[gamEqL('gdoubledown')] : 0,
+    dblMul: gamEq('gdoubledown') ? GAMSK.gdoubledown.mul[gamEqL('gdoubledown')] : 1,
     rerollCh: gamEq('reroll') ? GAMSK.reroll.chance[gamEqL('reroll')] : 0,
     floor: gamEq('fatedice') ? GAMSK.fatedice.floor[gamEqL('fatedice')] : (gamEq('highroller') ? GAMSK.highroller.floor[gamEqL('highroller')] : 0),
     dps: 0
@@ -37451,9 +37458,10 @@ function renderTree() {
     const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && s.job !== j, isRoot = id === root && !D.BASE_COL[treeTab];
     if (k.pri && k.prk && (n === 0 || SK[col[n - 1]].prk !== k.prk || (k.row === 4 && SK[col[n - 1]].row !== 4))) { const R = D.PRI_RANK[k.prk]; h += `<div class="jobline2 ult"><span>${k.row === 4 ? '👁️ 강림 · 대신관 · 신의 시선이 가득 차면' : `${k.prk === 1 ? '🎓' : '🌟'} ${R.n}(${k.prk + 1}차 · 레벨 ${R.lvl} · 신앙 ${R.ft}단계)의 기술${GM.prk() >= k.prk ? '' : ' · 신전에서 서품'}`}</span></div>`; }
     else if (k.pri) { if (n) h += '<i class="tlink"></i>'; }
-    else if (k.row === 7) { const _p4 = n ? SK[col[n - 1]] : null; if (!n || _p4.row !== 7 || _p4.job4 !== k.job4) { const J4 = D.JOB4[k.job4] || { ic: '🌠', n: '4차' }; const HN = CLS_N[J4.cls || 'bow'] || '마법사'; h += `<div class="jobline2 ult"><span>${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)의 ${J4_WORD_UI[J4.cls || 'bow'] || '기술'}${GM.job4() === k.job4 ? '' : ` · 👑 왕도 ${HN} 4차 전당에서`}</span></div>`; } else h += '<i class="tlink"></i>'; }
-    else if (k.row === 6) { if (!n || SK[col[n - 1]].row !== 6) { const J3 = D.JOB3[k.job3]; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } else h += '<i class="tlink"></i>'; }
-    else if (k.row === 5) { const _p5 = n ? SK[col[n - 1]] : null; if (_p5 && _p5.row === 5 && _p5.job2 === k.job2) h += '<i class="tlink"></i>'; else { const J2 = D.JOB2[k.job2]; h += `<div class="jobline2 ult"><span>🎓 ${J2.ic} ${J2.n}(2차 전직 · 레벨 ${D.JOB2_LVL})의 ${D.promoWord(s.cls)}${GM.job2() === k.job2 ? '' : ` · ${D.promoWho(2, s.cls)}에게서<br>${D.promoCond(2, s.cls)}`}</span></div>`; } }
+    // 4차 기술 — 도박사는 3차가 4단, 4차가 6·7단이라 6단도 4차예요
+    else if (k.row === 7 || (k.row === 6 && k.job4)) { const _p4 = n ? SK[col[n - 1]] : null; const _p4s = !!_p4 && _p4.job4 === k.job4 && (_p4.row === 7 || (_p4.row === 6 && _p4.job4)); if (!_p4s) { const J4 = D.JOB4[k.job4] || { ic: '🌠', n: '4차' }; const HN = CLS_N[J4.cls || 'bow'] || '마법사'; h += `<div class="jobline2 ult"><span>${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)의 ${J4_WORD_UI[J4.cls || 'bow'] || '기술'}${GM.job4() === k.job4 ? '' : ` · 👑 왕도 ${HN} 4차 전당에서`}</span></div>`; } else h += '<i class="tlink"></i>'; }
+    else if (k.row === 6) { if (!n || SK[col[n - 1]].row !== 6) { const J3 = D.JOB3[k.job3] || { ic: '🌟', n: '3차' }; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } else h += '<i class="tlink"></i>'; }
+    else if (k.row === 5) { const _p5 = n ? SK[col[n - 1]] : null; if (_p5 && _p5.row === 5 && _p5.job2 === k.job2) h += '<i class="tlink"></i>'; else { const J2 = D.JOB2[k.job2] || { ic: '🎓', n: '2차' }; h += `<div class="jobline2 ult"><span>🎓 ${J2.ic} ${J2.n}(2차 전직 · 레벨 ${D.JOB2_LVL})의 ${D.promoWord(s.cls)}${GM.job2() === k.job2 ? '' : ` · ${D.promoWho(2, s.cls)}에게서<br>${D.promoCond(2, s.cls)}`}</span></div>`; } }
     else if (k.row === 4 || (k.row === 2 && D.isAdv(id))) { const _pv = n ? SK[col[n - 1]] : null; if (_pv && _pv.row === k.row && (k.row === 4 || D.isAdv(col[n - 1]))) h += '<i class="tlink"></i>'; else h += `<div class="jobline2${k.row === 4 ? ' ult' : ''}"><span>${k.row === 4 ? (s.job === j ? `👑 ${JJ.ic} ${JJ.n}의 최종 마법` : `👑 ${JJ.ic} ${JJ.n}만 배우는 최종 마법`) : s.job === j ? `${JJ.ic} ${JJ.n}의 상급 마법` : `🎓 ${JJ.ic} ${JJ.n}로 전직하면 배울 수 있어요`}</span></div>`; }
     else if (k.row === 2 && treeTab === 0) h += `<div class="jobline2"><span>🔮 비전 마법은 누구나 배워요 · 비전술사면 더 세고 싸요</span></div>`;
     else if (k.row === 2 && treeTab === 8) h += `<div class="jobline2"><span>⚔️ 검술은 전사 누구나 배워요</span></div>`;
@@ -37474,9 +37482,9 @@ function detailHTML(id) {
   let reqs = '';
   if (s.req) { const ok = GM.lv(s.req[0]) >= s.req[1]; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${SK[s.req[0]].n} ${s.req[1]}레벨</li>`; }
   if (!l && s.vl > 1 && !(s.pri && s.prk && GM.prk() >= s.prk)) { const ok = G.save.vl >= s.vl; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${wd('마나 그릇')} ${s.vl}레벨</li>`; }
-  if (!l && s.job4) { const J4 = D.JOB4[s.job4], ok = GM.job4() === s.job4; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층) 전용</li>`; }
-  else if (!l && s.job3) { const J3 = D.JOB3[s.job3], ok = GM.job3() === s.job3; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J3.ic} ${J3.n}(3차 전직) 전용</li>`; }
-  else if (!l && s.job2) { const J2 = D.JOB2[s.job2], ok = GM.job2() === s.job2; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J2.ic} ${J2.n}(2차 전직) 전용</li>`; }
+  if (!l && s.job4) { const J4 = D.JOB4[s.job4] || { ic: '🌠', n: '4차 전직' }, ok = GM.job4() === s.job4; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층) 전용</li>`; }
+  else if (!l && s.job3) { const J3 = D.JOB3[s.job3] || { ic: '🌟', n: '3차 전직' }, ok = GM.job3() === s.job3; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J3.ic} ${J3.n}(3차 전직) 전용</li>`; }
+  else if (!l && s.job2) { const J2 = D.JOB2[s.job2] || { ic: '🎓', n: '2차 전직' }, ok = GM.job2() === s.job2; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J2.ic} ${J2.n}(2차 전직) 전용</li>`; }
   else if (!l && s.pri) { if (s.god) { const ok = G.save.god === s.god; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 사제</li>`; } if (s.ft) { const ok = GM.fTier() >= s.ft; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} 신앙 ${s.ft}단계</li>`; } if (s.prk) { const ok = GM.prk() >= s.prk; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 서품)</li>`; } }
   else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} 마법${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : ` · 다른 원소는 ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
   if (!l) reqs += `<li class="${treeAtTeacher ? 'ok' : 'no'}">${treeAtTeacher ? '✓' : '✗'} ${wd('처음 배울 때는 스승 루멘 곁에서')}</li>`;
