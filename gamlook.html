@@ -39014,10 +39014,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return;
       }
       G.paused = false;
-      GM.enterFloor(cfg.floor || 4, 'cave', null);
+      if (cfg.map === 'field') GM.enterField();
+      else GM.enterFloor(cfg.floor || 4, 'cave', null);
       G.mons.length = 0; G.ents.length = 0;
       if (cfg.dummy !== 0) { var dd = GM.spawnMon(cfg.dummyK || 'slime', G.p.x + (cfg.dx || 96), G.p.y + (cfg.dy || 0)); if (dd) { dd.hp = dd.mhp = 1e9; dd.aggro = 0; dd.spd = 0; } }
       G.p.hp = GM.maxHP(); G.p.mp = GM.maxMP(); G.p.face = 1; G.p.aimX = 1; G.p.aimY = 0; G.p.gamAm = 8; G.p.gamRel = 0;
+      G.p.dir = cfg.dir || 's';
       G.cam.x = G.p.x; G.cam.y = G.p.y;
       setTimeout(function () {
         try {
