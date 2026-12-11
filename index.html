@@ -3195,7 +3195,7 @@ const DEFS = {
   veil: { g: 'f', npc: 1, shot: ['#b48ae8', '#e6d6ff', '#5a338f'], acc: 'elf', garb: 'coat', cape: 1, prop: 'dagger', base: { hair: '#2f2438', eye: '#c9a8ff', inner: '#3a2f52', leg: '#2a2338', boot: '#1f1a2a' }, v: [{ cloth: '#3a2f52', cloth2: '#c9a8ff' }] }
 };
 // ---------- 의상실에서 고르는 것: 옷 모양·머리 모양·머리색·옷 색·눈 색 ----------
-const OUTFITS = ['', 'robe', 'dress', 'tunic', 'coat', 'armor', 'vest'], OUTFIT_N = ['종족 기본', '긴 로브', '원피스', '튜닉', '코트와 망토', '갑옷', '사제복'], ARMOR_O = 5, VEST_O = 6;
+const OUTFITS = ['', 'robe', 'dress', 'tunic', 'coat', 'armor', 'vest', 'casino'], OUTFIT_N = ['종족 기본', '긴 로브', '원피스', '튜닉', '코트와 망토', '갑옷', '사제복', '카지노 코트'], ARMOR_O = 5, VEST_O = 6, GAM_O = 7;
 const HSTYLE_N = ['기본', '짧은 머리', '긴 머리', '묶은 머리'];
 const HAIRS = ['#2a2030', '#5a3a2a', '#8a5a35', '#c8843a', '#f2e6a8', '#f3efe6', '#9aa0c8', '#e8742a', '#d8434f', '#f2c8d8', '#5cbf4e', '#4a7ae0', '#8a5ad8', '#3fa6a0'];
 const CLOTHS = ['#6a44b0', '#3f5fc4', '#26306a', '#3fa6a0', '#3f8a5a', '#7a8a3a', '#c8434f', '#5a1a28', '#e88aae', '#8a5a3a', '#2a2a3a', '#e6e0f2', '#f2a83a', '#4a4160'];
@@ -3237,7 +3237,7 @@ const WPROF = {
   honlantern:{ n: '혼불 랜턴', aspd: 0.03, dmg: 1.07, reach: 1.02, half: 1.0, stun: 0, desc: '푸른 혼불이 드는 랜턴' }
 };
 WPROF.deagle = { n: '황금 데저트 이글', aspd: -0.12, dmg: 1.22, reach: 1.3, half: 1.0, stun: 0, crit: 0.04, desc: '묵직한 금빛 권총 · 느리지만 강하게' };
-Object.assign(WEAPON, { gam: 'deagle', dice: 'deagle', poker: 'deagle', tat: 'deagle', dicemaster: 'deagle', cardshark: 'deagle', norumkkun: 'deagle', probking: 'deagle', royaldlr: 'deagle', baekjeon: 'deagle', fate: 'deagle', arcanajackpot: 'deagle', gwangttaeng: 'deagle' });
+Object.assign(WEAPON, { deagle: 'deagle', deagled: 'deagle', deagleb: 'deagle', deaglet: 'deagle', gam: 'deagle', dice: 'deagle', poker: 'deagle', tat: 'deagle', dicemaster: 'deagle', cardshark: 'deagle', norumkkun: 'deagle', probking: 'deagle', royaldlr: 'deagle', baekjeon: 'deagle', fate: 'deagle', arcanajackpot: 'deagle', gwangttaeng: 'deagle' });
 function wProfFor(s) {
   if (!s) return WPROF.tsword;
   if (s.cls === 'rogue' && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return WPROF[s.wm === 'rapier' ? 'rapier' : 'card'];
@@ -3252,6 +3252,8 @@ function parseLook(s) { const m = LOOK_RE.exec(s || ''); if (!m) return { o: '',
 const ACC_HAIR_SHORT = { elder: 1, merchant: 1, smith: 1, knight: 1 };
 function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
   if (prop === 'tsword') prop = 'sword';   // 직검은 곧은 검 그림을 그대로 써요
+  // 도박사 4차 루트 코드·루트별 무기 코드는 모두 황금 데저트 이글로 그려요(법사 지팡이로 새지 않게)
+  if (prop === 'fate' || prop === 'arcanajackpot' || prop === 'gwangttaeng' || prop === 'deagled' || prop === 'deagleb' || prop === 'deaglet' || prop === 'gam') prop = 'deagle';
   const QC = ['#d6cfe0', '#8fe07a', '#6fb4ff', '#c88cff', '#ffb347'], TQ = (typeof tier === 'number' && tier >= 0 && tier <= 4) ? QC[tier] : null;
   const RELIC = { holysym: 1, chalice: 1, mace: 1, harp: 1, idol: 1, censer: 1, bdagger: 1, dice: 1, lantern: 1, totem: 1 };
   if (RELIC[prop]) {   // 사제 성물: 짧은 지팡이 끝에 신의 상징
@@ -3309,15 +3311,25 @@ function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
   }
   if (prop === 'wrench' || prop === 'arifle' || prop === 'flamer' || prop === 'alchflask' || prop === 'deagle') {
     const gy = cast ? sh0 - 2 : sh0 + 9, ty = cast ? top - 7 : top - 3, G2 = TQ || (prop === 'arifle' ? '#6fc8ff' : prop === 'flamer' ? '#ff7a3a' : prop === 'alchflask' ? '#ffe9a8' : prop === 'deagle' ? '#ffd166' : '#ffd166');
-    if (prop === 'deagle') {   // 황금 데저트 이글: 짧은 금빛 총신 + 손잡이 + 총구 불꽃
-      const gx = cast ? 25.0 : 25.6, gy2 = cast ? ty + 2.0 : ty + 4.2;
-      for (let x = gx - 6.4; x <= gx; x++) { set(c, x, gy2, '#ffd166'); set(c, x, gy2 + 1, '#c89a2a'); set(c, x, gy2 - 0.9, '#fff2b0'); }
-      for (let x = gx - 5.2; x <= gx - 1.2; x++) set(c, x, gy2 - 1.8, '#e8b84a');
-      set(c, gx - 6.6, gy2, '#bfa040'); set(c, gx - 6.8, gy2 + 0.6, '#fff2b0');
-      for (let y = gy2 + 1.4; y <= gy2 + 5.4; y++) { set(c, gx - 4.6, y, '#8a6a1a'); set(c, gx - 3.6, y, '#5a4410'); }
-      set(c, gx - 5.0, gy2 + 2.6, '#c89a2a'); set(c, gx - 2.6, gy2 + 2.4, '#c89a2a');
-      if (cast) { set(c, gx + 0.8, gy2, '#ffffff'); set(c, gx + 1.8, gy2 - 0.8, '#fff2b0'); set(c, gx + 1.6, gy2 + 1.0, G2); set(c, gx + 2.6, gy2 + 0.2, '#ffb347'); }
-      else { set(c, gx - 5.0, gy2 - 2.4, G2); }
+    if (prop === 'deagle') {   // 황금 데저트 이글(V2): 백금빛 상단 · 금빛 몸통 · 짙은 금 그림자 · 갈색 손잡이 · 총구 섬광
+      const gx = cast ? 28.6 : 27.6, gy2 = cast ? sh0 - 3.6 : sh0 + 6.8;   // 손 높이에서 오른쪽으로 뻗은 황금 총
+      for (let x = gx - 6.0; x <= gx - 1.2; x++) set(c, x, gy2 - 2.0, '#fff6d0');   // 슬라이드 금테
+      for (let x = gx - 7.0; x <= gx; x++) {   // 총신 3톤(하이라이트 · 금빛 · 그림자)
+        set(c, x, gy2 - 1.0, '#ffe9a8');
+        set(c, x, gy2, '#ffd166');
+        set(c, x, gy2 + 1.0, '#a8761a');
+      }
+      set(c, gx + 0.9, gy2 - 1.0, '#fff6d0'); set(c, gx + 0.9, gy2, '#c89a2a');        // 총구 끝
+      for (let i = 0; i < 4; i++) {          // 손잡이(갈색) — 뒤로 비스듬히
+        set(c, gx - 5.4 + i * 0.5, gy2 + 1.8 + i, i < 2 ? '#8a5a32' : '#6a4022');
+        set(c, gx - 4.6 + i * 0.5, gy2 + 1.8 + i, '#4a2a14');
+      }
+      set(c, gx - 6.0, gy2 + 2.2, '#c89a2a'); set(c, gx - 5.8, gy2 + 3.4, '#ffe9a8');    // 방아쇠울
+      set(c, gx - 4.2, gy2 - 1.0, '#ffffff'); set(c, gx - 2.6, gy2 - 1.0, '#fff2b0');    // 금장 문양
+      if (cast) {   // 총구 섬광
+        set(c, gx + 2.0, gy2 - 1.6, '#ffffff'); set(c, gx + 3.0, gy2 - 2.6, '#fff2b0');
+        set(c, gx + 3.4, gy2 - 0.4, G2); set(c, gx + 2.8, gy2 + 0.8, '#ffb347'); set(c, gx + 2.4, gy2 - 0.2, '#ffffff');
+      } else set(c, gx - 6.0, gy2 - 3.8, G2);   // 대기 중 반짝임
       return;
     }
     if (prop === 'wrench') {   // 황동 기어 스패너: 머리 + 톱니 + 손잡이
@@ -3755,9 +3767,9 @@ const SHA4_ROBE = {
   hwanul:      { r: '#02040a', h: '#bae6fd', s: '#0e2a52', sl: '#010206', trim: '#38bdf8', g1: '#2563eb', g2: '#bae6fd', capeC: '#020610', wing: '#38bdf8', crest: '#bae6fd' }
 };
 const GAM4_ROBE = {
-  fate:        { r: '#3a2a06', h: '#fff2b0', s: '#7a5a10', sl: '#1a1202', trim: '#ffffff', g1: '#ffd166', g2: '#fff2b0', capeC: '#2a1e04', wing: '#ffe08a', crest: '#ffffff' },
-  arcanajackpot:{ r: '#2a0a18', h: '#ffd8e8', s: '#5a1030', sl: '#14040a', trim: '#ffd166', g1: '#ff8a9a', g2: '#ffd166', capeC: '#1e0610', wing: '#ffb0c0', crest: '#fff2b0' },
-  gwangttaeng: { r: '#1a1014', h: '#ffe0a8', s: '#4a3208', sl: '#0d0802', trim: '#ffd166', g1: '#c8102e', g2: '#ffd166', capeC: '#120a06', wing: '#9be07a', crest: '#fff2b0' }
+  fate:        { r: '#0e1a14', h: '#d8fff0', s: '#0f3a2a', sl: '#05100b', trim: '#ffd166', g1: '#2fd08a', g2: '#ffffff', capeC: '#08130f', wing: '#5ef0b0', crest: '#eafff6' },
+  arcanajackpot:{ r: '#0a1230', h: '#cfe0ff', s: '#16307a', sl: '#05081a', trim: '#ffd166', g1: '#5b8cff', g2: '#ffffff', capeC: '#060b1e', wing: '#9ab8ff', crest: '#eaf0ff' },
+  gwangttaeng: { r: '#120a0e', h: '#ffe0a8', s: '#4a0f18', sl: '#0a0407', trim: '#ffd166', g1: '#ff3b4a', g2: '#ffd166', capeC: '#0d0509', wing: '#ffd166', crest: '#fff2b0' }
 };
 // 4차 공통: 어깨 깃 + 가슴 문장 — 루트 색이 몸 앞에서도 확실히 보이게
 function j4Collar(c, R, sh0, back) {
@@ -4030,24 +4042,32 @@ function gam4Head(c, k, hy, sh0, back, cast) {
   const R = GAM4_ROBE[k]; if (!R) return;
   j4Collar(c, R, sh0, back);
   const cx = 14;
-  if (k === 'fate') {             // 황금 주사위 관 + 별 고리
-    fillEll(c, cx, hy - 4.4, 6.6, 1.6, mat(R.g1));
-    for (let i = 0; i < 14; i++) { const a = i * 0.449; set(c, cx + Math.cos(a) * 7.2, hy - 6 + Math.sin(a) * 2.4, i % 2 ? '#ffffff' : R.g1); }
-    fillPoly(c, [[cx - 3, hy - 7.4], [cx + 3, hy - 7.4], [cx + 3, hy - 11.6], [cx - 3, hy - 11.6]], mat('#ffd166'), { noHi: 1 });
-    set(c, cx - 1.4, hy - 10.4, '#5a3a06'); set(c, cx + 1.4, hy - 10.4, '#5a3a06'); set(c, cx, hy - 9, '#5a3a06'); set(c, cx, hy - 8.2, '#fffbe8');
+  const silk = (band, top) => {   // 기본 실크햇: 챙 + 높은 크라운 + 색 띠
+    fillEll(c, cx + 0.2, hy - 4.6, 8.6, 1.8, mat('#111018'));
+    fillPoly(c, [[cx - 3.6, hy - 5.0], [cx + 3.6, hy - 5.0], [cx + 3.0, hy - 11.4], [cx - 3.0, hy - 11.4]], mat('#14121c'), { noHi: 1 });
+    for (let x = cx - 3.3; x <= cx + 3.3; x++) set(c, x, hy - 5.9, x % 4 ? band : top);      // 띠
+    for (let x = cx - 2.9; x <= cx + 2.9; x++) set(c, x, hy - 11.4, '#2a2836');              // 꼭대기 단
+    for (let y = hy - 10.6; y < hy - 7.0; y += 2) { set(c, cx - 1.2, y, '#1c1a26'); set(c, cx + 1.2, y, '#1c1a26'); }
+  };
+  if (k === 'fate') {             // 주사위 4차: 검정 실크햇 + 에메랄드 띠 + 에메랄드 주사위
+    silk('#1fae74', '#5ef0b0');
+    fillPoly(c, [[cx + 2.4, hy - 8.8], [cx + 4.0, hy - 9.4], [cx + 4.0, hy - 7.4], [cx + 2.4, hy - 6.8]], mat('#2fd08a'), { noHi: 1 });
+    set(c, cx + 2.6, hy - 8.2, '#0a3a26'); set(c, cx + 3.4, hy - 7.6, '#0a3a26');
+    for (let i = 0; i < 6; i++) { const a = i * 1.047; set(c, cx + Math.cos(a) * 4.6, hy - 6.4 + Math.sin(a) * 1.8, i % 2 ? '#ffffff' : R.g1); }
     if (!back) { set(c, cx - 3.2, hy - 1.4, R.g1); set(c, cx + 3.2, hy - 1.4, R.g1); }
-  } else if (k === 'arcanajackpot') {   // 실크햇 + 붉은 카드 깃
-    fillEll(c, cx, hy - 5.2, 7.6, 1.4, mat('#2a0a18'));
-    fillPoly(c, [[11, hy - 5.6], [17, hy - 5.6], [17.6, hy - 12], [10.4, hy - 12]], mat('#1a0610'), { noHi: 1 });
-    for (let x = 11; x < 17; x++) set(c, x, hy - 8.4, R.g1);
-    for (const [dx, col] of [[-4.4, '#c8102e'], [4.4, '#ffd166']]) { fillPoly(c, [[cx + dx - 1.8, hy - 7], [cx + dx + 1.8, hy - 7], [cx + dx + 1.8, hy - 2.4], [cx + dx - 1.8, hy - 2.4]], mat(col), { noHi: 1 }); set(c, cx + dx, hy - 5.4, '#ffffff'); }
+  } else if (k === 'arcanajackpot') {   // 포커 4차: 네이비 실크햇 + 금띠 + 흰 카드 꽂이
+    silk('#ffd166', '#fff6d0');
+    for (let y = hy - 9.8; y <= hy - 6.6; y += 0.5) { set(c, cx + 2.2, y, '#f8f5ff'); set(c, cx + 3.0, y, '#d8d2e6'); }
+    set(c, cx + 2.2, hy - 9.2, '#c8102e'); set(c, cx + 3.0, hy - 8.0, '#c8102e');
+    for (let x = cx - 3.0; x <= cx + 3.0; x++) set(c, x, hy - 4.8, '#1c3a8a');              // 네이비 챙 단
     if (!back) { set(c, cx - 3.4, hy - 0.8, R.g1); set(c, cx + 3.4, hy - 0.8, R.g1); }
-  } else {                        // 光 관 + 초록 띠
-    fillEll(c, cx, hy - 4.6, 7.2, 2.8, mat(R.s));
-    for (let x = 7; x < 21; x++) set(c, x, hy - 5.6, x % 3 ? R.g1 : '#9be07a');
-    for (const [dx, hgt] of [[-5.4, 4], [-1.8, 6], [1.8, 6], [5.4, 4]]) { fillPoly(c, [[cx + dx - 1, hy - 6], [cx + dx + 1, hy - 6], [cx + dx, hy - 6 - hgt]], mat(R.trim)); }
-    fillPoly(c, [[cx - 2.6, hy - 8.6], [cx + 2.6, hy - 8.6], [cx + 2.6, hy - 6.2], [cx - 2.6, hy - 6.2]], mat('#ffd166'), { noHi: 1 });
-    set(c, cx, hy - 7.4, '#c8102e');
+  } else {                        // 타짜 4차: 검정 페도라 + 금띠 + 금빛 광채와 크림슨 안감
+    fillEll(c, cx + 0.2, hy - 4.6, 9.2, 1.9, mat('#111018'));
+    fillPoly(c, [[cx - 3.4, hy - 5.0], [cx + 3.4, hy - 5.0], [cx + 2.8, hy - 9.8], [cx - 2.8, hy - 9.8]], mat('#14121c'), { noHi: 1 });
+    for (let x = cx - 3.1; x <= cx + 3.1; x++) set(c, x, hy - 5.9, x % 5 ? R.g2 : '#fff6d0');
+    for (let x = cx - 2.6; x <= cx + 2.6; x++) set(c, x, hy - 4.6, '#8a1626');               // 크림슨 챙 단
+    for (let i = 0; i < 8; i++) { const a = i * 0.785; set(c, cx + Math.cos(a) * 3.2, hy - 7.6 + Math.sin(a) * 2.2, i % 2 ? '#ffffff' : R.g2); }
+    fillEll(c, cx, hy - 7.6, 1.6, 1.6, mat('#ffd166')); set(c, cx, hy - 7.6, '#a81c2a');
     if (!back) { set(c, cx - 3.2, hy - 0.6, R.g1); set(c, cx + 3.2, hy - 0.6, R.g2); }
   }
 }
@@ -4424,6 +4444,21 @@ function popeCrown(c, kind, hy, G3) {
   }
 }
 // ---------- 한 장 그리기 ----------
+const GAMR = { deagled: '#2fd08a', deagleb: '#3b6cff', deaglet: '#e8324a' };   // 도박사 1~3차 루트 포인트 색(주사위·포커·타짜)
+// 도박사 기본 모자: 검정 페도라 + 금띠 + 흰 에이스 카드(모든 종족 공통)
+function gamHat(c, cx, hy, back, accent) {
+  const BR = mat('#15121c'), AC = accent || '#ffd166';
+  fillEll(c, cx + 0.3, hy - 4.4, 9.6, 1.9, BR);                                                              // 챙
+  fillPoly(c, [[cx - 4.0, hy - 4.9], [cx + 4.0, hy - 4.9], [cx + 3.2, hy - 9.6], [cx - 3.2, hy - 9.6]], BR);   // 크라운
+  for (let x = cx - 3.6; x < cx + 3.6; x++) set(c, x, hy - 5.3, x % 3 ? '#e8b84a' : AC);               // 금띠(루트 색 포인트)
+  set(c, cx - 3.3, hy - 5.3, '#fff6d0');
+  for (let x = cx - 3.0; x <= cx + 3.0; x++) set(c, x, hy - 9.6, '#242030');                                   // 꼭대기 단
+  for (let y = hy - 9.0; y < hy - 6.0; y += 1) { set(c, cx - 1, y, '#1a1622'); set(c, cx + 1, y, '#1a1622'); }  // 크라운 접힌 홈
+  if (!back) {   // 흰 에이스 카드가 금띠에 꽂혀 위로 솟아 있어요
+    for (let y = hy - 9.2; y <= hy - 6.6; y += 0.5) { set(c, cx + 2.2, y, '#f8f5ff'); set(c, cx + 3.0, y, '#e6e0f0'); }
+    set(c, cx + 2.2, hy - 8.6, '#c8102e'); set(c, cx + 3.0, hy - 7.6, '#c8102e');
+  }
+}
 // f: 0 서기(허리에 손) · 1 깜빡 · 2~5 걷기 · 6 시전 · 7 뒷모습 서기 · 8~11 뒷모습 걷기
 function draw(def, P, g, f, L) {
   const c = C(40, 46, 2); c.ox = 6;
@@ -4434,10 +4469,11 @@ function draw(def, P, g, f, L) {
   const hy = (dw ? 13 : 9) + bob;
   const garb = L.o || (!def.npc && male && (def.garb === 'robe' || def.garb === 'dress') ? 'coat' : def.garb);
   const hs = L.hs || (!male && !ACC_HAIR_SHORT[def.acc] && !dw ? 2 : 1), longHair = hs === 2, tail = hs === 3, braids = dw && !male && !L.hs;
-  const skirt = garb === 'dress' || (garb === 'robe' && !male) || (!L.o && !male && def.garb === 'dress'), longRobe = garb === 'robe' || garb === 'vest', coat = garb === 'coat', armor = garb === 'armor' || garb === 'vest', vest = garb === 'vest', POPE = !!(garb === 'vest' && L.pr >= 1 && L.w && POPE_ROBE[L.w]), GR = vest ? (POPE ? POPE_ROBE[L.w] : GOD_ROBE[L.w]) : null, SLV = POPE ? mat('#efe4c8') : (GR && L.c < 0 ? mat(GR.sl) : CL);
+  const skirt = garb === 'dress' || (garb === 'robe' && !male) || (!L.o && !male && def.garb === 'dress'), longRobe = garb === 'robe' || garb === 'vest', coat = garb === 'coat', armor = garb === 'armor' || garb === 'vest', vest = garb === 'vest', casino = garb === 'casino', POPE = !!(garb === 'vest' && L.pr >= 1 && L.w && POPE_ROBE[L.w]), GR = vest ? (POPE ? POPE_ROBE[L.w] : GOD_ROBE[L.w]) : null, SLV = POPE ? mat('#efe4c8') : (GR && L.c < 0 ? mat(GR.sl) : CL);
   const cape = def.cape || coat, CP = mat(P.capeC || sh(P.cloth, -0.32));
   const J4M = !!(L.pr >= 1 && L.w && JOB4_ROBE[L.w] && !POPE);
   const lt = dw ? 34 : 31, sh0 = hy + 7, sw = male ? 1.3 : -0.2;
+  const tailCoat = coat || casino;   // 발목까지 내려오는 긴 코트(카지노 테일러드 포함)
   // 망토·긴 머리(앞모습일 땐 뒤에)
   const capeShape = () => fillPoly(c, [[8, hy + 8], [20, hy + 8], [23, 41], [5, 41]], CP, { deep: 1 });
   const longShape = () => { fillPoly(c, [[7.6, hy], [20.4, hy], [21.2, hy + 9], [19.8, hy + 13.8], [17.5, hy + 13], [15, hy + 14.4], [12.2, hy + 13], [9.4, hy + 13.8], [7, hy + 9.5]], H2, { deep: 1 }); for (let y = hy + 6; y < hy + 13; y += 2) { set(c, 11, y, H2.d1, H2); set(c, 17, y, H2.d1, H2); } };
@@ -4456,8 +4492,33 @@ function draw(def, P, g, f, L) {
   fillPoly(c, [[9.6 + ld, 40 - lu], [13.6 + ld, 40 - lu], [13.8 + ld, 44.5 - lu], [9 + ld, 44.5 - lu]], BT); fillPoly(c, [[15 + rd, 40 - ru], [18.6 + rd, 40 - ru], [19.6 + rd, 44.5 - ru], [15 + rd, 44.5 - ru]], BT);
   if (!back) { set(c, 10.5 + ld, 41 - lu, BT.l1, BT); set(c, 16 + rd, 41 - ru, BT.l1, BT); }
   // 몸통
-  fillPoly(c, [[9 - sw, sh0], [19 + sw, sh0], [coat ? 19.4 : 18.5, (coat ? lt + 2 : lt) + bob], [coat ? 8.6 : 9.5, (coat ? lt + 2 : lt) + bob]], SLV, coat ? { deep: 1 } : undefined);
-  if (!back) fillPoly(c, [[12.5, sh0], [15.5, sh0], [coat ? 15.5 : 15, coat ? lt + 2 : sh0 + 7], [coat ? 12.5 : 13, coat ? lt + 2 : sh0 + 7]], IN, { noHi: 1 });
+  fillPoly(c, [[9 - sw, sh0], [19 + sw, sh0], [tailCoat ? 19.4 : 18.5, (tailCoat ? lt + 2 : lt) + bob], [tailCoat ? 8.6 : 9.5, (tailCoat ? lt + 2 : lt) + bob]], SLV, tailCoat ? { deep: 1 } : undefined);
+  if (!back) fillPoly(c, [[12.5, sh0], [15.5, sh0], [tailCoat ? 15.5 : 15, tailCoat ? lt + 2 : sh0 + 7], [tailCoat ? 12.5 : 13, tailCoat ? lt + 2 : sh0 + 7]], IN, { noHi: 1 });
+  if (casino) {   // 카지노 테일러드 코트: 블랙 코트 + 크림슨 안감/라펠 + 골드 조끼 · 보타이 · 금장 체인 · 금단 자락
+    const LIN = mat('#8a1626'), VST = mat('#e8b84a'), GD = mat('#ffd166');
+    if (!back) {
+      fillPoly(c, [[10.0, sh0 + 0.6], [18.0, sh0 + 0.6], [18.4, lt + 1 + bob], [9.6, lt + 1 + bob]], LIN, { deep: 1 });   // 크림슨 안감(앞자락)
+      fillPoly(c, [[12.1, sh0 + 1.4], [15.9, sh0 + 1.4], [15.5, lt - 1.6 + bob], [12.5, lt - 1.6 + bob]], VST);           // 골드 조끼
+      for (let k = 0; k < 3; k++) set(c, 14, sh0 + 4.2 + k * 2.8, GAMR[L.w] || '#8a6a1a');                                             // 조끼 단추(루트 색)
+      fillPoly(c, [[10.0, sh0 + 0.6], [12.2, sh0 + 0.6], [13.4, sh0 + 8.2], [10.0, sh0 + 5.6]], mat('#a81c30'));          // 왼쪽 라펠
+      fillPoly(c, [[18.0, sh0 + 0.6], [15.8, sh0 + 0.6], [14.6, sh0 + 8.2], [18.0, sh0 + 5.6]], mat('#a81c30'));          // 오른쪽 라펠
+      for (let x = 10.2; x < 12.2; x++) set(c, x, sh0 + 0.5, '#d02a3e');                                                  // 라펠 밝은 선
+      for (let x = 15.8; x < 17.8; x++) set(c, x, sh0 + 0.5, '#d02a3e');
+      fillPoly(c, [[12.7, sh0 + 0.8], [13.8, sh0 + 1.3], [13.8, sh0 + 2.7], [12.7, sh0 + 2.5]], mat('#c8102e'), { noHi: 1 });  // 보타이
+      fillPoly(c, [[15.3, sh0 + 0.8], [14.2, sh0 + 1.3], [14.2, sh0 + 2.7], [15.3, sh0 + 2.5]], mat('#c8102e'), { noHi: 1 });
+      set(c, 14, sh0 + 1.8, '#ffd166');                                                                                    // 보타이 금장 핀
+      set(c, 10.4, sh0 + 3.8, '#f8f5ff'); set(c, 10.4, sh0 + 4.6, GAMR[L.w] || '#c8102e');                                // 포켓치프(루트 색)
+      for (const [dx, dy] of [[12.5, lt - 6.4], [12.9, lt - 5.4], [13.3, lt - 4.6], [13.9, lt - 4.2], [14.5, lt - 4.6]]) set(c, dx, dy, '#ffe9a8');   // 회중시계 체인
+      set(c, 12.3, lt - 6.8, '#ffd166'); set(c, 12.3, lt - 6.2, '#8a6a1a');
+      for (let x = 9.0; x < 19.2; x++) set(c, x, lt + 1.2 + bob, x % 4 ? '#e8b84a' : '#ffd166');                            // 금단 자락
+      for (let x = 9.2; x < 19.0; x++) set(c, x, lt + 2.2 + bob, '#7a5a12');
+      for (let y = sh0 + 1; y < lt + 2; y++) { set(c, 9.1, y, '#0a0810'); set(c, 18.9, y, '#0a0810'); }                    // 코트 앞선
+    } else {
+      for (let y = sh0 + 1; y < lt + 2; y++) { set(c, 14, y, '#0a0810'); set(c, 12.3, y, '#1e1826'); set(c, 15.7, y, '#1e1826'); }
+      for (let x = 9.2; x < 19.0; x++) set(c, x, lt + 1.2, x % 4 ? '#e8b84a' : '#ffd166');
+      set(c, 14, sh0 + 3.2, '#ffd166'); set(c, 14, sh0 + 5.0, '#ffd166');
+    }
+  }
   if (vest) {
     const W2 = mat(POPE ? GR.r : (GR && L.c < 0 ? GR.r : '#f6f1e6')), ST = GR ? mat(GR.s) : C2, HM = GR ? mat(GR.h) : CL;
     fillPoly(c, [[9.6 - sw, sh0 + 0.5], [18.4 + sw, sh0 + 0.5], [18.2, lt - 3 + bob], [9.8, lt - 3 + bob]], W2);
@@ -4549,8 +4610,9 @@ function draw(def, P, g, f, L) {
     if (dw && !male) { set(c, 12, hy + 3.4, '#d08a60'); set(c, 17, hy + 3.4, '#d08a60'); }
   }
   // 장식
-  if ((def.acc === 'witch' && !armor) || def.acc === 'elder') { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 10, 1.8, T); fillPoly(c, [[9.5, hy - 4.5], [19, hy - 4.5], [17, hy - 9.5], [20.5, hy - 11.5], [15, hy - 10]], T); for (let x = 10; x < 19; x++) set(c, x, hy - 5.4, C2.b, C2); }
-  if (def.acc === 'star' && !armor) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 9.5, 1.7, T); fillPoly(c, [[10, hy - 4.5], [19, hy - 4.5], [15, hy - 10]], T); set(c, 15, hy - 11, '#ffd166'); set(c, 14, hy - 10.5, '#ffd166'); set(c, 16, hy - 10.5, '#ffd166'); set(c, 15, hy - 10.5, '#fff6d0'); }
+  if (casino && !J4M) gamHat(c, cx, hy, back, GAMR[L.w]);
+  if (((def.acc === 'witch' && !armor) || def.acc === 'elder') && !casino) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 10, 1.8, T); fillPoly(c, [[9.5, hy - 4.5], [19, hy - 4.5], [17, hy - 9.5], [20.5, hy - 11.5], [15, hy - 10]], T); for (let x = 10; x < 19; x++) set(c, x, hy - 5.4, C2.b, C2); }
+  if (def.acc === 'star' && !armor && !casino) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 9.5, 1.7, T); fillPoly(c, [[10, hy - 4.5], [19, hy - 4.5], [15, hy - 10]], T); set(c, 15, hy - 11, '#ffd166'); set(c, 14, hy - 10.5, '#ffd166'); set(c, 16, hy - 10.5, '#ffd166'); set(c, 15, hy - 10.5, '#fff6d0'); }
   if (def.acc === 'cat') for (const sg of [-1, 1]) { fillPoly(c, [[cx + sg * 2.5, hy - 5], [cx + sg * 7, hy - 10.5], [cx + sg * 7.2, hy - 3]], H2); if (!back) fillPoly(c, [[cx + sg * 4, hy - 5], [cx + sg * 6.3, hy - 8.3], [cx + sg * 6.4, hy - 4.5]], mat('#ff9ab8')); }
   if (def.acc === 'demon') { const K = mat(P.horn || '#3a3040'); for (const sg of [-1, 1]) fillPoly(c, [[cx + sg * 3, hy - 4.5], [cx + sg * 5, hy - 7], [cx + sg * 7.5, hy - 10], [cx + sg * 8, hy - 8], [cx + sg * 5.5, hy - 3.5]], K); }
   if (dw) { const G2 = mat('#7fe3ff'); for (let x = 8; x < 21; x++) set(c, x, hy - 3, '#3a2618'); if (!back) { fillEll(c, 12, hy - 3, 1.4, 1.2, G2); fillEll(c, 16.5, hy - 3, 1.4, 1.2, G2); if (male) { fillPoly(c, [[10, hy + 3], [19, hy + 3], [18, hy + 9], [14.5, hy + 12], [11, hy + 9]], H2); set(c, 15, hy + 4.5, '#b8606a'); } } }
@@ -4575,7 +4637,7 @@ function drawSide(def, P, g, f, L) {
   const hy = (dw ? 13 : 9) + bob;
   const garb = L.o || (!def.npc && male && (def.garb === 'robe' || def.garb === 'dress') ? 'coat' : def.garb);
   const hs = L.hs || (!male && !ACC_HAIR_SHORT[def.acc] && !dw ? 2 : 1), longHair = hs === 2, tail = hs === 3, braids = dw && !male && !L.hs;
-  const skirt = garb === 'dress' || (garb === 'robe' && !male) || (!L.o && !male && def.garb === 'dress'), longRobe = garb === 'robe' || garb === 'vest', coat = garb === 'coat', armor = garb === 'armor' || garb === 'vest', vest = garb === 'vest', POPE = !!(garb === 'vest' && L.pr >= 1 && L.w && POPE_ROBE[L.w]);
+  const skirt = garb === 'dress' || (garb === 'robe' && !male) || (!L.o && !male && def.garb === 'dress'), longRobe = garb === 'robe' || garb === 'vest', coat = garb === 'coat', armor = garb === 'armor' || garb === 'vest', vest = garb === 'vest', casino = garb === 'casino', POPE = !!(garb === 'vest' && L.pr >= 1 && L.w && POPE_ROBE[L.w]);
   const cape = def.cape || coat, CP = mat(P.capeC || sh(P.cloth, -0.32));
   const J4M = !!(L.pr >= 1 && L.w && JOB4_ROBE[L.w] && !POPE);
   const lt = dw ? 34 : 31, sh0 = hy + 7, sw = male ? 0.5 : 0, flap = walk ? (f === 2 || f === 4 ? 1 : 0) : 0;
@@ -4592,9 +4654,15 @@ function drawSide(def, P, g, f, L) {
   const swing = f === 2 ? -2 : f === 4 ? 2 : 0;
   if (!cast) { fillPoly(c, [[12, sh0 + 1], [13.6, sh0 + 1], [12.8 - swing * 0.6, sh0 + 8], [11.2 - swing * 0.6, sh0 + 8]], CLd); fillEll(c, 12 - swing * 0.6, sh0 + 8.6, 1, 1, mat(S.d1), { noHi: 1 }); }
   // 몸통(앞은 오른쪽)
-  const bot = coat ? lt + 2 : lt;
-  fillPoly(c, [[11 - sw, sh0], [17 + sw, sh0], [17.2, bot + bob], [10.6, bot + bob]], CL, coat ? { deep: 1 } : undefined);
-  fillPoly(c, [[15.4, sh0], [17, sh0], [17, coat ? bot : sh0 + 5], [15.8, coat ? bot : sh0 + 5]], IN, { noHi: 1 });
+  const bot = coat || casino ? lt + 2 : lt;
+  fillPoly(c, [[11 - sw, sh0], [17 + sw, sh0], [17.2, bot + bob], [10.6, bot + bob]], CL, coat || casino ? { deep: 1 } : undefined);
+  fillPoly(c, [[15.4, sh0], [17, sh0], [17, coat || casino ? bot : sh0 + 5], [15.8, coat || casino ? bot : sh0 + 5]], IN, { noHi: 1 });
+  if (casino) {   // 카지노 코트 옆모습: 골드 조끼 단 · 크림슨 라펠 · 금단 자락
+    for (let y = sh0 + 2; y < lt - 2; y += 2) set(c, 16.4, y, '#e8b84a');
+    for (let y = sh0 + 1; y < sh0 + 7; y++) { set(c, 15.2, y, '#8a1626'); set(c, 15.2, y + 1, '#c62438'); }
+    for (let x = 10.6; x < 17.4; x++) set(c, x, lt + 1.6 + bob, x % 4 ? '#e8b84a' : '#ffd166');
+    set(c, 15.6, sh0 + 1.2, '#f8f5ff'); set(c, 15.6, sh0 + 1.8, GAMR[L.w] || '#c8102e');
+  }
   if (vest) { const GR = POPE ? POPE_ROBE[L.w] : GOD_ROBE[L.w], W2 = mat(POPE ? GR.r : (GR && L.c < 0 ? GR.r : '#f6f1e6')), ST = GR ? mat(GR.s) : C2; fillPoly(c, [[11 - sw, sh0 + 0.5], [17 + sw, sh0 + 0.5], [17, lt - 3 + bob], [10.8, lt - 3 + bob]], W2); for (let y = sh0; y < 40; y++) set(c, 16, y, ST.b, ST); if (POPE) { const GD = mat(GR.trim); fillPoly(c, [[10.4, sh0 + 0.2], [18, sh0 + 0.2], [17, sh0 + 7], [11, sh0 + 7]], mat(GR.s), { deep: 1 }); for (let x = 10.6; x < 17.6; x++) set(c, x, sh0 + 0.6, GD.b, GD); } }
 
   else if (armor) { const SP = mat('#a8a4ba'); fillPoly(c, [[11 - sw, sh0 + 0.5], [17 + sw, sh0 + 0.5], [17, lt - 3 + bob], [10.8, lt - 3 + bob]], SP); fillPoly(c, [[15.6, sh0 + 1], [17.4, sh0 + 1], [17.4, lt + 2], [15.8, lt + 2]], CL, { noHi: 1 }); fillEll(c, 14, sh0 + 1.6, 2.6, 2, SP); }
@@ -4640,8 +4708,9 @@ function drawSide(def, P, g, f, L) {
   set(c, cx + 5.6, hy + 4.6, cast ? '#8a3040' : male ? '#a86a62' : '#c85a6a'); if (cast) set(c, cx + 5.6, hy + 5.2, '#8a3040');
   if (!male && def.acc !== 'demon') set(c, cx + 3.4, hy + 3.6, '#ffb0b8');
   // 장식
-  if ((def.acc === 'witch' && !armor) || def.acc === 'elder') { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.6, 1.7, T); fillPoly(c, [[cx - 4, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.5, hy - 9.5], [cx - 4.5, hy - 12], [cx - 2.5, hy - 9]], T); for (let x = cx - 3.6; x < cx + 5; x++) set(c, x, hy - 5.4, C2.b, C2); }
-  if (def.acc === 'star' && !armor) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.2, 1.6, T); fillPoly(c, [[cx - 3.6, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.6, hy - 10]], T); set(c, cx + 0.6, hy - 11, '#ffd166'); set(c, cx - 0.4, hy - 10.5, '#ffd166'); set(c, cx + 1.6, hy - 10.5, '#ffd166'); }
+  if (casino && !J4M) gamHat(c, cx, hy, false, GAMR[L.w]);
+  if (((def.acc === 'witch' && !armor) || def.acc === 'elder') && !casino) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.6, 1.7, T); fillPoly(c, [[cx - 4, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.5, hy - 9.5], [cx - 4.5, hy - 12], [cx - 2.5, hy - 9]], T); for (let x = cx - 3.6; x < cx + 5; x++) set(c, x, hy - 5.4, C2.b, C2); }
+  if (def.acc === 'star' && !armor && !casino) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.2, 1.6, T); fillPoly(c, [[cx - 3.6, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.6, hy - 10]], T); set(c, cx + 0.6, hy - 11, '#ffd166'); set(c, cx - 0.4, hy - 10.5, '#ffd166'); set(c, cx + 1.6, hy - 10.5, '#ffd166'); }
   if (def.acc === 'cat') { fillPoly(c, [[cx - 3.5, hy - 4.5], [cx - 4.5, hy - 10.5], [cx + 0.5, hy - 5.5]], mat(sh(P.hair, -0.2))); fillPoly(c, [[cx - 0.5, hy - 5.5], [cx + 1, hy - 11], [cx + 4, hy - 4.5]], H2); fillPoly(c, [[cx + 0.4, hy - 5.5], [cx + 1.2, hy - 9], [cx + 2.8, hy - 5]], mat('#ff9ab8')); }
   if (def.acc === 'demon') { const K = mat(P.horn || '#3a3040'), Kd = mat(sh(P.horn || '#3a3040', -0.2)); fillPoly(c, [[cx - 1, hy - 4.5], [cx - 2.4, hy - 8], [cx - 5.5, hy - 10.5], [cx - 6, hy - 8.6], [cx - 3.4, hy - 7], [cx - 2.6, hy - 3.6]], Kd); fillPoly(c, [[cx + 1.4, hy - 4.6], [cx + 0.4, hy - 8.4], [cx - 2.6, hy - 11], [cx - 3.2, hy - 9.2], [cx - 0.6, hy - 7.2], [cx - 0.2, hy - 3.8]], K); }
   if (dw) { for (let x = cx - 6; x < cx + 6.6; x++) set(c, x, hy - 3, '#3a2618'); fillEll(c, cx + 4.6, hy - 3, 1.4, 1.2, mat('#7fe3ff')); if (male) { fillPoly(c, [[cx + 0.6, hy + 3], [cx + 6.8, hy + 3.4], [cx + 6.2, hy + 8], [cx + 3, hy + 11.5], [cx + 0.4, hy + 7]], H2); set(c, cx + 5.6, hy + 4.4, '#b8606a'); } }
@@ -4649,7 +4718,7 @@ function drawSide(def, P, g, f, L) {
   if (def.acc === 'merchant') { const Cp = mat('#3f8a5a'); fillEll(c, cx, hy - 4, 7, 2.8, Cp); fillPoly(c, [[cx + 3, hy - 3], [cx + 8.6, hy - 2.4], [cx + 8, hy - 1.4], [cx + 3, hy - 2]], Cp); for (let x = cx - 6.5; x < cx + 6; x++) set(c, x, hy - 2.4, '#f2c14e'); fillPoly(c, [[cx - 5, hy - 5], [cx - 9, hy - 10], [cx - 7.5, hy - 10.5], [cx - 3.5, hy - 5]], mat('#e8404f')); }
   if (def.acc === 'smith') { const Bd = mat('#d8434f'); fillEll(c, cx, hy - 4, 7, 3.2, Bd); for (let x = cx - 6.6; x < cx + 6.6; x++) set(c, x, hy - 2.2, Bd.d1, Bd); fillPoly(c, [[cx - 6, hy - 3], [cx - 9.5, hy - 1], [cx - 8.5, hy + 0.5], [cx - 6.5, hy - 1.5]], Bd); fillPoly(c, [[cx + 0.6, hy + 3], [cx + 6.8, hy + 3.2], [cx + 6, hy + 8], [cx + 3, hy + 10], [cx + 0.4, hy + 7]], H2); }
   if (def.acc === 'knight') fillPoly(c, [[cx + 0.6, hy + 3.4], [cx + 6.8, hy + 3.6], [cx + 6.2, hy + 7], [cx + 3, hy + 8.6], [cx + 0.4, hy + 6.4]], H2);
-  if (def.acc === 'tailor') { const T = mat(P.hat); fillEll(c, cx - 1, hy - 4.6, 7.2, 2.6, T); set(c, cx - 1, hy - 7.4, T.b, T); }
+  if (def.acc === 'tailor' && !casino) { const T = mat(P.hat); fillEll(c, cx - 1, hy - 4.6, 7.2, 2.6, T); set(c, cx - 1, hy - 7.4, T.b, T); }
   if (def.acc === 'elf' && !male) fillEll(c, cx - 3, hy - 4, 1.2, 1.2, mat('#ff8fb1'));
   if (POPE) popeCrown(c, POPE_ROBE[L.w].crown, hy, POPE_ROBE[L.w]);
   if (J4M) j4Head(c, L.w, hy, sh0, false, cast);
@@ -4662,6 +4731,10 @@ const cache = {};
 function palOf(def, v, L) {
   const P = Object.assign({}, def.base, def.v[v || 0] || def.v[0]);
   if (L.h >= 0) P.hair = HAIRS[L.h]; if (L.c >= 0) { P.cloth = CLOTHS[L.c]; if (P.hat) P.hat = sh(P.cloth, -0.18); } if (L.e >= 0) P.eye = EYES[L.e];
+  if (L.o === 'casino') {   // 도박사 카지노 복장은 V2 확정 색(블랙 코트 · 크림슨 라펠/안감 · 골드 조끼)을 그대로 써요
+    P.cloth = '#141019'; P.cloth2 = '#8a1626'; P.inner = '#2a1620'; P.capeC = '#0b0810'; P.hat = '#15121c';
+    P.leg = '#1b1724'; P.boot = '#0d0b12';
+  }
   return P;
 }
 function getChar(id, v, g, lk) {
@@ -4677,7 +4750,7 @@ const shotOf = id => (DEFS[id] || DEFS.luna).shot;
 const ids = ['luna', 'bram', 'mir', 'elda', 'mor', 'sol'];
 const colorsOf = id => (DEFS[id] || DEFS.luna).v.map(x => x.cloth);
 const genderOf = id => (DEFS[id] || DEFS.luna).g;
-return { VEST_O, ARMOR_O, POPE_ROBE, BOW4_ROBE, WAR4_ROBE, ROG4_ROBE, JOB4_ROBE, fi, get: getChar, shotOf, ids, colorsOf, genderOf, DEFS, lookStr, parseLook, OUTFIT_N, HSTYLE_N, HAIRS, CLOTHS, EYES, WPROF, wProfFor };
+return { VEST_O, ARMOR_O, GAM_O, POPE_ROBE, BOW4_ROBE, WAR4_ROBE, ROG4_ROBE, JOB4_ROBE, fi, get: getChar, shotOf, ids, colorsOf, genderOf, DEFS, lookStr, parseLook, OUTFIT_N, HSTYLE_N, HAIRS, CLOTHS, EYES, WPROF, wProfFor };
 })();
 // 전사 기술 중 '직접 때리는' 쪽 — 무기 공속을 온전히 받아요(보조기는 절반)
 const WAR_ATK_IDS = { slash: 1, rapid: 1, whirl: 1, dash: 1, blinkcut: 1, iai: 1, flash: 1, bladedance: 1, kenseiUlt: 1, thousand: 1, swordwind: 1, smash: 1, uplift: 1, colossus: 1, crush: 1 };
@@ -8855,6 +8928,32 @@ function newKindIcon(kind, b, u) {
     for (let i = 0; i < 3; i++) p.set(14 + (i % 2), 4 - i, i ? '#ffd166' : '#ff7a3a');
   } else if (kind === 'alch_flask') {   // 연금 플라스크
     p.rect(7, 1, 2, 3, '#b8c8b8'); p.disc(8, 9, 5, '#cfe0d0'); p.disc(8, 10, 4, C); p.set(6, 8, '#ffffff'); p.rect(4, 12, 8, 1, '#8a9a8a'); p.set(11, 4, '#ffd166'); p.set(3, 5, '#ffd166');
+  } else if (kind === 'deagle') {   // 황금 데저트 이글 권총: 3톤 금빛 총신 + 갈색 손잡이 + 총구 하이라이트
+    p.rect(3, 4, 10, 1, '#fff6d0');
+    p.rect(3, 5, 11, 2, '#ffd166');
+    p.rect(3, 7, 11, 1, '#a8761a');
+    p.rect(2, 5, 1, 2, '#c89a2a');
+    p.set(14, 5, '#ffffff'); p.set(14, 6, '#ffe9a8');
+    p.rect(4, 8, 3, 1, '#8a5a32');
+    p.rect(4, 8, 1, 5, '#6a4022'); p.rect(5, 9, 2, 4, '#4a2a14');
+    p.set(3, 9, '#c89a2a'); p.set(3, 10, '#ffe9a8');
+    p.set(8, 5, '#ffffff'); p.set(10, 6, C); p.set(11, 4, C);
+    if (b >= 2) { p.set(13, 3, C); p.set(2, 9, '#ffd166'); }
+    if (b >= 4) { p.set(1, 3, '#ffffff'); p.set(14, 9, C); p.rect(7, 2, 2, 1, '#fff6d0'); }
+    p.outline('#1b1424');
+  } else if (kind === 'gamcoat') {   // 도박사 카지노 롱코트: 검정 코트 + 크림슨 라펠 + 골드 조끼
+    p.rect(6, 1, 4, 2, '#14121c');
+    p.rect(4, 3, 8, 10, '#14121c');
+    p.rect(3, 6, 1, 7, '#14121c'); p.rect(12, 6, 1, 7, '#14121c');
+    p.rect(4, 3, 1, 10, '#221d2a');
+    p.rect(6, 3, 1, 9, '#8a1626'); p.rect(9, 3, 1, 9, '#8a1626');
+    p.rect(7, 4, 2, 8, '#e8b84a');
+    p.set(7, 6, '#8a6a1a'); p.set(8, 8, '#8a6a1a');
+    p.rect(5, 1, 1, 2, '#c8102e'); p.rect(10, 1, 1, 2, '#c8102e');
+    p.rect(4, 13, 8, 1, '#e8b84a');
+    p.set(2, 7, '#ffd166'); p.set(13, 7, '#ffd166');
+    p.set(5, 4, '#f8f5ff');
+    p.outline('#1b1424');
   } else if (kind === 'ofudafan') {   // 부적 부채: 펼친 부챗살 + 붉은 부적 + 금테
     for (let i = 0; i < 5; i++) { const a = -1.15 + i * 0.36, x0 = 8, y0 = 14, L = 9 + (i % 2); p.line(x0, y0, Math.round(x0 + Math.sin(a) * L), Math.round(y0 - Math.cos(a) * L), i % 2 ? '#c8323a' : '#e8404f'); }
     for (let i = 0; i < 5; i++) { const a = -1.15 + i * 0.36; p.set(Math.round(8 + Math.sin(a) * 9), Math.round(14 - Math.cos(a) * 9), i === 2 ? '#ffe08a' : '#ffd166'); }
@@ -8900,7 +8999,7 @@ function newKindIcon(kind, b, u) {
 }
 function icon(it) {
   const k = it.s + it.b + (it.u || '') + (it.race || '') + (it.g || '') + (it.t || ''); if (icCache[k]) return icCache[k];
-  const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : CLS_OF[it.s] === 'sum' || CLS_OF[it.s] === 'eng' || CLS_OF[it.s] === 'sha' ? newKindIcon(it.s, it.b, it.u) : charmIcon(it.b, it.u);
+  const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : CLS_OF[it.s] === 'sum' || CLS_OF[it.s] === 'eng' || CLS_OF[it.s] === 'sha' || CLS_OF[it.s] === 'gam' ? newKindIcon(it.s, it.b, it.u) : charmIcon(it.b, it.u);
   // 성유물·성물 아이콘은 이미 완성된 그림(canvas)을 돌려줘요 — 사제 상점·가방이 여기서 죽었어요
   if (p && p.outline) { p.outline(OUT); return (icCache[k] = p.canvas()); }
   return (icCache[k] = p);
@@ -10102,6 +10201,12 @@ function lookWeapon(cls, s) {
   const war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue';
   if (pri) { const h = s && s.eq && s.eq.holy; return (h && h.g) || (s && s.god) || 'pri'; }
   if (rog && s && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return s.wm === 'rapier' ? 'trickrapier' : 'trickcard';
+  if (cls === 'gam') {   // 도박사는 늘 황금 데저트 이글 — 1~3차는 루트 포인트 색을 무기 코드에 실어 보내요
+    const j = s && (s.job3 || s.job2 || s.job);
+    return j === 'dice' || j === 'dicemaster' || j === 'probking' ? 'deagled'
+      : j === 'poker' || j === 'cardshark' || j === 'royaldlr' ? 'deagleb'
+      : j === 'tat' || j === 'norumkkun' || j === 'baekjeon' ? 'deaglet' : 'deagle';
+  }
   const it = s && s.eq && s.eq.staff;
   if (it && it.s && it.s !== 'holy' && it.s !== 'relic' && CH.WPROF[it.s] && it.s !== 'staff') return it.s;
   if (cls === 'gam') return 'deagle';   // 도박사는 늘 금빛 권총을 들어요
@@ -10124,8 +10229,12 @@ function clsGuess(s) {
     if (D.JOBS[j] && D.JOBS[j].gam) return 'gam';
     if (D.JOB2[j] && D.JOB2[j].sum) return 'sum';
     if (D.JOB2[j] && D.JOB2[j].eng) return 'eng';
+    if (D.JOB2[j] && D.JOB2[j].sha) return 'sha';
+    if (D.JOB2[j] && D.JOB2[j].gam) return 'gam';
     if (D.JOB3[j] && D.JOB3[j].sum) return 'sum';
     if (D.JOB3[j] && D.JOB3[j].eng) return 'eng';
+    if (D.JOB3[j] && D.JOB3[j].sha) return 'sha';
+    if (D.JOB3[j] && D.JOB3[j].gam) return 'gam';
     if (D.ROGUE_ORDER.indexOf(j) >= 0) return 'rogue';
     if (D.BOW_ORDER.indexOf(j) >= 0) return 'bow';
     if (D.WJOB_ORDER.indexOf(j) >= 0) return 'war';
@@ -10134,11 +10243,11 @@ function clsGuess(s) {
 }
 // 직업만 알 때의 대기 화면용 모습
 function lookForClass(cls) {
-  return CH.lookStr({ o: cls === 'war' ? CH.ARMOR_O : cls === 'pri' ? CH.VEST_O : cls === 'bow' ? 3 : cls === 'gam' ? 4 : 0, w: lookWeapon(cls, null) });
+  return CH.lookStr({ o: cls === 'war' ? CH.ARMOR_O : cls === 'pri' ? CH.VEST_O : cls === 'bow' ? 3 : cls === 'gam' ? CH.GAM_O : 0, w: lookWeapon(cls, null) });
 }
 function lookOf(s) { const L = s.look || {}, cls = clsGuess(s), war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue'; const pope = !!(pri && (s.prk || 0) >= 3 && s.god && CH.POPE_ROBE && CH.POPE_ROBE[s.god]);
   const b4 = !!(s.job4 && CH.JOB4_ROBE && CH.JOB4_ROBE[s.job4]);
-  return CH.lookStr({ o: L.o || (war ? CH.ARMOR_O : pri ? CH.VEST_O : bow ? 3 : cls === 'gam' ? 4 : 0), hs: L.hs, h: L.h, c: L.c, e: L.e, w: pope ? s.god : b4 ? s.job4 : lookWeapon(cls, s), wq: pope ? 0 : lookWq(cls, s), pr: pope || b4 ? 1 : 0 }); }
+  return CH.lookStr({ o: L.o || (war ? CH.ARMOR_O : pri ? CH.VEST_O : bow ? 3 : cls === 'gam' ? CH.GAM_O : 0), hs: L.hs, h: L.h, c: L.c, e: L.e, w: pope ? s.god : b4 ? s.job4 : lookWeapon(cls, s), wq: pope ? 0 : lookWq(cls, s), pr: pope || b4 ? 1 : 0 }); }
 // 의상실: 바꾼 부분마다 값을 받아요(처음 한 번은 공짜)
 const LOOK_PRICE = { o: 200, c: 120, hs: 150, h: 120, e: 80, g: 300 };
 function lookCost(d) { const s = G.save, L = s.look; let n = 0; for (const k of ['o', 'c', 'hs', 'h', 'e']) if (d[k] !== L[k]) n += LOOK_PRICE[k]; if (d.g !== s.gender) n += LOOK_PRICE.g; return s.lookFree ? n : 0; }
