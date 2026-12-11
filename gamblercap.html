@@ -38236,6 +38236,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     else if (cfg.map === 'field') GM.enterField();
     else GM.enterFloor(cfg.floor || 4, 'cave', null);
     G.p.x = cfg.px || G.p.x; G.p.y = cfg.py || G.p.y;
+    if (cfg.near) { var it = G.map.inter.filter(function (i) { return i.j === 'gam' && (!cfg.nearK || i.k === cfg.nearK); })[0]; if (it) { G.p.x = it.x; G.p.y = it.y + 16; } }
     G.p.face = 1; G.p.aimX = 1; G.p.aimY = 0;
     G.p.mp = GM.maxMP(); G.p.hp = GM.maxHP(); G.p.gamAm = cfg.ammo == null ? 8 : cfg.ammo; G.p.gamRel = 0;
     if (cfg.mons) cfg.mons.forEach(function (m) { if (D.MON[m[0]]) GM.spawnMon(m[0], m[1] * 16, m[2] * 16); });
