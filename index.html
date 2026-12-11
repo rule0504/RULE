@@ -37397,7 +37397,7 @@ function openTailor() {
   $('#panel').hidden = false; renderTailor(); pause(); AU.sfx('ui');
   clearInterval(tlTimer); const t0 = performance.now(); tlTimer = setInterval(() => { if (panel !== 'tailor') { clearInterval(tlTimer); return; } drawTailor(performance.now() - t0); }, 110);
 }
-const tlLk = () => CH.lookStr({ o: tlD.o || (isWar() ? CH.ARMOR_O : isPri() ? CH.VEST_O : 0), hs: tlD.hs, h: tlD.h, c: tlD.c, e: tlD.e, w: isPri() ? (tlGodPrev || G.save.god || 'pri') : GM.lookWeapon(G.save.cls, G.save), wq: GM.lookWq(G.save.cls, G.save) });
+const tlLk = () => CH.lookStr({ o: tlD.o || (isWar() ? CH.ARMOR_O : isPri() ? CH.VEST_O : G.save.cls === 'gam' ? CH.GAM_O : 0), hs: tlD.hs, h: tlD.h, c: tlD.c, e: tlD.e, w: isPri() ? (tlGodPrev || G.save.god || 'pri') : GM.lookWeapon(G.save.cls, G.save), wq: GM.lookWq(G.save.cls, G.save) });
 function drawTailor(t) {
   const c = $('#tlPrev'); if (!c) return; const x = c.getContext('2d'), s = G.save; x.imageSmoothingEnabled = false; x.clearRect(0, 0, c.width, c.height);
   const fr = CH.get(s.char, s.color, tlD.g, tlLk()), k = Math.floor(t / 150) % 4;
