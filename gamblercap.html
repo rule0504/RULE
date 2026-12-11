@@ -33849,7 +33849,7 @@ function drawShot(s, t) {
   else if (s.k === 'gbullet') {   // 황금 총알: 뾰족한 탄두 + 불꽃 꼬리(일반탄은 날렵하게, 7·8발 특수탄은 굵고 홍금빛으로)
     const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a);
     const hv = !!s.heavy, X = q(x - camX), Y = q(y - camY);
-    const tail = hv ? 22 : 15, w0 = hv ? 3.2 : 2.2;
+    const tail = hv ? 22 : 10, w0 = hv ? 3.2 : 2.4;
     // 꼬리: 탄 뒤로 사그라드는 불꽃 리본
     const pts = [];
     for (let i = 0; i <= 8; i++) {
@@ -33867,7 +33867,7 @@ function drawShot(s, t) {
     ctx.globalAlpha = 1;
     // 탄두: 진행 방향으로 뾰족한 탄환(외곽 → 몸통 → 윗면 하이라이트 → 백색 탄심 → 끝 불꽃)
     ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
-    const Lb = hv ? 4.6 : 3.4, nose = hv ? 4.6 : 3.0, Hb = hv ? 2.1 : 1.4;
+    const Lb = hv ? 4.6 : 4.0, nose = hv ? 4.6 : 3.6, Hb = hv ? 2.1 : 1.75;
     const body = (sh, col) => {
       ctx.fillStyle = col; ctx.beginPath();
       ctx.moveTo(-Lb, -Hb * sh); ctx.lineTo(Lb, -Hb * sh); ctx.lineTo(Lb + nose, 0); ctx.lineTo(Lb, Hb * sh); ctx.lineTo(-Lb, Hb * sh); ctx.closePath(); ctx.fill();
@@ -33886,7 +33886,7 @@ function drawShot(s, t) {
       ctx.globalAlpha = 0.38; FXQ.star(X, Y, 5.4 + Math.sin(t * 24) * 0.9, { a: 0.38, c1: '#ffffff', c2: '#e8404f', n: 4, rot: t * 9 });
       ctx.globalAlpha = 0.28; FXQ.ring(X, Y, 7.2, 4.2, '#ffd166', 1, 0.28);
     } else {
-      ctx.globalAlpha = 0.45; FXQ.glow(X + c * 1.2, Y + sn * 1.2, 5, '#fff2b0', 0.4);
+      ctx.globalAlpha = 0.5; FXQ.glow(X + c * 1.2, Y + sn * 1.2, 5.4, '#fff2b0', 0.45);
     }
     ctx.globalAlpha = 1;
   }
