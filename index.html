@@ -10053,8 +10053,8 @@ function royalCapital() {
   // 외곽 성벽(2칸 두께) + 안쪽 FOOT 그림자
   rect(2, 2, 80, 2, CLIFF); rect(2, 62, 80, 2, CLIFF); rect(2, 2, 2, 62, CLIFF); rect(80, 2, 2, 62, CLIFF);
   rect(4, 4, 76, 1, FOOT); rect(4, 61, 76, 1, FOOT); rect(4, 4, 1, 58, FOOT); rect(79, 4, 1, 58, FOOT);
-  // 동서남북 4대문(성벽을 뚫은 길)
-  rect(39, 2, 6, 2, BRICK); rect(39, 62, 6, 2, BRICK); rect(2, 31, 2, 6, BRICK); rect(80, 31, 2, 6, BRICK);
+  // 동서남북 4대문(성벽을 뚫은 길) — 남북 6칸·동서 6칸 모두 대로(y=32·33 / x=41·42) 중심에 맞춤
+  rect(39, 2, 6, 2, BRICK); rect(39, 62, 6, 2, BRICK); rect(2, 30, 2, 6, BRICK); rect(80, 30, 2, 6, BRICK);
   // 대로: 큰 십자 길(동서 y=32·33 / 남북 x=41·42) + 북쪽·남쪽 순환길
   rect(4, 32, 76, 2, BRICK);
   rect(41, 4, 2, 27, BRICK);
@@ -10075,8 +10075,9 @@ function royalCapital() {
   // 4모서리 망루
   for (const [tx, ty] of [[2, 2], [80, 2], [2, 60], [80, 60]]) obj(P.rtower, tx, ty, 2, [[0, 0], [1, 0], [0, -1], [1, -1]], { sc: 1.35 });
   // 4대문 문루
-  for (const [tx, ty, w] of [[37, 0, 4], [37, 60, 4]]) obj(P.rgate, tx, ty, w, []);
-  obj(P.rgate, 0, 29, 4, []); obj(P.rgate, 78, 29, 4, []);
+  // 4대문 문루 — 문 중심(x=42 / y=33)을 성문 통로 한가운데에 맞춤
+  for (const [tx, ty, w] of [[40, 3, 4], [40, 61, 4]]) obj(P.rgate, tx, ty, w, []);
+  obj(P.rgate, 0.5, 34, 4, []); obj(P.rgate, 79, 34, 4, []);
   // 중앙 왕성(4첨탑)
   obj(P.castle, 38, 25, 8, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]], { sc: 1.75 });
   m.objs.push({ img: P.rplaza, x: 42 * T, y: 28 * T + 122, flat: 1 });
@@ -10150,12 +10151,12 @@ function royalShrine(g) {
   const solidTile = (x, y) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) m.solid[y * m.w + x] = 1; };
   const obj = (img, tx, ty, w, foot, extra) => { const o = Object.assign({ img, x: (tx + w / 2) * T, y: (ty + 1) * T }, extra || {}); m.objs.push(o); (foot || []).forEach(([a, b]) => solidTile(tx + a, ty + b)); return o; };
   // 거대 석상 + 제단 + 신 색 문양
-  obj(P.rstatueOf(g), 11, 7, 3, [[0, 0], [1, 0], [2, 0]]);
+  obj(P.rstatueOf(g), 13, 7, 3, [[0, 0], [1, 0], [2, 0]]);
   m.glowStatues = [{ g, x: 14.5 * T, y: 8 * T }];
   m.statues = [{ g, x: 14.5 * T, y: 8 * T }];
   m.inter.push({ k: 'statue', g, x: 14.5 * T, y: 12 * T + 4, r: 30, label: `${G2.ic} ${G2.n}의 대제단` });
   obj(P.sigilOf(G2.c), 12, 12, 5, [], { flat: 1 });
-  for (const tx of [3, 21]) for (let y = 4; y <= 19; y++) solidTile(tx, y);
+  for (const tx of [3, 25]) for (let y = 4; y <= 19; y++) solidTile(tx, y);
   for (const [tx, ty] of [[4, 4], [4, 15], [24, 4], [24, 15], [4, 20], [24, 20]]) {
     m.torches.push({ tx, ty, x: (tx + 0.5) * T, y: (ty + 0.55) * T, ph: tx * 0.6 + ty });
     obj(P.torch[0], tx, ty, 1, []);
