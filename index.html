@@ -14688,7 +14688,7 @@ function rest4Tick(n, dt) {
       if (total > 0) {
         for (const m of nearM(n.x, n.y, n.rad)) { credit(n.rec); hurt(m, total + n.dmg, { el: 'arc', src: 'memwarp', kx: m.x - n.x, ky: m.y - n.y, kb: 80, stun: 0.4, col: '#38bdf8' }); }
         // 다른 유저에게도 저장한 피해를 그대로 되돌려요 — 맞는 사람 화면이 자기 몸으로 판정해요
-        if (G.arena && AR.send && !G.curOw) { try { AR.send('ref', { d: total, x: Math.round(n.x), y: Math.round(n.y), r: Math.round(n.rad) }); } catch (e) { } }
+        if (G.arena && AR.send && !n.ow) { try { AR.send('ref', { d: total, x: Math.round(n.x), y: Math.round(n.y), r: Math.round(n.rad) }); } catch (e) { } }
         if (pp && !pp.dead) { const h = Math.round(total * 0.5); if (h > 0) { pp.hp = Math.min(maxHP(), pp.hp + h); txt(pp.x, pp.y - 30, '+' + h, '#bae6fd', 1); } }   // 받은 피해의 절반을 체력으로
         word(n.x, n.y - 58, '되돌림 ' + total + '!', '#bae6fd');
         G.flash = { x: n.x, y: n.y - 20, t: 0.3, r: 90 };
