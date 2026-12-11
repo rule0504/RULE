@@ -38930,12 +38930,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             for (var i = 0; i < rn; i++) GM.update(1 / 60);
           } else if (cfg.showcase) {   // 투사체 종류별 외형 사열(검증용)
             var KS = ['mm', 'hbolt', 'sumshot', 'engshot', 'wbolt', 'frostb', 'acidshot', 'card'];
+            var CL = { mm: ['#b98cff', '#f1e6ff', '#7c4dc4'], hbolt: ['#fff2a8', '#ffffff', '#ffe9a0'], sumshot: ['#7fd0ff', '#e9fbff'], engshot: ['#cfd6e4', '#ffffff'], wbolt: ['#7fe0b0', '#e9fff4'], frostb: ['#7fd0ff', '#e9fbff'], acidshot: ['#c8e86a', '#e9ffb0'], card: ['#e8404f', '#ffffff', '#c8102e'] };
             G.shots.length = 0;
             for (var si = 0; si < KS.length; si++) {
-              var col = si < 4 ? 0 : 1, row = si % 4;
+              var col = si < 4 ? 0 : 1, row = si % 4, cl = CL[KS[si]];
               G.shots.push({ k: KS[si], own: 'p', x: G.p.x - 60 + row * 60, y: G.p.y - 26 - col * 44, z: 10,
                 vx: 200, vy: 0, spd: 200, dmg: 10, life: 99, r: 4, face: row % 2 ? 'black' : 'red', spin: 1,
-                col: ['#ffd166', '#fff2b0', '#ffffff'], col2: '#ffffff' });
+                col: cl, col2: cl[1] || '#ffffff' });
             }
             GM.update(1 / 60); GM.update(1 / 60);
           } else if (!cfg.nocast) { G.cds = {}; GM.tryCast(cfg.slot || 0, null); }
