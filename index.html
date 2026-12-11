@@ -17003,7 +17003,7 @@ function updEnts(dt) {
         // 타짜 문양: 광판 — 크게 터진 판은 빛이 크게 터짐
         if (n.kind === 'tat' && n.grade >= 8) { G.flash = { x: n.x, y: n.y - 10, t: 0.24, r: n.rad * 0.9 }; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; G.beams.push({ x0: n.x, y0: n.y - 8, x1: n.x + Math.cos(a) * n.rad * 0.8, y1: n.y - 8 + Math.sin(a) * n.rad * 0.5, t: 0, life: 0.18, col: i % 2 ? '#ffd166' : '#ffffff', w: 2 }); } }
         // 더블 다운: 한 번 더 크게
-        if (n.dblCh && rnd() < n.dblCh) { word(n.x, n.y - 64, '더블 다운!', '#ff8a9a'); gamBoom(n.x, n.y, n.rad * 1.15, n.dmg * (n.dblMul || 2) * 0.6, n.rec, '#ff8a9a', n.src, { el }); G.shake = Math.max(G.shake, 5); }
+        if (n.dblCh && rnd() < n.dblCh) { word(n.x, n.y - 92, '더블 다운!', '#ff8a9a'); gamBoom(n.x, n.y, n.rad * 1.15, n.dmg * (n.dblMul || 2) * 0.6, n.rec, '#ff8a9a', n.src, { el }); G.shake = Math.max(G.shake, 5); }
         if (n.ult) { G.shake = Math.max(G.shake, 7); G.hitStop = Math.max(G.hitStop || 0, 0.05); }
       }
     } else if (n.k === 'gamcoin') {
@@ -32088,13 +32088,28 @@ function gamHwatu(x, y, cd) {   // 화투 한 장 (14×19) — 흑칠 + 금테 +
   GF(x + 0.5, y + 0.5, w - 1, 0.7, '#ffd166'); GF(x + 0.5, y + h - 1.2, w - 1, 0.7, '#ffd166');
   GF(x + 0.5, y + 0.5, 0.7, h - 1, '#ffd166'); GF(x + w - 1.2, y + 0.5, 0.7, h - 1, '#ffd166');
   const k = String(cd.k || '');
-  if (k === '1광') { GF(x + 1.6, y + 1.8, 4.4, 4.4, '#e8404f'); GF(x + 2.4, y + 2.6, 2.8, 2.8, '#ff8a92'); GF(x + 6.6, y + 3.4, 1, 1, '#f3efe6'); GF(x + 7.6, y + 2.6, 1.6, 0.9, '#f3efe6'); GF(x + 7.6, y + 4.4, 1.6, 0.9, '#f3efe6'); GF(x + 1.2, y + 11.6, 8.6, 1, '#9be07a'); }
-  else if (k === '3광') { GF(x + 1.4, y + 1.6, 8.2, 3.8, '#ffb3d9'); GF(x + 2.2, y + 2.4, 6.6, 2.2, '#ffd8e8'); for (const [a, b] of [[3, 3], [5, 4.4], [6.6, 3], [7.4, 4.2], [4, 4.4]]) GF(x + a, y + b, 0.9, 0.9, '#e8406a'); GF(x + 1.4, y + 6.8, 8.2, 0.9, '#c8102e'); GF(x + 1.4, y + 10, 5, 0.9, '#9be07a'); }
-  else if (k === '8광') { GF(x + 2.8, y + 1.8, 5.4, 5.4, '#fff2c8'); GF(x + 3.8, y + 2.8, 3.4, 3.4, '#ffffff'); for (let i = 0; i < 4; i++) GF(x + 1.2 + i * 2, y + 8 + (i % 2) * 0.8, 0.9, 4, '#c8c4d8'); GF(x + 1.2, y + 12, 8.6, 0.9, '#9be07a'); }
-  else if (k.indexOf('땡') >= 0) { const v = cd.v || 1; GF(x + 1.6, y + 2, 7.8, 7.8, '#2a2050'); GF(x + 2.6, y + 3, 5.8, 5.8, '#8a3fd0'); gamGlyph(x + 4, y + 4.4, String(v % 10), '#fff2b0'); GF(x + 1.6, y + 11, 7.8, 1.8, '#ffd166'); }
-  else if (k === '피') { for (let i = 0; i < 3; i++) GF(x + 1.4, y + 2 + i * 4, 8.2, 2.2, i % 2 ? '#e8404f' : '#c8102e'); }
-  else { const v = cd.v || 1; GF(x + 2, y + 2.6, 7, 7, '#2a1a3a'); gamGlyph(x + 4, y + 4.2, String(v % 10), '#fff2b0'); GF(x + 1.6, y + 11, 7.8, 1.4, '#e8404f'); }
-  if (k.indexOf('광') >= 0) { GF(x + 7, y + 9.6, 3, 3, '#ffd166'); GF(x + 7.9, y + 10.5, 1.2, 1.2, '#a82a1a'); }
+  if (k === '1광') {   // 송학: 붉은 해 + 흰 송침 + 초록 솔가지
+    GF(x + 1.2, y + 4, 11.6, 8.4, '#1e2a14');
+    GF(x + 4, y + 1.6, 6, 6, '#e8404f'); GF(x + 4.8, y + 2.4, 4.4, 4.4, '#ff6a72');
+    GF(x + 8.8, y + 2.2, 1, 1, '#fff6e0'); GF(x + 9.8, y + 3.2, 1, 1, '#fff6e0'); GF(x + 8.8, y + 4.2, 1, 1, '#fff6e0'); GF(x + 10.6, y + 4.4, 1, 1, '#fff6e0');
+    GF(x + 1.4, y + 11.6, 11.2, 1.2, '#9be07a'); for (let i = 0; i < 4; i++) GF(x + 2 + i * 2.6, y + 9.6, 1.2, 2, '#5cb85a');
+  }
+  else if (k === '3광') {   // 벚꽃 휘장: 분홍 꽃잎 띠 + 붉은 매듭
+    GF(x + 1.2, y + 1.6, 11.6, 6.4, '#3a1030'); GF(x + 1.2, y + 2, 11.6, 5.6, '#ffc6de');
+    for (const [a, b] of [[3, 3], [6.4, 2.6], [9.6, 3.4], [4.6, 5], [8, 5.4]]) { GF(x + a, y + b, 1.6, 1.6, '#fff0f6'); GF(x + a + 0.4, y + b + 0.4, 0.8, 0.8, '#e8406a'); }
+    GF(x + 1.2, y + 8.4, 11.6, 1.2, '#c8102e');
+    GF(x + 2, y + 10.4, 4, 1, '#9be07a'); GF(x + 7.4, y + 10.8, 2.6, 1, '#9be07a');
+  }
+  else if (k === '8광') {   // 보름달 + 억새
+    GF(x + 1.2, y + 1.4, 11.6, 12, '#101a2a');
+    GF(x + 3.4, y + 2.2, 6.4, 6.4, '#fff2c8'); GF(x + 4.4, y + 3, 4.4, 4.4, '#ffffff');
+    for (let i = 0; i < 4; i++) GF(x + 1.6 + i * 2.6, y + 9 + (i % 2) * 1, 1, 4.2, '#c8c4d8');
+    GF(x + 1.4, y + 13.4, 11.2, 1, '#9be07a');
+  }
+  else if (k.indexOf('땡') >= 0) { const v = cd.v || 1; GF(x + 1.6, y + 3, 10.8, 10.2, '#2a2050'); GF(x + 2.6, y + 4, 8.8, 8.2, '#8a3fd0'); gamGlyph(x + 5.4, y + 5.6, String(v % 10), '#fff2b0'); GF(x + 1.6, y + 14, 10.8, 1.6, '#ffd166'); }
+  else if (k === '피') { for (let i = 0; i < 3; i++) GF(x + 1.4, y + 3 + i * 4.4, 11.2, 2.4, i % 2 ? '#e8404f' : '#c8102e'); }
+  else { const v = cd.v || 1; GF(x + 2, y + 3.4, 9, 8.4, '#2a1a3a'); gamGlyph(x + 5.4, y + 5.2, String(v % 10), '#fff2b0'); GF(x + 1.6, y + 13.6, 10.8, 1.6, '#e8404f'); }
+  if (k.indexOf('광') >= 0) { GF(x + 10.2, y + 0.6, 3.2, 3.2, '#ffd166'); GF(x + 10.6, y + 1, 2.4, 2.4, '#a82a1a'); GF(x + 11.4, y + 1.4, 0.8, 0.8, '#fff2b0'); }
 }
 // 배너 글씨는 transform을 건드리지 않게 감싸서 그려요
 function gamLabel(s, wx, wy, col) { ctx.save(); try { wordText(s, wx, wy, col); } catch (e) { } ctx.restore(); }
