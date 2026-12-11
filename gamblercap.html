@@ -33879,7 +33879,7 @@ function drawShot(s, t) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(Lb * 0.15, -Hb * 0.38, Lb * 0.85 + nose * 0.3, Math.max(1, Hb * 0.76));
     ctx.fillStyle = hv ? '#fff2b0' : '#ffffff';
-    ctx.fillRect(Lb + nose * 0.6, -0.4, nose * 0.42, 0.8);
+    ctx.fillRect(Lb + nose * 0.66, -0.3, nose * 0.26, 0.6);
     if (hv) { ctx.fillStyle = '#a8202c'; ctx.fillRect(-Lb + 0.2, -Hb, 0.9, Hb * 2); ctx.fillRect(Lb * 0.62, -Hb, 0.7, Hb * 2); }
     ctx.restore();
     if (hv) {   // 특수탄 표식: 탄두를 감싸 돌는 홍금 광환
@@ -38928,8 +38928,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             document.title = 'RELOAD ' + n0.join('/') + ' -> ' + n1.join('/');
             var rn = cfg.steps == null ? 2 : cfg.steps;
             for (var i = 0; i < rn; i++) GM.update(1 / 60);
+          } else if (cfg.showcase) {   // 투사체 종류별 외형 사열(검증용)
+            var KS = ['mm', 'hbolt', 'sumshot', 'engshot', 'wbolt', 'frostb', 'acidshot', 'card'];
+            G.shots.length = 0;
+            for (var si = 0; si < KS.length; si++) {
+              var col = si < 4 ? 0 : 1, row = si % 4;
+              G.shots.push({ k: KS[si], own: 'p', x: G.p.x - 60 + row * 60, y: G.p.y - 26 - col * 44, z: 10,
+                vx: 200, vy: 0, spd: 200, dmg: 10, life: 99, r: 4, face: row % 2 ? 'black' : 'red', spin: 1,
+                col: ['#ffd166', '#fff2b0', '#ffffff'], col2: '#ffffff' });
+            }
+            GM.update(1 / 60); GM.update(1 / 60);
           } else if (!cfg.nocast) { G.cds = {}; GM.tryCast(cfg.slot || 0, null); }
-          var n = cfg.combo || cfg.reload ? 0 : (cfg.steps == null ? 26 : cfg.steps);
+          var n = cfg.combo || cfg.reload || cfg.showcase ? 0 : (cfg.steps == null ? 26 : cfg.steps);
           for (var i = 0; i < n; i++) GM.update(1 / 60);
           if (cfg.raise) G.p.gamRz = { t: cfg.raise, slot: 2, L: 4 };
           if (cfg.ammo != null) G.p.gamAm = cfg.ammo;
