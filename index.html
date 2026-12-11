@@ -10086,6 +10086,7 @@ function lookWeapon(cls, s) {
   if (rog && s && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return s.wm === 'rapier' ? 'trickrapier' : 'trickcard';
   const it = s && s.eq && s.eq.staff;
   if (it && it.s && it.s !== 'holy' && it.s !== 'relic' && CH.WPROF[it.s] && it.s !== 'staff') return it.s;
+  if (cls === 'gam') return 'deagle';   // 도박사는 늘 금빛 권총을 들어요
   return (s && (s.job4 || s.job3 || s.job2 || s.job)) || (war ? 'war' : bow ? 'bow' : rog ? 'rogue' : cls === 'sum' ? 'spirit' : cls === 'eng' ? 'turret' : cls === 'sha' ? 'ofuda' : '');
 }
 function lookWq(cls, s) {
@@ -10114,11 +10115,11 @@ function clsGuess(s) {
 }
 // 직업만 알 때의 대기 화면용 모습
 function lookForClass(cls) {
-  return CH.lookStr({ o: cls === 'war' ? CH.ARMOR_O : cls === 'pri' ? CH.VEST_O : cls === 'bow' ? 3 : 0, w: lookWeapon(cls, null) });
+  return CH.lookStr({ o: cls === 'war' ? CH.ARMOR_O : cls === 'pri' ? CH.VEST_O : cls === 'bow' ? 3 : cls === 'gam' ? 4 : 0, w: lookWeapon(cls, null) });
 }
 function lookOf(s) { const L = s.look || {}, cls = clsGuess(s), war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue'; const pope = !!(pri && (s.prk || 0) >= 3 && s.god && CH.POPE_ROBE && CH.POPE_ROBE[s.god]);
   const b4 = !!(s.job4 && CH.JOB4_ROBE && CH.JOB4_ROBE[s.job4]);
-  return CH.lookStr({ o: L.o || (war ? CH.ARMOR_O : pri ? CH.VEST_O : bow ? 3 : 0), hs: L.hs, h: L.h, c: L.c, e: L.e, w: pope ? s.god : b4 ? s.job4 : lookWeapon(cls, s), wq: pope ? 0 : lookWq(cls, s), pr: pope || b4 ? 1 : 0 }); }
+  return CH.lookStr({ o: L.o || (war ? CH.ARMOR_O : pri ? CH.VEST_O : bow ? 3 : cls === 'gam' ? 4 : 0), hs: L.hs, h: L.h, c: L.c, e: L.e, w: pope ? s.god : b4 ? s.job4 : lookWeapon(cls, s), wq: pope ? 0 : lookWq(cls, s), pr: pope || b4 ? 1 : 0 }); }
 // 의상실: 바꾼 부분마다 값을 받아요(처음 한 번은 공짜)
 const LOOK_PRICE = { o: 200, c: 120, hs: 150, h: 120, e: 80, g: 300 };
 function lookCost(d) { const s = G.save, L = s.look; let n = 0; for (const k of ['o', 'c', 'hs', 'h', 'e']) if (d[k] !== L[k]) n += LOOK_PRICE[k]; if (d.g !== s.gender) n += LOOK_PRICE.g; return s.lookFree ? n : 0; }
