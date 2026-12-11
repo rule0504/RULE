@@ -11171,6 +11171,11 @@ function bigBoom(x, y, rad, dmg, el, col, src, rec, o) {
 }
 // 최종 마법을 쓸 때: 발밑 마법진 + 이름
 function ultFx(id, col) { const p = G.p;
+  // 도박사 족보 기술: 이름은 머리 위 족보 배너가 대신 보여줘요(글씨 겹침 0)
+  if (id === 'yacht' || id === 'royal' || id === 'seotda' || id === 'heavenyacht' || id === 'arcanaroyal' || id === 'gwang38') {
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.45, rad: 30, col }); G.rings.push({ x: p.x, y: p.y, t: 0.05, life: 0.3, rad: 18, col: '#fff2b0' });
+    burst(p.x, p.y, 5, col, 18, 70, 0.5); G.flash = { x: p.x, y: p.y, t: 0.2, r: 46 }; return;
+  }
   if (id === 'starfall') {   // 유성우: 색종이 같은 사각 파티클 대신 별빛 성좌가 감싸고 ✦가 솟아올라요
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.55, rad: 44, col: '#9ab8ff' });
     G.rings.push({ x: p.x, y: p.y, t: 0.06, life: 0.4, rad: 24, col: '#ffffff' });
@@ -32138,7 +32143,7 @@ function gamBannerDraw(n) {
   const H = n.hand; if (!H) return;
   const T2 = n.t, fade = Math.min(1, T2 / 0.14) * Math.min(1, Math.max(0, (n.life - T2) / 0.24)); if (fade <= 0) return;
   const pop = Math.min(1, (T2 - 0.06) / 0.16), rise = (1 - pop) * 8;
-  const bx = n.x, by = n.y - 70 - rise;
+  const bx = n.x, by = n.y - 54 - rise;
   const kind = H.kind, W = kind === 'tat' ? 54 : 66, HH = 38;
   ctx.save(); ctx.globalAlpha = fade;
   GF(bx - W / 2 - 1, by - HH / 2 - 1, W + 2, HH + 2, '#3a2a08');
