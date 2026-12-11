@@ -35086,6 +35086,22 @@ function stableStr(o) {
     });
   } catch (e) { return ''; }
 }
+// 캐릭터 만들기 화면(이름 입력 중)이 떠 있는지 — 이동안은 화면을 다시 그리지 않아요
+// (다시 그리면 입력 중인 이름·포커스·스크롤이 깨져서 '계속 뒤로 돌아가는' 것처럼 보여요)
+function charFormOpen() {
+  try { return !!(creating && !G.map && $('#title') && !$('#title').hidden); } catch (e) { return false; }
+}
+// 백그라운드 동기화가 계정 객체를 통째로 갈아 끼우면, 화면(캐릭터 만들기)이 붙들고 있는 참조가 옛 객체로 남아요
+// → 같은 객체의 속성만 바꿔서 화면이 보고 있는 데이터도 함께 최신이 되게 해요(참조·정체성 유지)
+function sbSetAcct(R) {
+  if (!R) return acct;
+  if (!acct || acct === R) { acct = R; return acct; }
+  try {
+    for (const k of Object.keys(acct)) delete acct[k];
+    Object.assign(acct, R);
+    return acct;
+  } catch (e) { acct = R; return acct; }
+}
 // 클라우드에서 내려받은 뒤 메모리·화면도 새 기록으로 — 게임 중이면 같은 캐릭터로 이어서
 function sbApplyCloud(R, quiet) {
   // 시각(updatedAt)만 다르면 화면을 다시 그리지 않아요 — 만들던 화면이 이유 없이 깜빡이지 않게
@@ -35094,10 +35110,20 @@ function sbApplyCloud(R, quiet) {
     const strip = o => { const c = JSON.parse(JSON.stringify(o || {})); delete c.updatedAt; return stableStr(c); };
     sameContent = strip(acct) === strip(R);
   } catch (e) { sameContent = false; }
-  acct = R; GM.setAcct(acct); RANK.push(acct);
+  const formOpen = charFormOpen();                       // 만들던 화면이 떠 있으면 이번엔 그리지 않아요(데이터만)
+  sbSetAcct(R); GM.setAcct(acct); RANK.push(acct);
   try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {}
   const cur = acct.chars[acct.cur] || acct.chars[0] || null;
-  if (!G.map && !sameContent) { try { backToTitle(1); } catch (e) {} }
+  if (!G.map) {
+    // 처음 화면: 캐릭터 만들기 중이면 절대 다시 그리지 않고, 내용이 같을 때도 아무것도 하지 않아요.
+    if (formOpen) {
+      // 기기가 비어 있어 저절로 열린 화면이고 아직 아무것도 안 건드렸다면, 클라우드에서 캐릭터를 찾았으니 목록으로
+      if (creatingAuto && !createTouched && acct.chars.length) {
+        creating = false; creatingAuto = false;
+        try { toTitle(); } catch (e) {}
+      }
+    } else if (!sameContent) { try { toTitle(); } catch (e) {} }
+  }
   else if (G.save && acct.chars.indexOf(G.save) >= 0) {
     // 지금 플레이 중인 캐릭터가 합쳐진 기록 안에 그대로 있어요 → 하던 대로 이어서(세션 유지)
     try { if (G.map.kind === 'village') { hud.gold = -1; refreshSaveBadge(); } } catch (e) {}
@@ -35110,14 +35136,14 @@ function sbApplyCloud(R, quiet) {
   refreshSaveBadge();
   if (!quiet) syncToast(`☁️ 폰·다른 기기 기록을 합쳤어요${cur ? ` · <b>${esc(cur.name)}</b> Lv${cur.lvl}` : ''}`);
 }
-// 기록을 합친 뒤 처음 화면으로 돌아가요. 다만 캐릭터를 만드는 중이었다면 만들던 화면을 그대로 이어서,
-// 15초마다 도는 클라우드 확인에 캐릭터 만들기가 뒤로 튕기지 않게 해요.
+// 기록을 합친 뒤 처음 화면으로 돌아가요. 다만 캐릭터를 만드는 중이었다면 만들던 화면을 그대로 두고,
+// 15초마다 도는 클라우드 확인에 캐릭터 만들기가 뒤로 튕기지 않게 해요(다시 그리지 않음).
 function backToTitle(keepCreation) {
   if (G.map) return;
-  if (keepCreation && creating && $('#title') && !$('#title').hidden) {
+  if (keepCreation && charFormOpen()) {
+    // 입력하던 이름만 기억해 둬요(나중에 직업·종족을 골라 화면이 다시 그려져도 남게) — 화면은 그대로
     try { const el = $('#tName'); if (el && el.value && el.value.trim()) oldName = el.value.trim().slice(0, 8); } catch (e) {}
-    $('#tPrev').hidden = false;
-    try { newCharForm(); return; } catch (e) {}
+    return;
   }
   creating = false; toTitle();
 }
@@ -35288,7 +35314,8 @@ async function afterAuth() {
   const ok = await sbPull(1);
   srvState = ok ? true : false;
   refreshSaveBadge();
-  if (!G.map) { try { backToTitle(1); } catch (e) {} }
+  // 처음 화면이면 내 캐릭터가 보이게 — 다만 캐릭터 만들기 중이면 화면을 건드리지 않아요(입력 중인 이름 유지)
+  if (!G.map && !charFormOpen()) { try { backToTitle(1); } catch (e) {} }
   rankPushSoon(700);   // 로그인하자마자 내 기록을 모두의 기록에 올려요
   if (!ok) toast('☁️ 로그인은 됐지만 클라우드 저장에 연결하지 못했어요', 3200);
 }
@@ -35386,9 +35413,10 @@ async function legacyServerInit() {
     if (R && R.v === 3 && Array.isArray(R.chars)) {
       const adopt = (A.chars.length === 0 && R.chars.length > 0) || (Number(R.updatedAt || 0) > Number(A.updatedAt || 0));
       if (adopt) {
-        acct = R; GM.setAcct(acct); RANK.push(acct);
+        sbSetAcct(R); GM.setAcct(acct); RANK.push(acct);
         try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {}
-        if (!G.map) { backToTitle(1); }   // 처음 화면이면 내 캐릭터가 보이게(만드는 중이면 만들던 화면 그대로)
+        // 처음 화면이면 내 캐릭터가 보이게(만드는 중이면 만들던 화면 그대로 — 다시 그리지 않아요)
+        if (!G.map && !charFormOpen()) { try { backToTitle(1); } catch (e) {} }
       } else if (A.chars.length && Number(A.updatedAt || 0) > Number(R.updatedAt || 0)) {
         srvDirty = true;   // 이 기기 것이 더 새로움 — 서버에 다시 올려 둘게요
       }
@@ -38331,13 +38359,16 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) 
 // ---------- 처음 화면: 캐릭터 고르기 ----------
 let pick = 'luna', pickV = 0, pickG = 'f', pickCls = 'mage', pickSave = null, oldName = '';
 let creating = false;
+// creatingAuto: 기기가 비어 있어서 '저절로' 열린 만들기 화면인지 · createTouched: 그 화면을 사용자가 손댔는지
+// → 사용자가 '새 캐릭터 만들기'를 눌렀거나 뭐든 손댔다면, 클라우드에서 기록을 합쳐도 화면을 다시 그리지 않아요
+let creatingAuto = false, createTouched = false;
 function toTitle() {
   if (sbPending) { const M = sbPending; sbPending = null; acct = M; GM.setAcct(acct); RANK.push(acct); try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {} }
   if (G.arena) GM.arenaEnd();
   if (NET.party()) NET.partyLeave();
   G.map = null; G.save = null; $('#title').hidden = false; $('#hud').hidden = true; $('#ctl').hidden = true; AU.play(null);
   const A = store.acct(), tb = $('#tBody');
-  if (!A.chars.length) creating = true;
+  if (!A.chars.length) { creating = true; creatingAuto = true; createTouched = false; }
   if (creating) return newCharForm();
   const c0 = A.chars[A.cur] || A.chars[0]; pickSave = c0; pick = c0.char; pickV = c0.color || 0; pickG = c0.gender || CH.genderOf(pick); pickCls = c0.cls || 'mage';
   let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>/${A.slots}</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div><div class="clist">`;
@@ -38355,7 +38386,7 @@ function toTitle() {
     if (b.dataset.play != null) { const i = +b.dataset.play; A.cur = i; store.flush(); begin(A.chars[i]); return; }
     if (b.dataset.del != null) { const i = +b.dataset.del, c = A.chars[i]; dlg({ who: '🗑 캐릭터 삭제', text: `<b>${esc(c.name)}</b> 캐릭터를 지울까요?<br><span class="muted">되돌릴 수 없어요. (공유 골드는 그대로 남아요)</span>`, btns: [{ t: '지우기', pri: 1, cb: () => { A.chars.splice(i, 1); A.cur = 0; store.flush(); toTitle(); } }, { t: '취소' }] }); return; }
     if (b.dataset.cs != null) { const i = +b.dataset.cs, cs = A.chars[i]; A.cur = i; pickSave = cs; pick = cs.char; pickV = cs.color || 0; pickG = cs.gender || CH.genderOf(pick); pickCls = cs.cls || 'mage'; tb.querySelectorAll('.cs').forEach(x => x.classList.toggle('on', +x.dataset.cs === i)); AU.sfx('ui'); return; }
-    if (b.id === 'tNew') { creating = true; AU.sfx('ui'); newCharForm(); return; }
+    if (b.id === 'tNew') { creating = true; creatingAuto = false; createTouched = false; AU.sfx('ui'); newCharForm(); return; }
     if (b.id === 'tSlot') { const chk = store.slotCheck(); if (!chk.ok) { toast(chk.why, 2400); return; } const pr = chk.price; dlg({ who: '🔓 캐릭터 칸 늘리기', text: `🪙 <b>${pr.toLocaleString()}골드</b>로 캐릭터 칸을 하나 늘릴까요?<br><span class="muted">지금 ${chk.slots}칸 → ${chk.slots + 1}칸 · 최대 ${chk.max}칸 · 한 칸에 10,000골드</span>`, btns: [{ t: `🪙 ${pr.toLocaleString()} 늘리기`, pri: 1, cb: () => { const r = store.buySlot(); if (!r.ok) toast(r.why, 2400); else { AU.sfx('coin'); toast(`📜 캐릭터 칸이 ${r.slots}칸이 됐어요!`, 2200); } toTitle(); } }, { t: '취소' }] }); return; }
     if (b.id === 'tQR') { openInvite(); return; }
     if (b.id === 'tRank') { openRank(); return; }
@@ -38383,8 +38414,10 @@ function newCharForm() {
   <button class="btn pri big" id="tStart">✨ 모험 시작</button><button class="btn sm" id="tBackup">💾 저장 백업/복구</button><button class="btn sm" id="tQR2">📱 QR 초대</button>${A.gold ? `<div class="muted" style="font-size:12px;text-align:center">🪙 ${A.gold}골드는 새 캐릭터도 함께 써요</div>` : ''}`;
   const info = () => { const c = D.CHARS[pick]; $('#cInfo').innerHTML = `<div class="ct"><b>${c.n}</b><span>${c.t}</span></div><p>${c.d}</p><div class="perk">★ ${pickCls === 'war' ? D.WAR_PERK[pick].perk : pickCls === 'pri' ? D.PRI_PERK[pick].perk : pickCls === 'bow' ? D.BOW_PERK[pick].perk : pickCls === 'rogue' ? D.ROGUE_PERK[pick].perk : pickCls === 'gam' ? D.GAM_PERK[pick].perk : c.perk}</div><div class="vars">${CH.colorsOf(pick).map((col, i) => `<button class="rb${i === pickV ? ' on' : ''}" data-v="${i}" style="--c:${col}" aria-label="${c.colors[i]}"><span>${c.colors[i]}</span></button>`).join('')}</div>`; $('#tName').placeholder = c.dn; $('#gSel').innerHTML = `<span>성별</span>${[['f', '여자'], ['m', '남자']].map(([g, n]) => `<button class="gb${g === pickG ? ' on' : ''}" data-g="${g}">${n}</button>`).join('')}`; };
   info();
+  tb.oninput = () => { createTouched = true; };   // 이름을 칠기 시작하면 사용자가 만드는 중 → 절대 다시 그리지 않아요
   tb.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.cpre != null || b.dataset.cls || b.dataset.c || b.dataset.g || b.dataset.v != null) createTouched = true;
     if (b.dataset.cpre != null) { const p = CHAR_PRESETS[+b.dataset.cpre]; if (p) { pickCls = p.cls; pick = p.c; pickV = p.v; pickG = p.g; oldName = p.name; AU.resume(); AU.sfx('ui'); newCharForm(); } return; }
     if (b.dataset.cls) { pickCls = b.dataset.cls; oldName = ($('#tName').value || '').trim(); AU.resume(); AU.sfx('ui'); newCharForm(); return; }
     if (b.dataset.c) { pick = b.dataset.c; pickV = 0; pickG = CH.genderOf(pick); tb.querySelectorAll('.pc').forEach(x => x.classList.toggle('on', x === b)); info(); AU.resume(); AU.sfx('ui'); }
@@ -38394,6 +38427,7 @@ function newCharForm() {
     else if (b.id === 'tBackup') { openBackup(); }
     else if (b.id === 'tQR2') { openInvite(); }
     else if (b.id === 'tStart') {
+      const A = store.acct();   // 그사이 클라우드에서 합쳐진 기록도 잃지 않게, 누를 때 최신 계정을 다시 읽어요
       if (A.chars.length >= A.slots) { toast('캐릭터 칸이 가득 찼어요'); return; }
       const nm = ($('#tName').value || '').trim().slice(0, 8) || D.CHARS[pick].dn, ns = GM.newSave(nm, pick, pickV, pickG, pickCls); delete ns.gold;
       A.chars.push(ns); A.cur = A.chars.length - 1; creating = false; oldName = ''; store.flush(); begin(ns);
