@@ -2889,53 +2889,70 @@ function godIdolP(g) {   // 9신 우상: 대신전 지붕 위에 얹히는 64×4
     p.rect(2, 18, 52, 1, GOLD);
     p.outline(OUT); return p.canvas();
   }
-  function royalGateSide() {   // 동·서 성벽 문: 성벽을 따라 세로로 선 문루 두 채 + 동서(좌우) 통로
-    const W = 44, H = 100, PT = 36, PB = 67, p = new Px(W, H);   // 통로 y 36~67 = 대로 2칸
-    const SL = '#ded8e8', ST = '#b8b2c8', SD = '#7d7890', SX = '#9892a8', SX2 = '#8b8598',
-      GOLD = '#e8c060', GD = '#b8912f', BAR = '#4a4258', BARL = '#8c86a0', WIN = '#ffd98a',
-      WOOD = '#6a4a34', WDL = '#8a6446', WD = '#4a3222';
-    // 문루 한 채(북·남): 총안 + 금장 띠 + 창
-    const tower = y0 => {
-      p.rect(0, y0 + 4, W, 28, ST);
-      p.rect(0, y0 + 4, 5, 28, SL); p.rect(W - 5, y0 + 4, 5, 28, SX);
-      p.rect(0, y0 + 4, W, 1, '#efeaf8'); p.rect(0, y0 + 30, W, 2, SD);
-      for (let x = 0; x < W - 2; x += 8) { p.rect(x, y0 + 1, 5, 4, ST); p.rect(x, y0 + 1, 5, 1, '#f4f0fa'); p.rect(x, y0 + 4, 5, 1, SD); }
-      p.rect(0, y0 + 5, W, 1, GOLD);
-      p.rect(19, y0 + 12, 6, 9, '#2a2438'); p.rect(20, y0 + 13, 4, 7, WIN); p.rect(20, y0 + 13, 4, 1, '#fff2c0');
-      for (let y = y0 + 10; y < y0 + 30; y += 6) p.rect(1, y, W - 2, 1, SX2);
-    };
-    tower(0); tower(68);
-    // 통로 서·동 문틀 기둥(성벽 두께를 따라 세로로)
-    p.rect(0, PT - 2, 4, PB - PT + 5, SL); p.rect(0, PT - 2, 1, PB - PT + 5, '#f4f0fa'); p.rect(3, PT - 2, 1, PB - PT + 5, SD);
-    p.rect(0, PT - 2, 4, 1, GOLD); p.rect(0, PB + 2, 4, 1, GOLD);
-    p.rect(W - 4, PT - 2, 4, PB - PT + 5, SX); p.rect(W - 2, PT - 2, 2, PB - PT + 5, SD);
-    p.rect(W - 4, PT - 2, 4, 1, GD); p.rect(W - 4, PB + 2, 4, 1, GD);
-    // 통로 위·아래 들보(아치) + 금장 + 쐐기돌
-    p.rect(0, PT - 3, W, 3, ST); p.rect(0, PT - 3, W, 1, '#efeaf8'); p.rect(0, PT - 1, W, 1, SD);
-    p.rect(2, PT - 3, W - 4, 1, GOLD);
-    p.rect(W / 2 - 2, PT - 3, 4, 3, GD); p.rect(W / 2 - 1, PT - 3, 2, 1, GOLD);
-    p.rect(0, PB + 1, W, 2, ST); p.rect(0, PB + 1, W, 1, SL); p.rect(W / 2 - 2, PB + 1, 4, 2, GD);
-    // 통로 안쪽 벽(성벽 두께) 어두운 면 + 그늘
-    p.rect(4, PT, W - 8, 2, '#5c5670'); p.rect(4, PB - 1, W - 8, 2, '#4f4a62');
-    p.rect(4, PT + 2, W - 8, 1, 'rgba(16,11,26,.45)'); p.rect(4, PB - 2, W - 8, 1, 'rgba(16,11,26,.35)');
-    // 통로 바닥은 옅은 그늘만 — 캐릭터가 좌우로 지나가는 길이 그대로 보여요
-    for (let y = PT; y <= PB; y++) p.rect(4, y, W - 8, 1, 'rgba(18,12,30,0.22)');
-    p.rect(W - 11, PT, 7, PB - PT + 1, 'rgba(18,12,30,0.20)');
-    // 열린 나무 문짝(통로 벽에 붙어 있는 모양)
-    for (const [y0, hh] of [[PT + 2, 4], [PB - 4, 4]]) {
-      p.rect(5, y0, W - 10, hh, WOOD); p.rect(5, y0, W - 10, 1, WDL); p.rect(5, y0 + hh - 1, W - 10, 1, WD);
-      for (let x = 8; x < W - 7; x += 6) p.rect(x, y0 + 1, 1, hh - 2, WD);
-    }
-    // 반쯤 올린 철창(통로 위쪽에 세로 살)
-    for (let x = 6; x < W - 4; x += 5) { p.rect(x, PT + 1, 1, 7, BAR); p.rect(x, PT + 1, 1, 1, BARL); }
-    p.rect(5, PT + 8, W - 10, 1, BAR);
-    // 횃불(두 문루의 바깥 면) — 문틀 기둥을 따라 위·아래로
-    for (const ty of [24, 84]) {
-      p.rect(2, ty, 2, 10, '#6a5a4a'); p.rect(2, ty, 1, 10, '#8a7a66');
-      p.disc(3, ty - 2, 2.6, '#ffb347'); p.set(3, ty - 5, '#fff2a8'); p.set(2, ty - 3, '#ffd166'); p.set(4, ty - 3, '#ffd166');
-    }
-    p.outline(OUT); return p.canvas();
+function royalGateSide() {
+  const W = 44, H = 100, PT = 36, PB = 67, p = new Px(W, H);
+  const SL = '#ded8e8', ST = '#b8b2c8', SD = '#7d7890', SX = '#9892a8', SX2 = '#8b8598',
+    GOLD = '#e8c060', GD = '#b8912f', BAR = '#5b5470', BARL = '#a49ebc', WIN = '#ffd98a',
+    DK = '#191322', DK2 = '#241d33', WOOD = '#6a4a34', WDL = '#8a6446', WD = '#432c1e';
+
+  // ── 문루(북·남): 총안 + 금장 띠 + 창 + 모서리 돌 ──
+  const tower = y0 => {
+    p.rect(0, y0 + 4, W, 28, ST);
+    p.rect(0, y0 + 4, 5, 28, SL); p.rect(W - 5, y0 + 4, 5, 28, SX);
+    p.rect(0, y0 + 4, W, 1, '#efeaf8'); p.rect(0, y0 + 30, W, 2, SD);
+    for (let x = 0; x < W - 2; x += 8) { p.rect(x, y0 + 1, 5, 4, ST); p.rect(x, y0 + 1, 5, 1, '#f4f0fa'); p.rect(x, y0 + 4, 5, 1, SD); }
+    p.rect(0, y0 + 5, W, 1, GOLD);
+    for (let y = y0 + 10; y < y0 + 30; y += 6) p.rect(1, y, W - 2, 1, SX2);
+    for (let i = 0, y = y0 + 7; y < y0 + 30; y += 5, i++) { const wq = i % 2 ? 3 : 5; p.rect(0, y, wq, 4, i % 2 ? SX : SL); p.rect(W - wq, y, wq, 4, i % 2 ? SX2 : SX); }
+    p.rect(19, y0 + 12, 6, 9, '#2a2438'); p.rect(20, y0 + 13, 4, 7, WIN); p.rect(20, y0 + 13, 4, 1, '#fff2c0');
+    // 창 옆 화살 구멍
+    p.rect(30, y0 + 13, 2, 7, '#2a2438'); p.rect(30, y0 + 18, 2, 2, WIN);
+  };
+  tower(0); tower(68);
+
+  // ── 통로: 동·서를 잇는 어두운 아치 ──
+  const x0 = 4, x1 = W - 5, R = 8;
+  const inside = (x, y) => {
+    if (x < x0 || x > x1 || y < PT || y > PB) return false;
+    const dxr = Math.min(x - x0, x1 - x) + 0.5, dyr = Math.min(y - PT, PB - y) + 0.5;
+    if (dxr < R && dyr < R) { const dx = (R - dxr) / R, dy = (R - dyr) / R; if (dx * dx + dy * dy > 1) return false; }
+    return true;
+  };
+  // 아치 테(둥근 테두리 돌)
+  for (let y = PT - 2; y <= PB + 2; y++) for (let x = x0 - 2; x <= x1 + 2; x++) {
+    if (inside(x, y)) continue;
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy)) { near = true; break; }
+    if (near) p.set(x, y, x < W / 2 ? ST : SD);
   }
+  // 어두운 통로 바탕 + 안쪽 볼트 음영
+  for (let y = PT; y <= PB; y++) for (let x = x0; x <= x1; x++) {
+    if (!inside(x, y)) continue;
+    if (y <= PT + 2 || y >= PB - 2) p.set(x, y, DK2);
+    else p.set(x, y, x > x1 - 7 ? '#2a2238' : DK);
+  }
+  // 통로 안쪽 양 끝 벽(성벽 두께) 어두운 면 + 먼 쪽(동)의 옅은 빛
+  p.rect(x1 - 2, PT + 3, 2, PB - PT - 5, '#100c18');
+  p.rect(x1 - 5, PT + 5, 3, PB - PT - 9, 'rgba(255,214,140,.13)');
+  p.rect(x0 + 1, PT + 3, 2, PB - PT - 5, 'rgba(255,214,140,.04)');
+  // 반쯤 올린 철창(세로 살) — 통로 위쪽
+  for (let x = x0 + 1; x <= x1 - 1; x += 5) { p.rect(x, PT + 3, 1, 9, BAR); p.rect(x, PT + 3, 1, 1, BARL); }
+  p.rect(x0 + 1, PT + 11, x1 - x0 - 1, 1, BAR); p.rect(x0 + 1, PT + 3, x1 - x0 - 1, 1, BAR);
+  // 열린 나무 문짝(통로 위·아래 벽에 붙은 모양) + 쇠테
+  for (const [y0, hh] of [[PT + 3, 3], [PB - 2, 3]]) {
+    p.rect(x0 + 1, y0, x1 - x0 - 1, hh, WOOD); p.rect(x0 + 1, y0, x1 - x0 - 1, 1, WDL);
+    for (let x = x0 + 4; x < x1 - 2; x += 7) p.set(x, y0 + 1, WD);
+  }
+  // 쐐기돌 + 문틀 금장
+  p.rect(W / 2 - 2, PT - 3, 4, 3, GD); p.rect(W / 2 - 1, PT - 3, 2, 1, GOLD);
+  p.rect(W / 2 - 2, PB, 4, 3, GD); p.rect(W / 2 - 1, PB + 1, 2, 1, GOLD);
+  // 횃불(두 문루의 바깥 면) — 문틀 기둥을 따라 위·아래로
+  for (const ty of [24, 84]) {
+    p.rect(1, ty, 2, 10, '#6a5a4a'); p.rect(1, ty, 1, 10, '#8a7a66');
+    p.disc(2, ty - 2, 2.6, '#ffb347'); p.set(2, ty - 5, '#fff2a8'); p.set(1, ty - 3, '#ffd166'); p.set(3, ty - 3, '#ffd166');
+  }
+  p.outline(OUT); return p.canvas();
+}
   function royalTower() {   // 4모서리 망루
     const p = new Px(34, 66);
     const SL = '#dcd6e8', ST = '#b6b0c6', SD = '#7d7890', GOLD = '#e8c060', RF = '#5a6cae', RFL = '#7f92d0';
@@ -10144,7 +10161,7 @@ function royalCapital() {
   for (const [tx, ty, w] of [[40, 3, 4], [40, 61, 4]]) obj(P.rgate, tx, ty, w, []);
   // 동·서 성벽 문은 성벽(2칸 두께)을 따라 세로로 긴 문루 — 통로(y32·33)만 열어 둠
   const sideFoot = [[0, -5], [1, -5], [0, -4], [1, -4], [0, -1], [1, -1], [0, 0], [1, 0]];
-  obj(P.rgateS, 2, 35, 2, sideFoot); obj(P.rgateS2, 80, 35, 2, sideFoot);
+  obj(P.rgateS, 2, 35, 2, sideFoot, { flat: 1 }); obj(P.rgateS2, 80, 35, 2, sideFoot, { flat: 1 });
   // 중앙 왕성(4첨탑)
   obj(P.castle, 38, 25, 8, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1], [5, -1], [6, -1], [7, -1]], { sc: 1.75 });
   m.objs.push({ img: P.rplaza, x: 42 * T, y: 28 * T + 122, flat: 1 });
