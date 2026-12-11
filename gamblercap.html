@@ -19540,24 +19540,37 @@ function sell(ids) {
   if (n) { s.gold += g; sfx('coin'); emit('save'); }
   return { ok: n > 0, g, n };
 }
-// 등급 이하 일괄 판매 · 전체 판매: 장착품·성물/사제복·잠금·더 좋은 장비는 건드리지 않아요
-function sellList(maxRar) {
-  const s = G.save;
+// 일괄 판매 목록: 잠금·장착 중·사제복·더 좋은 장비는 절대 넣지 않아요.
+// 성유물(relic·holy)·룬(rune)은 opt.rare(또는 저장된 opt.sellRare)를 켜야 포함돼요.
+const RARE_SELL = { relic: 1, holy: 1, rune: 1 };
+function sellList(maxRar, opt) {
+  const s = G.save, oh = !!(opt === true || (opt && opt.rare) || (s.opt && s.opt.sellRare));
+  const eqd = {}; for (const k in (s.eq || {})) { const e = s.eq[k]; if (e && e.id != null) eqd[e.id] = 1; }
   return s.bag.filter(it => {
-    if (!it || it.lock || it.s === 'relic' || it.s === 'vest' || it.s === 'holy' || it.s === 'rune') return false;   // 성물·사제복·성유물·룬은 팔지 않아요
+    if (!it || it.lock || it.s === 'vest') return false;      // 잠금·사제복은 언제나 제외
+    if (eqd[it.id]) return false;                             // 장착 중(안전장치)
+    const rare = !!RARE_SELL[it.s];
+    if (rare && !oh) return false;                            // 성유물·룬은 옵션을 켜야 팔아요
     if (maxRar != null && (it.r | 0) > maxRar) return false;
-    try { if (better(it)) return false; } catch (e) { }
+    if (!rare) { try { if (better(it)) return false; } catch (e) { } }
     return true;
   });
 }
-function sellBulk(maxRar) {
-  const s = G.save, all = sellList(maxRar);
+function sellBulk(maxRar, opt) {
+  const s = G.save, all = sellList(maxRar, opt);
   const ids = all.map(it => it.id);
-  const holy = all.filter(it => it.s === 'holy' || it.s === 'rune').length, leg = all.filter(it => (it.r | 0) >= 4).length;
+  const holy = all.filter(it => RARE_SELL[it.s]).length, leg = all.filter(it => (it.r | 0) >= 4).length;
   const up = all.filter(it => { try { return !!better(it); } catch (e) { return false; } }).length;
   const r = sell(ids);
   return Object.assign(r, { holy, leg, up, picked: all.length });
 }
+// 성유물·룬만 골라 일괄 판매 (잠금·장착 중은 제외)
+function sellRare() {
+  const s = G.save, list = sellList(null, { rare: true }).filter(it => RARE_SELL[it.s]);
+  const r = sell(list.map(it => it.id));
+  return Object.assign(r, { picked: list.length });
+}
+function sellRareList() { return sellList(null, { rare: true }).filter(it => RARE_SELL[it.s]); }
 function enhance(ref) {
   const s = G.save, it = ref.slot ? s.eq[ref.slot] : s.bag.find(x => x.id === ref.id);
   if (!it) return { ok: 0, why: '장비가 없어요' };
@@ -20862,7 +20875,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { GAMDBG: { b: gamB, conv: gamConv, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { sellRare, sellRareList, GAMDBG: { b: gamB, conv: gamConv, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -32400,7 +32413,7 @@ function gamRoulette(X, Y, rx, ry, rot, a) {   // 16분할 네온 카지노 룰�
   const N = 16, cols = ['#ff3d7f', '#22e0d0', '#1a1030', '#7a4ad0'];
   for (let i = 0; i < N; i++) {
     const t0 = rot + i * 6.2832 / N, t1 = t0 + 6.2832 / N;
-    ctx.globalAlpha = a * (i % 2 ? 0.3 : 0.17); ctx.fillStyle = cols[i % 4];
+    ctx.globalAlpha = a * (i % 2 ? 0.2 : 0.1); ctx.fillStyle = cols[i % 4];
     ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(t0) * rx, Y + Math.sin(t0) * ry); ctx.lineTo(X + Math.cos(t1) * rx, Y + Math.sin(t1) * ry); ctx.closePath(); ctx.fill();
   }
   ctx.globalAlpha = a * 0.55; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 0.6;
@@ -32423,7 +32436,7 @@ function gamXSlash(X, Y, len, wid, col, core, a, T) {   // 짝패 스타일 대�
     for (let i = 0; i <= 12; i++) { const f = i / 12; pts.push([X + dx * (f - 0.5) * len, Y + dy * (f - 0.5) * len * 0.66 + Math.sin(f * Math.PI) * 3.2 * sg]); }
     const pulse = 0.72 + 0.28 * Math.abs(Math.sin(T * 6 + sg));
     FXQ.band(pts, f => wid * Math.pow(Math.sin(Math.PI * f), 0.7) * pulse,
-      [[3.0, col, a * 0.3], [1.5, FXQ.lt(col, 0.35), a * 0.62], [0.55, core, a * 0.95], [0.16, '#ffffff', a]]);
+      [[3.2, col, a * 0.34], [1.7, FXQ.lt(col, 0.3), a * 0.7], [0.7, core, a * 0.72], [0.18, '#ffffff', a * 0.9]]);
     for (const f of [0, 1]) {
       const p = pts[f ? 12 : 0];
       FXQ.star(p[0], p[1], 6 + 2 * pulse, { a: a * 0.85, c1: core, c2: col, n: 4, rot: T * 2.2 });
@@ -32455,17 +32468,17 @@ function gamHandV3(n, X, Y, T, fade) {
       const a = T * 1.85 + i * 1.2566, rr = rz * 0.84;
       const dx = Math.cos(a) * rr, dy = Math.sin(a) * rr * 0.56, hz = 9 + Math.sin(T * 4.2 + i * 1.3) * 3.4;
       const sc2 = (ult ? 1.28 : 1.08) * (0.92 + 0.1 * Math.sin(T * 3 + i));
-      ctx.globalAlpha = fade * 0.3; FXQ.glow(X + dx, Y + dy - hz, 8 * sc2, i % 2 ? '#ffd166' : '#7fe0b0', fade * 0.5);
+      ctx.globalAlpha = fade * 0.3; FXQ.glow(X + dx, Y + dy - hz, 8 * sc2, i % 2 ? '#ffd166' : '#7fe0b0', fade * 0.5); ctx.globalAlpha = fade;
       gamDieS(X + dx, Y + dy - hz, (cards[i] || 6), sc2, T * 2.6 + i * 0.7, i % 2 ? 0 : 1);
     }
     // 하늘에서 떨어지는 황금 주사위 기둥 + 낙뢰
-    const cols = ult ? 4 : 3;
+    const cols = ult ? 4 : 2, spread = [0.62, -0.62, 1.02, -1.02];
     for (let j = 0; j < cols; j++) {
-      const ox = (j - (cols - 1) / 2) * rad * (ult ? 0.46 : 0.52);
-      const ph = (T * 1.3 + j * 0.31) % 1, top = Y - (ult ? 118 : 96), bot = Y - 1;
+      const ox = spread[j] * rad;
+      const ph = (T * 1.3 + j * 0.31) % 1, top = Y - (ult ? 104 : 86), bot = Y - 3;
       const sway = Math.sin(T * 3 + j * 1.7) * 2;
-      FXQ.band([[X + ox + sway, top], [X + ox, bot]], f => (ult ? 3.6 : 3.0) * (1 - f * 0.65),
-        [[6, 'rgba(255,242,176,.18)', fade * 0.45], [2.6, '#ffd166', fade * 0.7], [0.9, '#ffffff', fade * 0.9]]);
+      FXQ.band([[X + ox + sway, top], [X + ox, bot]], f => (ult ? 3.2 : 2.7) * (1 - f * 0.65),
+        [[6, 'rgba(255,242,176,.12)', fade * 0.4], [2.4, '#ffd166', fade * 0.62], [0.8, '#ffffff', fade * 0.8]]);
       if (j % 2 === 0) FXQ.bolt(X + ox + (j ? 7 : -7) + sway, top - 6, X + ox, bot, 3 + j + Math.floor(T * 7), 7, '#fff2b0', fade * 0.7, 1.6, 9);
       gamDieS(X + ox + sway, top + (bot - top) * ph, 6, ult ? 1.65 : 1.38, T * 5 + j * 1.1, 0);
       if (ph > 0.82) { const kk = (ph - 0.82) / 0.18; FXQ.ring(X + ox, Y - 1, 14 * kk + 4, (14 * kk + 4) * 0.5, '#fff2b0', 1.2, fade * (1 - kk) * 0.9); }
@@ -32493,10 +32506,10 @@ function gamHandV3(n, X, Y, T, fade) {
     for (let i = 0; i < N; i++) {
       const c = cards[i] || { v: 'A', s: '♠' };
       const a0 = -1.25 + (i / Math.max(1, N - 1)) * 2.5;
-      const rr = rad * (0.62 + 0.34 * rise), lift = 14 + rise * (24 + (i % 2) * 6);
+      const rr = rad * (0.58 + 0.3 * rise), lift = 8 + rise * (16 + (i % 2) * 5);
       const px = X + Math.cos(a0) * rr, py = Y - lift - Math.sin(a0) * rr * 0.45 + Math.sin(T * 4.4 + i * 1.6) * 2.2;
-      const sc2 = (ult ? 1.72 : 1.45) + 0.14 * rise;
-      ctx.globalAlpha = fade * 0.28; FXQ.glow(px, py, 10 * sc2 * 0.5, i % 2 ? '#ff8ad0' : '#7fe0ff', fade * 0.45);
+      const sc2 = (ult ? 1.58 : 1.32) + 0.12 * rise;
+      ctx.globalAlpha = fade * 0.28; FXQ.glow(px, py, 10 * sc2 * 0.5, i % 2 ? '#ff8ad0' : '#7fe0ff', fade * 0.45); ctx.globalAlpha = fade;
       gamCardS(px, py, c, sc2, Math.sin(T * 2.0 + i * 1.5) * 0.26);
     }
     // 네온 문양 파편(정적)
@@ -32515,13 +32528,13 @@ function gamHandV3(n, X, Y, T, fade) {
     FXQ.ticks(X, Y, rz * 0.88, rz * 0.49, 10, T * 0.4, 5, '#ff8a9a', fade * 0.6, 1.1);
     FXQ.runes(X, Y, rz * 0.74, rz * 0.42, 10, -T * 0.7, 21, '#ffd166', fade * 0.5);
     // 진홍·백금 대형 X 발도 참격
-    gamXSlash(X, Y - 14, rad * (ult ? 2.6 : 2.2), ult ? 7.4 : 5.8, '#ff2a4a', '#f2f8ff', fade, T);
+    gamXSlash(X, Y - 12, rad * (ult ? 2.0 : 1.7), ult ? 6.2 : 5.0, '#ff1f42', '#ffe9f0', fade, T);
     // 대형 1·3·8광 화투 패 회전
     for (let i = 0; i < Math.max(2, cards.length); i++) {
       const c = cards[i] || { k: '8광' };
       const a = T * 1.15 + i * 2.0944, px = X + Math.cos(a) * rad * 0.66, py = Y - 26 + Math.sin(a) * rad * 0.38 + Math.sin(T * 3.4 + i) * 2.5;
-      const sc2 = (ult ? 1.72 : 1.42) * (0.94 + 0.08 * Math.sin(T * 2.6 + i));
-      ctx.globalAlpha = fade * 0.3; FXQ.glow(px, py, 11 * sc2 * 0.5, i % 2 ? '#ff8a9a' : '#ffd166', fade * 0.5);
+      const sc2 = (ult ? 1.6 : 1.34) * (0.94 + 0.08 * Math.sin(T * 2.6 + i));
+      ctx.globalAlpha = fade * 0.3; FXQ.glow(px, py, 11 * sc2 * 0.5, i % 2 ? '#ff8a9a' : '#ffd166', fade * 0.5); ctx.globalAlpha = fade;
       gamHwatuS(px, py, c, sc2, Math.sin(T * 1.8 + i * 1.2) * 0.22);
     }
     // 흩날리는 벚꽃잎 · 먹물 비산
@@ -32538,7 +32551,7 @@ function gamBannerDraw(n) {
   const H = n.hand; if (!H) return;
   const T2 = n.t, fade = Math.min(1, T2 / 0.14) * Math.min(1, Math.max(0, (n.life - T2) / 0.24)); if (fade <= 0) return;
   const pop = Math.min(1, (T2 - 0.06) / 0.16), rise = (1 - pop) * 8;
-  const bx = n.x, by = n.y - 54 - rise;
+  const bx = n.x, by = n.y - 68 - rise;
   const kind = H.kind, cards = H.cards || [];
   const cw = kind === 'tat' ? 16 : kind === 'poker' ? 13 : 15, ch = kind === 'tat' ? 22 : kind === 'poker' ? 18 : 15;
   const gap = kind === 'poker' ? 1.6 : 2.2;
@@ -32553,7 +32566,7 @@ function gamBannerDraw(n) {
   GF(bx - 0.7, by + HH / 2 + 1, 1.4, 4, '#ffd166');
   gamLabel(H.label, bx, by - HH / 2 + 5.6, H.col || '#fff2b0');
   const x0 = bx - tw / 2, cy2 = by + 5;
-  if (kind === 'dice') { for (let i = 0; i < cards.length; i++) gamDie(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], T2, i === cards.length - 1 && H.grade >= 7, 1); }
+  if (kind === 'dice') { for (let i = 0; i < cards.length; i++) gamDie(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], T2, i === cards.length - 1 && H.grade >= 7, 1, i % 2 ? 1 : 0); }
   else if (kind === 'poker') { for (let i = 0; i < cards.length; i++) gamCard(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], 1); }
   else { for (let i = 0; i < cards.length; i++) gamHwatu(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], 1); }
   ctx.restore();
@@ -35105,7 +35118,7 @@ function sbApplyCloud(R, quiet) {
     try { if (live && safe) begin(live); else toTitle(); } catch (e) { try { toTitle(); } catch (e2) {} }
   }
   refreshSaveBadge();
-  if (!quiet) { try { toast(`☁️ 폰·다른 기기 기록을 합쳤어요${cur ? ` · <b>${esc(cur.name)}</b> Lv${cur.lvl}` : ''}`, 3600); } catch (e) {} }
+  if (!quiet) syncToast(`☁️ 폰·다른 기기 기록을 합쳤어요${cur ? ` · <b>${esc(cur.name)}</b> Lv${cur.lvl}` : ''}`);
 }
 // 던전 한복판에서 다른 기기 기록이 더 앞서 있으면, 마을로 돌아올 때 적용해요(하던 판을 끊지 않게)
 function sbFlushPending() {
@@ -35194,6 +35207,16 @@ async function sbSyncNow() {
   return done;
 }
 
+// 기기 동기화 알림: 켜고 끄기(기기에 저장) · 켜져 있어도 5분에 한 번만, 3초 뒤 사라져요
+const SYNC_NK = 'manaDungeon.syncNotice';
+let syncToastAt = 0;
+function syncNoticeOn() { try { const v = localStorage.getItem(SYNC_NK); return v === null ? true : v !== '0'; } catch (e) { return true; } }
+function setSyncNotice(on) { try { localStorage.setItem(SYNC_NK, on ? '1' : '0'); } catch (e) {} syncToastAt = 0; try { refreshSaveBadge(); } catch (e) {} return syncNoticeOn(); }
+function syncToast(msg) {
+  if (!syncNoticeOn()) return;
+  const now = Date.now(); if (now - syncToastAt < 300000) return;
+  syncToastAt = now; try { toast(msg, 3000); } catch (e) {}
+}
 function sbWhen(t) {
   if (!t) return '';
   const d = new Date(t), now = new Date();
@@ -35210,6 +35233,7 @@ function authBarHTML() {
   return `<div class="sbar"><button class="btn sb-login" data-sb="in">☁️ 로그인 · 회원가입<small>기록을 클라우드에 영구 저장해요</small></button></div>`;
 }
 function saveBadgeHTML() {
+  if (!syncNoticeOn()) return authBarHTML();   // 알림을 끄면 상태 배지는 숨기고 로그인 줄만 남겨요
   const cls = srvState === true ? 'ok' : srvState === false ? 'off' : '';
   const when = sbWhen(sbLastOk);
   const txt = srvState === true ? `☁️ 클라우드 저장 연결됨${when ? ` · ${when} 동기화` : ''} · 기기에도 저장돼요`
@@ -37011,6 +37035,20 @@ function wbDoSell(list, mode) {
   const names = risky.slice(0, 3).map(it => `<b style="color:${IT.color(it)}">${esc(IT.name(it))}</b>`).join(', ') + (risky.length > 3 ? ` 외 ${risky.length - 3}개` : '');
   dlg({ who: '🪙 정말 팔까요?', text: `${mode === 'all' ? '가방의 장비를 전부' : `${IT.RAR[Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : s.opt.sellRar))].n} 이하 장비 ${list.length}개를`} 팔면 <b class="gold">+${gold.toLocaleString()}골드</b>를 받아요.<br><span class="muted">귀한 장비가 섞여 있어요: ${names}</span>`, btns: [{ t: `팔기 · 🪙 +${gold.toLocaleString()}`, pri: 1, cb: go }, { t: '그만두기' }] });
 }
+// 성유물·룬만 일괄 판매 — 장착·잠금은 목록에 들어오지 않아요
+function wbDoSellRare() {
+  const s = G.save, list = GM.sellRareList ? GM.sellRareList() : [];
+  if (!list.length) { toast('팔 성유물·룬이 없어요', 1400); return; }
+  const gold = list.reduce((a, it) => a + IT.sellPrice(it), 0);
+  const go = () => {
+    const r = GM.sellRare();
+    if (r.ok) toast(`🪙 성유물·룬 ${r.n}개를 팔아 <b class="gold">+${r.g.toLocaleString()}골드</b>`, 2400);
+    else toast('팔 성유물·룬이 없어요', 1400);
+    pick2 = null; shopLine = '귀한 것도 과감하게 정리하는군!'; store.save(); renderShop();
+  };
+  const names = list.slice(0, 4).map(it => `<b style="color:${IT.color(it)}">${esc(IT.name(it))}</b>`).join(', ') + (list.length > 4 ? ` 외 ${list.length - 4}개` : '');
+  dlg({ who: '🔮 성유물·룬을 팔까요?', text: `성유물·룬 <b>${list.length}개</b>를 팔면 <b class="gold">+${gold.toLocaleString()}골드</b>를 받아요.<br><span class="muted">${names}<br>장착 중이거나 잠근 것은 팔리지 않아요.</span>`, btns: [{ t: `팔기 · 🪙 +${gold.toLocaleString()}`, pri: 1, cb: go }, { t: '그만두기' }] });
+}
 function renderShop() {
   const s = G.save, sh = GM.shop();
   let h = `<div class="ph"><img class="npc" src="${face('pipo', 0)}" alt=""><b>피포의 노점</b><span class="gch">🪙 <b>${s.gold}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
@@ -37029,15 +37067,19 @@ function renderShop() {
     h += `<div class="lab2">장비 <small>· 던전에 다녀오면 새 물건이 들어와요</small></div>`;    h += sh.items.length ? `<div class="slist">${sh.items.map((it, i) => `<button class="srow${pick2 && pick2.from === 'shop' && pick2.i === i ? ' sel' : ''}" data-buy="${i}" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><small>${IT.RAR[it.r].n} ${IT.SLOT_N[it.s]} · Lv ${it.L} · ${IT.lines(it)[0]}</small></div><em class="${s.gold >= IT.price(it) ? '' : 'no'}">🪙 ${IT.price(it)}</em>${better(it) ? '<i class="bt">▲</i>' : ''}</button>`).join('')}</div>` : '<div class="note">다 팔렸어요! 던전에 다녀오면 새 물건이 들어와요.</div>';
   } else {
     const mx = Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)));
+    const oh = !!(s.opt && s.opt.sellRare);
     const list = GM.sellList(mx), gold = list.reduce((a, it) => a + IT.sellPrice(it), 0);
     const allList = GM.sellList(null), allGold = allList.reduce((a, it) => a + IT.sellPrice(it), 0);
+    const rare = GM.sellRareList ? GM.sellRareList() : [], rareGold = rare.reduce((a, it) => a + IT.sellPrice(it), 0);
     h += `<div class="lab2">팔 등급 <small>· 이 등급 이하만 골라 팔아요</small></div>
       <div class="sellrar">${IT.RAR.map((R2, i) => `<button class="btn sm${i === mx ? ' pri' : ''}" data-sellrar="${i}">${R2.n}${i === 4 ? '까지' : ' 이하'}</button>`).join('')}</div>
+      <button class="btn sm sellrare${oh ? ' pri' : ''}" data-sellrare="1">${oh ? '✅' : '⬜'} 성유물·룬도 일괄 판매에 포함 <small>(${rare.length}개 · 🪙 +${rareGold.toLocaleString()})</small></button>
       <div class="sellrow">
         <button class="btn sellall" data-sellbulk="1"${list.length ? '' : ' disabled'}>${IT.RAR[mx].n}${mx === 4 ? '까지' : ' 이하'} ${list.length}개 팔기 · 🪙 +${gold.toLocaleString()}</button>
         <button class="btn sellall all" data-sellall="1"${allList.length ? '' : ' disabled'}>전체 판매 ${allList.length}개 · 🪙 +${allGold.toLocaleString()}</button>
       </div>
-      <div class="muted" style="font-size:10.5px;line-height:1.4;margin:-2px 0 8px">장착 중인 장비·지금보다 좋은 장비·성물·사제복·성유물·룬·잠금 장비는 팔지 않아요 · 전설이 섞이면 한 번 더 물어봐요</div>`;
+      <div class="sellrow"><button class="btn sellholy" data-sellrareall="1"${rare.length ? '' : ' disabled'}>🔮 성유물·룬만 일괄 판매 ${rare.length}개 · 🪙 +${rareGold.toLocaleString()}</button></div>
+      <div class="muted" style="font-size:10.5px;line-height:1.4;margin:-2px 0 8px">장착 중인 장비·룬·성유물·잠금 장비·지금보다 좋은 장비는 절대 팔지 않아요 · 성유물·룬은 위 옵션을 켜야 포함돼요 · 전설이 섞이면 한 번 더 물어봐요</div>`;
     h += s.bag.length ? grid(true) : '<div class="note">가방이 비어 있어요. 던전 상자에서 장비를 모아 와요!</div>';
   }
   h += `<div class="detail">${shopDetail()}</div>`;
@@ -37072,6 +37114,8 @@ $('#panel').addEventListener('click', e => {
   if (d.dobuy != null) { const r = GM.buy(+d.dobuy); if (r.ok) { toast(`🛒 <b style="color:${IT.color(r.it)}">${esc(IT.name(r.it))}</b>를 샀어요! 가방에 넣었어요`, 2000); shopLine = '거래 고마워! 바로 껴 봐, 가방에 들어 있어.'; pick2 = { from: 'bag', id: r.it.id }; } else toast(r.why); store.save(); rer(); return; }
   if (d.sell) { const r = GM.sell(+d.sell); if (r.ok) { toast(`🪙 +${r.g}골드`, 1200); shopLine = '좋아, 잘 받았어!'; } pick2 = null; store.save(); rer(); return; }
   if (d.sellrar != null) { s.opt.sellRar = Math.max(0, Math.min(4, +d.sellrar | 0)); store.save(); rer(); return; }
+  if (d.sellrare) { s.opt.sellRare = s.opt.sellRare ? 0 : 1; AU.sfx('ui'); store.save(); rer(); return; }
+  if (d.sellrareall) { wbDoSellRare(); return; }
   if (d.sellbulk) { wbDoSell(GM.sellList(Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)))), 'grade'); return; }
   if (d.sellall) { wbDoSell(GM.sellList(null), 'all'); return; }
 });
@@ -37583,6 +37627,7 @@ function openMenu() {
   <button class="btn${GM.wbInfo().open ? ' hot' : ''}" data-m="wb">${G.wb ? '🌌 월드보스 진행 중' : `🌌 월드보스${GM.wbInfo().open ? ' · 열림' : ' · ' + GM.wbCLK(GM.wbInfo().nextIn)}`}</button>
   <button class="btn" data-m="rank">🏆 랭킹</button>
   <button class="btn" data-m="qr">📱 QR로 친구 부르기</button>
+  <button class="btn" data-m="syncnotice">🔔 기기 동기화 알림: ${syncNoticeOn() ? '켜짐' : '꺼짐'}</button>
   <button class="btn" data-m="backup">💾 저장 백업/복구</button>
   <button class="btn" data-m="help">🎮 조작·성장 안내</button>
   <button class="btn" data-m="title">🏠 처음 화면 (저장돼요)</button></div>`;
@@ -37593,6 +37638,7 @@ function openMenu() {
     if (m === 'sfx') { o.sound = o.sound ? 0 : 1; AU.setOpt({ sfx: o.sound }); }
     if (m === 'music') { o.music = o.music ? 0 : 1; AU.setOpt({ music: o.music }); }
     if (b.dataset.rng) { o.rng = Number(b.dataset.rng) || 1; store.save(); toast(`🎯 원거리 사거리 <b>${GM.rngName()}</b> (${Math.round(o.rng * 100)}%)`, 1600); openMenu(); return; }
+    if (m === 'syncnotice') { const on = setSyncNotice(!syncNoticeOn()); toast(on ? '🔔 기기 동기화 알림을 켰어요' : '🔕 기기 동기화 알림을 껐어요 · 다시 뜨지 않아요', 2000); openMenu(); return; }
     if (m === 'help') { closePanel(); help(); return; }
     if (m === 'rank') { closePanel(); openRank(); return; }
     if (m === 'qr') { closePanel(); openInvite(); return; }
@@ -38531,7 +38577,7 @@ setInterval(() => {
   if (!G.map || G.map.kind !== 'village' || panel) return;
   if (Date.now() - (GIFT.mailAt || 0) > 60000) gPull(0).then(() => { if (panel === 'gift') renderGift(); });
 }, 20000);
-window.__rpg = { skIcon: id => icon(id), onEvents, updParty, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
+window.__rpg = { skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
