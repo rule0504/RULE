@@ -16141,17 +16141,13 @@ const GAM_CAST = {
     G.shots.push({ k: 'gbullet', own: 'p', heavy: heavy ? 1 : 0, x: mx, y: my, z: 13,
       vx: c * (heavy ? 575 : 650), vy: sn * (heavy ? 575 : 650), spd: heavy ? 575 : 650, dmg, life: heavy ? 0.74 : 0.6, r: heavy ? 7 : 4.2,
       el: '도박', src: 'deagle', rec, col: [GAMC.gold, '#fff2b0', '#ffffff'], pierceLeft: heavy ? 2 : 1, critPlus: crit, tg, home: heavy ? 2.2 : 1.6 });
-    // ── 총구: 화염 원뿔 + 백색 섬광 링 + 화약 연기 + 튕겨 나오는 탄피 ──
+    // ── 총구: 화염 원뿔 + 백색 섬광 + 화약 연기 + 튕겨 나오는 탄피 ──
     const fm = heavy ? 1.6 : 1;
-    for (let i = 0; i < (heavy ? 10 : 6); i++) {
-      const a2 = ang + (rnd() - 0.5) * (heavy ? 0.95 : 0.6), v2 = (heavy ? 150 : 110) * (0.5 + rnd());
-      G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: mx, y: my, z: 13, vx: Math.cos(a2) * v2, vy: Math.sin(a2) * v2 * 0.65, vz: 8 + rnd() * 14, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.12 + rnd() * 0.1, g: 0, sz: 1.2 * fm });
+    for (let i = 0; i < (heavy ? 12 : 7); i++) {
+      const a2 = ang + (rnd() - 0.5) * (heavy ? 0.8 : 0.55), v2 = (heavy ? 170 : 120) * (0.4 + rnd() * 0.9);
+      G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: mx, y: my, z: 13, vx: Math.cos(a2) * v2, vy: Math.sin(a2) * v2 * 0.6, vz: 6 + rnd() * 12, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.1 + rnd() * 0.09, g: 0, sz: 1.1 * fm });
     }
-    G.rings.push({ x: mx, y: my, t: 0, life: heavy ? 0.22 : 0.14, rad: heavy ? 17 : 9, col: GAMC.gold2 });
-    if (heavy) {
-      G.rings.push({ x: mx, y: my, t: 0.02, life: 0.18, rad: 25, col: GAMC.red });
-      G.rings.push({ x: mx, y: my, t: 0.04, life: 0.14, rad: 9, col: '#ffffff' });
-    }
+    G.fx.push({ star: 1, x: mx, y: my, z: 13, vx: 0, vy: 0, vz: 0, col: '#ffffff', t: 0, life: 0.07, g: 0, sz: heavy ? 2.8 : 2.1 });   // 총구 섬광 한 점
     for (let i = 0; i < 2; i++) G.fx.push({ dust: 1, x: mx + c * (4 + i * 5), y: my + sn * (4 + i * 5), z: 13 + i * 3, vx: c * (26 + i * 12) + (rnd() - 0.5) * 10, vy: sn * (26 + i * 12) + (rnd() - 0.5) * 8, vz: 10 + i * 6, col: i ? 'rgba(214,200,170,.32)' : 'rgba(255,236,196,.4)', t: 0, life: 0.3 + i * 0.14, g: 0, sz: heavy ? 2.6 : 2 });   // 화약 연기
     G.fx.push({ star: 0, x: mx - c * 2, y: my - sn * 2, z: 14, vx: -sn * (heavy ? 46 : 38) - c * 16, vy: c * (heavy ? 46 : 38) - sn * 16, vz: 30, col: '#e8b84a', t: 0, life: 0.42, g: 1, sz: 1.2 });   // 탄피
     G.flash = { x: p.x + c * (heavy ? 22 : 15), y: p.y - 12 + sn * (heavy ? 22 : 15), t: heavy ? 0.13 : 0.1, r: heavy ? 34 : 26 };
@@ -33869,24 +33865,26 @@ function drawShot(s, t) {
       F(X - c * tail * f - 0.6 + Math.sin(t * 30 + i) * 0.9, Y - sn * tail * f - 0.6 + Math.cos(t * 26 + i) * 0.9, hv ? 1.5 : 1.1, hv ? 1.5 : 1.1, i < 2 ? '#fff6c8' : (hv ? '#e8404f' : '#ffd166'));
     }
     ctx.globalAlpha = 1;
-    // 탄두: 진행 방향으로 뾰족한 탄환(외곽 → 몸통 → 하이라이트 → 백색 탄심 → 끝 불꽃)
+    // 탄두: 진행 방향으로 뾰족한 탄환(외곽 → 몸통 → 윗면 하이라이트 → 백색 탄심 → 끝 불꽃)
     ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
-    const L2 = hv ? 6.2 : 4.4, Hh = hv ? 2.9 : 1.7;
-    ctx.fillStyle = hv ? '#7a0f18' : '#8a6a10';
-    ctx.beginPath(); ctx.moveTo(L2 + (hv ? 3.2 : 2.2), 0); ctx.lineTo(L2 * 0.34, -Hh - 0.9); ctx.lineTo(-L2, -Hh); ctx.lineTo(-L2, Hh); ctx.lineTo(L2 * 0.34, Hh + 0.9); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = hv ? '#e8404f' : '#ffd166';
-    ctx.beginPath(); ctx.moveTo(L2 + (hv ? 2.1 : 1.4), 0); ctx.lineTo(L2 * 0.32, -Hh); ctx.lineTo(-L2 + 0.8, -Hh + 0.45); ctx.lineTo(-L2 + 0.8, Hh - 0.45); ctx.lineTo(L2 * 0.32, Hh); ctx.closePath(); ctx.fill();
+    const Lb = hv ? 4.6 : 3.4, nose = hv ? 4.6 : 3.0, Hb = hv ? 2.1 : 1.4;
+    const body = (sh, col) => {
+      ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(-Lb, -Hb * sh); ctx.lineTo(Lb, -Hb * sh); ctx.lineTo(Lb + nose, 0); ctx.lineTo(Lb, Hb * sh); ctx.lineTo(-Lb, Hb * sh); ctx.closePath(); ctx.fill();
+    };
+    body(1, hv ? '#5a0a12' : '#6a4a08');
+    body(0.72, hv ? '#e8404f' : '#ffd166');
     ctx.fillStyle = hv ? '#ffd166' : '#fff2b0';
-    ctx.fillRect(-L2 + 1.2, -Hh + 0.15, L2 * 0.95, Math.max(0.7, Hh * 0.5));
+    ctx.fillRect(-Lb + 0.5, -Hb * 0.62, Lb * 1.5, Math.max(0.6, Hb * 0.42));
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(L2 * 0.08, -Math.max(0.55, Hh * 0.4), L2 * 0.5, Math.max(1.1, Hh * 0.8));
+    ctx.fillRect(Lb * 0.15, -Hb * 0.38, Lb * 0.85 + nose * 0.3, Math.max(1, Hb * 0.76));
     ctx.fillStyle = hv ? '#fff2b0' : '#ffffff';
-    ctx.fillRect(L2 + (hv ? 2.5 : 1.7), -0.45, hv ? 2 : 1.2, 0.9);
-    if (hv) { ctx.fillStyle = 'rgba(168,32,44,.9)'; ctx.fillRect(-L2 + 0.3, -Hh - 0.55, 1.1, Hh * 2 + 1.1); }
+    ctx.fillRect(Lb + nose * 0.6, -0.4, nose * 0.42, 0.8);
+    if (hv) { ctx.fillStyle = '#a8202c'; ctx.fillRect(-Lb + 0.2, -Hb, 0.9, Hb * 2); ctx.fillRect(Lb * 0.62, -Hb, 0.7, Hb * 2); }
     ctx.restore();
     if (hv) {   // 특수탄 표식: 탄두를 감싸 돌는 홍금 광환
-      ctx.globalAlpha = 0.6; FXQ.star(X, Y, 6.5 + Math.sin(t * 24) * 1.2, { a: 0.6, c1: '#ffffff', c2: '#e8404f', n: 4, rot: t * 9 });
-      ctx.globalAlpha = 0.4; FXQ.ring(X, Y, 8, 4.8, '#ffd166', 1.1, 0.4);
+      ctx.globalAlpha = 0.38; FXQ.star(X, Y, 5.4 + Math.sin(t * 24) * 0.9, { a: 0.38, c1: '#ffffff', c2: '#e8404f', n: 4, rot: t * 9 });
+      ctx.globalAlpha = 0.28; FXQ.ring(X, Y, 7.2, 4.2, '#ffd166', 1, 0.28);
     } else {
       ctx.globalAlpha = 0.45; FXQ.glow(X + c * 1.2, Y + sn * 1.2, 5, '#fff2b0', 0.4);
     }
