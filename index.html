@@ -10870,7 +10870,7 @@ function canLearn(id, atTeacher) {
   if (l >= s.max) return { ok: 0, why: '최고 레벨이에요' };
   // 이미 찍은 기술은 해금된 상태예요 — 전직·서품·교리·선행 기술이 바뀌어도 잠기지 않게 해요
   if (l > 0) { if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' }; return { ok: 1 }; }
-  const sc = s.war ? 'war' : s.pri ? 'pri' : s.bow ? 'bow' : s.rog ? 'rogue' : s.sum ? 'sum' : s.eng ? 'eng' : s.sha ? 'sha' : s.gam ? 'gam' : 'mage'; if (sc !== (G.save.cls || 'mage')) return { ok: 0, why: sc === 'war' ? '전사만 쓰는 기술이에요' : sc === 'pri' ? '사제만 쓰는 기술이에요' : sc === 'bow' ? '궁수만 쓰는 기술이에요' : sc === 'rogue' ? '도적만 쓰는 기술이에요' : sc === 'sum' ? '소환사만 쓰는 소환술이에요' : sc === 'eng' ? '공학자만 쓰는 기술이에요' : sc === 'sha' ? '주술사만 쓰는 주술이에요' : sc === 'gam' ? '도박사만 쓰는 수예요' : '마법사만 쓰는 마법이에요' };
+  const sc = s.war ? 'war' : s.pri ? 'pri' : s.bow ? 'bow' : s.rog ? 'rogue' : s.sum ? 'sum' : s.eng ? 'eng' : s.sha ? 'sha' : s.gam ? 'gam' : 'mage'; if (sc !== (G.save.cls || 'mage')) return { ok: 0, why: sc === 'war' ? '전사만 쓰는 기술이에요' : sc === 'pri' ? '사제만 쓰는 기술이에요' : sc === 'bow' ? '궁수만 쓰는 기술이에요' : sc === 'rogue' ? '도적만 쓰는 기술이에요' : sc === 'sum' ? '소환사만 쓰는 소환술이에요' : sc === 'eng' ? '공학자만 쓰는 기술이에요' : sc === 'sha' ? '주술사만 쓰는 주술이에요' : sc === 'gam' ? '도박사만 쓰는 기술이에요' : '마법사만 쓰는 마법이에요' };
   if (s.god && G.save.god !== s.god) return { ok: 0, why: `${D.GODS[s.god].ic} ${D.GODS[s.god].n}을 모시는 사제만 써요`, job: 1 };
   if (!l && s.prk && prk() < s.prk) return { ok: 0, why: `${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 전직)의 기술이에요 · 신전의 신상 앞에서 서품을 받아요`, job: 1 };
   if (!l && s.ft && fTier() < s.ft) return { ok: 0, why: `신앙 ${s.ft}단계가 필요해요 (지금 ${G.save.faith | 0}/${D.FAITH_T[s.ft - 1]})`, job: 1 };
@@ -37494,7 +37494,7 @@ function renderTree() {
   const on = $('#panel .tt.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 // 자원 이름 — 도박사는 마나 대신 칩을 써요
-const mpWord = () => isGam() ? '칩' : isPri() ? '신성력' : '마나';
+const mpWord = j => { const w = isGam() ? '칩' : isPri() ? '신성력' : '마나', fin = isGam() || isPri(); return j === 'ga' ? w + (fin ? '이' : '가') : j === 'wa' ? w + (fin ? '과' : '와') : w; };
 function detailHTML(id) {
   const s = SK[id], l = GM.lv(id), c = canL(id), mx = l >= s.max;
   const e = GM.eff(id), en = l && !mx ? GM.eff(id, l + 1) : null;
@@ -37521,7 +37521,7 @@ function detailHTML(id) {
   return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${skCol(id)}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
   <p>${s.d}</p>
   <div class="cmp">${e ? `<div><span>지금</span>${fmtE(e)}</div>` : ''}${first ? `<div class="nx"><span>배우면</span>${fmtE(first)}</div>` : ''}${en ? `<div class="nx"><span>강화하면</span>${fmtE(en)}</div>` : ''}${mx ? '<div><span>최고 강화!</span></div>' : ''}</div>
-  ${!s.passive && s.cost ? `<div class="hintline">강화할수록 세지지만 ${mpWord()}가 더 들어요 · 숙련도가 오르면 ${mpWord()}와 재사용 시간이 줄어요</div>` : ''}
+  ${!s.passive && s.cost ? `<div class="hintline">강화할수록 세지지만 ${mpWord('ga')} 더 들어요 · 숙련도가 오르면 ${mpWord('wa')} 재사용 시간이 줄어요</div>` : ''}
   ${prof}${reqs ? `<ul class="req">${reqs}</ul>` : ''}${why ? `<div class="why">${why}</div>` : ''}<div class="dbtns">${btns}</div>`;
 }
 function drawLines() {}
