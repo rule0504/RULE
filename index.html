@@ -11155,8 +11155,11 @@ function bigBoom(x, y, rad, dmg, el, col, src, rec, o) {
 function ultFx(id, col) { const p = G.p;
   // 도박사 족보 기술: 이름은 머리 위 족보 배너가 대신 보여줘요(글씨 겹침 0)
   if (id === 'yacht' || id === 'royal' || id === 'seotda' || id === 'heavenyacht' || id === 'arcanaroyal' || id === 'gwang38') {
-    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.45, rad: 30, col }); G.rings.push({ x: p.x, y: p.y, t: 0.05, life: 0.3, rad: 18, col: '#fff2b0' });
-    burst(p.x, p.y, 5, col, 18, 70, 0.5); G.flash = { x: p.x, y: p.y, t: 0.2, r: 46 }; return;
+    const uc = id === 'yacht' || id === 'heavenyacht' ? '#7fe0b0' : id === 'royal' || id === 'arcanaroyal' ? '#ff5a9a' : '#ff5a64';
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.45, rad: 30, col }); G.rings.push({ x: p.x, y: p.y, t: 0.05, life: 0.32, rad: 20, col: uc });
+    G.rings.push({ x: p.x, y: p.y, t: 0.1, life: 0.26, rad: 12, col: '#fff2b0' });
+    burst(p.x, p.y, 5, col, 26, 90, 0.55); burst(p.x, p.y, 8, uc, 14, 60, 0.45);
+    G.flash = { x: p.x, y: p.y, t: 0.2, r: 52 }; return;
   }
   if (id === 'starfall') {   // 유성우: 색종이 같은 사각 파티클 대신 별빛 성좌가 감싸고 ✦가 솟아올라요
     G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.55, rad: 44, col: '#9ab8ff' });
@@ -16065,6 +16068,17 @@ const GAM_CAST = {
     G.rings.push({ x: p.x + c * 12, y: p.y - 12 + sn * 12, t: 0, life: 0.14, rad: 9, col: GAMC.gold2 });
     G.fx.push({ star: 1, x: p.x + c * 6, y: p.y - 10 + sn * 6, z: 12, vx: -sn * 30, vy: c * 30, vz: 26, col: '#ffd166', t: 0, life: 0.34, g: 1, sz: 1.1 });   // 탄피
     G.flash = { x: p.x + c * 14, y: p.y - 12 + sn * 14, t: 0.1, r: 26 };
+    if (p.gamAm <= 1) {   // 7·8발째: 황금 관통빔 + 머즐 블래스트
+      const mx = p.x + c * 12, my = p.y - 12 + sn * 12, L = 118;
+      G.beams.push({ k: 'fslash', gold: 1, x0: mx, y0: my, x1: mx + c * L, y1: my + sn * L, t: 0, life: 0.2, w: 3.4 });
+      G.beams.push({ x0: mx, y0: my, x1: mx + c * L * 1.3, y1: my + sn * L * 1.3, t: 0, life: 0.26, col: '#ffd166', w: 1.5 });
+      G.rings.push({ x: mx, y: my, t: 0, life: 0.2, rad: 15, col: '#fff2b0' });
+      G.rings.push({ x: mx, y: my, t: 0.03, life: 0.16, rad: 8, col: '#ffffff' });
+      for (let i = 0; i < 12; i++) { const a2 = ang + (rnd() - 0.5) * 1.5, v2 = 90 + rnd() * 170; G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: mx, y: my, z: 13, vx: Math.cos(a2) * v2, vy: Math.sin(a2) * v2 * 0.7, vz: 30 + rnd() * 40, col: i % 2 ? '#ffd166' : '#fff2b0', t: 0, life: 0.3 + rnd() * 0.2, g: 1, sz: 1.6 }); }
+      for (let i = 0; i < 6; i++) { const f2 = (i + 1) / 7; G.fx.push({ coin: 1, x: mx + c * L * f2, y: my + sn * L * f2, z: 13, vx: c * 30 + (rnd() - 0.5) * 20, vy: sn * 30 + (rnd() - 0.5) * 20, vz: 20 + rnd() * 30, col: i % 2 ? '#ffd166' : '#fff2b0', t: 0, life: 0.35, g: 0, sz: 1.8 }); }
+      G.flash = { x: p.x + c * 30, y: p.y - 12 + sn * 30, t: 0.12, r: 44 };
+      G.shake = Math.max(G.shake, 2.2); sfx('boom');
+    }
     sfx('mm'); p.castT = 0.12;
   },
   raise(e, rec) { if (!G.p.gamRz) gamRaiseStart(G.castSlot || 0); else gamRaiseCash(); },
@@ -16993,11 +17007,14 @@ function updEnts(dt) {
         gamBoom(n.x, n.y, n.rad, n.dmg, n.rec, col, n.src, { crit: n.crit, pierce: n.pierce, shake: n.ult ? 7 : 4, el });
         // 루트별 장식
         if (n.kind === 'dice') {
-          for (let i = 0; i < 8; i++) { const a = rnd() * 6.283, v = 70 + rnd() * 130; G.fx.push({ star: 0, x: n.x, y: n.y - 8, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 40, col: i % 2 ? '#fff2b0' : '#f8f4ff', t: 0, life: 0.55, g: 1, sz: 2.2, rot: rnd() * 6.28, spin: 9 }); }
+          if (G.fx.length < 560) for (let i = 0; i < (n.ult ? 26 : 16); i++) { const a = rnd() * 6.283, v = 70 + rnd() * 170; G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: n.x, y: n.y - 8, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 60, col: i % 3 === 0 ? '#7fe0b0' : i % 3 === 1 ? '#ffd166' : '#fff2b0', t: 0, life: 0.45 + rnd() * 0.35, g: 1, sz: 1.8 + rnd() * 0.9, rot: rnd() * 6.28, spin: 9 }); }
+          for (let i = 0; i < 3; i++) G.fx.push({ coin: 1, x: n.x + (rnd() - 0.5) * 20, y: n.y - 10, z: 12 + rnd() * 10, vx: (rnd() - 0.5) * 60, vy: (rnd() - 0.5) * 30, vz: -30 - rnd() * 40, col: '#ffd166', t: 0, life: 0.5, g: 1, sz: 2.2 });
         } else if (n.kind === 'poker') {
-          for (let i = 0; i < 7; i++) { const a = rnd() * 6.283, v = 80 + rnd() * 120; G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: n.x, y: n.y - 8, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 40, col: i % 2 ? '#f8f4ff' : '#ff8a9a', t: 0, life: 0.5, g: 1, sz: 2, rot: rnd() * 6.28, spin: 8 }); }
+          if (G.fx.length < 560) for (let i = 0; i < (n.ult ? 24 : 15); i++) { const a = rnd() * 6.283, v = 80 + rnd() * 150; G.fx.push({ star: i % 2, x: n.x, y: n.y - 8, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 50, col: i % 3 === 0 ? '#7fe0ff' : i % 3 === 1 ? '#ff5a9a' : '#fff2b0', t: 0, life: 0.45 + rnd() * 0.3, g: 1, sz: 1.7 + rnd() * 0.8, rot: rnd() * 6.28, spin: 8 }); }
+          for (let i = 0; i < 2; i++) G.fx.push({ chip: 1, x: n.x + (rnd() - 0.5) * 18, y: n.y - 8, z: 10, vx: (rnd() - 0.5) * 70, vy: (rnd() - 0.5) * 30, vz: 40 + rnd() * 30, col: rnd() < 0.5 ? '#c86aff' : '#8a3fd0', t: 0, life: 0.5, g: 1, sz: 2.2 });
         } else {
-          for (let i = 0; i < 7; i++) { const a = rnd() * 6.283, v = 70 + rnd() * 120; G.fx.push({ star: i % 3 === 0 ? 1 : 0, x: n.x, y: n.y - 8, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 40, col: i % 2 ? '#1a1014' : '#ffd166', t: 0, life: 0.5, g: 1, sz: 2, rot: rnd() * 6.28, spin: 8 }); }
+          for (let i = 0; i < (n.ult ? 20 : 12); i++) { const a = rnd() * 6.283, v = 70 + rnd() * 140; G.fx.push({ petal: i % 2 ? 1 : 0, star: i % 3 === 0 ? 1 : 0, x: n.x, y: n.y - 8, z: 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.5, vz: 40 + rnd() * 50, col: i % 3 === 0 ? '#ffd166' : i % 3 === 1 ? '#ff8a9a' : '#ffb3d9', t: 0, life: 0.5, g: 1, sz: 2, rot: rnd() * 6.28, spin: 8 }); }
+          for (let i = 0; i < 4; i++) G.fx.push({ shard: 1, x: n.x + (rnd() - 0.5) * 16, y: n.y - 10, z: 8 + rnd() * 12, vx: (rnd() - 0.5) * 90, vy: (rnd() - 0.5) * 50, vz: 30 + rnd() * 40, col: i % 2 ? '#1a1014' : '#3a1018', t: 0, life: 0.45, g: 1, sz: 1.6 });
         }
         // 포커 문양: ♠관통 · ♥회복 · ♦골드 · ♣중독
         if (n.kind === 'poker') {
@@ -17013,11 +17030,22 @@ function updEnts(dt) {
         if (n.dblCh && rnd() < n.dblCh) { word(n.x, n.y - 92, '더블 다운!', '#ff8a9a'); gamBoom(n.x, n.y, n.rad * 1.15, n.dmg * (n.dblMul || 2) * 0.6, n.rec, '#ff8a9a', n.src, { el }); G.shake = Math.max(G.shake, 5); }
         if (n.ult) { G.shake = Math.max(G.shake, 7); G.hitStop = Math.max(G.hitStop || 0, 0.05); }
       }
+      // 상시: 루트색 잔불 (조형을 감싸는 입자)
+      if (G.fx.length < 540 && rnd() < dt * 30) {
+        const a0 = rnd() * 6.283, rr = (n.rad || 30) * (0.35 + rnd() * 0.75), hz = rnd() * 26;
+        const col0 = n.kind === 'dice' ? (rnd() < 0.5 ? '#7fe0b0' : '#ffd166') : n.kind === 'poker' ? (rnd() < 0.5 ? '#ff5a9a' : '#7fe0ff') : (rnd() < 0.5 ? '#ff8a9a' : '#ffd166');
+        if (n.kind === 'tat') G.fx.push({ petal: 1, x: n.x + Math.cos(a0) * rr, y: n.y + Math.sin(a0) * rr * 0.5, z: 4 + hz * 0.4, vx: Math.cos(a0) * 18, vy: -10 - rnd() * 12, vz: 34 + rnd() * 26, g: 1, col: rnd() < 0.5 ? '#ffb3d9' : '#fff0f6', t: 0, life: 0.55, sz: 2.1 });
+        else G.fx.push({ star: 1, x: n.x + Math.cos(a0) * rr, y: n.y + Math.sin(a0) * rr * 0.5, z: 4 + hz * 0.5, vx: 0, vy: 0, vz: 26 + rnd() * 30, col: col0, t: 0, life: 0.5, g: 0, sz: 1.3 + rnd() * 0.5 });
+      }
     } else if (n.k === 'gamcoin') {
       if (n.fired < n.n && n.t >= n.next) {
         n.fired++; n.next += 0.2;
         gamBoom(n.x, n.y, n.rad, n.dmg, n.rec, '#ffd166', 'coinsplash', { shake: 3, el: '도박' });
-        for (let i = 0; i < 10; i++) { const a = rnd() * 6.283, v = 60 + rnd() * 120; G.fx.push({ star: 1, x: n.x, y: n.y - 6, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 40, col: i % 3 ? '#ffd166' : '#fff2b0', t: 0, life: 0.5, g: 1, sz: 1.8, rot: rnd() * 6.28, spin: 6 }); }
+        if (G.fx.length < 560) for (let i = 0; i < 22; i++) {
+          const a = rnd() * 6.283, v = 70 + rnd() * 170;
+          if (i % 3 === 0) G.fx.push({ chip: 1, x: n.x, y: n.y - 6, z: 8, vx: Math.cos(a) * v * 0.8, vy: Math.sin(a) * v * 0.5, vz: 40 + rnd() * 50, col: i % 2 ? '#c86aff' : '#8a3fd0', t: 0, life: 0.5, g: 1, sz: 2.1 });
+          else G.fx.push({ coin: i % 3 === 1 ? 1 : 0, star: i % 3 === 2 ? 1 : 0, x: n.x, y: n.y - 6, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 50, col: i % 2 ? '#ffd166' : '#fff2b0', t: 0, life: 0.4 + rnd() * 0.25, g: 1, sz: 1.8, rot: rnd() * 6.28, spin: 6 });
+        }
       }
     } else if (n.k === 'echohit') {    } else if (n.k === 'echohit') {
       // 에코 포위 난타: 중앙으로 몰려든 분신들이 시차를 두고 연속 참격
@@ -21695,6 +21723,20 @@ function draw(G, dt) {
       ctx.globalAlpha = aa; ctx.fillStyle = f.col;
       ctx.beginPath(); ctx.moveTo(X2, Y2 - s3 * 1.5); ctx.lineTo(X2 + s3, Y2 + s3 * 0.8); ctx.lineTo(X2 - s3 * 0.85, Y2 + s3 * 0.35); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff9d8'; ctx.fillRect(X2 - 0.3, Y2 - s3 * 0.7, 0.9, 0.9); }
+    else if (f.coin) {   // 금화: 테두리·구멍·반짝임이 있는 작은 원판
+      const s2 = f.sz || 2.2, aa = Math.min(1, a * 1.5), X2 = f.x, Y2 = f.y - f.z;
+      ctx.globalAlpha = aa; ctx.fillStyle = f.col || '#ffd166';
+      ctx.beginPath(); ctx.ellipse(X2, Y2, s2, s2 * 0.86, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(X2 - s2 * 0.45, Y2 - s2 * 0.5, s2 * 0.4, s2 * 0.22);
+      ctx.fillStyle = '#7a5200'; ctx.fillRect(X2 - 0.35, Y2 - 0.35, 0.7, 0.7);
+    }
+    else if (f.chip) {   // 카지노 칩: 보랏빛 원판 + 흰 테
+      const s2 = f.sz || 2.2, aa = Math.min(1, a * 1.5), X2 = f.x, Y2 = f.y - f.z;
+      ctx.globalAlpha = aa; ctx.fillStyle = f.col || '#c86aff';
+      ctx.beginPath(); ctx.ellipse(X2, Y2, s2, s2 * 0.82, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#f0e6ff'; ctx.fillRect(X2 - s2, Y2 - 0.4, s2 * 2, 0.5);
+      ctx.fillStyle = '#5a2a8a'; ctx.fillRect(X2 - 0.5, Y2 - 0.5, 1, 1);
+    }
     else if (f.petal) {   // 벚꽃 꽃잎: 둥근 폭에 끝이 살짝 패인 작은 꽃잎(흐르면 꼬리)
       const s2 = f.sz || 1.7, sp2 = Math.hypot(f.vx || 0, f.vy || 0), aa = Math.min(1, a * 1.35), px2 = f.x, py2 = f.y - f.z;
       if (sp2 > 34) { ctx.globalAlpha = aa * 0.55; fxStreak(px2, py2, f.vx / sp2, f.vy / sp2, Math.min(6, 1.6 + sp2 * 0.05), 0.8, f.col, aa); }
@@ -32069,64 +32111,338 @@ function gamSuit(sp, x, y, col, sc) {
   else if (sp === '♣') { GF(x + k, y, k, k, col); GF(x, y + k, k, k, col); GF(x + 2 * k, y + k, k, k, col); GF(x + k, y + 2 * k, k, k, col); GF(x + k, y + 3 * k, k, k, col); }
   else { GF(x + k, y, k, k, col); GF(x, y + k, 3 * k, k, col); GF(x + k, y + 2 * k, k, k, col); GF(x + k, y + 3 * k, k, k, col); }
 }
-function gamCard(x, y, cd) {   // 포커 카드 한 장 (9×13)
-  const w = 12, h = 17;
-  GF(x, y, w, h, '#5a4208'); GF(x + 0.5, y + 0.5, w - 1, h - 1, '#f8f4ff');
-  GF(x + 0.5, y + 0.5, w - 1, 0.7, '#ffd166'); GF(x + 0.5, y + h - 1.2, w - 1, 0.7, '#c89a2a');
-  GF(x + 0.5, y + 0.5, 0.7, h - 1, '#ffd166'); GF(x + w - 1.2, y + 0.5, 0.7, h - 1, '#c89a2a');
-  const red = cd.s === '♥' || cd.s === '♦', col = red ? '#e8404f' : '#1b1424';
+// ── V3 에셋: 3D 베벨 주사위 · 왕관 4문양 포커카드 · 흑칠 금테 화투 (배너·필드 공용) ──
+// 주사위 팔레트: 0 황금 · 1 에메랄드 · 2 상아
+const GAM_DIE_PAL = [
+  { face: '#ffd166', top: '#fff6c8', side: '#a87a10', edge: '#ffffff', rim: '#6a4406', pip: '#3a2a06', pipHi: '#fff2b0', spark: '#fff6c8' },
+  { face: '#2f9e72', top: '#7fe0b0', side: '#12523c', edge: '#d8ffe8', rim: '#062a1e', pip: '#04241a', pipHi: '#b8ffdc', spark: '#c8ffe4' },
+  { face: '#f8f4ff', top: '#ffffff', side: '#a89ac0', edge: '#ffffff', rim: '#5a5068', pip: '#1b1424', pipHi: '#ffffff', spark: '#ffffff' }
+];
+const GAM_DIE_PIPS = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] };
+// 화면 좌표(X,Y)에 3D 주사위. sc 배율 · rot 라디안 · pal 팔레트
+function gamDieS(X, Y, face, sc, rot, pal) {
+  const P = GAM_DIE_PAL[((pal | 0) % 3 + 3) % 3], s = sc || 1;
+  ctx.save(); ctx.translate(X, Y); if (rot) ctx.rotate(rot); if (s !== 1) ctx.scale(s, s);
+  const R2 = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  const tri = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); };
+  tri([[3.5, -3.5], [7, -6.5], [7, 4.6], [3.5, 7.5]], P.side);          // 옆면(가장 어두운)
+  tri([[-7.5, -3.5], [-4, -6.5], [7, -6.5], [3.5, -3.5]], P.top);        // 윗면(가장 밝은)
+  R2(-7.5, -3.5, 11, 11, P.face);                                        // 앞면
+  R2(-7.5, -3.5, 11, 0.8, P.edge); R2(-7.5, -3.5, 0.8, 11, P.edge);      // 위·왼 모서리 하이라이트
+  R2(-7.5, 6.7, 11, 0.8, P.rim); R2(2.7, -3.5, 0.8, 11, P.rim);          // 아래·오른 모서리 그늘
+  ctx.globalAlpha = 0.65; ctx.strokeStyle = P.rim; ctx.lineWidth = 0.55;
+  ctx.beginPath(); ctx.moveTo(-7.2, -3.1); ctx.lineTo(-3.9, -6.1); ctx.lineTo(6.9, -6.1); ctx.lineTo(3.4, -3.1); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(3.9, -3.5); ctx.lineTo(7.3, -6.4); ctx.lineTo(7.3, 4.5); ctx.stroke();
+  ctx.globalAlpha = 1;
+  R2(-3.3, -6.2, 2.4, 0.7, P.spark); R2(-2.4, -5.4, 1.3, 0.55, P.spark); R2(4.2, -5.6, 1.2, 0.55, P.spark);
+  for (const [a, b] of (GAM_DIE_PIPS[Math.max(1, Math.min(6, face | 0))] || GAM_DIE_PIPS[1])) {
+    const px = -5.5 + a * 3.4, py = -1.5 + b * 3.4;
+    R2(px, py, 2.2, 2.2, P.pip); R2(px + 0.35, py + 0.35, 1.5, 1.5, P.rim); R2(px + 0.7, py + 0.7, 0.85, 0.85, P.pip);
+    R2(px, py + 2.0, 2.2, 0.45, P.pipHi);   // 오목한 홈 아래 턱
+  }
+  ctx.restore();
+}
+function gamDie(x, y, face, t, gold, sc, pal) {   // 월드 좌표(좌상단) · 15×15 기준
+  const s = sc || 1; gamDieS(q(x + 7.2 * s - camX), q(y + 7 * s - camY), face, s, 0, pal == null ? (gold ? 0 : 2) : pal);
+}
+// 5×5 문양 도트: ♠ ♥ ♦ ♣
+const GAM_SUIT_BMP = {
+  '♠': ['..X..', '.XXX.', 'XXXXX', 'XXXXX', '..X..'],
+  '♥': ['.X.X.', 'XXXXX', 'XXXXX', '.XXX.', '..X..'],
+  '♦': ['..X..', '.XXX.', 'XXXXX', '.XXX.', '..X..'],
+  '♣': ['..X..', '.XXX.', 'XX.XX', '.XXX.', '..X..']
+};
+function gamGlyphL(x, y, ch, col, k) {   // 현재 변환 기준(로컬) 픽셀 글자
+  const g = GAM_FONT[ch] || GAM_FONT['0']; ctx.fillStyle = col;
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (g[j][i] === '1') ctx.fillRect(x + i * k, y + j * k, k, k);
+}
+function gamSuitL(sp, x, y, k, col, sh) {
+  const B = GAM_SUIT_BMP[sp] || GAM_SUIT_BMP['♠'];
+  ctx.fillStyle = col;
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (B[j][i] === 'X') ctx.fillRect(x + i * k, y + j * k, k, k);
+  ctx.fillStyle = sh || '#ffffff'; ctx.fillRect(x + 1.5 * k, y + 0.9 * k, k * 0.7, k * 0.7);
+}
+const GAM_CROWN = ['X..X..X', 'XX.X.XX', 'XXXXXXX', 'XXXXXXX', '.X.X.X.'];
+function gamCrownL(x, y, k) {
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) if (GAM_CROWN[j][i] === 'X') {
+    ctx.fillStyle = j === 0 ? '#fff6c8' : j === 3 ? '#e8a020' : '#ffd166'; ctx.fillRect(x + i * k, y + j * k, k, k);
+  }
+  ctx.fillStyle = '#e0213a'; ctx.fillRect(x + 3 * k, y + 2.05 * k, k, k);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 3.2 * k, y + 2.2 * k, k * 0.4, k * 0.35);
+}
+function gamCardS(X, Y, cd, sc, rot) {   // 화면 좌표 · 13×18 · 2중 금테 + 왕관/4문양
+  const s = sc || 1;
+  ctx.save(); ctx.translate(X, Y); if (rot) ctx.rotate(rot); if (s !== 1) ctx.scale(s, s);
+  const R2 = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  R2(0.7, 1.0, 12, 17, 'rgba(12,6,20,.5)');
+  R2(0, 0, 13, 18, '#6a4a08');
+  R2(0.5, 0.5, 12, 17, '#ffe08a');
+  R2(1.1, 1.1, 10.8, 15.8, '#b8860b');
+  R2(1.7, 1.7, 9.6, 14.6, '#fffdf6');
+  R2(1.7, 1.7, 9.6, 0.45, '#ffffff'); R2(1.7, 15.85, 9.6, 0.45, '#e8dcc2');
+  const red = cd.s === '♥' || cd.s === '♦', col = red ? '#e0213a' : '#141020', sh = red ? '#ff8095' : '#8a84a0';
   const v = String(cd.v);
-  if (v === '10') { GF(x + 1.4, y + 1.4, 1, 5, col); GF(x + 1.4, y + 1.4, 2.2, 1, col); GF(x + 3, y + 3, 1, 3.4, col); GF(x + 1.4, y + 5.4, 2.6, 1, col); }
-  else gamGlyph(x + 1.4, y + 1.4, v[0], col);
-  gamSuit(cd.s, x + 1.2, y + 7.6, col, 1.1);
-  if (v === 'K' || v === 'Q' || v === 'J') { GF(x + 4.4, y + 9.6, 3, 0.9, '#ffd166'); GF(x + 4.4, y + 8.7, 0.9, 0.9, '#fff2b0'); GF(x + 5.5, y + 8, 0.9, 0.9, '#fff2b0'); GF(x + 6.6, y + 8.7, 0.9, 0.9, '#fff2b0'); }
-  gamSuit(cd.s, x + 5.4, y + 1.4, red ? '#ff9aa8' : '#6a6478', 0.8);
+  if (v === '10') { R2(2.3, 2.7, 1, 4.4, col); R2(2.3, 2.7, 2.6, 1, col); R2(4.1, 3.9, 1, 3.2, col); R2(2.3, 6.1, 2.9, 1, col); }
+  else gamGlyphL(2.4, 2.6, v[0], col, 1.05);
+  gamSuitL(cd.s, 2.35, 8.2, 0.8, col, sh);
+  const crown = v === 'A' || v === 'K' || v === 'Q' || v === 'J';
+  if (crown) gamCrownL(3.7, 4.1, 1.0);
+  gamSuitL(cd.s, crown ? 4.2 : 4.4, crown ? 7.5 : 7.7, crown ? 1.25 : 1.5, col, sh);
+  gamSuitL(cd.s, 8.1, 12.5, 0.75, col, sh);
+  ctx.restore();
 }
-function gamDie(x, y, face, t, gold) {   // 주사위 (11×11)
-  const bg = gold ? '#ffd166' : '#f8f4ff', ed = gold ? '#a87a10' : '#c8c0d8', dk = gold ? '#5a3a06' : '#1b1424';
-  GF(x, y, 11, 11, '#1b1424'); GF(x + 0.8, y + 0.8, 9.4, 9.4, bg);
-  GF(x + 0.8, y + 0.8, 9.4, 0.9, '#ffffff'); GF(x + 0.8, y + 9.4, 9.4, 0.8, ed);
-  const P = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[face] || [];
-  for (const [a, b] of P) GF(x + 1.8 + a * 3.1, y + 1.8 + b * 3.1, 2.4, 2.4, dk);
+function gamCard(x, y, cd, sc) { const s = sc || 1; gamCardS(q(x - camX), q(y - camY), cd, s, 0); }
+function gamHwatuS(X, Y, cd, sc, rot) {   // 화면 좌표 · 16×22 · 흑칠 + 이중 금테 + 光 인장
+  const s = sc || 1, W = 16, H = 22, k = String(cd.k || '');
+  ctx.save(); ctx.translate(X, Y); if (rot) ctx.rotate(rot); if (s !== 1) ctx.scale(s, s);
+  const R2 = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  const pol = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); };
+  R2(0.8, 1.1, 15, 21, 'rgba(8,4,10,.55)');
+  R2(0, 0, W, H, '#5a3a06');
+  R2(0.5, 0.5, W - 1, H - 1, '#ffe08a');
+  R2(1.1, 1.1, W - 2.2, H - 2.2, '#a87a10');
+  R2(1.65, 1.65, W - 3.3, H - 3.3, '#140d12');
+  R2(1.65, 1.65, W - 3.3, 0.45, '#3a2a2e');
+  if (k === '1광') {          // 송학: 붉은 해 + 흰 학 + 푸른 소나무
+    R2(1.65, 1.65, 12.7, 18.7, '#0d1a14');
+    R2(4.6, 3.0, 6.2, 5.6, '#d81e34'); R2(5.3, 3.7, 4.8, 4.2, '#ff5a64'); R2(6.4, 4.6, 2.6, 2.4, '#ff9a86');
+    // 푸른 소나무 가지
+    R2(2.6, 2.2, 1.6, 16.6, '#1d4a36'); R2(3.4, 4.4, 4.0, 1.2, '#2f7a5a');
+    for (let i = 0; i < 4; i++) { R2(4.6 + i * 1.2, 3.6 + i * 0.2, 1.4, 0.9, '#3a8ac8'); R2(4.2 + i * 1.1, 5.6 + i * 0.3, 1.2, 0.8, '#2f7a5a'); }
+    for (let i = 0; i < 5; i++) { R2(2.0 + (i % 2) * 1.8, 8.0 + i * 2.1, 1.6, 0.8, i % 2 ? '#3a8ac8' : '#2f7a5a'); }
+    // 흰 학
+    pol([[8.6, 14.2], [12.8, 13.0], [14.0, 14.6], [11.4, 17.2], [8.2, 16.6]], '#f6f2e6');
+    R2(11.8, 11.0, 1.3, 3.4, '#f6f2e6'); R2(12.6, 10.4, 1.5, 1.3, '#ffffff');
+    R2(13.4, 10.6, 1.4, 0.7, '#e8b84a'); R2(12.4, 9.9, 0.9, 0.7, '#e0213a');
+    R2(9.6, 14.9, 3.0, 1.1, '#d8d2c2'); R2(10.0, 17.1, 0.8, 1.6, '#c8a24a'); R2(12.4, 17.0, 0.8, 1.7, '#c8a24a');
+    R2(14.9, 15.6, 1.2, 0.7, '#9be07a'); R2(2.0, 19.4, 12.0, 0.8, '#2f7a5a');
+  } else if (k === '3광') {   // 벚꽃 + 노란 휘장
+    R2(1.65, 1.65, 12.7, 18.7, '#2a0c1c');
+    R2(1.9, 2.2, 12.2, 7.4, '#c8102e'); R2(2.4, 2.7, 11.2, 6.4, '#3a0e20');
+    for (const [fx, fy] of [[4.6, 4.4], [8.4, 3.9], [11.0, 5.4]]) {
+      for (let i = 0; i < 5; i++) {
+        const a = -1.5708 + i * 1.2566, px = fx + Math.cos(a) * 1.55, py = fy + Math.sin(a) * 1.55;
+        R2(px - 0.75, py - 0.75, 1.5, 1.5, '#ffc6de'); R2(px - 0.35, py - 0.35, 0.8, 0.8, '#fff0f6');
+      }
+      R2(fx - 0.45, fy - 0.45, 0.95, 0.95, '#e8406a'); R2(fx - 0.15, fy - 0.15, 0.4, 0.4, '#ffd166');
+    }
+    R2(1.9, 10.2, 12.2, 1.4, '#c8102e');
+    R2(2.0, 12.2, 7.4, 5.4, '#ffcf3a'); R2(2.5, 12.7, 6.4, 4.4, '#ffe98a');   // 노란 휘장
+    R2(4.8, 13.4, 0.9, 3.0, '#c8102e'); R2(6.0, 13.4, 0.9, 3.0, '#c8102e'); R2(5.2, 14.4, 1.3, 0.8, '#c8102e');
+    R2(10.0, 12.6, 4.0, 3.4, '#1d4a36'); R2(10.4, 13.0, 3.2, 2.6, '#2f7a5a'); R2(11.4, 13.6, 1.2, 0.8, '#7fe0b0');
+    R2(2.0, 18.4, 12.0, 1.0, '#9be07a');
+  } else if (k === '8광') {   // 보름달 + 산 + 황금 억새
+    R2(1.65, 1.65, 12.7, 18.7, '#0b1526');
+    R2(4.4, 2.6, 7.0, 7.0, '#fff2c8'); R2(4.9, 3.1, 6.0, 6.0, '#ffffff'); R2(5.6, 3.8, 3.0, 2.2, '#fffbe8');
+    R2(2.0, 2.4, 0.7, 0.7, '#cfe0ff'); R2(13.2, 3.0, 0.7, 0.7, '#cfe0ff'); R2(12.6, 8.6, 0.6, 0.6, '#cfe0ff');
+    pol([[1.7, 15.4], [5.0, 9.8], [7.6, 13.4], [10.0, 8.8], [14.3, 15.4], [14.3, 18.4], [1.7, 18.4]], '#16283c');
+    pol([[5.0, 9.8], [7.6, 13.4], [4.6, 15.4], [3.2, 16.6]], '#22405c');
+    for (let i = 0; i < 4; i++) { const bx = 2.6 + i * 3.0; R2(bx, 12.0 - (i % 2), 0.75, 6.4, '#e8b84a'); R2(bx - 0.6, 11.2 - (i % 2), 2.0, 1.0, '#ffd166'); R2(bx - 0.3, 12.4 - (i % 2), 1.4, 0.7, '#fff2b0'); }
+    R2(2.0, 18.6, 12.2, 0.9, '#ffd166');
+  } else if (k.indexOf('땡') >= 0) {   // 땡: 전통 먹바탕 + 붉은 띠 + 금빛 숫자 + 모란
+    R2(1.65, 1.65, 12.7, 18.7, '#1a1014');
+    R2(1.9, 2.2, 12.2, 2.2, '#c8102e'); R2(1.9, 2.6, 12.2, 0.8, '#ff5a64');
+    const v = String((cd.v || 1) % 10);
+    gamGlyphL(5.6, 5.4, v, '#ffd166', 1.75);
+    gamGlyphL(5.8, 5.8, v, '#fff2b0', 1.6);
+    R2(5.2, 5.0, 5.6, 0.6, '#a87a10');
+    R2(2.4, 13.0, 4.2, 4.2, '#2f7a5a'); R2(3.0, 13.6, 3.0, 3.0, '#1d4a36');
+    for (let i = 0; i < 6; i++) { const a = i * 1.047; R2(3.6 + Math.cos(a) * 1.6, 14.2 + Math.sin(a) * 1.6, 1.2, 1.2, '#e8406a'); }
+    R2(3.9, 14.5, 0.9, 0.9, '#fff0f6');
+    R2(8.6, 12.6, 5.4, 5.4, '#3a0e20'); R2(9.1, 13.1, 4.4, 4.4, '#5a1430');
+    R2(10.2, 14.2, 2.2, 2.2, '#ffcf3a'); R2(10.7, 14.7, 1.2, 1.2, '#e0213a');
+    R2(1.9, 18.6, 12.2, 0.9, '#ffd166');
+  } else if (k === '피') {    // 피: 먹바탕 + 붉은 리본 + 잎
+    R2(1.65, 1.65, 12.7, 18.7, '#1a1014');
+    pol([[1.8, 3.2], [14.0, 2.0], [14.0, 7.4], [1.8, 8.6]], '#c8102e');
+    pol([[1.8, 4.4], [14.0, 3.2], [14.0, 5.0], [1.8, 6.2]], '#ff5a64');
+    R2(2.0, 11.4, 12.0, 0.6, '#a87a10');
+    for (let i = 0; i < 3; i++) { R2(3.2 + i * 3.6, 12.8 + (i % 2) * 1.2, 2.2, 1.2, '#9be07a'); R2(3.6 + i * 3.6, 12.4 + (i % 2) * 1.2, 1.4, 0.9, '#2f7a5a'); }
+    R2(5.4, 16.4, 5.2, 1.4, '#ffd166'); R2(6.4, 16.8, 3.2, 0.6, '#a87a10');
+  } else {                    // 끗: 전통 마분지 + 월화 + 금빛 끗수
+    R2(1.65, 1.65, 12.7, 18.7, '#e8d8b0');
+    R2(1.9, 1.9, 12.2, 0.6, '#fff6dc');
+    for (let i = 0; i < 5; i++) { const a = -1.5708 + i * 1.2566; R2(7.6 + Math.cos(a) * 2.2 - 0.8, 7.0 + Math.sin(a) * 2.2 - 0.8, 1.6, 1.6, '#e0213a'); }
+    R2(7.1, 6.5, 1.0, 1.0, '#ffcf3a'); R2(7.0, 9.4, 1.2, 5.0, '#2f7a5a');
+    R2(4.8, 8.4, 2.0, 1.0, '#1d4a36'); R2(8.2, 10.6, 2.2, 1.0, '#1d4a36');
+    R2(1.9, 16.0, 12.2, 3.2, '#1a1014'); R2(2.4, 16.5, 11.2, 2.2, '#2a1a20');
+    const v = String((cd.v || 1) % 10);
+    gamGlyphL(5.9, 16.9, v, '#ffd166', 1.35);
+    R2(8.4, 17.2, 2.4, 0.6, '#a87a10');
+  }
+  if (k.indexOf('광') >= 0) {   // 光 인장: 금테 + 붉은 바탕 + 금 글자
+    R2(11.2, 1.9, 3.4, 3.6, '#ffd166'); R2(11.6, 2.3, 2.6, 2.8, '#a82a1a');
+    R2(12.0, 2.7, 1.8, 0.6, '#ffe98a'); R2(12.0, 3.5, 0.6, 1.4, '#ffe98a'); R2(13.2, 3.5, 0.6, 1.4, '#ffe98a'); R2(12.0, 4.7, 1.8, 0.6, '#ffe98a');
+  }
+  ctx.restore();
 }
-function gamHwatu(x, y, cd) {   // 화투 한 장 (14×19) — 흑칠 + 금테 + 光
-  const w = 14, h = 19;
-  GF(x, y, w, h, '#5a4208'); GF(x + 0.5, y + 0.5, w - 1, h - 1, '#1a1014');
-  GF(x + 0.5, y + 0.5, w - 1, 0.7, '#ffd166'); GF(x + 0.5, y + h - 1.2, w - 1, 0.7, '#ffd166');
-  GF(x + 0.5, y + 0.5, 0.7, h - 1, '#ffd166'); GF(x + w - 1.2, y + 0.5, 0.7, h - 1, '#ffd166');
-  const k = String(cd.k || '');
-  if (k === '1광') {   // 송학: 붉은 해 + 흰 송침 + 초록 솔가지
-    GF(x + 1.2, y + 4, 11.6, 8.4, '#1e2a14');
-    GF(x + 4, y + 1.6, 6, 6, '#e8404f'); GF(x + 4.8, y + 2.4, 4.4, 4.4, '#ff6a72');
-    GF(x + 8.8, y + 2.2, 1, 1, '#fff6e0'); GF(x + 9.8, y + 3.2, 1, 1, '#fff6e0'); GF(x + 8.8, y + 4.2, 1, 1, '#fff6e0'); GF(x + 10.6, y + 4.4, 1, 1, '#fff6e0');
-    GF(x + 1.4, y + 11.6, 11.2, 1.2, '#9be07a'); for (let i = 0; i < 4; i++) GF(x + 2 + i * 2.6, y + 9.6, 1.2, 2, '#5cb85a');
-  }
-  else if (k === '3광') {   // 벚꽃 휘장: 분홍 꽃잎 띠 + 붉은 매듭
-    GF(x + 1.2, y + 1.6, 11.6, 6.4, '#3a1030'); GF(x + 1.2, y + 2, 11.6, 5.6, '#ffc6de');
-    for (const [a, b] of [[3, 3], [6.4, 2.6], [9.6, 3.4], [4.6, 5], [8, 5.4]]) { GF(x + a, y + b, 1.6, 1.6, '#fff0f6'); GF(x + a + 0.4, y + b + 0.4, 0.8, 0.8, '#e8406a'); }
-    GF(x + 1.2, y + 8.4, 11.6, 1.2, '#c8102e');
-    GF(x + 2, y + 10.4, 4, 1, '#9be07a'); GF(x + 7.4, y + 10.8, 2.6, 1, '#9be07a');
-  }
-  else if (k === '8광') {   // 보름달 + 억새
-    GF(x + 1.2, y + 1.4, 11.6, 12, '#101a2a');
-    GF(x + 3.4, y + 2.2, 6.4, 6.4, '#fff2c8'); GF(x + 4.4, y + 3, 4.4, 4.4, '#ffffff');
-    for (let i = 0; i < 4; i++) GF(x + 1.6 + i * 2.6, y + 9 + (i % 2) * 1, 1, 4.2, '#c8c4d8');
-    GF(x + 1.4, y + 13.4, 11.2, 1, '#9be07a');
-  }
-  else if (k.indexOf('땡') >= 0) { const v = cd.v || 1; GF(x + 1.6, y + 3, 10.8, 10.2, '#2a2050'); GF(x + 2.6, y + 4, 8.8, 8.2, '#8a3fd0'); gamGlyph(x + 5.4, y + 5.6, String(v % 10), '#fff2b0'); GF(x + 1.6, y + 14, 10.8, 1.6, '#ffd166'); }
-  else if (k === '피') { for (let i = 0; i < 3; i++) GF(x + 1.4, y + 3 + i * 4.4, 11.2, 2.4, i % 2 ? '#e8404f' : '#c8102e'); }
-  else { const v = cd.v || 1; GF(x + 2, y + 3.4, 9, 8.4, '#2a1a3a'); gamGlyph(x + 5.4, y + 5.2, String(v % 10), '#fff2b0'); GF(x + 1.6, y + 13.6, 10.8, 1.6, '#e8404f'); }
-  if (k.indexOf('광') >= 0) { GF(x + 10.2, y + 0.6, 3.2, 3.2, '#ffd166'); GF(x + 10.6, y + 1, 2.4, 2.4, '#a82a1a'); GF(x + 11.4, y + 1.4, 0.8, 0.8, '#fff2b0'); }
-}
+function gamHwatu(x, y, cd, sc) { const s = sc || 1; gamHwatuS(q(x - camX), q(y - camY), cd, s, 0); }
 // 배너 글씨는 transform을 건드리지 않게 감싸서 그려요
 function gamLabel(s, wx, wy, col) { ctx.save(); try { wordText(s, wx, wy, col); } catch (e) { } ctx.restore(); }
+// ── V3 연출 조형: 육각 룬진 · 룰렛 디스크 · 잭팟 광선 · X발도 참격 ──
+function gamHexRing(X, Y, rx, ry, rot, col, a, w) {
+  if (a <= 0) return;
+  ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.beginPath();
+  for (let i = 0; i <= 6; i++) { const t = rot + i * 1.0471976, x = X + Math.cos(t) * rx, y = Y + Math.sin(t) * ry; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+  ctx.stroke();
+}
+function gamHexStar(X, Y, r, rot, col, a) {   // 육각 별(다윗별) 룬
+  if (a <= 0) return;
+  ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 1;
+  for (const off of [0, 1.0472]) {
+    ctx.beginPath();
+    for (let i = 0; i <= 3; i++) { const t = rot + off + i * 2.0944, x = X + Math.cos(t) * r, y = Y + Math.sin(t) * r * 0.56; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = a * 0.8; ctx.fillStyle = col; ctx.fillRect(X - 0.7, Y - 0.7, 1.4, 1.4);
+}
+function gamRoulette(X, Y, rx, ry, rot, a) {   // 16분할 네온 카지노 룰렛
+  if (a <= 0) return;
+  const N = 16, cols = ['#ff3d7f', '#22e0d0', '#1a1030', '#7a4ad0'];
+  for (let i = 0; i < N; i++) {
+    const t0 = rot + i * 6.2832 / N, t1 = t0 + 6.2832 / N;
+    ctx.globalAlpha = a * (i % 2 ? 0.3 : 0.17); ctx.fillStyle = cols[i % 4];
+    ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(t0) * rx, Y + Math.sin(t0) * ry); ctx.lineTo(X + Math.cos(t1) * rx, Y + Math.sin(t1) * ry); ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha = a * 0.55; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 0.6;
+  for (let i = 0; i < N; i++) { const t = rot + i * 6.2832 / N; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(t) * rx, Y + Math.sin(t) * ry); ctx.stroke(); }
+  FXQ.ring(X, Y, rx * 0.62, ry * 0.62, '#ff5a9a', 0.8, a * 0.5);
+  FXQ.ring(X, Y, rx * 0.3, ry * 0.3, '#7fe0ff', 0.7, a * 0.45);
+  ctx.globalAlpha = a * 0.85; ctx.beginPath(); ctx.ellipse(X, Y, rx, ry, 0, 0, 6.283); ctx.strokeStyle = '#ff3d7f'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.globalAlpha = a * 0.6; ctx.beginPath(); ctx.ellipse(X, Y, rx * 1.04, ry * 1.04, 0, 0, 6.283); ctx.strokeStyle = '#22e0d0'; ctx.lineWidth = 0.8; ctx.stroke();
+}
+function gamRay(X, Y, ang, len, w, col, a) {   // 방사형 잭팟 빛줄기(뿌리는 두껍고 끝은 뾰족)
+  if (a <= 0) return;
+  const c = Math.cos(ang), s = Math.sin(ang), nx = -s * w, ny = c * w * 0.6;
+  ctx.globalAlpha = a; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(X + nx, Y + ny); ctx.lineTo(X + c * len, Y + s * len * 0.62); ctx.lineTo(X - nx, Y - ny); ctx.closePath(); ctx.fill();
+}
+function gamXSlash(X, Y, len, wid, col, core, a, T) {   // 짝패 스타일 대형 X 발도 참격
+  if (a <= 0) return;
+  for (const sg of [1, -1]) {
+    const ang = 0.1 + sg * 0.62, dx = Math.cos(ang), dy = Math.sin(ang), pts = [];
+    for (let i = 0; i <= 12; i++) { const f = i / 12; pts.push([X + dx * (f - 0.5) * len, Y + dy * (f - 0.5) * len * 0.66 + Math.sin(f * Math.PI) * 3.2 * sg]); }
+    const pulse = 0.72 + 0.28 * Math.abs(Math.sin(T * 6 + sg));
+    FXQ.band(pts, f => wid * Math.pow(Math.sin(Math.PI * f), 0.7) * pulse,
+      [[3.0, col, a * 0.3], [1.5, FXQ.lt(col, 0.35), a * 0.62], [0.55, core, a * 0.95], [0.16, '#ffffff', a]]);
+    for (const f of [0, 1]) {
+      const p = pts[f ? 12 : 0];
+      FXQ.star(p[0], p[1], 6 + 2 * pulse, { a: a * 0.85, c1: core, c2: col, n: 4, rot: T * 2.2 });
+    }
+  }
+}
+// ── 루트별 V3 바닥·공중 조형 (gamhand) ──
+function gamHandV3(n, X, Y, T, fade) {
+  const kind = n.kind, rad = n.rad || 30, ult = !!n.ult, k = ult ? 1.22 : 1;
+  const cards = (n.hand && n.hand.cards) || [];
+  const grow = Math.min(1, T / 0.24);
+  const rz = rad * (0.55 + 0.45 * grow);
+  ctx.globalAlpha = fade * (ult ? 0.6 : 0.4); FXQ.glow(X, Y - 1, rz * 1.05, ult ? '#fff2b0' : (n.col || '#ffd166'), fade * (ult ? 0.55 : 0.35));
+  if (kind === 'dice') {
+    // 바닥 이중 6각 룬 마법진(에메랄드 외곽 · 황금 내곽)
+    gamHexRing(X, Y, rz * 1.02, rz * 0.58, T * 0.45, '#7fe0b0', fade * 0.9, 1.6);
+    gamHexRing(X, Y, rz * 1.00, rz * 0.565, -T * 0.45, '#c8ffe4', fade * 0.45, 0.7);
+    gamHexRing(X, Y, rz * 0.74, rz * 0.42, -T * 1.05, '#ffd166', fade * 0.85, 1.3);
+    gamHexRing(X, Y, rz * 0.72, rz * 0.41, T * 1.05, '#fff2b0', fade * 0.5, 0.6);
+    gamHexRing(X, Y, rz * 0.46, rz * 0.26, T * 1.7, '#9be07a', fade * 0.6, 1);
+    FXQ.runes(X, Y, rz * 0.86, rz * 0.49, 18, T * 0.55, 7, '#b8ffdc', fade * 0.85);
+    FXQ.runes(X, Y, rz * 0.62, rz * 0.35, 12, -T * 0.9, 13, '#ffe9a8', fade * 0.6);
+    FXQ.ticks(X, Y, rz * 0.5, rz * 0.29, 12, -T * 1.25, 2.6, '#ffd166', fade * 0.7, 0.8);
+    gamHexStar(X, Y - 1, rz * 0.3, T * 1.5, '#fff2b0', fade * 0.85);
+    // 회전하는 3D 주사위 5기 (궤도 + 자전)
+    for (let i = 0; i < 5; i++) {
+      const a = T * 1.85 + i * 1.2566, rr = rz * 0.84;
+      const dx = Math.cos(a) * rr, dy = Math.sin(a) * rr * 0.56, hz = 9 + Math.sin(T * 4.2 + i * 1.3) * 3.4;
+      const sc2 = (ult ? 1.5 : 1.28) * (0.92 + 0.12 * Math.sin(T * 3 + i));
+      ctx.globalAlpha = fade * 0.3; FXQ.glow(X + dx, Y + dy - hz, 8 * sc2, i % 2 ? '#ffd166' : '#7fe0b0', fade * 0.5);
+      gamDieS(X + dx, Y + dy - hz, (cards[i] || 6), sc2, T * 2.6 + i * 0.7, i % 2 ? 0 : 1);
+    }
+    // 하늘에서 떨어지는 황금 주사위 기둥 + 낙뢰
+    const cols = ult ? 4 : 3;
+    for (let j = 0; j < cols; j++) {
+      const ox = (j - (cols - 1) / 2) * rad * (ult ? 0.46 : 0.52);
+      const ph = (T * 1.3 + j * 0.31) % 1, top = Y - (ult ? 118 : 96), bot = Y - 1;
+      const sway = Math.sin(T * 3 + j * 1.7) * 2;
+      FXQ.band([[X + ox + sway, top], [X + ox, bot]], f => (ult ? 3.6 : 3.0) * (1 - f * 0.65),
+        [[6, 'rgba(255,242,176,.18)', fade * 0.45], [2.6, '#ffd166', fade * 0.7], [0.9, '#ffffff', fade * 0.9]]);
+      if (j % 2 === 0) FXQ.bolt(X + ox + (j ? 7 : -7) + sway, top - 6, X + ox, bot, 3 + j + Math.floor(T * 7), 7, '#fff2b0', fade * 0.7, 1.6, 9);
+      gamDieS(X + ox + sway, top + (bot - top) * ph, 6, ult ? 1.9 : 1.6, T * 5 + j * 1.1, 0);
+      if (ph > 0.82) { const kk = (ph - 0.82) / 0.18; FXQ.ring(X + ox, Y - 1, 14 * kk + 4, (14 * kk + 4) * 0.5, '#fff2b0', 1.2, fade * (1 - kk) * 0.9); }
+    }
+    // 초록·황금 스파크
+    for (let i = 0; i < (ult ? 22 : 14); i++) {
+      const a = i * 2.399 + T * 1.3, rr = rz * (0.35 + 0.65 * ((i * 0.37) % 1));
+      const px = X + Math.cos(a) * rr, py = Y + Math.sin(a) * rr * 0.55 - ((T * 34 + i * 9) % 30);
+      ctx.globalAlpha = fade * (0.35 + 0.65 * Math.abs(Math.sin(T * 6 + i)));
+      ctx.fillStyle = i % 3 === 0 ? '#c8ffe4' : i % 3 === 1 ? '#ffd166' : '#ffffff';
+      ctx.fillRect(px - 0.6, py - 0.6, 1.3, 1.3);
+    }
+  } else if (kind === 'poker') {
+    const rot = T * 0.85;
+    gamRoulette(X, Y, rz * 0.98, rz * 0.57, rot, fade);
+    FXQ.ticks(X, Y, rz * 1.0, rz * 0.58, 32, -rot * 1.3, 2.6, '#ffe9a8', fade * 0.55, 0.7);
+    FXQ.ring(X, Y, rz * 0.46, rz * 0.27, '#fff2b0', 0.8, fade * 0.5);
+    // 잭팟 방사 빛줄기
+    const spr = 0.55 + 0.45 * Math.abs(Math.sin(T * 4.6));
+    for (let i = 0; i < (ult ? 20 : 14); i++) gamRay(X, Y - 1, -rot * 0.5 + i * 6.2832 / (ult ? 20 : 14), rz * (0.85 + 0.62 * spr), 2.4, i % 2 ? '#ffd166' : '#ff8ad0', fade * 0.26);
+    // 중앙 잭팟 별빛
+    FXQ.star(X, Y - 3, rz * 0.34 * spr, { a: fade * 0.9, c1: '#fff2b0', c2: '#ff5a9a', n: 8, rot: T * 1.4 });
+    // 부채꼴로 솟구쳐 회전하는 대형 왕관·4문양 카드 폭풍
+    const rise = Math.min(1, T / 0.5), N = cards.length || 5;
+    for (let i = 0; i < N; i++) {
+      const c = cards[i] || { v: 'A', s: '♠' };
+      const a0 = -1.25 + (i / Math.max(1, N - 1)) * 2.5;
+      const rr = rad * (0.4 + 0.36 * rise), lift = 16 + rise * (22 + (i % 2) * 6);
+      const px = X + Math.cos(a0) * rr, py = Y - lift - Math.sin(a0) * rr * 0.45 + Math.sin(T * 4.4 + i * 1.6) * 2.2;
+      const sc2 = (ult ? 1.95 : 1.6) + 0.16 * rise;
+      ctx.globalAlpha = fade * 0.28; FXQ.glow(px, py, 10 * sc2 * 0.5, i % 2 ? '#ff8ad0' : '#7fe0ff', fade * 0.45);
+      gamCardS(px, py, c, sc2, Math.sin(T * 2.0 + i * 1.5) * 0.26);
+    }
+    // 네온 문양 파편(정적)
+    for (let i = 0; i < (ult ? 16 : 10); i++) {
+      const a = i * 1.7 + T * 2.1, rr = rz * (0.5 + 0.55 * ((i * 0.53) % 1));
+      ctx.globalAlpha = fade * 0.8;
+      FXQ.shard(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.55 - ((T * 30 + i * 11) % 26), a, 5, 1.8, ['#ff5a9a', '#7fe0ff', '#fff2b0'][i % 3], fade * 0.8);
+    }
+  } else {   // tat
+    // 흑·적 투전판 오라
+    ctx.globalAlpha = fade * 0.5; ctx.fillStyle = 'rgba(26,6,10,.55)';
+    ctx.beginPath(); ctx.ellipse(X, Y, rz * 1.05, rz * 0.59, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, rz * 1.05, rz * 0.59, '#a8202c', 2.2, fade * 0.9);
+    FXQ.ring(X, Y, rz * 1.0, rz * 0.56, '#ffd166', 0.9, fade * 0.7);
+    FXQ.ring(X, Y, rz * 0.62, rz * 0.35, '#ff5a64', 0.8, fade * 0.5);
+    FXQ.ticks(X, Y, rz * 0.88, rz * 0.49, 10, T * 0.4, 5, '#ff8a9a', fade * 0.6, 1.1);
+    FXQ.runes(X, Y, rz * 0.74, rz * 0.42, 10, -T * 0.7, 21, '#ffd166', fade * 0.5);
+    // 진홍·백금 대형 X 발도 참격
+    gamXSlash(X, Y - 14, rad * (ult ? 3.2 : 2.6), ult ? 8.2 : 6.6, '#ff2a4a', '#f2f8ff', fade, T);
+    // 대형 1·3·8광 화투 패 회전
+    for (let i = 0; i < Math.max(2, cards.length); i++) {
+      const c = cards[i] || { k: '8광' };
+      const a = T * 1.15 + i * 2.0944, px = X + Math.cos(a) * rad * 0.66, py = Y - 26 + Math.sin(a) * rad * 0.38 + Math.sin(T * 3.4 + i) * 2.5;
+      const sc2 = (ult ? 2.05 : 1.7) * (0.94 + 0.08 * Math.sin(T * 2.6 + i));
+      ctx.globalAlpha = fade * 0.3; FXQ.glow(px, py, 11 * sc2 * 0.5, i % 2 ? '#ff8a9a' : '#ffd166', fade * 0.5);
+      gamHwatuS(px, py, c, sc2, Math.sin(T * 1.8 + i * 1.2) * 0.22);
+    }
+    // 흩날리는 벚꽃잎 · 먹물 비산
+    for (let i = 0; i < (ult ? 14 : 9); i++) {
+      const ph = (T * 0.7 + i / (ult ? 14 : 9)) % 1, a = i * 0.9 + T * 1.3, rr = rz * (0.3 + ph * 0.8);
+      FXQ.petal(X + Math.cos(a) * rr, Y + Math.sin(a) * rr * 0.5 - ph * 34, a + ph * 5, 2.4 + (i % 3) * 0.6, i % 3 ? '#ffb3d9' : '#fff0f6', fade * (1 - ph) * 0.9);
+      if (i % 3 === 0) { ctx.globalAlpha = fade * (1 - ph) * 0.8; ctx.fillStyle = i % 2 ? '#1a1014' : '#3a1018'; ctx.fillRect(X + Math.cos(a + 2) * rr - 1, Y + Math.sin(a + 2) * rr * 0.5 - ph * 40, 2.2, 2.2); }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 // 족보 배너 — 머리 위에 겹침 없이
 function gamBannerDraw(n) {
   const H = n.hand; if (!H) return;
   const T2 = n.t, fade = Math.min(1, T2 / 0.14) * Math.min(1, Math.max(0, (n.life - T2) / 0.24)); if (fade <= 0) return;
   const pop = Math.min(1, (T2 - 0.06) / 0.16), rise = (1 - pop) * 8;
   const bx = n.x, by = n.y - 54 - rise;
-  const kind = H.kind, W = kind === 'tat' ? 54 : 66, HH = 38;
+  const kind = H.kind, cards = H.cards || [];
+  const cw = kind === 'tat' ? 16 : kind === 'poker' ? 13 : 15, ch = kind === 'tat' ? 22 : kind === 'poker' ? 18 : 15;
+  const gap = kind === 'poker' ? 1.6 : 2.2;
+  const tw = cards.length * cw + Math.max(0, cards.length - 1) * gap;
+  const W = Math.max(68, tw + 12), HH = kind === 'tat' ? 48 : 44;
   ctx.save(); ctx.globalAlpha = fade;
   GF(bx - W / 2 - 1, by - HH / 2 - 1, W + 2, HH + 2, '#3a2a08');
   GF(bx - W / 2, by - HH / 2, W, HH, '#140e12');
@@ -32135,10 +32451,10 @@ function gamBannerDraw(n) {
   GF(bx - W / 2 + 1, by - HH / 2 + 1, 0.7, HH - 2, '#ffd166'); GF(bx + W / 2 - 1.7, by - HH / 2 + 1, 0.7, HH - 2, '#ffd166');
   GF(bx - 0.7, by + HH / 2 + 1, 1.4, 4, '#ffd166');
   gamLabel(H.label, bx, by - HH / 2 + 5.6, H.col || '#fff2b0');
-  const cards = H.cards || [];
-  if (kind === 'dice') { const n2 = cards.length, w = 11, gap = 1.6, tw = n2 * w + (n2 - 1) * gap; for (let i = 0; i < n2; i++) gamDie(bx - tw / 2 + i * (w + gap), by - 2, cards[i], T2, i === n2 - 1 && H.grade >= 7); }
-  else if (kind === 'poker') { const n2 = cards.length, w = 12, gap = 1, tw = n2 * w + (n2 - 1) * gap; for (let i = 0; i < n2; i++) gamCard(bx - tw / 2 + i * (w + gap), by - 5.5, cards[i]); }
-  else { const n2 = cards.length, w = 14, gap = 1.4, tw = n2 * w + (n2 - 1) * gap; for (let i = 0; i < n2; i++) gamHwatu(bx - tw / 2 + i * (w + gap), by - 4, cards[i]); }
+  const x0 = bx - tw / 2, cy2 = by + 5;
+  if (kind === 'dice') { for (let i = 0; i < cards.length; i++) gamDie(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], T2, i === cards.length - 1 && H.grade >= 7, 1); }
+  else if (kind === 'poker') { for (let i = 0; i < cards.length; i++) gamCard(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], 1); }
+  else { for (let i = 0; i < cards.length; i++) gamHwatu(x0 + i * (cw + gap), cy2 - ch / 2, cards[i], 1); }
   ctx.restore();
 }
 function drawEntAir(n, t) {
@@ -32298,13 +32614,14 @@ function drawEntAir(n, t) {
     for (let i = 0; i < 10; i++) { const ph = ((n.t * 0.85 + i / 10) % 1), a = i * 0.628 + n.t * 1.1; ctx.globalAlpha = fade * (1 - ph) * 0.85; F(n.x + Math.cos(a) * (16 + ph * 8), n.y - ph * 46 - 4, 1.4, 2.6, i % 2 ? '#ffd166' : '#e9f7ff'); }
     ctx.restore(); ctx.globalAlpha = 1; return;
   }
-  if (n.k === 'gamhand') {   // 도박사: 머리 위 족보 배너 + 금빛 폭발
+  if (n.k === 'gamhand') {   // 도박사 V3: 족보 배너 + 루트별 바닥 조형 + 금빛 폭발
     gamBannerDraw(n);
     const fade = Math.min(1, n.t / 0.18, (n.life - n.t) / 0.3) || 0; if (fade <= 0) return;
-    if (n.t < 0.9) {   // 배논로 카드·주사위가 빨려 올라가는 궤적
+    if (n.t < 0.9) {   // 배너로 카드·주사위가 빨려 올라가는 궤적
       const k = Math.min(1, n.t / 0.28);
       for (let i = 0; i < 5; i++) { const a = -1.2 + i * 0.6, sx = n.x + Math.cos(a) * 26 * (1 - k), sy = n.y - 6 + Math.sin(a) * 8 * (1 - k) - k * 26; ctx.globalAlpha = fade * 0.7; F(sx, sy, 2, 3, i % 2 ? '#ffd166' : '#f8f4ff'); }
     }
+    gamHandV3(n, q(n.x - camX), q(n.y - camY), n.t, fade);
     if (n.ult) {   // 필살기: 하늘에서 내리꽂는 훤한 빛기둥 + 황금 광선
       const k2 = Math.min(1, n.t / 0.25), fa = 1 - Math.min(1, Math.max(0, (n.t - 0.55) / 0.6));
       if (fa > 0) {
@@ -32312,15 +32629,35 @@ function drawEntAir(n, t) {
         for (let i = 0; i < 12; i++) { const w = 34 - i * 2.4; F(n.x - w / 2, n.y - 170 + i * 14 + k2 * 12, w, 15, i < 4 ? 'rgba(255,255,255,.30)' : i < 7 ? 'rgba(255,242,176,.26)' : 'rgba(255,209,102,.18)'); }
         F(n.x - 4, n.y - 170 + k2 * 12, 8, 190, 'rgba(255,255,255,.45)');
         for (let i = 0; i < 8; i++) { const a = i * 0.785 + n.t * 0.7; F(n.x + Math.cos(a) * 24 - 1, n.y - 34 + Math.sin(a) * 9 - 1, 2, 2, i % 2 ? '#fff2b0' : '#ffffff'); }
+        // 루트색 12줄기 광선 + 문양 인장
+        const uc = n.kind === 'dice' ? '#7fe0b0' : n.kind === 'poker' ? '#ff5a9a' : '#ff5a64';
+        for (let i = 0; i < 12; i++) { const a = i * 0.5236 + n.t * 0.5; gamRay(q(n.x - camX), q(n.y - 30 - camY), a, 56 + Math.sin(n.t * 8 + i) * 8, 3.2, i % 2 ? uc : '#fff2b0', fa * 0.35); }
+        ctx.globalAlpha = fa * 0.9; FXQ.star(q(n.x - camX), q(n.y - 34 - camY), 15 + Math.sin(n.t * 10) * 3, { a: fa * 0.9, c1: '#ffffff', c2: uc, n: 8, rot: n.t * 2 });
         ctx.globalAlpha = 1;
       }
     }
     ctx.globalAlpha = 1; return;
   }
-  if (n.k === 'gamcoin') {   // 코인 스플래시: 바닥 금화 고리
+  if (n.k === 'gamcoin') {   // 코인 스플래시 V3: 금화 2겹 고리 + 보랏빛 칩 소용돌이
     const fade = Math.min(1, n.t / 0.2, (n.life - n.t) / 0.3) || 0; if (fade <= 0) return;
-    ctx.globalAlpha = fade * 0.9;
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + n.t * 1.6, r = n.rad * (0.7 + 0.3 * Math.sin(n.t * 5 + i)); gamDie(n.x + Math.cos(a) * r - 4.5, n.y + Math.sin(a) * r * 0.6 - 4.5, (i % 6) + 1, n.t, true); }
+    const X = q(n.x - camX), Y = q(n.y - camY), R0 = n.rad || 26;
+    ctx.globalAlpha = fade * 0.45; FXQ.glow(X, Y - 1, R0 * 1.15, '#ffd166', fade * 0.5);
+    FXQ.ring(X, Y, R0 * (0.74 + 0.08 * Math.sin(n.t * 6)), R0 * 0.56, '#ffd166', 1.4, fade * 0.8);
+    FXQ.ticks(X, Y, R0 * 0.9, R0 * 0.5, 16, n.t * 1.4, 3, '#ffe9a8', fade * 0.6, 0.8);
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * 6.283 + n.t * 1.5, r = R0 * (0.7 + 0.3 * Math.sin(n.t * 5 + i));
+      const px = X + Math.cos(a) * r, py = Y + Math.sin(a) * r * 0.6;
+      ctx.globalAlpha = fade * 0.95; ctx.fillStyle = i % 4 ? '#ffd166' : '#fff2b0';
+      ctx.beginPath(); ctx.ellipse(px, py, 3.4, 2.9, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#a87a10'; ctx.fillRect(px - 0.7, py - 0.7, 1.4, 1.4);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 1.6, py - 1.6, 1, 0.9);
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * 6.283 - n.t * 1.1, r = R0 * (0.34 + 0.24 * Math.sin(n.t * 4 + i));
+      const px = X + Math.cos(a) * r, py = Y + Math.sin(a) * r * 0.6 - 6 - Math.sin(n.t * 3 + i) * 4;
+      ctx.globalAlpha = fade * 0.9; ctx.fillStyle = i % 2 ? '#c86aff' : '#8a3fd0';
+      ctx.fillRect(px - 2.2, py - 1.6, 4.4, 3.2); ctx.fillStyle = '#e0a8ff'; ctx.fillRect(px - 1.2, py - 2.4, 2.4, 1.2);
+    }
     ctx.globalAlpha = 1; return;
   }
   if (n.k === 'shadollcrush') {   // 거대 짚인형 + 이중 초승달 + 유리 파편
