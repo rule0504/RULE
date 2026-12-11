@@ -6576,13 +6576,13 @@ const SKILLS = {
     st: (l, e) => [`소용돌이 ${e.d(SKILLS.subspace.dmg[l])} × ${SKILLS.subspace.cnt[l]}`, `초신성 ${e.d(SKILLS.subspace.boom[l])}`, `반경 ${SKILLS.subspace.rad[l]}`, '환각 1.5초 · 조작불가 1초'] },
   memwarp: { n: '기억 왜곡', el: '환술', ic: 'k4memwarp', col: 36, row: 5, sha: 1, hwan: 1, job2: 'hwansim', max: 5, vl: 28, req: ['subspace', 1],
     cost: [28, 31, 34, 37, 41], cd: [22, 21, 20, 19, 18],
-    dmg: [34, 40, 47, 55, 64], rad: [100, 106, 112, 118, 126], dur: [2.8, 2.9, 3, 3.1, 3.3],
+    dmg: [34, 40, 47, 55, 64], rad: [70, 75, 79, 84, 89], dur: [2.8, 2.9, 3, 3.1, 3.3],
     d: '발밑에 룬 마법진이 돌고 다섯 면의 반투명 유리 돔과 사슬이 나를 감싸요. 돔이 쳐진 동안 들어오는 피해를 모두 흡수해 유리에 거미줄 금이 가며 쌓고, 끝나는 순간 유리와 사슬이 부서져 쌓인 피해를 그대로 돌려주며 그 피해의 절반만큼 체력을 채워요. 다른 유저(투기장)의 공격도 똑같이 흡수해 그대로 되돌려주고 절반을 회복해요. 되돌림은 마법진 반경 안의 적과 유저를 한 번에 후려쳐요. (심연환술사 2차)',
     st: (l, e) => [`흡수 피해 반사 + ${e.d(SKILLS.memwarp.dmg[l])}`, `지속 ${SKILLS.memwarp.dur[l]}초 · 회복 50%`, `되돌림 폭발 반경 ${SKILLS.memwarp.rad[l]}`, '다른 유저 공격도 흡수·반사'] },
   membeyond: { n: '기억의 저편', el: '환술', ic: 'k4membeyond', col: 36, row: 6, sha: 1, hwan: 1, job3: 'hwanmem', max: 5, vl: 34, req: ['memwarp', 2],
     cost: [48, 52, 56, 61, 66], cd: [26, 25, 24, 23, 22],
     dmg: [150, 174, 202, 234, 272], boom: [70, 81, 94, 109, 127],
-    rad: [120, 128, 136, 145, 155], cnt: [5, 6, 6, 7, 8],
+    rad: [84, 89, 95, 101, 109], cnt: [5, 6, 6, 7, 8],
     dur: [3, 3.1, 3.2, 3.3, 3.5], hold: [1.6, 1.7, 1.9, 2.1, 2.4],
     d: '하늘이 비늘처럼 깨져 상공에 거대한 균열이 열리고 크고 작은 눈들이 떠다녀요. 바닥에는 별자리와 룬이 도는 밤하늘 마법진이 그려지고, 세로와 대각선으로 얽힌 사슬이 하늘과 땅을 이어 묶어요. 균열 속 블랙홀은 강착원반을 휘돌리며 빛과 사슬을 빨아들여 한 점으로 조여들고, 터져 나온 푸른 기둥이 지면을 부수며 세 겹 충격파와 끊어진 사슬 고리·별빛 파편을 흩뿌려요. 기둥과 충격에 닿은 적은 1.5초 동안 환각에 빠지고, 다른 유저에게 맞히면 1초 동안 조작 불가로 묶어요. (기억환술사 3차)',
     st: (l, e) => [`기둥 ${e.d(SKILLS.membeyond.dmg[l])}`, `충격 ${e.d(SKILLS.membeyond.boom[l])}`, `반경 ${SKILLS.membeyond.rad[l]}`, '환각 1.5초 · 조작불가 1초'] },
@@ -29528,7 +29528,7 @@ function k4HwFlurry(n, X, Y, U, T, fade, cnt) {
   const cy = Y - 8, pos = [];
   for (let i = 0; i < cnt; i++) {
     const a = (i * 2.399) % 6.283, d = U * (0.2 + 0.5 * ((i % 7) / 7));   // 판정과 같은 자리(≤0.7R)
-    pos.push([X + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, a + Math.PI / 2 + (i % 2 ? 0.42 : -0.42)]);
+    pos.push([X + Math.cos(a) * d, cy + Math.sin(a) * d * 0.7, a + Math.PI / 2 + (i % 2 ? 0.42 : -0.42), d]);
   }
   for (let i = 0; i < cnt; i++) {
     const t0 = 0.34 + i * 0.052, age = T - t0;
@@ -29536,14 +29536,16 @@ function k4HwFlurry(n, X, Y, U, T, fade, cnt) {
     const kk = Math.min(1, age / 0.78), e = Math.pow(1 - kk, 1.3);
     const al = fade * Math.min(1, age / 0.02) * e;
     if (!(al > 0.004)) continue;
-    const p = pos[i], px = p[0], py = p[1], a2 = p[2];
-    const L2 = Math.min(U * (0.22 + 0.08 * ((i % 5) / 5)) * (0.5 + 0.5 * Math.min(1, age / 0.05)), (U * 0.97 - d) / 1.45);   // 검흔 끝이 경계를 넘지 않게
+    const p = pos[i], px = p[0], py = p[1], a2 = p[2], dd = p[3];   // dd = 중심에서 이 검흔까지의 거리
+    const L2 = Math.min(U * (0.22 + 0.08 * ((i % 5) / 5)) * (0.5 + 0.5 * Math.min(1, age / 0.05)), Math.max(U * 0.1, (U * 0.97 - dd) / 1.45));   // 검흔 끝이 경계를 넘지 않게
     const ux2 = Math.cos(a2) * L2, uy2 = Math.sin(a2) * L2 * 0.8;
+    // 바깥 번짐 — 어두운 바닥에 묻히지 않게 검흔 뒤로 옅은 청람 빛을 깔아요
+    k4HwRibbon(px - ux2, py - uy2, px + ux2, py + uy2, U * 0.13, 0, al * 0.16, { n: 8, lite: true });
     // 뒤따르는 검은 잔상
     k4HwRibbon(px - ux2 * 1.45, py - uy2 * 1.45 - U * 0.01, px + ux2 * 1.45, py + uy2 * 1.45 - U * 0.01,
       U * 0.045, ((i % 3) - 1) * U * 0.02, al * 0.28, { n: 8, lite: true });
     // 본 검흔 — 가는 흑요석 몸통 + 청람 테 + 백청 심
-    const tip = k4HwRibbon(px - ux2, py - uy2, px + ux2, py + uy2, U * 0.055, ((i % 3) - 1) * U * 0.024, al, { n: 10, lite: true });
+    const tip = k4HwRibbon(px - ux2, py - uy2, px + ux2, py + uy2, U * 0.062, ((i % 3) - 1) * U * 0.024, al, { n: 10, lite: true });
     k4HwFlare(px, py, U * (0.04 + 0.03 * e), al * 0.9, a2);
     if (tip) FXQ.spark(tip[0], tip[1], a2, U * (0.08 + 0.06 * e), 0.4, '#eaf7ff', al * 0.5);
     // 지나온 검흔과 엇갈린 자리에 맺히는 교차 섬광
@@ -29902,6 +29904,216 @@ function k4Memshard(n, X, Y, U, T, fade) {
     }
   }
   rest4Shock(X, Y, Math.min(U * 0.97, U * (0.6 + ((T * 1.4) % 1) * 0.55)), '#38bdf8', fade * 0.2);
+}
+/* ════════════ ⛓️ 기억의 결계(k4membarrier) — 흑청 영혼 장창 · 별자리 결계진 · 결계 대폭발 ════════════ */
+// 장창 하나: 흑요석 창대 + 룬 각인 + 날개형 코등이 + 잎 날 + 코어 보석 + 꽂힌 자리 홈
+function k4MbSpear(px, py, L, al, T, i) {
+  if (!(al > 0.02)) return;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(((i % 3) - 1) * 0.09);
+  // 창대 — 흑요석 몸통을 남청·청람이 감싸고 백색 심이 흘러요
+  FXQ.band([[0, 0], [0, -L * 1.36]], f => L * 0.055 * (1 - f * 0.28),
+    [[1.5, '#020617', al * 0.95], [0.72, '#0b2a5c', al * 0.95], [0.3, '#38bdf8', al * 0.88], [0.08, '#eaf7ff', al * 0.9]]);
+  // 창대 룬 각인 — 세 군데 새겨진 발광 문양
+  ctx.globalAlpha = al * 0.85;
+  for (let k = 0; k < 3; k++) {
+    const yy = -L * (0.36 + k * 0.28), w = L * 0.038;
+    ctx.strokeStyle = k % 2 ? '#bae6fd' : '#7dd3fc'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(-w, yy); ctx.lineTo(w * 0.9, yy - w * 0.8); ctx.lineTo(-w * 0.5, yy - w * 1.7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(w * 0.7, yy + w * 0.2); ctx.lineTo(w * 0.2, yy - w * 0.2); ctx.stroke();
+  }
+  // 날개형 코등이 — 위로 뻗은 깃 세 겹(안쪽이 밝아요)
+  for (const sg of [-1, 1]) for (let k = 0; k < 3; k++) {
+    r4poly([[sg * L * 0.05, -L * (1.0 - k * 0.04)], [sg * L * (0.5 + k * 0.2), -L * (1.4 + k * 0.2)], [sg * L * (0.32 + k * 0.16), -L * (0.93 + k * 0.1)]],
+      k === 0 ? '#0b3a6a' : k === 1 ? '#38bdf8' : '#bae6fd', al * (0.85 - k * 0.2));
+  }
+  // 잎 모양 날 — 남청 테 · 청람 몸통 · 백청 심
+  r4poly([[0, -L * 1.94], [L * 0.15, -L * 1.46], [0, -L * 1.02], [-L * 0.15, -L * 1.46]], '#0b2a5c', al * 0.95);
+  r4poly([[0, -L * 1.86], [L * 0.1, -L * 1.46], [0, -L * 1.08], [-L * 0.1, -L * 1.46]], '#7fd0ff', al);
+  r4poly([[0, -L * 1.8], [L * 0.04, -L * 1.46], [0, -L * 1.16], [-L * 0.04, -L * 1.46]], '#ffffff', al * 0.95);
+  // 코어 보석 — 창대에 박힌 기억의 핵
+  const gy = -L * 0.62;
+  ctx.globalAlpha = al; ctx.fillStyle = '#02040a';
+  ctx.beginPath(); ctx.ellipse(0, gy, L * 0.11, L * 0.14, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(0, gy, L * 0.075, L * 0.1, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#eaf7ff'; ctx.beginPath(); ctx.ellipse(0, gy - L * 0.012, L * 0.032, L * 0.045, 0, 0, 6.283); ctx.fill();
+  // 꽂힌 자리 — 검은 홈 + 청백 테 + 잔불
+  ctx.globalAlpha = al * 0.9; ctx.strokeStyle = '#020617'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(0, 0, L * 0.24, L * 0.1, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = al * 0.7; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.ellipse(0, 0, L * 0.31, L * 0.13, 0, 0, 6.283); ctx.stroke();
+  ctx.restore();
+}
+// 👹 기억의 결계 본체 — 별자리 결계진 · 쏟아지는 영혼 장창 · 사슬 결속 · 결계 대폭발
+function k4Membarrier(n, X, Y, U, T, fade) {
+  const life = n.life || 3.1, cnt = Math.min(14, n.cnt || 8);
+  const app = Math.min(1, T / 0.18);
+  const brk = Math.max(0, Math.min(1, (T - (life - 1.05)) / 0.45));   // 결계가 금이 가고 부서지기 시작
+  const fin = Math.max(0, Math.min(1, (T - (life - 0.62)) / 0.62));   // 결계 대폭발
+  const fa0 = fade * app;
+  // ── 바닥: 별자리 결계진 ──
+  FXQ.glow(X, Y - U * 0.04, U * 0.92, '#2563eb', fade * app * 0.12);
+  ctx.save(); ctx.translate(X, Y); ctx.scale(1, HWAN_FY);
+  const g0 = ctx.createRadialGradient(0, 0, 0, 0, 0, U * 0.99);
+  g0.addColorStop(0, 'rgba(3,8,20,0.62)'); g0.addColorStop(0.56, 'rgba(6,16,38,0.42)'); g0.addColorStop(1, 'rgba(2,5,14,0)');
+  ctx.globalAlpha = fa0; ctx.fillStyle = g0; ctx.beginPath(); ctx.arc(0, 0, U * 0.99, 0, 6.283); ctx.fill();
+  // 반대 방향으로 도는 룬 고리 · 눈금 · 기어 테
+  FXQ.ring(0, 0, U * 0.99, U * 0.99, '#38bdf8', 1.6, fa0 * 0.62);
+  FXQ.ring(0, 0, U * 0.9, U * 0.9, '#bae6fd', 0.9, fa0 * 0.4);
+  FXQ.ring(0, 0, U * 0.52, U * 0.52, '#38bdf8', 0.8, fa0 * 0.34);
+  FXQ.ticks(0, 0, U * 0.99, U * 0.99, 44, -T * 0.22, U * 0.06, '#7dd3fc', fa0 * 0.42, 0.8);
+  FXQ.gear(0, 0, U * 0.93, U * 0.93, 12, T * 0.32, '#2563eb', fa0 * 0.32, U * 0.05);
+  FXQ.runes(0, 0, U * 0.82, U * 0.82, 9, -T * 0.6, 13, '#bae6fd', fa0 * 0.4);
+  FXQ.runes(0, 0, U * 0.6, U * 0.6, 6, T * 0.95, 21, '#38bdf8', fa0 * 0.3);
+  // 성좌 격자 — 별 노드를 잇는 빛줄기와 반짝이는 별
+  const node = [];
+  for (let i = 0; i < 7; i++) { const a = i * 0.897 + 0.5, rr = U * (0.2 + 0.62 * ((i * 3 % 7) / 7)); node.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  ctx.globalAlpha = fa0 * 0.32; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 0.7;
+  for (let i = 0; i < 7; i++) {
+    const a1 = node[i], b1 = node[(i + 2) % 7];
+    ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(b1[0], b1[1]); ctx.stroke();
+    const c1 = node[(i + 4) % 7];
+    ctx.globalAlpha = fa0 * 0.18; ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(c1[0], c1[1]); ctx.stroke(); ctx.globalAlpha = fa0 * 0.32;
+  }
+  for (let i = 0; i < 7; i++) {
+    const tw = 0.5 + 0.5 * Math.sin(T * 3.1 + i * 1.7);
+    FXQ.star(node[i][0], node[i][1], U * 0.036, { a: fa0 * 0.55 * tw, c1: '#ffffff', c2: '#bae6fd', n: 4, rot: T * 1.4 + i });
+  }
+  // 일렁이며 떠오르는 영혼·기억 불꽃 입자
+  for (let i = 0; i < 12; i++) {
+    const ph = (T * 0.34 + i * 0.137) % 1, a = i * 2.399, rr = U * (0.16 + 0.7 * ((i * 5 % 9) / 9));
+    const px = Math.cos(a) * rr + Math.sin(T * 1.6 + i) * U * 0.025, py = Math.sin(a) * rr * 0.86 - ph * U * 0.3;
+    const fa = fa0 * Math.sin(Math.PI * ph) * 0.8;
+    if (i % 3 === 0) FXQ.glow(px, py, U * 0.055, '#7dd3fc', fa * 0.3);
+    FXQ.petal(px, py, a + ph * 2.4, U * 0.03, i % 3 ? '#38bdf8' : '#eaf7ff', fa * 0.85);
+  }
+  ctx.restore();
+  k4HwanRim(X, Y, U, '#38bdf8', T, fa0);   // 실제 판정 반경과 똑같은 경계
+  // ── 결계 벽 — 테두리에서 솟은 반투명 흑청 빛의 장막(부서지면 갈라져 흩어져요) ──
+  const wallA = fa0 * Math.max(0, 1 - brk) * 0.62;
+  if (wallA > 0.01) {
+    const NW = 24, da = 6.2832 / NW, rimX = U * 0.96, rimY = U * 0.96 * HWAN_FY;
+    const hOf = (i) => U * 0.42 * (0.46 + 0.28 * Math.sin(i * 1.7 + T * 1.25)) * (i % 2 ? 1 : 0.84);
+    for (let i = 0; i < NW; i++) {
+      const a0 = i * da - 1.5708, a1 = a0 + da, h0 = hOf(i), h1 = hOf(i + 1);
+      const x0 = X + Math.cos(a0) * rimX, y0 = Y + Math.sin(a0) * rimY;
+      const x1 = X + Math.cos(a1) * rimX, y1 = Y + Math.sin(a1) * rimY;
+      const front = Math.sin((a0 + a1) / 2) >= 0 ? 1 : 0.42;   // 뒤쪽은 옅게
+      r4poly([[x0, y0], [x1, y1], [x1, y1 - h1], [x0, y0 - h0]], '#0b2a5c', wallA * 0.3 * front);
+      r4poly([[x0, y0 - h0 * 0.5], [x1, y1 - h1 * 0.5], [x1, y1 - h1], [x0, y0 - h0]], '#38bdf8', wallA * 0.15 * front);
+      r4line(x0, y0 - h0, x1, y1 - h1, '#bae6fd', 1.15, wallA * 0.6 * front);
+      if (i % 3 === 0) r4line(x0, y0 - h0 * 0.12, x0, y0 - h0 * 0.88, '#eaf7ff', 0.7, wallA * 0.65 * front);
+    }
+    for (let i = 0; i < 6; i++) {   // 결계 위로 흐르는 룬 불티
+      const a = i * 1.047 + T * 0.5, h = hOf(i * 4) * (0.4 + 0.6 * ((T * 0.6 + i * 0.3) % 1));
+      FXQ.spark(X + Math.cos(a) * rimX, Y + Math.sin(a) * rimY - h, -1.57, U * 0.05, U * 0.018, i % 2 ? '#7dd3fc' : '#eaf7ff', wallA * 0.55);
+    }
+  }
+  // ── 사슬 결속 — 결계 테두리에서 중심으로 조여드는 사슬 ──
+  const chainA = fa0 * Math.max(0, 0.78 - brk * 0.7);
+  if (chainA > 0.02) {
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * 6.283 + 0.3 + Math.sin(T * 0.4 + i) * 0.05;
+      const bx = X + Math.cos(a) * U * 0.9, by = Y + Math.sin(a) * U * 0.63;
+      const tx = X + Math.cos(a + 1.15) * U * 0.3, ty = Y - U * 0.44 + Math.sin(a) * U * 0.22;
+      chrChain(bx, by, tx, ty, i % 2 ? '#38bdf8' : '#7dd3fc', chainA * 0.85, i * 1.7, brk > 0.35 ? 1 : 0);
+    }
+    // 결계를 감아 도는 봉인 고리
+    for (let i = 0; i < 3; i++) {
+      const rr = U * (0.56 + i * 0.14), hy = Y - U * (0.1 + i * 0.16);
+      FXQ.ring(X, hy, rr, rr * HWAN_FY * 0.92, i % 2 ? '#2563eb' : '#38bdf8', 1.1, chainA * 0.45);
+    }
+  }
+  // ── 도트딜 — 0.4초마다 마법진 안을 훑는 기억의 파동 ──
+  if (T > 0.5 && T < life - 0.62) {
+    const ph = ((T - 0.55) % 0.4) / 0.4;
+    const rr2 = U * (0.18 + 0.78 * ph);
+    FXQ.ring(X, Y, rr2, rr2 * HWAN_FY, '#7dd3fc', 1.2, fade * (1 - ph) * 0.4);
+    FXQ.ticks(X, Y, rr2, rr2 * HWAN_FY, 16, T * 0.9, U * 0.032, '#bae6fd', fade * (1 - ph) * 0.28, 0.8);
+  }
+  // ── 기억의 창 — 낙하 궤적 + 날개 달린 장창 ──
+  for (let i = 0; i < cnt; i++) {
+    const t0 = 0.3 + i * 0.115, lt = T - t0;
+    if (lt < 0) continue;
+    const a = i / cnt * 6.283 + 0.4, rr = U * (0.2 + 0.6 * ((i % 5) / 5));   // 창이 꽂히는 자리 = 판정 자리
+    const px = X + Math.cos(a) * rr, py = Y + Math.sin(a) * rr * 0.62;   // 판정과 같은 자리
+    const fall = Math.min(1, lt / 0.24);
+    const al = fade * (1 - Math.min(1, Math.max(0, (lt - 1.5) / 0.65)));
+    if (al <= 0.02) continue;
+    const L = Math.min(U * 0.26, 40);
+    const sy = py - (1 - fall) * Math.min(U * 1.3, 130);
+    if (fall < 1) {
+      // 낙하 궤적 — 위에서 뽑혀 내려오는 테이퍼 빛줄기 + 잔상
+      const topY = Math.max(-20, sy - Math.min(U * 1.2, 120));
+      FXQ.band([[px, topY], [px, sy - L * 0.9]], f => L * 0.16 * (0.2 + 1.0 * f),
+        [[1.3, '#0b2a5c', al * 0.28], [0.6, '#bae6fd', al * 0.6], [0.16, '#ffffff', al * 0.9]]);
+      for (let k = 1; k <= 2; k++) {
+        const gy2 = sy + k * U * 0.1;
+        if (gy2 < py) FXQ.spark(px, gy2, 1.57, U * 0.06, U * 0.02, k % 2 ? '#7dd3fc' : '#eaf7ff', al * (0.35 / k));
+      }
+    }
+    k4MbSpear(px, sy, L, al * (fall < 1 ? 0.9 : 1), T, i);
+    if (fall < 1) continue;
+    // 꽂히는 순간 — 섬광 · 불티 · 파편 · 바닥 파문
+    const ia = Math.max(0, 1 - (lt - 0.24) / 0.5);
+    if (ia > 0.02) {
+      FXQ.star(px, py - L * 0.6, U * 0.1 * (0.6 + ia * 0.6), { a: al * ia * 0.85, c1: '#ffffff', c2: '#7dd3fc', n: 4, rot: T * 3 });
+      FXQ.ring(px, py, U * 0.16 * (1.4 - ia * 0.5), U * 0.16 * (1.4 - ia * 0.5) * 0.5, '#bae6fd', 1.1, al * ia * 0.6);
+      for (let g = 0; g < 4; g++) {
+        const aa = a + 1.57 + (g - 1.5) * 0.55;
+        FXQ.spark(px, py - L * 0.1, aa, U * (0.09 + 0.04 * g), U * 0.022, g % 2 ? '#38bdf8' : '#eaf7ff', al * ia * 0.55);
+      }
+      if (i % 2 === 0) FXQ.shard(px + Math.cos(a + 1.9) * U * 0.07, py - U * 0.05, a + 1.9, U * 0.08, U * 0.026, '#0b3a6a', al * ia * 0.8);
+    }
+    // 박힌 창의 코어가 숨 쉬듯 빛나요
+    const br = 0.5 + 0.5 * Math.sin(T * 3.4 + i);
+    if (br > 0.7) FXQ.glow(px, py - L * 0.7, U * 0.07, '#7dd3fc', al * (br - 0.7) * 0.9);
+  }
+  // ── 떠다니는 기억의 구슬 ──
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.897 + T * 0.4, rr = U * (0.26 + 0.45 * ((i % 4) / 4)), hgt = U * (0.22 + 0.5 * ((i % 3) / 3));
+    const px = X + Math.cos(a) * rr, py = Y - hgt + Math.sin(T * 1.2 + i) * U * 0.03;
+    if (i % 2 === 0) FXQ.glow(px, py, U * 0.07, '#bae6fd', fade * 0.2);
+    r4ell(px, py, U * 0.022, U * 0.022, '#38bdf8', fade * 0.85);
+    r4ell(px - U * 0.007, py - U * 0.007, U * 0.008, U * 0.008, '#ffffff', fade * 0.9);
+    FXQ.ring(px, py, U * 0.045, U * 0.045, '#7dd3fc', 0.7, fade * 0.3);
+  }
+  // ── 결계 대폭발: 3중 충격파 · 백열 코어 · 방사 섬광 · 이중 나선 기둥 · 파편 · 지면 균열 ──
+  if (fin > 0) {
+    const fa = fade * Math.min(1, fin * 2.4);
+    for (let k2 = 0; k2 < 3; k2++) {
+      const kk = Math.min(1, Math.max(0, fin * 1.3 - k2 * 0.13));
+      if (kk <= 0) continue;
+      const rr3 = Math.min(U * 0.98, U * (0.15 + kk * 0.87));
+      FXQ.ring(X, Y, rr3, rr3 * HWAN_FY, k2 ? '#38bdf8' : '#eaf7ff', k2 ? 1.5 : 2.3, fa * (1 - kk) * 0.85);
+      FXQ.ticks(X, Y, rr3, rr3 * HWAN_FY, 24, T * 1.5 + k2 * 0.3, U * 0.05, '#7dd3fc', fa * (1 - kk) * 0.5, 0.8);
+    }
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * 6.283 + T * 0.35, L2 = U * (0.4 + (i % 3) * 0.14);
+      FXQ.spark(X, Y - U * 0.08, a, Math.min(U * 0.9, L2), U * 0.045, i % 2 ? '#7dd3fc' : '#eaf7ff', fa * 0.45);
+    }
+    FXQ.star(X, Y - U * 0.1, U * (0.14 + 0.2 * fin), { a: fa * 0.85, c1: '#ffffff', c2: '#7dd3fc', n: 8, rot: T * 2.4 });
+    FXQ.glow(X, Y - U * 0.12, U * 0.34, '#38bdf8', fa * 0.26);
+    // 이중 나선 흑청 기둥
+    const H = U * 1.9 * Math.min(1, fin * 2.6);
+    FXQ.glow(X, Y - H * 0.5, U * 0.8, '#38bdf8', fa * 0.2);
+    for (let s2 = 0; s2 < 2; s2++) {
+      const pts = [];
+      for (let k = 0; k <= 16; k++) {
+        const f2 = k / 16, ang = f2 * 8 + s2 * Math.PI + T * 2.6;
+        pts.push([X + Math.cos(ang) * U * 0.22 * (1 - f2 * 0.3), Y - H * f2]);
+      }
+      FXQ.band(pts, f2 => U * 0.055 * (0.4 + 0.8 * Math.sin(Math.PI * Math.min(1, 0.12 + f2))),
+        [[1.6, '#02040a', fa * 0.4], [0.7, '#2563eb', fa * 0.7], [0.26, '#38bdf8', fa * 0.95], [0.08, '#ffffff', fa]]);
+    }
+    // 부서진 결계 파편 — 테두리 안쪽에서 사방으로 흩어져요
+    for (let i = 0; i < 16; i++) {
+      const a = i * 0.4 + FXQ.hs(i, 3.3) * 0.3, d2 = Math.min(U * 0.95, U * (0.45 + fin * 0.45 * FXQ.hs(i, 7.1)));
+      FXQ.shard(X + Math.cos(a) * d2, Y - U * 0.2 + Math.sin(a) * d2 * HWAN_FY, a + fin * 2.2, U * 0.07, U * 0.026,
+        i % 3 ? '#0b3a6a' : '#38bdf8', fa * Math.max(0, 1 - fin * 0.55));
+    }
+    FXQ.crack(X, Y, U * 0.95, 4, 7, '#bae6fd', fade * Math.min(1, fin * 1.4) * 0.6, 0.6);
+  }
+  rest4Shock(X, Y, Math.min(U * 0.97, U * (0.68 + ((T * 1.3) % 1) * 0.6)), '#38bdf8', fade * 0.3);
 }
 /* ════════════ 기억 왜곡(k4memwarp) — 룬 대마법진 · 다면 유리 돔 · 사슬 봉인 · 기억 구슬 ════════════ */
 // 시전자를 중심으로 룬 마법진이 돌고, 다면 유리 돔이 솟아 사슬이 감겨요.
@@ -30961,83 +31173,8 @@ function drawRest4(n, t) {
     k4Hwangak(n, X, Y, R, T, fade);
   } else if (art === 'k4memshard') {              // 기억의 파편 — 현실/기억 균열 · 다면 거울 파편 · 도깨비불 꼬리
     k4Memshard(n, X, Y, R, T, fade);
-  } else if (art === 'k4membarrier') {            // 기억의 결계 — 날개 달린 기억의 창 + 사슬 + 나선 기둥
-    const U = R, cy0 = Y - U * 0.1, cnt = Math.min(14, n.cnt || 8), fin = Math.max(0, (T - (n.life - 0.85)) / 0.85);
-    r4glow(X, cy0, U * 0.4, '#2563eb', fade * 0.1);
-    // 바닥 결계진 — 별이 박힌 마법진(판정 반경까지)
-    ctx.save(); ctx.translate(X, Y); ctx.scale(1, HWAN_FY);
-    r4ell(0, 0, U * 0.99, U * 0.99, '#02040a', fade * 0.26);
-    FXQ.ring(0, 0, U * 0.99, U * 0.99, '#38bdf8', 1.4, fade * 0.6);
-    FXQ.ring(0, 0, U * 0.86, U * 0.86, '#bae6fd', 0.7, fade * 0.35);
-    FXQ.ring(0, 0, U * 0.5, U * 0.5, '#38bdf8', 0.7, fade * 0.28);
-    FXQ.gear(0, 0, U * 0.97, U * 0.97, 10, T * 0.3, '#2563eb', fade * 0.32, U * 0.05);
-    FXQ.runes(0, 0, U * 0.8, U * 0.8, 8, -T * 0.55, 9, '#bae6fd', fade * 0.32);
-    for (let i = 0; i < 24; i++) { const a = i * 0.9 + T * 0.2, rr = U * (0.18 + 0.78 * ((i % 7) / 7)); FXQ.spark(Math.cos(a) * rr, Math.sin(a) * rr, a, U * 0.05, 0.7, i % 3 ? '#38bdf8' : '#ffffff', fade * 0.4); }
-    ctx.restore();
-    k4HwanRim(X, Y, U, '#38bdf8', T, fade);   // 실제 판정 반경과 똑같은 경계
-    // 기억의 창 — 날개 + 핵 + 내려오는 궤적
-    for (let i = 0; i < cnt; i++) {
-      const lt = T - (0.3 + i * 0.115);
-      if (lt < 0) continue;
-      const a = i / cnt * 6.283 + 0.4, rr = U * (0.2 + 0.6 * ((i % 5) / 5));   // 창이 꽂히는 자리 = 판정 자리
-      const px = X + Math.cos(a) * rr, py = Y + Math.sin(a) * rr * 0.55;
-      const fall = Math.min(1, lt / 0.24), al = fade * (1 - Math.min(1, Math.max(0, (lt - 0.9) / 0.7)));
-      if (al <= 0.02) continue;
-      const sy = py - (1 - fall) * Math.min(U * 1.2, 92);
-      FXQ.band([[px, Math.max(-16, sy - Math.min(U * 0.5, 44))], [px, sy]], f2 => 1.0 * (1 - f2 * 0.45), [[0.8, '#0b2a5c', al * 0.3], [0.3, '#bae6fd', al * 0.55], [0.09, '#ffffff', al * 0.75]]);
-      if (fall < 1) continue;
-      const L = Math.min(U * 0.2, 26);
-      ctx.save(); ctx.translate(px, py); ctx.rotate(i % 2 ? 0.18 : -0.18);
-      // 날개 두 쌍 — 얇은 깃
-      for (const sg of [-1, 1]) for (let k2 = 0; k2 < 2; k2++) {
-        r4poly([[sg * L * 0.06, -L * (1.05 + k2 * 0.3)], [sg * L * (0.55 + k2 * 0.22), -L * (1.5 + k2 * 0.34)], [sg * L * (0.42 + k2 * 0.2), -L * (1.02 + k2 * 0.3)]], k2 ? '#38bdf8' : '#0b3a6a', al * (k2 ? 0.5 : 0.75));
-      }
-      // 창대 + 잎 모양 날 + 백색 심
-      r4line(0, 0, 0, -L, '#bae6fd', 1.2, al * 0.95);
-      r4line(0, 0, 0, -L, '#ffffff', 0.45, al);
-      r4poly([[0, -L * 1.35], [L * 0.11, -L * 0.85], [0, -L * 0.55], [-L * 0.11, -L * 0.85]], '#7fd0ff', al * 0.95);
-      r4poly([[0, -L * 1.3], [L * 0.045, -L * 0.88], [0, -L * 0.66], [-L * 0.045, -L * 0.88]], '#ffffff', al * 0.8);
-      // 박힌 자리의 핵
-      FXQ.glow(0, -L * 0.12, L * 0.45, '#38bdf8', al * 0.45);
-      r4ell(0, -L * 0.12, L * 0.11, L * 0.11, '#02040a', al);
-      r4ell(0, -L * 0.12, L * 0.075, L * 0.075, '#38bdf8', al * 0.95);
-      r4ell(0, -L * 0.13, L * 0.032, L * 0.032, '#ffffff', al);
-      ctx.restore();
-      FXQ.star(px, py - Math.min(U * 0.2, 26) * 1.2, U * 0.09, { a: al * 0.75, c1: '#ffffff', c2: '#38bdf8', n: 4, rot: T * 3 });
-    }
-    // 사슬로 얽어 매기 + 기억의 구슬
-    for (let i = 0; i < 6; i++) {
-      const a = i / 6 * 6.283 + 0.3;
-      const bx = n.x + Math.cos(a) * U * 0.8, by = n.y + Math.sin(a) * U * 0.45;
-      const tx = n.x + Math.cos(a + 1.2) * U * 0.28, ty = n.y - U * 0.42 + Math.sin(a) * U * 0.18;
-      chrChain(bx, by, tx, ty, '#38bdf8', fade * 0.62, i * 1.7, 0);
-    }
-    for (let i = 0; i < 7; i++) {
-      const a = i * 0.897 + T * 0.4, rr = U * (0.26 + 0.45 * ((i % 4) / 4)), hgt = U * (0.2 + 0.45 * ((i % 3) / 3));
-      const px = X + Math.cos(a) * rr, py = Y - hgt + Math.sin(T * 1.2 + i) * U * 0.03;
-      FXQ.glow(px, py, U * 0.07, '#bae6fd', fade * 0.22);
-      r4ell(px, py, U * 0.022, U * 0.022, '#38bdf8', fade * 0.85);
-      r4ell(px - U * 0.007, py - U * 0.007, U * 0.008, U * 0.008, '#ffffff', fade * 0.9);
-    }
-    // 이중 나선 푸른 기둥 + 방사 광선
-    if (fin > 0) {
-      const fa = fade * Math.min(1, fin * 2.4), H = U * 1.9 * Math.min(1, fin * 2.6);
-      FXQ.glow(X, Y - H * 0.5, U * 1.1, '#38bdf8', fa * 0.35);
-      for (let s2 = 0; s2 < 2; s2++) {
-        const pts = [];
-        for (let k = 0; k <= 16; k++) {
-          const f2 = k / 16, ang = f2 * 8 + s2 * Math.PI + T * 2.6;
-          pts.push([X + Math.cos(ang) * U * 0.22 * (1 - f2 * 0.3), Y - H * f2]);
-        }
-        FXQ.band(pts, f2 => U * 0.055 * (0.4 + 0.8 * Math.sin(Math.PI * Math.min(1, 0.12 + f2))), [[1.6, '#02040a', fa * 0.4], [0.7, '#2563eb', fa * 0.7], [0.26, '#38bdf8', fa * 0.95], [0.08, '#ffffff', fa]]);
-      }
-      for (let i = 0; i < 14; i++) {
-        const a = i / 14 * 6.283 + T * 0.6;
-        FXQ.band([[X, Y - 4], [X + Math.cos(a) * U, Y + Math.sin(a) * U * HWAN_FY]], f2 => 1.4 * (1 - f2 * 0.5), [[1.1, '#2563eb', fa * 0.3], [0.4, '#38bdf8', fa * 0.6], [0.12, '#ffffff', fa * 0.85]]);
-      }
-      FXQ.crack(X, Y, U, 4, 6, '#bae6fd', fade * Math.min(1, fin) * 0.6, 0.55);
-    }
-    rest4Shock(X, Y, Math.min(U * 0.97, U * (0.68 + ((T * 1.3) % 1) * 0.6)), '#38bdf8', fade * 0.3);
+  } else if (art === 'k4membarrier') {            // 기억의 결계 — 별자리 결계진 + 영혼 장창 + 사슬 + 결계 대폭발
+    k4Membarrier(n, X, Y, R, T, fade);
   } else if (art === 'k4memwarp') {               // 기억 왜곡 — 룬 대마법진 · 다면 유리 돔 · 사슬 봉인 · 기억 구슬
     k4Memwarp(n, X, Y, R, T, fade);
   } else if (art === 'k4subspace') {              // 아공간 전개 — 사슬로 묶인 검푸른 영역 + 강착원반 블랙홀 + 초신성
