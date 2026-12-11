@@ -15985,84 +15985,6 @@ function gamHandMake(kind, grade) {
   if (grade >= 2 && rnd() < 0.5) out.push({ k: '피', v: 0 });
   return out;
 }
-// ── 픽셀 글자·문양 도구 (배너와 카드에 쓰는 작은 도트) ──
-const GAM_FONT = { '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'], 'J': ['111', '010', '010', '010', '110'], 'Q': ['111', '101', '101', '111', '011'], 'K': ['101', '101', '110', '101', '101'], 'A': ['010', '101', '111', '101', '101'], 'T': ['111', '010', '010', '010', '010'] };
-function gamGlyph(c, x, y, ch, col) { const g = GAM_FONT[ch] || GAM_FONT['0']; for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (g[j][i] === '1') F(x + i, y + j, 1, 1, col); }
-function gamSuit(sp, x, y, col) {
-  if (sp === '♥') { F(x, y, 1, 1, col); F(x + 2, y, 1, 1, col); F(x, y + 1, 3, 1, col); F(x + 1, y + 2, 1, 1, col); }
-  else if (sp === '♦') { F(x + 1, y, 1, 1, col); F(x, y + 1, 3, 1, col); F(x + 1, y + 2, 1, 1, col); }
-  else if (sp === '♣') { F(x + 1, y, 1, 1, col); F(x, y + 1, 1, 1, col); F(x + 2, y + 1, 1, 1, col); F(x + 1, y + 2, 1, 1, col); F(x + 1, y + 3, 1, 1, col); }
-  else { F(x + 1, y, 1, 1, col); F(x, y + 1, 3, 1, col); F(x + 1, y + 2, 1, 1, col); F(x + 1, y + 3, 1, 1, col); }
-}
-function gamCard(x, y, cd, sc) {   // 포커 카드 한 장 (11×16)
-  const w = 11, h = 16;
-  F(x, y, w, h, GAMC.ink); F(x + 0.5, y + 0.5, w - 1, h - 1, GAMC.card);
-  F(x + 0.5, y + 0.5, w - 1, 0.5, '#ffd166'); F(x + 0.5, y + h - 1, w - 1, 0.5, '#c89a2a'); F(x + 0.5, y + 0.5, 0.5, h - 1, '#ffd166'); F(x + w - 1, y + 0.5, 0.5, h - 1, '#c89a2a');
-  const red = cd.s === '♥' || cd.s === '♦', col = red ? GAMC.red : '#1b1424';
-  const v = String(cd.v);
-  if (v === '10') { gamGlyph(x + 1, y + 2, '1', col); gamGlyph(x + 1, y + 8, '0', col); }
-  else { gamGlyph(x + 1, y + 2, v === 'T' ? 'T' : v[0], col); gamSuit(cd.s, x + 1, y + 8, col); }
-  if (v === 'K' || v === 'Q' || v === 'J') {   // 왕관
-    F(x + 4, y + 12, 3, 1, '#ffd166'); F(x + 4, y + 11, 1, 1, '#fff2b0'); F(x + 5, y + 10, 1, 1, '#fff2b0'); F(x + 6, y + 11, 1, 1, '#fff2b0');
-  }
-  gamSuit(cd.s, x + 7, y + 3.5, red ? '#ff9aa8' : '#4a4458');
-}
-function gamDie(x, y, face, t, gold) {   // 주사위 (9×9)
-  const bg = gold ? '#ffd166' : '#f8f4ff', ed = gold ? '#a87a10' : '#c8c0d8';
-  F(x, y, 9, 9, GAMC.ink); F(x + 0.5, y + 0.5, 8, 8, bg);
-  F(x + 0.5, y + 0.5, 8, 0.5, '#ffffff'); F(x + 0.5, y + 8, 8, 0.5, ed);
-  const dot = (a, b) => F(x + 1.5 + a * 2.7, y + 1.5 + b * 2.7, 2, 2, gold ? '#5a3a06' : '#1b1424');
-  const P = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[face] || [];
-  for (const [a, b] of P) dot(a, b);
-}
-function gamHwatu(x, y, cd, t) {   // 화투 한 장 (13×19) — 흑칠 + 금테 + 光
-  const w = 13, h = 19;
-  F(x, y, w, h, '#3a2a10'); F(x + 0.5, y + 0.5, w - 1, h - 1, GAMC.ink);
-  F(x + 0.5, y + 0.5, w - 1, 0.5, '#ffd166'); F(x + 0.5, y + h - 1, w - 1, 0.5, '#ffd166'); F(x + 0.5, y + 0.5, 0.5, h - 1, '#ffd166'); F(x + w - 1, y + 0.5, 0.5, h - 1, '#ffd166');
-  const k = cd.k || '';
-  if (k === '1광') {   // 송학: 붉은 해 + 학
-    F(x + 2, y + 2.5, 5, 5, '#e8404f'); F(x + 3, y + 3.5, 3, 3, '#ff8a92');
-    F(x + 8, y + 5, 1, 1, '#f3efe6'); F(x + 9, y + 4, 2, 1, '#f3efe6'); F(x + 9, y + 6, 2, 1, '#f3efe6'); F(x + 11, y + 5, 1, 2, '#f3efe6');
-    F(x + 1, y + 15, 11, 1, '#9be07a'); F(x + 3, y + 16, 1, 1, '#9be07a');
-  } else if (k === '3광') {   // 벚꽃 휘장
-    F(x + 2, y + 2.5, 9, 5, '#ffb3d9'); F(x + 3, y + 3.5, 7, 3, '#ffd8e8');
-    for (const [a, b] of [[4, 4], [6, 6], [8, 4], [9, 6], [5, 6]]) F(x + a, y + b, 1, 1, '#e8406a');
-    F(x + 2, y + 9, 9, 1, '#c8102e'); F(x + 2, y + 13, 6, 1, '#9be07a'); F(x + 10, y + 11, 1, 4, '#9be07a');
-  } else if (k === '8광') {   // 보름달 억새
-    F(x + 4, y + 2.5, 6, 6, '#fff2c8'); F(x + 5, y + 3.5, 4, 4, '#ffffff');
-    for (let i = 0; i < 4; i++) F(x + 1 + i * 2.4, y + 10 + (i % 2), 1, 6, '#c8c4d8');
-    F(x + 1, y + 15, 11, 1, '#9be07a');
-  } else if (k === '땡' || String(k).startsWith('땡')) {
-    const v = cd.v || 1; F(x + 2, y + 3, 9, 9, '#2a2050'); F(x + 3, y + 4, 7, 7, '#8a3fd0');
-    gamGlyph(x + 4, y + 6, String(v % 10), '#fff2b0');
-    F(x + 2, y + 14, 9, 2, '#ffd166');
-  } else if (k === '피') { for (let i = 0; i < 3; i++) F(x + 2, y + 3 + i * 5, 9, 2.5, i % 2 ? '#e8404f' : '#c8102e'); }
-  else { const v = cd.v || 1; F(x + 2.5, y + 4, 8, 8, '#2a1a3a'); gamGlyph(x + 4, y + 6, String(v % 10), '#fff2b0'); F(x + 2, y + 14, 9, 1.5, '#e8404f'); }
-  if (k.indexOf('광') >= 0) {   // 황금 光 인장
-    F(x + 8.5, y + 12.5, 3.5, 3.5, '#ffd166'); F(x + 9.5, y + 13.5, 1, 1, '#a82a1a'); F(x + 10.5, y + 14.5, 1, 1, '#a82a1a');
-  }
-}
-// 배너 그리기 — 머리 위에 겹침 없이
-function gamBannerDraw(n) {
-  const H = n.hand; if (!H) return;
-  const T2 = n.t, fade = Math.min(1, T2 / 0.16) * Math.min(1, Math.max(0, (n.life - T2) / 0.22)); if (fade <= 0) return;
-  const pop = Math.min(1, (T2 - 0.1) / 0.18), rise = (1 - pop) * 10;
-  const bx = n.x, by = n.y - 74 - rise;
-  const kind = H.kind, W = kind === 'tat' ? 64 : 74, HH = 38;
-  ctx.globalAlpha = fade;
-  F(bx - W / 2 - 1, by - HH / 2 - 1, W + 2, HH + 2, '#3a2a08');
-  F(bx - W / 2, by - HH / 2, W, HH, '#1a1014');
-  F(bx - W / 2, by - HH / 2, W, 9, '#2a1c10');
-  F(bx - W / 2 + 1, by - HH / 2 + 1, W - 2, 0.6, '#ffd166'); F(bx - W / 2 + 1, by + HH / 2 - 1.6, W - 2, 0.6, '#c89a2a');
-  F(bx - W / 2 + 1, by - HH / 2 + 1, 0.6, HH - 2, '#ffd166'); F(bx + W / 2 - 1.6, by - HH / 2 + 1, 0.6, HH - 2, '#ffd166');
-  F(bx - 1, by + HH / 2 + 1, 2, 5, '#ffd166');   // 매단 끈
-  const label = H.label; wordText(label, bx, by - HH / 2 + 5, H.col || '#fff2b0');
-  const cards = H.cards || [];
-  if (kind === 'dice') { const n2 = cards.length, w = 10, gap = 2.2, tw = n2 * w + (n2 - 1) * gap; cards.forEach((f, i) => gamDie(bx - tw / 2 + i * (w + gap) + 0.5, by - 3, f, T2, i === n2 - 1 && H.grade >= 7)); }
-  else if (kind === 'poker') { const n2 = cards.length, w = 11, gap = 1.6, tw = n2 * w + (n2 - 1) * gap; cards.forEach((cd, i) => gamCard(bx - tw / 2 + i * (w + gap), by - 8, cd)); }
-  else { const n2 = cards.length, w = 13, gap = 2, tw = n2 * w + (n2 - 1) * gap; cards.forEach((cd, i) => gamHwatu(bx - tw / 2 + i * (w + gap), by - 10, cd)); }
-  ctx.globalAlpha = 1;
-}
 // 족보 폭발 연출
 function gamBoom(x, y, rad, dmg, rec, col, src, o) {
   o = o || {};
@@ -32129,6 +32051,84 @@ function shaYokaiFull(kind, x, y, ang, t, fade, sc) {
   ctx.restore(); ctx.globalAlpha = 1;
 }
 
+// ── 픽셀 글자·문양 도구 (배너와 카드에 쓰는 작은 도트) ──
+const GAM_FONT = { '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'], 'J': ['111', '010', '010', '010', '110'], 'Q': ['111', '101', '101', '111', '011'], 'K': ['101', '101', '110', '101', '101'], 'A': ['010', '101', '111', '101', '101'], 'T': ['111', '010', '010', '010', '010'] };
+function gamGlyph(c, x, y, ch, col) { const g = GAM_FONT[ch] || GAM_FONT['0']; for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (g[j][i] === '1') F(x + i, y + j, 1, 1, col); }
+function gamSuit(sp, x, y, col) {
+  if (sp === '♥') { F(x, y, 1, 1, col); F(x + 2, y, 1, 1, col); F(x, y + 1, 3, 1, col); F(x + 1, y + 2, 1, 1, col); }
+  else if (sp === '♦') { F(x + 1, y, 1, 1, col); F(x, y + 1, 3, 1, col); F(x + 1, y + 2, 1, 1, col); }
+  else if (sp === '♣') { F(x + 1, y, 1, 1, col); F(x, y + 1, 1, 1, col); F(x + 2, y + 1, 1, 1, col); F(x + 1, y + 2, 1, 1, col); F(x + 1, y + 3, 1, 1, col); }
+  else { F(x + 1, y, 1, 1, col); F(x, y + 1, 3, 1, col); F(x + 1, y + 2, 1, 1, col); F(x + 1, y + 3, 1, 1, col); }
+}
+function gamCard(x, y, cd, sc) {   // 포커 카드 한 장 (11×16)
+  const w = 11, h = 16;
+  F(x, y, w, h, GAMC.ink); F(x + 0.5, y + 0.5, w - 1, h - 1, GAMC.card);
+  F(x + 0.5, y + 0.5, w - 1, 0.5, '#ffd166'); F(x + 0.5, y + h - 1, w - 1, 0.5, '#c89a2a'); F(x + 0.5, y + 0.5, 0.5, h - 1, '#ffd166'); F(x + w - 1, y + 0.5, 0.5, h - 1, '#c89a2a');
+  const red = cd.s === '♥' || cd.s === '♦', col = red ? GAMC.red : '#1b1424';
+  const v = String(cd.v);
+  if (v === '10') { gamGlyph(x + 1, y + 2, '1', col); gamGlyph(x + 1, y + 8, '0', col); }
+  else { gamGlyph(x + 1, y + 2, v === 'T' ? 'T' : v[0], col); gamSuit(cd.s, x + 1, y + 8, col); }
+  if (v === 'K' || v === 'Q' || v === 'J') {   // 왕관
+    F(x + 4, y + 12, 3, 1, '#ffd166'); F(x + 4, y + 11, 1, 1, '#fff2b0'); F(x + 5, y + 10, 1, 1, '#fff2b0'); F(x + 6, y + 11, 1, 1, '#fff2b0');
+  }
+  gamSuit(cd.s, x + 7, y + 3.5, red ? '#ff9aa8' : '#4a4458');
+}
+function gamDie(x, y, face, t, gold) {   // 주사위 (9×9)
+  const bg = gold ? '#ffd166' : '#f8f4ff', ed = gold ? '#a87a10' : '#c8c0d8';
+  F(x, y, 9, 9, GAMC.ink); F(x + 0.5, y + 0.5, 8, 8, bg);
+  F(x + 0.5, y + 0.5, 8, 0.5, '#ffffff'); F(x + 0.5, y + 8, 8, 0.5, ed);
+  const dot = (a, b) => F(x + 1.5 + a * 2.7, y + 1.5 + b * 2.7, 2, 2, gold ? '#5a3a06' : '#1b1424');
+  const P = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[face] || [];
+  for (const [a, b] of P) dot(a, b);
+}
+function gamHwatu(x, y, cd, t) {   // 화투 한 장 (13×19) — 흑칠 + 금테 + 光
+  const w = 13, h = 19;
+  F(x, y, w, h, '#3a2a10'); F(x + 0.5, y + 0.5, w - 1, h - 1, GAMC.ink);
+  F(x + 0.5, y + 0.5, w - 1, 0.5, '#ffd166'); F(x + 0.5, y + h - 1, w - 1, 0.5, '#ffd166'); F(x + 0.5, y + 0.5, 0.5, h - 1, '#ffd166'); F(x + w - 1, y + 0.5, 0.5, h - 1, '#ffd166');
+  const k = cd.k || '';
+  if (k === '1광') {   // 송학: 붉은 해 + 학
+    F(x + 2, y + 2.5, 5, 5, '#e8404f'); F(x + 3, y + 3.5, 3, 3, '#ff8a92');
+    F(x + 8, y + 5, 1, 1, '#f3efe6'); F(x + 9, y + 4, 2, 1, '#f3efe6'); F(x + 9, y + 6, 2, 1, '#f3efe6'); F(x + 11, y + 5, 1, 2, '#f3efe6');
+    F(x + 1, y + 15, 11, 1, '#9be07a'); F(x + 3, y + 16, 1, 1, '#9be07a');
+  } else if (k === '3광') {   // 벚꽃 휘장
+    F(x + 2, y + 2.5, 9, 5, '#ffb3d9'); F(x + 3, y + 3.5, 7, 3, '#ffd8e8');
+    for (const [a, b] of [[4, 4], [6, 6], [8, 4], [9, 6], [5, 6]]) F(x + a, y + b, 1, 1, '#e8406a');
+    F(x + 2, y + 9, 9, 1, '#c8102e'); F(x + 2, y + 13, 6, 1, '#9be07a'); F(x + 10, y + 11, 1, 4, '#9be07a');
+  } else if (k === '8광') {   // 보름달 억새
+    F(x + 4, y + 2.5, 6, 6, '#fff2c8'); F(x + 5, y + 3.5, 4, 4, '#ffffff');
+    for (let i = 0; i < 4; i++) F(x + 1 + i * 2.4, y + 10 + (i % 2), 1, 6, '#c8c4d8');
+    F(x + 1, y + 15, 11, 1, '#9be07a');
+  } else if (k === '땡' || String(k).startsWith('땡')) {
+    const v = cd.v || 1; F(x + 2, y + 3, 9, 9, '#2a2050'); F(x + 3, y + 4, 7, 7, '#8a3fd0');
+    gamGlyph(x + 4, y + 6, String(v % 10), '#fff2b0');
+    F(x + 2, y + 14, 9, 2, '#ffd166');
+  } else if (k === '피') { for (let i = 0; i < 3; i++) F(x + 2, y + 3 + i * 5, 9, 2.5, i % 2 ? '#e8404f' : '#c8102e'); }
+  else { const v = cd.v || 1; F(x + 2.5, y + 4, 8, 8, '#2a1a3a'); gamGlyph(x + 4, y + 6, String(v % 10), '#fff2b0'); F(x + 2, y + 14, 9, 1.5, '#e8404f'); }
+  if (k.indexOf('광') >= 0) {   // 황금 光 인장
+    F(x + 8.5, y + 12.5, 3.5, 3.5, '#ffd166'); F(x + 9.5, y + 13.5, 1, 1, '#a82a1a'); F(x + 10.5, y + 14.5, 1, 1, '#a82a1a');
+  }
+}
+// 배너 그리기 — 머리 위에 겹침 없이
+function gamBannerDraw(n) {
+  const H = n.hand; if (!H) return;
+  const T2 = n.t, fade = Math.min(1, T2 / 0.16) * Math.min(1, Math.max(0, (n.life - T2) / 0.22)); if (fade <= 0) return;
+  const pop = Math.min(1, (T2 - 0.1) / 0.18), rise = (1 - pop) * 10;
+  const bx = n.x, by = n.y - 74 - rise;
+  const kind = H.kind, W = kind === 'tat' ? 64 : 74, HH = 38;
+  ctx.globalAlpha = fade;
+  F(bx - W / 2 - 1, by - HH / 2 - 1, W + 2, HH + 2, '#3a2a08');
+  F(bx - W / 2, by - HH / 2, W, HH, '#1a1014');
+  F(bx - W / 2, by - HH / 2, W, 9, '#2a1c10');
+  F(bx - W / 2 + 1, by - HH / 2 + 1, W - 2, 0.6, '#ffd166'); F(bx - W / 2 + 1, by + HH / 2 - 1.6, W - 2, 0.6, '#c89a2a');
+  F(bx - W / 2 + 1, by - HH / 2 + 1, 0.6, HH - 2, '#ffd166'); F(bx + W / 2 - 1.6, by - HH / 2 + 1, 0.6, HH - 2, '#ffd166');
+  F(bx - 1, by + HH / 2 + 1, 2, 5, '#ffd166');   // 매단 끈
+  const label = H.label; wordText(label, bx, by - HH / 2 + 5, H.col || '#fff2b0');
+  const cards = H.cards || [];
+  if (kind === 'dice') { const n2 = cards.length, w = 10, gap = 2.2, tw = n2 * w + (n2 - 1) * gap; cards.forEach((f, i) => gamDie(bx - tw / 2 + i * (w + gap) + 0.5, by - 3, f, T2, i === n2 - 1 && H.grade >= 7)); }
+  else if (kind === 'poker') { const n2 = cards.length, w = 11, gap = 1.6, tw = n2 * w + (n2 - 1) * gap; cards.forEach((cd, i) => gamCard(bx - tw / 2 + i * (w + gap), by - 8, cd)); }
+  else { const n2 = cards.length, w = 13, gap = 2, tw = n2 * w + (n2 - 1) * gap; cards.forEach((cd, i) => gamHwatu(bx - tw / 2 + i * (w + gap), by - 10, cd)); }
+  ctx.globalAlpha = 1;
+}
 function drawEntAir(n, t) {
   if (SD_KINDS[n.k] || SD_ENT[n.k]) { sumDrawEnt(n, t); return; }
   if (n.k === 'art') { drawArt(n, t, 0); return; }
