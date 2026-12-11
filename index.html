@@ -37493,10 +37493,12 @@ function renderTree() {
   $('#panel').innerHTML = `<div class="pn pn-tree">${wd(h)}</div>`;
   const on = $('#panel .tt.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
+// 자원 이름 — 도박사는 마나 대신 칩을 써요
+const mpWord = () => isGam() ? '칩' : isPri() ? '신성력' : '마나';
 function detailHTML(id) {
   const s = SK[id], l = GM.lv(id), c = canL(id), mx = l >= s.max;
   const e = GM.eff(id), en = l && !mx ? GM.eff(id, l + 1) : null;
-  const fmtE = (x, lv) => x ? [...s.st(x.l, x).map(v => `<i>${v}</i>`), x.cost ? `<i>${isPri() ? '신성력' : '마나'} ${x.cost}</i>` : '', x.cd ? `<i>${x.cd}초</i>` : '', !s.passive ? (GM.castTime(id) > 0.01 ? `<i>영창 ${GM.castTime(id).toFixed(2)}초</i>` : '<i>즉시 시전</i>') : ''].join('') : '';
+  const fmtE = (x, lv) => x ? [...s.st(x.l, x).map(v => `<i>${v}</i>`), x.cost ? `<i>${mpWord()} ${x.cost}</i>` : '', x.cd ? `<i>${x.cd}초</i>` : '', !s.passive ? (GM.castTime(id) > 0.01 ? `<i>영창 ${GM.castTime(id).toFixed(2)}초</i>` : '<i>즉시 시전</i>') : ''].join('') : '';
   // 아직 안 배운 마법은 1레벨 숫자를 보여 줘요
   const first = !l ? (() => { const r = GM.profRank(id); return { l: 0, r, dm: D.powFor(G.save.lvl), cost: s.cost ? s.cost[0] : 0, cd: s.cd ? s.cd[0] : 0, d: v => Math.round(v * D.powFor(G.save.lvl)) }; })() : null;
   let reqs = '';
@@ -37506,10 +37508,10 @@ function detailHTML(id) {
   else if (!l && s.job3) { const J3 = D.JOB3[s.job3] || { ic: '🌟', n: '3차 전직' }, ok = GM.job3() === s.job3; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J3.ic} ${J3.n}(3차 전직) 전용</li>`; }
   else if (!l && s.job2) { const J2 = D.JOB2[s.job2] || { ic: '🎓', n: '2차 전직' }, ok = GM.job2() === s.job2; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J2.ic} ${J2.n}(2차 전직) 전용</li>`; }
   else if (!l && s.pri) { if (s.god) { const ok = G.save.god === s.god; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 사제</li>`; } if (s.ft) { const ok = GM.fTier() >= s.ft; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} 신앙 ${s.ft}단계</li>`; } if (s.prk) { const ok = GM.prk() >= s.prk; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 서품)</li>`; } }
-  else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : ` · ${isGam() ? '다른 갈래는' : '다른 원소는'} ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
+  else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : isGam() ? ' · 🔄 갈래 바꾸기로 옮겨야 배워요' : ` · 다른 원소는 ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
   if (!l) reqs += `<li class="${treeAtTeacher ? 'ok' : 'no'}">${treeAtTeacher ? '✓' : '✗'} ${wd('처음 배울 때는 스승 루멘 곁에서')}</li>`;
   const n = GM.profN(id), r = GM.profRank(id), nxt = D.PROF_AT[r], prev = r ? D.PROF_AT[r - 1] : 0;
-  const prof = l && !s.passive ? `<div class="prof"><div class="ph2"><b>🔮 숙련도 ${r}단계</b><span>${nxt ? `${Math.floor(n)} / ${nxt}번` : '최고 단계!'}</span></div><div class="pb"><i style="width:${nxt ? Math.min(100, (n - prev) / (nxt - prev) * 100) : 100}%"></i></div><small>${r ? `피해 +${Math.round(D.PROF.dmg * r * 100)}% · 마나 −${Math.round(D.PROF.cost * r * 100)}% · 재사용 −${Math.round(D.PROF.cd * r * 100)}%${id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * r) * 100)}%` : ''}` : '적에게 맞힐수록 쌓여요. 단계마다 피해↑ 마나↓ 재사용↓ 영창↓'}</small></div>` : '';
+  const prof = l && !s.passive ? `<div class="prof"><div class="ph2"><b>🔮 숙련도 ${r}단계</b><span>${nxt ? `${Math.floor(n)} / ${nxt}번` : '최고 단계!'}</span></div><div class="pb"><i style="width:${nxt ? Math.min(100, (n - prev) / (nxt - prev) * 100) : 100}%"></i></div><small>${r ? `피해 +${Math.round(D.PROF.dmg * r * 100)}% · ${mpWord()} −${Math.round(D.PROF.cost * r * 100)}% · 재사용 −${Math.round(D.PROF.cd * r * 100)}%${id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * r) * 100)}%` : ''}` : `적에게 맞힐수록 쌓여요. 단계마다 피해↑ ${mpWord()}↓ 재사용↓ 영창↓`}</small></div>` : '';
   const inSlot = G.save.slots.includes(id);
   let btns = '';
   if (!l && c.unlock) btns += `<button class="btn pri" data-unlock="1">🔓 ${c.unlock}포인트로 열기</button>`;
@@ -37519,7 +37521,7 @@ function detailHTML(id) {
   return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${skCol(id)}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
   <p>${s.d}</p>
   <div class="cmp">${e ? `<div><span>지금</span>${fmtE(e)}</div>` : ''}${first ? `<div class="nx"><span>배우면</span>${fmtE(first)}</div>` : ''}${en ? `<div class="nx"><span>강화하면</span>${fmtE(en)}</div>` : ''}${mx ? '<div><span>최고 강화!</span></div>' : ''}</div>
-  ${!s.passive && s.cost ? '<div class="hintline">강화할수록 세지지만 마나가 더 들어요 · 숙련도가 오르면 마나와 재사용 시간이 줄어요</div>' : ''}
+  ${!s.passive && s.cost ? `<div class="hintline">강화할수록 세지지만 ${mpWord()}가 더 들어요 · 숙련도가 오르면 ${mpWord()}와 재사용 시간이 줄어요</div>` : ''}
   ${prof}${reqs ? `<ul class="req">${reqs}</ul>` : ''}${why ? `<div class="why">${why}</div>` : ''}<div class="dbtns">${btns}</div>`;
 }
 function drawLines() {}
@@ -38771,7 +38773,7 @@ function onEvents() {
         break;
       }
       case 'chest': if (e.type === 'gold' || e.type === 'boss') banner(e.type === 'boss' ? '👑 왕의 보물 상자!' : '✨ 금 상자!', '좋은 장비가 튀어나왔어요', 1600); break;
-      case 'prof': toast(`🔮 <b>${SK[e.id].n}</b> 숙련도 ${e.r}단계!<br><span class="muted">피해 +${Math.round(D.PROF.dmg * e.r * 100)}% · 마나 −${Math.round(D.PROF.cost * e.r * 100)}% · 재사용 −${Math.round(D.PROF.cd * e.r * 100)}%${e.id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * e.r) * 100)}%` : ''}</span>`, 2600); break;
+      case 'prof': toast(`🔮 <b>${SK[e.id].n}</b> 숙련도 ${e.r}단계!<br><span class="muted">피해 +${Math.round(D.PROF.dmg * e.r * 100)}% · ${mpWord()} −${Math.round(D.PROF.cost * e.r * 100)}% · 재사용 −${Math.round(D.PROF.cd * e.r * 100)}%${e.id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * e.r) * 100)}%` : ''}</span>`, 2600); break;
       case 'lowexp': toast('이 층은 지금 레벨에 너무 쉬워서 경험치가 줄어요. 더 깊이 내려가 보세요!', 3200); break;
       case 'lowmp': toast('💧 마나가 부족해요', 1200); { const b = $('#hMp').parentNode; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); } break;
       case 'toast': toast(e.msg); break;
