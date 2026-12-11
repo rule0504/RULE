@@ -7609,8 +7609,8 @@ const GAMSK = {
   // ── 0차 기본: 황금 데저트 이글 (8발 탄창 · 재장전 4초) ──
   deagle: { n: '황금 데저트 이글', el: '도박', ic: 'gdeagle', col: 37, row: 0, gam: 1, max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0.7, 0.68, 0.66, 0.64, 0.62], dmg: [11, 13, 16, 19, 23],
-    d: '금빛 데저트 이글을 쏴요. 탄창은 8발, 공속은 느리지만 한 발이 강하고 관통해요. 다 쓰면 4초 동안 재장전해요(골드·칩을 쓰지 않아요).',
-    st: (l, e) => { const gv = GM.gamConv(); return [`피해 ${e.d(GAMSK.deagle.dmg[l] * (1 + (gv.deagle || 0)))}`, '탄창 8발', `재장전 ${(4 - (gv.reload || 0)).toFixed(1)}초`]; } },
+    d: '금빛 데저트 이글을 쏴요. 탄창은 8발이고, 탄환이 적을 하나 꿰뚫어요. 7·8발째는 굵은 홍금 특수탄이라 적을 둘 꿰뚫고 더 묵직하게 박히며, 손목 스냅을 끼면 그 두 발에 치명타 확률이 붙어요. 탄창을 다 쓰면 4초 동안 재장전해요(패시브·종족 특성으로 1.4초까지 줄어요 · 골드·칩을 쓰지 않아요).',
+    st: (l, e) => { const gv = GM.gamConv(), qd = GM.GAMDBG.b().quick || 0; return [`피해 ${e.d(GAMSK.deagle.dmg[l] * (1 + (gv.deagle || 0)) * (1 + qd))}`, '탄창 8발', `재장전 ${GM.gamReloadT().toFixed(1)}초`, '7·8발째 특수탄 · 2관통']; } },
   // ── 0차 기본 액티브 2 ──
   graise: { n: '레이즈', el: '도박', ic: 'graise', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 2,
     cost: [0, 0, 0, 0, 0], gc: [0, 0, 0, 0, 0], cd: [1.2, 1.15, 1.1, 1.05, 1], bet: [130, 170, 210, 250, 290], rate: [0.1, 0.11, 0.12, 0.13, 0.14],
@@ -7632,8 +7632,8 @@ const GAMSK = {
   // ── 주사위꾼: 요트다이스 ──
   yacht: { n: '요트다이스 룬 폭쇄', el: '주사위', ic: 'gyacht', col: 38, row: 2, gam: 1, rt: 'dice', max: 5, req: null, vl: 8,
     cost: [5, 5, 5, 5, 5], gc: [12, 14, 16, 18, 20], cd: [1.5, 1.44, 1.38, 1.32, 1.26], dmg: [26, 31, 37, 44, 52], rad: [68, 72, 76, 80, 86],
-    d: '주사위 다섯 개를 머리 위에서 굴려 요트다이스 족보를 띄워요. 투사체는 없어요 — 족보 배너가 뜨면 주변에 족보 등급만큼 넓게 폭발해요.',
-    st: (l, e) => [`칩 5개 × 족보`, `족보 피해 ${e.d(GAMSK.yacht.dmg[l])}`, `반경 ${GAMSK.yacht.rad[l]}`] },
+    d: '주사위 다섯 개를 머리 위에서 굴려 요트다이스 족보를 띄워요. 투사체는 없어요 — 칩 5개 간격마다 새 족보를 까고, 깐 족보 등급만큼 넓고 아프게 주변이 터져요.',
+    st: (l, e) => [`칩 5개마다 새 족보`, `족보 피해 ${e.d(GAMSK.yacht.dmg[l])}`, `반경 ${GAMSK.yacht.rad[l]}`] },
   faceset: { n: '눈금 보정', el: '주사위', ic: 'gfaceset', col: 38, row: 2, gam: 1, eqp: 1, rt: 'dice', max: 5, req: null, vl: 8,
     bump: [0.12, 0.18, 0.23, 0.29, 0.35],
     d: '주사위의 5·6 눈금과 같은 눈이 붙을 확률을 손봐요. 높은 족보가 더 자주 나와요. 슬롯에 장착해야 켜져요.',
@@ -7665,8 +7665,8 @@ const GAMSK = {
   // ── 포커꾼: 로열 포커 ──
   royal: { n: '로열 포커 문양 폭쇄', el: '포커', ic: 'groyal', col: 39, row: 2, gam: 1, rt: 'poker', max: 5, req: null, vl: 8,
     cost: [5, 5, 5, 5, 5], gc: [12, 14, 16, 18, 20], cd: [1.45, 1.39, 1.33, 1.27, 1.21], dmg: [25, 30, 36, 43, 51], rad: [66, 70, 74, 78, 84],
-    d: '카드 다섯 장을 펼쳐 포커 족보를 띄워요. ♠관통 · ♥회복 · ♦골드 · ♣중독이 족보 폭발에 함께 실려요.',
-    st: (l, e) => [`칩 5개 × 족보`, `족보 피해 ${e.d(GAMSK.royal.dmg[l])}`, `♠관통 ♥회복 ♦골드 ♣중독`] },
+    d: '카드 다섯 장을 펼쳐 포커 족보를 띄워요. 칩 5개 간격마다 새 족보를 까고, ♠관통 · ♥회복 · ♦골드 · ♣중독이 족보 폭발에 함께 실려요.',
+    st: (l, e) => [`칩 5개마다 새 족보`, `족보 피해 ${e.d(GAMSK.royal.dmg[l])}`, `♠관통 ♥회복 ♦골드 ♣중독`] },
   suitplus: { n: '문양 강화', el: '포커', ic: 'gsuitplus', col: 39, row: 2, gam: 1, eqp: 1, rt: 'poker', max: 5, req: null, vl: 8,
     mul: [0.4, 0.55, 0.7, 0.85, 1],
     d: '♠♥♦♣ 네 문양의 힘이 세져요. 관통·회복·골드·중독이 모두 강해져요. 슬롯에 장착해야 켜져요.',
@@ -7698,8 +7698,8 @@ const GAMSK = {
   // ── 타짜: 화투 섰다 ──
   seotda: { n: '화투 섰다 폭쇄', el: '화투', ic: 'gseotda', col: 40, row: 2, gam: 1, rt: 'tat', max: 5, req: null, vl: 8,
     cost: [5, 5, 5, 5, 5], gc: [12, 14, 16, 18, 20], cd: [1.4, 1.34, 1.28, 1.22, 1.16], dmg: [28, 33, 39, 47, 56], rad: [66, 70, 74, 78, 84],
-    d: '화투 두세 장을 펼쳐 끗·알리·독사·구삥·장삥·장사·세륙·땡·광땡을 띄워요. 족보가 높을수록 넓고 아프게 터져요.',
-    st: (l, e) => [`칩 5개 × 족보`, `족보 피해 ${e.d(GAMSK.seotda.dmg[l])}`, '13·18·38광땡'] },
+    d: '화투 두세 장을 펼쳐 끗·알리·독사·구삥·장삥·장사·세륙·땡·광땡을 띄워요. 칩 5개 간격마다 새 족보를 까고, 족보가 높을수록 넓고 아프게 터져요.',
+    st: (l, e) => [`칩 5개마다 새 족보`, `족보 피해 ${e.d(GAMSK.seotda.dmg[l])}`, '13·18·38광땡'] },
   mitjang: { n: '밑장 빼기', el: '화투', ic: 'gmitjang', col: 40, row: 2, gam: 1, eqp: 1, rt: 'tat', max: 5, req: null, vl: 8,
     bump: [0.15, 0.21, 0.27, 0.34, 0.4],
     d: '소매에서 한 장을 빼서 판을 뒤집어요. 광과 땡이 나올 확률이 오르고 골드도 조금 더 떨어져요. 슬롯에 장착해야 켜져요.',
@@ -7710,7 +7710,7 @@ const GAMSK = {
     st: l => [`${Math.round(GAMSK.gdoubledown.chance[l] * 100)}% 확률로 ×${GAMSK.gdoubledown.mul[l]} 재폭발`] },
   wristsnap: { n: '손목 스냅', el: '화투', ic: 'gwristsnap', col: 40, row: 3, gam: 1, eqp: 1, rt: 'tat', job2: 'norumkkun', max: 5, req: null, vl: 28,
     crit: [0.2, 0.25, 0.3, 0.35, 0.4],
-    d: '탄창의 마지막 두 발에 정을 붙여요 — 그 두 발은 치명타로 꽂혀요. 슬롯에 장착해야 켜져요.',
+    d: '탄창의 마지막 두 발에 정을 붙여요 — 그 두 발은 치명타 확률이 크게 올라요. 슬롯에 장착해야 켜져요.',
     st: l => [`마지막 2발 치명타 +${Math.round(GAMSK.wristsnap.crit[l] * 100)}%`] },
   samdo: { n: '삼도천 투기', el: '화투', ic: 'gsamdo', col: 40, row: 4, gam: 1, eqp: 1, rt: 'tat', job3: 'baekjeon', max: 5, req: null, vl: 36,
     dmgUp: [0.16, 0.21, 0.26, 0.31, 0.38],
@@ -10750,7 +10750,7 @@ const job3 = () => { const k = G.save.job3, J3 = D.JOB3[k]; return k && J3 && G.
 const j4Cls = J4 => (J4 && J4.cls) || 'bow';
 const J4_HALL = { bow: 'bow', war: 'war', rogue: 'rogue', mage: 'mage', sum: 'sum', eng: 'eng', sha: 'sha', gam: 'gam' };
 const J4_CLSN = { war: '전사', rogue: '도적', bow: '궁수', mage: '마법사', sum: '소환사', eng: '공학자', sha: '주술사', gam: '도박사' };
-const J4_WORD = { war: '기술', rogue: '기술', bow: '사격술', mage: '마법', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '수' };
+const J4_WORD = { war: '기술', rogue: '기술', bow: '사격술', mage: '마법', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '기술' };
 const j4ClassN = J4 => J4_CLSN[j4Cls(J4)] || '마법사';
 const j4Word = J4 => J4_WORD[j4Cls(J4)] || '기술';
 const job4 = () => { const k = G.save.job4, J4 = D.JOB4[k]; return k && J4 && G.save.lvl >= JOB4_LVL && (G.save.deepest || 0) >= JOB4_DEEP && D.j4From(J4, job3()) ? k : null; };
@@ -10875,14 +10875,14 @@ function canLearn(id, atTeacher) {
   if (!l && s.prk && prk() < s.prk) return { ok: 0, why: `${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 전직)의 기술이에요 · 신전의 신상 앞에서 서품을 받아요`, job: 1 };
   if (!l && s.ft && fTier() < s.ft) return { ok: 0, why: `신앙 ${s.ft}단계가 필요해요 (지금 ${G.save.faith | 0}/${D.FAITH_T[s.ft - 1]})`, job: 1 };
   if (!l && s.job4) { const J4 = D.JOB4[s.job4]; if (job4() !== s.job4) return { ok: 0, why: `${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층) 전용 ${j4Word(J4)}이에요`, job: 1 }; }
-  else if (!l && s.job3) { const J3 = D.JOB3[s.job3]; if (job3() !== s.job3) return { ok: 0, why: `${J3.ic} ${J3.n}(3차 전직, 레벨 ${D.JOB3_LVL}) 전용 마법이에요`, job: 1 }; }
-  else if (!l && s.job2) { const J2 = D.JOB2[s.job2]; if (job2() !== s.job2) return { ok: 0, why: `${J2.ic} ${J2.n}(2차 전직, 레벨 ${D.JOB2_LVL}) 전용 마법이에요`, job: 1 }; }
-  else if (!l && D.isAdv(id) && !s.pri) { const j = D.jobOfSkill(id); if (G.save.job !== j && !(G.save.unl || {})[id]) { const u = canUnlock(id); return { ok: 0, why: G.save.job ? (u.ok ? `${D.JOBS[j].n} 마법이에요 · 스킬 포인트 ${u.cost}개로 열 수 있어요` : `${D.JOBS[j].n} 마법이에요 · ${u.why}`) : `${D.JOBS[j].n}로 전직하면 배울 수 있어요(레벨 ${D.JOB_LVL})`, job: 1, unlock: u.ok ? u.cost : 0 }; } }
+  else if (!l && s.job3) { const J3 = D.JOB3[s.job3]; if (job3() !== s.job3) return { ok: 0, why: `${J3.ic} ${J3.n}(3차 전직, 레벨 ${D.JOB3_LVL}) 전용 ${isGam() ? '기술' : '마법'}이에요`, job: 1 }; }
+  else if (!l && s.job2) { const J2 = D.JOB2[s.job2]; if (job2() !== s.job2) return { ok: 0, why: `${J2.ic} ${J2.n}(2차 전직, 레벨 ${D.JOB2_LVL}) 전용 ${isGam() ? '기술' : '마법'}이에요`, job: 1 }; }
+  else if (!l && D.isAdv(id) && !s.pri) { const j = D.jobOfSkill(id); if (G.save.job !== j && !(G.save.unl || {})[id]) { const u = canUnlock(id); return { ok: 0, why: G.save.job ? (u.ok ? `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}이에요 · 스킬 포인트 ${u.cost}개로 열 수 있어요` : `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}이에요 · ${u.why}`) : `${D.JOBS[j].n}로 전직하면 배울 수 있어요(레벨 ${D.JOB_LVL})`, job: 1, unlock: u.ok ? u.cost : 0 }; } }
   if (s.req && lv(s.req[0]) < s.req[1]) return { ok: 0, why: `${SK[s.req[0]].n} ${s.req[1]}레벨이 먼저 필요해요` };
   const priFree = s.pri && s.prk && prk() >= s.prk;   // 서품을 받았으면 그 등급 기술은 그릇 요구 없이 열려요
   if (!l && !priFree && G.save.vl < s.vl) return { ok: 0, why: `${isPri() ? '신성력' : '마나 그릇'} ${s.vl}레벨이 필요해요` };
   if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' };
-  if (!l && !atTeacher && !(SK[id].job4 && job4() === SK[id].job4)) return { ok: 0, why: isGam() ? '처음 배우는 도박은 마을 남쪽 노름 천막의 명월에게서 배워요' : isSha && isSha() ? '처음 배우는 주술은 마을 광장의 무당 청하에게서 배워요' : isSum() ? '처음 배우는 소환술은 마을 광장의 소환사 스승 미레아에게서 배워요' : isEng() ? '처음 배우는 공학 기술은 마을 광장의 공학자 스승 볼트에게서 배워요' : isWar() ? '처음 배우는 기술은 기사 단테에게서 배워요' : isPri() ? '처음 배우는 기술은 마을 신전의 신상 앞에서 배워요' : isBow() ? '처음 배우는 사격술은 광장 오른쪽 사냥꾼 세라에게서 배워요' : isRogue() ? '처음 배우는 기술은 마을 오른쪽 그림자 길드의 베일에게서 배워요' : '처음 배우는 마법은 스승 루멘에게서 배워요', teacher: 1 };
+  if (!l && !atTeacher && !(SK[id].job4 && job4() === SK[id].job4)) return { ok: 0, why: isGam() ? '처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서 배워요' : isSha && isSha() ? '처음 배우는 주술은 마을 광장의 무당 청하에게서 배워요' : isSum() ? '처음 배우는 소환술은 마을 광장의 소환사 스승 미레아에게서 배워요' : isEng() ? '처음 배우는 공학 기술은 마을 광장의 공학자 스승 볼트에게서 배워요' : isWar() ? '처음 배우는 기술은 기사 단테에게서 배워요' : isPri() ? '처음 배우는 기술은 마을 신전의 신상 앞에서 배워요' : isBow() ? '처음 배우는 사격술은 광장 오른쪽 사냥꾼 세라에게서 배워요' : isRogue() ? '처음 배우는 기술은 마을 오른쪽 그림자 길드의 베일에게서 배워요' : '처음 배우는 마법은 스승 루멘에게서 배워요', teacher: 1 };
   return { ok: 1 };
 }
 // 다른 원소 마법 열기
@@ -10898,7 +10898,7 @@ function canUnlock(id) {
   if ((s.unl || {})[id]) return { ok: 0, why: '이미 열었어요' };
   if (D.LIMITED_UNL[s.job] && k.row >= 4) return { ok: 0, why: `${D.JOBS[s.job].n}는 다른 계열 마법을 상급(중간)까지만 열 수 있어요` };
   const used = Object.keys(s.unl || {}).filter(x => SK[x] && SK[x].col === k.col).length;
-  if (used >= unlMax(id)) return { ok: 0, why: `${D.JOBS[j].n} 마법은 ${unlMax(id)}개까지만 열 수 있어요` };
+  if (used >= unlMax(id)) return { ok: 0, why: `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}은 ${unlMax(id)}개까지만 열 수 있어요` };
   const cost = unlCost(id);
   if (spAvail() < cost) return { ok: 0, why: `열려면 스킬 포인트 ${cost}개가 필요해요`, cost };
   return { ok: 1, cost };
@@ -16327,8 +16327,8 @@ const GAM_CAST = {
     if (p.gamAm == null) p.gamAm = 8;
     const rlT = gamReloadT();
     if (p.gamRel > 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🔫 재장전 중 · ${p.gamRel.toFixed(1)}초` }); G.lowT = 1; } return false; }
-    if (p.gamAm <= 0) { p.gamRel = rlT; if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🔫 탄창이 비었어요 · ${rlT.toFixed(1)}초 재장전` }); G.lowT = 1; } return false; }
-    p.gamAm--; if (p.gamAm <= 0) { p.gamRel = rlT; word(p.x, p.y - 36, '재장전!', GAMC.gold); }
+    if (p.gamAm <= 0) { p.gamRel = p.gamRelT = rlT; if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🔫 탄창이 비었어요 · ${rlT.toFixed(1)}초 재장전` }); G.lowT = 1; } return false; }
+    p.gamAm--; if (p.gamAm <= 0) { p.gamRel = p.gamRelT = rlT; word(p.x, p.y - 36, '재장전!', GAMC.gold); }
     const b = gamB(), { ax, ay } = aimAt(260), ang = Math.atan2(ay, ax), c = Math.cos(ang), sn = Math.sin(ang);
     let tg = target(260);
     const heavy = p.gamAm <= 1;   // 7·8발째 = 특수탄(타짜 손목 스냅 포함)
@@ -16371,17 +16371,26 @@ const GAM_CAST = {
   arcanaroyal(e, rec) { gamUltCast('arcanaroyal', 'poker', e, rec); },
   gwang38(e, rec) { gamUltCast('gwang38', 'tat', e, rec); }
 };
-// 루트 족보 폭쇄(칩 5개당 1회 · 칩이 많으면 연속)
+// 족보 한 장 까기 — 바로 앞 장과 같은 등급은 다시 까요(최소 족보는 지켜요)
+function gamDealHand(kind, prev) {
+  const G3 = GAM_GRADE[kind], max = G3.names.length - 1, floor = gamB().floor;
+  let grade = gamRollGrade(kind);
+  for (let i = 0; i < 8 && grade === prev; i++) grade = gamRollGrade(kind);
+  if (grade === prev) grade = grade >= max ? Math.max(0, grade - 1) : grade + 1;
+  if (floor) grade = Math.max(grade, Math.min(max, floor));
+  return { grade, lab: G3.names[grade], col: G3.col[grade], mult: G3.mult[grade], cards: gamHandMake(kind, grade) };
+}
+// 루트 족보 폭쇄(칩 5개당 1회 · 칩이 많으면 연속) — 5개 간격마다 새 족보를 까요
 function gamRouteCast(id, kind, e, rec) {
   const p = G.p, s = SK[id], L = e.l, n = gamBursts(), b = gamB();
-  const grade = gamRollGrade(kind), G3 = GAM_GRADE[kind], cards = gamHandMake(kind, grade);
-  const col = G3.col[grade], mult = G3.mult[grade];
-  const dmg = e.d(s.dmg[L] * mult * (1 + b.dmgUp));
-  const rad = Math.round(s.rad[L] * (0.86 + grade * 0.045) * (1 + b.radUp + gamConv().rad));
-  ultFx(id, col);
+  const hd = gamDealHand(kind, -1);
+  const bdmg = s.dmg[L] * (1 + b.dmgUp) * e.dm, brad = s.rad[L] * (1 + b.radUp + gamConv().rad);   // 등급 배수를 빼둔 기본값
+  const dmg = Math.round(bdmg * hd.mult);
+  const rad = Math.round(brad * (0.86 + hd.grade * 0.045));
+  ultFx(id, hd.col);
   gamStarTick(p, dmg, rad, rec);
-  G.ents.push({ k: 'gamhand', x: p.x, y: p.y, t: 0, life: 0.5 + n * 0.22 + 0.62, dmg, rad, rec, n, fired: 0, next: 0.52, kind, grade, col,
-    src: id, hand: { kind, cards, grade, label: G3.names[grade], col }, pierce: b.pierce, suitMul: b.suitMul, crit: b.crit + 0.05, dblCh: b.dblCh, dblMul: b.dblMul });
+  G.ents.push({ k: 'gamhand', x: p.x, y: p.y, t: 0, life: 0.5 + n * 0.22 + 0.62, dmg, rad, rec, n, fired: 0, next: 0.52, kind, grade: hd.grade, col: hd.col, hT: 0,
+    bdmg, brad, src: id, hand: { kind, cards: hd.cards, grade: hd.grade, label: hd.lab, col: hd.col }, pierce: b.pierce, suitMul: b.suitMul, crit: b.crit + 0.05, dblCh: b.dblCh, dblMul: b.dblMul });
   sfx('learn'); p.castT = 0.24;
 }
 // 별빛족: 도박 기술 4회 발동마다 별빛 잭팟 추가 폭발(피해 ×1.35)
@@ -17281,9 +17290,17 @@ function updEnts(dt) {
     } else if (n.k === 'gamhand') {
       // 연달아 터질 때마다 '지금 내 주변'에서 — 시전 뒤 이동해도 이동한 자리를 따라가요
       if (G.p && !G.p.dead) { n.x = G.p.x; n.y = G.p.y; }
-      // 족보 배논가 뜬 뒤, 칩 5개당 한 번씩 주변 광역 폭발
+      // 족보 배너가 뜬 뒤, 칩 5개당 한 번씩 주변 광역 폭발
       if (n.fired < n.n && n.t >= n.next) {
         n.fired++; n.next += 0.22;
+        // 칩 5개 간격마다 새 족보를 까요 — 바로 앞 장과는 같은 등급이 안 나오게
+        if (n.fired > 1 && n.bdmg && !n.ult) {
+          const hd = gamDealHand(n.kind, n.grade);
+          n.grade = hd.grade; n.col = hd.col; n.hT = n.t;
+          n.hand = { kind: n.kind, cards: hd.cards, grade: hd.grade, label: hd.lab, col: hd.col };
+          n.dmg = Math.round(n.bdmg * hd.mult);
+          n.rad = Math.round(n.brad * (0.86 + hd.grade * 0.045));
+        }
         const H = n.hand || {}, col = n.col || '#ffd166';
         const el = n.kind === 'tat' ? '화투' : n.kind === 'poker' ? '포커' : '주사위';
         gamBoom(n.x, n.y, n.rad, n.dmg, n.rec, col, n.src, { crit: n.crit, pierce: n.pierce, shake: n.ult ? 7 : 4, el });
@@ -33002,8 +33019,9 @@ function gamHandV3(n, X, Y, T, fade) {
 // 족보 배너 — 머리 위에 겹침 없이
 function gamBannerDraw(n) {
   const H = n.hand; if (!H) return;
-  const T2 = n.t, fade = Math.min(1, T2 / 0.14) * Math.min(1, Math.max(0, (n.life - T2) / 0.24)); if (fade <= 0) return;
-  const pop = Math.min(1, (T2 - 0.06) / 0.16), rise = (1 - pop) * 8;
+  // t: 배너 전체 시간 · TS: 이번 족보를 깐 뒤 흐른 시간(5개 간격마다 새 족보가 깔리면 다시 톡 튀어오름)
+  const T2 = n.t, TS = T2 - (n.hT || 0), fade = Math.min(1, TS / 0.12) * Math.min(1, Math.max(0, (n.life - T2) / 0.24)); if (fade <= 0) return;
+  const pop = Math.min(1, (TS - 0.02) / 0.14), rise = (1 - pop) * 9;
   const bx = n.x, by = n.y - 68 - rise;
   const kind = H.kind, cards = H.cards || [];
   const cw = kind === 'tat' ? 16 : kind === 'poker' ? 13 : 15, ch = kind === 'tat' ? 22 : kind === 'poker' ? 18 : 15;
@@ -36178,22 +36196,22 @@ function talkGamTeacher() {
     s.intro = 1; store.save();
     lines([
       { who: '🎲 노름 천막의 명월', face: f, text: `어서 와, <b>${esc(s.name)}</b>. 나는 이 마을에서 판을 벌리는 명월이야. 네 손에 이미 <b class="gold">금빛 총</b>이 쥐어졌구나.` },
-      { who: '🎲 노름 천막의 명월', face: f, text: '<b>황금 데저트 이글</b>은 8발짜리야. 다 쏘면 4초 동안 재장전하지 — 그 사이에 <b>레이즈</b>로 칩을 모아 둬.' },
+      { who: '🎲 노름 천막의 명월', face: f, text: '<b>황금 데저트 이글</b>은 8발짜리야. 7·8발째는 굵은 특수탄이고, 다 쏘면 4초 동안 재장전하지 — 그 사이에 <b>레이즈</b>로 칩을 모아 둬.' },
       { who: '🎲 노름 천막의 명월', face: f, text: '칩 5개마다 <b>코인 스플래시</b>가 한 번씩 터져. 칩이 많으면 두 번, 세 번 연달아 터지지. 그리고 패시브는 <b>슬롯에 장착해야만</b> 힘을 내. 안 낀 패시브는 아무것도 아니야.', end: '다녀올게요!' },
       { who: '🎲 노름 천막의 명월', face: f, text: `레벨 ${D.JOB_LVL}이 되면 <b class="gold">주사위꾼 · 포커꾼 · 타짜</b> 세 갈래 중 하나를 골라.`, end: '다녀올게요!' }
     ]);
     return;
   }
   const sp = GM.spAvail(), J = GM.job(), canJob = !J && s.lvl >= D.JOB_LVL;
-  let text = sp > 0 ? `스킬 포인트가 <b class="gold">${sp}</b> 있구나. 새 수는 여기서 배우고, 강화는 어디서든 스킬 트리로 해.` : '무엇을 도와줄까? 처음 배우는 수와 전직은 내가 맡을게.';
+  let text = sp > 0 ? `스킬 포인트가 <b class="gold">${sp}</b> 있구나. 새 기술은 여기서 배우고, 강화는 어디서든 스킬 트리로 해.` : '무엇을 도와줄까? 처음 배우는 기술과 전직은 내가 맡을게.';
   if (canJob) text = `레벨 ${D.JOB_LVL}이 되었구나! 이제 <b class="gold">전직</b>해서 주사위꾼 · 포커꾼 · 타짜 중 한 갈래를 걷는 거야.`;
   else if (!J && s.lvl < D.JOB_LVL) text += `<br><span class="muted">레벨 ${D.JOB_LVL}이 되면 전직할 수 있어요 (지금 ${s.lvl})</span>`;
   if (J && !s.job2 && s.lvl >= D.JOB2_LVL) text += `<br><span class="muted">2차 전직은 <b>${D.promoWho(2, s.cls)}</b>에게서 · 3차는 레벨 50에 성도의 황금 노름전당에서</span>`;
   const btns = [];
   if (canJob) btns.push({ t: '🎓 전직하기', pri: 1, cb: () => openJobs() });
-  btns.push({ t: '📖 수 배우기', pri: !canJob, cb: () => openTree(true) });
+  btns.push({ t: '📖 기술 배우기', pri: !canJob, cb: () => openTree(true) });
   if (J) btns.push({ t: '🔄 갈래 바꾸기', cb: () => openJobs() });
-  btns.push({ t: '💡 조언', cb: () => { dlg({ who: '🎲 노름 천막의 명월', face: f, text: ['칩이 0이면 <b>레이즈</b>를 눌러. 골드를 걸수록 칩이 많이 쌓여 — 칩은 레이즈로만 늘어나(물약·레벨업으로는 안 차).', '패시브는 슬롯에 장착해야 켜져. 안 낀 채로 싸우면 그냥 총알만 있는 거야.', '주사위·포커·화투는 <b>투사체 없이</b> 머리 위에 배너로 뜨고, 주변에 한꺼번에 터져. 그래서 몸을 적 가운데로 던져야 해.', '행운(LUK)이 높을수록 높은 족보가 나와. 올인의 미학·타짜의 직감이 행운을 올려줘.'][Math.floor(Math.random() * 4)], btns: [{ t: '고마워', cb: talkGamTeacher }] }); } });
+  btns.push({ t: '💡 조언', cb: () => { dlg({ who: '🎲 노름 천막의 명월', face: f, text: ['칩이 0이면 <b>레이즈</b>를 눌러. 골드를 걸수록 칩이 많이 쌓여 — 칩은 레이즈로만 늘어나(물약·레벨업으로는 안 차).', '패시브는 슬롯에 장착해야 켜져. 안 낀 채로 싸우면 그냥 총알만 있는 거야.', '주사위·포커·화투는 <b>투사체 없이</b> 머리 위에 배너로 뜨고, 주변에 한꺼번에 터져. 칩 5개 간격마다 새 족보를 까니까 배너를 봐. 그래서 몸을 적 가운데로 던져야 해.', '행운(LUK)이 높을수록 높은 족보가 나와. 올인의 미학·타짜의 직감이 행운을 올려줘.'][Math.floor(Math.random() * 4)], btns: [{ t: '고마워', cb: talkGamTeacher }] }); } });
   btns.push({ t: '닫기' });
   dlg({ who: '🎲 노름 천막의 명월', face: f, text, btns });
 }
@@ -36645,7 +36663,7 @@ const J2M = {
   rogue: { who: '🎭 그림자 무희 리브', face: 'veil' }
 };
 const CLS_N = { mage: '마법사', war: '전사', bow: '궁수', rogue: '도적', sum: '소환사', eng: '공학자', sha: '주술사', gam: '도박사' };
-const J4_WORD_UI = { war: '기술', rogue: '기술', bow: '사격술', mage: '마법', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '수' };
+const J4_WORD_UI = { war: '기술', rogue: '기술', bow: '사격술', mage: '마법', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '기술' };
 function j2Card(J, me) { return `<div class="j2${me ? ' cur' : ' off'}" style="--jc:${J.c}"><b>${J.ic} ${J.n}</b><small>${J.d}</small><small class="pk">${J.perk}</small>${me ? '' : `<small class="muted">${J.who}만 갈 수 있는 길</small>`}</div>`; }
 function talkJ2(k) {
   const s = G.save, M = J2M[k], who = M.who, f = face(M.face, 0);
@@ -37446,7 +37464,7 @@ function renderTree() {
   const sp = GM.spAvail(), s = G.save, J = GM.job();
   let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += slotBarHTML();
-  h += `<div class="note">${wd(treeAtTeacher ? '스승 루멘 곁이에요. 새 마법을 배울 수 있어요.' : '아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 마을의 스승 루멘에게서.')}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  h += `<div class="note">${wd(treeAtTeacher ? (isGam() ? '노름 천막의 명월 곁이에요. 새 기술을 배울 수 있어요.' : '스승 루멘 곁이에요. 새 마법을 배울 수 있어요.') : (isGam() ? '아는 기술은 <b>여기서 바로 강화</b>해요. 처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서.' : '아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 마을의 스승 루멘에게서.'))}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
   if (treeTab === 12) { for (let i = col.length - 1; i >= 0; i--) if (SK[col[i]].god && SK[col[i]].god !== s.god) col.splice(i, 1); }
@@ -37462,7 +37480,9 @@ function renderTree() {
     else if (k.row === 7 || (k.row === 6 && k.job4)) { const _p4 = n ? SK[col[n - 1]] : null; const _p4s = !!_p4 && _p4.job4 === k.job4 && (_p4.row === 7 || (_p4.row === 6 && _p4.job4)); if (!_p4s) { const J4 = D.JOB4[k.job4] || { ic: '🌠', n: '4차' }; const HN = CLS_N[J4.cls || 'bow'] || '마법사'; h += `<div class="jobline2 ult"><span>${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)의 ${J4_WORD_UI[J4.cls || 'bow'] || '기술'}${GM.job4() === k.job4 ? '' : ` · 👑 왕도 ${HN} 4차 전당에서`}</span></div>`; } else h += '<i class="tlink"></i>'; }
     else if (k.row === 6) { if (!n || SK[col[n - 1]].row !== 6) { const J3 = D.JOB3[k.job3] || { ic: '🌟', n: '3차' }; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } else h += '<i class="tlink"></i>'; }
     else if (k.row === 5) { const _p5 = n ? SK[col[n - 1]] : null; if (_p5 && _p5.row === 5 && _p5.job2 === k.job2) h += '<i class="tlink"></i>'; else { const J2 = D.JOB2[k.job2] || { ic: '🎓', n: '2차' }; h += `<div class="jobline2 ult"><span>🎓 ${J2.ic} ${J2.n}(2차 전직 · 레벨 ${D.JOB2_LVL})의 ${D.promoWord(s.cls)}${GM.job2() === k.job2 ? '' : ` · ${D.promoWho(2, s.cls)}에게서<br>${D.promoCond(2, s.cls)}`}</span></div>`; } }
-    else if (k.row === 4 || (k.row === 2 && D.isAdv(id))) { const _pv = n ? SK[col[n - 1]] : null; if (_pv && _pv.row === k.row && (k.row === 4 || D.isAdv(col[n - 1]))) h += '<i class="tlink"></i>'; else h += `<div class="jobline2${k.row === 4 ? ' ult' : ''}"><span>${k.row === 4 ? (s.job === j ? `👑 ${JJ.ic} ${JJ.n}의 최종 마법` : `👑 ${JJ.ic} ${JJ.n}만 배우는 최종 마법`) : s.job === j ? `${JJ.ic} ${JJ.n}의 상급 마법` : `🎓 ${JJ.ic} ${JJ.n}로 전직하면 배울 수 있어요`}</span></div>`; }
+    // 도박사는 3차 기술이 4단에 있어요 — 3차 전직 머리글로 보여 줘요
+    else if (k.row === 4 && k.job3) { const _p3 = n ? SK[col[n - 1]] : null; if (_p3 && _p3.row === 4 && _p3.job3 === k.job3) h += '<i class="tlink"></i>'; else { const J3 = D.JOB3[k.job3] || { ic: '🌟', n: '3차' }; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } }
+    else if (k.row === 4 || (k.row === 2 && D.isAdv(id))) { const _pv = n ? SK[col[n - 1]] : null; if (_pv && _pv.row === k.row && (k.row === 4 || D.isAdv(col[n - 1]))) h += '<i class="tlink"></i>'; else h += `<div class="jobline2${k.row === 4 ? ' ult' : ''}"><span>${k.row === 4 ? (s.job === j ? `👑 ${JJ.ic} ${JJ.n}의 최종 마법` : `👑 ${JJ.ic} ${JJ.n}만 배우는 최종 마법`) : s.job === j ? `${JJ.ic} ${JJ.n}의 ${s.cls === 'gam' ? '기술' : '상급 마법'}` : `🎓 ${JJ.ic} ${JJ.n}로 전직하면 배울 수 있어요`}</span></div>`; }
     else if (k.row === 2 && treeTab === 0) h += `<div class="jobline2"><span>🔮 비전 마법은 누구나 배워요 · 비전술사면 더 세고 싸요</span></div>`;
     else if (k.row === 2 && treeTab === 8) h += `<div class="jobline2"><span>⚔️ 검술은 전사 누구나 배워요</span></div>`;
     else if (n) h += '<i class="tlink"></i>';
@@ -37486,7 +37506,7 @@ function detailHTML(id) {
   else if (!l && s.job3) { const J3 = D.JOB3[s.job3] || { ic: '🌟', n: '3차 전직' }, ok = GM.job3() === s.job3; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J3.ic} ${J3.n}(3차 전직) 전용</li>`; }
   else if (!l && s.job2) { const J2 = D.JOB2[s.job2] || { ic: '🎓', n: '2차 전직' }, ok = GM.job2() === s.job2; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J2.ic} ${J2.n}(2차 전직) 전용</li>`; }
   else if (!l && s.pri) { if (s.god) { const ok = G.save.god === s.god; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 사제</li>`; } if (s.ft) { const ok = GM.fTier() >= s.ft; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} 신앙 ${s.ft}단계</li>`; } if (s.prk) { const ok = GM.prk() >= s.prk; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 서품)</li>`; } }
-  else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} 마법${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : ` · 다른 원소는 ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
+  else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : ` · ${isGam() ? '다른 갈래는' : '다른 원소는'} ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
   if (!l) reqs += `<li class="${treeAtTeacher ? 'ok' : 'no'}">${treeAtTeacher ? '✓' : '✗'} ${wd('처음 배울 때는 스승 루멘 곁에서')}</li>`;
   const n = GM.profN(id), r = GM.profRank(id), nxt = D.PROF_AT[r], prev = r ? D.PROF_AT[r - 1] : 0;
   const prof = l && !s.passive ? `<div class="prof"><div class="ph2"><b>🔮 숙련도 ${r}단계</b><span>${nxt ? `${Math.floor(n)} / ${nxt}번` : '최고 단계!'}</span></div><div class="pb"><i style="width:${nxt ? Math.min(100, (n - prev) / (nxt - prev) * 100) : 100}%"></i></div><small>${r ? `피해 +${Math.round(D.PROF.dmg * r * 100)}% · 마나 −${Math.round(D.PROF.cost * r * 100)}% · 재사용 −${Math.round(D.PROF.cd * r * 100)}%${id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * r) * 100)}%` : ''}` : '적에게 맞힐수록 쌓여요. 단계마다 피해↑ 마나↓ 재사용↓ 영창↓'}</small></div>` : '';
@@ -38597,7 +38617,7 @@ function updHUD() {
   else { const war = s.cls === 'war', bow = s.cls === 'bow', rog = s.cls === 'rogue', gam = s.cls === 'gam', rb = $('#hRageB'); rb.classList.remove('pri'); rb.classList.toggle('bow', bow); rb.classList.toggle('rog', rog); rb.classList.toggle('gam', gam); if (rb.hidden === (war || bow || rog || gam)) rb.hidden = !(war || bow || rog || gam);
     if (gam) {
       const am = Math.max(0, p.gamAm == null ? 8 : p.gamAm), rl = p.gamRel > 0;
-      const pct = rl ? (1 - p.gamRel / 4) * 100 : am / 8 * 100;
+      const pct = rl ? (1 - p.gamRel / (p.gamRelT || 4)) * 100 : am / 8 * 100;
       const rz = p.gamRz ? ` · 레이즈 ${Math.round(Math.min(1, p.gamRz.t / 1.25) * 100)}%` : '';
       const tx = rl ? `🔫 재장전 중 ${p.gamRel.toFixed(1)}초${rz}` : `🎰 칩 ${Math.floor(p.mp)} · 🔫 ${am}/8${rz}`;
       if (tx !== hud.gam || Math.abs(pct - (hud.gamP || 0)) > 0.5) { hud.gam = tx; hud.gamP = pct; $('#hRage').style.width = Math.min(100, Math.max(0, pct)) + '%'; $('#hRageT').textContent = tx; rb.classList.toggle('on', rl || !!p.gamRz); }
