@@ -36070,7 +36070,7 @@ const isEng = () => !!(G.save && G.save.cls === 'eng');
 const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
-const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : t;   // 직업마다 자기 스승으로
+const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : isGam() ? String(t).replace(/스승 루멘에게서/g, '노름 천막의 명월에게서').replace(/스승 루멘/g, '노름 천막의 명월').replace(/마법/g, '기술') : t;   // 직업마다 자기 스승으로
 let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false;   // sel은 트리를 열 때 그 직업 기본 기술로 맞춰요(openTree)
 
 RD.setup($('#cv'));
@@ -37521,7 +37521,7 @@ function detailHTML(id) {
   return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${skCol(id)}">${s.el}${s.passive ? ' · 늘 켜짐' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
   <p>${s.d}</p>
   <div class="cmp">${e ? `<div><span>지금</span>${fmtE(e)}</div>` : ''}${first ? `<div class="nx"><span>배우면</span>${fmtE(first)}</div>` : ''}${en ? `<div class="nx"><span>강화하면</span>${fmtE(en)}</div>` : ''}${mx ? '<div><span>최고 강화!</span></div>' : ''}</div>
-  ${!s.passive && s.cost ? `<div class="hintline">강화할수록 세지지만 ${mpWord('ga')} 더 들어요 · 숙련도가 오르면 ${mpWord('wa')} 재사용 시간이 줄어요</div>` : ''}
+  ${!s.passive && s.cost && s.cost.some(v => v > 0) ? `<div class="hintline">강화할수록 세지지만 ${mpWord('ga')} 더 들어요 · 숙련도가 오르면 ${mpWord('wa')} 재사용 시간이 줄어요</div>` : ''}
   ${prof}${reqs ? `<ul class="req">${reqs}</ul>` : ''}${why ? `<div class="why">${why}</div>` : ''}<div class="dbtns">${btns}</div>`;
 }
 function drawLines() {}
