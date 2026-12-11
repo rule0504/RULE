@@ -14675,7 +14675,7 @@ function rest4Tick(n, dt) {
     return;
   }
   if (art === 'k4memwarp') {
-    const pp = G.p;
+    const pp = n.ow ? ((AR.gh[n.ow] && AR.gh[n.ow].ghost) || null) : G.p;   // 내 돔은 나를, 남의 돔은 그 사람을 따라가요
     if (n.follow && pp && !pp.dead) { n.x = pp.x; n.y = pp.y; }
     if (pp && pp.warpT > 0 && !pp.dead) {
       n.crack = Math.min(1, pp.warpCrack || 0);
@@ -29914,7 +29914,8 @@ function k4Memwarp(n, X, Y, U, T, fade) {
   const Rd = U, Hd = U * 0.8;   // 유리 돔과 룬 마법진의 반경 = 판정 반경
   const cr = Math.max(0, Math.min(1, n.crack || 0));
   const gs = (typeof GM !== 'undefined' && GM && GM.G) ? GM.G : null;
-  const pp = (gs && gs.p && !gs.p.dead) ? gs.p : null;
+  const gh = (n && n.ow && gs && gs.ar && gs.ar.gh) ? (gs.ar.gh[n.ow] && gs.ar.gh[n.ow].ghost) : null;   // 남의 돔이면 시전자(고스트) 기준
+  const pp = gh ? (gh.dead ? null : gh) : ((gs && gs.p && !gs.p.dead) ? gs.p : null);
   const saved = pp ? (pp.warpSaved || 0) : 0;
   const sto = Math.min(1, saved / Math.max(20, U * 1.9));            // 저장된 피해 → 구슬·금 세기
   const brk = Math.max(0, (T - (life - 0.46)) / 0.46), sh = Math.min(1, brk), hitNow = brk > 0;
