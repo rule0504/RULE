@@ -38223,7 +38223,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     try {
       var cfg = JSON.parse(decodeURIComponent(Q.get('cfg') || '%7B%7D'));
       cfg = cfg || {};
-      cfg.route = cfg.route || 'dice'; cfg.slots = cfg.slots || ['yacht', 'deagle', 'raise', 'coinsplash', 'allin', 'faceset', null, null];
+      cfg.route = cfg.route || 'dice';
+      const SL = { dice: ['yacht', 'deagle', 'raise', 'coinsplash', 'allin', 'faceset', 'reroll', 'golddice'], poker: ['royal', 'deagle', 'raise', 'coinsplash', 'suitplus', 'cardcount', 'fulldeck', 'spadebloom'], tat: ['seotda', 'deagle', 'raise', 'coinsplash', 'mitjang', 'doubledown', 'samdo', 'tatseons'], base: ['coinsplash', 'deagle', 'raise', 'allin', 'chipdiv', null, null, null] };
+      cfg.slots = cfg.slots || SL[cfg.route] || SL.dice;
       var A = mk(R, cfg);
       var GM = A.GM, G = A.G;
       setTimeout(function () {
