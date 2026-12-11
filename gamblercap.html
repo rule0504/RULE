@@ -5697,7 +5697,7 @@ const SKILLS = {
   fate: { n: '운명의 실', el: '신성', ic: 'fate', col: 12, row: 2, pri: 1, prk: 1, god: 'veratia', max: 5, vl: 25,
     cost: [18, 19, 20, 21, 22], cd: [22, 21, 20, 19, 18], dur: [8, 8.5, 9, 9.5, 10], crit: [20, 24, 28, 32, 35],
     d: '운명의 실을 손에 감아요. 치명타가 잘 터지고, 터질 때마다 주사위들이 1초씩 빨리 돌아와요.',
-    st: (l, e) => { const s = SKILLS.fate; return [`치명타 +${s.crit[l]}%`, `${s.dur[l]}초`]; } },
+    st: (l, e) => { const s = SKILLS.fate, lk = (typeof GM !== 'undefined' && GM.luckVal ? GM.luckVal() : 0); return [`치명타 +${s.crit[l]}% (+LUK×0.12% = ${(lk * 0.12).toFixed(1)}%)`, `${(s.dur[l] + lk * 0.02).toFixed(1)}초`, '행운(LUK)이 높을수록 강해져요']; } },
   harvest: { n: '영혼 수확', el: '신성', ic: 'harvest', col: 12, row: 2, pri: 1, prk: 1, god: 'tana', max: 5, vl: 25,
     cost: [18, 19, 20, 21, 22], cd: [10, 9.5, 9, 8.5, 8], dmg: [30, 35, 40, 45, 50],
     d: '거둔 영혼을 풀어 적을 쫓게 해요. 영혼이 없어도 셋은 나오고, 모은 영혼 하나마다 둘이 더 나와요.',
@@ -5770,7 +5770,7 @@ const SKILLS = {
   jackpot: { n: '잭팟', el: '신성', ic: 'jackpot', col: 12, row: 3, pri: 1, prk: 2, god: 'veratia', max: 5, vl: 35,
     cost: [30, 31, 32, 33, 34], cd: [14, 13.2, 12.5, 11.8, 11], dmg: [40, 48, 55, 63, 70],
     d: '주사위 셋을 한꺼번에 굴려요. 합이 클수록 세고, 셋이 같으면 잭팟(3배 · 골드 비)!',
-    st: (l, e) => { const s = SKILLS.jackpot; return [`합 × ${e.d(s.dmg[l] / 10)}`, '같은 눈 셋: 3배']; } },
+    st: (l, e) => { const s = SKILLS.jackpot, lk = (typeof GM !== 'undefined' && GM.luckVal ? GM.luckVal() : 0); return [`합 × ${e.d(s.dmg[l] / 10)}`, '같은 눈 셋: 3배', `행운(LUK) 비례 피해 +${Math.round(lk * 0.4)}%`]; } },
   deathgate: { n: '죽음의 문', el: '신성', ic: 'deathgate', col: 12, row: 3, pri: 1, prk: 2, god: 'tana', max: 5, vl: 35,
     cost: [32, 33, 34, 35, 36], cd: [20, 19, 18, 17, 16], line: [30, 32, 34, 37, 40], dmg: [120, 140, 160, 180, 200],
     d: '둘레의 적에게 죽음의 표식을 새겨요. 3초 뒤 체력이 선 아래인 적은 거둬지고(보스는 큰 피해), 나머지도 아파해요.',
@@ -5850,7 +5850,7 @@ const SKILLS = {
     cost: [66, 68, 70, 72, 74, 76, 78, 80, 82, 84], cd: [46, 45, 44, 43, 42, 41, 40, 39, 38, 37],
     dur: [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 11], crit: [100, 100, 100, 100, 100, 100, 100, 100, 100, 100], dmg: [150, 172, 196, 222, 250, 280, 312, 346, 382, 420],
     d: '운명의 대수레가 돌아가요. 세 바퀴 중 무엇이 멈추느냐에 따라 모든 기술의 재사용이 즉시 풀리거나, 100% 치명타가 열리거나, 다음 한 수가 3배로 터져요. (베라티아 교황 전용)',
-    st: (l, e) => { const s = SKILLS.fatewheel; return [`${s.dur[l]}초 · 3분의 1`, '쿨초기화 / 치명 100% / 3배', `운명 폭발 ${e.d(s.dmg[l])}`]; } },
+    st: (l, e) => { const s = SKILLS.fatewheel, lk = (typeof GM !== 'undefined' && GM.luckVal ? GM.luckVal() : 0); return [`${s.dur[l]}초 · 3분의 1`, '쿨초기화 / 치명 100% / 3배', `운명 폭발 ${e.d(s.dmg[l] * (1 + lk * 0.003))} (LUK 비례)`]; } },
   miracleallin: { n: '기적의 올인', el: '신성', ic: 'allin', col: 12, row: 5, pri: 1, prk: 3, god: 'veratia', max: 10, vl: 45,
     cost: [88, 90, 92, 94, 96, 98, 100, 102, 104, 106], cd: [42, 41, 40, 39, 38, 37, 36, 35, 34, 33],
     cnt: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18], dmg: [96, 112, 130, 150, 172, 196, 222, 250, 280, 312], rad: [58, 60, 62, 64, 66, 68, 70, 72, 74, 76],
@@ -7498,7 +7498,7 @@ const GAMSK = {
   deagle: { n: '황금 데저트 이글', el: '도박', ic: 'gdeagle', col: 37, row: 0, gam: 1, max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0.7, 0.68, 0.66, 0.64, 0.62], dmg: [11, 13, 16, 19, 23],
     d: '금빛 데저트 이글을 쏴요. 탄창은 8발, 공속은 느리지만 한 발이 강하고 관통해요. 다 쓰면 4초 동안 재장전해요(골드·칩을 쓰지 않아요).',
-    st: (l, e) => [`피해 ${e.d(GAMSK.deagle.dmg[l])}`, '탄창 8발', '재장전 4초'] },
+    st: (l, e) => { const gv = GM.gamConv(); return [`피해 ${e.d(GAMSK.deagle.dmg[l] * (1 + (gv.deagle || 0)))}`, '탄창 8발', `재장전 ${(4 - (gv.reload || 0)).toFixed(1)}초`]; } },
   // ── 0차 기본 액티브 2 ──
   raise: { n: '레이즈', el: '도박', ic: 'graise', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 2,
     cost: [0, 0, 0, 0, 0], gc: [0, 0, 0, 0, 0], cd: [1.2, 1.15, 1.1, 1.05, 1], bet: [130, 170, 210, 250, 290], rate: [0.1, 0.11, 0.12, 0.13, 0.14],
@@ -7654,6 +7654,24 @@ const WAR_PERK = {
   mor: { perk: '준 피해의 5%만큼 체력 흡수 · 체력 30% 아래면 피해 +15%', drainAll: 0.05, lowHp: 0.15 },
   sol: SOL_PERK
 };
+// 도박사의 종족 특성 — 마나·원소 대신 칩·레이즈·데글·LUK·골드로 받아요
+const GAM_PERK = {
+  luna: { perk: '숙련도가 25% 빨리 올라요 · 레이즈 홀드 충전 +25% · 4차 필살기 쿨 −10%', profAll: 1.25, raiseCharge: 0.25, ultCd: 0.1 },
+  bram: { perk: '최대 체력 +15% · 받는 피해 −5% · 황금 데저트 이글 피해 +20% · 재장전 −0.6초', hpPct: 0.15, def: 5, deagleDmg: 0.2, reloadCut: 0.6, elem: null },
+  mir: { perk: '이동 속도 +12% · 치명타 +12% · 치명타 피해 +20% · LUK +25 · 골드 +15%', speed: 0.12, crit: 0.12, critD: 0.2, luk: 25, gold: 0.15 },
+  elda: { perk: '4초마다 칩 +2 자동 수급 · 도박 기술 광역 반경 +15% · 이동 속도 +8%', chipTick: 2, gamRad: 0.15, speed: 0.08, regen: 0, elem: null },
+  mor: { perk: '몬스터 12마리마다 그릇이 자라요 · 도박 기술 피해의 4% 체력 흡수 · LUK +15', kpv: 12, gamDrain: 0.04, luk: 15, drain: 0 },
+  sol: { perk: '최대 칩 상한 +6 · 도박 기술 4회마다 별빛 잭팟(피해 ×1.35) · LUK +20', chipCap: 6, starJackpot: 1, luk: 20, mp: 0, elem: null, starHit: 0, costMul: 0 }
+};
+// 종족 룬을 도박사가 끼면 자동 치환되는 효과 안내
+const GAM_RUNE_NOTE = {
+  luna: '지혜의 룬: 숙련도·경험치·재사용 감소를 그대로 받아요',
+  bram: '모루의 룬: 땅 피해 → 황금 데저트 이글·폭발 피해로 치환',
+  mir: '방울의 룬: 이동 속도·골드 +15%를 그대로 받아요',
+  elda: '숲의 룬: 마나 회복 → 칩 수급·레이즈 효율로 치환',
+  mor: '금서의 룬: 어둠 흡혈 → 도박 기술 흡혈로 치환',
+  sol: '별의 룬: 최대 마나 → 최대 칩 상한으로 치환'
+};
 // 사제의 종족 특성
 const PRI_PERK = {
   luna: { perk: '숙련도가 25% 빨리 올라요 · 신앙이 15% 빨리 쌓여요', profAll: 1.25, faithMul: 0.15 },
@@ -7688,7 +7706,7 @@ const GODS = {
   sargas: { n: '사르가스', t: '피의 계약자', ic: '🩸', al: 'evil', c: '#d8404f', dom: '희생', title: '피', prop: 'bdagger', relic: ['피의 단검', '굶주린 피의 단검', '피의 유물'], skill: 'bloodpact',
     vow: '내 체력을 바치기 · 층마다 한 번은 피의 저주를 퍼뜨리기', taboo: '물약 마시기 · 체력이 가득한 채 10초 넘게 있기(바치지 않음)', bless: { drainAll: 8, lowHpDmg: 15, potMul: 25 }, blessD: '준 피해의 {drainAll}% 흡수 · 체력 50% 아래면 피해 +{lowHpDmg}% / 대가: 물약 효과 −{potMul}%', likes: 'gold' },
   veratia: { n: '베라티아', t: '운명의 실', ic: '🎲', al: 'neutral', c: '#9ad0ff', dom: '운명', title: '운명', prop: 'dice', relic: ['운명의 주사위', '빛나는 운명의 주사위', '운명의 유물'], skill: 'dice',
-    vow: '주사위에서 큰 수 내기', taboo: '같은 기술만 6번 넘게 이어 쓰기(운을 피함)', bless: { crit: 8, dblGold: 10 }, blessD: '치명타 확률 +{crit}% · {dblGold}% 확률로 골드 두 배', likes: 'gold' },
+    vow: '주사위에서 큰 수 내기', taboo: '같은 기술만 6번 넘게 이어 쓰기(운을 피함)', bless: { crit: 8, dblGold: 10, luk: 12 }, blessD: '치명타 확률 +{crit}% · {dblGold}% 확률로 골드 두 배 · 행운(LUK) +{luk}', likes: 'gold' },
   tana: { n: '타나', t: '죽음의 안내자', ic: '💀', al: 'neutral', c: '#b8c0d0', dom: '죽음과 균형', title: '안내자', prop: 'lantern', relic: ['영혼 랜턴', '빛나는 영혼 랜턴', '안내자의 유물'], skill: 'reap',
     vow: '죽어 가는 적을 거두기', taboo: '부활 장비로 죽음을 거스르기', bless: { execute: 15, deathSave: 1 }, blessD: '체력 {execute}% 아래 적은 그대로 거둠(보스 제외) · 층마다 한 번 죽음을 피함', likes: 'item' },
   ursa: { n: '우르사', t: '야수의 왕', ic: '🐻', al: 'neutral', c: '#c8925a', dom: '야수와 변신', title: '야수', prop: 'totem', relic: ['야수 토템', '포효하는 야수 토템', '야수의 유물'], skill: 'beast',
@@ -8107,7 +8125,7 @@ const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
 // 직업별 기본 기술 — 소환사는 sbolt(소환 화살), 공학자는 eshot(기계 탄). 마법사 mm은 마법사만 써요.
 const CLS_BASE = { mage: 'mm', war: 'slash', pri: 'hbolt', bow: 'shot', rogue: 'stab', sum: 'sbolt', eng: 'eshot', sha: 'shabolt', gam: 'deagle' };
-return { CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
 if (typeof module !== 'undefined') module.exports = D;
 
@@ -8408,7 +8426,7 @@ function stats(it) {
 }
 function sum(list) { const o = {}; for (const it of list) { if (!it) continue; const s = stats(it); for (const k in s) o[k] = (o[k] || 0) + s[k]; } return o; }
 const fmt = (k, v) => { const s = ST[k]; if (!s) return ''; return s.f === '+' ? `${s.n} +${v}` : s.f === '-%' ? `${s.n} −${v}%` : `${s.n} +${v}%`; };
-function lines(it) { const L = [fmt(mainKey(it), mainVal(it))]; for (const [k, v] of it.a) L.push(fmt(k, v)); if (it.s === 'rune' && it.r >= 3) L.push('✨ 각성: ' + (D.RUNES[it.race] || {}).awkD); if (it.s === 'holy') { const G2 = D.GODS[it.g] || {}, gx = HOLY_GOD[it.g]; L.push(`${G2.ic || '⛩️'} ${G2.n || ''}의 성유물 · 사제 전용`); if (gx) L.push('★ ' + gx.d); } const e = it.enc && ENC[it.enc.el]; if (e) L.push(`${e.ic} ${e.n} 인챈트 Lv${it.enc.lv} · 무기 공격에 ${e.n} 추가 피해 +${Math.round(e.dmg * it.enc.lv * 100)}% (${e.d})`); return L; }
+function lines(it) { const L = [fmt(mainKey(it), mainVal(it))]; for (const [k, v] of it.a) L.push(fmt(k, v)); if (it.s === 'rune' && it.r >= 3) L.push('✨ 각성: ' + (D.RUNES[it.race] || {}).awkD); if (it.s === 'rune' && G.save && G.save.cls === 'gam' && D.GAM_RUNE_NOTE && D.GAM_RUNE_NOTE[it.race]) L.push('🎲 ' + D.GAM_RUNE_NOTE[it.race]); if (it.s === 'holy') { const G2 = D.GODS[it.g] || {}, gx = HOLY_GOD[it.g]; L.push(`${G2.ic || '⛩️'} ${G2.n || ''}의 성유물 · 사제 전용`); if (gx) L.push('★ ' + gx.d); } const e = it.enc && ENC[it.enc.el]; if (e) L.push(`${e.ic} ${e.n} 인챈트 Lv${it.enc.lv} · 무기 공격에 ${e.n} 추가 피해 +${Math.round(e.dmg * it.enc.lv * 100)}% (${e.d})`); return L; }
 // ---------- 장비 강화(대장장이 무쇠) ----------
 // +1마다 주 능력치 +10%. 실패해도 장비는 그대로, 실패할 때마다 다음 확률 +5%
 const ENH_MAX = 10, ENH_RATE = [1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3], ENH_R = [1, 1.3, 1.6, 2, 2.5];
@@ -10537,14 +10555,15 @@ const MAGE_PERK0 = { profAll: 0, castMul: 0, hpPct: 0, def: 0, speed: 0, crit: 0
 const info = () => {
   const s = G.save, r = s && D.CHARS[s.char] ? s.char : 'luna';
   if (!s) return D.CHARS[r];
-  const cl = s.cls === 'war' || s.cls === 'pri' || s.cls === 'bow' || s.cls === 'rogue' ? s.cls : 'mage';
+  const cl = s.cls === 'war' || s.cls === 'pri' || s.cls === 'bow' || s.cls === 'rogue' || s.cls === 'gam' ? s.cls : 'mage';
   const k = cl + r;
   if (infoK !== k) {
     infoK = k;
-    const base = D.CHARS[r] || {}, cp = ((cl === 'war' ? D.WAR_PERK : cl === 'pri' ? D.PRI_PERK : cl === 'bow' ? D.BOW_PERK : cl === 'rogue' ? D.ROGUE_PERK : {}) || {})[r] || {};
+    const base = D.CHARS[r] || {}, cp = ((cl === 'war' ? D.WAR_PERK : cl === 'pri' ? D.PRI_PERK : cl === 'bow' ? D.BOW_PERK : cl === 'rogue' ? D.ROGUE_PERK : cl === 'gam' ? D.GAM_PERK : {}) || {})[r] || {};
     infoC = Object.assign({}, MAGE_PERK0, base, cp);
     // 종족 원소 보정과 전직 원소 보정은 합쳐요(엘프의 바람·사격, 별빛족의 빛·비전이 사라지지 않게)
-    const el = Object.assign({}, base.elem || {}, cp.elem || {});
+    // 도박사는 원소 대신 칩·데글 보정으로 바꿔요(cp.elem === null이면 원소를 비워요)
+    const el = Object.assign({}, (cp.elem === null ? {} : (base.elem || {})), cp.elem || {});
     infoC.elem = Object.keys(el).length ? el : null;
   }
   return infoC;
@@ -10553,7 +10572,7 @@ const info = () => {
 const maxMP = () => {
   const base = D.BASE_MP + D.MP_PER_VL * (G.save.vl - 1) + D.LVL5_MP * lvl5();
   if (isPri()) return Math.round(base * (D.PRI_BASE.holyMul || 1) + (eqs().hmp || 0) + (info().holyPlus || 0) + (info().mp || 0));
-  return Math.round(base * (isWar() ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : isSum() ? 1.1 : isEng() ? 1.05 : isSha && isSha() ? 1.15 : 1) * (1 + ((job() || {}).mpPct || 0) + (j2J().mpPct || 0) + (j3J().mpPct || 0) + (j4J().mpPct || 0)) + (info().mp || 0) + (eqs().mp || 0) + (isGam() ? gamChipCap() : 0));
+  return Math.round(base * (isWar() ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : isSum() ? 1.1 : isEng() ? 1.05 : isSha && isSha() ? 1.15 : 1) * (1 + ((job() || {}).mpPct || 0) + (j2J().mpPct || 0) + (j3J().mpPct || 0) + (j4J().mpPct || 0)) + (info().mp || 0) + (isGam() ? Math.round((eqs().mp || 0) * 0.3) : (eqs().mp || 0)) + (isGam() ? gamChipCap() : 0));
 };
 const maxHP = () => G.arena ? 500 + G.save.lvl * 3 : Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (isWar() ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : isSha && isSha() ? 1.0 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (j4J().hpPct || 0) + (dtx().hpPct || 0) + petFx().hpPct)) + (eqs().hp || 0);
 const lv = id => G.save.skills[id] || 0;
@@ -10609,6 +10628,26 @@ const spAvail = () => { const s = G.save; if (!s) return 0; return Math.max(0, (
 const profN = id => G.save.prof[id] || 0;
 const profRank = id => D.profRank(profN(id));
 const kpv = () => info().kpv || D.KILLS_PER_VL;
+// 행운(LUK): 종족·축복(운명의 신)·장비가 모두 여기로 모여요
+const luckVal = () => { const p = G.p; return Math.max(0, Math.round((info().luk || 0) + (eqs().luk || 0) + ((p && p.blessLuk) || 0) + ((p && p.lukT > 0) ? (p.lukP || 0) : 0))); };
+// 도박사: 원소·마나 보정을 칩·데글·흡혈로 자동 치환 (종족 룬 포함)
+function gamConv() {
+  const ci = info(), E = eqs(), el = ci.elem || {};
+  return {
+    deagle: (ci.deagleDmg || 0) + ((el['땅'] || 0) + (E.earth || 0) / 100),
+    reload: ci.reloadCut || 0,
+    raise: ci.raiseCharge || 0,
+    raiseEff: (E.regen || 0) / 100 + (el['바람'] || 0) * 0.5,
+    chipCap: ci.chipCap || 0,
+    drain: (ci.gamDrain || 0) + (E.drain || 0) / 100,
+    rad: ci.gamRad || 0,
+    gold: ci.gold || 0,
+    chipTick: ci.chipTick || 0,
+    star: ci.starJackpot || 0,
+    ultCd: ci.ultCd || 0
+  };
+}
+const gamReloadT = () => Math.max(1.4, 4 - (gamConv().reload));
 const flowRegen = () => lv('flow') ? SK.flow.regen[lv('flow') - 1] : 0;
 const flowOrb = () => lv('flow') ? SK.flow.orb[lv('flow') - 1] : 0;
 const regen = () => (1 + overRegenPas()) * (1 + petFx().regen) * D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) * (1 + (dtx().regen || 0)) : 1) * (1 + ((job() || {}).mpRegen || 0));
@@ -10645,6 +10684,7 @@ function eff(id, lvOverride) {
   let dr2 = dr + (info().cdAll || 0) + (G.p && G.p.hasteT > 0 ? 0.25 : 0) + petFx().cdr + (G.p && G.p.eumT > 0 ? (G.p.eumCd || 0.1) : 0) + (G.p && G.p.eumT > 0 ? (G.p.eumAspd || 0.12) : 0) + (G.p && G.p.oniT > 0 ? 0.35 : 0);
   if (isPri()) dr2 += dtx().cdr || 0;
   dr2 += (j4J().cdAll || 0);
+  if (isGam() && (id === 'heavenyacht' || id === 'arcanaroyal' || id === 'gwang38')) dr2 += gamConv().ultCd;
   if (s.war) {
     // 공속은 직업이 아니라 '손에 쥔 무기'가 정해요 — 대검은 확 느리고, 직검·카타나는 빠르게
     const wsp = wProf().aspd;
@@ -12316,6 +12356,7 @@ const PRI_CAST = {
     p.blessLeech = g === 'sargas' ? 0.04 : 0;
     p.blessMad = g === 'nahgar' ? 0.15 : 0;
     p.blessPoi = g === 'pesta' ? 1 : 0;
+    p.blessLuk = g === 'veratia' ? 8 + 4 * e.l : 0;   // 운명의 신 축복: 행운(LUK) 8~24
     if (g === 'lyra') { p.hasteT = Math.max(p.hasteT || 0, 3); p.hasteP = 0.15; }
     if (g === 'asteron') p.absorb = Math.max(p.absorb || 0, maxHP() * (0.10 + (dtx().shield || 0) / 100));
     if (g === 'aurela' && dtx().shield) p.absorb = Math.max(p.absorb || 0, maxHP() * dtx().shield / 100);
@@ -12418,7 +12459,7 @@ const PRI2_CAST = {
   },
   rats(e, rec) { const s = SK.rats, p = G.p; for (let i = 0; i < s.cnt[e.l]; i++) { const a = i / s.cnt[e.l] * 6.283; G.ents.push({ k: 'rat', x: p.x + Math.cos(a) * 8, y: p.y + Math.sin(a) * 5, t: 0, life: 6, dmg: s.dmg[e.l] * e.dm, rec, face: 1, anim: rnd() * 4 }); } sfx('dark'); },
   altar(e, rec) { const s = SK.altar, p = G.p; if (!G.curOw) { const c = p.hp * bloodCost(0.15); p.hp = Math.max(1, p.hp - c); txt(p.x, p.y - 24, '-' + Math.round(c), '#d8404f'); priFaith('sargas', c / maxHP() * 50); } G.ents.push({ k: 'hzone', altar: 1, x: p.x, y: p.y, t: 0, life: s.dur[e.l], tick: 0, ht: 0, rad: 40, dmg: s.tick[e.l] * e.dm, pow: s.pow[e.l], al: 'evil', col: '#d8404f', el: 'dark', rec }); sfx('boom'); },
-  fate(e, rec) { const s = SK.fate, p = G.p; p.fateT = s.dur[e.l]; p.fateP = s.crit[e.l]; G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 30, col: '#c8b0ff' }); word(p.x, p.y - 34, '운명의 실', '#c8b0ff'); sfx('shield'); if (G.map.kind === 'dungeon') credit(rec); },
+  fate(e, rec) { const s = SK.fate, p = G.p, lk = luckVal(); p.fateT = s.dur[e.l] + lk * 0.02; p.fateP = s.crit[e.l] + lk * 0.12; G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: 30 + lk * 0.2, col: '#c8b0ff' }); word(p.x, p.y - 34, lk > 0 ? `운명의 실 · LUK ${lk}` : '운명의 실', '#c8b0ff'); sfx('shield'); if (G.map.kind === 'dungeon') credit(rec); },
   harvest(e, rec) {
     const s = SK.harvest, p = G.p, souls = G.curOw ? 0 : (p.souls || 0), n = Math.min(13, 3 + souls * 2); if (!G.curOw) p.souls = 0;
     for (let i = 0; i < n; i++) { const a = i / n * 6.283; G.shots.push({ k: 'hbolt', x: p.x + Math.cos(a) * 6, y: p.y - 6 + Math.sin(a) * 4, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90, spd: 140, dmg: s.dmg[e.l] * e.dm, life: 1.6, r: 3, tg: null, home: 9, z: 12, own: 'p', col: ['#cfd6e0', '#ffffff', '#9ad0ff'], el: 'dark', rec }); }
@@ -12451,7 +12492,7 @@ const PRI2_CAST = {
     G.ents.push({ k: 'bloodWave', x: p.x, y: p.y, ax, ay, t: 0, life: 0.8, len: aimLen(140) || 140, col: '#d8404f' }); G.shake = Math.max(G.shake, 4); sfx('boom');
   },
   jackpot(e, rec) {
-    const s = SK.jackpot, p = G.p, dv = [0, 1, 2].map(() => descG() === 'veratia' ? 6 : 1 + Math.floor(rnd() * 6)), sum = dv[0] + dv[1] + dv[2], tri = dv[0] === dv[1] && dv[1] === dv[2], mul = sum / 10 * (tri ? 3 : 1), r = 80;
+    const s = SK.jackpot, p = G.p, lk = luckVal(), dv = [0, 1, 2].map(() => (descG() === 'veratia' || (lk >= 40 && rnd() < Math.min(0.35, lk * 0.004))) ? 6 : 1 + Math.floor(rnd() * 6)), sum = dv[0] + dv[1] + dv[2], tri = dv[0] === dv[1] && dv[1] === dv[2], mul = sum / 10 * (tri ? 3 : 1) * (1 + lk * 0.004), r = 80 + lk * 0.3;
     word(p.x, p.y - 38, `🎲 ${dv.join(' ')}${tri ? ' 잭팟!' : ''}`, tri ? '#ffd166' : '#c8b0ff');
     G.ents.push({ k: 'slots', x: p.x, y: p.y, t: 0, life: 1.6, dv, tri, col: tri ? '#ffd166' : '#c8b0ff' });
     for (const m of nearM(p.x, p.y, r)) { credit(rec); hurt(m, s.dmg[e.l] * e.dm * mul, { el: 'arc', src: 'jackpot', kx: m.x - p.x, ky: m.y - p.y, kb: 20 + sum * 3, critPlus: tri ? 1 : 0, col: '#c8b0ff' }); }
@@ -15610,7 +15651,7 @@ const PRI4_CAST = {
   fatewheel(e, rec) {
     const s = SK.fatewheel, p = G.p, out = Math.floor(rnd() * 3), gc = godCol('#9ad0ff');
     ultFx('fatewheel', gc);
-    G.ents.push({ k: 'q4', art: 'wheel', x: p.x, y: p.y - 4, t: 0, life: 1.65, out, dmg: e.d(s.dmg[e.l]), rad: 74, rec, col: gc, dur: s.dur[e.l], hit: 0 });
+    G.ents.push({ k: 'q4', art: 'wheel', x: p.x, y: p.y - 4, t: 0, life: 1.65, out, dmg: e.d(s.dmg[e.l] * (1 + luckVal() * 0.003)), rad: 74 + luckVal() * 0.2, rec, col: gc, dur: s.dur[e.l], hit: 0 });
     godSigil('veratia', p.x, p.y, 46, 1.5, 0.3);
     for (let k = 0; k < 4; k++) G.rings.push({ x: p.x, y: p.y, t: -k * 0.05, life: 0.55 + k * 0.12, rad: 20 + k * 16, col: k % 2 ? '#e9fbff' : gc });
     word(p.x, p.y - 52, '운명의 대수레', gc); sfx('shield');
@@ -15924,15 +15965,15 @@ const gamPv = (id, arr) => { const k = gamEqL(id); return k < 0 ? 0 : (arr[Math.
 let gamBC = null, gamBK = '';
 function gamB() {
   const s = G.save, j4 = (s && s.job4) || '';
-  const key = [s && s.skills.allin, s && s.skills.chipdiv, s && s.skills.faceset, s && s.skills.reroll, s && s.skills.chipover, s && s.skills.golddice, s && s.skills.highrisk, s && s.skills.suitplus, s && s.skills.cardcount, s && s.skills.fulldeck, s && s.skills.spadebloom, s && s.skills.mitjang, s && s.skills.doubledown, s && s.skills.wristsnap, s && s.skills.samdo, s && s.skills.tatseons, s && s.skills.fatedice, s && s.skills.highroller, s && s.skills.godhand, (s && s.slots || []).join('|'), j4, s && s.lvl].join(',');
+  const key = [s && s.char, s && s.eq && s.eq.rune ? 1 : 0, s && s.skills.allin, s && s.skills.chipdiv, s && s.skills.faceset, s && s.skills.reroll, s && s.skills.chipover, s && s.skills.golddice, s && s.skills.highrisk, s && s.skills.suitplus, s && s.skills.cardcount, s && s.skills.fulldeck, s && s.skills.spadebloom, s && s.skills.mitjang, s && s.skills.doubledown, s && s.skills.wristsnap, s && s.skills.samdo, s && s.skills.tatseons, s && s.skills.fatedice, s && s.skills.highroller, s && s.skills.godhand, (s && s.slots || []).join('|'), j4, s && s.lvl].join(',');
   if (gamBC && gamBK === key) return gamBC;
   const J4 = (typeof D !== 'undefined' && D.JOB4 && D.JOB4[j4]) || {};
   const b = {
     gcUp: gamPv('allin', GAMSK.allin.gcUp) + gamPv('highrisk', GAMSK.highrisk.gcUp),
-    goldGain: gamPv('allin', GAMSK.allin.goldGain) + gamPv('highroller', GAMSK.highroller.gold) + gamPv('tatseons', GAMSK.tatseons.gold) + gamPv('golddice', GAMSK.golddice.gold) + (J4.gold || 0),
+    goldGain: gamPv('allin', GAMSK.allin.goldGain) + gamPv('highroller', GAMSK.highroller.gold) + gamPv('tatseons', GAMSK.tatseons.gold) + gamPv('golddice', GAMSK.golddice.gold) + (J4.gold || 0) + (isGam() ? gamConv().gold : 0),
     dmgUp: gamPv('allin', GAMSK.allin.dmgUp) + gamPv('highrisk', GAMSK.highrisk.dmgUp) + gamPv('chipover', GAMSK.chipover.dmgUp) + gamPv('samdo', GAMSK.samdo.dmgUp),
-    luk: gamPv('allin', GAMSK.allin.luk) + gamPv('tatseons', GAMSK.tatseons.luk) + gamPv('godhand', GAMSK.godhand.luk) + gamPv('fatedice', GAMSK.fatedice.luk) + (J4.luk || 0),
-    chipCap: (gamEq('chipdiv') ? GAMSK.chipdiv.capUp[gamEqL('chipdiv')] : 0) + (gamEq('chipover') ? GAMSK.chipover.capUp[gamEqL('chipover')] : 0),
+    luk: gamPv('allin', GAMSK.allin.luk) + gamPv('tatseons', GAMSK.tatseons.luk) + gamPv('godhand', GAMSK.godhand.luk) + gamPv('fatedice', GAMSK.fatedice.luk) + (J4.luk || 0) + luckVal(),
+    chipCap: (gamEq('chipdiv') ? GAMSK.chipdiv.capUp[gamEqL('chipdiv')] : 0) + (gamEq('chipover') ? GAMSK.chipover.capUp[gamEqL('chipover')] : 0) + gamConv().chipCap,
     raiseBonus: gamEq('chipdiv') ? GAMSK.chipdiv.bonus[gamEqL('chipdiv')] : 0,
     gradeBias: gamPv('faceset', GAMSK.faceset.bump) + gamPv('golddice', GAMSK.golddice.bump) + gamPv('fulldeck', GAMSK.fulldeck.bump) + gamPv('reroll', GAMSK.reroll.bump) + gamPv('cardcount', GAMSK.cardcount.bump) + gamPv('godhand', GAMSK.godhand.bump),
     mitjang: gamPv('mitjang', GAMSK.mitjang.bump),
@@ -16042,7 +16083,7 @@ function gamRaiseCash() {
   if (bet <= 0) { emit('toast', { msg: '🪙 걸 골드가 없어요' }); return; }
   G.save.gold -= bet;
   const b = gamB();
-  let chips = Math.round(bet * s.rate[L]) + Math.round(b.raiseBonus);
+  let chips = Math.round(bet * s.rate[L] * (1 + gamConv().raiseEff)) + Math.round(b.raiseBonus);
   if (lv('chipdiv') && gamEq('chipdiv')) chips += Math.round(GAMSK.chipdiv.bonus[gamEqL('chipdiv')]);
   const mx = maxMP();
   p.mp = Math.min(mx, p.mp + chips);
@@ -16054,6 +16095,18 @@ function gamRaiseCash() {
 function gamTick(dt) {
   const p = G.p; if (!p || !G.save || G.save.cls !== 'gam') return;
   if (p.gamAm == null) p.gamAm = 8;
+  const ct = gamConv().chipTick;
+  if (ct > 0 && !p.dead) {
+    p.gamChipT = (p.gamChipT || 0) + dt;
+    if (p.gamChipT >= 4) {
+      p.gamChipT -= 4;
+      const add = Math.max(1, Math.round(ct * (1 + gamConv().raiseEff)));
+      p.mp = Math.min(maxMP(), p.mp + add);
+      txt(p.x, p.y - 30, '🎰 +' + add, GAMC.gold);
+      G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.3, rad: 16, col: GAMC.gold });
+      if (G.fx.length < 560) for (let i = 0; i < 5; i++) { const a = i * 1.256; G.fx.push({ star: 1, x: p.x + Math.cos(a) * 7, y: p.y - 8 + Math.sin(a) * 4, z: 6, vx: Math.cos(a) * 20, vy: Math.sin(a) * 10, vz: 30, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.4, g: 0, sz: 1.3 }); }
+    }
+  }
   if (p.gamRel > 0) {
     p.gamRel -= dt;
     const b = gamB();
@@ -16062,7 +16115,7 @@ function gamTick(dt) {
     else if (rnd() < 0.35) G.fx.push({ star: 1, x: p.x + (p.face || 1) * 5, y: p.y - 12, z: 10, vx: (rnd() - 0.5) * 8, vy: -14, vz: 14, col: GAMC.gold, t: 0, life: 0.3, g: 0, sz: 1.2 });
   }
   if (p.gamRz) {
-    p.gamRz.t += dt;
+    p.gamRz.t += dt * (1 + gamConv().raise);
     const R = p.gamRz, s = SK.raise, L = Math.max(0, Math.min(4, R.L)), frac = Math.min(1, R.t / 1.25);
     if (rnd() < 0.5) { const a = rnd() * 6.283; G.fx.push({ star: 1, x: p.x + Math.cos(a) * 16, y: p.y - 8 + Math.sin(a) * 10, z: 6, vx: -Math.cos(a) * 26, vy: -Math.sin(a) * 16, vz: 16, col: rnd() < 0.5 ? GAMC.gold : '#ffffff', t: 0, life: 0.34, g: 0, sz: 1.3 }); }
     G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.22, rad: 12 + frac * 18, col: GAMC.gold });
@@ -16074,13 +16127,14 @@ const GAM_CAST = {
   deagle(e, rec) {
     const p = G.p, s = SK.deagle;
     if (p.gamAm == null) p.gamAm = 8;
+    const rlT = gamReloadT();
     if (p.gamRel > 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🔫 재장전 중 · ${p.gamRel.toFixed(1)}초` }); G.lowT = 1; } return false; }
-    if (p.gamAm <= 0) { p.gamRel = 4; if ((G.lowT || 0) <= 0) { emit('toast', { msg: '🔫 탄창이 비었어요 · 4초 재장전' }); G.lowT = 1; } return false; }
-    p.gamAm--; if (p.gamAm <= 0) { p.gamRel = 4; word(p.x, p.y - 36, '재장전!', GAMC.gold); }
+    if (p.gamAm <= 0) { p.gamRel = rlT; if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🔫 탄창이 비었어요 · ${rlT.toFixed(1)}초 재장전` }); G.lowT = 1; } return false; }
+    p.gamAm--; if (p.gamAm <= 0) { p.gamRel = rlT; word(p.x, p.y - 36, '재장전!', GAMC.gold); }
     const b = gamB(), { ax, ay } = aimAt(260), ang = Math.atan2(ay, ax), c = Math.cos(ang), sn = Math.sin(ang);
     let tg = target(260);
     const crit = b.wrist > 0 && p.gamAm <= 1 ? b.wrist + 0.25 : 0;   // 손목 스냅: 마지막 2발
-    const dmg = e.d(s.dmg[e.l] * (1 + b.quick));
+    const dmg = e.d(s.dmg[e.l] * (1 + b.quick) * (1 + gamConv().deagle));
     G.shots.push({ k: 'gbullet', own: 'p', x: p.x + c * 9, y: p.y - 12 + sn * 9, z: 13, vx: c * 540, vy: sn * 540, spd: 540, dmg, life: 0.62, r: 4, el: '도박', src: 'deagle', rec, col: [GAMC.gold, '#fff2b0', '#ffffff'], pierceLeft: 1, critPlus: crit, tg, home: 2.2 });
     for (let i = 0; i < 5; i++) G.fx.push({ star: i % 2 ? 0 : 1, x: p.x + c * 11, y: p.y - 12 + sn * 11, z: 13, vx: c * (90 + rnd() * 90) + (rnd() - 0.5) * 40, vy: sn * (90 + rnd() * 90) + (rnd() - 0.5) * 30, vz: 10 + rnd() * 20, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.2, g: 0, sz: 1.4 });
     G.rings.push({ x: p.x + c * 12, y: p.y - 12 + sn * 12, t: 0, life: 0.14, rad: 9, col: GAMC.gold2 });
@@ -16124,19 +16178,28 @@ function gamRouteCast(id, kind, e, rec) {
   const grade = gamRollGrade(kind), G3 = GAM_GRADE[kind], cards = gamHandMake(kind, grade);
   const col = G3.col[grade], mult = G3.mult[grade];
   const dmg = e.d(s.dmg[L] * mult * (1 + b.dmgUp));
-  const rad = Math.round(s.rad[L] * (0.86 + grade * 0.045) * (1 + b.radUp));
+  const rad = Math.round(s.rad[L] * (0.86 + grade * 0.045) * (1 + b.radUp + gamConv().rad));
   ultFx(id, col);
+  gamStarTick(p, dmg, rad, rec);
   G.ents.push({ k: 'gamhand', x: p.x, y: p.y, t: 0, life: 0.5 + n * 0.22 + 0.62, dmg, rad, rec, n, fired: 0, next: 0.52, kind, grade, col,
     src: id, hand: { kind, cards, grade, label: G3.names[grade], col }, pierce: b.pierce, suitMul: b.suitMul, crit: b.crit + 0.05, dblCh: b.dblCh, dblMul: b.dblMul });
   sfx('learn'); p.castT = 0.24;
+}
+// 별빛족: 도박 기술 4회 발동마다 별빛 잭팟 추가 폭발(피해 ×1.35)
+function gamStarTick(p, dmg, rad, rec) {
+  if (!isGam() || !gamConv().star) return;
+  p.gamStarN = (p.gamStarN || 0) + 1;
+  if (p.gamStarN % 4 !== 0) return;
+  G.ents.push({ k: 'gamstar', x: p.x, y: p.y, t: 0, life: 0.72, delay: 0.34, dmg: Math.round(dmg * 1.35), rad: Math.max(24, Math.round(rad * 1.1)), rec });
 }
 // 4차 필살기: 최고 족보 확정 · ×1.2
 function gamUltCast(id, kind, e, rec) {
   const p = G.p, s = SK[id], L = e.l, b = gamB(), G3 = GAM_GRADE[kind];
   const grade = G3.names.length - 1, cards = gamHandMake(kind, grade), col = G3.col[grade];
   const dmg = e.d(s.dmg[L] * G3.mult[grade] * 1.2 * (1 + b.dmgUp));
-  const rad = Math.round(s.rad[L] * (1 + b.radUp));
+  const rad = Math.round(s.rad[L] * (1 + b.radUp + gamConv().rad));
   ultFx(id, col);
+  gamStarTick(p, dmg * 1.35, rad, rec);
   G.ents.push({ k: 'gamhand', x: p.x, y: p.y, t: 0, life: 1.05, dmg, rad, rec, n: 1, fired: 0, next: 0.72, kind, grade, col, ult: 1,
     src: id, hand: { kind, cards, grade, label: G3.names[grade], col }, pierce: b.pierce, suitMul: b.suitMul, crit: b.crit + 0.1, dblCh: 0, dblMul: 1 });
   G.flash = { x: p.x, y: p.y - 20, t: 0.3, r: 90 };
@@ -17054,6 +17117,14 @@ function updEnts(dt) {
         const col0 = n.kind === 'dice' ? (rnd() < 0.5 ? '#7fe0b0' : '#ffd166') : n.kind === 'poker' ? (rnd() < 0.5 ? '#ff5a9a' : '#7fe0ff') : (rnd() < 0.5 ? '#ff8a9a' : '#ffd166');
         if (n.kind === 'tat') G.fx.push({ petal: 1, x: n.x + Math.cos(a0) * rr, y: n.y + Math.sin(a0) * rr * 0.5, z: 4 + hz * 0.4, vx: Math.cos(a0) * 18, vy: -10 - rnd() * 12, vz: 34 + rnd() * 26, g: 1, col: rnd() < 0.5 ? '#ffb3d9' : '#fff0f6', t: 0, life: 0.55, sz: 2.1 });
         else G.fx.push({ star: 1, x: n.x + Math.cos(a0) * rr, y: n.y + Math.sin(a0) * rr * 0.5, z: 4 + hz * 0.5, vx: 0, vy: 0, vz: 26 + rnd() * 30, col: col0, t: 0, life: 0.5, g: 0, sz: 1.3 + rnd() * 0.5 });
+      }
+    } else if (n.k === 'gamstar') {
+      if (!n.done && n.t >= (n.delay || 0.3)) {
+        n.done = 1;
+        gamBoom(n.x, n.y, n.rad, n.dmg, n.rec, '#fff2b0', 'gamstar', { el: '도박', shake: 5 });
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.5, rad: n.rad, col: '#cfe0ff' });
+        if (G.fx.length < 560) for (let i = 0; i < 20; i++) { const a = rnd() * 6.283, v = 70 + rnd() * 150; G.fx.push({ star: 1, x: n.x, y: n.y - 6, z: 8, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + rnd() * 50, col: i % 2 ? '#fff2b0' : '#cfe0ff', t: 0, life: 0.5, g: 1, sz: 1.9 }); }
+        word(n.x, n.y - 48, '별빛 잭팟!', '#fff2b0');
       }
     } else if (n.k === 'gamcoin') {
       if (n.fired < n.n && n.t >= n.next) {
@@ -19015,6 +19086,14 @@ function applyStatus(m, el, dmg, o) {
   else if (el === 'dark') { if (!G.curOw && !o.dot) markSpread('curse'); m.curse = 3 * (J.curseMul || 1); m.curseD = Math.max(m.curseD || 0, Math.max(1, Math.round(dmg * 0.08))); }
   if (o.stun && !D.MON[m.k].nofreeze) m.stun = Math.max(m.stun || 0, o.stun * (J.stunMul || 1) * (j3J().stunMul || 1) * (j4J().stunMul || 1) * (wMatch() && G.save.job === 'gsword' ? 1.2 : 1) * bm);
 }
+// 치명타 확률이 100%를 넘으면 그 초과분(1%당 +1%p)이 치명타 피해로 바뀌어요 — 전 직업 공용
+function critInfo(o, m) {
+  const E = eqs(), p = G.p;
+  let c = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (j4J().crit || 0) + (E.crit || 0) / 100 + (p && p.swT > 0 ? (p.swCrit || 0) : 0) + (p && p.pilT > 0 ? (p.pilCrit || 0) : 0) + ((o && o.critPlus) || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m && m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (p && p.fateT > 0 ? (p.fateP || 0) / 100 : 0) + (p && p.ddT > 0 ? (p.ddCrit || 0) : 0) + (p && p.eumT > 0 ? (p.eumCrit || 0.15) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
+  const over = Math.max(0, c - 1), cc = Math.min(1, c);
+  const cd = D.CRIT_MUL + petFx().critD + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (p && p.ddT > 0 ? (p.ddCritD || 0) : 0) + over;
+  return { c: cc, over, cd };
+}
 function hurt(m, dmg, o) {
   if (m.dead) return;
   o = o || {};
@@ -19030,8 +19109,8 @@ function hurt(m, dmg, o) {
   if (m.shock > 0) mult *= 1.15;
   mult *= 1 + codexBonus() + petFx().allDmg;
   if (!o.dot && !o.react && !G.curOw) {
-    const E = eqs(), cc = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (j4J().crit || 0) + (E.crit || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swCrit || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilCrit || 0) : 0) + (o.critPlus || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (G.p.fateT > 0 ? (G.p.fateP || 0) / 100 : 0) + (G.p.ddT > 0 ? (G.p.ddCrit || 0) : 0) + (G.p && G.p.eumT > 0 ? (G.p.eumCrit || 0.15) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
-    if (rnd() < cc) { mult *= D.CRIT_MUL + petFx().critD + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (G.p.ddT > 0 ? (G.p.ddCritD || 0) : 0); o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
+    const E = eqs(), CI = critInfo(o, m);
+    if (rnd() < CI.c) { mult *= CI.cd; o.crit = 1; if (!G.curOw) { G.flash = { x: m.x, y: m.y - 8, t: 0.1, r: 26 }; G.shake = Math.max(G.shake, 2); } if (isWar()) qev('react', { r: 'crit' }); if (G.p.fateT > 0) { for (const k of ['dice', 'jackpot']) if (G.cds[k] > 0) G.cds[k] = Math.max(0, G.cds[k] - 1); } }
   }
   if (!G.curOw && !o.react) {   // 장비 축복·사제 효과
     const E = eqs(), p = G.p;
@@ -19095,6 +19174,8 @@ function hurt(m, dmg, o) {
   if (!G.curOw && G.p && G.p.frenzyT > 0 && o.melee) { const p2 = G.p; p2.hp = Math.min(maxHP(), p2.hp + dmg * 0.21 * healIn()); }
   if (!G.curOw && !m.boss && m.hp > 0 && (eqs().execute || o.exec || descG() === 'tana' || dtx().execute) && m.hp < m.mhp * Math.max(eqs().execute || 0, o.exec || 0, descG() === 'tana' ? 30 : 0, dtx().execute || 0) / 100) { m.hp = 0; word(m.x, m.y - 22, '거둠!', '#b8c0d0'); if (o.exec) { priFaith('tana', 3); G.p.souls = Math.min(5, (G.p.souls || 0) + 1); } }
   if (el === 'dark') { const J = job(), dr = ((J && J.drain) || 0) + (job2() === 'warlock' ? 0.04 : 0) + (info().drain || 0) + (eqs().drain || 0) / 100; if (dr) { const p = G.p; p.hp = Math.min(maxHP(), p.hp + dmg * dr); } }
+  // 마족 도박사: 어둠 제한 없이 도박 기술 피해의 4%를 체력으로 흡수
+  if (isGam() && !G.curOw && !o.dot && !o.react && (el === '도박' || el === '주사위' || el === '포커' || el === '화투')) { const dr2 = gamConv().drain; if (dr2 > 0) { const p2 = G.p; if (p2 && !p2.dead) p2.hp = Math.min(maxHP(), p2.hp + dmg * dr2 * healIn()); } }
   if (!o.col && el) o.col = EL_COL[el];
   if (!o.dot || m.hit < -0.25) m.hit = 0.09;
   if (!o.dot && G.fx.length < 600) { const c = o.col || '#ffffff'; if (o.crit) { for (let i = 0; i < 6; i++) { const a = i * 1.047, v = 90 + rnd() * 70; G.fx.push({ x: m.x, y: m.y - 8, z: 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 30, col: i % 2 ? '#ffd166' : '#ffffff', t: 0, life: 0.3, g: 1 }); } G.rings.push({ x: m.x, y: m.y - 4, t: 0, life: 0.2, rad: 22 + m.r, col: '#ffd166' }); } for (let i = 0; i < 6; i++) { const a = rnd() * 6.283, v = 40 + rnd() * 60; G.fx.push({ x: m.x, y: m.y - 6, z: 4, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 10 + rnd() * 30, col: i ? c : '#ffffff', t: 0, life: 0.25, g: 1 }); } if (o.src && G.rings.length < 50) G.rings.push({ x: m.x, y: m.y - 2, t: 0, life: 0.16, rad: 9 + m.r, col: c }); }
@@ -20781,7 +20862,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { GAMDBG: { b: gamB, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { GAMDBG: { b: gamB, conv: gamConv, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -32132,7 +32213,7 @@ function gamSuit(sp, x, y, col, sc) {
 // ── V3 에셋: 3D 베벨 주사위 · 왕관 4문양 포커카드 · 흑칠 금테 화투 (배너·필드 공용) ──
 // 주사위 팔레트: 0 황금 · 1 에메랄드 · 2 상아
 const GAM_DIE_PAL = [
-  { face: '#ffd166', top: '#fff6c8', side: '#a87a10', edge: '#ffffff', rim: '#6a4406', pip: '#3a2a06', pipHi: '#fff2b0', spark: '#fff6c8' },
+  { face: '#ffd166', top: '#fff6c8', side: '#d8a020', edge: '#ffffff', rim: '#8a5c08', pip: '#3a2a06', pipHi: '#fff2b0', spark: '#fff6c8' },
   { face: '#2f9e72', top: '#7fe0b0', side: '#12523c', edge: '#d8ffe8', rim: '#062a1e', pip: '#04241a', pipHi: '#b8ffdc', spark: '#c8ffe4' },
   { face: '#f8f4ff', top: '#ffffff', side: '#a89ac0', edge: '#ffffff', rim: '#5a5068', pip: '#1b1424', pipHi: '#ffffff', spark: '#ffffff' }
 ];
@@ -32143,14 +32224,14 @@ function gamDieS(X, Y, face, sc, rot, pal) {
   ctx.save(); ctx.translate(X, Y); if (rot) ctx.rotate(rot); if (s !== 1) ctx.scale(s, s);
   const R2 = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
   const tri = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); };
-  tri([[3.5, -3.5], [7, -6.5], [7, 4.6], [3.5, 7.5]], P.side);          // 옆면(가장 어두운)
-  tri([[-7.5, -3.5], [-4, -6.5], [7, -6.5], [3.5, -3.5]], P.top);        // 윗면(가장 밝은)
+  tri([[3.5, -3.5], [6.2, -6.2], [6.2, 4.4], [3.5, 7.5]], P.side);      // 옆면(가장 어두운)
+  tri([[-7.5, -3.5], [-4.7, -6.2], [6.2, -6.2], [3.5, -3.5]], P.top);    // 윗면(가장 밝은)
   R2(-7.5, -3.5, 11, 11, P.face);                                        // 앞면
   R2(-7.5, -3.5, 11, 0.8, P.edge); R2(-7.5, -3.5, 0.8, 11, P.edge);      // 위·왼 모서리 하이라이트
   R2(-7.5, 6.7, 11, 0.8, P.rim); R2(2.7, -3.5, 0.8, 11, P.rim);          // 아래·오른 모서리 그늘
   ctx.globalAlpha = 0.65; ctx.strokeStyle = P.rim; ctx.lineWidth = 0.55;
-  ctx.beginPath(); ctx.moveTo(-7.2, -3.1); ctx.lineTo(-3.9, -6.1); ctx.lineTo(6.9, -6.1); ctx.lineTo(3.4, -3.1); ctx.closePath(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(3.9, -3.5); ctx.lineTo(7.3, -6.4); ctx.lineTo(7.3, 4.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-7.2, -3.1); ctx.lineTo(-4.6, -5.8); ctx.lineTo(6.1, -5.8); ctx.lineTo(3.4, -3.1); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(3.9, -3.5); ctx.lineTo(6.5, -6.1); ctx.lineTo(6.5, 4.3); ctx.stroke();
   ctx.globalAlpha = 1;
   R2(-3.3, -6.2, 2.4, 0.7, P.spark); R2(-2.4, -5.4, 1.3, 0.55, P.spark); R2(4.2, -5.6, 1.2, 0.55, P.spark);
   for (const [a, b] of (GAM_DIE_PIPS[Math.max(1, Math.min(6, face | 0))] || GAM_DIE_PIPS[1])) {
@@ -32351,13 +32432,15 @@ function gamXSlash(X, Y, len, wid, col, core, a, T) {   // 짝패 스타일 대�
 }
 // ── 루트별 V3 바닥·공중 조형 (gamhand) ──
 function gamHandV3(n, X, Y, T, fade) {
-  const kind = n.kind, rad = n.rad || 30, ult = !!n.ult, k = ult ? 1.22 : 1;
+  const kind = n.kind, ult = !!n.ult, rad = Math.max(20, Math.min(ult ? 74 : 52, (n.rad || 30) * (ult ? 0.38 : 0.56)));
   const cards = (n.hand && n.hand.cards) || [];
   const grow = Math.min(1, T / 0.24);
   const rz = rad * (0.55 + 0.45 * grow);
   ctx.globalAlpha = fade * (ult ? 0.6 : 0.4); FXQ.glow(X, Y - 1, rz * 1.05, ult ? '#fff2b0' : (n.col || '#ffd166'), fade * (ult ? 0.55 : 0.35));
   if (kind === 'dice') {
-    // 바닥 이중 6각 룬 마법진(에메랄드 외곽 · 황금 내곽)
+    // 바닥 이중 6각 룬 마법진(에메랄드 외곽 · 황금 내곽) + 원형 테
+    FXQ.ring(X, Y, rz * 1.03, rz * 0.59, '#7fe0b0', 1.3, fade * 0.65);
+    FXQ.ring(X, Y, rz * 0.99, rz * 0.565, '#ffd166', 0.7, fade * 0.5);
     gamHexRing(X, Y, rz * 1.02, rz * 0.58, T * 0.45, '#7fe0b0', fade * 0.9, 1.6);
     gamHexRing(X, Y, rz * 1.00, rz * 0.565, -T * 0.45, '#c8ffe4', fade * 0.45, 0.7);
     gamHexRing(X, Y, rz * 0.74, rz * 0.42, -T * 1.05, '#ffd166', fade * 0.85, 1.3);
@@ -32371,7 +32454,7 @@ function gamHandV3(n, X, Y, T, fade) {
     for (let i = 0; i < 5; i++) {
       const a = T * 1.85 + i * 1.2566, rr = rz * 0.84;
       const dx = Math.cos(a) * rr, dy = Math.sin(a) * rr * 0.56, hz = 9 + Math.sin(T * 4.2 + i * 1.3) * 3.4;
-      const sc2 = (ult ? 1.5 : 1.28) * (0.92 + 0.12 * Math.sin(T * 3 + i));
+      const sc2 = (ult ? 1.28 : 1.08) * (0.92 + 0.1 * Math.sin(T * 3 + i));
       ctx.globalAlpha = fade * 0.3; FXQ.glow(X + dx, Y + dy - hz, 8 * sc2, i % 2 ? '#ffd166' : '#7fe0b0', fade * 0.5);
       gamDieS(X + dx, Y + dy - hz, (cards[i] || 6), sc2, T * 2.6 + i * 0.7, i % 2 ? 0 : 1);
     }
@@ -32384,7 +32467,7 @@ function gamHandV3(n, X, Y, T, fade) {
       FXQ.band([[X + ox + sway, top], [X + ox, bot]], f => (ult ? 3.6 : 3.0) * (1 - f * 0.65),
         [[6, 'rgba(255,242,176,.18)', fade * 0.45], [2.6, '#ffd166', fade * 0.7], [0.9, '#ffffff', fade * 0.9]]);
       if (j % 2 === 0) FXQ.bolt(X + ox + (j ? 7 : -7) + sway, top - 6, X + ox, bot, 3 + j + Math.floor(T * 7), 7, '#fff2b0', fade * 0.7, 1.6, 9);
-      gamDieS(X + ox + sway, top + (bot - top) * ph, 6, ult ? 1.9 : 1.6, T * 5 + j * 1.1, 0);
+      gamDieS(X + ox + sway, top + (bot - top) * ph, 6, ult ? 1.65 : 1.38, T * 5 + j * 1.1, 0);
       if (ph > 0.82) { const kk = (ph - 0.82) / 0.18; FXQ.ring(X + ox, Y - 1, 14 * kk + 4, (14 * kk + 4) * 0.5, '#fff2b0', 1.2, fade * (1 - kk) * 0.9); }
     }
     // 초록·황금 스파크
@@ -32404,15 +32487,15 @@ function gamHandV3(n, X, Y, T, fade) {
     const spr = 0.55 + 0.45 * Math.abs(Math.sin(T * 4.6));
     for (let i = 0; i < (ult ? 20 : 14); i++) gamRay(X, Y - 1, -rot * 0.5 + i * 6.2832 / (ult ? 20 : 14), rz * (0.85 + 0.62 * spr), 2.4, i % 2 ? '#ffd166' : '#ff8ad0', fade * 0.26);
     // 중앙 잭팟 별빛
-    FXQ.star(X, Y - 3, rz * 0.34 * spr, { a: fade * 0.9, c1: '#fff2b0', c2: '#ff5a9a', n: 8, rot: T * 1.4 });
+    FXQ.star(X, Y - 3, rz * 0.22 * spr, { a: fade * 0.85, c1: '#fff2b0', c2: '#ff5a9a', n: 8, rot: T * 1.4 });
     // 부채꼴로 솟구쳐 회전하는 대형 왕관·4문양 카드 폭풍
     const rise = Math.min(1, T / 0.5), N = cards.length || 5;
     for (let i = 0; i < N; i++) {
       const c = cards[i] || { v: 'A', s: '♠' };
       const a0 = -1.25 + (i / Math.max(1, N - 1)) * 2.5;
-      const rr = rad * (0.4 + 0.36 * rise), lift = 16 + rise * (22 + (i % 2) * 6);
+      const rr = rad * (0.62 + 0.34 * rise), lift = 14 + rise * (24 + (i % 2) * 6);
       const px = X + Math.cos(a0) * rr, py = Y - lift - Math.sin(a0) * rr * 0.45 + Math.sin(T * 4.4 + i * 1.6) * 2.2;
-      const sc2 = (ult ? 1.95 : 1.6) + 0.16 * rise;
+      const sc2 = (ult ? 1.72 : 1.45) + 0.14 * rise;
       ctx.globalAlpha = fade * 0.28; FXQ.glow(px, py, 10 * sc2 * 0.5, i % 2 ? '#ff8ad0' : '#7fe0ff', fade * 0.45);
       gamCardS(px, py, c, sc2, Math.sin(T * 2.0 + i * 1.5) * 0.26);
     }
@@ -32432,12 +32515,12 @@ function gamHandV3(n, X, Y, T, fade) {
     FXQ.ticks(X, Y, rz * 0.88, rz * 0.49, 10, T * 0.4, 5, '#ff8a9a', fade * 0.6, 1.1);
     FXQ.runes(X, Y, rz * 0.74, rz * 0.42, 10, -T * 0.7, 21, '#ffd166', fade * 0.5);
     // 진홍·백금 대형 X 발도 참격
-    gamXSlash(X, Y - 14, rad * (ult ? 3.2 : 2.6), ult ? 8.2 : 6.6, '#ff2a4a', '#f2f8ff', fade, T);
+    gamXSlash(X, Y - 14, rad * (ult ? 2.6 : 2.2), ult ? 7.4 : 5.8, '#ff2a4a', '#f2f8ff', fade, T);
     // 대형 1·3·8광 화투 패 회전
     for (let i = 0; i < Math.max(2, cards.length); i++) {
       const c = cards[i] || { k: '8광' };
       const a = T * 1.15 + i * 2.0944, px = X + Math.cos(a) * rad * 0.66, py = Y - 26 + Math.sin(a) * rad * 0.38 + Math.sin(T * 3.4 + i) * 2.5;
-      const sc2 = (ult ? 2.05 : 1.7) * (0.94 + 0.08 * Math.sin(T * 2.6 + i));
+      const sc2 = (ult ? 1.72 : 1.42) * (0.94 + 0.08 * Math.sin(T * 2.6 + i));
       ctx.globalAlpha = fade * 0.3; FXQ.glow(px, py, 11 * sc2 * 0.5, i % 2 ? '#ff8a9a' : '#ffd166', fade * 0.5);
       gamHwatuS(px, py, c, sc2, Math.sin(T * 1.8 + i * 1.2) * 0.22);
     }
@@ -32654,6 +32737,15 @@ function drawEntAir(n, t) {
         ctx.globalAlpha = 1;
       }
     }
+    ctx.globalAlpha = 1; return;
+  }
+  if (n.k === 'gamstar') {   // 별빛족: 별자리 잭팟
+    const X = q(n.x - camX), Y = q(n.y - camY), g2 = 1 - Math.min(1, n.t / (n.delay || 0.3));
+    const fade = Math.max(0, Math.min(1, n.t / 0.12, (n.life - n.t) / 0.24));
+    if (fade <= 0) return;
+    ctx.globalAlpha = fade * 0.4; FXQ.glow(X, Y - 8, 16 + 12 * g2, '#fff2b0', fade * 0.5);
+    FXQ.star(X, Y - 12, 12 + 18 * (1 - g2), { a: fade * 0.95, c1: '#ffffff', c2: '#cfe0ff', n: 8, rot: n.t * 3 });
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 + n.t * 1.4; ctx.globalAlpha = fade * 0.8; ctx.fillStyle = i % 2 ? '#fff2b0' : '#ffffff'; ctx.fillRect(X + Math.cos(a) * (14 + 8 * (1 - g2)) - 0.8, Y - 10 + Math.sin(a) * (9 + 5 * (1 - g2)) - 0.8, 1.6, 1.6); }
     ctx.globalAlpha = 1; return;
   }
   if (n.k === 'gamcoin') {   // 코인 스플래시 V3: 금화 2겹 고리 + 보랏빛 칩 소용돌이
@@ -37474,6 +37566,8 @@ function openMenu() {
   <div><span>5레벨 보너스</span><b>최대 마나 +${D.LVL5_MP * GM.lvl5()} · 회복 +${Math.round(D.LVL5_REGEN * 100 * GM.lvl5())}% <small>(다음 ${(GM.lvl5() + 1) * 5}레벨)</small></b></div>
   <div><span>골드 · 물약</span><b class="gold">🪙 ${s.gold} <small>· 체력 ${s.pots.hp} · ${IT.POT[IT.pot2()].n.replace(' 물약', '')} ${s.pots[IT.pot2()] || 0}</small></b></div>
   <div><span>마력(레벨 보너스)</span><b>피해 +${Math.round((D.powFor(s.lvl) - 1) * 100)}%</b></div>
+  ${(() => { const C = GM.critInfo(); return `<div><span>치명타</span><b>확률 ${(C.c * 100).toFixed(1)}% · 피해 ${Math.round(C.cd * 100)}%${C.over > 0.001 ? ` <small>(100% 초과 ${(C.over * 100).toFixed(1)}%p → 치명 피해)</small>` : ''}</b></div>`; })()}
+  ${s.cls === 'gam' ? `<div><span>🍀 행운(LUK)</span><b class="gold">${GM.luckVal()}</b></div>` : ''}
   <div><span>숙련도</span><b class="pfs">${profs || '-'}</b></div>
   <div><span>가장 깊이 · 처치 · 쓰러짐</span><b>${s.deepest}층 · ${s.kills} · ${s.deaths}</b></div></div>
   <button class="btn" data-m="sfx">${o.sound ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐'}</button>
@@ -38240,7 +38334,7 @@ function newCharForm() {
   <div class="gsel" id="gSel"></div><div class="cinfo" id="cInfo"></div>
   <label class="lab">이름</label><input id="tName" maxlength="8" placeholder="${esc(D.CHARS[pick].dn)}" value="${esc(oldName)}" autocomplete="off">
   <button class="btn pri big" id="tStart">✨ 모험 시작</button><button class="btn sm" id="tBackup">💾 저장 백업/복구</button><button class="btn sm" id="tQR2">📱 QR 초대</button>${A.gold ? `<div class="muted" style="font-size:12px;text-align:center">🪙 ${A.gold}골드는 새 캐릭터도 함께 써요</div>` : ''}`;
-  const info = () => { const c = D.CHARS[pick]; $('#cInfo').innerHTML = `<div class="ct"><b>${c.n}</b><span>${c.t}</span></div><p>${c.d}</p><div class="perk">★ ${pickCls === 'war' ? D.WAR_PERK[pick].perk : pickCls === 'pri' ? D.PRI_PERK[pick].perk : pickCls === 'bow' ? D.BOW_PERK[pick].perk : pickCls === 'rogue' ? D.ROGUE_PERK[pick].perk : c.perk}</div><div class="vars">${CH.colorsOf(pick).map((col, i) => `<button class="rb${i === pickV ? ' on' : ''}" data-v="${i}" style="--c:${col}" aria-label="${c.colors[i]}"><span>${c.colors[i]}</span></button>`).join('')}</div>`; $('#tName').placeholder = c.dn; $('#gSel').innerHTML = `<span>성별</span>${[['f', '여자'], ['m', '남자']].map(([g, n]) => `<button class="gb${g === pickG ? ' on' : ''}" data-g="${g}">${n}</button>`).join('')}`; };
+  const info = () => { const c = D.CHARS[pick]; $('#cInfo').innerHTML = `<div class="ct"><b>${c.n}</b><span>${c.t}</span></div><p>${c.d}</p><div class="perk">★ ${pickCls === 'war' ? D.WAR_PERK[pick].perk : pickCls === 'pri' ? D.PRI_PERK[pick].perk : pickCls === 'bow' ? D.BOW_PERK[pick].perk : pickCls === 'rogue' ? D.ROGUE_PERK[pick].perk : pickCls === 'gam' ? D.GAM_PERK[pick].perk : c.perk}</div><div class="vars">${CH.colorsOf(pick).map((col, i) => `<button class="rb${i === pickV ? ' on' : ''}" data-v="${i}" style="--c:${col}" aria-label="${c.colors[i]}"><span>${c.colors[i]}</span></button>`).join('')}</div>`; $('#tName').placeholder = c.dn; $('#gSel').innerHTML = `<span>성별</span>${[['f', '여자'], ['m', '남자']].map(([g, n]) => `<button class="gb${g === pickG ? ' on' : ''}" data-g="${g}">${n}</button>`).join('')}`; };
   info();
   tb.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
