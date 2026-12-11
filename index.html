@@ -2871,70 +2871,63 @@ function godIdolP(g) {   // 9신 우상: 대신전 지붕 위에 얹히는 64×4
     p.rect(2, 18, 52, 1, GOLD);
     p.outline(OUT); return p.canvas();
   }
-function royalGateSide() {
-  const W = 44, H = 100, PT = 36, PB = 67, p = new Px(W, H);
-  const SL = '#ded8e8', ST = '#b8b2c8', SD = '#7d7890', SX = '#9892a8', SX2 = '#8b8598',
-    GOLD = '#e8c060', GD = '#b8912f', BAR = '#5b5470', BARL = '#a49ebc', WIN = '#ffd98a',
-    DK = '#191322', DK2 = '#241d33', WOOD = '#6a4a34', WDL = '#8a6446', WD = '#432c1e';
-
-  // ── 문루(북·남): 총안 + 금장 띠 + 창 + 모서리 돌 ──
-  const tower = y0 => {
-    p.rect(0, y0 + 4, W, 28, ST);
-    p.rect(0, y0 + 4, 5, 28, SL); p.rect(W - 5, y0 + 4, 5, 28, SX);
-    p.rect(0, y0 + 4, W, 1, '#efeaf8'); p.rect(0, y0 + 30, W, 2, SD);
-    for (let x = 0; x < W - 2; x += 8) { p.rect(x, y0 + 1, 5, 4, ST); p.rect(x, y0 + 1, 5, 1, '#f4f0fa'); p.rect(x, y0 + 4, 5, 1, SD); }
-    p.rect(0, y0 + 5, W, 1, GOLD);
-    for (let y = y0 + 10; y < y0 + 30; y += 6) p.rect(1, y, W - 2, 1, SX2);
-    for (let i = 0, y = y0 + 7; y < y0 + 30; y += 5, i++) { const wq = i % 2 ? 3 : 5; p.rect(0, y, wq, 4, i % 2 ? SX : SL); p.rect(W - wq, y, wq, 4, i % 2 ? SX2 : SX); }
-    p.rect(19, y0 + 12, 6, 9, '#2a2438'); p.rect(20, y0 + 13, 4, 7, WIN); p.rect(20, y0 + 13, 4, 1, '#fff2c0');
-    // 창 옆 화살 구멍
-    p.rect(30, y0 + 13, 2, 7, '#2a2438'); p.rect(30, y0 + 18, 2, 2, WIN);
-  };
-  tower(0); tower(68);
-
-  // ── 통로: 동·서를 잇는 어두운 아치 ──
-  const x0 = 4, x1 = W - 5, R = 8;
-  const inside = (x, y) => {
-    if (x < x0 || x > x1 || y < PT || y > PB) return false;
-    const dxr = Math.min(x - x0, x1 - x) + 0.5, dyr = Math.min(y - PT, PB - y) + 0.5;
-    if (dxr < R && dyr < R) { const dx = (R - dxr) / R, dy = (R - dyr) / R; if (dx * dx + dy * dy > 1) return false; }
-    return true;
-  };
-  // 아치 테(둥근 테두리 돌)
-  for (let y = PT - 2; y <= PB + 2; y++) for (let x = x0 - 2; x <= x1 + 2; x++) {
-    if (inside(x, y)) continue;
-    let near = false;
-    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy)) { near = true; break; }
-    if (near) p.set(x, y, x < W / 2 ? ST : SD);
+  function royalGateSide() {   // 동·서 성벽 문: 성벽을 따라 세로로 선 문루 두 채 + 동서(좌우)를 잇는 아치 통로
+    const W = 44, H = 100, PT = 36, PB = 67, p = new Px(W, H);   // 통로 y 36~67 = 대로 2칸
+    const SL = '#ded8e8', ST = '#b8b2c8', SD = '#7d7890', SX = '#9892a8', SX2 = '#8b8598',
+      GOLD = '#e8c060', GD = '#b8912f', BAR = '#6a6280', BARL = '#a49ebc', WIN = '#ffd98a',
+      DK = '#1f1830', DK2 = '#171122', DK3 = '#2b2340', WOOD = '#6a4a34', WDL = '#8a6446', WD = '#432c1e';
+    // ── 문루(북·남): 총안 + 금장 띠 + 창 + 화살 구멍 + 모서리 돌 ──
+    const tower = y0 => {
+      p.rect(0, y0 + 4, W, 28, ST);
+      p.rect(0, y0 + 4, 5, 28, SL); p.rect(W - 5, y0 + 4, 5, 28, SX);
+      p.rect(0, y0 + 4, W, 1, '#efeaf8'); p.rect(0, y0 + 30, W, 2, SD);
+      for (let x = 0; x < W - 2; x += 8) { p.rect(x, y0 + 1, 5, 4, ST); p.rect(x, y0 + 1, 5, 1, '#f4f0fa'); p.rect(x, y0 + 4, 5, 1, SD); }
+      p.rect(0, y0 + 5, W, 1, GOLD);
+      for (let y = y0 + 10; y < y0 + 30; y += 6) p.rect(1, y, W - 2, 1, SX2);
+      for (let i = 0, y = y0 + 7; y < y0 + 30; y += 5, i++) { const wq = i % 2 ? 3 : 5; p.rect(0, y, wq, 4, i % 2 ? SX : SL); p.rect(W - wq, y, wq, 4, i % 2 ? SX2 : SX); }
+      p.rect(18, y0 + 12, 6, 9, '#2a2438'); p.rect(19, y0 + 13, 4, 7, WIN); p.rect(19, y0 + 13, 4, 1, '#fff2c0');
+      p.rect(29, y0 + 13, 2, 7, '#2a2438'); p.rect(29, y0 + 18, 2, 2, WIN);
+    };
+    tower(0); tower(68);
+    // ── 통로: 동·서를 잇는 아치(둥근 모서리) ──
+    const x0 = 4, x1 = W - 5, R = 8;
+    const inside = (x, y) => {
+      if (x < x0 || x > x1 || y < PT || y > PB) return false;
+      const dxr = Math.min(x - x0, x1 - x) + 0.5, dyr = Math.min(y - PT, PB - y) + 0.5;
+      if (dxr < R && dyr < R) { const dx = (R - dxr) / R, dy = (R - dyr) / R; if (dx * dx + dy * dy > 1) return false; }
+      return true;
+    };
+    for (let y = PT - 1; y <= PB + 1; y++) for (let x = x0 - 1; x <= x1 + 1; x++) {
+      if (inside(x, y)) continue;
+      let near = false;
+      for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) if (inside(x + dx, y + dy)) { near = true; break; }
+      if (near) p.set(x, y, x < W / 2 ? ST : SD);      // 얇은 아치 테
+    }
+    for (let y = PT; y <= PB; y++) for (let x = x0; x <= x1; x++) {
+      if (!inside(x, y)) continue;
+      p.set(x, y, y <= PT + 3 ? DK2 : (y >= PB - 3 ? DK3 : DK));
+    }
+    // 통로 안쪽 벽(성벽 두께) + 먼 쪽(동)의 옅은 빛
+    p.rect(x1 - 2, PT + 2, 2, PB - PT - 3, '#120e1c');
+    p.rect(x1 - 5, PT + 4, 3, PB - PT - 7, 'rgba(255,214,140,.12)');
+    // 반쯤 올린 철창(통로 위쪽에 세로 살)
+    for (let x = x0 + 1; x <= x1 - 1; x += 5) { p.rect(x, PT + 2, 1, 8, BAR); p.rect(x, PT + 2, 1, 1, BARL); }
+    p.rect(x0, PT + 9, x1 - x0 + 1, 1, BAR);
+    // 열린 나무 문짝(통로 위·아래 벽에 붙은 모양)
+    for (const [y0, hh] of [[PT - 1, 3], [PB - 1, 3]]) {
+      p.rect(x0 - 1, y0, x1 - x0 + 3, hh, WOOD); p.rect(x0 - 1, y0, x1 - x0 + 3, 1, WDL);
+      for (let x = x0 + 2; x < x1 - 1; x += 7) p.set(x, y0 + 1, WD);
+    }
+    // 쐐기돌(아치 정점) + 금장
+    p.rect(W / 2 - 2, PT - 2, 4, 2, GD); p.rect(W / 2 - 1, PT - 2, 2, 1, GOLD);
+    p.rect(W / 2 - 2, PB, 4, 2, GD); p.rect(W / 2 - 1, PB + 1, 2, 1, GOLD);
+    // 횃불(두 문루의 바깥 면) — 문틀을 따라 위·아래로
+    for (const ty of [24, 84]) {
+      p.rect(1, ty, 2, 10, '#6a5a4a'); p.rect(1, ty, 1, 10, '#8a7a66');
+      p.disc(2, ty - 2, 2.6, '#ffb347'); p.set(2, ty - 5, '#fff2a8'); p.set(1, ty - 3, '#ffd166'); p.set(3, ty - 3, '#ffd166');
+    }
+    p.outline(OUT); return p.canvas();
   }
-  // 어두운 통로 바탕 + 안쪽 볼트 음영
-  for (let y = PT; y <= PB; y++) for (let x = x0; x <= x1; x++) {
-    if (!inside(x, y)) continue;
-    if (y <= PT + 2 || y >= PB - 2) p.set(x, y, DK2);
-    else p.set(x, y, x > x1 - 7 ? '#2a2238' : DK);
-  }
-  // 통로 안쪽 양 끝 벽(성벽 두께) 어두운 면 + 먼 쪽(동)의 옅은 빛
-  p.rect(x1 - 2, PT + 3, 2, PB - PT - 5, '#100c18');
-  p.rect(x1 - 5, PT + 5, 3, PB - PT - 9, 'rgba(255,214,140,.13)');
-  p.rect(x0 + 1, PT + 3, 2, PB - PT - 5, 'rgba(255,214,140,.04)');
-  // 반쯤 올린 철창(세로 살) — 통로 위쪽
-  for (let x = x0 + 1; x <= x1 - 1; x += 5) { p.rect(x, PT + 3, 1, 9, BAR); p.rect(x, PT + 3, 1, 1, BARL); }
-  p.rect(x0 + 1, PT + 11, x1 - x0 - 1, 1, BAR); p.rect(x0 + 1, PT + 3, x1 - x0 - 1, 1, BAR);
-  // 열린 나무 문짝(통로 위·아래 벽에 붙은 모양) + 쇠테
-  for (const [y0, hh] of [[PT + 3, 3], [PB - 2, 3]]) {
-    p.rect(x0 + 1, y0, x1 - x0 - 1, hh, WOOD); p.rect(x0 + 1, y0, x1 - x0 - 1, 1, WDL);
-    for (let x = x0 + 4; x < x1 - 2; x += 7) p.set(x, y0 + 1, WD);
-  }
-  // 쐐기돌 + 문틀 금장
-  p.rect(W / 2 - 2, PT - 3, 4, 3, GD); p.rect(W / 2 - 1, PT - 3, 2, 1, GOLD);
-  p.rect(W / 2 - 2, PB, 4, 3, GD); p.rect(W / 2 - 1, PB + 1, 2, 1, GOLD);
-  // 횃불(두 문루의 바깥 면) — 문틀 기둥을 따라 위·아래로
-  for (const ty of [24, 84]) {
-    p.rect(1, ty, 2, 10, '#6a5a4a'); p.rect(1, ty, 1, 10, '#8a7a66');
-    p.disc(2, ty - 2, 2.6, '#ffb347'); p.set(2, ty - 5, '#fff2a8'); p.set(1, ty - 3, '#ffd166'); p.set(3, ty - 3, '#ffd166');
-  }
-  p.outline(OUT); return p.canvas();
-}
   function royalTower() {   // 4모서리 망루
     const p = new Px(34, 66);
     const SL = '#dcd6e8', ST = '#b6b0c6', SD = '#7d7890', GOLD = '#e8c060', RF = '#5a6cae', RFL = '#7f92d0';
@@ -7621,7 +7614,7 @@ const GAMSK = {
   // ── 0차 기본 액티브 2 ──
   raise: { n: '레이즈', el: '도박', ic: 'graise', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 2,
     cost: [0, 0, 0, 0, 0], gc: [0, 0, 0, 0, 0], cd: [1.2, 1.15, 1.1, 1.05, 1], bet: [130, 170, 210, 250, 290], rate: [0.1, 0.11, 0.12, 0.13, 0.14],
-    d: '골드를 걸어 칩을 모아요. 누르는 동안 판돈이 올라가고, 손을 떼면 건 만큼 칩이 쌓여요. 오래 걸수록 칩이 많이 나와요.',
+    d: '골드를 걸어 칩을 모아요. 누르고 있는 동안 판돈이 차곡차곡 올라가 칩이 쌓이고, 손을 떼면 그 자리에서 끝나 쿨타임이 돌아요. 칩이 가득 차면 더는 못 걸어요.',
     st: (l, e) => [`최대 판돈 🪙${GAMSK.raise.bet[l]}`, `칩 +${Math.round(GAMSK.raise.bet[l] * GAMSK.raise.rate[l])}`, '누르고 있으면 판돈↑'] },
   coinsplash: { n: '코인 스플래시', el: '도박', ic: 'gcoinsplash', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 4,
     cost: [5, 5, 5, 5, 5], gc: [6, 7, 8, 9, 10], cd: [1.15, 1.1, 1.05, 1, 0.95], dmg: [10, 12, 15, 18, 22], rad: [52, 56, 60, 64, 70],
@@ -7778,7 +7771,7 @@ const GAM_PERK = {
   luna: { perk: '숙련도가 25% 빨리 올라요 · 레이즈 홀드 충전 +25% · 4차 필살기 쿨 −10%', profAll: 1.25, raiseCharge: 0.25, ultCd: 0.1 },
   bram: { perk: '최대 체력 +15% · 받는 피해 −5% · 황금 데저트 이글 피해 +20% · 재장전 −0.6초', hpPct: 0.15, def: 5, deagleDmg: 0.2, reloadCut: 0.6, elem: null },
   mir: { perk: '이동 속도 +12% · 치명타 +12% · 치명타 피해 +20% · LUK +25 · 골드 +15%', speed: 0.12, crit: 0.12, critD: 0.2, luk: 25, gold: 0.15 },
-  elda: { perk: '4초마다 칩 +2 자동 수급 · 도박 기술 광역 반경 +15% · 이동 속도 +8%', chipTick: 2, gamRad: 0.15, speed: 0.08, regen: 0, elem: null },
+  elda: { perk: '도박 기술 광역 반경 +22% · 레이즈 칩 효율 +25% · 이동 속도 +8%', gamRad: 0.22, raiseEff: 0.25, speed: 0.08, regen: 0, elem: null },
   mor: { perk: '몬스터 12마리마다 그릇이 자라요 · 도박 기술 피해의 4% 체력 흡수 · LUK +15', kpv: 12, gamDrain: 0.04, luk: 15, drain: 0 },
   sol: { perk: '최대 칩 상한 +6 · 도박 기술 4회마다 별빛 잭팟(피해 ×1.35) · LUK +20', chipCap: 6, starJackpot: 1, luk: 20, mp: 0, elem: null, starHit: 0, costMul: 0 }
 };
@@ -7787,7 +7780,7 @@ const GAM_RUNE_NOTE = {
   luna: '지혜의 룬: 숙련도·경험치·재사용 감소를 그대로 받아요',
   bram: '모루의 룬: 땅 피해 → 황금 데저트 이글·폭발 피해로 치환',
   mir: '방울의 룬: 이동 속도·골드 +15%를 그대로 받아요',
-  elda: '숲의 룬: 마나 회복 → 칩 수급·레이즈 효율로 치환',
+  elda: '숲의 룬: 마나 회복 → 레이즈 효율·도박 광역으로 치환',
   mor: '금서의 룬: 어둠 흡혈 → 도박 기술 흡혈로 치환',
   sol: '별의 룬: 최대 마나 → 최대 칩 상한으로 치환'
 };
@@ -10795,12 +10788,11 @@ function gamConv() {
     deagle: (ci.deagleDmg || 0) + ((el['땅'] || 0) + (E.earth || 0) / 100),
     reload: ci.reloadCut || 0,
     raise: ci.raiseCharge || 0,
-    raiseEff: (E.regen || 0) / 100 + (el['바람'] || 0) * 0.5,
+    raiseEff: (E.regen || 0) / 100 + (el['바람'] || 0) * 0.5 + (ci.raiseEff || 0),
     chipCap: ci.chipCap || 0,
     drain: (ci.gamDrain || 0) + (E.drain || 0) / 100,
     rad: ci.gamRad || 0,
     gold: ci.gold || 0,
-    chipTick: ci.chipTick || 0,
     star: ci.starJackpot || 0,
     ultCd: ci.ultCd || 0
   };
@@ -16225,46 +16217,43 @@ function gamBoom(x, y, rad, dmg, rec, col, src, o) {
   G.flash = { x, y, t: 0.22, r: rad * 0.7 }; G.shake = Math.max(G.shake, o.shake || 4);
   sfx('boom');
 }
-// ── 레이즈: 누르는 동안 판돈이 올라가고, 떼면 칩 ──
+// ── 레이즈: 누르는 동안 골드를 걸어 칩이 차곡차곡 쌓이고, 손을 떼면 그 자리에서 끝나 쿨타임 ──
+const GAMRZ_STEPS = 8, GAMRZ_DUR = 1.25;
 function gamRaiseStart(slot) {
   const p = G.p; if (!p || p.dead || p.gamRz) return;
-  if (!lv('raise')) return;
-  p.gamRz = { t: 0, slot: slot == null ? 0 : slot, L: lv('raise') - 1 };
-  G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.24, rad: 16, col: GAMC.gold });
+  const L0 = lv('raise'); if (!L0) return;
+  const sl = slot == null ? 0 : slot;
+  if ((G.cds[sl] || 0) > 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⏳ 아직 쿨타임이에요' }); G.lowT = 1; } return; }
+  const cap = maxMP();
+  if (p.mp >= cap - 0.001) {   // 🎰 칩이 가득 차면 아예 못 걸어요(골드도 안 나감)
+    if ((G.lowT || 0) <= 0) { emit('toast', { msg: '🎰 칩이 가득 찼어요' }); G.lowT = 1; }
+    G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.24, rad: 15, col: '#9a94b0' });
+    return;
+  }
+  const L = Math.max(0, Math.min(4, L0 - 1));
+  p.gamRz = { t: 0, acc: 0, step: 0, slot: sl, L, paid: 0, got: 0, reason: '' };
+  // 첫 프레임부터 바로 반응: 금빛·보랏빛 오라 + 칩이 몰려드는 입자 + 동전 소리
+  G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.3, rad: 20, col: GAMC.gold });
+  G.rings.push({ x: p.x, y: p.y - 2, t: -0.04, life: 0.36, rad: 28, col: GAMC.ppl });
+  G.flash = { x: p.x, y: p.y - 10, t: 0.1, r: 26 };
+  if (G.fx.length < 540) for (let i = 0; i < 6; i++) { const a = i * 1.047; G.fx.push({ chip: i % 2, coin: i % 3 === 0 ? 1 : 0, star: 1, x: p.x + Math.cos(a) * 20, y: p.y - 8 + Math.sin(a) * 12, z: 6 + i, vx: -Math.cos(a) * 62, vy: -Math.sin(a) * 40, vz: 16, col: i % 2 ? GAMC.gold : GAMC.ppl, t: 0, life: 0.34, g: 0, sz: 1.9 }); }
+  sfx('coin');
 }
-function gamRaiseCash() {
-  const p = G.p, R = p.gamRz; if (!R) return;
+function gamRaiseEnd(auto) {   // auto: 칩 만땅·골드 부족으로 저절로 멈춤
+  const p = G.p, R = p && p.gamRz; if (!R) return;
   p.gamRz = null;
-  const s = SK.raise, L = Math.max(0, Math.min(4, R.L)), frac = Math.max(0.12, Math.min(1, R.t / 1.25));
-  const maxBet = s.bet[L], gold = G.save.gold || 0;
-  const bet = Math.min(gold, Math.max(10, Math.round(maxBet * frac)));
-  if (bet <= 0) { emit('toast', { msg: '🪙 걸 골드가 없어요' }); return; }
-  G.save.gold -= bet;
-  const b = gamB();
-  let chips = Math.round(bet * s.rate[L] * (1 + gamConv().raiseEff)) + Math.round(b.raiseBonus);
-  if (lv('chipdiv') && gamEq('chipdiv')) chips += Math.round(GAMSK.chipdiv.bonus[gamEqL('chipdiv')]);
-  const mx = maxMP();
-  p.mp = Math.min(mx, p.mp + chips);
-  word(p.x, p.y - 40, `🪙${bet} → 칩 +${chips}`, GAMC.gold);
-  for (let i = 0; i < 10; i++) { const a = -1.6 + rnd() * 3.2; G.fx.push({ star: 1, x: p.x + (rnd() - 0.5) * 10, y: p.y - 8, z: 4 + rnd() * 10, vx: Math.cos(a) * 20, vy: -40 - rnd() * 30, vz: 20, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.5, g: 0, sz: 1.5 }); }
-  G.rings.push({ x: p.x, y: p.y - 2, t: 0, life: 0.34, rad: 22, col: GAMC.gold });
-  sfx('ui'); emit('save');
+  const sl = R.slot == null ? 0 : R.slot, cd = (SK.raise.cd && SK.raise.cd[Math.max(0, Math.min(4, R.L))]) || 1.2;
+  G.cds[sl] = Math.max(G.cds[sl] || 0, cd);
+  G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.24, rad: 20, col: R.paid > 0 ? GAMC.gold : '#9a94b0' });
+  if (auto) {
+    if ((G.lowT || 0) <= 0) { emit('toast', { msg: R.reason === 'gold' ? '🪙 걸 골드가 없어요' : '🎰 칩이 가득 찼어요' }); G.lowT = 1; }
+  }
+  if (R.paid > 0) emit('save');
 }
+function gamRaiseCash() { gamRaiseEnd(false); }   // 손을 떼면 그 즉시 끝나고 쿨타임으로
 function gamTick(dt) {
   const p = G.p; if (!p || !G.save || G.save.cls !== 'gam') return;
   if (p.gamAm == null) p.gamAm = 8;
-  const ct = gamConv().chipTick;
-  if (ct > 0 && !p.dead) {
-    p.gamChipT = (p.gamChipT || 0) + dt;
-    if (p.gamChipT >= 4) {
-      p.gamChipT -= 4;
-      const add = Math.max(1, Math.round(ct * (1 + gamConv().raiseEff)));
-      p.mp = Math.min(maxMP(), p.mp + add);
-      txt(p.x, p.y - 30, '🎰 +' + add, GAMC.gold);
-      G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.3, rad: 16, col: GAMC.gold });
-      if (G.fx.length < 560) for (let i = 0; i < 5; i++) { const a = i * 1.256; G.fx.push({ star: 1, x: p.x + Math.cos(a) * 7, y: p.y - 8 + Math.sin(a) * 4, z: 6, vx: Math.cos(a) * 20, vy: Math.sin(a) * 10, vz: 30, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.4, g: 0, sz: 1.3 }); }
-    }
-  }
   if (p.gamRel > 0) {
     p.gamRel -= dt;
     const b = gamB();
@@ -16273,11 +16262,52 @@ function gamTick(dt) {
     else if (rnd() < 0.35) G.fx.push({ star: 1, x: p.x + (p.face || 1) * 5, y: p.y - 12, z: 10, vx: (rnd() - 0.5) * 8, vy: -14, vz: 14, col: GAMC.gold, t: 0, life: 0.3, g: 0, sz: 1.2 });
   }
   if (p.gamRz) {
-    p.gamRz.t += dt * (1 + gamConv().raise);
-    const R = p.gamRz, s = SK.raise, L = Math.max(0, Math.min(4, R.L)), frac = Math.min(1, R.t / 1.25);
-    if (rnd() < 0.5) { const a = rnd() * 6.283; G.fx.push({ star: 1, x: p.x + Math.cos(a) * 16, y: p.y - 8 + Math.sin(a) * 10, z: 6, vx: -Math.cos(a) * 26, vy: -Math.sin(a) * 16, vz: 16, col: rnd() < 0.5 ? GAMC.gold : '#ffffff', t: 0, life: 0.34, g: 0, sz: 1.3 }); }
-    G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.22, rad: 12 + frac * 18, col: GAMC.gold });
-    if (R.t >= 1.25) gamRaiseCash();
+    const R = p.gamRz, s = SK.raise, L = Math.max(0, Math.min(4, R.L)), spd = 1 + gamConv().raise;
+    R.t += dt * spd; R.acc += dt * spd;
+    const frac = Math.min(1, R.t / GAMRZ_DUR);
+    // 오라 링(금빛 맥동 + 보랏빛 역회전) — 차오를수록 커져요
+    if (G.rings.length < 46) {
+      G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.2, rad: 13 + frac * 20, col: GAMC.gold });
+      if (Math.floor(R.t * 12) % 2 === 0) G.rings.push({ x: p.x, y: p.y - 2, t: -0.03, life: 0.26, rad: 18 + frac * 25, col: GAMC.ppl });
+    }
+    // 금화·칩이 캐릭터로 빨려 들어가는 입자
+    if (G.fx.length < 540) for (let i = 0; i < 2; i++) {
+      const a = rnd() * 6.283, r0 = 18 + rnd() * 14;
+      G.fx.push({ chip: i ? 0 : 1, coin: i === 0 && rnd() < 0.5 ? 1 : 0, star: 0, x: p.x + Math.cos(a) * r0, y: p.y - 8 + Math.sin(a) * r0 * 0.6, z: 4 + rnd() * 14, vx: -Math.cos(a) * (46 + rnd() * 34), vy: -Math.sin(a) * (30 + rnd() * 20), vz: 8 + rnd() * 14, col: rnd() < 0.6 ? GAMC.gold : GAMC.gold2, t: 0, life: 0.32 + rnd() * 0.12, g: 0, sz: 1.7 + rnd() * 0.5 });
+    }
+    // 스텝마다 골드를 걸고 칩이 차곡차곡
+    const stepDur = GAMRZ_DUR / GAMRZ_STEPS;
+    while (R.step < GAMRZ_STEPS && R.acc >= stepDur) {
+      R.acc -= stepDur;
+      const gold = G.save.gold || 0;
+      if (gold < 1) { R.reason = 'gold'; gamRaiseEnd(true); break; }
+      R.step++;
+      const stepBet = Math.max(1, Math.round(s.bet[L] / GAMRZ_STEPS));
+      const pay = Math.min(gold, stepBet);
+      G.save.gold -= pay; R.paid += pay;
+      const cap = maxMP(), before = p.mp;
+      let chips = Math.round(pay * s.rate[L] * (1 + gamConv().raiseEff)) + (R.step === GAMRZ_STEPS ? Math.round(gamB().raiseBonus) : 0);
+      if (chips < 1) chips = 1;
+      p.mp = Math.min(cap, p.mp + chips);
+      const gained = Math.round(p.mp - before);
+      R.got += gained;
+      // 1스텝마다: 동전 소리 + 금빛 스파크
+      sfx('coin');
+      if (G.fx.length < 540) for (let i = 0; i < 4; i++) { const a = rnd() * 6.283, v = 26 + rnd() * 40; G.fx.push({ star: 1, x: p.x + (rnd() - 0.5) * 12, y: p.y - 8 + (rnd() - 0.5) * 10, z: 6 + rnd() * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 26 + rnd() * 20, col: i % 2 ? GAMC.gold : '#ffffff', t: 0, life: 0.22 + rnd() * 0.1, g: 0, sz: 1.5 }); }
+      // 칩 5개 단위 마일스톤: 번쩍 링 + 살짝 흔들림 + 차임 + 팝업
+      const mB = Math.floor(before / 5), mA = Math.floor(p.mp / 5);
+      if (mA > mB) {
+        G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.44, rad: 32, col: '#fff2b0' });
+        G.rings.push({ x: p.x, y: p.y - 1, t: 0.07, life: 0.3, rad: 21, col: GAMC.gold });
+        G.flash = { x: p.x, y: p.y - 10, t: 0.13, r: 44 };
+        G.shake = Math.max(G.shake, 1.8);
+        sfx('learn');
+        word(p.x, p.y - 46, '+5 칩 ×' + mA, '#fff2b0');
+        if (G.fx.length < 540) for (let i = 0; i < 10; i++) { const a = i * 0.628 + rnd(); G.fx.push({ coin: i % 2, chip: i % 3 === 0 ? 1 : 0, star: i % 2 === 0 ? 1 : 0, x: p.x, y: p.y - 8, z: 8, vx: Math.cos(a) * 62, vy: Math.sin(a) * 40, vz: 42, col: i % 2 ? GAMC.gold : GAMC.gold2, t: 0, life: 0.4, g: 1, sz: 1.8 }); }
+      }
+      if (p.mp >= cap - 0.001) { R.reason = 'chip'; gamRaiseEnd(true); break; }   // 칩 만땅 → 자동 중단
+    }
+    if (R.t >= GAMRZ_DUR && p.gamRz) gamRaiseEnd(false);   // 판돈 끝까지 → 쿨타임
   }
 }
 const GAM_CAST = {
@@ -16312,7 +16342,7 @@ const GAM_CAST = {
     if (heavy) { G.shake = Math.max(G.shake, 2.4); sfx('boom'); } else { G.shake = Math.max(G.shake, 0.8); sfx('mm'); }
     p.castT = 0.12;
   },
-  raise(e, rec) { if (!G.p.gamRz) gamRaiseStart(G.castSlot || 0); else gamRaiseCash(); },
+  raise(e, rec) { if (!G.p.gamRz) gamRaiseStart(G.castSlot || 0); },   // 시작만 — 끝은 손을 뗄 때(GM.raiseCash)
   // ── 코인 스플래시: 칩 5개당 1회 연속 폭발 ──
   coinsplash(e, rec) {
     const p = G.p, s = SK.coinsplash, L = e.l, n = gamBursts();
@@ -17239,6 +17269,8 @@ function updEnts(dt) {
         G.shake = Math.max(G.shake, 7); sfx('boom');
       }
     } else if (n.k === 'gamhand') {
+      // 연달아 터질 때마다 '지금 내 주변'에서 — 시전 뒤 이동해도 이동한 자리를 따라가요
+      if (G.p && !G.p.dead) { n.x = G.p.x; n.y = G.p.y; }
       // 족보 배논가 뜬 뒤, 칩 5개당 한 번씩 주변 광역 폭발
       if (n.fired < n.n && n.t >= n.next) {
         n.fired++; n.next += 0.22;
@@ -17278,6 +17310,7 @@ function updEnts(dt) {
         else G.fx.push({ star: 1, x: n.x + Math.cos(a0) * rr, y: n.y + Math.sin(a0) * rr * 0.5, z: 4 + hz * 0.5, vx: 0, vy: 0, vz: 26 + rnd() * 30, col: col0, t: 0, life: 0.5, g: 0, sz: 1.3 + rnd() * 0.5 });
       }
     } else if (n.k === 'gamstar') {
+      if (G.p && !G.p.dead && !n.done) { n.x = G.p.x; n.y = G.p.y; }
       if (!n.done && n.t >= (n.delay || 0.3)) {
         n.done = 1;
         gamBoom(n.x, n.y, n.rad, n.dmg, n.rec, '#fff2b0', 'gamstar', { el: '도박', shake: 5 });
@@ -17286,6 +17319,7 @@ function updEnts(dt) {
         word(n.x, n.y - 48, '별빛 잭팟!', '#fff2b0');
       }
     } else if (n.k === 'gamcoin') {
+      if (G.p && !G.p.dead) { n.x = G.p.x; n.y = G.p.y; }   // 이동하면 이동한 자리에서 연달아 터져요
       if (n.fired < n.n && n.t >= n.next) {
         n.fired++; n.next += 0.2;
         gamBoom(n.x, n.y, n.rad, n.dmg, n.rec, '#ffd166', 'coinsplash', { shake: 3, el: '도박' });
@@ -20164,7 +20198,8 @@ function sumTick(dt) {
       const ox = p.x, oy = p.y; move(p, mx * speed() * dt, my * speed() * dt); p.anim += dt * 9 * (1 + (info().speed || 0));
       if ((p.dustT -= dt) <= 0 && Math.hypot(p.x - ox, p.y - oy) > 0.2) { p.dustT = 0.24; G.fx.push({ x: p.x - p.aimX * 3 + (rnd() - 0.5) * 3, y: p.y + 1, z: 0, vx: -p.aimX * 6, vy: -1, vz: 6, col: town ? '#e3d3b0' : '#7a7090', t: 0, life: 0.38, g: 0, sz: 2, dust: 1 }); }
     }
-    const reg = town ? 30 : regen();
+    // 도박사의 칩(=마나 그릇)은 저절로 차지 않아요 — 레이즈·전투·스킬로만 모여요
+    const reg = isGam() ? 0 : (town ? 30 : regen());
     p.mp = Math.min(maxMP(), p.mp + reg * dt);
     if (town) p.hp = Math.min(maxHP(), p.hp + 20 * dt);
     if (p.inv > 0) p.inv -= dt; if (p.castT > 0) p.castT -= dt;
@@ -22383,8 +22418,36 @@ function drawDeityForm(dg, p, t, a) {
   ctx.restore();
   ctx.globalAlpha = 1;
 }
+// 🎲 레이즈 홀드: 발밑 베팅 오라(금빛 맥동·보랏빛 역회전) + 머리 위 칩 게이지
+function drawRaiseAura(p, t) {
+  const Rz = p.gamRz; if (!Rz) return;
+  const frac = Math.max(0.08, Math.min(1, Rz.t / 1.25)), pl = 0.5 + Math.sin(t * 9) * 0.5;
+  ctx.globalAlpha = 0.26 + pl * 0.22 + frac * 0.3;
+  ell(p.x, p.y + 0.5, 10 + frac * 13, 4 + frac * 4.6, 'rgba(255,209,102,.34)', '#ffd166', 1);
+  ctx.globalAlpha = 0.2 + (1 - pl) * 0.22 + frac * 0.12;
+  ctx.beginPath(); ctx.ellipse(q(p.x - camX), q(p.y - camY), 13 + frac * 16, (13 + frac * 16) * 0.42, 0, t * 2.4, t * 2.4 + 4.3);
+  ctx.strokeStyle = '#c86aff'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.globalAlpha = 0.16 + frac * 0.2;
+  ctx.beginPath(); ctx.ellipse(q(p.x - camX), q(p.y - 1 - camY), 8 + frac * 9, (8 + frac * 9) * 0.5, 0, -t * 3.1, -t * 3.1 + 3.4);
+  ctx.strokeStyle = '#fff2b0'; ctx.lineWidth = 0.8; ctx.stroke();
+  // 머리 위 칩 게이지: 5개 단위로 차오르는 5칸 + 차오르는 게이지 바
+  const chips = Math.max(0, Math.floor(p.mp)), cyc = chips % 5;
+  const bw = 3.4, gw = 5 * bw + 4 * 1.4;
+  const bx = q(p.x - camX) - gw / 2, by = q(p.y - camY) - 34;
+  ctx.globalAlpha = 0.85;
+  for (let i = 0; i < 5; i++) {
+    const on = i < cyc, hot = i === cyc && frac > 0.5;
+    ctx.fillStyle = on ? '#ffd166' : (hot ? '#8a6a2a' : 'rgba(26,20,30,.65)');
+    ctx.fillRect(Math.round(bx + i * (bw + 1.4)), Math.round(by), bw, 3.2);
+    if (on) { ctx.fillStyle = '#fff2b0'; ctx.fillRect(Math.round(bx + i * (bw + 1.4)), Math.round(by), bw, 1); }
+  }
+  ctx.globalAlpha = 0.5 + frac * 0.5; ctx.fillStyle = '#ffffff';
+  ctx.fillRect(Math.round(bx), Math.round(by + 4.2), Math.max(1, gw * frac), 0.9);
+  ctx.globalAlpha = 1;
+}
 function drawPlayer(G, t) {
   const p = G.p, fr = CH.get(G.save.char, G.save.color, G.save.gender, GM.lookOf(G.save));
+  if (p.gamRz) drawRaiseAura(p, t);
   if (p.dead) ctx.globalAlpha = 0.6;
   if (p.inv > 0 && !p.dead && !p.roll && Math.floor(t * 22) % 2) ctx.globalAlpha = 0.35;
   if (p.vanish > 0) ctx.globalAlpha = 0.18;
@@ -35791,7 +35854,7 @@ GM.setSfx(k => AU.sfx(k));
 function toast(msg, ms) { const el = $('#toast'); el.innerHTML = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms || 2200); }
 let banT = 0;
 function banner(main, sub, ms) { const b = $('#banner'), my = ++banT; b.innerHTML = `<b>${main}</b>${sub ? `<span>${sub}</span>` : ''}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); setTimeout(() => { if (my === banT) b.classList.remove('on'); }, ms || 1900); }
-function pause() { G.paused = !G.arena && !!(panel || !$('#dlg').hidden); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; }
+function pause() { G.paused = !G.arena && !!(panel || !$('#dlg').hidden); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) gamRaiseEnd(false); }
 
 // ---------- 대화 상자 ----------
 function dlg(o) {
@@ -38647,8 +38710,8 @@ window.addEventListener('keydown', e => {
   keys.add(e.code); keyMove(); if (e.code.startsWith('Arrow')) e.preventDefault();
 });
 window.addEventListener('keyup', e => { if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (G.save && G.save.slots[i] === 'raise') GM.raiseCash(); G.input.hold[i] = 0; } keys.delete(e.code); keyMove(); });
-window.addEventListener('blur', () => { keys.clear(); keyMove(); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; resetStick(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) store.save(); else syncNow(); });
+window.addEventListener('blur', () => { keys.clear(); keyMove(); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) GM.raiseCash(); resetStick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.p && G.p.gamRz) GM.raiseCash(); store.save(); } else syncNow(); });
 window.addEventListener('focus', () => { try { syncNow(); } catch (e) {} });
 window.addEventListener('pagehide', () => store.save());
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
