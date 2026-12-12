@@ -151,6 +151,8 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .rrow .rn{display:flex;flex-direction:column;min-width:0}
 .rrow .rn b{font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow .rn em{font-size:10.5px;color:#a99fd0;font-style:normal}
+.rrow .rn b .rr{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;font-size:9.5px;font-weight:700;vertical-align:1px;background:color-mix(in srgb,var(--rc,#8a7fb0) 28%,#191328);border:1px solid var(--rc,#8a7fb0);color:#fff}
+.rbtier > b .rt{float:right;font-weight:400;font-size:10.5px;color:#8a7fb0}
 .rbn{margin-top:8px;font-size:11.5px;color:#a99fd0}
 @keyframes up{from{transform:translateY(16px);opacity:0}}
 #dlg .face{width:54px;height:66px;flex:none;background:#2c2236;border:2px solid #0d0a14;border-radius:4px}
@@ -7980,6 +7982,55 @@ const RUN_C = {
   overdrive: { n: '만상 해방: 룬 오버드라이브', runes: ['chain', 'ult', 'god'], tier: 4, route: 'awake', c: '#bff5dc', shape: 'overdrive', at: 'self',
     dmg: [266, 330, 408, 504, 624], rad: [156, 166, 177, 189, 204], cost: [42, 47, 52, 58, 64], cd: 13, life: 3.2, hits: 5, gap: 0.44, buff: 'over',
     d: '일곱 장의 팔각 고대 룬 석판이 궤도 잔상과 에너지 링크를 끌며 공전해요. 쿨타임이 줄고 3원소 파동이 자동으로 연쇄해요.' },
+  // ── 🔀 교차 원소 조합 15종 — 갈래 룬(爆·獄 / 盾·聖 / 印·連)이 火·氷·雷와 섞여 고유 마법이 돼요 ──
+  // 1루트 파괴 각인사: 爆·獄 × 氷·雷
+  frostmine: { n: '서리 파쇄 지뢰', runes: ['ice', 'ice', 'blast'], tier: 1, route: 'ember', c: '#bfeaff', shape: 'frostmine', at: 'spot', range: 190,
+    dmg: [92, 115, 144, 180, 223], rad: [100, 106, 114, 123, 133], cost: [22, 25, 28, 32, 36], cd: 6.2, life: 1.5, hits: 3, gap: 0.3, frz: 1.8,
+    d: '얼음 룬 두 개에 폭렬 룬을 물려 지뢰를 심어요. 얼어붙은 적은 그 자리에서 깨져 터지고, 남은 얼음 파편이 사방에서 다시 폭발해요.' },
+  shockburst: { n: '초고압 전류 폭쇄', runes: ['thunder', 'thunder', 'blast'], tier: 1, route: 'ember', c: '#e0c8ff', shape: 'shockburst', at: 'spot', range: 195,
+    dmg: [88, 110, 137, 171, 212], rad: [96, 102, 110, 119, 129], cost: [22, 25, 28, 32, 36], cd: 6.0, life: 1.4, hits: 3, gap: 0.22, shock: 0.35,
+    d: '번개 룬 두 개를 폭렬로 압축해 고압 전류를 터뜨려요. 감전이 주변으로 연쇄되고, 마법진 위로 고압 스파크 기둥이 연달아 내리꽂혀요.' },
+  heatburst: { n: '열충격 대파열', runes: ['fire', 'ice', 'blast'], tier: 1, route: 'ember', c: '#ffd8e4', shape: 'heatburst', at: 'spot', range: 190,
+    dmg: [116, 145, 181, 226, 280], rad: [106, 112, 120, 129, 140], cost: [25, 28, 31, 35, 40], cd: 6.8, life: 1.6, hits: 2, gap: 0.4, frz: 1.0, weak: 18,
+    d: '불과 얼음이 한 점에서 부딪쳐 열충격으로 갈라져요. 화상과 빙결이 동시에 걸리고, 갈라진 적은 방어가 풀려 더 아파해요.' },
+  thunderhell: { n: '뇌옥 지옥불', runes: ['thunder', 'blast', 'hell'], tier: 2, route: 'ember', job2: 'hwayeom', c: '#ff8a5a', shape: 'thunderhell', at: 'spot', range: 210,
+    dmg: [152, 190, 235, 291, 361], rad: [120, 127, 135, 144, 156], cost: [29, 32, 36, 40, 45], cd: 7.6, life: 2.1, hits: 4, gap: 0.32,
+    d: '업화의 땅 위로 업화 불기둥과 자색 번개 기둥이 번갈아 내리꽂혀요. 불에 탄 자리에 벼락이 떨어져 감전까지 겹쳐요.' },
+  blackicehell: { n: '흑빙 업화진', runes: ['ice', 'blast', 'hell'], tier: 2, route: 'ember', job2: 'hwayeom', c: '#9aa8ff', shape: 'blackicehell', at: 'spot', range: 210,
+    dmg: [146, 182, 225, 279, 346], rad: [124, 131, 140, 149, 161], cost: [29, 32, 36, 40, 45], cd: 7.8, life: 2.2, hits: 4, gap: 0.36, frz: 1.4,
+    d: '검푸른 얼음 바닥이 깔리고 그 균열에서 용암이 솟구쳐요. 극한의 온도차가 적을 얼리고 동시에 태워요.' },
+  // 2루트 결계 룬술사: 盾·聖 × 火·雷
+  emberward: { n: '업화 수호 장벽', runes: ['fire', 'fire', 'ward'], tier: 1, route: 'ward', c: '#ff9a4a', shape: 'emberward', at: 'self',
+    dmg: [78, 97, 121, 150, 186], rad: [108, 114, 122, 130, 141], cost: [24, 27, 30, 34, 38], cd: 6.6, life: 1.9, hits: 2, gap: 0.44, shield: 0.14, buff: 'wardFire',
+    d: '적열한 화염 수호 돔이 세 겹으로 둘러서고 회전 화염 방패가 돕니다. 보호막이 남아 있는 동안 닿은 적이 불타 터져요.' },
+  boltward: { n: '뇌전 요격 결계', runes: ['thunder', 'thunder', 'ward'], tier: 1, route: 'ward', c: '#c8a8ff', shape: 'boltward', at: 'self',
+    dmg: [74, 92, 115, 143, 177], rad: [112, 118, 126, 135, 146], cost: [24, 27, 30, 34, 38], cd: 6.4, life: 1.8, hits: 2, gap: 0.4, shield: 0.12, buff: 'wardBolt',
+    d: '자색 전류가 감긴 결계 돔이 서요. 결계가 유지되는 동안 0.5초마다 가까운 적을 요격 스파크로 자동 사격해요.' },
+  plasmawall: { n: '플라즈마 방호막', runes: ['fire', 'thunder', 'ward'], tier: 1, route: 'ward', c: '#ffa8f0', shape: 'plasmawall', at: 'self',
+    dmg: [86, 107, 134, 167, 207], rad: [110, 116, 124, 133, 144], cost: [25, 28, 31, 35, 40], cd: 6.8, life: 2.0, hits: 2, gap: 0.42, shield: 0.18, buff: 'wardPlasma',
+    d: '화염과 번개가 엮인 플라즈마 이중 링이 감싸요. 받는 피해를 깎아 주고, 막이 걷히는 순간 화염·번개 반발 대폭발이 터져요.' },
+  sunsanctum: { n: '심판의 태양 성역', runes: ['fire', 'ward', 'holy'], tier: 2, route: 'ward', job2: 'seori', c: '#ffe9a0', shape: 'sunsanctum', at: 'self',
+    dmg: [122, 152, 188, 233, 289], rad: [132, 140, 149, 159, 171], cost: [30, 34, 38, 42, 47], cd: 8.6, life: 2.9, hits: 3, gap: 0.5, shield: 0.2, buff: 'holySun',
+    d: '황금 성역과 적열한 태양진이 겹쳐 펼쳐져요. 성역 안의 나와 소환수는 빛기둥으로 회복되고, 적은 심판의 불에 계속 타요.' },
+  boltjudge: { n: '천벌의 심판진', runes: ['thunder', 'ward', 'holy'], tier: 2, route: 'ward', job2: 'seori', c: '#f2e2a0', shape: 'boltjudge', at: 'self',
+    dmg: [118, 147, 182, 225, 279], rad: [136, 144, 153, 163, 176], cost: [30, 34, 38, 42, 47], cd: 9.0, life: 3.1, hits: 3, gap: 0.46, shield: 0.18, buff: 'holyJudge',
+    d: '황금 테두리와 자색 심판진이 이중으로 깔려요. 심판진 테두리를 밟는 적에게 하늘에서 천벌이 내려와 묶고 기절시켜요.' },
+  // 3루트 룬 각성사: 印·連 × 火·氷
+  emberseal: { n: '폭염 각인: 적열', runes: ['fire', 'fire', 'seal'], tier: 1, route: 'awake', c: '#ff9a3a', shape: 'emberseal', at: 'self',
+    dmg: [82, 102, 126, 156, 193], rad: [96, 102, 110, 118, 128], cost: [22, 25, 28, 32, 36], cd: 6.2, life: 1.6, hits: 2, gap: 0.3, buff: 'sealFire',
+    d: '몸에 적열 각인이 새겨져 화염 룬 링이 돕니다. 각인이 살아 있는 동안 평타마다 화염 룬이 폭발하고 치명타 피해가 올라가요.' },
+  iceseal: { n: '빙결 각인: 서리', runes: ['ice', 'ice', 'seal'], tier: 1, route: 'awake', c: '#8fe0ff', shape: 'iceseal', at: 'self',
+    dmg: [76, 94, 117, 144, 178], rad: [104, 110, 118, 127, 137], cost: [22, 25, 28, 32, 36], cd: 6.4, life: 1.7, hits: 2, gap: 0.34, frz: 1.6, buff: 'sealIce',
+    d: '서리 각인이 몸을 감싸요. 움직일 때마다 빙결 잔상이 남고, 평타에 맞은 적은 크게 둔해져요.' },
+  dualseal: { n: '이중 공명 각인', runes: ['fire', 'ice', 'seal'], tier: 1, route: 'awake', c: '#ffd0e8', shape: 'dualseal', at: 'self',
+    dmg: [98, 122, 150, 186, 230], rad: [100, 106, 114, 122, 132], cost: [24, 27, 30, 34, 38], cd: 6.8, life: 1.8, hits: 2, gap: 0.36, frz: 0.8, buff: 'sealDual',
+    d: '적과 청 두 룬 링이 반대로 돌며 공명해요. 평타가 화염·냉기를 번갈아 터뜨리고, 반대 원소가 걸린 적에게는 반응이 크게 터져요.' },
+  chainfire: { n: '연쇄 화염 폭주', runes: ['fire', 'seal', 'chain'], tier: 2, route: 'awake', job2: 'munyang', c: '#ffb166', shape: 'chainfire', at: 'self',
+    dmg: [138, 171, 211, 261, 323], rad: [112, 119, 127, 136, 147], cost: [28, 31, 35, 39, 44], cd: 7.4, life: 1.9, hits: 3, gap: 0.32, buff: 'chainFire',
+    d: '화염 각인이 연쇄의 룬을 타고 번져요. 타격할 때마다 주변 5명에게 화염 각인이 옮겨 붙어 터지고, 처치하면 그 자리에서 크게 폭발해요.' },
+  chainice: { n: '만년설 연쇄 각인', runes: ['ice', 'seal', 'chain'], tier: 2, route: 'awake', job2: 'munyang', c: '#cfeaff', shape: 'chainice', at: 'spot', range: 200,
+    dmg: [130, 161, 198, 245, 303], rad: [116, 123, 131, 140, 151], cost: [28, 31, 35, 39, 44], cd: 7.6, life: 2.0, hits: 3, gap: 0.34, frz: 1.4, buff: 'chainIce',
+    d: '만년설 각인진이 얼음 창을 연달아 사출해요. 각인이 살아 있는 동안 평타·조합마다 적을 꿰뚫는 빙창이 연쇄로 날아가요.' },
   // ── 정의되지 않은 조합의 안전한 폴백 ──
   arcanevent: { n: '비전 룬 폭발', runes: [], tier: 0, route: 'base', c: '#c8a8ff', shape: 'burst', at: 'self', fallback: 1,
     dmg: [52, 64, 79, 98, 121], rad: [92, 97, 103, 110, 118], cost: [14, 16, 18, 21, 24], cd: 4.6, life: 1.0, hits: 2, gap: 0.24,
@@ -11636,7 +11687,8 @@ function start(save) {
   G.p = { x: 0, y: 0, r: 5, hp: maxHP(), mp: (G.save && G.save.cls === 'gam') ? 0 : maxMP(), face: 1, aimX: 1, aimY: 0, moving: 0, anim: 0, castT: 0, inv: 0, shield: 0, shieldRate: 1, dead: 0, dustT: 0 };
   toVillage('start');
 }
-function resetLayer() { if (G.br) G.br = null; if (G.sec) G.sec = null; if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; G.p.windT = 0; G.p.swT = 0; G.p.pilT = 0; } G.decoy = null; G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.trial = null; G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.wb = null; G.wbRank = {}; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; G.tstop = null; if (G.p) { G.p.echo = null; G.p.echoShort = 0; } if (G.p) { G.p.slowT = 0; G.p.lockT = 0; } }
+function resetLayer() { if (G.br) G.br = null; if (G.sec) G.sec = null; if (G.p) { G.p.chan = null; G.p.dash = null; G.p.cp = 0; G.p.cpT = 0; G.p.stealthT = 0; G.p.evadeT = 0; G.p.ambush = 0; G.p.windT = 0; G.p.swT = 0; G.p.pilT = 0; } G.decoy = null; G.curse = null; G.byUid = {}; if (G.ar) { G.ar.gh = {}; } G.trial = null; G.mons = []; G.slashes = []; G.hitStop = 0; G.shots = []; G.fx = []; G.orbs = []; G.texts = []; G.zones = []; G.strikes = []; G.auras = []; G.rings = []; G.corpses = []; G.amb = []; G.ents = []; G.bolts = []; G.beams = []; G.hz = []; G.words = []; G.bossM = null; G.wb = null; G.wbRank = {}; G.lowWarned = 0; G.expAcc = 0; G.goldAcc = 0; G.tstop = null; if (G.p) { G.p.echo = null; G.p.echoShort = 0; } if (G.p) { G.p.slowT = 0; G.p.lockT = 0; } if (G.p) { G.p.rxB = null; G.p.runCritD = 0; }   // 🔀 교차 조합 각인은 층을 옮기면 사라져요
+}
 function toVillage(why) {
   plagueCheck();
   if (G.arena) { arenaEnd(); why = 'arena'; }
@@ -19817,13 +19869,19 @@ function runPower(c, L, set) {
   return { L: Lv, e, rb, dmg: c.dmg[0] * e.dm * dmgMul, rad: Math.max(20, Math.round(c.rad[mi] * radMul)), cd: Math.max(1, Math.round(c.cd * (1 - cdCut) * 10) / 10), cost: Math.max(1, Math.round(c.cost[mi] * (1 - costCut))), prim };
 }
 const RUN_EL = { fire: 'fire', ice: 'ice', thunder: 'thunder', holy: 'holy', arc: 'arc' };
-const RUN_ELEM = { solarcollapse: 'fire', glacierzone: 'ice', thundervex: 'thunder', steamburst: 'fire', plasmarail: 'fire', frostburst: 'ice', zerofield: 'ice', whitebolt: 'thunder', thunderfrost: 'thunder', prismbreak: 'arc', runeblast: 'fire', hellfire: 'fire', supernova: 'fire', apocalypse: 'fire', frostwall: 'ice', eternalward: 'holy', permafreeze: 'ice', primesanctuary: 'holy', thunderbrand: 'thunder', allawaken: 'thunder', spaceoverdrive: 'arc', overdrive: 'thunder', arcanevent: 'arc' };
+const RUN_ELEM = { solarcollapse: 'fire', glacierzone: 'ice', thundervex: 'thunder', steamburst: 'fire', plasmarail: 'fire', frostburst: 'ice', zerofield: 'ice', whitebolt: 'thunder', thunderfrost: 'thunder', prismbreak: 'arc', runeblast: 'fire', hellfire: 'fire', supernova: 'fire', apocalypse: 'fire', frostwall: 'ice', eternalward: 'holy', permafreeze: 'ice', primesanctuary: 'holy', thunderbrand: 'thunder', allawaken: 'thunder', spaceoverdrive: 'arc', overdrive: 'thunder', arcanevent: 'arc',
+  // 🔀 교차 원소 조합 15종
+  frostmine: 'ice', shockburst: 'thunder', heatburst: 'fire', thunderhell: 'thunder', blackicehell: 'ice',
+  emberward: 'fire', boltward: 'thunder', plasmawall: 'thunder', sunsanctum: 'holy', boltjudge: 'thunder',
+  emberseal: 'fire', iceseal: 'ice', dualseal: 'arc', chainfire: 'fire', chainice: 'ice' };
 function runHit(n, frac) {
   if (n.ghost) return;
   credit(n.rec);
   const R = n.rad * (0.62 + 0.1 * frac);
   bigBoom(n.x, n.y, R, n.dmg * frac, RUN_EL[n.el] || 'arc', n.col, 'rune_' + n.cid, n.rec, { kb: n.ult ? 95 : 52 });
   G.shake = Math.max(G.shake, n.ult ? 7 : 3.4);
+  const _xh = RUN_X[n.cid];
+  if (_xh && _xh.hit && !n.ghost) { try { _xh.hit(n, frac); } catch (e) { } }   // 🔀 교차 조합 전용 추가 타격
   if (n.frz) for (const m of G.mons) { if (m.dead || (D.MON[m.k] && D.MON[m.k].nofreeze)) continue; if (Math.hypot(m.x - n.x, m.y - n.y) < n.rad + m.r) m.frz = Math.max(m.frz || 0, n.frz * (m.boss ? 0.3 : 1)); }
   if (n.burnF > 0) for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - n.x, m.y - n.y) < n.rad + m.r) { m.burn = Math.max(m.burn || 0, n.burnT || 3); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(n.dmg * frac * (0.06 + n.burnF)))); } }
   if (n.shockS > 0) for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - n.x, m.y - n.y) < n.rad + m.r) m.shock = Math.max(m.shock || 0, 3 * (1 + n.shockS) * (m.boss ? 0.6 : 1)); }
@@ -19886,6 +19944,7 @@ function runCastCombo(cid, c, aim, opts) {
   n.frz = (c.frz || 0) * (1 + runB().frz + (rbE.frz || 0));
   n.burnF = rbE.burn || 0; n.burnT = 3; n.shockS = rbE.shock || 0;
   G.ents.push(n);
+  if (!G.runGhost && RUN_X[cid]) runXCast(cid, n, c, P, L, p);   // 🔀 교차 조합: 지속 버프·디버프·첫 연출
   if (c.chain || runB().chain || rbE.chain) G.ents.push({ k: 'runc', cid: 'chainwave', x: tx, y: ty, ang, t: 0, life: 0.8, rad: P.rad * 0.9, dmg: P.dmg * (0.2 + (runB().chain || 0) + (rbE.chain || 0)), rec: null, col: c.c, el: n.el, hits: 2, gap: 0.24, i: 0, next: 0.3, ghost: n.ghost, drain: 0, ult: 0 });
   p.castT = 0.26;
   G.hitStop = Math.max(G.hitStop || 0, c.tier >= 3 ? 0.06 : 0.03);
@@ -19919,6 +19978,286 @@ function runMemCast(aim) {
   if (cd > 0.05) { if ((G.lowT || 0) <= 0) { runToast('⏳ 기억 재사용 ' + cd.toFixed(1) + '초', 1000); G.lowT = 1; } return false; }
   return runCastCombo(m.c, D.RUN_C[m.c], aim, { mem: 1, set: m.set });
 }
+// ── 🔀 교차 원소 조합 15종 — 전투 훅(피해·디버프·지속 버프) ──
+// 연출은 그리기 블록(RUN_XD)이 맡고, 여기서는 규칙만 다뤄요.
+function runXNear(x, y, r, fn) {
+  if (!G || !G.mons) return;
+  for (const m of G.mons) { if (m.dead || m.pv) continue; if (Math.hypot(m.x - x, m.y - y) <= r + m.r) fn(m); }
+}
+function runXTop(x, y, r, cnt, skip) {
+  const a = [];
+  for (const m of G.mons) { if (m.dead || m.pv || (skip && skip.has(m))) continue; const d = Math.hypot(m.x - x, m.y - y); if (d <= r + m.r) a.push([d, m]); }
+  a.sort((u, v) => u[0] - v[0]);
+  return a.slice(0, cnt).map(v => v[1]);
+}
+function runXBurst(cid, x, y, rad, dmg, el, col, rec, life) {
+  if (!(rad > 0) || !isFinite(x) || !isFinite(y) || !G.ents) return;
+  G.ents.push({ k: 'runc', cid, x, y, ang: 0, t: 0, life: life || 0.5, rad, dmg: dmg || 0, rec: rec || null, col: col || '#ffffff', el: el || 'arc', hits: 1, gap: 0.2, i: 0, next: 0.04, drain: 0, ult: 0, ghost: !!G.runGhost, frz: 0, burnF: 0, shockS: 0, tier: 0, buff: '' });
+}
+// 지속 버프 상태 — 같은 각인을 다시 펼치면 지속 시간만 새로 채워요
+function runXSet(key, t, o) {
+  const p = G.p; if (!p || p.dead) return;
+  const B = (p.rxB = p.rxB || {}), old = B[key];
+  B[key] = { t: Math.max((old && old.t) || 0, t), t0: t, dmg: (o && o.dmg) || 0, rad: (o && o.rad) || 90, L: (o && o.L) || 1, c: (o && o.c) || '#ffffff', tk: (o && o.tk) || 0, i: 0 };
+}
+const RUN_X = {
+  // 1루트 · 서리 파쇄 지뢰 — 얼어붙은 적을 그 자리에서 깨뜨리고 파편을 다시 터뜨려요
+  frostmine: {
+    hit(n, frac) {
+      let cnt = 0;
+      runXNear(n.x, n.y, n.rad, m => {
+        if (m.dead || (m.frz || 0) <= 0.05) return;
+        cnt++;
+        credit(n.rec); hurt(m, n.dmg * 0.24 * frac, { el: 'ice', src: 'frostmine', kx: m.x - n.x, ky: m.y - n.y, kb: 14, col: '#eaf6ff' });
+        if (!m.dead) m.frz = Math.max(m.frz || 0, 0.7 * (m.boss ? 0.3 : 1));
+      });
+      if (cnt) { G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.34, rad: n.rad * 1.12, col: '#ffffff' }); G.shake = Math.max(G.shake, 2.4); }
+    },
+    tick(n) {
+      if (n.boom2 || n.t < 0.56) return; n.boom2 = 1;
+      for (let i = 0; i < 6; i++) {
+        const a2 = i * 1.047 + 0.3, rr = n.rad * (0.66 + (i % 3) * 0.16);
+        const bx = n.x + Math.cos(a2) * rr, by = n.y + Math.sin(a2) * rr * 0.6;
+        runXBurst('xice', bx, by, n.rad * 0.4, n.dmg * 0.26, 'ice', '#bfeaff', n.rec, 0.5);
+        runXNear(bx, by, n.rad * 0.4, m => { if (m.dead) return; m.slow = Math.max(m.slow || 0, 1.8); m.frz = Math.max(m.frz || 0, 0.55 * (m.boss ? 0.3 : 1)); });
+      }
+      G.shake = Math.max(G.shake, 3);
+    }
+  },
+  // 초고압 전류 폭쇄 — 감전을 주변으로 연쇄시키고 고압 스파크 기둥을 내리꽂아요
+  shockburst: {
+    cast(n) { runXNear(n.x, n.y, n.rad, m => { if (!m.dead) m.shock = Math.max(m.shock || 0, 3.4); }); },
+    hit(n) { runXNear(n.x, n.y, n.rad, m => { if (!m.dead) m.shock = Math.max(m.shock || 0, 3.2); }); },
+    tick(n) {
+      n.pw = n.pw || 0;
+      if (n.pw < 3 && n.t >= 0.16 + n.pw * 0.2) {
+        const i = n.pw++, a2 = i * 2.094 + 0.7, rr = n.rad * (0.22 + i * 0.24);
+        runXBurst('xbolt', n.x + Math.cos(a2) * rr, n.y + Math.sin(a2) * rr * 0.6, n.rad * 0.34, n.dmg * 0.22, 'thunder', '#c88aff', n.rec, 0.4);
+      }
+      if (!n.chained && n.t >= 0.42) {
+        n.chained = 1;
+        for (const m of runXTop(n.x, n.y, n.rad * 2.4, 4)) {
+          if (m.dead) continue;
+          credit(n.rec); hurt(m, n.dmg * 0.26, { el: 'thunder', src: 'shockburst', kx: m.x - n.x, ky: m.y - n.y, kb: 18, col: '#e0c8ff' });
+          if (!m.dead) m.shock = Math.max(m.shock || 0, 3.4);
+          runXBurst('xbolt', m.x, m.y - 4, 24, 0, 'thunder', '#c88aff', null, 0.34);
+        }
+      }
+    }
+  },
+  // 열충격 대파열 — 화상+빙결을 동시에 걸고 방어를 풀어 버려요
+  heatburst: {
+    cast(n) {
+      runXNear(n.x, n.y, n.rad, m => {
+        if (m.dead) return;
+        m.weakT = Math.max(m.weakT || 0, 7); m.weakP = Math.max(m.weakP || 0, 18);
+        m.burn = Math.max(m.burn || 0, 3); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(n.dmg * 0.05)));
+      });
+    },
+    tick(n) {
+      if (n.duo || n.t < 0.48) return; n.duo = 1;
+      runXBurst('xfire', n.x - n.rad * 0.22, n.y - 2, n.rad * 0.6, n.dmg * 0.3, 'fire', '#ff8a2a', n.rec, 0.55);
+      runXBurst('xice', n.x + n.rad * 0.22, n.y - 2, n.rad * 0.6, n.dmg * 0.3, 'ice', '#bfeaff', n.rec, 0.55);
+      G.shake = Math.max(G.shake, 2.6);
+    }
+  },
+  // 뇌옥 지옥불 — 업화 불기둥과 자색 번개 기둥이 번갈아 내리꽂혀요
+  thunderhell: {
+    tick(n) {
+      n.pw = n.pw || 0;
+      if (n.pw >= 4 || n.t < 0.18 + n.pw * 0.28) return;
+      const i = n.pw++, fire = i % 2 === 0;
+      const a2 = i * 1.571 + 0.4 + (i % 2 ? 0.55 : 0), rr = n.rad * (i ? 0.44 : 0.08);
+      const bx = n.x + Math.cos(a2) * rr, by = n.y + Math.sin(a2) * rr * 0.36;
+      runXBurst(fire ? 'xfire' : 'xbolt', bx, by, n.rad * 0.44, n.dmg * 0.3, fire ? 'fire' : 'thunder', fire ? '#ff8a3a' : '#c88aff', n.rec, 0.55);
+      runXNear(bx, by, n.rad * 0.44, m => {
+        if (m.dead) return;
+        if (fire) { m.burn = Math.max(m.burn || 0, 2.6); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(n.dmg * 0.05))); }
+        else { m.shock = Math.max(m.shock || 0, 3.2); m.stun = Math.max(m.stun || 0, 0.3 * (m.boss ? 0.3 : 1)); }
+      });
+      G.shake = Math.max(G.shake, 2.2);
+    }
+  },
+  // 흑빙 업화진 — 얼음 바닥의 균열에서 용암이 솟구쳐요
+  blackicehell: {
+    cast(n) { runXNear(n.x, n.y, n.rad, m => { if (!m.dead) { m.slow = Math.max(m.slow || 0, 2.2); m.frz = Math.max(m.frz || 0, 0.9 * (m.boss ? 0.3 : 1)); } }); },
+    tick(n) {
+      n.gy = n.gy || 0;
+      if (n.gy < 2 && n.t >= 0.34 + n.gy * 0.6) {
+        const g2 = n.gy++;
+        for (let i = 0; i < 3; i++) {
+          const a2 = i * 2.094 + g2 * 0.9, rr = n.rad * (0.28 + (i % 2) * 0.3);
+          runXBurst('xlava', n.x + Math.cos(a2) * rr, n.y + Math.sin(a2) * rr * 0.55, n.rad * 0.34, n.dmg * 0.22, 'fire', '#ff7a2a', n.rec, 0.6);
+        }
+      }
+      if ((n.sl = (n.sl || 0) - 1) <= 0) { n.sl = 12; runXNear(n.x, n.y, n.rad, m => { if (m.dead) return; m.slow = Math.max(m.slow || 0, 1.6); m.frz = Math.max(m.frz || 0, 0.5 * (m.boss ? 0.3 : 1)); }); }
+    }
+  },
+  // 업화 수호 장벽 — 보호막이 살아 있는 동안 주변 적이 불타 터져요
+  emberward: { cast(n, c, P) { runXSet('wardFire', 6, { dmg: P.dmg, rad: P.rad, c: '#ff9a4a', tk: 0.35 }); word(G.p.x, G.p.y - 42, '업화 수호 장벽!', '#ffb166'); } },
+  // 뇌전 요격 결계 — 0.5초마다 가까운 적을 자동 요격
+  boltward: { cast(n, c, P) { runXSet('wardBolt', 6, { dmg: P.dmg, rad: P.rad, c: '#c8a8ff', tk: 0.2 }); word(G.p.x, G.p.y - 42, '뇌전 요격 결계!', '#c8a8ff'); } },
+  // 플라즈마 방호막 — 피해 감소 + 종료 시 반발 대폭발
+  plasmawall: { cast(n, c, P) { runXSet('wardPlasma', 6, { dmg: P.dmg, rad: P.rad, c: '#ffa8f0', tk: 0.6 }); if (G.p.shield > 0) G.p.shieldRate = Math.min(G.p.shieldRate || 1, 0.45); word(G.p.x, G.p.y - 42, '플라즈마 방호막!', '#ffa8f0'); } },
+  // 심판의 태양 성역 — 성역이 회복 기둥과 심판의 불을 함께 내려요
+  sunsanctum: { cast(n, c, P) { runXSet('holySun', 6.5, { dmg: P.dmg, rad: P.rad, c: '#ffe9a0', tk: 0.7 }); word(G.p.x, G.p.y - 44, '심판의 태양 성역!', '#ffe9a0'); } },
+  // 천벌의 심판진 — 테두리를 밟은 적을 벼락으로 묶어요
+  boltjudge: { cast(n, c, P) { runXSet('holyJudge', 6.5, { dmg: P.dmg, rad: P.rad, c: '#f2e2a0', tk: 0.3 }); word(G.p.x, G.p.y - 44, '천벌의 심판진!', '#f2e2a0'); } },
+  // 폭염 각인: 적열 — 평타마다 화염 룬 폭발 + 치명타 피해 증가
+  emberseal: { cast(n, c, P, L) { runXSet('sealFire', 7, { dmg: P.dmg, rad: P.rad, c: '#ff9a3a', L, tk: 0.2 }); G.p.runCritD = 0.2 + 0.02 * (L || 1); word(G.p.x, G.p.y - 42, '폭염 각인!', '#ff9a3a'); } },
+  // 빙결 각인: 서리 — 이동·공격마다 서리 잔상 + 적 둔화
+  iceseal: { cast(n, c, P, L) { runXSet('sealIce', 7, { dmg: P.dmg, rad: P.rad, c: '#8fe0ff', L, tk: 0.3 }); word(G.p.x, G.p.y - 42, '빙결 각인!', '#8fe0ff'); } },
+  // 이중 공명 각인 — 화염·냉기를 번갈아 터뜨려요
+  dualseal: { cast(n, c, P, L) { runXSet('sealDual', 7, { dmg: P.dmg, rad: P.rad, c: '#ffd0e8', L, tk: 0.5 }); word(G.p.x, G.p.y - 42, '이중 공명 각인!', '#ffd0e8'); } },
+  // 연쇄 화염 폭주 — 타격마다 주변 5명에게 화염 각인이 옮겨 붙어요
+  chainfire: { cast(n, c, P, L) { runXSet('chainFire', 8, { dmg: P.dmg, rad: P.rad, c: '#ffb166', L, tk: 0.4 }); word(G.p.x, G.p.y - 42, '연쇄 화염 폭주!', '#ffb166'); } },
+  // 만년설 연쇄 각인 — 평타·조합마다 관통 빙창이 날아가요
+  chainice: {
+    cast(n, c, P, L) {
+      runXSet('chainIce', 8, { dmg: P.dmg, rad: P.rad, c: '#cfeaff', L, tk: 0.4 });
+      word(G.p.x, G.p.y - 42, '만년설 연쇄 각인!', '#cfeaff');
+      const p = G.p, tg = runXTop(n.x, n.y, 260, 1)[0];
+      for (let i = 0; i < 3; i++) {
+        const a2 = (tg ? Math.atan2(tg.y - p.y, tg.x - p.x) : Math.atan2(p.aimY || 0, p.aimX || 1)) + (i - 1) * 0.16;
+        runXLance(p.x, p.y - 12, Math.cos(a2), Math.sin(a2), P.dmg * 0.42, n.rec);
+      }
+    }
+  }
+};
+// 지속 버프의 주기 효과 — runXTick이 매 프레임 돌려요
+const RUN_XTICK = {
+  wardFire(b, p) {
+    b.tk = 0.55;
+    runXNear(p.x, p.y, b.rad * 0.62, m => {
+      if (m.dead) return;
+      credit(null); hurt(m, b.dmg * 0.16, { el: 'fire', src: 'emberward', kx: m.x - p.x, ky: m.y - p.y, kb: 26, col: '#ff9a4a' });
+      if (!m.dead) { m.burn = Math.max(m.burn || 0, 2.4); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(b.dmg * 0.05))); }
+    });
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.42, rad: b.rad * 0.6, col: '#ff9a4a' });
+    for (let i = 0; i < 5; i++) { const a2 = rnd() * 6.283; G.fx.push({ x: p.x + Math.cos(a2) * b.rad * 0.5, y: p.y - 6 + Math.sin(a2) * b.rad * 0.26, z: 4, vx: 0, vy: 0, vz: 30 + rnd() * 26, col: i % 2 ? '#ffd166' : '#ff9a4a', t: 0, life: 0.5, g: 0, sz: 1.4 }); }
+  },
+  wardBolt(b, p) {
+    b.tk = 0.5;
+    const tg = runXTop(p.x, p.y, 160, 1)[0];
+    if (!tg) return;
+    credit(null); hurt(tg, b.dmg * 0.3, { el: 'thunder', src: 'boltward', kx: tg.x - p.x, ky: tg.y - p.y, kb: 20, col: '#c8a8ff' });
+    if (!tg.dead) tg.shock = Math.max(tg.shock || 0, 2.6);
+    G.beams.push({ x0: p.x, y0: p.y - 12, x1: tg.x, y1: tg.y - 8, t: 0, life: 0.16, col: '#c8a8ff', w: 2.4 });
+    runXBurst('xbolt', tg.x, tg.y - 4, 24, 0, 'thunder', '#c8a8ff', null, 0.3);
+  },
+  wardPlasma(b, p) {
+    b.tk = 0.6;
+    for (let i = 0; i < 3; i++) { const a2 = rnd() * 6.283, rr = b.rad * (0.35 + rnd() * 0.3); G.fx.push({ x: p.x + Math.cos(a2) * rr, y: p.y - 8 + Math.sin(a2) * rr * 0.5, z: 8, vx: Math.cos(a2) * 8, vy: Math.sin(a2) * 4, vz: 6, col: i % 2 ? '#ffa8f0' : '#ffd166', t: 0, life: 0.3, g: 0, sz: 1.3 }); }
+  },
+  holySun(b, p) {
+    b.tk = 1;
+    const h = maxHP() * 0.025 * (healMul ? healMul() : 1);
+    if (p.hp < maxHP()) { p.hp = Math.min(maxHP(), p.hp + h); txt(p.x, p.y - 30, '+' + Math.max(1, Math.round(h)), '#ffe9a0'); }
+    for (const n of G.ents) { if (!(n.hp > 0) || !(n.mhp > 0)) continue; if (Math.hypot(n.x - p.x, n.y - p.y) > b.rad) continue; n.hp = Math.min(n.mhp, n.hp + n.mhp * 0.04); }
+    runXNear(p.x, p.y, b.rad * 0.95, m => {
+      if (m.dead) return;
+      credit(null); hurt(m, b.dmg * 0.12, { el: 'holy', src: 'sunsanctum', dot: 1, col: '#ffe9a0' });
+      if (!m.dead) { m.burn = Math.max(m.burn || 0, 2.6); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(b.dmg * 0.04))); }
+    });
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.6, rad: b.rad * 0.9, col: '#ffe9a0' });
+  },
+  holyJudge(b, p) {
+    b.tk = 0.7;
+    const lo = b.rad * 0.5, hi = b.rad * 1.08;
+    runXNear(p.x, p.y, hi, m => {
+      if (m.dead) return;
+      const d = Math.hypot(m.x - p.x, m.y - p.y);
+      if (d < lo) return;
+      credit(null); hurt(m, b.dmg * 0.3, { el: 'thunder', src: 'boltjudge', kb: 12, col: '#f2e2a0' });
+      if (!m.dead) { m.stun = Math.max(m.stun || 0, 0.55 * (m.boss ? 0.3 : 1)); m.root = Math.max(m.root || 0, 0.55 * (m.boss ? 0.3 : 1)); m.weakT = Math.max(m.weakT || 0, 1.6); m.weakP = Math.max(m.weakP || 0, 12); }
+      G.beams.push({ x0: m.x, y0: m.y - 150, x1: m.x, y1: m.y - 6, t: 0, life: 0.18, col: '#f2e2a0', w: 3 });
+      runXBurst('xjudge', m.x, m.y - 2, 26, 0, 'holy', '#f2e2a0', null, 0.34);
+    });
+  },
+  sealIce(b, p) {
+    b.tk = 0.32;
+    const dx = p.x - (b.px == null ? p.x : b.px), dy = p.y - (b.py == null ? p.y : b.py);
+    b.px = p.x; b.py = p.y;
+    if (Math.hypot(dx, dy) < 0.4 && !p.moving) return;   // 이동·공격할 때만 서리 잔상이 남아요
+    G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.44, rad: 15, col: '#bfeaff' });
+    for (let i = 0; i < 3; i++) { const a2 = rnd() * 6.283; G.fx.push({ star: 1, x: p.x + Math.cos(a2) * 6, y: p.y - 6 + Math.sin(a2) * 3, z: 4, vx: Math.cos(a2) * 14, vy: Math.sin(a2) * 7, vz: 16, col: i % 2 ? '#ffffff' : '#bfeaff', t: 0, life: 0.45, g: 0, sz: 1.3 }); }
+    runXNear(p.x, p.y, b.rad * 0.55, m => { if (m.dead) return; m.slow = Math.max(m.slow || 0, 1.4); });
+  },
+  sealDual(b, p) {
+    b.tk = 0.5; b.pc = (b.pc || 0) + 1;   // b.i는 평타 교대(화염·냉기)용 — 연출 카운터는 따로 둬요
+    G.rings.push({ x: p.x, y: p.y - 4, t: 0, life: 0.34, rad: 18 + (b.pc % 2) * 5, col: b.pc % 2 ? '#ff9a3a' : '#8fe0ff' });
+  },
+  chainFire(b, p) { b.tk = 0.5; },
+  chainIce(b, p) { b.tk = 0.5; }
+};
+function runXEnd(key, b, p) {
+  if (key === 'wardPlasma') {   // 막이 걷히는 순간 번개·화염 반발 대폭발
+    bigBoom(p.x, p.y, b.rad * 0.92, b.dmg * 1.05, 'thunder', '#ffa8f0', 'plasmawall', null, { kb: 90, stun: 0.5, shake: 8 });
+    bigBoom(p.x, p.y, b.rad * 0.7, b.dmg * 0.55, 'fire', '#ff9a4a', 'plasmawall', null, { kb: 70, shake: 5 });
+    runXBurst('xfire', p.x, p.y - 2, b.rad * 0.66, 0, 'fire', '#ff9a4a', null, 0.6);
+    runXBurst('xbolt', p.x, p.y - 2, b.rad * 0.66, 0, 'thunder', '#ffa8f0', null, 0.6);
+  }
+  if (key === 'sealFire') p.runCritD = 0;
+}
+function runXTick(dt) {
+  const p = G.p; if (!p) return;
+  const B = p.rxB; if (!B) return;
+  let any = 0;
+  for (const k in B) {
+    const b = B[k]; any++;
+    b.t -= dt;
+    if (b.t <= 0) { delete B[k]; runXEnd(k, b, p); continue; }
+    b.tk -= dt; if (b.tk > 0) continue;
+    const fn = RUN_XTICK[k]; if (fn) fn(b, p);
+  }
+  if (!any && p.runCritD) p.runCritD = 0;
+}
+// 만년설 연쇄 각인의 관통 빙창
+function runXLance(x, y, ax, ay, dmg, rec) {
+  if (!G.shots || !isFinite(x) || !isFinite(y)) return;
+  G.shots.push({ k: 'rbolt', el: 'ice', col: ['#cfeaff', '#ffffff', '#8fe0ff'], lance: 1, rk: 'ice', x, y, vx: ax * 265, vy: ay * 265, spd: 265, dmg, life: 0.95, r: 4.6, tg: null, home: 0, z: 12, own: 'p', rec, pierceLeft: 3, pierce: new Set() });
+}
+// 교차 조합의 평타 적중 훅 — 각인 계열이 여기서 터져요
+function runSealOnHit(m, s) {
+  const p = G.p, B = p && p.rxB;
+  if (!B || !m || s.lance) return;
+  const S = s.dmg || 0;
+  if (B.sealFire) {
+    runXBurst('xfire', m.x, m.y - 4, 30, S * 0.55, 'fire', '#ff9a3a', null, 0.42);
+    if (!m.dead) { m.burn = Math.max(m.burn || 0, 2.6); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(S * 0.08))); }
+  }
+  if (B.sealDual) {
+    const fire = (B.sealDual.i = (B.sealDual.i || 0) + 1) % 2 === 1;
+    const react = fire ? (m.frz || 0) > 0.05 : (m.burn || 0) > 0.05;
+    const d = S * (react ? 0.85 : 0.5);
+    runXBurst(fire ? 'xfire' : 'xice', m.x, m.y - 4, react ? 40 : 30, d, fire ? 'fire' : 'ice', fire ? '#ff9a3a' : '#8fe0ff', null, 0.42);
+    if (!m.dead) {
+      if (fire) { m.burn = Math.max(m.burn || 0, 2.6); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(S * 0.08))); }
+      else { m.frz = Math.max(m.frz || 0, 0.8 * (m.boss ? 0.3 : 1)); m.slow = Math.max(m.slow || 0, 2.2); }
+    }
+    if (react) word(m.x, m.y - 30, '원소 반응!', '#ffd0e8');
+  }
+  if (B.chainFire) {
+    const tg = runXTop(m.x, m.y, 120, 5, new Set([m]));
+    for (const o of tg) {
+      if (o.dead) continue;
+      credit(null); hurt(o, S * 0.45, { el: 'fire', src: 'chainfire', kx: o.x - m.x, ky: o.y - m.y, kb: 22, col: '#ffb166' });
+      if (!o.dead) { o.burn = Math.max(o.burn || 0, 2.8); o.burnD = Math.max(o.burnD || 0, Math.max(1, Math.round(S * 0.08))); }
+      G.beams.push({ x0: m.x, y0: m.y - 8, x1: o.x, y1: o.y - 8, t: 0, life: 0.2, col: '#ffb166', w: 2.2 });
+      runXBurst('xfire', o.x, o.y - 4, 26, 0, 'fire', '#ffb166', null, 0.36);
+    }
+    if (m.dead) { runXBurst('xfire', m.x, m.y - 4, 54, S * 0.9, 'fire', '#ff9a3a', null, 0.55); G.shake = Math.max(G.shake, 2.6); }
+  }
+  if (B.chainIce) {
+    const a2 = Math.atan2(m.y - p.y, m.x - p.x) + (rnd() - 0.5) * 0.1;
+    runXLance(p.x, p.y - 12, Math.cos(a2), Math.sin(a2), S * 0.7, null);
+    if (!m.dead) { m.slow = Math.max(m.slow || 0, 2.4); m.frz = Math.max(m.frz || 0, 0.6 * (m.boss ? 0.3 : 1)); }
+  }
+}
+function runXCast(cid, n, c, P, L, p) {
+  const h = RUN_X[cid];
+  if (h && h.cast) { try { h.cast(n, c, P, L, p); } catch (e) { } }
+}
 function runcTick(n, dt) {
   if (n.i < n.hits && n.t >= n.next) {
     n.i++; n.next += n.gap;
@@ -19926,6 +20265,8 @@ function runcTick(n, dt) {
     runHit(n, frac);
     if (n.i < n.hits) G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.34, rad: n.rad * (0.5 + 0.16 * n.i), col: n.col });
   }
+  const _xt = RUN_X[n.cid];
+  if (_xt && _xt.tick && !n.ghost) { try { _xt.tick(n, dt); } catch (e) { } }   // 🔀 교차 조합: 2차 폭발·기둥·파편 같은 후속 연출
   if (n.cid === 'apocalypse' && n.t < 0.34 && !n.ghost) {
     if ((n.tk = (n.tk || 0) - dt) <= 0) { n.tk = 0.09; G.fx.push({ x: n.x + (rnd() - 0.5) * n.rad * 0.6, y: n.y - 2, z: 0, vx: 0, vy: -6, vz: 26 + rnd() * 20, col: rnd() < 0.5 ? '#ff8a2a' : '#ffd166', t: 0, life: 0.5, g: 0, sz: 1.8 }); }
   }
@@ -20260,7 +20601,7 @@ function critInfo(o, m) {
   const E = eqs(), p = G.p;
   let c = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (j4J().crit || 0) + (E.crit || 0) / 100 + (p && p.swT > 0 ? (p.swCrit || 0) : 0) + (p && p.pilT > 0 ? (p.pilCrit || 0) : 0) + ((o && o.critPlus) || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m && m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (p && p.fateT > 0 ? (p.fateP || 0) / 100 : 0) + (p && p.ddT > 0 ? (p.ddCrit || 0) : 0) + (p && p.eumT > 0 ? (p.eumCrit || 0.15) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
   const over = Math.max(0, c - 1), cc = Math.min(1, c);
-  const cd = D.CRIT_MUL + petFx().critD + (info().critD || 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (p && p.ddT > 0 ? (p.ddCritD || 0) : 0) + over;
+  const cd = D.CRIT_MUL + petFx().critD + (info().critD || 0) + (p && p.runCritD > 0 ? p.runCritD : 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (p && p.ddT > 0 ? (p.ddCritD || 0) : 0) + over;
   return { c: cc, over, cd };
 }
 function hurt(m, dmg, o) {
@@ -21177,6 +21518,7 @@ function sumTick(dt) {
     if (p.inv > 0) p.inv -= dt; if (p.castT > 0) p.castT -= dt;
     if (p.runGcd > 0) p.runGcd -= dt; if (p.runQfx > 0) p.runQfx -= dt;
     if (p.runBuffT > 0) { p.runBuffT -= dt; if (p.runBuffT <= 0) { p.runBuffP = 0; p.runBuffSpd = 0; } }
+    if (p.rxB) runXTick(dt);   // 🔀 교차 조합 지속 각인·결계의 주기 효과
     if (p.shield > 0) { p.shield -= dt; if (p.shield <= 0) { p.shield = 0; emit('toast', { msg: '마나 실드가 사라졌어요' }); } }
     if (p.shieldCd > 0 && p.shield <= 0) { G.cds.shield = Math.max(G.cds.shield || 0, p.shieldCd); p.shieldCd = 0; }   // 보호막이 깨지거나 끝난 뒤부터 재사용 대기
     chanTick(dt);
@@ -21291,6 +21633,7 @@ function updShots(dt) {
               else if (s.el === 'ice') m.slow = Math.max(m.slow || 0, 1.2);
               else if (s.el === 'thunder') m.shock = Math.max(m.shock || 0, 1.6);
             }
+            if (!G.runGhost) runSealOnHit(m, s);   // 🔀 각인 계열(印·連): 평타 적중마다 각인이 터져요
             G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.22, rad: 11, col: shotCol(s.col, 0) });
             burst(s.x, s.y, s.z, shotCol(s.col, 0), 6, 40, 0.3); dead = true;
           }
@@ -23608,7 +23951,7 @@ function drawPlayer(G, t) {
   ctx.globalAlpha = 1;
   if (p.parry > 0) { const a = Math.atan2(p.aimY || 0, p.aimX || p.face || 1); ctx.globalAlpha = 0.8; ctx.strokeStyle = '#e9fbff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q(p.x - camX), q(p.y - 9 - camY), 13, a - 1.2, a + 1.2); ctx.stroke(); ctx.globalAlpha = 1; }
   if (p.shield > 0) { const a = 0.35 + Math.sin(t * 6) * 0.1; ell(p.x, p.y - 10, 12, 14, `rgba(90,169,255,${a * 0.35})`, `rgba(140,200,255,${a + 0.3})`); }
-  if (GM.G && GM.G.save && GM.G.save.cls === 'rune') runSlabRow(p, t);   // 🔮 머리 위 3칸 룬 석판
+  if (GM.G && GM.G.save && GM.G.save.cls === 'rune') { runSlabRow(p, t); runXAura(p, t); }   // 🔮 머리 위 3칸 룬 석판 + 교차 각인 오라
   // ── 소환사·공학자 버프 ──
   if (p.furyT > 0) { for (let i = 0; i < 3; i++) { const a = t * 3 + i * 2.094; F(p.x + Math.cos(a) * 12, p.y - 12 + Math.sin(a) * 6, 1.4, 1.4, i === 0 ? '#ffb347' : i === 1 ? '#7fd0ff' : '#7fe0b0'); } ctx.globalAlpha = 0.18 + Math.sin(t * 5) * 0.06; ell(p.x, p.y, 14, 5, 'rgba(130,224,180,.5)'); ctx.globalAlpha = 1; }
   if (p.roarT > 0) { ctx.globalAlpha = 0.26 + Math.sin(t * 6) * 0.08; ell(p.x, p.y, 15, 5.4, 'rgba(255,180,70,.5)', '#ffb347', 1); ctx.globalAlpha = 1; F(p.x - 9, p.y - 26 + Math.sin(t * 9) * 1.5, 1.4, 3, '#ffd166'); F(p.x + 8, p.y - 26 - Math.sin(t * 9) * 1.5, 1.4, 3, '#ffd166'); }
@@ -35487,11 +35830,461 @@ function runcDraw(n) {
     FXQ.star(X, Y - 12, R * (0.2 + 0.7 * k2), { a: fade, c1: '#ffffff', c2: '#ffe08a', n: 8, rot: t * 2 });
     for (let i = 0; i < 7; i++) { const a2 = i * 0.897 + t, rr = R * (0.3 + 0.6 * k2); FXQ.star(X + Math.cos(a2) * rr, Y - 12 + Math.sin(a2) * rr * 0.5, 5, { a: fade * 0.8, c1: '#ffffff', c2: '#cfe0ff', n: 4, rot: a2 * 2 }); }
     FXQ.ring(X, Y - 12, R * k2, R * 0.55 * k2, '#ffe08a', 1.6, fade * 0.7);
+  } else if (RUN_XD[cid]) {
+    RUN_XD[cid](X, Y, R, t, T, fade, col, n);
   } else {
     FXQ.ring(X, Y - 8, R * 0.8, R * 0.44, '#c8a8ff', 2, fade * 0.8);
     FXQ.star(X, Y - 10, R * 0.4, { a: fade, c1: '#ffffff', c2: '#b98cff', n: 8, rot: t * 2 });
   }
   ctx.restore(); ctx.globalAlpha = 1;
+}
+// ── 🔀 교차 원소 조합 15종 전용 연출 ──
+// 다층 마법진(FXQ.ring·ticks·runes) + 고대 룬 석판(runSlab) + 순백 코어선 + 고밀도 입자.
+const RUN_XD = {
+  // ── 2차 폭발·파편 같은 짧은 잔향 ──
+  xice(X, Y, R, t, T, a) {   // 얼음 파편 폭발
+    const k = Math.min(1, t / 0.16), s = Math.min(1, t / Math.max(0.12, T * 0.7));
+    FXQ.ring(X, Y, R * (0.5 + 0.7 * k), R * (0.28 + 0.4 * k), '#eaf6ff', 1.8, a * 0.8);
+    FXQ.ring(X, Y - 3, R * 0.44, R * 0.26, '#ffffff', 0.8, a * 0.55);
+    ctx.globalAlpha = a * 0.35; FXQ.glow(X, Y - 6, R * 1.1, '#7fd0ff', a * 0.6);
+    for (let i = 0; i < 9; i++) {
+      const a2 = i * 0.698 + 0.3, rr = R * (0.35 + s * 0.9);
+      FXQ.shard(X + Math.cos(a2) * rr, Y - 6 + Math.sin(a2) * rr * 0.6 - s * 5, a2 + 1.4, R * 0.5 * (1 - s * 0.3), Math.max(1.6, R * 0.1), i % 2 ? '#ffffff' : '#bfeaff', a * (0.9 - s * 0.5));
+    }
+    FXQ.star(X, Y - 8, R * 0.45 * (0.6 + k * 0.5), { a: a * (0.9 - s * 0.4), c1: '#ffffff', c2: '#bfeaff', n: 8, rot: t * 4 });
+  },
+  xfire(X, Y, R, t, T, a) {   // 화염 폭발
+    const k = Math.min(1, t / 0.18), s = Math.min(1, t / Math.max(0.12, T * 0.75));
+    ctx.globalAlpha = a * 0.45; FXQ.glow(X, Y - 8, R * (0.9 + s * 0.5), '#ff8a2a', a * 0.7);
+    FXQ.ring(X, Y, R * (0.55 + 0.75 * k), R * (0.3 + 0.42 * k), '#ffd166', 2, a * 0.85);
+    FXQ.ring(X, Y - 4, R * 0.5, R * 0.28, '#ffffff', 0.9, a * 0.6);
+    for (let i = 0; i < 10; i++) {
+      const a2 = i * 0.628 + t * 2.4, rr = R * (0.3 + s * 0.8);
+      FXQ.petal(X + Math.cos(a2) * rr, Y - 8 + Math.sin(a2) * rr * 0.55 - s * 10, a2, R * (0.34 - s * 0.14), i % 2 ? '#ff8a2a' : '#ffd166', a * (0.85 - s * 0.5));
+    }
+    FXQ.star(X, Y - 10, R * 0.4 * (0.6 + k), { a: a * (0.9 - s * 0.4), c1: '#fff2c0', c2: '#ff8a2a', n: 8, rot: t * 5 });
+    ctx.globalAlpha = a * (0.7 - s * 0.5); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, Y - 12, 2, 10);
+  },
+  xbolt(X, Y, R, t, T, a) {   // 번개 낙하·스파크 폭발
+    const k = Math.min(1, t / 0.1), s = Math.min(1, t / Math.max(0.12, T * 0.8));
+    FXQ.crack(X, Y, R * 0.85, 5, 7, '#c8a8ff', a * 0.55, 0.5);
+    FXQ.bolt(X + (FXQ.hs(3, 7) - 0.5) * R * 0.3, Y - 170, X, Y - 2, 3, 7, '#c8a8ff', a * (1 - s * 0.6), 2.6, 13);
+    FXQ.ring(X, Y, R * (0.5 + 0.7 * k), R * (0.28 + 0.4 * k), '#e0c8ff', 1.8, a * 0.8);
+    FXQ.ring(X, Y - 3, R * 0.42, R * 0.24, '#ffffff', 0.8, a * 0.55);
+    for (let i = 0; i < 7; i++) { const a2 = i * 0.897 + 0.4; FXQ.spark(X, Y - 8, a2, R * (0.9 - s * 0.3), 2, i % 2 ? '#ffffff' : '#e0c8ff', a * (0.8 - s * 0.45)); }
+    FXQ.star(X, Y - 10, R * 0.4, { a: a * (0.9 - s * 0.4), c1: '#ffffff', c2: '#c8a8ff', n: 8, rot: t * 6 });
+  },
+  xlava(X, Y, R, t, T, a) {   // 용암 분출
+    const k = Math.min(1, t / 0.22), s = Math.min(1, t / Math.max(0.16, T * 0.7));
+    FXQ.crack(X, Y, R * 0.95, 13, 9, '#ff7a2a', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.4; FXQ.glow(X, Y - 6, R * (0.8 + s * 0.4), '#ff5a2a', a * 0.6);
+    runPillar(X, Y, (50 + R * 1.4) * k * (1 - s * 0.35), Math.max(3, R * 0.34), '#ff8a3a', a * (0.85 - s * 0.3));
+    FXQ.ring(X, Y, R * (0.55 + 0.6 * k), R * (0.3 + 0.34 * k), '#ffb347', 1.6, a * 0.8);
+    for (let i = 0; i < 8; i++) {
+      const a2 = i * 0.785 + t * 3, ph = Math.min(1, Math.max(0, t / 0.5));
+      FXQ.petal(X + Math.cos(a2) * R * 0.55, Y - 10 - ph * (18 + (i % 3) * 10), a2, R * (0.3 - ph * 0.12), i % 2 ? '#ffd166' : '#ff7a2a', a * (0.85 - ph * 0.4));
+    }
+    FXQ.star(X, Y - 8, R * 0.34, { a: a * 0.8, c1: '#fff2c0', c2: '#ff5a2a', n: 6, rot: t * 3 });
+  },
+  xjudge(X, Y, R, t, T, a) {   // 천벌·심판의 내리꽂힘
+    const k = Math.min(1, t / 0.12), s = Math.min(1, t / Math.max(0.12, T * 0.8));
+    FXQ.crack(X, Y, R * 0.9, 19, 8, '#ffe9a0', a * 0.6, 0.5);
+    FXQ.ring(X, Y, R * 0.9 * k, R * 0.5 * k, '#fff2b0', 2, a * 0.85);
+    FXQ.ring(X, Y - 4, R * 0.55 * k, R * 0.3 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, R * 0.95 * k, R * 0.53 * k, 12, t * 0.8, 4, '#ffe9a0', a * 0.55, 0.9);
+    runPillar(X, Y, (90 + R) * (1 - s * 0.3), Math.max(3, R * 0.3), '#ffe9a0', a * (0.6 - s * 0.3));
+    FXQ.bolt(X, Y - 150, X, Y - 2, 4, 6, '#fff2b0', a * (0.7 - s * 0.5), 2, 10);
+    FXQ.star(X, Y - 8, R * 0.55, { a: a * (0.95 - s * 0.4), c1: '#ffffff', c2: '#ffe9a0', n: 8, rot: t * 4 });
+    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + 0.3; FXQ.shard(X + Math.cos(a2) * R * 0.7, Y - 10 + Math.sin(a2) * R * 0.36, a2, R * 0.45, 3, i % 2 ? '#fff2b0' : '#ffffff', a * (0.8 - s * 0.4)); }
+  },
+  // ── 1루트 · 파괴 각인사 ──
+  frostmine(X, Y, R, t, T, a) {   // [氷氷爆] 서리 파쇄 지뢰
+    const k = Math.min(1, t / 0.3), sh = Math.max(0, Math.min(1, (t - 0.5) / 0.24));
+    FXQ.crack(X, Y, R * 1.0, 3, 14, '#9fe4ff', a * 0.85, 0.5);
+    ctx.globalAlpha = a * 0.32; FXQ.glow(X, Y - 6, R * (0.85 + sh * 0.45), '#7fd0ff', a * 0.55);
+    FXQ.ring(X, Y, R * (0.55 + 0.45 * k), R * (0.3 + 0.22 * k), '#eaf6ff', 2.4, a * 0.9);
+    FXQ.ring(X, Y - 3, R * (0.44 + 0.34 * k), R * (0.24 + 0.17 * k), '#ffffff', 0.9, a * 0.62);
+    FXQ.ticks(X, Y, R * (0.62 + 0.36 * k), R * (0.33 + 0.19 * k), 18, -t * 0.7, 5, '#bfeaff', a * 0.6, 0.9);
+    FXQ.runes(X, Y - 3, R * (0.5 + 0.3 * k), R * (0.27 + 0.16 * k), 10, t * 0.4, 21, '#ffffff', a * 0.6);
+    runSlab(X, Y - 12 - Math.sin(t * 5) * 2, Math.max(7, R * 0.2), t * 0.6, 'blast', '#bfeaff', a * 0.92);
+    runGlyph(X, Y - 12, R * 0.17, 'blast', '#ffffff', a * 0.9, 1.8);
+    runGlyph(X, Y - 12, R * 0.17, 'ice', '#7fd0ff', a * 0.65, 2.9);
+    for (let i = 0; i < 12; i++) {
+      const a2 = i * 0.523 + 0.26, rr = R * (0.48 + 0.4 * k) * (i % 3 ? 1 : 0.75);
+      FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.5 - R * 0.16 * k, a2 + 1.571, R * 0.34 * k * (i % 2 ? 1 : 0.72), Math.max(2, R * 0.055), i % 2 ? '#bfeaff' : '#eaf6ff', a * 0.85);
+    }
+    if (t > 0.5) {
+      FXQ.ripple(X, Y, R * 0.3, R * (0.62 + sh * 0.85), '#eaf6ff', a * (1 - sh * 0.5), 0.55, '#ffffff');
+      for (let i = 0; i < 16; i++) { const a2 = i * 0.393 + 0.2, rr = R * (0.35 + sh * 0.95); FXQ.shard(X + Math.cos(a2) * rr, Y - 8 + Math.sin(a2) * rr * 0.5 - sh * 6, a2 + 1.2, R * 0.28 * (1 - sh * 0.4), Math.max(2, R * 0.055), i % 3 ? '#ffffff' : '#bfeaff', a * (1 - sh * 0.55)); }
+      FXQ.star(X, Y - 12, R * (0.3 + sh * 0.42), { a: a * (1 - sh * 0.5), c1: '#ffffff', c2: '#bfeaff', n: 12, rot: t * 3 });
+    }
+  },
+  shockburst(X, Y, R, t, T, a) {   // [雷雷爆] 초고압 전류 폭쇄
+    const k = Math.min(1, t / 0.26);
+    FXQ.crack(X, Y, R * 0.95, 27, 11, '#c8a8ff', a * 0.65, 0.5);
+    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 8, R * 0.95 * k, '#9b6ae8', a * 0.5);
+    FXQ.ring(X, Y, R * (0.5 + 0.5 * k), R * (0.28 + 0.26 * k), '#e0c8ff', 2.2, a * 0.88);
+    FXQ.ring(X, Y - 4, R * 0.46 * k, R * 0.25 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, R * 0.92 * k, R * 0.5 * k, 22, t * 0.9, 5, '#c8a8ff', a * 0.6, 0.9);
+    for (let i = 0; i < 3; i++) FXQ.spiral(X, Y - 4, R * 0.16, R * (0.72 + i * 0.1) * k, 1.5, t * (2.2 - i * 0.5) * (i % 2 ? -1 : 1), i === 1 ? '#ffffff' : '#c8a8ff', a * 0.5, 1.1);
+    runSlab(X, Y - 14 - Math.sin(t * 6) * 2, Math.max(7, R * 0.19), -t * 0.8, 'blast', '#e0c8ff', a * 0.9);
+    runGlyph(X, Y - 14, R * 0.16, 'blast', '#ffffff', a * 0.95, 1.8);
+    // 고압 스파크 기둥 3개가 번갈아 내리꽂혀요
+    for (let i = 0; i < 3; i++) {
+      const st = 0.16 + i * 0.2, ph = Math.max(0, Math.min(1, (t - st) / 0.4));
+      if (ph <= 0) continue;
+      const a2 = i * 2.094 + 0.7, rr = R * (0.22 + i * 0.24);
+      const bx = X + Math.cos(a2) * rr, by = Y + Math.sin(a2) * rr * 0.6;
+      FXQ.bolt(bx + (i - 1) * 3, by - 210, bx, by, i + 2, 8, '#c8a8ff', a * ph * 0.85, 2.6, 12);
+      FXQ.bolt(bx + 2, by - 210, bx, by, i + 9, 7, '#ffffff', a * ph * 0.5, 1.2, 9);
+      FXQ.ring(bx, by, R * 0.34 * ph, R * 0.19 * ph, '#e0c8ff', 1.6, a * ph * 0.8);
+      FXQ.star(bx, by - 4, R * 0.25 * ph, { a: a * ph * 0.9, c1: '#ffffff', c2: '#c8a8ff', n: 6, rot: t * 6 + i });
+    }
+    for (let i = 0; i < 14; i++) { const a2 = i * 0.449 - t * 1.4, rr = R * 0.85; FXQ.spark(X + Math.cos(a2) * rr, Y - 10 + Math.sin(a2) * rr * 0.5, a2 + 1.57, 13, 2, i % 2 ? '#ffffff' : '#e0c8ff', a * 0.65); }
+    FXQ.star(X, Y - 14, R * 0.3, { a, c1: '#ffffff', c2: '#c8a8ff', n: 10, rot: t * 5 });
+  },
+  heatburst(X, Y, R, t, T, a) {   // [火氷爆] 열충격 대파열 — 적·청 이중 룬진
+    const k = Math.min(1, t / 0.28), duo = Math.max(0, Math.min(1, (t - 0.46) / 0.28));
+    FXQ.crack(X, Y, R * 1.0, 33, 12, '#ffd0d8', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 8, R * (0.8 + duo * 0.5), duo > 0 ? '#ffffff' : '#ff9a7a', a * 0.55);
+    for (let i = 0; i < 3; i++) FXQ.ring(X, Y, R * (0.44 + i * 0.2) * k, R * (0.24 + i * 0.11) * k, i === 1 ? '#ffffff' : '#ffd0d8', 1.6, a * (0.8 - i * 0.15));
+    // 적열 룬진(시계) + 청빙 룬진(반시계)
+    FXQ.ring(X, Y - 2, R * 0.86 * k, R * 0.47 * k, '#ff6a4a', 2.2, a * 0.85);
+    FXQ.ticks(X, Y - 2, R * 0.86 * k, R * 0.47 * k, 20, t * 0.9, 5, '#ff8a2a', a * 0.6, 1);
+    FXQ.runes(X, Y - 2, R * 0.7 * k, R * 0.39 * k, 8, -t * 0.5, 7, '#ffb347', a * 0.6);
+    FXQ.ring(X, Y - 2, R * 0.62 * k, R * 0.34 * k, '#7fd0ff', 2, a * 0.8);
+    FXQ.ticks(X, Y - 2, R * 0.62 * k, R * 0.34 * k, 14, -t * 1.1, 4, '#bfeaff', a * 0.55, 0.9);
+    // 불꽃과 얼음편이 교차하며 떠올라요
+    runGlyph(X - R * 0.3, Y - 26, R * 0.18, 'fire', '#ffb347', a * 0.9, 2);
+    runGlyph(X + R * 0.3, Y - 26, R * 0.18, 'ice', '#bfeaff', a * 0.9, 2);
+    for (let i = 0; i < 12; i++) {
+      const a2 = i * 0.523 + t * 1.6, rr = R * (0.35 + duo * 0.7);
+      if (i % 2) FXQ.petal(X + Math.cos(a2) * rr, Y - 10 - duo * 12, a2, R * 0.26, '#ff8a2a', a * (0.8 - duo * 0.4));
+      else FXQ.shard(X + Math.cos(a2) * rr, Y - 8 - duo * 10, a2 + 1.3, R * 0.3, Math.max(2, R * 0.05), '#eaf6ff', a * (0.8 - duo * 0.4));
+    }
+    if (duo > 0) {
+      FXQ.ripple(X, Y, R * 0.35, R * (0.7 + duo * 0.7), '#ffffff', a * (1 - duo * 0.45), 0.55, '#ffd0d8');
+      FXQ.star(X, Y - 12, R * (0.4 + duo * 0.3), { a: a * (1 - duo * 0.4), c1: '#ffffff', c2: '#ffd0e4', n: 12, rot: t * 4 });
+    }
+  },
+  thunderhell(X, Y, R, t, T, a) {   // [雷爆獄] 뇌옥 지옥불
+    const k = Math.min(1, t / 0.34);
+    FXQ.crack(X, Y, R * 1.05, 41, 15, '#ff8a3a', a * 0.8, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y, R * 0.95, '#a8301a', a * 0.55);
+    FXQ.ring(X, Y, R * k, R * 0.54 * k, '#ff8a3a', 2.4, a * 0.9);
+    FXQ.ring(X, Y - 3, R * 0.76 * k, R * 0.41 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, R * 0.96 * k, R * 0.52 * k, 22, -t * 0.6, 6, '#ffb347', a * 0.6, 1);
+    FXQ.runes(X, Y - 3, R * 0.8 * k, R * 0.43 * k, 12, t * 0.35, 43, '#ffe9a8', a * 0.55);
+    for (let i = 0; i < 4; i++) runSlab(X + Math.cos(i * 1.571 + t * 0.4) * R * 0.62, Y - 16 + Math.sin(i * 1.571 + t * 0.4) * R * 0.34, Math.max(5, R * 0.1), t * 0.5 + i, i % 2 ? 'hell' : 'blast', i % 2 ? '#ff5a2a' : '#c8a8ff', a * 0.8);
+    // 불기둥·벼락 기둥이 번갈아 내리꽂혀요
+    for (let i = 0; i < 4; i++) {
+      const st = 0.18 + i * 0.28, ph = Math.max(0, Math.min(1, (t - st) / 0.55));
+      if (ph <= 0) continue;
+      const fire = i % 2 === 0, a2 = i * 1.571 + 0.4 + (i % 2 ? 0.55 : 0), rr = R * (i ? 0.44 : 0.08);
+      const bx = X + Math.cos(a2) * rr, by = Y + Math.sin(a2) * rr * 0.36;
+      const dec = 1 - Math.max(0, (ph - 0.72) / 0.28);
+      if (fire) {
+        runPillar(bx, by, (110 + R * 0.7) * ph, Math.max(4, R * 0.16), '#ff8a3a', a * dec * 0.9);
+        for (let j = 0; j < 6; j++) { const t2 = j * 1.047 + t * 2; FXQ.petal(bx + Math.cos(t2) * (5 + ph * 12), by - 14 - ph * (24 + j * 5), t2, R * 0.22, j % 2 ? '#ffd166' : '#ff5a2a', a * dec * 0.8); }
+        FXQ.ring(bx, by, R * 0.3 * ph, R * 0.17 * ph, '#ffb347', 1.6, a * dec * 0.8);
+      } else {
+        FXQ.bolt(bx + 2, by - 230, bx, by, i + 11, 8, '#c88aff', a * dec * 0.9, 3, 14);
+        FXQ.bolt(bx - 3, by - 230, bx, by, i + 21, 7, '#ffffff', a * dec * 0.55, 1.4, 10);
+        FXQ.ring(bx, by, R * 0.34 * ph, R * 0.19 * ph, '#e0c8ff', 1.8, a * dec * 0.85);
+        FXQ.star(bx, by - 6, R * 0.26, { a: a * dec, c1: '#ffffff', c2: '#c88aff', n: 6, rot: t * 6 });
+      }
+    }
+    for (let i = 0; i < 14; i++) { const ph = ((t * 0.9 + i / 14) % 1); ctx.globalAlpha = a * 0.75; ctx.fillStyle = i % 3 ? '#ffb347' : '#ffffff'; ctx.fillRect(X + (FXQ.hs(i, 5) - 0.5) * R * 1.1, Y - ph * 110, 2, 3); }
+  },
+  blackicehell(X, Y, R, t, T, a) {   // [氷爆獄] 흑빙 업화진
+    const k = Math.min(1, t / 0.36);
+    // 검푸른 얼음 바닥
+    ctx.globalAlpha = a * 0.42; ctx.fillStyle = '#1a2440';
+    ctx.beginPath(); ctx.ellipse(X, Y, R * k, R * 0.56 * k, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * 0.3; ctx.fillStyle = '#2a3a6a';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * k * 0.78, R * 0.44 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.crack(X, Y, R * 1.02, 51, 14, '#ff7a2a', a * 0.85, 0.5);
+    FXQ.ring(X, Y, R * k, R * 0.56 * k, '#9aa8ff', 2.4, a * 0.9);
+    FXQ.ring(X, Y - 2, R * 0.8 * k, R * 0.45 * k, '#eaf6ff', 1, a * 0.6);
+    FXQ.ticks(X, Y, R * 0.94 * k, R * 0.53 * k, 20, t * 0.5, 5, '#bfeaff', a * 0.55, 0.9);
+    FXQ.runes(X, Y - 2, R * 0.76 * k, R * 0.42 * k, 10, -t * 0.4, 53, '#cfeaff', a * 0.5);
+    // 얼음 가시 위로 용암이 비쳐 올라요
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + 0.3; FXQ.shard(X + Math.cos(a2) * R * 0.82 * k, Y + Math.sin(a2) * R * 0.46 * k - R * 0.1, a2 + 1.57, R * 0.3, Math.max(2, R * 0.05), i % 2 ? '#9aa8ff' : '#cfeaff', a * 0.8); }
+    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y, R * 0.7 * k, '#ff5a2a', a * 0.5);
+    for (let g2 = 0; g2 < 2; g2++) {
+      const st = 0.34 + g2 * 0.6, ph = Math.max(0, Math.min(1, (t - st) / 0.55));
+      if (ph <= 0) continue;
+      for (let i = 0; i < 3; i++) {
+        const a2 = i * 2.094 + g2 * 0.9, rr = R * (0.28 + (i % 2) * 0.3);
+        const bx = X + Math.cos(a2) * rr, by = Y + Math.sin(a2) * rr * 0.55;
+        runPillar(bx, by, (50 + R * 0.5) * ph, Math.max(3, R * 0.12), '#ff7a2a', a * ph * 0.85);
+        FXQ.ring(bx, by, R * 0.26 * ph, R * 0.15 * ph, '#ffb347', 1.4, a * ph * 0.75);
+        for (let j = 0; j < 4; j++) { const t2 = j * 1.571 + t * 2.6; FXQ.petal(bx + Math.cos(t2) * 6, by - ph * (18 + j * 6), t2, R * 0.18, j % 2 ? '#ffd166' : '#ff5a2a', a * ph * 0.7); }
+      }
+    }
+    // 서리 김
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 - t * 0.6; ctx.globalAlpha = a * (0.3 + Math.sin(t * 3 + i) * 0.12); ctx.fillStyle = i % 2 ? '#cfeaff' : '#ffffff'; ctx.beginPath(); ctx.arc(X + Math.cos(a2) * R * 0.7, Y - 10 - (t * 22 + i * 7) % 44, 2.4 + (i % 3), 0, 6.283); ctx.fill(); }
+    FXQ.star(X, Y - 14, R * 0.3, { a: a * 0.85, c1: '#ffffff', c2: '#ffb347', n: 8, rot: t * 3 });
+  },
+  // ── 2루트 · 결계 룬술사 ──
+  emberward(X, Y, R, t, T, a) {   // [火火盾] 업화 수호 장벽
+    const k = Math.min(1, t / 0.3), dome = R * (0.86 + 0.03 * Math.sin(t * 5));
+    ctx.globalAlpha = a * 0.24; ctx.fillStyle = 'rgba(255,120,60,.22)';
+    ctx.beginPath(); ctx.ellipse(X, Y - 20, dome, dome * 0.78, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.14) * k, dome * (1 - i * 0.14) * 0.78 * k, i === 1 ? '#ffffff' : '#ff9a4a', 2.2 - i * 0.5, a * (0.85 - i * 0.16));
+    FXQ.ticks(X, Y - 18, dome * 0.92 * k, dome * 0.72 * k, 16, t * 0.4, 4, '#ffd166', a * 0.55, 0.9);
+    FXQ.ring(X, Y, dome * 0.9 * k, dome * 0.5 * k, '#ffb347', 1.8, a * 0.7);
+    // 회전 화염 방패 6장
+    for (let i = 0; i < 6; i++) {
+      const a2 = t * 1.1 + i * 1.047, rr = dome * 0.82;
+      const bx = X + Math.cos(a2) * rr, by = Y - 18 + Math.sin(a2) * rr * 0.74;
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(a2 + 1.571); ctx.globalAlpha = a * 0.95;
+      ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(7, -4); ctx.lineTo(7, 6); ctx.lineTo(0, 11); ctx.lineTo(-7, 6); ctx.lineTo(-7, -4); ctx.closePath();
+      ctx.fillStyle = 'rgba(40,14,8,.88)'; ctx.fill(); ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7; ctx.stroke();
+      runGlyph(0, 1, 4.4, 'fire', '#ffd166', a, 1);
+      ctx.restore();
+    }
+    runPillar(X, Y - 4, 120, R * 0.2, '#ffb347', a * 0.5);
+    for (let i = 0; i < 16; i++) { const ph = ((t * 0.8 + i / 16) % 1); ctx.globalAlpha = a * (0.8 - ph * 0.5); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + (FXQ.hs(i, 9) - 0.5) * dome * 1.3, Y - ph * 90 - 4, 2, 3); }
+    FXQ.star(X, Y - 22, R * 0.26, { a: a * 0.8, c1: '#fff2c0', c2: '#ff8a2a', n: 8, rot: t * 3 });
+  },
+  boltward(X, Y, R, t, T, a) {   // [雷雷盾] 뇌전 요격 결계
+    const k = Math.min(1, t / 0.26), dome = R * (0.84 + 0.035 * Math.sin(t * 6));
+    ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgba(160,120,255,.2)';
+    ctx.beginPath(); ctx.ellipse(X, Y - 20, dome, dome * 0.8, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.14) * k, dome * (1 - i * 0.14) * 0.8 * k, i === 1 ? '#ffffff' : '#c8a8ff', 2.1 - i * 0.45, a * (0.85 - i * 0.16));
+    FXQ.ticks(X, Y - 18, dome * 0.9 * k, dome * 0.73 * k, 14, -t * 0.5, 4, '#e0c8ff', a * 0.5, 0.9);
+    for (let i = 0; i < 4; i++) FXQ.spiral(X, Y - 18, dome * 0.3, dome * 0.9 * k, 1.1, t * (1.8 - i * 0.3) * (i % 2 ? -1 : 1) + i, i % 2 ? '#ffffff' : '#c8a8ff', a * 0.45, 0.9);
+    // 둘레의 요격 노드
+    for (let i = 0; i < 8; i++) {
+      const a2 = t * 0.7 + i * 0.785, rr = dome * 0.78;
+      const bx = X + Math.cos(a2) * rr, by = Y - 18 + Math.sin(a2) * rr * 0.78;
+      ctx.globalAlpha = a * 0.9; ctx.fillStyle = i % 2 ? '#ffffff' : '#c8a8ff'; ctx.fillRect(bx - 1.2, by - 1.2, 2.4, 2.4);
+      if (i % 2) FXQ.bolt(bx, by, bx + Math.cos(a2 + 1.1) * 12, by + Math.sin(a2 + 1.1) * 9, i, 3, '#e0c8ff', a * 0.55, 1.2, 4);
+    }
+    runPillar(X, Y - 6, 110, R * 0.18, '#c8a8ff', a * 0.45);
+    FXQ.star(X, Y - 20, R * 0.24, { a: a * 0.85, c1: '#ffffff', c2: '#c8a8ff', n: 8, rot: t * 4 });
+    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 - t * 1.6, rr = dome * 0.9; FXQ.spark(X + Math.cos(a2) * rr, Y - 12 + Math.sin(a2) * rr * 0.7, a2 + 1.57, 11, 1.8, i % 2 ? '#ffffff' : '#e0c8ff', a * 0.6); }
+  },
+  plasmawall(X, Y, R, t, T, a) {   // [火雷盾] 플라즈마 방호막
+    const k = Math.min(1, t / 0.28), dome = R * (0.88 + 0.04 * Math.sin(t * 7));
+    ctx.globalAlpha = a * 0.24; ctx.fillStyle = 'rgba(255,140,220,.18)';
+    ctx.beginPath(); ctx.ellipse(X, Y - 20, dome, dome * 0.8, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 2; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.2) * k, dome * (1 - i * 0.2) * 0.8 * k, i ? '#ffffff' : '#ffa8f0', 2.2, a * (0.85 - i * 0.25));
+    // 이중 플라즈마 링(화염·번개가 교차)
+    for (let i = 0; i < 2; i++) {
+      const rr = dome * (0.92 - i * 0.18), rot = t * (1.4 + i * 0.7) * (i ? -1 : 1);
+      for (let j = 0; j < 10; j++) {
+        const a0 = rot + j * 0.628, a1 = a0 + 0.4;
+        ctx.globalAlpha = a * 0.85; ctx.strokeStyle = i ? '#c8a8ff' : '#ff9a4a'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(X, Y - 18, rr, rr * 0.8, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+        ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.ellipse(X, Y - 18, rr, rr * 0.8, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+      }
+    }
+    // 가운데 플라즈마 기둥
+    for (let i = 0; i < 8; i++) { const yy = Y - 6 - i * 9; ctx.globalAlpha = a * (0.8 - i * 0.07); ctx.fillStyle = i < 3 ? '#ffffff' : i < 6 ? '#ffa8f0' : '#c8a8ff'; const w2 = R * 0.16 * (1 - i * 0.06); ctx.fillRect(X - w2 / 2 + Math.sin(t * 8 + i) * 2, yy, w2, 9); }
+    FXQ.bolt(X - R * 0.1, Y - 140, X, Y - 8, 3, 7, '#ffa8f0', a * 0.7, 2.2, 12);
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + t * 1.5, rr = dome * (0.5 + (i % 3) * 0.14); FXQ.spark(X + Math.cos(a2) * rr, Y - 14 + Math.sin(a2) * rr * 0.6, a2 + 1.57, 10, 1.8, i % 2 ? '#ffd166' : '#c8a8ff', a * 0.7); }
+    FXQ.star(X, Y - 26, R * 0.28, { a: a * 0.9, c1: '#ffffff', c2: '#ffa8f0', n: 10, rot: t * 5 });
+  },
+  sunsanctum(X, Y, R, t, T, a) {   // [火盾聖] 심판의 태양 성역
+    const k = Math.min(1, t / 0.36), dome = R * (0.96 + 0.02 * Math.sin(t * 4));
+    // 황금 성역 바닥
+    ctx.globalAlpha = a * 0.26; ctx.fillStyle = 'rgba(255,233,160,.22)';
+    ctx.beginPath(); ctx.ellipse(X, Y, dome, dome * 0.56, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, dome * k, dome * 0.56 * k, '#fff2b0', 2.6, a * 0.95);
+    FXQ.ring(X, Y - 2, dome * 0.82 * k, dome * 0.46 * k, '#ffe9a0', 1.6, a * 0.8);
+    FXQ.ticks(X, Y, dome * 0.98 * k, dome * 0.55 * k, 24, t * 0.3, 6, '#fff2b0', a * 0.55, 1);
+    FXQ.runes(X, Y - 2, dome * 0.86 * k, dome * 0.48 * k, 12, -t * 0.3, 61, '#ffffff', a * 0.55);
+    // 적열한 태양진(안쪽)
+    FXQ.ring(X, Y - 2, dome * 0.62 * k, dome * 0.35 * k, '#ff6a4a', 2.2, a * 0.85);
+    FXQ.ticks(X, Y - 2, dome * 0.62 * k, dome * 0.35 * k, 16, -t * 0.9, 4, '#ff8a2a', a * 0.6, 0.9);
+    // 성역 기둥 2개: 치유(황금) + 심판(적열)
+    runPillar(X - R * 0.26, Y - 6, 160, R * 0.2, '#fff2b0', a * 0.6);
+    runPillar(X + R * 0.3, Y - 6, 120, R * 0.16, '#ff8a3a', a * 0.5);
+    // 태양 광선
+    for (let i = 0; i < 16; i++) {
+      const a2 = t * 0.5 + i * 0.3927, rr = dome * 0.9;
+      FXQ.spark(X + Math.cos(a2) * rr * 0.9, Y - 16 + Math.sin(a2) * rr * 0.5, a2 - 1.57, 16, 2.2, i % 2 ? '#fff2b0' : '#ffffff', a * 0.6);
+    }
+    // 치유 입자
+    for (let i = 0; i < 12; i++) { const ph = ((t * 0.7 + i / 12) % 1); ctx.globalAlpha = a * (0.85 - ph * 0.5); ctx.fillStyle = i % 3 ? '#fff2b0' : '#ffffff'; const bx = X + Math.cos(i * 1.7) * dome * 0.7, by = Y - 6 - ph * 80; ctx.fillRect(bx, by, 1.8, 3.2); }
+    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + t * 0.6, bx = X + Math.cos(a2) * dome * 0.5, by = Y - 50 + Math.sin(a2) * dome * 0.3; runGlyph(bx, by, R * 0.1, i % 2 ? 'holy' : 'fire', i % 2 ? '#fff2b0' : '#ffb347', a * 0.8, 1.4); }
+    FXQ.star(X, Y - 30, R * 0.34, { a: a * 0.9, c1: '#ffffff', c2: '#ffe9a0', n: 12, rot: t * 2.4 });
+  },
+  boltjudge(X, Y, R, t, T, a) {   // [雷盾聖] 천벌의 심판진
+    const k = Math.min(1, t / 0.36), dome = R * (0.98 + 0.02 * Math.sin(t * 5));
+    ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgba(255,240,180,.18)';
+    ctx.beginPath(); ctx.ellipse(X, Y, dome, dome * 0.56, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, dome * k, dome * 0.56 * k, '#fff2b0', 2.6, a * 0.95);
+    FXQ.ticks(X, Y, dome * 0.99 * k, dome * 0.555 * k, 28, t * 0.25, 6, '#fff2b0', a * 0.55, 1);
+    FXQ.ring(X, Y - 2, dome * 0.74 * k, dome * 0.42 * k, '#c8a8ff', 2.2, a * 0.85);
+    FXQ.runes(X, Y - 2, dome * 0.68 * k, dome * 0.38 * k, 12, -t * 0.4, 67, '#ffffff', a * 0.55);
+    FXQ.ticks(X, Y - 2, dome * 0.74 * k, dome * 0.42 * k, 16, t * 1.1, 4, '#e0c8ff', a * 0.6, 0.9);
+    // 테두리를 따라 도는 심판의 룬
+    for (let i = 0; i < 8; i++) runSlab(X + Math.cos(t * 0.5 + i * 0.785) * dome * 0.92, Y + Math.sin(t * 0.5 + i * 0.785) * dome * 0.5, Math.max(4, R * 0.085), t * 0.5 + i, i % 2 ? 'holy' : 'thunder', i % 2 ? '#fff2b0' : '#e0c8ff', a * 0.85);
+    // 8방위 천벌 낙뢰(차례로 내리꽂힘)
+    for (let i = 0; i < 8; i++) {
+      const st = 0.2 + i * 0.12, ph = Math.max(0, Math.min(1, (t - st) / 0.4));
+      if (ph <= 0) break;
+      const a2 = i * 0.785 + 0.39, bx = X + Math.cos(a2) * dome * 0.9, by = Y + Math.sin(a2) * dome * 0.5;
+      FXQ.bolt(bx, by - 220, bx, by, i + 31, 7, i % 2 ? '#fff2b0' : '#c8a8ff', a * ph * 0.9, i % 2 ? 2.4 : 2, 12);
+      FXQ.ring(bx, by, dome * 0.12 * ph, dome * 0.07 * ph, '#ffffff', 1.4, a * ph * 0.9);
+    }
+    runPillar(X, Y - 6, 150, R * 0.22, '#fff2b0', a * 0.5);
+    FXQ.star(X, Y - 28, R * 0.3, { a: a * 0.9, c1: '#ffffff', c2: '#ffe9a0', n: 10, rot: t * 3 });
+  },
+  // ── 3루트 · 룬 각성사 ──
+  emberseal(X, Y, R, t, T, a) {   // [火火印] 폭염 각인: 적열
+    const k = Math.min(1, t / 0.24), dome = R * 0.7;
+    FXQ.crack(X, Y, R * 0.8, 71, 10, '#ff8a2a', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 16, dome * 0.9, '#ff7a2a', a * 0.6);
+    for (let i = 0; i < 3; i++) {
+      const rr = dome * (0.72 + i * 0.16) * k, dir = i % 2 ? -1 : 1;
+      FXQ.ring(X, Y - 18, rr, rr * 0.5, i === 1 ? '#ffffff' : '#ff9a3a', 1.6, a * (0.8 - i * 0.14));
+      FXQ.ticks(X, Y - 18, rr, rr * 0.5, 14, t * 1.1 * dir + i, 4, '#ffd166', a * 0.5, 0.9);
+    }
+    FXQ.ring(X, Y, dome * 0.9 * k, dome * 0.5 * k, '#ffb347', 1.8, a * 0.75);
+    for (let i = 0; i < 4; i++) { const a2 = t * 1.3 + i * 1.571, rr = dome * 0.9; runSlab(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, Math.max(4, R * 0.085), a2 + t, i % 2 ? 'seal' : 'fire', i % 2 ? '#ffd166' : '#ff9a3a', a * 0.85); }
+    runGlyph(X, Y - 22, R * 0.22, 'seal', '#ffffff', a * 0.95, 2.2);
+    runGlyph(X, Y - 22, R * 0.22, 'fire', '#ff9a3a', a * 0.7, 3.4);
+    for (let i = 0; i < 14; i++) { const ph = ((t * 1.1 + i / 14) % 1), a2 = i * 0.449; ctx.globalAlpha = a * (0.8 - ph * 0.55); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * dome * (0.4 + ph * 0.7), Y - 6 - ph * 60, 2, 3); }
+    FXQ.star(X, Y - 24, R * 0.22, { a: a * 0.85, c1: '#fff2c0', c2: '#ff8a2a', n: 8, rot: t * 4 });
+  },
+  iceseal(X, Y, R, t, T, a) {   // [氷氷印] 빙결 각인: 서리
+    const k = Math.min(1, t / 0.26), dome = R * 0.72;
+    FXQ.crack(X, Y, R * 0.85, 83, 12, '#9fe4ff', a * 0.75, 0.5);
+    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 16, dome * 0.9, '#7fd0ff', a * 0.55);
+    for (let i = 0; i < 3; i++) {
+      const rr = dome * (0.72 + i * 0.16) * k, dir = i % 2 ? -1 : 1;
+      FXQ.ring(X, Y - 18, rr, rr * 0.5, i === 1 ? '#ffffff' : '#8fe0ff', 1.5, a * (0.8 - i * 0.14));
+      FXQ.ticks(X, Y - 18, rr, rr * 0.5, 12, t * 0.9 * dir + i, 4, '#eaf6ff', a * 0.5, 0.9);
+    }
+    FXQ.ring(X, Y, dome * 0.9 * k, dome * 0.5 * k, '#bfeaff', 1.7, a * 0.75);
+    for (let i = 0; i < 4; i++) { const a2 = -t * 1.1 + i * 1.571, rr = dome * 0.9; runSlab(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, Math.max(4, R * 0.085), a2 - t, i % 2 ? 'seal' : 'ice', i % 2 ? '#eaf6ff' : '#8fe0ff', a * 0.85); }
+    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + 0.3, rr = dome * (0.5 + (i % 3) * 0.16); FXQ.shard(X + Math.cos(a2) * rr, Y - 20 + Math.sin(a2) * rr * 0.45, a2 + 1.2, R * 0.24, Math.max(2, R * 0.05), i % 2 ? '#bfeaff' : '#ffffff', a * 0.8); }
+    runGlyph(X, Y - 22, R * 0.22, 'seal', '#ffffff', a * 0.95, 2.1);
+    runGlyph(X, Y - 22, R * 0.22, 'ice', '#8fe0ff', a * 0.65, 3.2);
+    // 서리 잔상
+    for (let i = 0; i < 10; i++) { const ph = ((t * 0.9 + i / 10) % 1); ctx.globalAlpha = a * (0.6 - ph * 0.4); ctx.fillStyle = i % 2 ? '#eaf6ff' : '#ffffff'; ctx.beginPath(); ctx.arc(X + Math.cos(i * 0.628) * dome * (0.3 + ph * 0.6), Y - 12 - ph * 30, 2, 0, 6.283); ctx.fill(); }
+    FXQ.star(X, Y - 24, R * 0.22, { a: a * 0.8, c1: '#ffffff', c2: '#bfeaff', n: 6, rot: t * 3 });
+  },
+  dualseal(X, Y, R, t, T, a) {   // [火氷印] 이중 공명 각인
+    const k = Math.min(1, t / 0.26), dome = R * 0.74;
+    FXQ.crack(X, Y, R * 0.86, 91, 12, '#ffc8e0', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 16, dome * 0.9, '#ffd0e8', a * 0.5);
+    // 적(시계) · 청(반시계)
+    FXQ.ring(X, Y - 18, dome * 0.96 * k, dome * 0.5 * k, '#ff9a3a', 1.9, a * 0.85);
+    FXQ.ticks(X, Y - 18, dome * 0.96 * k, dome * 0.5 * k, 14, t * 1.2, 4, '#ffd166', a * 0.55, 0.9);
+    FXQ.ring(X, Y - 18, dome * 0.7 * k, dome * 0.36 * k, '#8fe0ff', 1.9, a * 0.85);
+    FXQ.ticks(X, Y - 18, dome * 0.7 * k, dome * 0.36 * k, 14, -t * 1.2 + 0.2, 4, '#eaf6ff', a * 0.55, 0.9);
+    FXQ.ring(X, Y, dome * 0.86 * k, dome * 0.48 * k, '#ffffff', 0.9, a * 0.5);
+    for (let i = 0; i < 3; i++) { const a2 = t * 1.6 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.95, Y - 18 + Math.sin(a2) * dome * 0.5, Math.max(4, R * 0.085), a2, i % 2 ? 'fire' : 'ice', i % 2 ? '#ff9a3a' : '#8fe0ff', a * 0.9); }
+    for (let i = 0; i < 3; i++) { const a2 = -t * 1.6 + i * 2.094 + 1.05; runSlab(X + Math.cos(a2) * dome * 0.7, Y - 18 + Math.sin(a2) * dome * 0.36, Math.max(3.6, R * 0.07), a2, i % 2 ? 'ice' : 'fire', i % 2 ? '#8fe0ff' : '#ff9a3a', a * 0.8); }
+    runGlyph(X, Y - 22, R * 0.22, 'seal', '#ffffff', a * 0.95, 2.2);
+    runGlyph(X - 5, Y - 22, R * 0.15, 'fire', '#ff9a3a', a * 0.75, 2.4);
+    runGlyph(X + 5, Y - 22, R * 0.15, 'ice', '#8fe0ff', a * 0.75, 2.4);
+    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 + t * 1.8, rr = dome * (0.4 + Math.sin(t * 4 + i) * 0.3); if (i % 2) FXQ.petal(X + Math.cos(a2) * rr, Y - 14 - Math.sin(t * 3 + i) * 8, a2, R * 0.18, '#ff9a3a', a * 0.75); else FXQ.shard(X + Math.cos(a2) * rr, Y - 14 - Math.sin(t * 3 + i) * 8, a2 + 1.2, R * 0.22, Math.max(2, R * 0.05), '#eaf6ff', a * 0.75); }
+    FXQ.star(X, Y - 24, R * 0.24, { a: a * 0.9, c1: '#ffffff', c2: '#ffd0e8', n: 8, rot: t * 4 });
+  },
+  chainfire(X, Y, R, t, T, a) {   // [火印連] 연쇄 화염 폭주
+    const k = Math.min(1, t / 0.26), dome = R * 0.8;
+    FXQ.crack(X, Y, R * 0.9, 101, 12, '#ff8a2a', a * 0.75, 0.5);
+    ctx.globalAlpha = a * 0.32; FXQ.glow(X, Y - 14, dome * 0.9, '#ff7a2a', a * 0.55);
+    FXQ.ring(X, Y, dome * k, dome * 0.52 * k, '#ffb166', 2.2, a * 0.88);
+    FXQ.ring(X, Y - 3, dome * 0.78 * k, dome * 0.4 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, dome * 0.94 * k, dome * 0.49 * k, 20, t * 0.8, 5, '#ffd166', a * 0.55, 0.9);
+    // 연쇄 사슬: 둘레를 잇는 마디
+    for (let i = 0; i < 10; i++) {
+      const a0 = t * 1.2 + i * 0.628, a1 = a0 + 0.5;
+      const x0 = X + Math.cos(a0) * dome * 0.9, y0 = Y + Math.sin(a0) * dome * 0.47;
+      const x1 = X + Math.cos(a1) * dome * 0.9, y1 = Y + Math.sin(a1) * dome * 0.47;
+      FXQ.band(FXQ.seg(x0, y0, x1, y1, 4), f2 => 2.6 * Math.sin(Math.PI * f2) + 0.8, [[1.8, '#ff8a2a', a * 0.35], [0.8, '#ffd166', a * 0.9]]);
+      ctx.globalAlpha = a * 0.9; ctx.fillStyle = i % 2 ? '#ffffff' : '#ffd166'; ctx.fillRect(x1 - 1.2, y1 - 1.2, 2.4, 2.4);
+    }
+    for (let i = 0; i < 3; i++) { const a2 = -t * 1.1 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.72, Y - 18 + Math.sin(a2) * dome * 0.38, Math.max(4, R * 0.09), a2, i % 2 ? 'chain' : 'seal', i % 2 ? '#9dffd8' : '#ffb166', a * 0.85); }
+    runGlyph(X, Y - 24, R * 0.2, 'chain', '#ffffff', a * 0.95, 2);
+    runGlyph(X, Y - 24, R * 0.2, 'fire', '#ff9a3a', a * 0.65, 3);
+    for (let i = 0; i < 14; i++) { const ph = ((t * 1.2 + i / 14) % 1), a2 = i * 0.449; ctx.globalAlpha = a * (0.8 - ph * 0.55); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * dome * (0.5 + ph * 0.6), Y - 6 - ph * 55, 2, 3); }
+  },
+  chainice(X, Y, R, t, T, a) {   // [氷印連] 만년설 연쇄 각인
+    const k = Math.min(1, t / 0.3), dome = R * 0.86;
+    ctx.globalAlpha = a * 0.2; ctx.fillStyle = 'rgba(190,240,255,.18)';
+    ctx.beginPath(); ctx.ellipse(X, Y, dome * k, dome * 0.54 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.crack(X, Y, R * 0.94, 111, 14, '#9fe4ff', a * 0.7, 0.5);
+    FXQ.ring(X, Y, dome * k, dome * 0.54 * k, '#cfeaff', 2.4, a * 0.9);
+    FXQ.ring(X, Y - 2, dome * 0.8 * k, dome * 0.43 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, dome * 0.94 * k, dome * 0.51 * k, 24, -t * 0.6, 5, '#eaf6ff', a * 0.55, 0.9);
+    FXQ.runes(X, Y - 2, dome * 0.86 * k, dome * 0.46 * k, 12, t * 0.4, 113, '#ffffff', a * 0.5);
+    for (let i = 0; i < 3; i++) { const a2 = t * 1.4 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.8, Y - 16 + Math.sin(a2) * dome * 0.42, Math.max(4, R * 0.09), a2, i % 2 ? 'chain' : 'ice', i % 2 ? '#cfeaff' : '#8fe0ff', a * 0.85); }
+    // 관통 빙창이 사방으로 사출
+    for (let i = 0; i < 8; i++) {
+      const a2 = i * 0.785 + 0.2, ph = Math.max(0, Math.min(1, (t - 0.1 - i * 0.05) / 0.55));
+      if (ph <= 0) continue;
+      const l = dome * (0.5 + ph * 1.1);
+      FXQ.band(FXQ.seg(X + Math.cos(a2) * dome * 0.35, Y - 10 + Math.sin(a2) * dome * 0.2, X + Math.cos(a2) * l, Y - 10 + Math.sin(a2) * l * 0.55, 6), f2 => (3.6 - f2 * 1.4) * (1 - ph * 0.35), [[1.6, '#7fd0ff', a * 0.35], [0.8, '#eaf6ff', a * 0.85], [0.22, '#ffffff', a]]);
+      FXQ.shard(X + Math.cos(a2) * l, Y - 10 + Math.sin(a2) * l * 0.55, a2, R * 0.24, Math.max(2, R * 0.06), '#ffffff', a * (1 - ph * 0.4));
+    }
+    runGlyph(X, Y - 22, R * 0.2, 'chain', '#ffffff', a * 0.9, 1.9);
+    runGlyph(X, Y - 22, R * 0.2, 'ice', '#8fe0ff', a * 0.6, 2.8);
+    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 - t * 0.9, rr = dome * 0.9; FXQ.shard(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, a2 + 1.57, R * 0.16, Math.max(1.8, R * 0.04), i % 2 ? '#ffffff' : '#cfeaff', a * 0.75); }
+    FXQ.star(X, Y - 26, R * 0.26, { a: a * 0.85, c1: '#ffffff', c2: '#cfeaff', n: 8, rot: t * 3 });
+  }
+};
+// 지속 각인·결계가 몸 주위에 도는 연출(플레이어 따라다님)
+function runXAura(p, t) {
+  const B = p && p.rxB; if (!B) return;
+  const X = q(p.x - camX), Y = q(p.y - 16 - camY);
+  if (!isFinite(X) || !isFinite(Y)) return;
+  const keys = Object.keys(B);
+  for (const k of keys) {
+    const b = B[k], full = b.t0 ? Math.max(0, Math.min(1, b.t / b.t0)) : 1;
+    const a = 0.5 + 0.2 * Math.sin(t * 6 + k.length);
+    if (k === 'sealFire') {
+      ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y + 4, 20, '#ff8a2a', a * 0.45);
+      FXQ.ring(X, Y + 6, 15, 6, '#ff9a3a', 1.6, a * 0.85);
+      FXQ.ticks(X, Y + 6, 15, 6, 10, t * 1.4, 3, '#ffd166', a * 0.55, 0.8);
+      runGlyph(X, Y - 2, 5.4, 'seal', '#ffd166', a * 0.85, 1.2);
+      for (let i = 0; i < 6; i++) { const a2 = t * 2 + i * 1.047, rr = 15; ctx.globalAlpha = a * 0.8; ctx.fillStyle = i % 2 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * rr - 0.8, Y + 6 + Math.sin(a2) * rr * 0.4 - (t * 26 + i * 5) % 18, 1.6, 2.4); }
+    } else if (k === 'sealIce') {
+      ctx.globalAlpha = a * 0.28; FXQ.glow(X, Y + 4, 20, '#7fd0ff', a * 0.4);
+      FXQ.ring(X, Y + 6, 15, 6, '#8fe0ff', 1.5, a * 0.85);
+      FXQ.ticks(X, Y + 6, 15, 6, 8, -t * 1.1, 3, '#eaf6ff', a * 0.5, 0.8);
+      for (let i = 0; i < 5; i++) { const a2 = i * 1.257 - t * 0.8, rr = 15; FXQ.shard(X + Math.cos(a2) * rr, Y + 6 + Math.sin(a2) * rr * 0.4 - 2, a2 + 1.5, 6, 2, i % 2 ? '#ffffff' : '#bfeaff', a * 0.8); }
+    } else if (k === 'sealDual') {
+      FXQ.ring(X, Y + 6, 16, 6.4, '#ff9a3a', 1.4, a * 0.8);
+      FXQ.ring(X, Y + 6, 12, 4.8, '#8fe0ff', 1.4, a * 0.8);
+      FXQ.ticks(X, Y + 6, 16, 6.4, 10, t * 1.3, 3, '#ffd166', a * 0.45, 0.8);
+      FXQ.ticks(X, Y + 6, 12, 4.8, 8, -t * 1.3, 3, '#eaf6ff', a * 0.45, 0.8);
+    } else if (k === 'chainFire') {
+      FXQ.ring(X, Y + 6, 16, 6.4, '#ffb166', 1.5, a * 0.8);
+      for (let i = 0; i < 7; i++) { const a0 = t * 1.6 + i * 0.897; ctx.globalAlpha = a * 0.8; ctx.fillStyle = i % 2 ? '#ffd166' : '#ff8a2a'; ctx.fillRect(X + Math.cos(a0) * 16 - 0.9, Y + 6 + Math.sin(a0) * 6.4 - 0.9, 1.8, 1.8); }
+      runGlyph(X, Y - 2, 5, 'chain', '#ffd166', a * 0.8, 1.1);
+    } else if (k === 'chainIce') {
+      FXQ.ring(X, Y + 6, 16, 6.4, '#cfeaff', 1.5, a * 0.8);
+      for (let i = 0; i < 6; i++) { const a0 = -t * 1.3 + i * 1.047; FXQ.shard(X + Math.cos(a0) * 16, Y + 6 + Math.sin(a0) * 6.4, a0 + 1.5, 7, 2, i % 2 ? '#ffffff' : '#cfeaff', a * 0.8); }
+      runGlyph(X, Y - 2, 5, 'chain', '#cfeaff', a * 0.8, 1.1);
+    } else if (k === 'wardFire' || k === 'wardBolt' || k === 'wardPlasma') {
+      const c1 = k === 'wardFire' ? '#ff9a4a' : k === 'wardBolt' ? '#c8a8ff' : '#ffa8f0';
+      const c2 = k === 'wardPlasma' ? '#c8a8ff' : '#ffffff';
+      ctx.globalAlpha = a * 0.18; FXQ.glow(X, Y + 2, 22, c1, a * 0.35);
+      FXQ.ring(X, Y + 6, 17, 6.8, c1, 1.7, a * 0.8);
+      FXQ.ring(X, Y + 6, 14, 5.6, c2, 0.9, a * 0.55);
+      FXQ.ticks(X, Y + 6, 17, 6.8, 12, t * (k === 'wardBolt' ? 1.8 : 0.9), 3, c1, a * 0.5, 0.8);
+      if (k === 'wardPlasma') FXQ.ring(X, Y + 6, 20, 8, '#ff9a4a', 1.1, a * 0.45);
+    } else if (k === 'holySun' || k === 'holyJudge') {
+      const c1 = k === 'holySun' ? '#ffe9a0' : '#fff2b0', c2 = k === 'holySun' ? '#ff8a3a' : '#e0c8ff';
+      ctx.globalAlpha = a * 0.16; FXQ.glow(X, Y + 2, 24, c1, a * 0.3);
+      FXQ.ring(X, Y + 6, 18, 7, c1, 1.6, a * 0.8);
+      FXQ.ring(X, Y + 6, 13, 5.2, c2, 1.2, a * 0.65);
+      FXQ.runes(X, Y + 6, 15, 6, 8, -t * 0.5, 71, '#ffffff', a * 0.5);
+    }
+    // 남은 시간이 적어지면 둘레가 줄어드는 표시
+    if (full < 0.999) { ctx.globalAlpha = a * 0.35; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(X, Y + 6, 18 * (0.4 + full * 0.6), 7 * (0.4 + full * 0.6), 0, 0, 6.283); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
 }
 // 머리 위 3칸 룬 석판
 function runSlabRow(p, t) {
@@ -39176,7 +39969,7 @@ function talkRunTeacher() {
   if (!s.job2 && D.JOB2[k2] && s.lvl < D.JOB2_LVL) { btns.unshift({ t: '🎓 전직 안내', cb: () => openJobs() }); return dlg({ who, face: f, text: `${D.JOBS[s.job].ic} <b>${D.JOBS[s.job].n}</b>의 길을 걷고 있군. 레벨 <b>${D.JOB2_LVL}</b>이 되면 별빛 항구의 룬서고에서 다음 서기관의 길이 열려. (지금 ${s.lvl})`, btns }); }
   if (s.job2 && !s.job3 && s.lvl < D.JOB3_LVL) { btns.unshift({ t: '🎓 전직 안내', cb: () => openJobs() }); return dlg({ who, face: f, text: `<b>${D.JOB2[s.job2].n}</b>이라니, 룬이 잘 붙는군. 레벨 <b>${D.JOB3_LVL}</b>이 되면 성도 아스텔리아의 <b>룬결 전당</b>에서 極의 룬이 열려. (지금 ${s.lvl})`, btns }); }
   btns.unshift({ t: '🎓 전직 안내', cb: () => openJobs() });
-  btns.push({ t: '💡 룬 조언', cb: () => dlg({ who, face: f, text: ['같은 룬 셋은 가장 강한 한 방이야. [火火火] 태양 붕괴, [氷氷氷] 빙하 성역, [雷雷雷] 천둥 군집.', '섞는 조합도 잊지 마라. [火火氷] 증기 폭쇄, [雷雷火] 백열 벼락, [火氷雷] 삼원소 룬 붕괴 — 셋 다 다르게 터진다.', '기억 슬롯에는 마지막 조합 하나만 남는다. 쿨이 돌면 룬을 다시 모으지 않고도 펼칠 수 있지.', '레시피북은 언제든 <b>B</b>로 펼 수 있다. 잠긴 조합은 어느 갈래의 룬인지 적혀 있어.'].map(t => `<div style="margin:4px 0">· ${t}</div>`).join(''), btns: [{ t: '고맙습니다' }] }) });
+  btns.push({ t: '💡 룬 조언', cb: () => dlg({ who, face: f, text: ['같은 룬 셋은 가장 강한 한 방이야. [火火火] 태양 붕괴, [氷氷氷] 빙하 성역, [雷雷雷] 천둥 군집.', '섞는 조합도 잊지 마라. [火火氷] 증기 폭쇄, [雷雷火] 백열 벼락, [火氷雷] 삼원소 룬 붕괴 — 셋 다 다르게 터진다.', '갈래 룬은 같은 갈래 원소만 섞는 게 아니다. 爆·獄은 氷·雷와도, 盾·聖은 火·雷와도, 印·連은 火·氷과도 섞여 <b>교차 조합 15종</b>으로 터진다. [氷氷爆] 서리 파쇄 지뢰 · [雷雷盾] 뇌전 요격 결계 · [氷印連] 만년설 연쇄 각인 같은 것들이지.', '기억 슬롯에는 마지막 조합 하나만 남는다. 쿨이 돌면 룬을 다시 모으지 않고도 펼칠 수 있지.', '레시피북은 언제든 <b>B</b>로 펼 수 있다. 조합마다 어느 갈래(파괴·결계·각성)의 룬인지 표시가 붙어 있고, 잠긴 조합은 어느 전직이 여는지 적혀 있어.'].map(t => `<div style="margin:4px 0">· ${t}</div>`).join(''), btns: [{ t: '고맙습니다' }] }) });
   return dlg({ who, face: f, text: `룬은 <b>${s.job3 ? D.JOB3[s.job3].n : D.JOB2[s.job2 || ''] ? (s.job2 ? D.JOB2[s.job2].n : D.JOBS[s.job].n) : D.JOBS[s.job].n}</b>의 결을 따르고 있군. 새 룬을 배우려면 스킬 트리를 열게.`, btns });
 }
 // ---------- 왕도 대화: 7직업 전당 · 중앙 왕성 · 여관 · 상점 ----------
@@ -41324,15 +42117,19 @@ function runUnlocked(c) {
   return !!(s.job4 && D.JOB4[s.job4] && s.job3 && D.JOB4[s.job4].from === s.job3);
 }
 const RUN_NEED = { 1: { ember: '각인술사', ward: '결계술사', awake: '각성술사' }, 2: { ember: '화염각인사', ward: '서리서기관', awake: '문양직조사' }, 3: { ember: '천벌 서기관', ward: '영원결계사', awake: '만상각인사' }, 4: { ember: '창세의 룬마스터', ward: '절대영도의 현자', awake: '태초의 룬체' } };
+// 레시피북 갈래 표시 — 어느 갈래의 룬을 섞는 조합인지 한눈에
+const RUN_ROUTE_N = { ember: '파괴', ward: '결계', awake: '각성', base: '기본' };
+const RUN_ROUTE_C = { ember: '#ff8a5a', ward: '#8fd8ff', awake: '#9dffd8', base: '#c8a8ff' };
 function runBookHTML() {
   const s = G.save || {}, Q = Array.isArray(G.p && G.p.runQ) ? G.p.runQ : [];
   let h = '<div class="rbook">';
   h += '<div class="rbslots"><b>지금 장전</b><span class="rq">' + [0, 1, 2].map(i => Q[i] ? '<i class="rg" title="' + D.RUN_RUNE[Q[i]].n + '" style="--c:' + D.RUN_RUNE[Q[i]].c + '"><img src="' + icon(D.RUN_RUNE[Q[i]].sk) + '" alt=""></i>' : '<i class="rg vac">·</i>').join('') + '</span><span class="rbmem">기억 ' + (s.runMem && D.RUN_C[s.runMem.c] ? '<b>' + D.RUN_C[s.runMem.c].n + '</b>' : '없음') + '</span></div>';
-  const tiers = [[0, '0차 · 기본 3룬 조합 10종'], [1, '1차 · 갈래 해금'], [2, '2차 · 서기관'], [3, '3차 · 극의 룬'], [4, '4차 · 신의 룬']];
+  const tiers = [[0, '0차 · 기본 3룬 조합'], [1, '1차 · 갈래 해금'], [2, '2차 · 서기관'], [3, '3차 · 극의 룬'], [4, '4차 · 신의 룬']];
   for (const [tier, label] of tiers) {
     const list = D.RUN_C_ORDER.filter(id => D.RUN_C[id].tier === tier && D.RUN_C[id].runes.length);
     if (!list.length) continue;
-    h += '<div class="rbtier"><b>' + label + '</b><div class="rbgrid">';
+    const okN = list.filter(id => runUnlocked(D.RUN_C[id])).length;
+    h += '<div class="rbtier"><b>' + label + ' ' + list.length + '종<span class="rt">해금 ' + okN + '/' + list.length + '</span></b><div class="rbgrid">';
     for (const id of list) {
       const c = D.RUN_C[id], ok = runUnlocked(c);
       const need = tier ? (RUN_NEED[tier] || {})[c.route] || '' : '';
@@ -41340,7 +42137,7 @@ function runBookHTML() {
       const stat = P ? '피해 ' + Math.round(P.dmg) + ' · ' + Math.round(P.cost) + ' 마나 · ' + P.cd.toFixed(1) + '초' : '';
       h += '<button type="button" class="rrow' + (ok ? '' : ' lock') + '"' + (ok ? ' data-rins="' + id + '"' : ' disabled') + '>' +
         '<span class="rrg">' + runRuneGlyphs(c.runes) + '</span>' +
-        '<span class="rn"><b>' + c.n + '</b><em>' + (ok ? stat : '🔒 ' + need + ' 해금') + '</em></span></button>';
+        '<span class="rn"><b>' + c.n + (tier ? '<i class="rr" style="--rc:' + (RUN_ROUTE_C[c.route] || '#8a7fb0') + '">' + (RUN_ROUTE_N[c.route] || '') + '</i>' : '') + '</b><em>' + (ok ? stat : '🔒 ' + need + ' 해금') + '</em></span></button>';
     }
     h += '</div></div>';
   }
