@@ -40934,7 +40934,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         try {
           // 장전 큐: q = ['fire','ice'] 같은 배열이면 머리 위 슬롯에 보여요
           GM.runResetQ();
-          if (cfg.q) cfg.q.forEach(function (r) { G.p.runQ.push(r); });
           G.cds = {}; G.p.mp = cfg.mp != null ? cfg.mp : GM.maxMP();
           if (cfg.combo && D.RUN_C[cfg.combo]) {
             var aim = { x: cfg.aimx == null ? 1 : cfg.aimx, y: cfg.aimy == null ? 0 : cfg.aimy, k: cfg.k == null ? 0.85 : cfg.k };
@@ -40946,6 +40945,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           var n = cfg.steps == null ? 22 : cfg.steps;
           for (var i = 0; i < n; i++) GM.update(1 / 60);
           if (cfg.steps2) for (var i2 = 0; i2 < cfg.steps2; i2++) { GM.update(1 / 60); }
+          // 장전 큐는 마지막에 — 조합을 쏜 뒤 두 칸이 차 있는 모습
+          GM.runResetQ();
+          if (cfg.q) cfg.q.forEach(function (r) { G.p.runQ.push(r); });
           G.cam.x = G.p.x + (cfg.camx || 0); G.cam.y = G.p.y + (cfg.camy || 0);
           // 카메라를 목표 자리로 확실히 붙여요(정지 프레임은 dt 0이라 lerp가 멈춰요)
           try { for (var ci = 0; ci < 40; ci++) R.RD.draw(G, 0.35); } catch (e2) {}
