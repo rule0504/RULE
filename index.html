@@ -11654,10 +11654,7 @@ function railBeam(x0, y0, ax, ay, len, o) {
   o = o || {};
   const hot = o.hot ? 1 : 0, w = o.w || (hot ? 5.4 : 3.6), life = o.life || (hot ? 0.3 : 0.22);
   const x1 = x0 + ax * len, y1 = y0 + ay * len;
-  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.15, col: hot ? '#7fe4ff' : '#38c8ff', w: w * 2.4, tint: 1 });   // 네온 시안 외곽
-  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.0, col: '#bfeaff', w: w * 1.25, tint: 1 });                      // 청백 몸통
-  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0.01, life: life * 0.72, col: '#eafcff', w: w * 0.55, tint: 1 });                 // 밝은 심
-  G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0, life, w: w * 0.34, cur: 0, al: 1, col: '#ffffff' });             // 순백 중심선
+  G.beams.push({ k: 'rbeam', x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.15, w, hot });   // 어두운 테두리 + 시안 5중 코어
   for (let k = 0; k < (o.arcs == null ? (hot ? 4 : 2) : o.arcs); k++) {
     const pts = [];
     for (let i = 0; i <= 10; i++) { const f = i / 10; pts.push([x0 + ax * len * f + (rnd() - 0.5) * (hot ? 15 : 9), y0 + ay * len * f + (rnd() - 0.5) * (hot ? 15 : 9)]); }
@@ -34204,7 +34201,9 @@ function drawRailCoil(b) {
     const grow = 0.55 + 0.75 * Math.min(1, age / (b.life * 0.5));
     const rr = R0 * grow * (1 - f * 0.18);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-    ctx.globalAlpha = e * 0.35; ctx.strokeStyle = hot ? '#7fe4ff' : '#38c8ff'; ctx.lineWidth = 3.4 + hot;
+    ctx.globalAlpha = e * 0.5; ctx.strokeStyle = '#07253a'; ctx.lineWidth = 4.6 + hot;
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.5, rr, 0, 0, 6.283); ctx.stroke();   // 어두운 테두리
+    ctx.globalAlpha = e * 0.4; ctx.strokeStyle = hot ? '#7fe4ff' : '#38c8ff'; ctx.lineWidth = 3.4 + hot;
     ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.56, rr * 1.1, 0, 0, 6.283); ctx.stroke();
     ctx.globalAlpha = e * 0.95; ctx.strokeStyle = hot ? '#d8f7ff' : '#8fe8ff'; ctx.lineWidth = 2.0 + (hot ? 0.8 : 0);
     ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.5, rr, 0, 0, 6.283); ctx.stroke();
@@ -34223,6 +34222,39 @@ function drawRailCoil(b) {
       ctx.fillRect(cx - Math.sin(a) * off - 0.6, cy + Math.cos(a) * off - 0.6, 1.2, 1.2);
     }
   }
+  ctx.globalAlpha = 1;
+}
+// ⚡ 레일 빔: 밝은 바닥에서도 또렷한 5중 코어(어두운 테리 → 진청 → 네온 시안 → 청백 → 순백)
+function drawRailBeam(b) {
+  const age = b.t - (b.delay || 0); if (age < 0) return;
+  const k = Math.min(1, age / b.life), e = 1 - k * k;
+  const X0 = q(b.x0 - camX), Y0 = q(b.y0 - camY), X1 = q(b.x1 - camX), Y1 = q(b.y1 - camY);
+  const L = Math.hypot(X1 - X0, Y1 - Y0); if (!(L > 1)) return;
+  const ux = (X1 - X0) / L, uy = (Y1 - Y0) / L, w = b.w || 5, hot = b.hot;
+  const grow = Math.min(1, 0.35 + age / Math.max(0.001, b.life * 0.4) * 0.65);   // 총구에서 끝으로 촤악 뗐다
+  const steps = 12, head = Math.min(1, grow);
+  const prof = f => Math.max(0.18, (1 - f * 0.62)) * (0.45 + grow * 0.55);
+  const layer = (mul, pad, col, al) => {
+    ctx.globalAlpha = Math.min(1, e * al); ctx.strokeStyle = col; ctx.lineCap = 'round';
+    for (let i = 0; i < steps; i++) {
+      const f0 = i / steps * head, f1 = (i + 1) / steps * head, fm = (f0 + f1) * 0.5;
+      ctx.lineWidth = Math.max(0.7, (w * mul + pad) * prof(fm));
+      ctx.beginPath(); ctx.moveTo(X0 + ux * L * f0, Y0 + uy * L * f0); ctx.lineTo(X0 + ux * L * f1, Y0 + uy * L * f1); ctx.stroke();
+    }
+  };
+  layer(2.35, 1.6, '#07253a', 0.45);                                          // 어두운 테두리(대바 대기)
+  layer(1.75, 0.4, hot ? '#2aa8e0' : '#1a8cc8', 0.72);                       // 진청 몸통
+  layer(1.05, 0, hot ? '#7fe4ff' : '#4fd2ff', 0.92);                         // 네온 시안
+  layer(0.55, 0, '#d8f7ff', 1);                                               // 청백 심
+  layer(0.2, 0, '#ffffff', 1);                                                // 순백 중심
+  ctx.lineCap = 'butt';
+  // 빔을 타고 흐르는 빛 알걊이
+  for (let i = 0; i < (hot ? 5 : 3); i++) {
+    const f = ((b.t * 3.4 + i / (hot ? 5 : 3)) % 1) * head, px = X0 + ux * L * f, py = Y0 + uy * L * f;
+    FXQ.star(px, py, Math.max(2.2, w * 0.5), { a: e * 0.8 * (1 - f * 0.5), c1: '#ffffff', c2: '#7fe4ff', n: 4, rot: b.t * 8 + i });
+  }
+  // 착탄 직전 끝점 섬광
+  if (grow > 0.85) FXQ.star(X1, Y1, Math.max(4, w * (hot ? 1.5 : 1.1)), { a: e * 0.9, c1: '#ffffff', c2: '#4fd2ff', n: 6, rot: b.t * 5 });
   ctx.globalAlpha = 1;
 }
 function drawFlashSlash(b) {
@@ -34491,6 +34523,7 @@ function drawBeam(b) {
   if (b.k === 'chunji') return drawChunji(b);
   if (b.k === 'fslash') return drawFlashSlash(b);
   if (b.k === 'coil') return drawRailCoil(b);
+  if (b.k === 'rbeam') return drawRailBeam(b);
   if (b.k === 'curtain') return drawCurtain(b);
   if (FXM.beamHi(b)) return;
   const k = b.t / b.life, e = 1 - k, w = b.w || 7;
@@ -34608,7 +34641,9 @@ function railShotBody(x, y, a, s, t) {
   ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
   // 탄두: 길고 날카로운 레일 슬러그(외곽 청람 → 몸통 시안 → 백색 심)
   const Ls = hot ? 14 : 11, Ws = hot ? 3.1 : 2.4;
-  ctx.globalAlpha = 0.35 + hot * 0.15; ctx.fillStyle = hot ? '#3a9ac8' : '#2a7aa8';
+  ctx.globalAlpha = 0.55; ctx.fillStyle = '#07253a';   // 어두운 테두리(밝은 바닥에서도 탄두가 또렷하게)
+  ctx.beginPath(); ctx.moveTo(-Ls * 0.72, -Ws * 1.78); ctx.lineTo(Ls + 1.4, 0); ctx.lineTo(-Ls * 0.72, Ws * 1.78); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.42 + hot * 0.15; ctx.fillStyle = hot ? '#3a9ac8' : '#2578a8';
   ctx.beginPath(); ctx.moveTo(-Ls * 0.6, -Ws * 1.5); ctx.lineTo(Ls, 0); ctx.lineTo(-Ls * 0.6, Ws * 1.5); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 0.9; ctx.fillStyle = hot ? '#bfeaff' : '#7fd0ff';
   ctx.beginPath(); ctx.moveTo(-Ls * 0.55, -Ws); ctx.lineTo(Ls * 0.95, 0); ctx.lineTo(-Ls * 0.55, Ws); ctx.closePath(); ctx.fill();
