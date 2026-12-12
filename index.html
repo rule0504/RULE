@@ -35844,393 +35844,390 @@ const RUN_XD = {
   // ── 2차 폭발·파편 같은 짧은 잔향 ──
   xice(X, Y, R, t, T, a) {   // 얼음 파편 폭발
     const k = Math.min(1, t / 0.16), s = Math.min(1, t / Math.max(0.12, T * 0.7));
-    FXQ.ring(X, Y, R * (0.5 + 0.7 * k), R * (0.28 + 0.4 * k), '#eaf6ff', 1.8, a * 0.8);
-    FXQ.ring(X, Y - 3, R * 0.44, R * 0.26, '#ffffff', 0.8, a * 0.55);
-    ctx.globalAlpha = a * 0.35; FXQ.glow(X, Y - 6, R * 1.1, '#7fd0ff', a * 0.6);
-    for (let i = 0; i < 9; i++) {
-      const a2 = i * 0.698 + 0.3, rr = R * (0.35 + s * 0.9);
-      FXQ.shard(X + Math.cos(a2) * rr, Y - 6 + Math.sin(a2) * rr * 0.6 - s * 5, a2 + 1.4, R * 0.5 * (1 - s * 0.3), Math.max(1.6, R * 0.1), i % 2 ? '#ffffff' : '#bfeaff', a * (0.9 - s * 0.5));
+    ctx.globalAlpha = a * 0.4; FXQ.glow(X, Y - 6, R * 0.95, '#5ab8f0', a * 0.55);
+    FXQ.ring(X, Y, R * (0.45 + 0.6 * k), R * (0.26 + 0.34 * k), '#9fe0ff', 1.8, a * 0.8);
+    FXQ.ring(X, Y - 2, R * 0.34, R * 0.2, '#ffffff', 0.8, a * 0.6);
+    for (let i = 0; i < 8; i++) {
+      const a2 = i * 0.785 + 0.3, rr = R * (0.3 + s * 0.75);
+      FXQ.shard(X + Math.cos(a2) * rr, Y - 5 + Math.sin(a2) * rr * 0.6 - s * 4, a2 + 1.4, R * 0.44 * (1 - s * 0.3), Math.max(1.4, R * 0.09), i % 2 ? '#ffffff' : '#9fe0ff', a * (0.9 - s * 0.5));
     }
-    FXQ.star(X, Y - 8, R * 0.45 * (0.6 + k * 0.5), { a: a * (0.9 - s * 0.4), c1: '#ffffff', c2: '#bfeaff', n: 8, rot: t * 4 });
+    FXQ.star(X, Y - 8, R * 0.34 * (0.6 + k * 0.5), { a: a * (0.9 - s * 0.4), c1: '#ffffff', c2: '#9fe0ff', n: 6, rot: t * 4 });
   },
   xfire(X, Y, R, t, T, a) {   // 화염 폭발
     const k = Math.min(1, t / 0.18), s = Math.min(1, t / Math.max(0.12, T * 0.75));
-    ctx.globalAlpha = a * 0.45; FXQ.glow(X, Y - 8, R * (0.9 + s * 0.5), '#ff8a2a', a * 0.7);
-    FXQ.ring(X, Y, R * (0.55 + 0.75 * k), R * (0.3 + 0.42 * k), '#ffd166', 2, a * 0.85);
-    FXQ.ring(X, Y - 4, R * 0.5, R * 0.28, '#ffffff', 0.9, a * 0.6);
-    for (let i = 0; i < 10; i++) {
-      const a2 = i * 0.628 + t * 2.4, rr = R * (0.3 + s * 0.8);
-      FXQ.petal(X + Math.cos(a2) * rr, Y - 8 + Math.sin(a2) * rr * 0.55 - s * 10, a2, R * (0.34 - s * 0.14), i % 2 ? '#ff8a2a' : '#ffd166', a * (0.85 - s * 0.5));
+    ctx.globalAlpha = a * 0.55; FXQ.glow(X, Y - 8, R * (0.8 + s * 0.4), '#ff6a1a', a * 0.7);
+    FXQ.ring(X, Y, R * (0.45 + 0.6 * k), R * (0.26 + 0.34 * k), '#ffb347', 2, a * 0.85);
+    FXQ.ring(X, Y - 3, R * 0.3, R * 0.17, '#ffffff', 0.9, a * 0.65);
+    for (let i = 0; i < 9; i++) {
+      const a2 = i * 0.698 + t * 2.6, rr = R * (0.25 + s * 0.6);
+      FXQ.petal(X + Math.cos(a2) * rr, Y - 8 + Math.sin(a2) * rr * 0.55 - s * 8, a2, R * (0.3 - s * 0.12), i % 2 ? '#ff7a2a' : '#ffd166', a * (0.85 - s * 0.5));
     }
-    FXQ.star(X, Y - 10, R * 0.4 * (0.6 + k), { a: a * (0.9 - s * 0.4), c1: '#fff2c0', c2: '#ff8a2a', n: 8, rot: t * 5 });
-    ctx.globalAlpha = a * (0.7 - s * 0.5); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, Y - 12, 2, 10);
+    FXQ.star(X, Y - 10, R * 0.3 * (0.6 + k), { a: a * (0.9 - s * 0.4), c1: '#fff2c0', c2: '#ff7a2a', n: 6, rot: t * 5 });
+    ctx.globalAlpha = a * (0.85 - s * 0.6); ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 1, Y - 13, 2, 9);
   },
   xbolt(X, Y, R, t, T, a) {   // 번개 낙하·스파크 폭발
     const k = Math.min(1, t / 0.1), s = Math.min(1, t / Math.max(0.12, T * 0.8));
-    FXQ.crack(X, Y, R * 0.85, 5, 7, '#c8a8ff', a * 0.55, 0.5);
-    FXQ.bolt(X + (FXQ.hs(3, 7) - 0.5) * R * 0.3, Y - 170, X, Y - 2, 3, 7, '#c8a8ff', a * (1 - s * 0.6), 2.6, 13);
-    FXQ.ring(X, Y, R * (0.5 + 0.7 * k), R * (0.28 + 0.4 * k), '#e0c8ff', 1.8, a * 0.8);
-    FXQ.ring(X, Y - 3, R * 0.42, R * 0.24, '#ffffff', 0.8, a * 0.55);
-    for (let i = 0; i < 7; i++) { const a2 = i * 0.897 + 0.4; FXQ.spark(X, Y - 8, a2, R * (0.9 - s * 0.3), 2, i % 2 ? '#ffffff' : '#e0c8ff', a * (0.8 - s * 0.45)); }
-    FXQ.star(X, Y - 10, R * 0.4, { a: a * (0.9 - s * 0.4), c1: '#ffffff', c2: '#c8a8ff', n: 8, rot: t * 6 });
+    FXQ.crack(X, Y, R * 0.8, 5, 6, '#b48ae8', a * 0.6, 0.5);
+    FXQ.bolt(X + (FXQ.hs(3, 7) - 0.5) * R * 0.25, Y - 140, X, Y - 2, 3, 7, '#b48ae8', a * (1 - s * 0.6), 2.4, 11);
+    FXQ.ring(X, Y, R * (0.42 + 0.55 * k), R * (0.24 + 0.32 * k), '#c8a8ff', 1.7, a * 0.8);
+    FXQ.ring(X, Y - 2, R * 0.28, R * 0.16, '#ffffff', 0.8, a * 0.6);
+    for (let i = 0; i < 6; i++) { const a2 = i * 0.897 + 0.4; FXQ.spark(X, Y - 8, a2, R * (0.7 - s * 0.25), 1.8, i % 2 ? '#ffffff' : '#d8c8ff', a * (0.8 - s * 0.45)); }
+    FXQ.star(X, Y - 10, R * 0.28, { a: a * (0.9 - s * 0.4), c1: '#ffffff', c2: '#a884ff', n: 6, rot: t * 6 });
   },
   xlava(X, Y, R, t, T, a) {   // 용암 분출
     const k = Math.min(1, t / 0.22), s = Math.min(1, t / Math.max(0.16, T * 0.7));
-    FXQ.crack(X, Y, R * 0.95, 13, 9, '#ff7a2a', a * 0.7, 0.5);
-    ctx.globalAlpha = a * 0.4; FXQ.glow(X, Y - 6, R * (0.8 + s * 0.4), '#ff5a2a', a * 0.6);
-    runPillar(X, Y, (50 + R * 1.4) * k * (1 - s * 0.35), Math.max(3, R * 0.34), '#ff8a3a', a * (0.85 - s * 0.3));
-    FXQ.ring(X, Y, R * (0.55 + 0.6 * k), R * (0.3 + 0.34 * k), '#ffb347', 1.6, a * 0.8);
-    for (let i = 0; i < 8; i++) {
-      const a2 = i * 0.785 + t * 3, ph = Math.min(1, Math.max(0, t / 0.5));
-      FXQ.petal(X + Math.cos(a2) * R * 0.55, Y - 10 - ph * (18 + (i % 3) * 10), a2, R * (0.3 - ph * 0.12), i % 2 ? '#ffd166' : '#ff7a2a', a * (0.85 - ph * 0.4));
+    FXQ.crack(X, Y, R * 0.85, 13, 8, '#ff6a2a', a * 0.75, 0.5);
+    ctx.globalAlpha = a * 0.5; FXQ.glow(X, Y - 6, R * (0.7 + s * 0.35), '#ff4a1a', a * 0.6);
+    runPillar(X, Y, (40 + R * 1.0) * k * (1 - s * 0.35), Math.max(2.5, R * 0.3), '#ff7a2a', a * (0.85 - s * 0.3));
+    FXQ.ring(X, Y, R * (0.45 + 0.5 * k), R * (0.26 + 0.28 * k), '#ffb347', 1.5, a * 0.8);
+    for (let i = 0; i < 7; i++) {
+      const a2 = i * 0.897 + t * 3, ph = Math.min(1, Math.max(0, t / 0.5));
+      FXQ.petal(X + Math.cos(a2) * R * 0.45, Y - 8 - ph * (14 + (i % 3) * 8), a2, R * (0.24 - ph * 0.1), i % 2 ? '#ffd166' : '#ff6a2a', a * (0.85 - ph * 0.4));
     }
-    FXQ.star(X, Y - 8, R * 0.34, { a: a * 0.8, c1: '#fff2c0', c2: '#ff5a2a', n: 6, rot: t * 3 });
+    FXQ.star(X, Y - 8, R * 0.24, { a: a * 0.8, c1: '#fff2c0', c2: '#ff4a1a', n: 6, rot: t * 3 });
   },
   xjudge(X, Y, R, t, T, a) {   // 천벌·심판의 내리꽂힘
     const k = Math.min(1, t / 0.12), s = Math.min(1, t / Math.max(0.12, T * 0.8));
-    FXQ.crack(X, Y, R * 0.9, 19, 8, '#ffe9a0', a * 0.6, 0.5);
-    FXQ.ring(X, Y, R * 0.9 * k, R * 0.5 * k, '#fff2b0', 2, a * 0.85);
-    FXQ.ring(X, Y - 4, R * 0.55 * k, R * 0.3 * k, '#ffffff', 0.9, a * 0.6);
-    FXQ.ticks(X, Y, R * 0.95 * k, R * 0.53 * k, 12, t * 0.8, 4, '#ffe9a0', a * 0.55, 0.9);
-    runPillar(X, Y, (90 + R) * (1 - s * 0.3), Math.max(3, R * 0.3), '#ffe9a0', a * (0.6 - s * 0.3));
-    FXQ.bolt(X, Y - 150, X, Y - 2, 4, 6, '#fff2b0', a * (0.7 - s * 0.5), 2, 10);
-    FXQ.star(X, Y - 8, R * 0.55, { a: a * (0.95 - s * 0.4), c1: '#ffffff', c2: '#ffe9a0', n: 8, rot: t * 4 });
-    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + 0.3; FXQ.shard(X + Math.cos(a2) * R * 0.7, Y - 10 + Math.sin(a2) * R * 0.36, a2, R * 0.45, 3, i % 2 ? '#fff2b0' : '#ffffff', a * (0.8 - s * 0.4)); }
+    FXQ.crack(X, Y, R * 0.8, 19, 7, '#ffe08a', a * 0.65, 0.5);
+    FXQ.ring(X, Y, R * 0.74 * k, R * 0.42 * k, '#fff2b0', 2, a * 0.85);
+    FXQ.ring(X, Y - 3, R * 0.44 * k, R * 0.25 * k, '#ffffff', 0.9, a * 0.65);
+    FXQ.ticks(X, Y, R * 0.8 * k, R * 0.45 * k, 12, t * 0.8, 3, '#ffe9a0', a * 0.55, 0.9);
+    runPillar(X, Y, (60 + R * 0.7) * (1 - s * 0.3), Math.max(2.4, R * 0.24), '#ffe08a', a * (0.65 - s * 0.3));
+    FXQ.bolt(X, Y - 120, X, Y - 2, 4, 6, '#fff2b0', a * (0.75 - s * 0.5), 1.8, 9);
+    FXQ.star(X, Y - 8, R * 0.4, { a: a * (0.95 - s * 0.4), c1: '#ffffff', c2: '#ffe08a', n: 6, rot: t * 4 });
+    for (let i = 0; i < 5; i++) { const a2 = i * 1.257 + 0.3; FXQ.shard(X + Math.cos(a2) * R * 0.5, Y - 9 + Math.sin(a2) * R * 0.28, a2, R * 0.32, 2.4, i % 2 ? '#fff2b0' : '#ffffff', a * (0.8 - s * 0.4)); }
   },
   // ── 1루트 · 파괴 각인사 ──
   frostmine(X, Y, R, t, T, a) {   // [氷氷爆] 서리 파쇄 지뢰
     const k = Math.min(1, t / 0.3), sh = Math.max(0, Math.min(1, (t - 0.5) / 0.24));
-    FXQ.crack(X, Y, R * 1.0, 3, 14, '#9fe4ff', a * 0.85, 0.5);
-    ctx.globalAlpha = a * 0.32; FXQ.glow(X, Y - 6, R * (0.85 + sh * 0.45), '#7fd0ff', a * 0.55);
-    FXQ.ring(X, Y, R * (0.55 + 0.45 * k), R * (0.3 + 0.22 * k), '#eaf6ff', 2.4, a * 0.9);
-    FXQ.ring(X, Y - 3, R * (0.44 + 0.34 * k), R * (0.24 + 0.17 * k), '#ffffff', 0.9, a * 0.62);
-    FXQ.ticks(X, Y, R * (0.62 + 0.36 * k), R * (0.33 + 0.19 * k), 18, -t * 0.7, 5, '#bfeaff', a * 0.6, 0.9);
-    FXQ.runes(X, Y - 3, R * (0.5 + 0.3 * k), R * (0.27 + 0.16 * k), 10, t * 0.4, 21, '#ffffff', a * 0.6);
-    runSlab(X, Y - 12 - Math.sin(t * 5) * 2, Math.max(7, R * 0.2), t * 0.6, 'blast', '#bfeaff', a * 0.92);
-    runGlyph(X, Y - 12, R * 0.17, 'blast', '#ffffff', a * 0.9, 1.8);
-    runGlyph(X, Y - 12, R * 0.17, 'ice', '#7fd0ff', a * 0.65, 2.9);
-    for (let i = 0; i < 12; i++) {
-      const a2 = i * 0.523 + 0.26, rr = R * (0.48 + 0.4 * k) * (i % 3 ? 1 : 0.75);
-      FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.5 - R * 0.16 * k, a2 + 1.571, R * 0.34 * k * (i % 2 ? 1 : 0.72), Math.max(2, R * 0.055), i % 2 ? '#bfeaff' : '#eaf6ff', a * 0.85);
+    FXQ.crack(X, Y, R * 0.9, 3, 12, '#8fd4ff', a * 0.9, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 8, R * (0.6 + sh * 0.5), '#4fb0e8', a * 0.6);
+    ctx.globalAlpha = a * 0.16; ctx.fillStyle = '#0d2740';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * 0.9 * k, R * 0.5 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, R * (0.5 + 0.4 * k), R * (0.28 + 0.22 * k), '#7fd0ff', 2.4, a * 0.95);
+    FXQ.ring(X, Y - 2, R * (0.4 + 0.3 * k), R * (0.22 + 0.17 * k), '#ffffff', 0.9, a * 0.66);
+    FXQ.ticks(X, Y, R * (0.56 + 0.34 * k), R * (0.31 + 0.19 * k), 18, -t * 0.7, 4, '#bfeaff', a * 0.6, 0.9);
+    FXQ.runes(X, Y - 2, R * (0.44 + 0.28 * k), R * (0.24 + 0.15 * k), 10, t * 0.4, 21, '#eaf6ff', a * 0.55);
+    // 지뢰 본체: 작은 룬 석판 + 爆 각인
+    runSlab(X, Y - 12 - Math.sin(t * 5) * 2, Math.max(5, R * 0.11), t * 0.6, 'blast', '#bfeaff', a * 0.95);
+    runGlyph(X, Y - 12, R * 0.075, 'blast', '#ffffff', a * 0.95, 1.4);
+    runGlyph(X, Y - 12, R * 0.075, 'ice', '#7fd0ff', a * 0.7, 2);
+    // 얼음 가시: 땅에서 솟은 짧은 결정
+    for (let i = 0; i < 14; i++) {
+      const a2 = i * 0.449 + 0.22, rr = R * (0.42 + 0.42 * k) * (i % 3 ? 1 : 0.78);
+      FXQ.shard(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.5 - R * 0.07 * k, a2 + 1.571, R * 0.2 * k * (i % 2 ? 1 : 0.72), Math.max(1.8, R * 0.04), i % 2 ? '#8fd4ff' : '#eaf6ff', a * 0.9);
     }
-    if (t > 0.5) {
-      FXQ.ripple(X, Y, R * 0.3, R * (0.62 + sh * 0.85), '#eaf6ff', a * (1 - sh * 0.5), 0.55, '#ffffff');
-      for (let i = 0; i < 16; i++) { const a2 = i * 0.393 + 0.2, rr = R * (0.35 + sh * 0.95); FXQ.shard(X + Math.cos(a2) * rr, Y - 8 + Math.sin(a2) * rr * 0.5 - sh * 6, a2 + 1.2, R * 0.28 * (1 - sh * 0.4), Math.max(2, R * 0.055), i % 3 ? '#ffffff' : '#bfeaff', a * (1 - sh * 0.55)); }
-      FXQ.star(X, Y - 12, R * (0.3 + sh * 0.42), { a: a * (1 - sh * 0.5), c1: '#ffffff', c2: '#bfeaff', n: 12, rot: t * 3 });
+    ctx.globalAlpha = a * 0.8; ctx.fillStyle = '#ffffff'; ctx.fillRect(X - 0.8, Y - 26, 1.6, 12);
+    if (t > 0.5) {   // 파쇄: 백색 파동 + 사방 파편
+      FXQ.ripple(X, Y, R * 0.24, R * (0.5 + sh * 0.8), '#cfeaff', a * (1 - sh * 0.5), 0.55, '#ffffff');
+      for (let i = 0; i < 18; i++) { const a2 = i * 0.349 + 0.2, rr = R * (0.28 + sh * 0.85); FXQ.shard(X + Math.cos(a2) * rr, Y - 8 + Math.sin(a2) * rr * 0.5 - sh * 5, a2 + 1.2, R * 0.17 * (1 - sh * 0.35), Math.max(1.8, R * 0.04), i % 3 ? '#ffffff' : '#9fe0ff', a * (1 - sh * 0.5)); }
+      FXQ.star(X, Y - 12, R * (0.2 + sh * 0.3), { a: a * (1 - sh * 0.5), c1: '#ffffff', c2: '#bfeaff', n: 8, rot: t * 3 });
     }
   },
   shockburst(X, Y, R, t, T, a) {   // [雷雷爆] 초고압 전류 폭쇄
     const k = Math.min(1, t / 0.26);
-    FXQ.crack(X, Y, R * 0.95, 27, 11, '#c8a8ff', a * 0.65, 0.5);
-    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 8, R * 0.95 * k, '#9b6ae8', a * 0.5);
-    FXQ.ring(X, Y, R * (0.5 + 0.5 * k), R * (0.28 + 0.26 * k), '#e0c8ff', 2.2, a * 0.88);
-    FXQ.ring(X, Y - 4, R * 0.46 * k, R * 0.25 * k, '#ffffff', 0.9, a * 0.6);
-    FXQ.ticks(X, Y, R * 0.92 * k, R * 0.5 * k, 22, t * 0.9, 5, '#c8a8ff', a * 0.6, 0.9);
-    for (let i = 0; i < 3; i++) FXQ.spiral(X, Y - 4, R * 0.16, R * (0.72 + i * 0.1) * k, 1.5, t * (2.2 - i * 0.5) * (i % 2 ? -1 : 1), i === 1 ? '#ffffff' : '#c8a8ff', a * 0.5, 1.1);
-    runSlab(X, Y - 14 - Math.sin(t * 6) * 2, Math.max(7, R * 0.19), -t * 0.8, 'blast', '#e0c8ff', a * 0.9);
-    runGlyph(X, Y - 14, R * 0.16, 'blast', '#ffffff', a * 0.95, 1.8);
+    FXQ.crack(X, Y, R * 0.9, 27, 11, '#b48ae8', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 10, R * 0.7 * k, '#7a4fd0', a * 0.55);
+    ctx.globalAlpha = a * 0.18; ctx.fillStyle = '#1a1030';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * 0.86 * k, R * 0.48 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, R * (0.5 + 0.4 * k), R * (0.28 + 0.22 * k), '#b48ae8', 2.2, a * 0.92);
+    FXQ.ring(X, Y - 2, R * 0.4 * k, R * 0.22 * k, '#ffffff', 0.9, a * 0.62);
+    FXQ.ticks(X, Y, R * 0.86 * k, R * 0.48 * k, 22, t * 0.9, 4, '#d8c8ff', a * 0.6, 0.9);
+    for (let i = 0; i < 2; i++) FXQ.spiral(X, Y - 4, R * 0.14, R * (0.6 + i * 0.12) * k, 1.4, t * (2.2 - i * 0.6) * (i % 2 ? -1 : 1), i ? '#ffffff' : '#b48ae8', a * 0.5, 1);
+    runSlab(X, Y - 14 - Math.sin(t * 6) * 2, Math.max(5, R * 0.1), -t * 0.8, 'blast', '#d8c8ff', a * 0.92);
+    runGlyph(X, Y - 14, R * 0.07, 'blast', '#ffffff', a * 0.95, 1.4);
     // 고압 스파크 기둥 3개가 번갈아 내리꽂혀요
     for (let i = 0; i < 3; i++) {
       const st = 0.16 + i * 0.2, ph = Math.max(0, Math.min(1, (t - st) / 0.4));
       if (ph <= 0) continue;
-      const a2 = i * 2.094 + 0.7, rr = R * (0.22 + i * 0.24);
+      const a2 = i * 2.094 + 0.7, rr = R * (0.22 + i * 0.22);
       const bx = X + Math.cos(a2) * rr, by = Y + Math.sin(a2) * rr * 0.6;
-      FXQ.bolt(bx + (i - 1) * 3, by - 210, bx, by, i + 2, 8, '#c8a8ff', a * ph * 0.85, 2.6, 12);
-      FXQ.bolt(bx + 2, by - 210, bx, by, i + 9, 7, '#ffffff', a * ph * 0.5, 1.2, 9);
-      FXQ.ring(bx, by, R * 0.34 * ph, R * 0.19 * ph, '#e0c8ff', 1.6, a * ph * 0.8);
-      FXQ.star(bx, by - 4, R * 0.25 * ph, { a: a * ph * 0.9, c1: '#ffffff', c2: '#c8a8ff', n: 6, rot: t * 6 + i });
+      FXQ.bolt(bx + (i - 1) * 2, by - 170, bx, by, i + 2, 8, '#b48ae8', a * ph * 0.9, 2.4, 11);
+      FXQ.bolt(bx + 2, by - 170, bx, by, i + 9, 7, '#ffffff', a * ph * 0.5, 1, 8);
+      FXQ.ring(bx, by, R * 0.26 * ph, R * 0.15 * ph, '#d8c8ff', 1.6, a * ph * 0.85);
+      FXQ.star(bx, by - 4, R * 0.18 * ph, { a: a * ph * 0.9, c1: '#ffffff', c2: '#b48ae8', n: 6, rot: t * 6 + i });
     }
-    for (let i = 0; i < 14; i++) { const a2 = i * 0.449 - t * 1.4, rr = R * 0.85; FXQ.spark(X + Math.cos(a2) * rr, Y - 10 + Math.sin(a2) * rr * 0.5, a2 + 1.57, 13, 2, i % 2 ? '#ffffff' : '#e0c8ff', a * 0.65); }
-    FXQ.star(X, Y - 14, R * 0.3, { a, c1: '#ffffff', c2: '#c8a8ff', n: 10, rot: t * 5 });
+    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 - t * 1.4, rr = R * 0.8; FXQ.spark(X + Math.cos(a2) * rr, Y - 10 + Math.sin(a2) * rr * 0.5, a2 + 1.57, 11, 1.8, i % 2 ? '#ffffff' : '#d8c8ff', a * 0.6); }
+    FXQ.star(X, Y - 14, R * 0.2, { a, c1: '#ffffff', c2: '#b48ae8', n: 8, rot: t * 5 });
   },
   heatburst(X, Y, R, t, T, a) {   // [火氷爆] 열충격 대파열 — 적·청 이중 룬진
     const k = Math.min(1, t / 0.28), duo = Math.max(0, Math.min(1, (t - 0.46) / 0.28));
-    FXQ.crack(X, Y, R * 1.0, 33, 12, '#ffd0d8', a * 0.7, 0.5);
-    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 8, R * (0.8 + duo * 0.5), duo > 0 ? '#ffffff' : '#ff9a7a', a * 0.55);
-    for (let i = 0; i < 3; i++) FXQ.ring(X, Y, R * (0.44 + i * 0.2) * k, R * (0.24 + i * 0.11) * k, i === 1 ? '#ffffff' : '#ffd0d8', 1.6, a * (0.8 - i * 0.15));
+    FXQ.crack(X, Y, R * 0.92, 33, 12, '#ffb0b8', a * 0.72, 0.5);
+    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 8, R * (0.6 + duo * 0.45), duo > 0 ? '#ffffff' : '#ff9a7a', a * 0.55);
+    ctx.globalAlpha = a * 0.2; ctx.fillStyle = duo > 0 ? '#3a2a30' : '#2a1622';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * 0.82 * k, R * 0.46 * k, 0, 0, 6.283); ctx.fill();
     // 적열 룬진(시계) + 청빙 룬진(반시계)
-    FXQ.ring(X, Y - 2, R * 0.86 * k, R * 0.47 * k, '#ff6a4a', 2.2, a * 0.85);
-    FXQ.ticks(X, Y - 2, R * 0.86 * k, R * 0.47 * k, 20, t * 0.9, 5, '#ff8a2a', a * 0.6, 1);
-    FXQ.runes(X, Y - 2, R * 0.7 * k, R * 0.39 * k, 8, -t * 0.5, 7, '#ffb347', a * 0.6);
-    FXQ.ring(X, Y - 2, R * 0.62 * k, R * 0.34 * k, '#7fd0ff', 2, a * 0.8);
-    FXQ.ticks(X, Y - 2, R * 0.62 * k, R * 0.34 * k, 14, -t * 1.1, 4, '#bfeaff', a * 0.55, 0.9);
-    // 불꽃과 얼음편이 교차하며 떠올라요
-    runGlyph(X - R * 0.3, Y - 26, R * 0.18, 'fire', '#ffb347', a * 0.9, 2);
-    runGlyph(X + R * 0.3, Y - 26, R * 0.18, 'ice', '#bfeaff', a * 0.9, 2);
+    FXQ.ring(X, Y, R * 0.84 * k, R * 0.47 * k, '#ff6a3a', 2.2, a * 0.9);
+    FXQ.ticks(X, Y, R * 0.84 * k, R * 0.47 * k, 20, t * 0.9, 4, '#ff8a2a', a * 0.62, 1);
+    FXQ.runes(X, Y, R * 0.68 * k, R * 0.38 * k, 8, -t * 0.5, 7, '#ffb347', a * 0.6);
+    FXQ.ring(X, Y - 2, R * 0.56 * k, R * 0.31 * k, '#5fb8f0', 2, a * 0.85);
+    FXQ.ticks(X, Y - 2, R * 0.56 * k, R * 0.31 * k, 14, -t * 1.1, 3, '#bfeaff', a * 0.55, 0.9);
+    FXQ.ring(X, Y - 2, R * 0.3, R * 0.17, '#ffffff', 0.9, a * 0.6);
+    runGlyph(X - R * 0.24, Y - 24, R * 0.1, 'fire', '#ffb347', a * 0.95, 1.6);
+    runGlyph(X + R * 0.24, Y - 24, R * 0.1, 'ice', '#bfeaff', a * 0.95, 1.6);
     for (let i = 0; i < 12; i++) {
-      const a2 = i * 0.523 + t * 1.6, rr = R * (0.35 + duo * 0.7);
-      if (i % 2) FXQ.petal(X + Math.cos(a2) * rr, Y - 10 - duo * 12, a2, R * 0.26, '#ff8a2a', a * (0.8 - duo * 0.4));
-      else FXQ.shard(X + Math.cos(a2) * rr, Y - 8 - duo * 10, a2 + 1.3, R * 0.3, Math.max(2, R * 0.05), '#eaf6ff', a * (0.8 - duo * 0.4));
+      const a2 = i * 0.523 + t * 1.6, rr = R * (0.3 + duo * 0.6);
+      if (i % 2) FXQ.petal(X + Math.cos(a2) * rr, Y - 10 - duo * 10, a2, R * 0.2, '#ff7a2a', a * (0.8 - duo * 0.4));
+      else FXQ.shard(X + Math.cos(a2) * rr, Y - 8 - duo * 8, a2 + 1.3, R * 0.22, Math.max(1.8, R * 0.04), '#eaf6ff', a * (0.8 - duo * 0.4));
     }
     if (duo > 0) {
-      FXQ.ripple(X, Y, R * 0.35, R * (0.7 + duo * 0.7), '#ffffff', a * (1 - duo * 0.45), 0.55, '#ffd0d8');
-      FXQ.star(X, Y - 12, R * (0.4 + duo * 0.3), { a: a * (1 - duo * 0.4), c1: '#ffffff', c2: '#ffd0e4', n: 12, rot: t * 4 });
+      FXQ.ripple(X, Y, R * 0.3, R * (0.6 + duo * 0.6), '#ffffff', a * (1 - duo * 0.45), 0.55, '#ffd0e4');
+      FXQ.star(X, Y - 12, R * (0.28 + duo * 0.2), { a: a * (1 - duo * 0.4), c1: '#ffffff', c2: '#ffd0e4', n: 10, rot: t * 4 });
     }
   },
   thunderhell(X, Y, R, t, T, a) {   // [雷爆獄] 뇌옥 지옥불
     const k = Math.min(1, t / 0.34);
-    FXQ.crack(X, Y, R * 1.05, 41, 15, '#ff8a3a', a * 0.8, 0.5);
-    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y, R * 0.95, '#a8301a', a * 0.55);
-    FXQ.ring(X, Y, R * k, R * 0.54 * k, '#ff8a3a', 2.4, a * 0.9);
-    FXQ.ring(X, Y - 3, R * 0.76 * k, R * 0.41 * k, '#ffffff', 0.9, a * 0.6);
-    FXQ.ticks(X, Y, R * 0.96 * k, R * 0.52 * k, 22, -t * 0.6, 6, '#ffb347', a * 0.6, 1);
-    FXQ.runes(X, Y - 3, R * 0.8 * k, R * 0.43 * k, 12, t * 0.35, 43, '#ffe9a8', a * 0.55);
-    for (let i = 0; i < 4; i++) runSlab(X + Math.cos(i * 1.571 + t * 0.4) * R * 0.62, Y - 16 + Math.sin(i * 1.571 + t * 0.4) * R * 0.34, Math.max(5, R * 0.1), t * 0.5 + i, i % 2 ? 'hell' : 'blast', i % 2 ? '#ff5a2a' : '#c8a8ff', a * 0.8);
+    FXQ.crack(X, Y, R * 0.95, 41, 15, '#ff7a2a', a * 0.85, 0.5);
+    ctx.globalAlpha = a * 0.4; FXQ.glow(X, Y, R * 0.75, '#8a2a10', a * 0.6);
+    ctx.globalAlpha = a * 0.24; ctx.fillStyle = '#1a0a08';
+    ctx.beginPath(); ctx.ellipse(X, Y, R * 0.94 * k, R * 0.52 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, R * k, R * 0.54 * k, '#ff7a2a', 2.4, a * 0.92);
+    FXQ.ring(X, Y - 3, R * 0.72 * k, R * 0.39 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, R * 0.94 * k, R * 0.51 * k, 22, -t * 0.6, 5, '#ffb347', a * 0.6, 1);
+    FXQ.runes(X, Y - 3, R * 0.76 * k, R * 0.41 * k, 12, t * 0.35, 43, '#ffe9a8', a * 0.55);
+    for (let i = 0; i < 4; i++) runSlab(X + Math.cos(i * 1.571 + t * 0.4) * R * 0.58, Y - 16 + Math.sin(i * 1.571 + t * 0.4) * R * 0.32, Math.max(4, R * 0.075), t * 0.5 + i, i % 2 ? 'hell' : 'blast', i % 2 ? '#ff5a2a' : '#b48ae8', a * 0.85);
     // 불기둥·벼락 기둥이 번갈아 내리꽂혀요
     for (let i = 0; i < 4; i++) {
       const st = 0.18 + i * 0.28, ph = Math.max(0, Math.min(1, (t - st) / 0.55));
       if (ph <= 0) continue;
-      const fire = i % 2 === 0, a2 = i * 1.571 + 0.4 + (i % 2 ? 0.55 : 0), rr = R * (i ? 0.44 : 0.08);
+      const fire = i % 2 === 0, a2 = i * 1.571 + 0.4 + (i % 2 ? 0.55 : 0), rr = R * (i ? 0.42 : 0.06);
       const bx = X + Math.cos(a2) * rr, by = Y + Math.sin(a2) * rr * 0.36;
       const dec = 1 - Math.max(0, (ph - 0.72) / 0.28);
       if (fire) {
-        runPillar(bx, by, (110 + R * 0.7) * ph, Math.max(4, R * 0.16), '#ff8a3a', a * dec * 0.9);
-        for (let j = 0; j < 6; j++) { const t2 = j * 1.047 + t * 2; FXQ.petal(bx + Math.cos(t2) * (5 + ph * 12), by - 14 - ph * (24 + j * 5), t2, R * 0.22, j % 2 ? '#ffd166' : '#ff5a2a', a * dec * 0.8); }
-        FXQ.ring(bx, by, R * 0.3 * ph, R * 0.17 * ph, '#ffb347', 1.6, a * dec * 0.8);
+        runPillar(bx, by, (80 + R * 0.6) * ph, Math.max(3, R * 0.12), '#ff7a2a', a * dec * 0.92);
+        for (let j = 0; j < 5; j++) { const t2 = j * 1.257 + t * 2; FXQ.petal(bx + Math.cos(t2) * (4 + ph * 9), by - 12 - ph * (20 + j * 5), t2, R * 0.17, j % 2 ? '#ffd166' : '#ff5a2a', a * dec * 0.8); }
+        FXQ.ring(bx, by, R * 0.24 * ph, R * 0.14 * ph, '#ffb347', 1.5, a * dec * 0.8);
       } else {
-        FXQ.bolt(bx + 2, by - 230, bx, by, i + 11, 8, '#c88aff', a * dec * 0.9, 3, 14);
-        FXQ.bolt(bx - 3, by - 230, bx, by, i + 21, 7, '#ffffff', a * dec * 0.55, 1.4, 10);
-        FXQ.ring(bx, by, R * 0.34 * ph, R * 0.19 * ph, '#e0c8ff', 1.8, a * dec * 0.85);
-        FXQ.star(bx, by - 6, R * 0.26, { a: a * dec, c1: '#ffffff', c2: '#c88aff', n: 6, rot: t * 6 });
+        FXQ.bolt(bx + 2, by - 190, bx, by, i + 11, 8, '#b48ae8', a * dec * 0.9, 2.6, 12);
+        FXQ.bolt(bx - 3, by - 190, bx, by, i + 21, 7, '#ffffff', a * dec * 0.55, 1.2, 9);
+        FXQ.ring(bx, by, R * 0.26 * ph, R * 0.15 * ph, '#d8c8ff', 1.6, a * dec * 0.85);
+        FXQ.star(bx, by - 6, R * 0.18, { a: a * dec, c1: '#ffffff', c2: '#b48ae8', n: 6, rot: t * 6 });
       }
     }
-    for (let i = 0; i < 14; i++) { const ph = ((t * 0.9 + i / 14) % 1); ctx.globalAlpha = a * 0.75; ctx.fillStyle = i % 3 ? '#ffb347' : '#ffffff'; ctx.fillRect(X + (FXQ.hs(i, 5) - 0.5) * R * 1.1, Y - ph * 110, 2, 3); }
+    for (let i = 0; i < 12; i++) { const ph = ((t * 0.9 + i / 12) % 1); ctx.globalAlpha = a * 0.8; ctx.fillStyle = i % 3 ? '#ffb347' : '#ffffff'; ctx.fillRect(X + (FXQ.hs(i, 5) - 0.5) * R * 0.9, Y - ph * 90, 2, 3); }
   },
   blackicehell(X, Y, R, t, T, a) {   // [氷爆獄] 흑빙 업화진
     const k = Math.min(1, t / 0.36);
-    // 검푸른 얼음 바닥
-    ctx.globalAlpha = a * 0.42; ctx.fillStyle = '#1a2440';
-    ctx.beginPath(); ctx.ellipse(X, Y, R * k, R * 0.56 * k, 0, 0, 6.283); ctx.fill();
-    ctx.globalAlpha = a * 0.3; ctx.fillStyle = '#2a3a6a';
-    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * k * 0.78, R * 0.44 * k, 0, 0, 6.283); ctx.fill();
-    FXQ.crack(X, Y, R * 1.02, 51, 14, '#ff7a2a', a * 0.85, 0.5);
-    FXQ.ring(X, Y, R * k, R * 0.56 * k, '#9aa8ff', 2.4, a * 0.9);
-    FXQ.ring(X, Y - 2, R * 0.8 * k, R * 0.45 * k, '#eaf6ff', 1, a * 0.6);
-    FXQ.ticks(X, Y, R * 0.94 * k, R * 0.53 * k, 20, t * 0.5, 5, '#bfeaff', a * 0.55, 0.9);
-    FXQ.runes(X, Y - 2, R * 0.76 * k, R * 0.42 * k, 10, -t * 0.4, 53, '#cfeaff', a * 0.5);
-    // 얼음 가시 위로 용암이 비쳐 올라요
-    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + 0.3; FXQ.shard(X + Math.cos(a2) * R * 0.82 * k, Y + Math.sin(a2) * R * 0.46 * k - R * 0.1, a2 + 1.57, R * 0.3, Math.max(2, R * 0.05), i % 2 ? '#9aa8ff' : '#cfeaff', a * 0.8); }
-    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y, R * 0.7 * k, '#ff5a2a', a * 0.5);
+    ctx.globalAlpha = a * 0.55; ctx.fillStyle = '#0e1626';
+    ctx.beginPath(); ctx.ellipse(X, Y, R * 0.98 * k, R * 0.55 * k, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * 0.4; ctx.fillStyle = '#1c2a44';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * k * 0.74, R * 0.42 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.crack(X, Y, R * 0.96, 51, 14, '#ff7a2a', a * 0.9, 0.5);
+    FXQ.ring(X, Y, R * k, R * 0.55 * k, '#8fa8ff', 2.4, a * 0.92);
+    FXQ.ring(X, Y - 2, R * 0.76 * k, R * 0.42 * k, '#eaf6ff', 1, a * 0.6);
+    FXQ.ticks(X, Y, R * 0.94 * k, R * 0.52 * k, 20, t * 0.5, 4, '#9fb8ff', a * 0.55, 0.9);
+    FXQ.runes(X, Y - 2, R * 0.7 * k, R * 0.38 * k, 10, -t * 0.4, 53, '#cfeaff', a * 0.5);
+    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 + 0.3; FXQ.shard(X + Math.cos(a2) * R * 0.8 * k, Y + Math.sin(a2) * R * 0.44 * k, a2 + 1.57, R * 0.2, Math.max(1.8, R * 0.04), i % 2 ? '#8fa8ff' : '#cfeaff', a * 0.85); }
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y, R * 0.55 * k, '#ff4a1a', a * 0.55);
     for (let g2 = 0; g2 < 2; g2++) {
       const st = 0.34 + g2 * 0.6, ph = Math.max(0, Math.min(1, (t - st) / 0.55));
       if (ph <= 0) continue;
       for (let i = 0; i < 3; i++) {
-        const a2 = i * 2.094 + g2 * 0.9, rr = R * (0.28 + (i % 2) * 0.3);
+        const a2 = i * 2.094 + g2 * 0.9, rr = R * (0.26 + (i % 2) * 0.26);
         const bx = X + Math.cos(a2) * rr, by = Y + Math.sin(a2) * rr * 0.55;
-        runPillar(bx, by, (50 + R * 0.5) * ph, Math.max(3, R * 0.12), '#ff7a2a', a * ph * 0.85);
-        FXQ.ring(bx, by, R * 0.26 * ph, R * 0.15 * ph, '#ffb347', 1.4, a * ph * 0.75);
-        for (let j = 0; j < 4; j++) { const t2 = j * 1.571 + t * 2.6; FXQ.petal(bx + Math.cos(t2) * 6, by - ph * (18 + j * 6), t2, R * 0.18, j % 2 ? '#ffd166' : '#ff5a2a', a * ph * 0.7); }
+        runPillar(bx, by, (36 + R * 0.4) * ph, Math.max(2.4, R * 0.1), '#ff6a2a', a * ph * 0.9);
+        FXQ.ring(bx, by, R * 0.2 * ph, R * 0.12 * ph, '#ffb347', 1.3, a * ph * 0.8);
+        for (let j = 0; j < 3; j++) { const t2 = j * 2.094 + t * 2.6; FXQ.petal(bx + Math.cos(t2) * 5, by - ph * (14 + j * 6), t2, R * 0.14, j % 2 ? '#ffd166' : '#ff5a2a', a * ph * 0.75); }
       }
     }
-    // 서리 김
-    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 - t * 0.6; ctx.globalAlpha = a * (0.3 + Math.sin(t * 3 + i) * 0.12); ctx.fillStyle = i % 2 ? '#cfeaff' : '#ffffff'; ctx.beginPath(); ctx.arc(X + Math.cos(a2) * R * 0.7, Y - 10 - (t * 22 + i * 7) % 44, 2.4 + (i % 3), 0, 6.283); ctx.fill(); }
-    FXQ.star(X, Y - 14, R * 0.3, { a: a * 0.85, c1: '#ffffff', c2: '#ffb347', n: 8, rot: t * 3 });
+    for (let i = 0; i < 9; i++) { const a2 = i * 0.698 - t * 0.6; ctx.globalAlpha = a * (0.3 + Math.sin(t * 3 + i) * 0.12); ctx.fillStyle = i % 2 ? '#cfeaff' : '#ffffff'; ctx.beginPath(); ctx.arc(X + Math.cos(a2) * R * 0.66, Y - 8 - (t * 20 + i * 7) % 36, 2 + (i % 3), 0, 6.283); ctx.fill(); }
+    FXQ.star(X, Y - 12, R * 0.22, { a: a * 0.9, c1: '#ffffff', c2: '#ff9a4a', n: 8, rot: t * 3 });
   },
   // ── 2루트 · 결계 룬술사 ──
   emberward(X, Y, R, t, T, a) {   // [火火盾] 업화 수호 장벽
-    const k = Math.min(1, t / 0.3), dome = R * (0.86 + 0.03 * Math.sin(t * 5));
-    ctx.globalAlpha = a * 0.24; ctx.fillStyle = 'rgba(255,120,60,.22)';
-    ctx.beginPath(); ctx.ellipse(X, Y - 20, dome, dome * 0.78, 0, 0, 6.283); ctx.fill();
-    for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.14) * k, dome * (1 - i * 0.14) * 0.78 * k, i === 1 ? '#ffffff' : '#ff9a4a', 2.2 - i * 0.5, a * (0.85 - i * 0.16));
-    FXQ.ticks(X, Y - 18, dome * 0.92 * k, dome * 0.72 * k, 16, t * 0.4, 4, '#ffd166', a * 0.55, 0.9);
-    FXQ.ring(X, Y, dome * 0.9 * k, dome * 0.5 * k, '#ffb347', 1.8, a * 0.7);
-    // 회전 화염 방패 6장
-    for (let i = 0; i < 6; i++) {
-      const a2 = t * 1.1 + i * 1.047, rr = dome * 0.82;
-      const bx = X + Math.cos(a2) * rr, by = Y - 18 + Math.sin(a2) * rr * 0.74;
+    const k = Math.min(1, t / 0.3), dome = R * 0.62 * (1 + 0.02 * Math.sin(t * 5));
+    ctx.globalAlpha = a * 0.32; ctx.fillStyle = 'rgba(200,70,20,.34)';
+    ctx.beginPath(); ctx.ellipse(X, Y - 18, dome, dome * 0.82, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.12) * k, dome * (1 - i * 0.12) * 0.82 * k, i === 1 ? '#ffffff' : (i ? '#ffd166' : '#ff7a2a'), 2.2 - i * 0.5, a * (0.9 - i * 0.16));
+    FXQ.ticks(X, Y - 18, dome * 0.9 * k, dome * 0.74 * k, 16, t * 0.4, 3, '#ffb347', a * 0.6, 0.9);
+    FXQ.ring(X, Y + 2, dome * 0.94 * k, dome * 0.5 * k, '#ff9a4a', 1.8, a * 0.75);
+    for (let i = 0; i < 6; i++) {   // 회전 화염 방패 6장
+      const a2 = t * 1.1 + i * 1.047, rr = dome * 0.84;
+      const bx = X + Math.cos(a2) * rr, by = Y - 18 + Math.sin(a2) * rr * 0.78;
       ctx.save(); ctx.translate(bx, by); ctx.rotate(a2 + 1.571); ctx.globalAlpha = a * 0.95;
-      ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(7, -4); ctx.lineTo(7, 6); ctx.lineTo(0, 11); ctx.lineTo(-7, 6); ctx.lineTo(-7, -4); ctx.closePath();
-      ctx.fillStyle = 'rgba(40,14,8,.88)'; ctx.fill(); ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7; ctx.stroke();
-      runGlyph(0, 1, 4.4, 'fire', '#ffd166', a, 1);
+      ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(6, -3.5); ctx.lineTo(6, 5); ctx.lineTo(0, 9.5); ctx.lineTo(-6, 5); ctx.lineTo(-6, -3.5); ctx.closePath();
+      ctx.fillStyle = 'rgba(40,12,6,.9)'; ctx.fill(); ctx.strokeStyle = '#ff9a3a'; ctx.lineWidth = 1.5; ctx.stroke();
+      runGlyph(0, 0.5, 3.6, 'fire', '#ffd166', a, 0.9);
       ctx.restore();
     }
-    runPillar(X, Y - 4, 120, R * 0.2, '#ffb347', a * 0.5);
-    for (let i = 0; i < 16; i++) { const ph = ((t * 0.8 + i / 16) % 1); ctx.globalAlpha = a * (0.8 - ph * 0.5); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + (FXQ.hs(i, 9) - 0.5) * dome * 1.3, Y - ph * 90 - 4, 2, 3); }
-    FXQ.star(X, Y - 22, R * 0.26, { a: a * 0.8, c1: '#fff2c0', c2: '#ff8a2a', n: 8, rot: t * 3 });
+    runPillar(X, Y - 2, 70, R * 0.1, '#ffb347', a * 0.5);
+    for (let i = 0; i < 14; i++) { const ph = ((t * 0.8 + i / 14) % 1); ctx.globalAlpha = a * (0.85 - ph * 0.5); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + (FXQ.hs(i, 9) - 0.5) * dome * 1.5, Y - ph * 70 - 4, 2, 3); }
+    FXQ.star(X, Y - 26, R * 0.16, { a: a * 0.85, c1: '#fff2c0', c2: '#ff7a2a', n: 8, rot: t * 3 });
   },
   boltward(X, Y, R, t, T, a) {   // [雷雷盾] 뇌전 요격 결계
-    const k = Math.min(1, t / 0.26), dome = R * (0.84 + 0.035 * Math.sin(t * 6));
-    ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgba(160,120,255,.2)';
-    ctx.beginPath(); ctx.ellipse(X, Y - 20, dome, dome * 0.8, 0, 0, 6.283); ctx.fill();
-    for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.14) * k, dome * (1 - i * 0.14) * 0.8 * k, i === 1 ? '#ffffff' : '#c8a8ff', 2.1 - i * 0.45, a * (0.85 - i * 0.16));
-    FXQ.ticks(X, Y - 18, dome * 0.9 * k, dome * 0.73 * k, 14, -t * 0.5, 4, '#e0c8ff', a * 0.5, 0.9);
-    for (let i = 0; i < 4; i++) FXQ.spiral(X, Y - 18, dome * 0.3, dome * 0.9 * k, 1.1, t * (1.8 - i * 0.3) * (i % 2 ? -1 : 1) + i, i % 2 ? '#ffffff' : '#c8a8ff', a * 0.45, 0.9);
-    // 둘레의 요격 노드
-    for (let i = 0; i < 8; i++) {
-      const a2 = t * 0.7 + i * 0.785, rr = dome * 0.78;
-      const bx = X + Math.cos(a2) * rr, by = Y - 18 + Math.sin(a2) * rr * 0.78;
-      ctx.globalAlpha = a * 0.9; ctx.fillStyle = i % 2 ? '#ffffff' : '#c8a8ff'; ctx.fillRect(bx - 1.2, by - 1.2, 2.4, 2.4);
-      if (i % 2) FXQ.bolt(bx, by, bx + Math.cos(a2 + 1.1) * 12, by + Math.sin(a2 + 1.1) * 9, i, 3, '#e0c8ff', a * 0.55, 1.2, 4);
+    const k = Math.min(1, t / 0.26), dome = R * 0.6 * (1 + 0.025 * Math.sin(t * 6));
+    ctx.globalAlpha = a * 0.3; ctx.fillStyle = 'rgba(90,50,190,.32)';
+    ctx.beginPath(); ctx.ellipse(X, Y - 18, dome, dome * 0.84, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.12) * k, dome * (1 - i * 0.12) * 0.84 * k, i === 1 ? '#ffffff' : (i ? '#d8c8ff' : '#a884ff'), 2.1 - i * 0.45, a * (0.9 - i * 0.16));
+    FXQ.ticks(X, Y - 18, dome * 0.9 * k, dome * 0.76 * k, 14, -t * 0.5, 3, '#c8a8ff', a * 0.55, 0.9);
+    for (let i = 0; i < 3; i++) FXQ.spiral(X, Y - 18, dome * 0.24, dome * 0.92 * k, 1.1, t * (1.8 - i * 0.3) * (i % 2 ? -1 : 1) + i, i % 2 ? '#ffffff' : '#b48ae8', a * 0.5, 0.9);
+    for (let i = 0; i < 8; i++) {   // 둘레의 요격 노드
+      const a2 = t * 0.7 + i * 0.785, rr = dome * 0.8;
+      const bx = X + Math.cos(a2) * rr, by = Y - 18 + Math.sin(a2) * rr * 0.8;
+      ctx.globalAlpha = a * 0.95; ctx.fillStyle = i % 2 ? '#ffffff' : '#c8a8ff'; ctx.fillRect(bx - 1.2, by - 1.2, 2.4, 2.4);
+      if (i % 2) FXQ.bolt(bx, by, bx + Math.cos(a2 + 1.1) * 10, by + Math.sin(a2 + 1.1) * 8, i, 3, '#d8c8ff', a * 0.6, 1.1, 3);
     }
-    runPillar(X, Y - 6, 110, R * 0.18, '#c8a8ff', a * 0.45);
-    FXQ.star(X, Y - 20, R * 0.24, { a: a * 0.85, c1: '#ffffff', c2: '#c8a8ff', n: 8, rot: t * 4 });
-    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 - t * 1.6, rr = dome * 0.9; FXQ.spark(X + Math.cos(a2) * rr, Y - 12 + Math.sin(a2) * rr * 0.7, a2 + 1.57, 11, 1.8, i % 2 ? '#ffffff' : '#e0c8ff', a * 0.6); }
+    runPillar(X, Y - 6, 64, R * 0.09, '#a884ff', a * 0.45);
+    FXQ.star(X, Y - 24, R * 0.16, { a: a * 0.9, c1: '#ffffff', c2: '#a884ff', n: 8, rot: t * 4 });
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 - t * 1.6, rr = dome * 0.92; FXQ.spark(X + Math.cos(a2) * rr, Y - 12 + Math.sin(a2) * rr * 0.7, a2 + 1.57, 9, 1.6, i % 2 ? '#ffffff' : '#d8c8ff', a * 0.6); }
   },
   plasmawall(X, Y, R, t, T, a) {   // [火雷盾] 플라즈마 방호막
-    const k = Math.min(1, t / 0.28), dome = R * (0.88 + 0.04 * Math.sin(t * 7));
-    ctx.globalAlpha = a * 0.24; ctx.fillStyle = 'rgba(255,140,220,.18)';
-    ctx.beginPath(); ctx.ellipse(X, Y - 20, dome, dome * 0.8, 0, 0, 6.283); ctx.fill();
-    for (let i = 0; i < 2; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.2) * k, dome * (1 - i * 0.2) * 0.8 * k, i ? '#ffffff' : '#ffa8f0', 2.2, a * (0.85 - i * 0.25));
-    // 이중 플라즈마 링(화염·번개가 교차)
-    for (let i = 0; i < 2; i++) {
-      const rr = dome * (0.92 - i * 0.18), rot = t * (1.4 + i * 0.7) * (i ? -1 : 1);
-      for (let j = 0; j < 10; j++) {
-        const a0 = rot + j * 0.628, a1 = a0 + 0.4;
-        ctx.globalAlpha = a * 0.85; ctx.strokeStyle = i ? '#c8a8ff' : '#ff9a4a'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.ellipse(X, Y - 18, rr, rr * 0.8, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
-        ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.ellipse(X, Y - 18, rr, rr * 0.8, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+    const k = Math.min(1, t / 0.28), dome = R * 0.6 * (1 + 0.03 * Math.sin(t * 7));
+    ctx.globalAlpha = a * 0.3; ctx.fillStyle = 'rgba(180,60,160,.26)';
+    ctx.beginPath(); ctx.ellipse(X, Y - 18, dome, dome * 0.84, 0, 0, 6.283); ctx.fill();
+    for (let i = 0; i < 2; i++) FXQ.ring(X, Y - 18, dome * (1 - i * 0.18) * k, dome * (1 - i * 0.18) * 0.84 * k, i ? '#ffffff' : '#ff8ad8', 2.2, a * (0.88 - i * 0.25));
+    for (let i = 0; i < 2; i++) {   // 화염·번개가 교차하는 이중 플라즈마 링
+      const rr = dome * (0.94 - i * 0.16), rot = t * (1.4 + i * 0.7) * (i ? -1 : 1);
+      for (let j = 0; j < 8; j++) {
+        const a0 = rot + j * 0.785, a1 = a0 + 0.5;
+        ctx.globalAlpha = a * 0.9; ctx.strokeStyle = i ? '#a884ff' : '#ff7a3a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(X, Y - 18, rr, rr * 0.84, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+        ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.ellipse(X, Y - 18, rr, rr * 0.84, 0, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
       }
     }
-    // 가운데 플라즈마 기둥
-    for (let i = 0; i < 8; i++) { const yy = Y - 6 - i * 9; ctx.globalAlpha = a * (0.8 - i * 0.07); ctx.fillStyle = i < 3 ? '#ffffff' : i < 6 ? '#ffa8f0' : '#c8a8ff'; const w2 = R * 0.16 * (1 - i * 0.06); ctx.fillRect(X - w2 / 2 + Math.sin(t * 8 + i) * 2, yy, w2, 9); }
-    FXQ.bolt(X - R * 0.1, Y - 140, X, Y - 8, 3, 7, '#ffa8f0', a * 0.7, 2.2, 12);
-    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + t * 1.5, rr = dome * (0.5 + (i % 3) * 0.14); FXQ.spark(X + Math.cos(a2) * rr, Y - 14 + Math.sin(a2) * rr * 0.6, a2 + 1.57, 10, 1.8, i % 2 ? '#ffd166' : '#c8a8ff', a * 0.7); }
-    FXQ.star(X, Y - 26, R * 0.28, { a: a * 0.9, c1: '#ffffff', c2: '#ffa8f0', n: 10, rot: t * 5 });
+    for (let i = 0; i < 6; i++) { const yy = Y - 6 - i * 6; ctx.globalAlpha = a * (0.85 - i * 0.09); ctx.fillStyle = i < 2 ? '#ffffff' : i < 4 ? '#ff8ad8' : '#a884ff'; const w2 = R * 0.08 * (1 - i * 0.07); ctx.fillRect(X - w2 / 2 + Math.sin(t * 8 + i) * 1.6, yy, w2, 6); }
+    FXQ.bolt(X - R * 0.05, Y - 110, X, Y - 8, 3, 7, '#ff8ad8', a * 0.7, 2, 10);
+    for (let i = 0; i < 8; i++) { const a2 = i * 0.785 + t * 1.5, rr = dome * (0.5 + (i % 3) * 0.14); FXQ.spark(X + Math.cos(a2) * rr, Y - 14 + Math.sin(a2) * rr * 0.6, a2 + 1.57, 8, 1.6, i % 2 ? '#ffd166' : '#a884ff', a * 0.7); }
+    FXQ.star(X, Y - 26, R * 0.17, { a: a * 0.92, c1: '#ffffff', c2: '#ff8ad8', n: 8, rot: t * 5 });
   },
   sunsanctum(X, Y, R, t, T, a) {   // [火盾聖] 심판의 태양 성역
-    const k = Math.min(1, t / 0.36), dome = R * (0.96 + 0.02 * Math.sin(t * 4));
-    // 황금 성역 바닥
-    ctx.globalAlpha = a * 0.26; ctx.fillStyle = 'rgba(255,233,160,.22)';
+    const k = Math.min(1, t / 0.36), dome = R * 0.92 * (1 + 0.015 * Math.sin(t * 4));
+    ctx.globalAlpha = a * 0.34; ctx.fillStyle = 'rgba(255,225,150,.26)';
     ctx.beginPath(); ctx.ellipse(X, Y, dome, dome * 0.56, 0, 0, 6.283); ctx.fill();
-    FXQ.ring(X, Y, dome * k, dome * 0.56 * k, '#fff2b0', 2.6, a * 0.95);
-    FXQ.ring(X, Y - 2, dome * 0.82 * k, dome * 0.46 * k, '#ffe9a0', 1.6, a * 0.8);
-    FXQ.ticks(X, Y, dome * 0.98 * k, dome * 0.55 * k, 24, t * 0.3, 6, '#fff2b0', a * 0.55, 1);
-    FXQ.runes(X, Y - 2, dome * 0.86 * k, dome * 0.48 * k, 12, -t * 0.3, 61, '#ffffff', a * 0.55);
-    // 적열한 태양진(안쪽)
-    FXQ.ring(X, Y - 2, dome * 0.62 * k, dome * 0.35 * k, '#ff6a4a', 2.2, a * 0.85);
-    FXQ.ticks(X, Y - 2, dome * 0.62 * k, dome * 0.35 * k, 16, -t * 0.9, 4, '#ff8a2a', a * 0.6, 0.9);
-    // 성역 기둥 2개: 치유(황금) + 심판(적열)
-    runPillar(X - R * 0.26, Y - 6, 160, R * 0.2, '#fff2b0', a * 0.6);
-    runPillar(X + R * 0.3, Y - 6, 120, R * 0.16, '#ff8a3a', a * 0.5);
-    // 태양 광선
-    for (let i = 0; i < 16; i++) {
-      const a2 = t * 0.5 + i * 0.3927, rr = dome * 0.9;
-      FXQ.spark(X + Math.cos(a2) * rr * 0.9, Y - 16 + Math.sin(a2) * rr * 0.5, a2 - 1.57, 16, 2.2, i % 2 ? '#fff2b0' : '#ffffff', a * 0.6);
-    }
-    // 치유 입자
-    for (let i = 0; i < 12; i++) { const ph = ((t * 0.7 + i / 12) % 1); ctx.globalAlpha = a * (0.85 - ph * 0.5); ctx.fillStyle = i % 3 ? '#fff2b0' : '#ffffff'; const bx = X + Math.cos(i * 1.7) * dome * 0.7, by = Y - 6 - ph * 80; ctx.fillRect(bx, by, 1.8, 3.2); }
-    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + t * 0.6, bx = X + Math.cos(a2) * dome * 0.5, by = Y - 50 + Math.sin(a2) * dome * 0.3; runGlyph(bx, by, R * 0.1, i % 2 ? 'holy' : 'fire', i % 2 ? '#fff2b0' : '#ffb347', a * 0.8, 1.4); }
-    FXQ.star(X, Y - 30, R * 0.34, { a: a * 0.9, c1: '#ffffff', c2: '#ffe9a0', n: 12, rot: t * 2.4 });
+    ctx.globalAlpha = a * 0.2; ctx.fillStyle = '#2a1a08';
+    ctx.beginPath(); ctx.ellipse(X, Y, dome * 0.66, dome * 0.37, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, dome * k, dome * 0.56 * k, '#ffe08a', 2.6, a * 0.95);
+    FXQ.ring(X, Y - 2, dome * 0.8 * k, dome * 0.45 * k, '#fff2b0', 1.4, a * 0.8);
+    FXQ.ticks(X, Y, dome * 0.98 * k, dome * 0.55 * k, 24, t * 0.3, 5, '#ffe9a0', a * 0.6, 1);
+    FXQ.runes(X, Y - 2, dome * 0.84 * k, dome * 0.47 * k, 12, -t * 0.3, 61, '#fff6d0', a * 0.55);
+    FXQ.ring(X, Y - 2, dome * 0.56 * k, dome * 0.31 * k, '#ff6a3a', 2.2, a * 0.9);   // 적열한 태양진
+    FXQ.ticks(X, Y - 2, dome * 0.56 * k, dome * 0.31 * k, 16, -t * 0.9, 3, '#ff8a2a', a * 0.6, 0.9);
+    runPillar(X - R * 0.2, Y - 6, 120, R * 0.13, '#fff2b0', a * 0.6);   // 치유 기둥
+    runPillar(X + R * 0.24, Y - 6, 86, R * 0.1, '#ff7a2a', a * 0.5);    // 심판 기둥
+    for (let i = 0; i < 16; i++) { const a2 = t * 0.5 + i * 0.3927, rr = dome * 0.9; FXQ.spark(X + Math.cos(a2) * rr * 0.9, Y - 16 + Math.sin(a2) * rr * 0.5, a2 - 1.57, 12, 2, i % 2 ? '#fff2b0' : '#ffffff', a * 0.6); }
+    for (let i = 0; i < 10; i++) { const ph = ((t * 0.7 + i / 10) % 1); ctx.globalAlpha = a * (0.9 - ph * 0.5); ctx.fillStyle = i % 3 ? '#fff2b0' : '#ffffff'; ctx.fillRect(X + Math.cos(i * 1.7) * dome * 0.6, Y - 6 - ph * 60, 1.8, 3); }
+    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + t * 0.6, bx = X + Math.cos(a2) * dome * 0.42, by = Y - 40 + Math.sin(a2) * dome * 0.24; runGlyph(bx, by, R * 0.06, i % 2 ? 'holy' : 'fire', i % 2 ? '#fff2b0' : '#ffb347', a * 0.85, 1.1); }
+    FXQ.star(X, Y - 28, R * 0.2, { a: a * 0.9, c1: '#ffffff', c2: '#ffe08a', n: 10, rot: t * 2.4 });
   },
   boltjudge(X, Y, R, t, T, a) {   // [雷盾聖] 천벌의 심판진
-    const k = Math.min(1, t / 0.36), dome = R * (0.98 + 0.02 * Math.sin(t * 5));
-    ctx.globalAlpha = a * 0.22; ctx.fillStyle = 'rgba(255,240,180,.18)';
+    const k = Math.min(1, t / 0.36), dome = R * 0.94 * (1 + 0.015 * Math.sin(t * 5));
+    ctx.globalAlpha = a * 0.3; ctx.fillStyle = 'rgba(255,230,150,.2)';
     ctx.beginPath(); ctx.ellipse(X, Y, dome, dome * 0.56, 0, 0, 6.283); ctx.fill();
-    FXQ.ring(X, Y, dome * k, dome * 0.56 * k, '#fff2b0', 2.6, a * 0.95);
-    FXQ.ticks(X, Y, dome * 0.99 * k, dome * 0.555 * k, 28, t * 0.25, 6, '#fff2b0', a * 0.55, 1);
-    FXQ.ring(X, Y - 2, dome * 0.74 * k, dome * 0.42 * k, '#c8a8ff', 2.2, a * 0.85);
-    FXQ.runes(X, Y - 2, dome * 0.68 * k, dome * 0.38 * k, 12, -t * 0.4, 67, '#ffffff', a * 0.55);
-    FXQ.ticks(X, Y - 2, dome * 0.74 * k, dome * 0.42 * k, 16, t * 1.1, 4, '#e0c8ff', a * 0.6, 0.9);
-    // 테두리를 따라 도는 심판의 룬
-    for (let i = 0; i < 8; i++) runSlab(X + Math.cos(t * 0.5 + i * 0.785) * dome * 0.92, Y + Math.sin(t * 0.5 + i * 0.785) * dome * 0.5, Math.max(4, R * 0.085), t * 0.5 + i, i % 2 ? 'holy' : 'thunder', i % 2 ? '#fff2b0' : '#e0c8ff', a * 0.85);
-    // 8방위 천벌 낙뢰(차례로 내리꽂힘)
-    for (let i = 0; i < 8; i++) {
+    ctx.globalAlpha = a * 0.2; ctx.fillStyle = '#241a30';
+    ctx.beginPath(); ctx.ellipse(X, Y, dome * 0.7, dome * 0.4, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, dome * k, dome * 0.56 * k, '#ffe08a', 2.6, a * 0.95);
+    FXQ.ticks(X, Y, dome * 0.99 * k, dome * 0.555 * k, 28, t * 0.25, 5, '#fff2b0', a * 0.6, 1);
+    FXQ.ring(X, Y - 2, dome * 0.7 * k, dome * 0.4 * k, '#a884ff', 2.2, a * 0.9);
+    FXQ.runes(X, Y - 2, dome * 0.64 * k, dome * 0.36 * k, 12, -t * 0.4, 67, '#e8dcff', a * 0.55);
+    FXQ.ticks(X, Y - 2, dome * 0.7 * k, dome * 0.4 * k, 16, t * 1.1, 3, '#c8a8ff', a * 0.6, 0.9);
+    for (let i = 0; i < 8; i++) runSlab(X + Math.cos(t * 0.5 + i * 0.785) * dome * 0.88, Y + Math.sin(t * 0.5 + i * 0.785) * dome * 0.48, Math.max(3.6, R * 0.06), t * 0.5 + i, i % 2 ? 'holy' : 'thunder', i % 2 ? '#fff2b0' : '#d8c8ff', a * 0.9);
+    for (let i = 0; i < 8; i++) {   // 8방위 천벌 낙뢰
       const st = 0.2 + i * 0.12, ph = Math.max(0, Math.min(1, (t - st) / 0.4));
       if (ph <= 0) break;
-      const a2 = i * 0.785 + 0.39, bx = X + Math.cos(a2) * dome * 0.9, by = Y + Math.sin(a2) * dome * 0.5;
-      FXQ.bolt(bx, by - 220, bx, by, i + 31, 7, i % 2 ? '#fff2b0' : '#c8a8ff', a * ph * 0.9, i % 2 ? 2.4 : 2, 12);
-      FXQ.ring(bx, by, dome * 0.12 * ph, dome * 0.07 * ph, '#ffffff', 1.4, a * ph * 0.9);
+      const a2 = i * 0.785 + 0.39, bx = X + Math.cos(a2) * dome * 0.88, by = Y + Math.sin(a2) * dome * 0.48;
+      FXQ.bolt(bx, by - 180, bx, by, i + 31, 7, i % 2 ? '#fff2b0' : '#b48ae8', a * ph * 0.9, i % 2 ? 2.2 : 1.8, 10);
+      FXQ.ring(bx, by, dome * 0.1 * ph, dome * 0.06 * ph, '#ffffff', 1.3, a * ph * 0.9);
     }
-    runPillar(X, Y - 6, 150, R * 0.22, '#fff2b0', a * 0.5);
-    FXQ.star(X, Y - 28, R * 0.3, { a: a * 0.9, c1: '#ffffff', c2: '#ffe9a0', n: 10, rot: t * 3 });
+    runPillar(X, Y - 6, 110, R * 0.14, '#fff2b0', a * 0.5);
+    FXQ.star(X, Y - 26, R * 0.19, { a: a * 0.9, c1: '#ffffff', c2: '#ffe08a', n: 10, rot: t * 3 });
   },
   // ── 3루트 · 룬 각성사 ──
   emberseal(X, Y, R, t, T, a) {   // [火火印] 폭염 각인: 적열
-    const k = Math.min(1, t / 0.24), dome = R * 0.7;
-    FXQ.crack(X, Y, R * 0.8, 71, 10, '#ff8a2a', a * 0.7, 0.5);
-    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 16, dome * 0.9, '#ff7a2a', a * 0.6);
+    const k = Math.min(1, t / 0.24), dome = R * 0.52;
+    FXQ.crack(X, Y + 2, R * 0.62, 71, 9, '#ff7a2a', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.4; FXQ.glow(X, Y - 14, dome * 0.95, '#ff5a1a', a * 0.6);
     for (let i = 0; i < 3; i++) {
-      const rr = dome * (0.72 + i * 0.16) * k, dir = i % 2 ? -1 : 1;
-      FXQ.ring(X, Y - 18, rr, rr * 0.5, i === 1 ? '#ffffff' : '#ff9a3a', 1.6, a * (0.8 - i * 0.14));
-      FXQ.ticks(X, Y - 18, rr, rr * 0.5, 14, t * 1.1 * dir + i, 4, '#ffd166', a * 0.5, 0.9);
+      const rr = dome * (0.72 + i * 0.18) * k, dir = i % 2 ? -1 : 1;
+      FXQ.ring(X, Y - 16, rr, rr * 0.5, i === 1 ? '#ffffff' : (i ? '#ffd166' : '#ff7a2a'), 1.6, a * (0.85 - i * 0.14));
+      FXQ.ticks(X, Y - 16, rr, rr * 0.5, 12, t * 1.1 * dir + i, 3, '#ffb347', a * 0.5, 0.9);
     }
-    FXQ.ring(X, Y, dome * 0.9 * k, dome * 0.5 * k, '#ffb347', 1.8, a * 0.75);
-    for (let i = 0; i < 4; i++) { const a2 = t * 1.3 + i * 1.571, rr = dome * 0.9; runSlab(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, Math.max(4, R * 0.085), a2 + t, i % 2 ? 'seal' : 'fire', i % 2 ? '#ffd166' : '#ff9a3a', a * 0.85); }
-    runGlyph(X, Y - 22, R * 0.22, 'seal', '#ffffff', a * 0.95, 2.2);
-    runGlyph(X, Y - 22, R * 0.22, 'fire', '#ff9a3a', a * 0.7, 3.4);
-    for (let i = 0; i < 14; i++) { const ph = ((t * 1.1 + i / 14) % 1), a2 = i * 0.449; ctx.globalAlpha = a * (0.8 - ph * 0.55); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * dome * (0.4 + ph * 0.7), Y - 6 - ph * 60, 2, 3); }
-    FXQ.star(X, Y - 24, R * 0.22, { a: a * 0.85, c1: '#fff2c0', c2: '#ff8a2a', n: 8, rot: t * 4 });
+    FXQ.ring(X, Y + 2, dome * 0.9 * k, dome * 0.5 * k, '#ff9a4a', 1.6, a * 0.7);
+    for (let i = 0; i < 4; i++) { const a2 = t * 1.3 + i * 1.571, rr = dome * 0.92; runSlab(X + Math.cos(a2) * rr, Y - 16 + Math.sin(a2) * rr * 0.5, Math.max(3.4, R * 0.055), a2 + t, i % 2 ? 'seal' : 'fire', i % 2 ? '#ffd166' : '#ff9a3a', a * 0.9); }
+    runGlyph(X, Y - 21, R * 0.12, 'seal', '#ffffff', a * 0.95, 1.7);
+    runGlyph(X, Y - 21, R * 0.12, 'fire', '#ff9a3a', a * 0.7, 2.6);
+    for (let i = 0; i < 12; i++) { const ph = ((t * 1.1 + i / 12) % 1), a2 = i * 0.523; ctx.globalAlpha = a * (0.85 - ph * 0.55); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * dome * (0.4 + ph * 0.7), Y - 4 - ph * 46, 2, 3); }
+    FXQ.star(X, Y - 24, R * 0.14, { a: a * 0.85, c1: '#fff2c0', c2: '#ff7a2a', n: 6, rot: t * 4 });
   },
   iceseal(X, Y, R, t, T, a) {   // [氷氷印] 빙결 각인: 서리
-    const k = Math.min(1, t / 0.26), dome = R * 0.72;
-    FXQ.crack(X, Y, R * 0.85, 83, 12, '#9fe4ff', a * 0.75, 0.5);
-    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 16, dome * 0.9, '#7fd0ff', a * 0.55);
+    const k = Math.min(1, t / 0.26), dome = R * 0.54;
+    FXQ.crack(X, Y + 2, R * 0.66, 83, 11, '#8fd4ff', a * 0.8, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 14, dome * 0.95, '#4fb0e8', a * 0.55);
     for (let i = 0; i < 3; i++) {
-      const rr = dome * (0.72 + i * 0.16) * k, dir = i % 2 ? -1 : 1;
-      FXQ.ring(X, Y - 18, rr, rr * 0.5, i === 1 ? '#ffffff' : '#8fe0ff', 1.5, a * (0.8 - i * 0.14));
-      FXQ.ticks(X, Y - 18, rr, rr * 0.5, 12, t * 0.9 * dir + i, 4, '#eaf6ff', a * 0.5, 0.9);
+      const rr = dome * (0.72 + i * 0.18) * k, dir = i % 2 ? -1 : 1;
+      FXQ.ring(X, Y - 16, rr, rr * 0.5, i === 1 ? '#ffffff' : (i ? '#eaf6ff' : '#5fb8f0'), 1.5, a * (0.85 - i * 0.14));
+      FXQ.ticks(X, Y - 16, rr, rr * 0.5, 12, t * 0.9 * dir + i, 3, '#bfeaff', a * 0.5, 0.9);
     }
-    FXQ.ring(X, Y, dome * 0.9 * k, dome * 0.5 * k, '#bfeaff', 1.7, a * 0.75);
-    for (let i = 0; i < 4; i++) { const a2 = -t * 1.1 + i * 1.571, rr = dome * 0.9; runSlab(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, Math.max(4, R * 0.085), a2 - t, i % 2 ? 'seal' : 'ice', i % 2 ? '#eaf6ff' : '#8fe0ff', a * 0.85); }
-    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + 0.3, rr = dome * (0.5 + (i % 3) * 0.16); FXQ.shard(X + Math.cos(a2) * rr, Y - 20 + Math.sin(a2) * rr * 0.45, a2 + 1.2, R * 0.24, Math.max(2, R * 0.05), i % 2 ? '#bfeaff' : '#ffffff', a * 0.8); }
-    runGlyph(X, Y - 22, R * 0.22, 'seal', '#ffffff', a * 0.95, 2.1);
-    runGlyph(X, Y - 22, R * 0.22, 'ice', '#8fe0ff', a * 0.65, 3.2);
-    // 서리 잔상
-    for (let i = 0; i < 10; i++) { const ph = ((t * 0.9 + i / 10) % 1); ctx.globalAlpha = a * (0.6 - ph * 0.4); ctx.fillStyle = i % 2 ? '#eaf6ff' : '#ffffff'; ctx.beginPath(); ctx.arc(X + Math.cos(i * 0.628) * dome * (0.3 + ph * 0.6), Y - 12 - ph * 30, 2, 0, 6.283); ctx.fill(); }
-    FXQ.star(X, Y - 24, R * 0.22, { a: a * 0.8, c1: '#ffffff', c2: '#bfeaff', n: 6, rot: t * 3 });
+    FXQ.ring(X, Y + 2, dome * 0.9 * k, dome * 0.5 * k, '#7fd0ff', 1.6, a * 0.75);
+    for (let i = 0; i < 4; i++) { const a2 = -t * 1.1 + i * 1.571, rr = dome * 0.92; runSlab(X + Math.cos(a2) * rr, Y - 16 + Math.sin(a2) * rr * 0.5, Math.max(3.4, R * 0.055), a2 - t, i % 2 ? 'seal' : 'ice', i % 2 ? '#eaf6ff' : '#7fd0ff', a * 0.9); }
+    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + 0.3, rr = dome * (0.55 + (i % 3) * 0.16); FXQ.shard(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.45, a2 + 1.2, R * 0.16, Math.max(1.8, R * 0.04), i % 2 ? '#bfeaff' : '#ffffff', a * 0.85); }
+    runGlyph(X, Y - 21, R * 0.12, 'seal', '#ffffff', a * 0.95, 1.6);
+    runGlyph(X, Y - 21, R * 0.12, 'ice', '#7fd0ff', a * 0.7, 2.4);
+    for (let i = 0; i < 9; i++) { const ph = ((t * 0.9 + i / 9) % 1); ctx.globalAlpha = a * (0.65 - ph * 0.4); ctx.fillStyle = i % 2 ? '#eaf6ff' : '#ffffff'; ctx.beginPath(); ctx.arc(X + Math.cos(i * 0.698) * dome * (0.3 + ph * 0.6), Y - 10 - ph * 26, 1.8, 0, 6.283); ctx.fill(); }
+    FXQ.star(X, Y - 24, R * 0.14, { a: a * 0.85, c1: '#ffffff', c2: '#bfeaff', n: 6, rot: t * 3 });
   },
   dualseal(X, Y, R, t, T, a) {   // [火氷印] 이중 공명 각인
-    const k = Math.min(1, t / 0.26), dome = R * 0.74;
-    FXQ.crack(X, Y, R * 0.86, 91, 12, '#ffc8e0', a * 0.7, 0.5);
-    ctx.globalAlpha = a * 0.3; FXQ.glow(X, Y - 16, dome * 0.9, '#ffd0e8', a * 0.5);
-    // 적(시계) · 청(반시계)
-    FXQ.ring(X, Y - 18, dome * 0.96 * k, dome * 0.5 * k, '#ff9a3a', 1.9, a * 0.85);
-    FXQ.ticks(X, Y - 18, dome * 0.96 * k, dome * 0.5 * k, 14, t * 1.2, 4, '#ffd166', a * 0.55, 0.9);
-    FXQ.ring(X, Y - 18, dome * 0.7 * k, dome * 0.36 * k, '#8fe0ff', 1.9, a * 0.85);
-    FXQ.ticks(X, Y - 18, dome * 0.7 * k, dome * 0.36 * k, 14, -t * 1.2 + 0.2, 4, '#eaf6ff', a * 0.55, 0.9);
-    FXQ.ring(X, Y, dome * 0.86 * k, dome * 0.48 * k, '#ffffff', 0.9, a * 0.5);
-    for (let i = 0; i < 3; i++) { const a2 = t * 1.6 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.95, Y - 18 + Math.sin(a2) * dome * 0.5, Math.max(4, R * 0.085), a2, i % 2 ? 'fire' : 'ice', i % 2 ? '#ff9a3a' : '#8fe0ff', a * 0.9); }
-    for (let i = 0; i < 3; i++) { const a2 = -t * 1.6 + i * 2.094 + 1.05; runSlab(X + Math.cos(a2) * dome * 0.7, Y - 18 + Math.sin(a2) * dome * 0.36, Math.max(3.6, R * 0.07), a2, i % 2 ? 'ice' : 'fire', i % 2 ? '#8fe0ff' : '#ff9a3a', a * 0.8); }
-    runGlyph(X, Y - 22, R * 0.22, 'seal', '#ffffff', a * 0.95, 2.2);
-    runGlyph(X - 5, Y - 22, R * 0.15, 'fire', '#ff9a3a', a * 0.75, 2.4);
-    runGlyph(X + 5, Y - 22, R * 0.15, 'ice', '#8fe0ff', a * 0.75, 2.4);
-    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 + t * 1.8, rr = dome * (0.4 + Math.sin(t * 4 + i) * 0.3); if (i % 2) FXQ.petal(X + Math.cos(a2) * rr, Y - 14 - Math.sin(t * 3 + i) * 8, a2, R * 0.18, '#ff9a3a', a * 0.75); else FXQ.shard(X + Math.cos(a2) * rr, Y - 14 - Math.sin(t * 3 + i) * 8, a2 + 1.2, R * 0.22, Math.max(2, R * 0.05), '#eaf6ff', a * 0.75); }
-    FXQ.star(X, Y - 24, R * 0.24, { a: a * 0.9, c1: '#ffffff', c2: '#ffd0e8', n: 8, rot: t * 4 });
+    const k = Math.min(1, t / 0.26), dome = R * 0.56;
+    FXQ.crack(X, Y + 2, R * 0.7, 91, 12, '#ffc0d8', a * 0.7, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 14, dome * 0.95, '#ffb0d0', a * 0.5);
+    FXQ.ring(X, Y - 16, dome * 0.98 * k, dome * 0.5 * k, '#ff7a3a', 1.9, a * 0.9);
+    FXQ.ticks(X, Y - 16, dome * 0.98 * k, dome * 0.5 * k, 14, t * 1.2, 3, '#ffd166', a * 0.55, 0.9);
+    FXQ.ring(X, Y - 16, dome * 0.72 * k, dome * 0.37 * k, '#5fb8f0', 1.9, a * 0.9);
+    FXQ.ticks(X, Y - 16, dome * 0.72 * k, dome * 0.37 * k, 14, -t * 1.2 + 0.2, 3, '#eaf6ff', a * 0.55, 0.9);
+    FXQ.ring(X, Y + 2, dome * 0.88 * k, dome * 0.48 * k, '#ffffff', 0.9, a * 0.5);
+    for (let i = 0; i < 3; i++) { const a2 = t * 1.6 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.98, Y - 16 + Math.sin(a2) * dome * 0.5, Math.max(3.2, R * 0.05), a2, i % 2 ? 'fire' : 'ice', i % 2 ? '#ff7a3a' : '#5fb8f0', a * 0.92); }
+    for (let i = 0; i < 3; i++) { const a2 = -t * 1.6 + i * 2.094 + 1.05; runSlab(X + Math.cos(a2) * dome * 0.72, Y - 16 + Math.sin(a2) * dome * 0.37, Math.max(2.8, R * 0.042), a2, i % 2 ? 'ice' : 'fire', i % 2 ? '#5fb8f0' : '#ff7a3a', a * 0.8); }
+    runGlyph(X, Y - 21, R * 0.12, 'seal', '#ffffff', a * 0.95, 1.7);
+    runGlyph(X - 4, Y - 21, R * 0.075, 'fire', '#ff7a3a', a * 0.8, 1.8);
+    runGlyph(X + 4, Y - 21, R * 0.075, 'ice', '#5fb8f0', a * 0.8, 1.8);
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 + t * 1.8, rr = dome * (0.4 + Math.sin(t * 4 + i) * 0.28); if (i % 2) FXQ.petal(X + Math.cos(a2) * rr, Y - 12 - Math.sin(t * 3 + i) * 6, a2, R * 0.13, '#ff7a2a', a * 0.8); else FXQ.shard(X + Math.cos(a2) * rr, Y - 12 - Math.sin(t * 3 + i) * 6, a2 + 1.2, R * 0.16, Math.max(1.8, R * 0.04), '#eaf6ff', a * 0.8); }
+    FXQ.star(X, Y - 24, R * 0.15, { a: a * 0.9, c1: '#ffffff', c2: '#ffd0e4', n: 6, rot: t * 4 });
   },
   chainfire(X, Y, R, t, T, a) {   // [火印連] 연쇄 화염 폭주
-    const k = Math.min(1, t / 0.26), dome = R * 0.8;
-    FXQ.crack(X, Y, R * 0.9, 101, 12, '#ff8a2a', a * 0.75, 0.5);
-    ctx.globalAlpha = a * 0.32; FXQ.glow(X, Y - 14, dome * 0.9, '#ff7a2a', a * 0.55);
-    FXQ.ring(X, Y, dome * k, dome * 0.52 * k, '#ffb166', 2.2, a * 0.88);
-    FXQ.ring(X, Y - 3, dome * 0.78 * k, dome * 0.4 * k, '#ffffff', 0.9, a * 0.6);
-    FXQ.ticks(X, Y, dome * 0.94 * k, dome * 0.49 * k, 20, t * 0.8, 5, '#ffd166', a * 0.55, 0.9);
-    // 연쇄 사슬: 둘레를 잇는 마디
-    for (let i = 0; i < 10; i++) {
+    const k = Math.min(1, t / 0.26), dome = R * 0.78;
+    FXQ.crack(X, Y + 2, R * 0.84, 101, 12, '#ff7a2a', a * 0.78, 0.5);
+    ctx.globalAlpha = a * 0.34; FXQ.glow(X, Y - 12, dome * 0.8, '#ff5a1a', a * 0.55);
+    ctx.globalAlpha = a * 0.18; ctx.fillStyle = '#2a0f08';
+    ctx.beginPath(); ctx.ellipse(X, Y, dome * k, dome * 0.52 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.ring(X, Y, dome * k, dome * 0.52 * k, '#ff9a4a', 2.2, a * 0.9);
+    FXQ.ring(X, Y - 3, dome * 0.76 * k, dome * 0.4 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, dome * 0.92 * k, dome * 0.48 * k, 20, t * 0.8, 4, '#ffb347', a * 0.55, 0.9);
+    for (let i = 0; i < 10; i++) {   // 둘레를 잇는 연쇄 마디
       const a0 = t * 1.2 + i * 0.628, a1 = a0 + 0.5;
       const x0 = X + Math.cos(a0) * dome * 0.9, y0 = Y + Math.sin(a0) * dome * 0.47;
       const x1 = X + Math.cos(a1) * dome * 0.9, y1 = Y + Math.sin(a1) * dome * 0.47;
-      FXQ.band(FXQ.seg(x0, y0, x1, y1, 4), f2 => 2.6 * Math.sin(Math.PI * f2) + 0.8, [[1.8, '#ff8a2a', a * 0.35], [0.8, '#ffd166', a * 0.9]]);
-      ctx.globalAlpha = a * 0.9; ctx.fillStyle = i % 2 ? '#ffffff' : '#ffd166'; ctx.fillRect(x1 - 1.2, y1 - 1.2, 2.4, 2.4);
+      FXQ.band(FXQ.seg(x0, y0, x1, y1, 4), f2 => 2 * Math.sin(Math.PI * f2) + 0.7, [[1.6, '#ff7a2a', a * 0.35], [0.7, '#ffd166', a * 0.9]]);
+      ctx.globalAlpha = a * 0.9; ctx.fillStyle = i % 2 ? '#ffffff' : '#ffd166'; ctx.fillRect(x1 - 1.1, y1 - 1.1, 2.2, 2.2);
     }
-    for (let i = 0; i < 3; i++) { const a2 = -t * 1.1 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.72, Y - 18 + Math.sin(a2) * dome * 0.38, Math.max(4, R * 0.09), a2, i % 2 ? 'chain' : 'seal', i % 2 ? '#9dffd8' : '#ffb166', a * 0.85); }
-    runGlyph(X, Y - 24, R * 0.2, 'chain', '#ffffff', a * 0.95, 2);
-    runGlyph(X, Y - 24, R * 0.2, 'fire', '#ff9a3a', a * 0.65, 3);
-    for (let i = 0; i < 14; i++) { const ph = ((t * 1.2 + i / 14) % 1), a2 = i * 0.449; ctx.globalAlpha = a * (0.8 - ph * 0.55); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * dome * (0.5 + ph * 0.6), Y - 6 - ph * 55, 2, 3); }
+    for (let i = 0; i < 3; i++) { const a2 = -t * 1.1 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.7, Y - 16 + Math.sin(a2) * dome * 0.37, Math.max(3.4, R * 0.055), a2, i % 2 ? 'chain' : 'seal', i % 2 ? '#9dffd8' : '#ffb166', a * 0.9); }
+    runGlyph(X, Y - 22, R * 0.11, 'chain', '#ffffff', a * 0.95, 1.6);
+    runGlyph(X, Y - 22, R * 0.11, 'fire', '#ff9a3a', a * 0.7, 2.4);
+    for (let i = 0; i < 12; i++) { const ph = ((t * 1.2 + i / 12) % 1), a2 = i * 0.523; ctx.globalAlpha = a * (0.85 - ph * 0.55); ctx.fillStyle = i % 3 ? '#ff8a2a' : '#ffd166'; ctx.fillRect(X + Math.cos(a2) * dome * (0.5 + ph * 0.5), Y - 4 - ph * 44, 2, 3); }
+    FXQ.star(X, Y - 24, R * 0.15, { a: a * 0.85, c1: '#fff2c0', c2: '#ff7a2a', n: 8, rot: t * 3 });
   },
   chainice(X, Y, R, t, T, a) {   // [氷印連] 만년설 연쇄 각인
-    const k = Math.min(1, t / 0.3), dome = R * 0.86;
-    ctx.globalAlpha = a * 0.2; ctx.fillStyle = 'rgba(190,240,255,.18)';
+    const k = Math.min(1, t / 0.3), dome = R * 0.9;
+    ctx.globalAlpha = a * 0.34; ctx.fillStyle = '#10283c';
     ctx.beginPath(); ctx.ellipse(X, Y, dome * k, dome * 0.54 * k, 0, 0, 6.283); ctx.fill();
-    FXQ.crack(X, Y, R * 0.94, 111, 14, '#9fe4ff', a * 0.7, 0.5);
-    FXQ.ring(X, Y, dome * k, dome * 0.54 * k, '#cfeaff', 2.4, a * 0.9);
-    FXQ.ring(X, Y - 2, dome * 0.8 * k, dome * 0.43 * k, '#ffffff', 0.9, a * 0.6);
-    FXQ.ticks(X, Y, dome * 0.94 * k, dome * 0.51 * k, 24, -t * 0.6, 5, '#eaf6ff', a * 0.55, 0.9);
-    FXQ.runes(X, Y - 2, dome * 0.86 * k, dome * 0.46 * k, 12, t * 0.4, 113, '#ffffff', a * 0.5);
-    for (let i = 0; i < 3; i++) { const a2 = t * 1.4 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.8, Y - 16 + Math.sin(a2) * dome * 0.42, Math.max(4, R * 0.09), a2, i % 2 ? 'chain' : 'ice', i % 2 ? '#cfeaff' : '#8fe0ff', a * 0.85); }
-    // 관통 빙창이 사방으로 사출
-    for (let i = 0; i < 8; i++) {
+    ctx.globalAlpha = a * 0.2; ctx.fillStyle = '#2a5a7a';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, dome * k * 0.7, dome * 0.38 * k, 0, 0, 6.283); ctx.fill();
+    FXQ.crack(X, Y, R * 0.9, 111, 13, '#8fd4ff', a * 0.78, 0.5);
+    FXQ.ring(X, Y, dome * k, dome * 0.54 * k, '#7fd0ff', 2.4, a * 0.92);
+    FXQ.ring(X, Y - 2, dome * 0.78 * k, dome * 0.42 * k, '#ffffff', 0.9, a * 0.6);
+    FXQ.ticks(X, Y, dome * 0.94 * k, dome * 0.51 * k, 24, -t * 0.6, 4, '#bfeaff', a * 0.55, 0.9);
+    FXQ.runes(X, Y - 2, dome * 0.84 * k, dome * 0.45 * k, 12, t * 0.4, 113, '#eaf6ff', a * 0.5);
+    for (let i = 0; i < 3; i++) { const a2 = t * 1.4 + i * 2.094; runSlab(X + Math.cos(a2) * dome * 0.78, Y - 16 + Math.sin(a2) * dome * 0.41, Math.max(3.4, R * 0.055), a2, i % 2 ? 'chain' : 'ice', i % 2 ? '#cfeaff' : '#7fd0ff', a * 0.9); }
+    for (let i = 0; i < 8; i++) {   // 관통 빙창 사출
       const a2 = i * 0.785 + 0.2, ph = Math.max(0, Math.min(1, (t - 0.1 - i * 0.05) / 0.55));
       if (ph <= 0) continue;
-      const l = dome * (0.5 + ph * 1.1);
-      FXQ.band(FXQ.seg(X + Math.cos(a2) * dome * 0.35, Y - 10 + Math.sin(a2) * dome * 0.2, X + Math.cos(a2) * l, Y - 10 + Math.sin(a2) * l * 0.55, 6), f2 => (3.6 - f2 * 1.4) * (1 - ph * 0.35), [[1.6, '#7fd0ff', a * 0.35], [0.8, '#eaf6ff', a * 0.85], [0.22, '#ffffff', a]]);
-      FXQ.shard(X + Math.cos(a2) * l, Y - 10 + Math.sin(a2) * l * 0.55, a2, R * 0.24, Math.max(2, R * 0.06), '#ffffff', a * (1 - ph * 0.4));
+      const l = dome * (0.45 + ph * 0.95);
+      FXQ.band(FXQ.seg(X + Math.cos(a2) * dome * 0.3, Y - 10 + Math.sin(a2) * dome * 0.17, X + Math.cos(a2) * l, Y - 10 + Math.sin(a2) * l * 0.55, 6), f2 => (3 - f2 * 1.2) * (1 - ph * 0.35), [[1.5, '#4fb0e8', a * 0.4], [0.8, '#cfeaff', a * 0.9], [0.2, '#ffffff', a]]);
+      FXQ.shard(X + Math.cos(a2) * l, Y - 10 + Math.sin(a2) * l * 0.55, a2, R * 0.17, Math.max(1.8, R * 0.045), '#ffffff', a * (1 - ph * 0.4));
     }
-    runGlyph(X, Y - 22, R * 0.2, 'chain', '#ffffff', a * 0.9, 1.9);
-    runGlyph(X, Y - 22, R * 0.2, 'ice', '#8fe0ff', a * 0.6, 2.8);
-    for (let i = 0; i < 12; i++) { const a2 = i * 0.523 - t * 0.9, rr = dome * 0.9; FXQ.shard(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, a2 + 1.57, R * 0.16, Math.max(1.8, R * 0.04), i % 2 ? '#ffffff' : '#cfeaff', a * 0.75); }
-    FXQ.star(X, Y - 26, R * 0.26, { a: a * 0.85, c1: '#ffffff', c2: '#cfeaff', n: 8, rot: t * 3 });
+    runGlyph(X, Y - 22, R * 0.11, 'chain', '#ffffff', a * 0.9, 1.6);
+    runGlyph(X, Y - 22, R * 0.11, 'ice', '#7fd0ff', a * 0.65, 2.4);
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 - t * 0.9, rr = dome * 0.88; FXQ.shard(X + Math.cos(a2) * rr, Y - 16 + Math.sin(a2) * rr * 0.5, a2 + 1.57, R * 0.12, Math.max(1.6, R * 0.032), i % 2 ? '#ffffff' : '#cfeaff', a * 0.8); }
+    FXQ.star(X, Y - 26, R * 0.16, { a: a * 0.85, c1: '#ffffff', c2: '#cfeaff', n: 8, rot: t * 3 });
   }
 };
 // 지속 각인·결계가 몸 주위에 도는 연출(플레이어 따라다님)
