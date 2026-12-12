@@ -10739,7 +10739,7 @@ const rnd = Math.random;
 // ---------- 저장 ----------
 function newSave(name, char, color, gender, cls) {
   const war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue', sum = cls === 'sum', eng = cls === 'eng', sha = cls === 'sha', gam = cls === 'gam', rune = cls === 'rune';
-  return fixSave({ v: 2, cls: war ? 'war' : pri ? 'pri' : bow ? 'bow' : rog ? 'rogue' : sum ? 'sum' : eng ? 'eng' : sha ? 'sha' : gam ? 'gam' : rune ? 'rune' : 'mage', name: name || (war ? '견습 전사' : pri ? '견습 사제' : bow ? '견습 궁수' : rog ? '견습 도적' : sum ? '견습 소환사' : eng ? '견습 공학자' : sha ? '견습 주술사' : gam ? '견습 도박사' : rune ? '견습 룬술사' : '견습 마법사'), char: char || 'luna', color: color || 0, gender, lvl: 1, exp: 0, vl: 1, vlUses: 0, vlKills: 0, uses: 0, kills: 0, prof: {}, skills: war ? { slash: 1, roll: 1 } : pri ? { hbolt: 1, pray: 1 } : bow ? { shot: 1, fanshot: 1, reload: 1 } : rog ? { stab: 1, dodge: 1 } : sum ? { sbolt: 1 } : eng ? { eshot: 1 } : sha ? { shabolt: 1 } : gam ? { deagle: 1, raise: 1 } : rune ? { rbolt: 1, rfire: 1, rice: 1, rthunder: 1, rmem: 1 } : { mm: 1 }, slots: war ? ['slash', 'roll', null, null, null, null, null, null] : pri ? ['hbolt', 'pray', null, null, null, null, null, null] : bow ? ['shot', 'fanshot', null, null, null, null, null, null] : rog ? ['stab', 'dodge', null, null, null, null, null, null] : sum ? ['sbolt', null, null, null, null, null, null, null] : eng ? ['eshot', null, null, null, null, null, null, null] : sha ? ['shabolt', null, null, null, null, null, null, null] : gam ? ['deagle', 'raise', null, null, null, null, null, null] : rune ? ['rbolt', 'rfire', 'rice', 'rthunder', 'rmem', 'runeflow', 'runemastery', null] : ['mm', null, null, null, null, null, null, 'null'], deepest: 0, deaths: 0, bosses: 0, play: 0, intro: 0, tips: 0, opt: { sound: 1, music: 1, rng: 1 } });
+  return fixSave({ v: 2, cls: war ? 'war' : pri ? 'pri' : bow ? 'bow' : rog ? 'rogue' : sum ? 'sum' : eng ? 'eng' : sha ? 'sha' : gam ? 'gam' : rune ? 'rune' : 'mage', name: name || (war ? '견습 전사' : pri ? '견습 사제' : bow ? '견습 궁수' : rog ? '견습 도적' : sum ? '견습 소환사' : eng ? '견습 공학자' : sha ? '견습 주술사' : gam ? '견습 도박사' : rune ? '견습 룬술사' : '견습 마법사'), char: char || 'luna', color: color || 0, gender, lvl: 1, exp: 0, vl: 1, vlUses: 0, vlKills: 0, uses: 0, kills: 0, prof: {}, skills: war ? { slash: 1, roll: 1 } : pri ? { hbolt: 1, pray: 1 } : bow ? { shot: 1, fanshot: 1, reload: 1 } : rog ? { stab: 1, dodge: 1 } : sum ? { sbolt: 1 } : eng ? { eshot: 1 } : sha ? { shabolt: 1 } : gam ? { deagle: 1, raise: 1 } : rune ? { rbolt: 1, rfire: 1, rice: 1, rthunder: 1, rmem: 1 } : { mm: 1 }, slots: war ? ['slash', 'roll', null, null, null, null, null, null] : pri ? ['hbolt', 'pray', null, null, null, null, null, null] : bow ? ['shot', 'fanshot', null, null, null, null, null, null] : rog ? ['stab', 'dodge', null, null, null, null, null, null] : sum ? ['sbolt', null, null, null, null, null, null, null] : eng ? ['eshot', null, null, null, null, null, null, null] : sha ? ['shabolt', null, null, null, null, null, null, null] : gam ? ['deagle', 'raise', null, null, null, null, null, null] : rune ? ['rbolt', 'rfire', 'rice', 'rthunder', 'rmem', null, null, null] : ['mm', null, null, null, null, null, null, 'null'], deepest: 0, deaths: 0, bosses: 0, play: 0, intro: 0, tips: 0, opt: { sound: 1, music: 1, rng: 1 } });
 }
 // 예전 저장에 없는 칸(골드·가방·장비·물약·상점) 채우기
 // 의상실에서 고른 모습 + 직업 지팡이
@@ -10835,6 +10835,11 @@ function fixSave(s) {
   if (s && Array.isArray(s.slots)) {   // 예전 버전에서 사라진 기술·패시브가 슬롯에 남아 있으면 비워 둬요
     let ch = 0; s.slots = s.slots.map(x => { if (!x) return x; if (D.SKILLS[x] && !D.SKILLS[x].passive) return x; ch = 1; return null; });
     if (ch) s.slots[0] = s.slots[0] || (Object.keys(s.skills || {}).find(id => D.SKILLS[id] && !D.SKILLS[id].passive) || null);
+  }
+  if (s && Array.isArray(s.slots)) {   // 아직 해금(습득)하지 않은 장착형 패시브는 슬롯에서 빼요(잠긴 패시브가 기본 장착되던 문제)
+    let ch3 = 0;
+    for (const [i, x] of s.slots.entries()) { const k = x && D.SKILLS[x]; if (k && k.eqp && !((s.skills || {})[x] > 0)) { s.slots[i] = null; ch3 = 1; } }
+    if (ch3 && !s.slots[0]) s.slots[0] = Object.keys(s.skills || {}).find(id => D.SKILLS[id] && !D.SKILLS[id].passive) || null;
   }
   if (s.cls !== 'war' && s.cls !== 'pri' && s.cls !== 'bow' && s.cls !== 'rogue' && s.cls !== 'sum' && s.cls !== 'eng' && s.cls !== 'sha' && s.cls !== 'gam' && s.cls !== 'rune') s.cls = 'mage';
   if (s.cls === 'rogue' && s.job && D.ROGUE_ORDER.indexOf(s.job) < 0) s.job = null;
@@ -11537,7 +11542,12 @@ function learn(id, atTeacher) {
   if (lv(id) === 1 && !SK[id].passive) { const e = G.save.slots.indexOf(null); if (e >= 0) G.save.slots[e] = id; else noSlot = 1; }
   emit('save'); return { ok: 1, noSlot, first: lv(id) === 1 };
 }
-function setSlot(i, id) { const s = G.save.slots; const j = s.indexOf(id); if (j >= 0) s[j] = s[i]; s[i] = id; emit('save'); }
+function setSlot(i, id) {
+  const s = G.save.slots, k = id && SK[id];
+  // 🔒 아직 해금하지 않은 장착형 패시브는 슬롯에 넣을 수 없어요
+  if (k && k.eqp && !(lv(id) > 0)) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🔒 ${k.n}은(는) 아직 잠겼 있어요 · 배운 뒤에 장착해요` }); G.lowT = 1.2; } return; }
+  const j = s.indexOf(id); if (j >= 0) s[j] = s[i]; s[i] = id; emit('save');
+}
 
 // ---------- 성장 ----------
 function credit(rec) { if (!rec || rec.done || G.arena) return; rec.done = 1; addUse(rec.id); }
@@ -19666,7 +19676,7 @@ function aimLim(max, cap) { const dl = aimLen(max); return dl ? Math.min(cap, dl
 // 블링크가 실제로 닿을 자리(벽을 따라 미끄러진 끝)
 function blinkEnd(dx, dy, dist) { const p = G.p, tmp = { x: p.x, y: p.y, r: p.r }; for (let d = 0; d < dist; d += 4) { const bx = tmp.x, by = tmp.y; move(tmp, dx * 4, dy * 4); if (Math.hypot(tmp.x - bx, tmp.y - by) < 0.5) break; } return tmp; }
 // 영창: 센 마법일수록 오래 걸려요(매직 미사일·순간 이동은 바로). 영창 중에는 느리게 걸어요
-const CAST_T = [0.2, 0.35, 0.55, 0.8, 1.25], INSTANT = { mm: 1, blink: 1, hbolt: 1, pray: 1, dawn: 1, hymn: 1, beast: 1, descend: 1, purify: 1, vowlife: 1, march: 1, fate: 1, wolf: 1, rebirth: 1, roar: 1, dawnshield: 1, justguard: 1, aria: 1, doubledown: 1, soulchain: 1, beastrush: 1, sbolt: 1, eshot: 1, sum3: 1, sumbear: 1, sumwolf: 1, wraiths: 1, guardian: 1, deploy: 1, drone: 1, landmine: 1, mist: 1, fury: 1, beastroar: 1, overclock: 1, soulbond: 1, timebomb: 1, homun: 1 };
+const CAST_T = [0.2, 0.35, 0.55, 0.8, 1.25], INSTANT = { mm: 1, rbolt: 1, blink: 1, hbolt: 1, pray: 1, dawn: 1, hymn: 1, beast: 1, descend: 1, purify: 1, vowlife: 1, march: 1, fate: 1, wolf: 1, rebirth: 1, roar: 1, dawnshield: 1, justguard: 1, aria: 1, doubledown: 1, soulchain: 1, beastrush: 1, sbolt: 1, eshot: 1, sum3: 1, sumbear: 1, sumwolf: 1, wraiths: 1, guardian: 1, deploy: 1, drone: 1, landmine: 1, mist: 1, fury: 1, beastroar: 1, overclock: 1, soulbond: 1, timebomb: 1, homun: 1 };
 function castTime(id) { const s = SK[id]; if (!s || INSTANT[id] || s.war || s.bow || s.rog || s.gam) return 0; return CAST_T[Math.max(0, Math.min(4, s.row | 0))] * (1 - Math.min(0.25, petFx().aspd * 0.5)) * Math.max(0.5, 1 - D.PROF.cast * profRank(id)) * (G.save.job === 'arc' && s.el === '비전' ? 0.8 : 1) * (info().castMul || 1) * (job2() === 'sage' && ((job() || {}).elem || {})[s.el] ? 0.85 : 1) * (job2() === 'arch' && s.el === '비전' ? 0.75 : 1) * (job2() === 'lumen' && s.el === '빛' ? 0.85 : 1); }
 // ---------- 스택형 기술(포탑 전개 ×3): 쿨마다 한 칸씩 자동 충전, 한 번 누를 때 1기 설치 ----------
 const STK_SK = { deploy: 3 };
@@ -20010,7 +20020,12 @@ function doCast(id, e, aim, slot) {
   const _sigOnly = _s0 && SIGIL_ART[_s0.el] && !_s0.war && !_s0.rog && !_s0.pri && ((_s0.row || 0) >= 2 || _s0.ult);   // 2차 이상 마법만 발밑에 마법진
   const _artCfg = ART_MAP[id] || (_sigOnly ? { at: AIM_SELF[id] ? 'self' : (AIM_SPOT[id] ? 'spot' : 'dir'), range: AIM_R[id] || 160 } : null);
   const _artPos = _artCfg ? artSpot(_artCfg) : null;   // 조형 자리는 조준 상태에서 미리 재요
-  let r; try { r = CAST[id](e, rec); } finally { G.aimOv = null; G.castRng = 0; }
+  const _fn = CAST[id];
+  if (typeof _fn !== 'function') { G.aimOv = null; G.castRng = 0; console.warn('[cast] no CAST for ' + id + ' — 건너뜁니다'); return; }   // 빠진 시전 함수가 프레임·화면을 망가뜨리지 않게
+  let r;
+  try { r = _fn(e, rec); }
+  catch (err) { G.aimOv = null; G.castRng = 0; console.error('[cast] ' + id + ' 실패: ' + (err && err.message)); return; }   // 시전 중 예외가 게임 루프를 끊지 않게 막아요
+  finally { G.aimOv = null; G.castRng = 0; }
   if (r === false) return;   // 발동하지 못했으면(재장전·쿨·자원 부족 등) 발밑 마법진도 그리지 않아요
   if (gamOver > 0) word(G.p.x, G.p.y - 64, `🔥 12초과 ×${gamOver} · 피해 +${Math.round(gamOver * GAM_OVER_DMG * 100)}%`, '#ffd166');
   // 발밑 마법진 링은 실제로 발동한 기술에만 — 실패한 시전에 헛이펙이 남지 않게 여기서 그려요
@@ -21141,7 +21156,7 @@ function updShots(dt) {
     if (s.capR && Math.hypot(s.x - s.capX, s.y - s.capY) > s.capR + 4) cut = 1;
     // 드래그로 정한 자리에 닿으면 그 자리에서 터져요(화염구)
     if (cut && s.aimLand) { if (s.k === 'fire') explode(s, null); else burst(s.x, s.y, s.z, s.k === 'frost' ? '#bfeaff' : '#b98cff', 6, 34, 0.25); }
-    if ((s.k === 'mm' || s.k === 'hbolt') && rnd() < 0.7) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 0, col: rnd() < 0.5 ? shotCol(s.col, 0) : shotCol(s.col, 2), t: 0, life: 0.22, g: 0 });
+    if ((s.k === 'mm' || s.k === 'hbolt' || s.k === 'rbolt') && rnd() < 0.7) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 0, col: rnd() < 0.5 ? shotCol(s.col, 0) : shotCol(s.col, 2), t: 0, life: 0.22, g: 0 });
     if (s.k === 'fire' && rnd() < 0.9) G.fx.push({ x: s.x + (rnd() - 0.5) * 3, y: s.y, z: s.z + (rnd() - 0.5) * 3, vx: 0, vy: 0, vz: 10, col: rnd() < 0.5 ? '#ffd166' : '#ff8a2a', t: 0, life: 0.3, g: 0 });
     if (s.k === 'frost' && rnd() < 0.6) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 0, col: '#bfeaff', t: 0, life: 0.2, g: 0 });
     if (s.pet && rnd() < 0.5) G.fx.push({ x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 2, col: s.k === 'pfire' ? '#ffd166' : s.k === 'psnow' ? '#ffffff' : s.k === 'pdart' ? '#e6d6ff' : s.k === 'pclaw' ? '#7a4fb0' : '#b8a888', t: 0, life: 0.22, g: 0 });
@@ -21158,7 +21173,7 @@ function updShots(dt) {
     else if (s.own === 'p') {
       for (const m of G.mons) {
         if (m.dead || (s.pierce && s.pierce.has(m))) continue;
-        if (Math.hypot(m.x - s.x, m.y - s.y) < m.r + (s.pet || s.k === 'mm' || s.k === 'blade' ? s.r : s.r * 1.3) + 2) {
+        if (Math.hypot(m.x - s.x, m.y - s.y) < m.r + (s.pet || s.k === 'mm' || s.k === 'rbolt' || s.k === 'blade' ? s.r : s.r * 1.3) + 2) {
           credit(s.rec);
           if (s.k === 'hbolt') {
             const md = s.mods || {};
@@ -21187,6 +21202,16 @@ function updShots(dt) {
           }
           else if (s.k === 'cannon' || s.k === 'phoenix') { s.pierce.add(m); hurt(m, s.dmg, { el: s.k === 'cannon' ? 'arc' : 'fire', src: s.k, kx: s.vx, ky: s.vy, kb: 60 }); burst(s.x, s.y, s.z, s.k === 'cannon' ? '#e6d6ff' : '#ffd166', 12, 70, 0.4); G.shake = Math.max(G.shake, 2); }
           else if (s.k === 'mm') { hurt(m, s.dmg, { el: 'arc', src: 'mm', kx: s.vx, ky: s.vy, kb: 30, col: shotCol(s.col, 1) }); burst(s.x, s.y, s.z, shotCol(s.col, 0), 6, 40, 0.3); dead = true; }
+          else if (s.k === 'rbolt') {   // 🔮 룬 볼트: 장전한 룬의 속성으로 때리고, 그 원소를 조금 남려요
+            hurt(m, s.dmg, { el: s.el, src: 'rbolt', kx: s.vx, ky: s.vy, kb: 30, col: shotCol(s.col, 1) });
+            if (!m.dead) {
+              if (s.el === 'fire') { m.burn = Math.max(m.burn || 0, 2.2); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(s.dmg * 0.08))); }
+              else if (s.el === 'ice') m.slow = Math.max(m.slow || 0, 1.2);
+              else if (s.el === 'thunder') m.shock = Math.max(m.shock || 0, 1.6);
+            }
+            G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.22, rad: 11, col: shotCol(s.col, 0) });
+            burst(s.x, s.y, s.z, shotCol(s.col, 0), 6, 40, 0.3); dead = true;
+          }
           else if (s.k === 'solstar') { hurt(m, s.dmg, { el: 'holy', src: 'solstar', kx: s.vx, ky: s.vy, kb: 24, col: '#ffe08a' }); G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.3, rad: 22, col: '#ffe08a' }); burst(s.x, s.y, s.z, '#fff6d0', 8, 55, 0.35); dead = true; }
           else if (s.k === 'gbullet') {
             credit(s.rec);
@@ -21923,6 +21948,22 @@ NC.miragemael = (e, rec) => {
   G.shake = 7; p.inv = Math.max(p.inv, 0.5); p.castT = 0.32; sfx('slash'); 
 };
 Object.assign(CAST, NC);
+// 🔮 기본 평타 '룬 볼트': 장전된 마지막 룬의 속성으로 룬 화살을 쏴요(없으면 비전 화살)
+const RUNE_SHOT_EL = { fire: 'fire', blast: 'fire', hell: 'fire', ice: 'ice', ward: 'ice', thunder: 'thunder', seal: 'thunder', chain: 'thunder', holy: 'holy', god: 'holy', ult: 'arc' };
+function runBoltShot() {   // 지금 장전된 마지막 룬(없으면 비전)
+  const Q = runQ(), rk = Q.length ? Q[Q.length - 1] : null, RR = rk ? D.RUN_RUNE[rk] : null;
+  return { rk: RR ? rk : null, el: (RR && RUNE_SHOT_EL[rk]) || 'arc', col: RR ? RR.c : '#b98cff' };
+}
+CAST.rbolt = function (e, rec) {
+  const s = SK.rbolt, p = G.p; if (!s || !p || p.dead) return false;
+  const B = runBoltShot(), { tg, ax, ay } = aimAt(170);
+  const dmg = (s.dmg[e.l] || s.dmg[0]) * (e.dm || 1);
+  G.shots.push({ k: 'rbolt', el: B.el, col: B.col, rk: B.rk, x: p.x + ax * 5, y: p.y - 6 + ay * 5, vx: ax * 210, vy: ay * 210, spd: 210, dmg, life: 1.1, r: 3.5, tg, home: 5, z: 12, own: 'p', rec });
+  burst(p.x + ax * 8, p.y - 10 + ay * 8, 3, B.col, 5, 40, 0.22);
+  if (G.rings.length < 50) G.rings.push({ x: p.x + ax * 8, y: p.y - 10 + ay * 8, t: 0, life: 0.2, rad: 9, col: B.col });
+  sfx('mm');
+  return true;
+};
 // 🔮 룬 조합도 다른 사람 화면에서 재생되게 CAST에 얹어요(자리·방향은 메시지가 알려 줘요)
 for (const _rc in D.RUN_C) { const _c = D.RUN_C[_rc]; if (!_c.runes.length) continue; CAST[_rc] = () => { runCastCombo(_rc, _c, G.aimOv, {}); }; }
 
@@ -21974,7 +22015,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { runQ, runResetQ, runB, runPower, runLevel, runUltCast, fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -22805,9 +22846,22 @@ function warSlashDraw(sl, k, cx, cy, sw) {
 }
 
 function draw(G, dt) {
+  // 프레임 경계에서 캔버스 상태를 반드시 되돌려요 — 연출·기술 하나가 save/restore를 놓치거나 clip을 남겨도
+  // 다음 프레임까지 화면이 잘리거나 어긋나지 않게(화면이 통째로 날아가 멈추는 증상 방지)
+  ctx.save();
+  try { drawFrame(G, dt); }
+  finally {
+    ctx.restore();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.shadowBlur = 0;
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.setLineDash([]);
+    ctx.setTransform(R, 0, 0, R, 0, 0);
+  }
+}
+function drawFrame(G, dt) {
   if (!G.map) return;
   // 매 프레임 시작에 상태를 확실히 리셋(이전 프레임에서 남은 합성/알파/필터 차단)
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.shadowBlur = 0;
+  ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.setLineDash([]);
   if (G.paused) { if (G.flash) { G.flash.t -= dt; if (G.flash.t <= 0) G.flash = null; } if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 20); }   // 멈춰 있을 때도 섬광·흔들림은 식어요
   cam(G, dt);
   ctx.setTransform(R, 0, 0, R, 0, 0); ctx.imageSmoothingEnabled = false;
@@ -35069,15 +35123,18 @@ const RUN_GLYPH = {
   god: [[0, -1, 0, 1], [-1, 0, 1, 0], [-0.7, -0.7, 0.7, 0.7], [0.7, -0.7, -0.7, 0.7], [-0.4, 0, 0, -0.4], [0.4, 0, 0, -0.4]]
 };
 function runGlyph(X, Y, s, seed, col, a, lw) {
-  const g = RUN_GLYPH[seed] || RUN_GLYPH.ult; if (!g || a <= 0) return;
+  const g = RUN_GLYPH[seed] || RUN_GLYPH.ult; if (!g || !(a > 0)) return;
+  if (!isFinite(X) || !isFinite(Y) || !isFinite(s)) return;   // NaN 좌표는 캔버스를 오염시켜요
   ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = lw || 1.1; ctx.lineCap = 'round';
   ctx.beginPath();
   for (const q2 of g) { ctx.moveTo(X + q2[0] * s, Y + q2[1] * s); ctx.lineTo(X + q2[2] * s, Y + q2[3] * s); }
   ctx.stroke();
+  ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
 }
 function runRnd2(n, i) { const v = Math.sin((n.t * 371 + i * 97.3 + n.x * 0.7 + n.y * 1.3) * 0.37) * 43758.5453; return v - Math.floor(v); }
 function runSigil(X, Y, R, t, T, col, growT) {
-  const fade = Math.min(1, t / 0.14, (T - t) / 0.32); if (fade <= 0) return;
+  const fade = Math.min(1, t / 0.14, (T - t) / 0.32); if (!(fade > 0)) return;
+  if (!isFinite(X) || !isFinite(Y) || !isFinite(R) || !(R > 0)) return;
   const k = Math.min(1, t / (growT || 0.32)), rr = R * (0.6 + 0.4 * k);
   ctx.globalAlpha = fade * 0.14; FXQ.glow(X, Y, rr * 1.02, col, fade * 0.34);
   FXQ.ring(X, Y, rr, rr * 0.52, col, 1.8, fade * 0.85);
@@ -35093,7 +35150,7 @@ function runSigil(X, Y, R, t, T, col, growT) {
   ctx.globalAlpha = 1;
 }
 function runSlab(X, Y, s, ang, seed, col, a) {
-  if (a <= 0) return;
+  if (!(a > 0) || !isFinite(X) || !isFinite(Y) || !isFinite(s) || !isFinite(ang)) return;
   ctx.save(); ctx.translate(X, Y); ctx.rotate(ang);
   ctx.globalAlpha = a * 0.55; FXQ.glow(0, 0, s * 2.0, col, a * 0.55);
   ctx.globalAlpha = a;
@@ -35117,8 +35174,9 @@ function runPillar(X, Y, h, w, col, a) {
 function runcDraw(n) {
   const t = n.t, T = n.life, cid = n.cid;
   const fade = Math.min(1, t / 0.16, (T - t) / 0.34);
-  if (fade <= 0) return;
+  if (!(fade > 0)) return;
   const X = q(n.x - camX), Y = q(n.y - camY), R = n.rad * (1 + 0.06 * Math.sin(t * 7));
+  if (!isFinite(X) || !isFinite(Y) || !isFinite(R) || !(R > 0)) return;   // 좌표가 깨진 탄이 화면을 망가뜨리지 않게
   const col = n.col || '#b98cff';
   ctx.save();
   runSigil(X, Y, R, t, T, col, cid === 'apocalypse' ? 0.5 : 0.3);
@@ -35357,6 +35415,12 @@ function runSlabRow(p, t) {
   const G2 = GM.G; if (!G2.save || G2.save.cls !== 'rune' || !p || p.dead) return;
   const q2 = Array.isArray(p.runQ) ? p.runQ : [];
   const X = q(p.x - camX), Y = q(p.y - 44 - camY);
+  if (!isFinite(X) || !isFinite(Y)) return;   // 화면 밖 좌표(NaN·무한대)로 캔버스가 오염되지 않게
+  // 🔮 아직 룬을 하나도 장전하지 않았으면 머리 위 빈 칸 3개를 그리지 않아요(발동 직후의 잔광만 남겨요)
+  if (!q2.length) {
+    if ((p.runQfx || 0) > 0) { const k = 1 - p.runQfx / 0.3; ctx.globalAlpha = Math.max(0, 1 - k) * 0.6; FXQ.ring(X, Y, 10 + k * 22, (10 + k * 22) * 0.55, '#ffffff', 1.2, Math.max(0, 1 - k) * 0.6); ctx.globalAlpha = 1; }
+    return;
+  }
   for (let i = 0; i < 3; i++) {
     const rk = q2[i], R = D.RUN_RUNE[rk];
     const sx = X + (i - 1) * 13, sy = Y - (i === 1 ? 3 : 0) + Math.sin(t * 2.2 + i) * 1.2;
@@ -36683,7 +36747,20 @@ function drawShot(s, t) {
   }
   if (s.k === 'swave') { const a = Math.atan2(s.vy, s.vx); ctx.globalAlpha = 0.9; ctx.strokeStyle = s.col || '#bfeaff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(q(x - camX), q(y - camY), 7, a - 1.3, a + 1.3); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q(x - camX), q(y - camY), 7, a - 0.8, a + 0.8); ctx.stroke(); ctx.globalAlpha = 1; return; }
   if (s.k === 'refl') { ctx.globalAlpha = 0.5; ell(x, y, 4, 4, '#e9fbff'); ctx.globalAlpha = 1; ell(x, y, 2, 2, '#ffffff'); return; }
-  if (s.k === 'mm') {   // 비전 화살: 보랏빛 중심 구체 + 도는 작은 룬 고리
+  if (s.k === 'rbolt') {   // 🔮 룬 볼트: 장전한 룬 색의 화살촉 + 도는 룬 고리 + 잔광
+    const X = q(x - camX), Y = q(y - camY), a = Math.atan2(s.vy, s.vx), c = shotCol(s.col, 0), c2 = shotCol(s.col, 1);
+    if (!isFinite(X) || !isFinite(Y)) return;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
+    ctx.globalAlpha = 0.4; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(6.5, 0); ctx.lineTo(-3.6, -2.9); ctx.lineTo(-1.6, 0); ctx.lineTo(-3.6, 2.9); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(5.2, 0); ctx.lineTo(-1.6, 0); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(1.4, -0.7, 2.4, 1.4); ctx.fillRect(-0.6, -0.5, 1, 1);
+    for (let i = 1; i <= 3; i++) { ctx.globalAlpha = 0.5 * (1 - i / 4); ctx.fillStyle = c2; ctx.fillRect(-3.4 - i * 2.1, -0.5, 1.6, 1); }
+    ctx.restore();
+    ctx.globalAlpha = 0.55; FXQ.ring(X, Y, 5.2, 3.2, c, 0.8, 0.5);
+    runGlyph(X, Y, 3.4, s.rk || 'ult', '#ffffff', 0.5, 0.8);
+    ctx.globalAlpha = 1;
+  }
+  else if (s.k === 'mm') {   // 비전 화살: 보랏빛 중심 구체 + 도는 작은 룬 고리
     const X = q(x - camX), Y = q(y - camY);
     ctx.globalAlpha = 0.35; raw(orbSprite(s.col, 16), x - 4, y - 4, 8, 8); ctx.globalAlpha = 1;
     raw(orbSprite(s.col, 10), x - 2.5, y - 2.5, 5, 5);
@@ -40008,7 +40085,7 @@ $('#panel').addEventListener('click', e => {
   }
   if (b.dataset.dtoggle) { detailOpen = !detailOpen; AU.sfx('ui'); treeRe(); return; }
   if (b.dataset.slotauto) {
-    const sl = G.save.slots, cand = D.SKILL_ORDER.filter(id => GM.lv(id) > 0 && !SK[id].passive && !sl.includes(id));
+    const sl = G.save.slots, cand = D.SKILL_ORDER.filter(id => GM.lv(id) > 0 && !SK[id].passive && !SK[id].eqp && !sl.includes(id));
     let f = 0; for (let i = 0; i < sl.length && cand.length; i++) if (!sl[i]) { sl[i] = cand.shift(); f++; }
     slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe();
     slotMsg(f ? `⚡ 빈 칸 ${f}개를 채웠어요` : '채울 스킬이 없어요(배운 스킬이 없거나 이미 다 넣었어요)');
@@ -41505,9 +41582,9 @@ window.addEventListener('keydown', e => {
   if (!$('#dlg').hidden && (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space')) { const b = $('#dlg .btn.pri') || $('#dlg .btn'); if (b) b.click(); e.preventDefault(); return; }
   if (panel) return;
   if (e.code === 'Tab') { e.preventDefault(); if ($('#dlg').hidden && G.map) { setSkPage(G.skPage ? 0 : 1); AU.sfx('ui'); } return; }   // 스킬 페이지 1/2 ↔ 2/2
-  if (e.code === 'KeyB' && !e.repeat && G.map) { if ($('#dlg').hidden && !panel) openRunBook(); else if (!panel) closeDlg(); return; }   // 📖 룬 레시피북
+  if (e.code === 'KeyB' && !e.repeat && G.map && G.save.cls === 'rune') { if ($('#dlg').hidden && !panel) openRunBook(); else if (!panel) closeDlg(); return; }   // 📖 룬술사 레시피북
   if (e.code === 'KeyT') { openTree(false); return; }
-  if (e.code === 'KeyB') { openBag(); return; }
+  if (e.code === 'KeyB') { openBag(); return; }   // 🎒 가방(룬술사가 아닌 직업)
   if (e.code === 'KeyP' && G.map && !panel && $('#dlg').hidden) { openPets(); return; }
   if (e.code === 'KeyF' && G.map && !panel && $('#dlg').hidden) { GM.toggleW(); return; }
   if (e.code === 'KeyQ') { GM.usePot('hp'); return; }
@@ -41767,7 +41844,9 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   try {
     if (G.map) {
-      NET.tick(dt); GM.update(dt); RD.draw(G, G.paused ? 0 : dt); onEvents(); updHUD();
+      // 게임 로직에서 예외가 나도 그리기는 반드시 돌려요 — 한 프레임이 끊기며 화면이 멈추거나 날아가지 않게
+      try { NET.tick(dt); GM.update(dt); } catch (err) { console.error(err); }
+      RD.draw(G, G.paused ? 0 : dt); onEvents(); updHUD();
       if (!G.paused) G.save.play += dt;
       if ((saveT += dt) > 15) { saveT = 0; store.save(); }
     } else drawPreview(now);
