@@ -11480,7 +11480,7 @@ function canLearn(id, atTeacher) {
   if (!l && s.job4) { const J4 = D.JOB4[s.job4]; if (job4() !== s.job4) return { ok: 0, why: `${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층) 전용 ${j4Word(J4)}이에요`, job: 1 }; }
   else if (!l && s.job3) { const J3 = D.JOB3[s.job3]; if (job3() !== s.job3) return { ok: 0, why: `${J3.ic} ${J3.n}(3차 전직, 레벨 ${D.JOB3_LVL}) 전용 ${isGam() ? '기술' : '마법'}이에요`, job: 1 }; }
   else if (!l && s.job2) { const J2 = D.JOB2[s.job2]; if (job2() !== s.job2) return { ok: 0, why: `${J2.ic} ${J2.n}(2차 전직, 레벨 ${D.JOB2_LVL}) 전용 ${isGam() ? '기술' : '마법'}이에요`, job: 1 }; }
-  else if (!l && D.isAdv(id) && !s.pri) { const j = D.jobOfSkill(id); if (G.save.job !== j && !(G.save.unl || {})[id]) { const u = canUnlock(id); return { ok: 0, why: G.save.job ? (u.ok ? `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}이에요 · 스킬 포인트 ${u.cost}개로 열 수 있어요` : `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}이에요 · ${u.why}`) : `${D.JOBS[j].n}로 전직하면 배울 수 있어요(레벨 ${D.JOB_LVL})`, job: 1, unlock: u.ok ? u.cost : 0 }; } }
+  else if (!l && D.isAdv(id) && !s.pri && !s.rune) { const j = D.jobOfSkill(id); if (G.save.job !== j && !(G.save.unl || {})[id]) { const u = canUnlock(id); return { ok: 0, why: G.save.job ? (u.ok ? `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}이에요 · 스킬 포인트 ${u.cost}개로 열 수 있어요` : `${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}이에요 · ${u.why}`) : `${D.JOBS[j].n}로 전직하면 배울 수 있어요(레벨 ${D.JOB_LVL})`, job: 1, unlock: u.ok ? u.cost : 0 }; } }
   if (s.req && lv(s.req[0]) < s.req[1]) return { ok: 0, why: `${SK[s.req[0]].n} ${s.req[1]}레벨이 먼저 필요해요` };
   const priFree = s.pri && s.prk && prk() >= s.prk;   // 서품을 받았으면 그 등급 기술은 그릇 요구 없이 열려요
   if (!l && !priFree && G.save.vl < s.vl) return { ok: 0, why: `${isPri() ? '신성력' : '마나 그릇'} ${s.vl}레벨이 필요해요` };
@@ -11495,7 +11495,7 @@ const sageEl = id => job2() === 'sage' && SK[id] && D.ELEM5[SK[id].el];
 const unlCost = id => Math.round(D.UNLOCK_SP[SK[id].row >= 4 ? 1 : 0] * (sageEl(id) ? 0.6 : 1));
 const unlMax = id => sageEl(id) ? 2 : 1;
 function canUnlock(id) {
-  const s = G.save, k = SK[id]; if (!k || !D.isAdv(id) || k.job2 || k.job3) return { ok: 0, why: '' };
+  const s = G.save, k = SK[id]; if (!k || !D.isAdv(id) || k.rune || k.job2 || k.job3) return { ok: 0, why: '' };   // 룬술사 룬은 룬 게이트로만 열려요
   if (k.hwan) return { ok: 0, why: '환술사 계보 전용 주술이에요 — 환술사로 전직해야 배워요' };
   if (!s.job) return { ok: 0, why: `먼저 전직해요(레벨 ${D.JOB_LVL})` };
   if (k.rog) return { ok: 0, why: `다른 갈래 기술은 ${D.JOBS[D.jobOfSkill(id)].n}로 전직해야 배워요` };
@@ -38790,7 +38790,7 @@ const SLOT_BASE = 3, SLOT_MAX = 10, SLOT_PRICE = 10000;   // 캐릭터 칸: 3칸
 let acct = null;
 // 서버 자동저장 상태: null = 확인 중, true = 연결됨, false = 서버에 못 보냄(기기 저장은 계속)
 let srvState = null, srvReady = false, srvTimer = null, srvSending = false, srvDirty = false, srvLastPost = 0, srvInitBusy = false;
-const SRV_MIN_GAP = 4000, SRV_MAX_BYTES = 175000;
+const SRV_MIN_GAP = 4000, SRV_MAX_BYTES = 2000000;   // 캐릭터 10칸·가방·도감까지 다 키운 저장이 80KB 안쪽이라, 2MB는 넉넉한 안전선이에요(Supabase jsonb도 그대로 받아요)
 const store = {
   acct() {
     if (acct) return acct;
@@ -39007,9 +39007,18 @@ function mergeChar(a, b) {
       // 장비·모습·상점·의뢰처럼 '지금 상태'인 객체는 기준 쪽 것을 그대로 둬요
       continue;
     }
-    if (k === 'bag' && Array.isArray(v) && Array.isArray(base.bag)) {   // 가방은 합집합(같은 아이템은 한 번만)
-      const has = {}; base.bag.forEach(it => { try { has[JSON.stringify(it)] = 1; } catch (e) {} });
-      v.forEach(it => { let kk = ''; try { kk = JSON.stringify(it); } catch (e) { kk = ''; } if (kk && !has[kk]) { base.bag.push(it); has[kk] = 1; } });
+    if (k === 'bag' && Array.isArray(v) && Array.isArray(base.bag)) {   // 가방은 합집합(같은 장비는 한 번만)
+      // '새 장비(nw)' 표시만 다른 같은 장비를 다른 장비로 보고 또 넣으면, 병합할 때마다 가방이 불어나
+      // 저장이 점점 커져요(2026-12-12 클라우드 저장 초과) — 표시를 뺀 내용으로 같은 장비를 판정해요
+      const keyOf = it => { try { const o = Object.assign({}, it); delete o.nw; return JSON.stringify(o); } catch (e) { return ''; } };
+      const has = {}; base.bag.forEach(it => { const kk = it && typeof it === 'object' ? keyOf(it) : ''; if (kk) has[kk] = it; });
+      v.forEach(it => {
+        if (!it || typeof it !== 'object') return;
+        const kk = keyOf(it); if (!kk) return;
+        const same = has[kk];
+        if (!same) { base.bag.push(it); has[kk] = it; return; }
+        if (it.nw && !same.nw) same.nw = 1;   // 같은 장비면 새 장비 표시만 옮겨 와요
+      });
       continue;
     }
     // 그 밖의 목록(스킬 칸 배치·의뢰)은 기준 쪽 것
@@ -39183,7 +39192,7 @@ async function sbPush() {
   if (sbCloudSig && stableStr(acct) === sbCloudSig) { sbDirty = false; srvState = true; return true; }   // 이미 같아요
   let body = '';
   try { body = JSON.stringify(acct); } catch (e) { return false; }
-  if (!body || body.length > SRV_MAX_BYTES) { srvState = false; refreshSaveBadge(); try { toast('⚠️ 저장이 너무 커서 클라우드에 못 올렸어요 · 기기에는 저장돼요', 3600); } catch (e) {} return false; }
+  if (!body || body.length > SRV_MAX_BYTES) { srvState = false; refreshSaveBadge(); try { toast(`⚠️ 저장이 너무 커서 클라우드에 못 올렸어요(${Math.round(body ? body.length / 1024 : 0)}KB) · 기기에는 저장돼요`, 4200); } catch (e) {} return false; }
   sbSending = true; sbDirty = false;
   let ok = false;
   try {
@@ -39193,7 +39202,12 @@ async function sbPush() {
       body: { user_id: s.user.id, username: sbName(), acct: acct, updated_at: new Date().toISOString() }
     });
     ok = r.ok || r.status === 201 || r.status === 204;
-    if (!ok) { sbDirty = true; srvState = false; }
+    if (!ok) {
+      sbDirty = true; srvState = false;
+      // 서버가 크기·형식 때문에 거부하면 그대로 알려 줘요(기기 저장은 계속 돼요)
+      if (r.status === 413 || r.status === 414) { try { toast(`⚠️ 클라우드가 저장을 너무 크다며 거부했어요(${Math.round(body.length / 1024)}KB) · 기기에는 저장돼요`, 4600); } catch (e) {} }
+      else if (r.status === 400) { try { toast('⚠️ 클라우드가 저장을 받지 못했어요(400) · 기기에는 저장돼요', 4200); } catch (e) {} }
+    }
   } catch (e) { sbDirty = true; srvState = false; }
   sbSending = false; sbLastPush = Date.now();
   if (ok) { srvState = true; sbLastOk = Date.now(); sbCloudSig = stableStr(acct); }
@@ -39470,7 +39484,7 @@ const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
 const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : isGam() ? String(t).replace(/스승 루멘에게서/g, '노름 천막의 명월에게서').replace(/스승 루멘/g, '노름 천막의 명월').replace(/마법/g, '기술') : isRun() ? String(t).replace(/마을의 스승 루멘에게서/g, '동쪽 룬서고의 서기 시온에게서').replace(/스승 루멘에게서/g, '룬서고의 서기 시온에게서').replace(/스승 루멘/g, '룬서고의 서기 시온').replace(/마법/g, '룬') : isSum() ? String(t).replace(/스승 루멘에게서/g, '소환사 미레아에게서').replace(/스승 루멘/g, '소환사 미레아').replace(/마법/g, '소환술') : isEng() ? String(t).replace(/스승 루멘에게서/g, '공학자 볼트에게서').replace(/스승 루멘/g, '공학자 볼트').replace(/마법/g, '공학 기술') : isSha() ? String(t).replace(/스승 루멘에게서/g, '무당 청하에게서').replace(/스승 루멘/g, '무당 청하').replace(/마법/g, '주술') : t;   // 직업마다 자기 스승으로
-let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false;   // sel은 트리를 열 때 그 직업 기본 기술로 맞춰요(openTree)
+let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false, treeJobSeen = null;   // sel은 트리를 열 때 그 직업 기본 기술로 맞춰요(openTree)
 
 RD.setup($('#cv'));
 window.addEventListener('resize', () => { RD.resize(); if (panel === 'tree') drawLines(); });
@@ -40870,8 +40884,28 @@ function teacherKeyAt() {
   if (it.k === 'j2' || it.k === 'j3' || it.k === 'hall') { const T = GM.teacherOf(it.j) || {}; return T.key || null; }   // 별빛 항구·성도의 전직 스승
   return TEACHER_KEYS[it.k] || null;
 }
+// 지금 곁의 스승이 '처음 배우는 스킬'을 가르칠 수 있는 곳인지 — 트리 머리글과 스킬 상세창이 이 한 곳만 봐요
+// (예전엔 이 값을 renderTree() 안에서만 만들어 detailHTML()이 못 읽어, 안 배운 스킬을 고르면 트리가 멈췄어요)
+function teachNow() {
+  const T1 = GM.teacherOf(G.save.cls);
+  const nearKey = typeof treeAtTeacher === 'string' ? treeAtTeacher : null;
+  return { T1: T1, nearKey: nearKey, ok: !!treeAtTeacher && (!nearKey || nearKey === T1.key) };
+}
 function openTree(atTeacher) {
-  if (atTeacher && G.map.kind === 'village' && G.save.lvl >= D.JOB2_LVL && G.save.job && !G.save.job2 && !G.save.j2hint) { G.save.j2hint = 1; toast(`${D.CLASSES[G.save.cls || 'mage'].ic} 스승: 레벨 30이구나! 마을 아래쪽 길로 나가 <b>${D.promoWho(2, G.save.cls)}</b>를 찾아가 보거라. 2차 전직의 길이 있단다`, 4200); } panel = 'tree'; treeAtTeacher = !!atTeacher && G.map.kind === 'village' ? (teacherKeyAt() || GM.teacherOf(G.save.cls).key) : false; slotPick = false; treeTab = SK[sel] ? SK[sel].col : 0; if (!D.CLS_COLS[G.save.cls || 'mage'].includes(treeTab)) { const _b = D.CLS_BASE[G.save.cls || 'mage'] || 'mm'; treeTab = D.SKILLS[_b] ? D.SKILLS[_b].col : D.CLS_COLS[G.save.cls || 'mage'][0]; sel = _b; } $('#panel').hidden = false; renderTree(); pause(); AU.sfx('ui'); }
+  if (atTeacher && G.map.kind === 'village' && G.save.lvl >= D.JOB2_LVL && G.save.job && !G.save.job2 && !G.save.j2hint) { G.save.j2hint = 1; toast(`${D.CLASSES[G.save.cls || 'mage'].ic} 스승: 레벨 30이구나! 마을 아래쪽 길로 나가 <b>${D.promoWho(2, G.save.cls)}</b>를 찾아가 보거라. 2차 전직의 길이 있단다`, 4200); } panel = 'tree'; treeAtTeacher = !!atTeacher && G.map.kind === 'village' ? (teacherKeyAt() || GM.teacherOf(G.save.cls).key) : false; slotPick = false;
+  // 전직을 바꾼 뒤에는 예전 갈래 탭에 남아 있지 않게, 지금 직업 갈래 탭에서 열어요
+  try {
+    const jkey = G.save.job || '';
+    if (treeJobSeen !== null && treeJobSeen !== jkey) {
+      const jc = G.save.job && D.JOBS[G.save.job] ? D.JOBS[G.save.job].col : null;
+      if (jc != null && SK[sel] && !GM.lv(sel) && SK[sel].col !== jc) {
+        const ids = D.SKILL_ORDER.filter(id => SK[id].col === jc && !SK[id].passive && (!SK[id].god || SK[id].god === G.save.god));
+        sel = ids.find(id => canL(id).ok) || ids[0] || sel;
+      }
+    }
+    treeJobSeen = jkey;
+  } catch (e) {}
+  treeTab = SK[sel] ? SK[sel].col : 0; if (!D.CLS_COLS[G.save.cls || 'mage'].includes(treeTab)) { const _b = D.CLS_BASE[G.save.cls || 'mage'] || 'mm'; treeTab = D.SKILLS[_b] ? D.SKILLS[_b].col : D.CLS_COLS[G.save.cls || 'mage'][0]; sel = _b; } $('#panel').hidden = false; renderTree(); pause(); AU.sfx('ui'); }
 const canL = id => GM.canLearn(id, treeAtTeacher);
 function closePanel() { panel = null; $('#panel').classList.remove('top'); $('#panel').hidden = true; $('#panel').innerHTML = ''; $('#panel').onclick = null; pause(); }
 function nodeState(id) { const l = GM.lv(id), c = canL(id); return l ? (c.ok ? 'up' : 'got') : (c.ok ? 'can' : (c.teacher ? 'tch' : 'lock')); }
@@ -40897,9 +40931,7 @@ function renderTree() {
   let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += slotBarHTML();
   // 처음 배우는 스킬은 자기 직업 스승 곁에서만 — 지금 곁에 다른 스승이 있으면 그 이름으로 바르게 안내해요
-  const T1 = GM.teacherOf(s.cls);
-  const nearKey = typeof treeAtTeacher === 'string' ? treeAtTeacher : null;
-  const okTeach = !!treeAtTeacher && (!nearKey || nearKey === T1.key);
+  const TN = teachNow(), T1 = TN.T1, nearKey = TN.nearKey, okTeach = TN.ok;
   // 아래 글자는 패널 전체가 wd()를 거치며 직업 말투로 바뀌어요(마법 → 기술·룬·소환술…)
   const noteTxt = !treeAtTeacher
     ? (isGam() ? '아는 기술은 <b>여기서 바로 강화</b>해요. 처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서.' : `아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 ${T1.who} 곁에서.`)
@@ -40915,7 +40947,7 @@ function renderTree() {
   h += `<div class="tcol" style="--tc:${D.COLS[treeTab][1]}">`;
   let runeT = 0;   // 룬술사 갈래는 단마다 머리글을 새로 붙여요
   col.forEach((id, n) => {
-    const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && s.job !== j, isRoot = id === root && !D.BASE_COL[treeTab];
+    const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && !k.rune && s.job !== j, isRoot = id === root && !D.BASE_COL[treeTab];
     // 🔮 룬술사: 1차가 2단 · 2차가 3단 · 3차(極)가 4단 · 4차(神)가 5단 — 다른 직업과 단 위치가 달라요
     if (k.col >= 41 && k.col <= 44) {
       const tierOf = x => !x ? 0 : (x.runGate === 'ember' || x.runGate === 'ward' || x.runGate === 'awake') ? 1 : x.job2 ? 2 : (x.runGate === 3 || x.job3) ? 3 : (x.runGate === 4 || x.job4) ? 4 : 0;
@@ -40955,6 +40987,7 @@ function renderTree() {
 const mpWord = j => { const w = isGam() ? '칩' : isPri() ? '신성력' : '마나', fin = isGam() || isPri(); return j === 'ga' ? w + (fin ? '이' : '가') : j === 'wa' ? w + (fin ? '과' : '와') : w; };
 function detailHTML(id) {
   const s = SK[id], l = GM.lv(id), c = canL(id), mx = l >= s.max;
+  const TN = teachNow(), T1 = TN.T1, okTeach = TN.ok;   // 스승 안내는 상세창에서도 필요해요(renderTree 지역 변수를 쓰면 ReferenceError)
   const e = GM.eff(id), en = l && !mx ? GM.eff(id, l + 1) : null;
   const fmtE = (x, lv) => x ? [...s.st(x.l, x).map(v => `<i>${v}</i>`), x.cost ? `<i>${mpWord()} ${x.cost}</i>` : '', x.cd ? `<i>${x.cd}초</i>` : '', !s.passive ? (GM.castTime(id) > 0.01 ? `<i>영창 ${GM.castTime(id).toFixed(2)}초</i>` : '<i>즉시 시전</i>') : ''].join('') : '';
   // 아직 안 배운 마법은 1레벨 숫자를 보여 줘요
@@ -40966,7 +40999,7 @@ function detailHTML(id) {
   else if (!l && s.job3) { const J3 = D.JOB3[s.job3] || { ic: '🌟', n: '3차 전직' }, ok = GM.job3() === s.job3; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J3.ic} ${J3.n}(3차 전직) 전용</li>`; }
   else if (!l && s.job2) { const J2 = D.JOB2[s.job2] || { ic: '🎓', n: '2차 전직' }, ok = GM.job2() === s.job2; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J2.ic} ${J2.n}(2차 전직) 전용</li>`; }
   else if (!l && s.pri) { if (s.god) { const ok = G.save.god === s.god; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 사제</li>`; } if (s.ft) { const ok = GM.fTier() >= s.ft; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} 신앙 ${s.ft}단계</li>`; } if (s.prk) { const ok = GM.prk() >= s.prk; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 서품)</li>`; } }
-  else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : isGam() ? ' · 🔄 갈래 바꾸기로 옮겨야 배워요' : ` · 다른 원소는 ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
+  else if (!l && D.isAdv(id) && !s.rune) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : isGam() ? ' · 🔄 갈래 바꾸기로 옮겨야 배워요' : ` · 다른 원소는 ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
   if (!l) reqs += `<li class="${okTeach ? 'ok' : 'no'}">${okTeach ? '✓' : '✗'} ${esc(`처음 배울 때는 ${T1.who} 곁에서`)}</li>`;
   const n = GM.profN(id), r = GM.profRank(id), nxt = D.PROF_AT[r], prev = r ? D.PROF_AT[r - 1] : 0;
   const prof = l && !s.passive ? `<div class="prof"><div class="ph2"><b>🔮 숙련도 ${r}단계</b><span>${nxt ? `${Math.floor(n)} / ${nxt}번` : '최고 단계!'}</span></div><div class="pb"><i style="width:${nxt ? Math.min(100, (n - prev) / (nxt - prev) * 100) : 100}%"></i></div><small>${r ? `피해 +${Math.round(D.PROF.dmg * r * 100)}% · ${mpWord()} −${Math.round(D.PROF.cost * r * 100)}% · 재사용 −${Math.round(D.PROF.cd * r * 100)}%${id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * r) * 100)}%` : ''}` : `적에게 맞힐수록 쌓여요. 단계마다 피해↑ ${mpWord()}↓ 재사용↓ 영창↓`}</small></div>` : '';
