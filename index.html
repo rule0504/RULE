@@ -13785,6 +13785,43 @@ const ROG_CAST = {
     p.inv = Math.max(p.inv, 1.2); p.castT = 0.4;
   }
 };
+// 자리 배치용 해시 — 갈래마다 다른 몸짓·높이를 갖게
+function etCH(i, s) { const v = Math.sin(i * 127.13 + (s || 0) * 37.71) * 43758.5453; return v - Math.floor(v); }
+
+// 시전: 자리 배치 + 피해 담당 촉수(그리지 않음) + 연출 본체
+function etCast(e, rec) {
+  const s = SK.outertentacle, p = G.p, gc = godCol('#b06ae8'), n = s.cnt[e.l];
+  const R = s.rad[e.l];
+  ultFx('outertentacle', gc);
+  // 판정은 기존 코드와 '완전히 같게' — 같은 난수 순서·같은 자리·같은 피해
+  const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 340);
+  const spots = [];
+  for (let i = 0; i < n; i++) {
+    let dx, dy;
+    if (foes.length) { const m = foes[Math.floor(rnd() * foes.length)]; dx = m.x + (rnd() - 0.5) * 10; dy = m.y + (rnd() - 0.5) * 6; }
+    else { const a2 = rnd() * 6.283, d2 = 34 + rnd() * 110; dx = p.x + Math.cos(a2) * d2; dy = p.y + Math.sin(a2) * d2 * 0.62; }
+    spots.push({
+      x: dx, y: dy, dx, dy, i, te: 0.30 + i * 0.052, st: 0, ang: 0,
+      seed: etCH(i * 3 + 1, 7.7),
+      pr: 15 + (i % 4) * 3 + (i % 5 === 0 ? 4 : 0),
+      dir: i % 2 ? 1 : -1
+    });
+  }
+  // 피해 담당 촉수(그리지 않음) — 기존과 같은 자리·판정
+  for (let i = 0; i < n; i++) {
+    const sp = spots[i];
+    G.ents.push({ k: 'tent', inv: 1, x: sp.dx, y: sp.dy, t: -i * 0.05, life: 1.15, tick: 0.12, pts: tentacleRing(sp.dx, sp.dy, 7), dmg: e.d(s.dmg[e.l]) * 0.2, rec });
+  }
+  // 연출 본체 — life 2.6초
+  G.ents.push({ k: 'q4', art: 'k4eldritch', x: p.x, y: p.y, t: 0, life: 2.6, rad: Math.min(R, 150), spots, rec, col: gc });
+  // 발밑의 짧은 파문 두 개(시전의 '들어올림')
+  G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.5, rad: 30, col: '#b48ae8' });
+  G.rings.push({ x: p.x, y: p.y, t: 0.07, life: 0.58, rad: 50, col: '#7a44b0' });
+  word(p.x, p.y - 48, '외신 촉수 해방', gc);
+  G.shake = Math.max(G.shake, 8); sfx('dark');
+  if (G.map.kind === 'dungeon') credit(rec);
+}
+
 const CAST = {
   prism(e, rec) {
     const s = SK.prism, { ax, ay } = aimAt(160), b = Math.atan2(ay, ax), ELS = [['fire', '#ff8a2a'], ['ice', '#7fd0ff'], ['thunder', '#ffe14a'], ['wind', '#7fe0b0'], ['earth', '#d0a868']];
@@ -16306,22 +16343,7 @@ const PRI4_CAST = {
     word(p.x, p.y - 46, '심연의 개안', gc); G.shake = Math.max(G.shake, 5); sfx('dark');
     if (G.map.kind === 'dungeon') credit(rec);
   },
-  outertentacle(e, rec) {
-    const s = SK.outertentacle, p = G.p, gc = godCol('#b06ae8'), n = s.cnt[e.l];
-    ultFx('outertentacle', gc);
-    const foes = G.mons.filter(m => !m.dead && Math.hypot(m.x - p.x, m.y - p.y) < 340);
-    for (let i = 0; i < n; i++) {
-      let x, y;
-      if (foes.length) { const m = foes[Math.floor(rnd() * foes.length)]; x = m.x + (rnd() - 0.5) * 10; y = m.y + (rnd() - 0.5) * 6; }
-      else { const a = rnd() * 6.283, d = 34 + rnd() * 110; x = p.x + Math.cos(a) * d; y = p.y + Math.sin(a) * d * 0.62; }
-      G.ents.push({ k: 'tent', x, y, t: -i * 0.05, life: 1.15, tick: 0.12, pts: tentacleRing(x, y, 7), dmg: e.d(s.dmg[e.l]) * 0.2, rec });
-      G.ents.push({ k: 'crack', x, y, t: -i * 0.05, life: 0.5, rad: 26 });
-    }
-    godSigil('nahgar', p.x, p.y, s.rad[e.l] * 0.7, 1.6, 0.4);
-    for (let k = 0; k < 4; k++) G.rings.push({ x: p.x, y: p.y, t: -k * 0.05, life: 0.6 + k * 0.12, rad: 30 + k * 24, col: k % 2 ? '#e29eff' : '#7a44b0' });
-    word(p.x, p.y - 48, '외신 촉수 해방', gc); G.shake = Math.max(G.shake, 7); sfx('dark');
-    if (G.map.kind === 'dungeon') credit(rec);
-  },
+  outertentacle(e, rec) { etCast(e, rec); },
   plagueend(e, rec) {
     const s = SK.plagueend, p = G.p, sp = spotAt(220), gc = godCol('#8fbf4a');
     ultFx('plagueend', gc);
@@ -28668,6 +28690,979 @@ function r4gate4(X, Y, W, H, open, a, T) {
 // ==== R4V3A END ====
 
 // ── 4차 연출 V3 분기: 여기서 true 를 돌려주면 drawRest4 의 옛 조형은 건너뛰어요 ──
+// ── 팔레트: 검푸른 심연 + 보랏빛 발광 + 심홍 광맥 ─────────────────────────────
+const ET_PAL = {
+  v0: '#04020a', v1: '#0a0517', v2: '#150a28', v3: '#22103c', v4: '#2f1652',
+  b0: '#07030e', b1: '#180c2c', b2: '#2b1849', b3: '#452a74', b4: '#6a43ac',
+  li: '#8b5cd6', sp: '#cbb0ff', wh: '#f6efff',
+  rim: '#6f8fd8', rim2: '#a9c6ff',
+  ve: '#c02c56', ve2: '#ff6a8c',
+  ink: '#070310', au: '#a45bf0'
+};
+const etEo = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);       // ease-out
+const etSm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const etCl = (x, a, b) => Math.max(a, Math.min(b, x));
+const etH = (i, s) => { const v = Math.sin(i * 127.13 + (s || 0) * 37.71) * 43758.5453; return v - Math.floor(v); };
+// 화면 좌표(카메라 반영). 도트가 뭉개지지 않게 q() 로 정수 반픽셀에 맞춰요.
+const etX = x => q(x - camX), etY = y => q(y - camY);
+
+// ── 곡선 위의 법선(좌우 하이라이트·빨판 배치에 씀) ───────────────────────────
+function etNorm(pts, i) {
+  const n = pts.length - 1;
+  const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(n, i + 1)];
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1;
+  return [-dy / l, dx / l, Math.atan2(dy, dx)];
+}
+// pts 를 법선 방향으로 밀어낸 새 배열 — 몸통 한쪽 면에 빛/그늘을 얹을 때
+function etShift(pts, dOf) {
+  return pts.map((p, i) => { const n = etNorm(pts, i), d = typeof dOf === 'function' ? dOf(i / (pts.length - 1)) : dOf; return [p[0] + n[0] * d, p[1] + n[1] * d]; });
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   1) 공허의 틈 — 찢긴 공간의 윤곽
+      양 끝이 뾰족한 렌즈 모양에 정점마다 요철을 넣어 '찢긴' 느낌을 만듭니다.
+   ───────────────────────────────────────────────────────────────────────────── */
+function etLensPts(VX, VY, VW, VH, jag, seed, T, br, zip, thH) {
+  const K = 15, top = [], bot = [];
+  const z = etCl(zip || 0, 0, 1), th = thH || 0;
+  for (let j = 0; j <= K; j++) {
+    const s = -1 + 2 * j / K;
+    const base = Math.max(0, 1 - s * s);
+    const tooth = (j % 2 ? 1 : -1) * jag * 0.34 * (0.25 + 0.75 * base);
+    const jT = 1 + (etH(j * 3 + 1, seed) - 0.5) * jag * (0.30 + 0.70 * base) + tooth + Math.sin(T * 1.7 + j * 1.9) * 0.010;
+    const jB = 1 + (etH(j * 5 + 7, seed) - 0.5) * jag * (0.30 + 0.70 * base) + tooth - Math.sin(T * 1.4 + j * 2.3) * 0.010;
+    // 지퍼: 닫히는 동안 위·아래 테두리가 교대로 안쪽으로 물려 들어와요
+    const mz = z * th * (0.20 + 0.80 * base);
+    const mT = (j % 2 ? 1 : -1) * mz;
+    const mB = (j % 2 ? -1 : 1) * mz * 0.88;
+    top.push([VX + s * VW, VY - VH * Math.pow(base, 0.52) * jT * br + mT]);
+    bot.push([VX + s * VW, VY + VH * Math.pow(base, 0.80) * jB * br - mB]);
+  }
+  return { top, bot };
+}
+function etLensPath(P, append) {
+  if (!append) ctx.beginPath();
+  ctx.moveTo(P.top[0][0], P.top[0][1]);
+  for (let i = 1; i < P.top.length; i++) ctx.lineTo(P.top[i][0], P.top[i][1]);
+  for (let i = P.bot.length - 1; i >= 0; i--) ctx.lineTo(P.bot[i][0], P.bot[i][1]);
+  ctx.closePath();
+}
+function etEdge(edge, off) {
+  ctx.beginPath();
+  for (let i = 0; i < edge.length; i++) {
+    const x = edge[i][0], y = edge[i][1] + (off || 0);
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   2) 공허의 괴수의 눈 — 다층 홍채 · 홍채 섬유 · 세로 동공 · 심연 핏줄 ·
+      눈꺼풀 주름 · 눈썹 가시
+   ───────────────────────────────────────────────────────────────────────────── */
+/* 감긴 눈 — 위·아래 눈꺼풀이 만나 주름진 봉합선 하나로 합쳐져요 */
+function etEyeSealed(cx, cy, EW, EHO, T, a, lid) {
+  const y0 = cy + EHO * 0.04;
+  // ① 감긴 눈두덩 — 살이 접혀 부풀어 오른 그늘
+  FXQ.glow(cx, cy - EHO * 0.10, EW * 1.05, '#2c1146', a * 0.30);
+  ctx.globalAlpha = a * 0.62; ctx.fillStyle = '#140a20';
+  ctx.beginPath(); ctx.ellipse(cx, cy - EHO * 0.30, EW * 1.00, EHO * 0.80, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = a * 0.45; ctx.fillStyle = '#1e1030';
+  ctx.beginPath(); ctx.ellipse(cx, cy + EHO * 0.30, EW * 0.88, EHO * 0.48, 0, 0, 6.283); ctx.fill();
+  // ①b 닫힌 눈두덩의 테두리 빛 — 어두운 틈 속에서도 감긴 눈이 보이게
+  ctx.globalAlpha = a * 0.52; ctx.strokeStyle = '#6a4aa8'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.ellipse(cx, cy - EHO * 0.12, EW * 1.00, EHO * 0.82, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = a * 0.38; ctx.strokeStyle = '#9a78e0'; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.ellipse(cx, cy - EHO * 0.14, EW * 0.94, EHO * 0.70, 0, 0, 6.283); ctx.stroke();
+  // ② 눈꺼풀 주름 — 봉합선 위로 살이 겹겹이 접혀요
+  for (let k = 0; k < 4; k++) {
+    const yy = y0 - EHO * (0.10 + k * 0.20), sp = 1 - k * 0.13;
+    ctx.globalAlpha = a * (0.52 - k * 0.09);
+    ctx.strokeStyle = k === 0 ? '#06020c' : '#33204f';
+    ctx.lineWidth = k === 0 ? 1.2 : 0.7;
+    ctx.beginPath();
+    ctx.moveTo(cx - EW * sp, yy + EHO * 0.05);
+    ctx.quadraticCurveTo(cx - EW * sp * 0.42, yy - EHO * 0.12, cx, yy);
+    ctx.quadraticCurveTo(cx + EW * sp * 0.42, yy - EHO * 0.12, cx + EW * sp, yy + EHO * 0.05);
+    ctx.stroke();
+  }
+  // ③ 맞물린 봉합선 — 두 겹의 물결이 지퍼처럼 물려 있어요
+  ctx.globalAlpha = a * 0.92; ctx.strokeStyle = '#05010a'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(cx - EW, y0 + EHO * 0.04);
+  ctx.quadraticCurveTo(cx, y0 + EHO * 0.20, cx + EW, y0 + EHO * 0.04); ctx.stroke();
+  ctx.globalAlpha = a * 0.70; ctx.strokeStyle = ET_PAL.b4; ctx.lineWidth = 1.0;
+  ctx.beginPath(); ctx.moveTo(cx - EW * 0.98, y0 + EHO * 0.02);
+  ctx.quadraticCurveTo(cx, y0 + EHO * 0.16, cx + EW * 0.98, y0 + EHO * 0.02); ctx.stroke();
+  // 봉합선을 가로지르는 잔주름(지퍼 이빨 자국)
+  for (let i = 0; i < 9; i++) {
+    const f = 0.10 + i * 0.10, bx = cx - EW + 2 * EW * f;
+    const by = y0 + EHO * (0.04 + 0.16 * Math.sin(Math.PI * f));
+    ctx.globalAlpha = a * (0.42 - i * 0.02); ctx.strokeStyle = '#5a3d84'; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(bx, by - EHO * 0.07); ctx.lineTo(bx + 0.6, by + EHO * 0.06); ctx.stroke();
+  }
+  // ④ 봉합선 아래로 새어 나오는 잔광 — 마지막까지 점점 꺼져요
+  const gl = (1 - lid) * (0.55 + 0.45 * Math.sin(T * 6.5)) + 0.06;
+  FXQ.glow(cx, y0 + EHO * 0.03, EW * 0.55, ET_PAL.ve, a * gl * 0.26);
+  ctx.globalAlpha = a * gl * 0.75; ctx.fillStyle = '#ff8aa0';
+  ctx.fillRect(q(cx - 0.5), q(y0 + EHO * 0.02), 1, 1);
+  ctx.globalAlpha = 1;
+}
+
+function etVoidEye(cx, cy, er, open, T, a, blaze, ec) {
+  ec = etCl(ec || 0, 0, 1);
+  const EW = er * 1.50;
+  const lid = etSm(etCl(ec / 0.96, 0, 1));            // 눈꺼풀이 맞물리는 정도
+  const EHO = er * 0.80 * Math.max(open, 0.08);         // 눈꺼풀 바깥 테두리 — 닫히는 동안에도 제자리
+  const EH = er * 0.80 * open * Math.max(0, 1 - lid * 1.02);  // 벌어진 틈 — 감기면 0
+  const dim = Math.max(0, 1 - lid * 0.92);              // 눈빛이 꺼지는 정도
+  // 다 감긴 눈: 주름진 봉합선 하나로 합쳐져요
+  if (EH <= 0.45 || open <= 0.015) {
+    etEyeSealed(cx, cy, EW, EHO, T, a * (0.55 + 0.45 * (1 - lid)), lid);
+    return;
+  }
+  // ① 눈두덩 그림자·발광
+  FXQ.glow(cx, cy, er * 1.85, '#2c1146', a * 0.45 * (0.30 + 0.70 * dim));
+  FXQ.glow(cx, cy, er * 0.95, '#4a1c70', a * 0.22 * (0.25 + 0.75 * dim));
+  // ② 눈꺼풀 — 위는 두껍고 아래는 얇은 살. 눈보다 먼저 깔아요
+  const lidTop = (k) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 30; i++) {
+      const f = i / 30, x = cx - EW * (1 + k * 0.10) + 2 * EW * (1 + k * 0.10) * f;
+      const y = cy - (EHO + er * 0.50 * k) * Math.pow(Math.sin(Math.PI * f), 0.80);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    for (let i = 30; i >= 0; i--) {
+      const f = i / 30, x = cx - EW + 2 * EW * f;
+      ctx.lineTo(x, cy - EH * Math.pow(Math.sin(Math.PI * f), 0.80) - 0.5);
+    }
+    ctx.closePath();
+  };
+  ctx.globalAlpha = a * 0.95; ctx.fillStyle = '#12081f'; lidTop(1.0); ctx.fill();
+  ctx.globalAlpha = a * 0.75; ctx.fillStyle = '#1b0d2c'; lidTop(0.55); ctx.fill();
+  // 아래 눈꺼풀
+  ctx.globalAlpha = a * 0.85; ctx.fillStyle = '#0e0619';
+  ctx.beginPath();
+  for (let i = 0; i <= 30; i++) {
+    const f = i / 30, x = cx - EW + 2 * EW * f;
+    const y = cy + EHO * 1.30 * Math.pow(Math.sin(Math.PI * f), 0.9);
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  for (let i = 30; i >= 0; i--) {
+    const f = i / 30, x = cx - EW + 2 * EW * f;
+    ctx.lineTo(x, cy + EH * 0.94 * Math.pow(Math.sin(Math.PI * f), 0.9));
+  }
+  ctx.closePath(); ctx.fill();
+  // ②b 감기는 눈꺼풀의 주름 — 위 뚜껑이 내려오며 살이 접혀요
+  if (lid > 0.06) {
+    for (let k = 0; k < 3; k++) {
+      const kk = 0.26 + k * 0.26;
+      ctx.globalAlpha = a * lid * (0.48 - k * 0.11);
+      ctx.strokeStyle = k ? '#33204f' : '#06020c'; ctx.lineWidth = k ? 0.7 : 1.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const f = i / 24, s = Math.pow(Math.sin(Math.PI * f), 0.80);
+        const x = cx - EW * (1 + k * 0.03) + 2 * EW * (1 + k * 0.03) * f;
+        const y = cy - (EH + (EHO - EH + er * 0.24) * kk) * s + k * 0.4;
+        if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  // ③ 눈 뜬 부분을 잘라서 그 안에만 흰자·홍채를 그려요
+  ctx.save();
+  const NS = 40;
+  ctx.beginPath();
+  for (let i = 0; i <= NS; i++) {
+    const f = i / NS, x = cx - EW + 2 * EW * f;
+    const y = cy - EH * Math.pow(Math.sin(Math.PI * f), 0.80);
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  for (let i = NS; i >= 0; i--) {
+    const f = i / NS, x = cx - EW + 2 * EW * f;
+    ctx.lineTo(x, cy + EH * 0.94 * Math.pow(Math.sin(Math.PI * f), 0.90));
+  }
+  ctx.closePath();
+  ctx.clip();
+  // 흰자 — 보랏빛 도는 검푸른 살
+  const gS = ctx.createLinearGradient(cx, cy - EH, cx, cy + EH);
+  gS.addColorStop(0, '#6b4f96'); gS.addColorStop(0.30, '#3a2360'); gS.addColorStop(1, '#150b24');
+  ctx.globalAlpha = a; ctx.fillStyle = gS;
+  ctx.fillRect(cx - EW, cy - EH - 2, EW * 2, EH * 2 + 4);
+  // 흰자 위쪽의 푸른 반사(눈물 자국)
+  ctx.globalAlpha = a * 0.20; ctx.fillStyle = ET_PAL.rim2;
+  ctx.beginPath(); ctx.ellipse(cx - er * 0.06, cy - EH * 0.60, EW * 0.84, EH * 0.24, 0, 0, 6.283); ctx.fill();
+  // ④ 홍채 — 여섯 겹 원판
+  const ir = er * 0.50 * (0.90 + 0.10 * open);
+  const icx = cx + Math.sin(T * 0.6) * er * 0.02, icy = cy + EH * 0.06;
+  const gI = ctx.createRadialGradient(icx, icy, 0, icx, icy, ir);
+  gI.addColorStop(0.00, '#24060f');
+  gI.addColorStop(0.30, '#5a1024');
+  gI.addColorStop(0.52, '#8e2438');
+  gI.addColorStop(0.66, '#a02c3e');
+  gI.addColorStop(0.78, '#6a2048');
+  gI.addColorStop(0.88, '#2a0f3c');
+  gI.addColorStop(0.96, '#1a0826');
+  gI.addColorStop(1.00, '#06020c');
+  ctx.globalAlpha = a; ctx.fillStyle = gI;
+  ctx.beginPath(); ctx.ellipse(icx, icy, ir, ir * 0.99, 0, 0, 6.283); ctx.fill();
+  // 홍채 섬유 — 바깥으로 뻗은 결
+  for (let i = 0; i < 60; i++) {
+    const th = i / 60 * 6.283 + Math.sin(T * 0.5 + i * 0.7) * 0.012 + etH(i, 2.9) * 0.05;
+    const r0 = ir * (0.36 + etH(i, 3.3) * 0.20), r1 = ir * (0.84 + etH(i, 8.1) * 0.15);
+    ctx.globalAlpha = a * (0.10 + etH(i, 5.7) * 0.38);
+    ctx.strokeStyle = i % 3 ? ET_PAL.ve2 : '#d8b6ff';
+    ctx.lineWidth = i % 4 ? 0.8 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(icx + Math.cos(th) * r0, icy + Math.sin(th) * r0 * 0.99);
+    ctx.lineTo(icx + Math.cos(th + 0.02) * r1, icy + Math.sin(th + 0.02) * r1 * 0.99);
+    ctx.stroke();
+  }
+  // 홍채 안쪽의 심홍 고리 + 바깥 테두리(림버스)
+  ctx.globalAlpha = a * (0.45 + 0.55 * blaze);
+  ctx.strokeStyle = '#ff8aa0'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.ellipse(icx, icy, ir * 0.36, ir * 0.36, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = a * 0.95; ctx.strokeStyle = '#0a040e'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(icx, icy, ir * 0.99, ir * 0.98, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = a * 0.55; ctx.strokeStyle = '#ff7a90'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(icx, icy, ir * 1.10, ir * 1.08, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = a * 0.85; ctx.strokeStyle = '#ffc0cc'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.ellipse(icx, icy, ir * 0.93, ir * 0.92, 0, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = a * 0.55; ctx.strokeStyle = ET_PAL.ve2; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.ellipse(icx, icy, ir * 0.90, ir * 0.89, 0, 0, 6.283); ctx.stroke();
+  // ⑤ 동공 — 세로로 찢어진 틈. 피니시에는 오므라듭니다
+  const dil = 1 - blaze * 0.55;
+  const pw = ir * 0.16 * dil, ph = ir * 0.74;
+  ctx.globalAlpha = a * 0.5; ctx.fillStyle = '#ff4a72';
+  ctx.beginPath(); ctx.ellipse(icx, icy, pw * 2.0, ph * 1.06, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = a; ctx.fillStyle = '#02000a';
+  ctx.beginPath(); ctx.ellipse(icx, icy, pw, ph, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = a * 0.85; ctx.strokeStyle = '#ffc8d8'; ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.ellipse(icx, icy, pw * 1.14, ph * 1.02, 0, 0, 6.283); ctx.stroke();
+  // 동공 속의 심연 — 한 겹 더 깊은 검정
+  ctx.globalAlpha = a; ctx.fillStyle = '#000000';
+  ctx.beginPath(); ctx.ellipse(icx, icy + ph * 0.08, pw * 0.98, ph * 0.94, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(icx - pw * 0.1, icy - ph * 0.38, Math.max(0.6, pw * 0.5), Math.max(0.6, pw * 0.5), 0, 0, 6.283); ctx.fill();
+  // ⑥ 각막 하이라이트 두 줄 + 반짝임
+  ctx.globalAlpha = a * 0.42; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(icx - ir * 0.34, icy - ir * 0.40, ir * 0.17, ir * 0.08, -0.6, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = a * 0.22; ctx.fillStyle = '#ffe8f4';
+  ctx.beginPath(); ctx.ellipse(icx + ir * 0.30, icy - ir * 0.28, ir * 0.08, ir * 0.045, -0.5, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = a * (0.75 + 0.25 * Math.sin(T * 7));
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(icx - ir * 0.36, icy - ir * 0.42, ir * 0.042, Math.max(0.6, ir * 0.042), 0, 0, 6.283); ctx.fill();
+  // ⑦ 흰자 핏줄 — 눈꼬리에서 홍채로 파고드는 심연 핏줄
+  for (let i = 0; i < 7; i++) {
+    const sgn = i % 2 ? 1 : -1;
+    const y0 = cy + (i % 2 ? 1 : -1) * EH * (0.15 + etH(i, 2.2) * 0.30);
+    let px = cx + sgn * EW * (0.98 - etH(i, 6.6) * 0.10), py = y0;
+    ctx.globalAlpha = a * (0.26 + etH(i, 9.9) * 0.26);
+    ctx.strokeStyle = ET_PAL.ve; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(px, py);
+    for (let k = 1; k <= 3; k++) {
+      px += -sgn * (EW * 0.15 + etH(i * 3 + k, 4.4) * EW * 0.09);
+      py += (etH(i * 5 + k, 8.8) - 0.5) * EH * 0.30;
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+  // ⑧b 감기는 눈 속에서 눈빛이 서서히 꺼져요
+  if (lid > 0) {
+    ctx.globalAlpha = a * lid * lid * 0.50; ctx.fillStyle = '#0a0414';
+    ctx.fillRect(cx - EW, cy - EH - 2, EW * 2, EH * 2 + 4);
+    // 눈꺼풀 사이로 오무려지는 마지막 눈빛 — 실금처럼 빛나는 줄
+    if (lid > 0.34) {
+      const em = (lid - 0.34) / 0.66;
+      const lw = Math.max(0.5, ir * 0.24 * (1 - em * 0.55));
+      const hw = EW * 0.40 * (1 - em * 0.35);
+      ctx.globalAlpha = a * (1 - em) * 0.55; ctx.strokeStyle = '#ff4a6e';
+      ctx.lineWidth = lw * 1.7; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - hw, cy + 0.2); ctx.lineTo(cx + hw, cy + 0.2); ctx.stroke();
+      ctx.globalAlpha = a * (1 - em) * 0.85; ctx.strokeStyle = '#ffe0ea';
+      ctx.lineWidth = Math.max(0.5, lw * 0.7);
+      ctx.beginPath(); ctx.moveTo(cx - hw * 0.92, cy + 0.2); ctx.lineTo(cx + hw * 0.92, cy + 0.2); ctx.stroke();
+      ctx.lineCap = 'butt';
+    }
+    // 꺼지기 직전, 동공에 남은 마지막 불티
+    const em2 = Math.max(0, 1 - lid) * (0.55 + 0.45 * Math.sin(T * 9));
+    ctx.globalAlpha = a * em2 * 0.9; ctx.fillStyle = '#ff5a7e';
+    ctx.beginPath(); ctx.ellipse(icx, icy, ir * 0.10, ir * 0.34, 0, 0, 6.283); ctx.fill();
+  }
+  // ⑧ 피니시: 홍채가 타오르는 백색 섬광
+  if (blaze > 0) {
+    ctx.globalAlpha = a * blaze * 0.50; ctx.fillStyle = '#fff0f6';
+    ctx.beginPath(); ctx.ellipse(icx, icy, ir * (0.2 + blaze * 0.7), ir * (0.2 + blaze * 0.66), 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * blaze * 0.9; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(icx, icy, ir * 0.11, ir * 0.46, 0, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+  // ⑨ 눈꺼풀 테 — 두 겹 선
+  ctx.globalAlpha = a * 0.95; ctx.strokeStyle = '#04010a'; ctx.lineWidth = 3.0;
+  for (const e2 of [0, 1]) {
+    ctx.beginPath();
+    for (let i = 0; i <= NS; i++) {
+      const f = i / NS, x = cx - EW + 2 * EW * f;
+      const y = e2 === 0 ? cy - EH * Math.pow(Math.sin(Math.PI * f), 0.80)
+                         : cy + EH * 0.94 * Math.pow(Math.sin(Math.PI * f), 0.90);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = a * 0.65; ctx.strokeStyle = ET_PAL.b4; ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  for (let i = 0; i <= NS; i++) {
+    const f = i / NS, x = cx - EW + 2 * EW * f;
+    const y = cy - EH * Math.pow(Math.sin(Math.PI * f), 0.80) + 1.6;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+  ctx.globalAlpha = a * 0.45; ctx.strokeStyle = ET_PAL.ve2; ctx.lineWidth = 0.7;
+  ctx.beginPath();
+  for (let i = 0; i <= NS; i++) {
+    const f = i / NS, x = cx - EW + 2 * EW * f;
+    const y = cy + EH * 0.94 * Math.pow(Math.sin(Math.PI * f), 0.90) - 1.2;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+  // 바깥으로 번지는 보랏빛 테 — 검은 틈과 눈을 갈라 놓아요
+  ctx.globalAlpha = a * 0.30; ctx.strokeStyle = '#8f6acc'; ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  for (let i = 0; i <= NS; i++) {
+    const f = i / NS, x = cx - EW * 1.02 + 2 * EW * 1.02 * f;
+    const y = cy - (EH + 2.4) * Math.pow(Math.sin(Math.PI * f), 0.80);
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+  // ⑩ 눈썹 가시 — 괴수다운 뾰족한 털 여섯
+  for (let i = 0; i < 7; i++) {
+    const f = 0.12 + i * 0.125;
+    const bx = cx - EW + 2 * EW * f;
+    const by = cy - EH * Math.pow(Math.sin(Math.PI * f), 0.80);
+    const len = er * (0.30 + etH(i, 4.1) * 0.26), ang = -1.9 + (f - 0.5) * 1.5 + etH(i, 7.3) * 0.3;
+    ctx.globalAlpha = a * 0.75; ctx.strokeStyle = '#0b0516'; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(
+      bx + Math.cos(ang) * len * 0.6, by + Math.sin(ang) * len * 0.6,
+      bx + Math.cos(ang + 0.3) * len, by + Math.sin(ang + 0.3) * len); ctx.stroke();
+    ctx.globalAlpha = a * 0.4; ctx.strokeStyle = ET_PAL.b4; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(
+      bx + Math.cos(ang) * len * 0.6, by + Math.sin(ang) * len * 0.6,
+      bx + Math.cos(ang + 0.3) * len, by + Math.sin(ang + 0.3) * len); ctx.stroke();
+  }
+  // 눈꼬리(양 끝)에 맺힌 심홍 빛
+  for (const sgn of [-1, 1]) FXQ.glow(cx + sgn * EW * 0.97, cy, er * 0.16, ET_PAL.ve, a * 0.42);
+  ctx.globalAlpha = 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   3) 거대 촉수 한 갈래 — 베지어 척추 · 굵기 테이퍼 · 원기둥 명암 · 마디 ·
+      두 줄 빨판 · 심홍 광맥 · 몸에 돋은 눈 · 갈고리 발톱 · 먹물
+   ───────────────────────────────────────────────────────────────────────────── */
+function etGiant(A) {
+  const B = A.B, P = A.P, T = A.T, a = A.a, g = A.g, W0 = A.W;
+  const dx = P[0] - B[0], dy = P[1] - B[1], L = Math.hypot(dx, dy);
+  if (L < 6) return;
+  const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+  const sgn = g % 2 ? 1 : -1;
+  const c1 = [B[0] + ux * L * 0.13 + nx * A.bow, B[1] + uy * L * 0.13 + ny * A.bow + L * 0.05];
+  const c2 = [P[0] + nx * A.bow * 0.34 * sgn, P[1] - Math.min(92, L * 0.46)];
+  const N = 26, pts = [], wid = [];
+  for (let j = 0; j <= N; j++) {
+    const f = j / N, m = 1 - f;
+    let x = m * m * m * B[0] + 3 * m * m * f * c1[0] + 3 * m * f * f * c2[0] + f * f * f * P[0];
+    let y = m * m * m * B[1] + 3 * m * m * f * c1[1] + 3 * m * f * f * c2[1] + f * f * f * P[1];
+    const wv = Math.sin(f * 4.1 - T * 2.5 + A.ph) * A.amp * Math.sin(Math.PI * Math.pow(f, 0.72));
+    x += nx * wv; y += ny * wv;
+    pts.push([etX(x), etY(y)]);
+    const prof = 1 - Math.pow(f, 0.86) * 0.80;
+    const flare = 1 + 0.36 * Math.pow(1 - f, 2.8);
+    const musc = 1 + 0.10 * Math.sin(Math.PI * Math.min(1, f * 1.35));
+    wid.push(Math.max(0.5, W0 * prof * flare * musc * A.sc));
+  }
+  const hw = f => wid[Math.round(etCl(f, 0, 1) * N)];
+  // 화면 기준 빛은 늘 위-왼쪽 — 법선이 뒤집혀도 밝은 면이 같은 쪽에 오게
+  const shiftBy = (amount) => pts.map((p, i) => {
+    const nr = etNorm(pts, i);
+    const sg = (nr[0] * -0.62 + nr[1] * -0.78) >= 0 ? 1 : -1;
+    const d = (typeof amount === 'function' ? amount(i / N) : amount) * sg;
+    return [p[0] + nr[0] * d, p[1] + nr[1] * d];
+  });
+  // ① 몸통 — 외곽선 · 어두운 몸통
+  FXQ.band(pts, hw, [
+    [0, '#04010a', a * 0.95, 1.22],
+    [0, '#0c0618', a, 1.06],
+    [0, '#160c28', a, 0.94]
+  ]);
+  // ② 원기둥 명암 — 어두운 쪽에서 밝은 쪽으로 밀어 가며 얇은 껍질을 겹쳐요
+  FXQ.band(shiftBy(f => -hw(f) * 0.30), f => Math.max(0.4, hw(f) * 0.54), [[0, '#1a0f2e', a * 0.95, 1.0]]);
+  FXQ.band(shiftBy(f => hw(f) * 0.02), f => Math.max(0.4, hw(f) * 0.44), [[0, '#2a1745', a * 0.95, 1.0]]);
+  FXQ.band(shiftBy(f => hw(f) * 0.34), f => Math.max(0.35, hw(f) * 0.24), [[0, '#3d2568', a * 0.95, 1.0]]);
+  FXQ.band(shiftBy(f => hw(f) * 0.58), f => Math.max(0.3, hw(f) * 0.12), [[0, '#7b79c8', a * 0.85, 1.0]]);
+  FXQ.band(shiftBy(f => hw(f) * 0.72), f => Math.max(0.25, hw(f) * 0.05), [[0, '#dce7ff', a * 0.45, 1.0]]);
+  // ③ 마디 홈 — 몸을 가로지르는 어두운 띠
+  for (let j = 3; j <= N - 2; j += 4) {
+    const w = wid[j];
+    if (w < 1.2) continue;
+    const ang = etNorm(pts, j)[2];
+    ctx.save(); ctx.translate(pts[j][0], pts[j][1]); ctx.rotate(ang);
+    ctx.globalAlpha = a * 0.48; ctx.fillStyle = '#08040f';
+    ctx.beginPath(); ctx.ellipse(0, 0, w * 0.10, w * 0.86, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * 0.30; ctx.fillStyle = '#6f4fa8';
+    ctx.beginPath(); ctx.ellipse(-w * 0.20, -w * 0.1, w * 0.05, w * 0.56, 0, 0, 6.283); ctx.fill();
+    ctx.restore();
+  }
+  // ④ 빨판 — 앞면 두 줄, 테와 입이 있는 컵 모양
+  for (let j = 4; j <= N - 1; j += 3) {
+    const w = wid[j];
+    if (w < 1.4) continue;
+    const nrm = etNorm(pts, j), ang = nrm[2];
+    const pu = 1 + 0.12 * Math.sin(T * 8.5 + j * 1.3 + A.ph);
+    for (const sg of [-0.40, 0.38]) {
+      const sx = pts[j][0] + nrm[0] * w * sg, sy = pts[j][1] + nrm[1] * w * sg;
+      const r = Math.max(0.8, w * 0.235 * pu);
+      ctx.globalAlpha = a * 0.95; ctx.fillStyle = '#100823';
+      ctx.beginPath(); ctx.ellipse(sx, sy, r, r * 0.94, ang, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a * 0.85; ctx.strokeStyle = '#8a7ad6'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.ellipse(sx, sy, r * 0.96, r * 0.90, ang, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = a; ctx.fillStyle = '#43226e';
+      ctx.beginPath(); ctx.ellipse(sx, sy - r * 0.08, r * 0.60, r * 0.54, ang, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a * 0.85; ctx.fillStyle = '#0a0416';
+      ctx.beginPath(); ctx.ellipse(sx, sy - r * 0.12, r * 0.28, r * 0.24, ang, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a * 0.55; ctx.fillStyle = '#d8ccff';
+      ctx.beginPath(); ctx.ellipse(sx - r * 0.34, sy - r * 0.36, r * 0.20, r * 0.12, ang, 0, 6.283); ctx.fill();
+    }
+  }
+  // ⑤ 심홍 광맥 — 몸 한쪽을 타고 흐르는 핏줄
+  const pulse = 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(T * 5.2 + A.ph));
+  for (let j = 3; j <= N - 2; j += 2) {
+    const w = wid[j];
+    if (w < 1.2) continue;
+    const nrm = etNorm(pts, j);
+    const sx = pts[j][0] + nrm[0] * w * 0.24, sy = pts[j][1] + nrm[1] * w * 0.24;
+    ctx.globalAlpha = a * pulse * (0.40 + 0.38 * Math.sin(T * 6 + j * 1.4 + A.ph));
+    ctx.fillStyle = j % 4 ? ET_PAL.ve2 : '#ff9ab0';
+    ctx.beginPath(); ctx.ellipse(sx, sy, Math.max(0.5, w * 0.10), Math.max(0.6, w * 0.22), nrm[2], 0, 6.283); ctx.fill();
+  }
+  // ⑥ 몸에 돋은 작은 눈 — 갈래마다 하나씩(외신다운 기척)
+  if (g % 2 === 1) {
+    const idx = Math.round(0.46 * N), w = wid[idx];
+    if (w > 2.0) {
+      const nrm = etNorm(pts, idx);
+      const ex = pts[idx][0] + nrm[0] * w * 0.28, ey = pts[idx][1] + nrm[1] * w * 0.28;
+      const bl = (T * 0.8 + A.ph) % 1 < 0.05 ? 0.14 : 1;
+      const sr = Math.max(1.1, w * 0.30);
+      ctx.globalAlpha = a; ctx.fillStyle = '#f4e8ff';
+      ctx.beginPath(); ctx.ellipse(ex, ey, sr, sr * 0.62 * bl, nrm[2], 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a * 0.95; ctx.fillStyle = ET_PAL.ve;
+      ctx.beginPath(); ctx.ellipse(ex, ey, sr * 0.55, sr * 0.48 * bl, nrm[2], 0, 6.283); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillStyle = '#0a0410';
+      ctx.beginPath(); ctx.ellipse(ex, ey, sr * 0.17, sr * 0.40 * bl, nrm[2], 0, 6.283); ctx.fill();
+    }
+  }
+  // ⑦ 끝의 갈고리 발톱 — 끝에서 세 갈래로 말려 들어가는 발톱
+  const tip = pts[N], tAng = etNorm(pts, N)[2], tw = Math.max(1.0, wid[N]);
+  for (let k = -1; k <= 1; k++) {
+    const ang2 = tAng + k * 0.62;
+    const len = Math.max(6, tw * 5.2 - Math.abs(k) * tw * 1.3);
+    const seg = [
+      [tip[0], tip[1]],
+      [tip[0] + Math.cos(ang2 - k * 0.22) * len * 0.55, tip[1] + Math.sin(ang2 - k * 0.22) * len * 0.55],
+      [tip[0] + Math.cos(ang2 + k * 0.42) * len, tip[1] + Math.sin(ang2 + k * 0.42) * len]
+    ];
+    FXQ.band(seg, f => Math.max(0.35, tw * 0.80 * (1 - f * 0.92)), [
+      [0, '#04010a', a * 0.9, 1.32],
+      [0, '#1b0d32', a, 1.0],
+      [0, '#8a6ad0', a * 0.5, 0.45],
+      [0, '#f2e8ff', a * 0.5, 0.15]
+    ]);
+  }
+  // ⑧ 몸에서 흘러내리는 먹물 방울
+  for (let k = 0; k < 3; k++) {
+    const idx = Math.round((0.28 + k * 0.24) * N);
+    const dp = ((T * 1.15 + k * 0.37 + A.ph) % 1);
+    ctx.globalAlpha = a * (0.55 - dp * 0.45); ctx.fillStyle = ET_PAL.ink;
+    ctx.fillRect(pts[idx][0] + wid[idx] * 0.44, pts[idx][1] + dp * wid[idx] * 3.4, 1.2, 2.0);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   4) 촉수가 후려친 자리: 찢긴 땅(상처) · 백색 섬광 · 충격파 · 먹물 · 파편
+   ───────────────────────────────────────────────────────────────────────────── */
+function etWound(sp, T, a) {
+  const u = T - (sp.st || 99);
+  if (u < 0) return;
+  const X = etX(sp.x), Y = etY(sp.y);
+  const grow = etEo(Math.min(1, u / 0.10));
+  const decay = Math.max(0, 1 - Math.max(0, u - 0.75) / 1.0);
+  const A2 = a * (0.22 + 0.52 * decay);
+  const rl = sp.pr * (0.34 + grow * 0.28), rw = sp.pr * (0.20 + 0.08 * grow);
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(sp.ang || 0);
+  ctx.globalAlpha = A2 * 0.9; ctx.fillStyle = '#170b28';
+  ctx.beginPath(); ctx.ellipse(0, 0, rl, rw, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = A2 * 0.75; ctx.fillStyle = '#2a1140';
+  ctx.beginPath(); ctx.ellipse(0, -0.6, rl * 0.78, rw * 0.58, 0, 0, 6.283); ctx.fill();
+  for (let k = 0; k < 4; k++) {
+    const sg = k % 2 ? 1 : -1, bx = sg * rl * (0.3 + etH(k, sp.seed) * 0.6), ang2 = (etH(k + 3, sp.seed) - 0.5) * 1.5;
+    ctx.globalAlpha = A2 * 0.75; ctx.strokeStyle = '#0a0512'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(bx, 0);
+    ctx.lineTo(bx + Math.cos(ang2) * sp.pr * 0.55, Math.sin(ang2) * sp.pr * 0.36); ctx.stroke();
+  }
+  ctx.globalAlpha = A2 * (0.40 + 0.25 * Math.sin(T * 9 + sp.seed * 6));
+  ctx.strokeStyle = ET_PAL.au; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(-rl * 0.55, 0); ctx.lineTo(rl * 0.55, 0); ctx.stroke();
+  ctx.globalAlpha = A2 * 0.45; ctx.strokeStyle = ET_PAL.ve; ctx.lineWidth = 0.5;
+  ctx.beginPath(); ctx.moveTo(-rl * 0.35, 0.5); ctx.lineTo(rl * 0.35, 0.5); ctx.stroke();
+  ctx.restore();
+  for (let k = 0; k < 7; k++) {
+    const th = etH(k, sp.seed + 2) * 6.283, d = sp.pr * (0.7 + etH(k, sp.seed + 5) * 0.5);
+    const bx = X + Math.cos(th) * d, by = Y + Math.sin(th) * d * 0.42;
+    ctx.globalAlpha = A2 * 0.85; ctx.fillStyle = k % 3 ? '#241535' : '#35224a';
+    ctx.fillRect(q(bx - 1), q(by - 1), 2, 2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function etHit(sp, T, a) {
+  const u = T - (sp.st || 99);
+  if (u < 0 || u > 0.55) return;
+  const X = etX(sp.x), Y = etY(sp.y);
+  const k = u / 0.55, fade = Math.pow(1 - k, 1.5) * a;
+  if (k < 0.20) {
+    ctx.globalAlpha = a * (1 - k / 0.20) * 0.7; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(X, Y, sp.pr * 0.5, sp.pr * 0.22, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * (1 - k / 0.20) * 0.45; ctx.fillStyle = '#ffd8e4';
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, sp.pr * 0.28, sp.pr * 0.12, 0, 0, 6.283); ctx.fill();
+  }
+  FXM.shock(sp.x, sp.y, sp.pr * (0.5 + k * 1.2), ET_PAL.li, fade * 0.8, 0.46);
+  FXQ.ring(X, Y, sp.pr * (0.34 + k * 0.8), sp.pr * (0.14 + k * 0.34), ET_PAL.wh, 1.0, fade * 0.5);
+  for (let j = 0; j < 5; j++) {
+    const th = j / 5 * 6.283 + sp.seed * 4 + sp.i;
+    FXQ.spark(X, Y, th, sp.pr * (0.22 + k * 0.5), sp.pr * 0.03, j % 2 ? ET_PAL.sp : ET_PAL.au, fade * 0.42);
+  }
+  for (let j = 0; j < 6; j++) {
+    const th = j / 6 * 6.283 + sp.seed * 2.3, d = sp.pr * (0.3 + k * 1.15) * (0.6 + etH(j, sp.seed) * 0.7);
+    const bx = X + Math.cos(th) * d, by = Y + Math.sin(th) * d * 0.46 - (1 - k) * 5;
+    const r = Math.max(0.9, sp.pr * 0.09 * (1 - k * 0.5));
+    ctx.globalAlpha = fade * 0.85; ctx.fillStyle = ET_PAL.ink;
+    ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.8, th, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = ET_PAL.au; ctx.lineWidth = 0.5;
+    ctx.beginPath(); ctx.ellipse(bx, by, r, r * 0.8, th, 0, 6.283); ctx.stroke();
+  }
+  for (let j = 0; j < 5; j++) {
+    const th = j / 5 * 6.283 + 0.4 + sp.seed * 3;
+    FXQ.shard(X + Math.cos(th) * sp.pr * (0.45 + k * 0.9), Y + Math.sin(th) * sp.pr * (0.18 + k * 0.4) - k * 7,
+      th, 3 + etH(j, sp.seed) * 3, 1.3, j % 2 ? '#4a3560' : ET_PAL.sp, fade * 0.8);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   5) 공허의 틈 본체 — 아우라 · 내부(심연) · 공허의 눈 · 테두리 · 공간 파편
+   ───────────────────────────────────────────────────────────────────────────── */
+function etRiftOpen(T, life, zip) {
+  const rise = etEo(etCl((T - 0.02) / 0.5, 0, 1));
+  return rise * (1 - etCl(zip || 0, 0, 1));
+}
+function etRiftGeom(VX, VY, VW, VH, open, T, zip) {
+  const z = etCl(zip || 0, 0, 1);
+  const wz = Math.max(0.02, 1 - Math.pow(z, 1.7) * 0.98);   // 가로: 끝까지 버티다가 마지막에 오므라들어요
+  const hz = Math.max(0, 1 - Math.pow(z, 0.72));            // 세로: 먼저 좁아져 실금처럼
+  return etLensPts(VX, VY, VW * open * wz, VH * open * hz, 0.34, 12.7, T, 0.86 + open * 0.14, z, VH * open * 0.17);
+}
+// 뒤판: 아우라 · 심연 내부 · 성운 · 별 · 공허의 괴수의 눈
+function etRiftBack(n, VX, VY, VW, VH, open, P, T, a, blaze, eyeOpen, ec) {
+  // ① 아우라 — 틈 뒤로 번지는 보랏빛/심홍 광휘
+  FXQ.glow(VX, VY, VW * 1.10, '#241040', a * 0.55);
+  FXQ.glow(VX, VY, VW * 0.62, '#43176e', a * 0.34);
+  FXQ.glow(VX, VY, VW * 0.28, ET_PAL.ve, a * 0.10 * (0.6 + 0.4 * Math.sin(T * 3.1)));
+  // ② 틈의 내부
+  ctx.globalAlpha = a;
+  const gV = ctx.createLinearGradient(0, VY - VH * open, 0, VY + VH * open);
+  gV.addColorStop(0, '#2a1449'); gV.addColorStop(0.35, '#130826'); gV.addColorStop(1, '#03010b');
+  etLensPath(P); ctx.fillStyle = gV; ctx.fill();
+  ctx.save();
+  etLensPath(P); ctx.clip();
+  // 테두리에서 안쪽으로 스며드는 빛 — 깊이가 생겨요
+  const gI = ctx.createRadialGradient(VX, VY, VW * 0.18, VX, VY, VW * 0.98);
+  gI.addColorStop(0, 'rgba(58,22,102,0.32)'); gI.addColorStop(0.55, 'rgba(28,10,54,0.20)'); gI.addColorStop(1, 'rgba(130,80,210,0.34)');
+  ctx.globalAlpha = a; ctx.fillStyle = gI; ctx.fillRect(VX - VW, VY - VH * 1.2, VW * 2, VH * 2.4);
+  // 안쪽의 옅은 성운 — 다른 우주가 비쳐요
+  for (let i = 0; i < 4; i++) {
+    const th = etH(i, 3.1) * 6.283 + T * 0.12, rr = VW * (0.16 + etH(i, 6.4) * 0.42);
+    const nx = VX + Math.cos(th) * rr, ny = VY + Math.sin(th) * rr * 0.5;
+    FXQ.glow(nx, ny, VW * (0.26 + etH(i, 2.2) * 0.20), i % 2 ? '#3a1a66' : '#5a1440', a * 0.13);
+  }
+  // 중심으로 빨려드는 어둠
+  const gD = ctx.createRadialGradient(VX, VY, 0, VX, VY, VW * 0.55);
+  gD.addColorStop(0, 'rgba(1,0,6,0.92)'); gD.addColorStop(0.6, 'rgba(4,1,12,0.55)'); gD.addColorStop(1, 'rgba(10,4,22,0)');
+  ctx.globalAlpha = a; ctx.fillStyle = gD;
+  ctx.beginPath(); ctx.ellipse(VX, VY, VW * 0.55, VH * 1.0, 0, 0, 6.283); ctx.fill();
+  // 틈 속의 별 — 다른 우주가 보이는 느낌
+  for (let i = 0; i < 22; i++) {
+    const th = etH(i, 4.4) * 6.283, rr = Math.pow(etH(i, 6.1), 0.6);
+    const sx = VX + Math.cos(th) * VW * 0.90 * rr * open, sy = VY + Math.sin(th) * VH * 0.90 * rr * open;
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(T * 1.7 + i * 2.1));
+    ctx.globalAlpha = a * tw * 0.8 * (1 - rr * 0.4);
+    ctx.fillStyle = i % 5 ? '#cbb8ff' : '#ffd0dc';
+    const sz = etH(i, 9.3) > 0.86 ? 1.6 : 1;
+    ctx.fillRect(q(sx), q(sy), sz, sz);
+  }
+  ctx.restore();
+  // ③ 공허의 괴수의 눈
+  const er = VH * 0.64 * open;
+  etVoidEye(VX, VY - VH * 0.02, er, eyeOpen, T, a, blaze, ec);
+  // ④ 작은 눈들 — 틈 구석에서 곁눈질하는 눈(보조). 본 눈과 함께 감겨요
+  for (let i = 0; i < 2; i++) {
+    const sg = i ? 1 : -1;
+    const ex = VX + sg * VW * (0.70 + i * 0.03) * open, ey = VY + (i ? -1 : 1) * VH * 0.24 * open;
+    const bl = (T * 0.7 + i * 0.37) % 1 < 0.06 ? 0.12 : 1;
+    const rr = VH * 0.075;
+    const oo = Math.max(0, (0.35 + 0.65 * eyeOpen) * (1 - ec * 1.10));
+    if (oo <= 0.04) {
+      // 다 감긴 작은 눈 — 잔 주름 하나
+      ctx.globalAlpha = a * 0.55; ctx.strokeStyle = ET_PAL.b4; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(ex - rr * 1.5, ey); ctx.quadraticCurveTo(ex, ey + rr * 0.5, ex + rr * 1.5, ey); ctx.stroke();
+      continue;
+    }
+    ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#170a26';
+    ctx.beginPath(); ctx.ellipse(ex, ey, rr * 1.6, rr * 0.85 * oo, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a; ctx.fillStyle = ET_PAL.ve2;
+    ctx.beginPath(); ctx.ellipse(ex, ey, rr * 0.95, rr * 0.5 * bl * oo, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a; ctx.fillStyle = '#fff2f6';
+    ctx.beginPath(); ctx.ellipse(ex - rr * 0.12, ey - rr * 0.1, rr * 0.20, rr * 0.18 * bl, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * 0.85; ctx.fillStyle = '#07030c';
+    ctx.beginPath(); ctx.ellipse(ex, ey, rr * 0.15, rr * 0.32 * bl * oo, 0, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+// 앞판: 테두리 · 유리 날 · 공간 파편 · 끝의 균열 · 지퍼 봉합 · 응시
+function etRiftFront(n, VX, VY, VW, VH, open, P, T, a, blaze, eyeOpen, zip) {
+  const edgeA = a * (0.55 + 0.45 * blaze);
+  for (const [edge, sgn] of [[P.top, -1], [P.bot, 1]]) {
+    ctx.globalAlpha = edgeA * 0.45; ctx.strokeStyle = '#0a0414'; ctx.lineWidth = 4.2; etEdge(edge); ctx.stroke();
+    ctx.globalAlpha = edgeA * 0.85; ctx.strokeStyle = '#3d1670'; ctx.lineWidth = 2.4; etEdge(edge); ctx.stroke();
+    ctx.globalAlpha = edgeA * 0.95; ctx.strokeStyle = sgn < 0 ? '#c86af0' : '#8f43c0'; ctx.lineWidth = 1.3; etEdge(edge); ctx.stroke();
+    ctx.globalAlpha = edgeA * (0.55 + 0.35 * Math.sin(T * 5.5 + (sgn < 0 ? 0 : 2))); ctx.strokeStyle = '#fbeaff'; ctx.lineWidth = 0.7; etEdge(edge); ctx.stroke();
+  }
+  // 안쪽 테두리 발광 — 틈의 살점이 타오르듯
+  for (const [edge, sgn] of [[P.top, -1], [P.bot, 1]]) {
+    ctx.globalAlpha = edgeA * 0.30; ctx.strokeStyle = sgn < 0 ? '#ff7aa0' : '#b06aff';
+    ctx.lineWidth = 5.0; ctx.save(); ctx.translate(0, -sgn * 2.4); etEdge(edge); ctx.stroke(); ctx.restore();
+    ctx.globalAlpha = edgeA * 0.55; ctx.strokeStyle = '#ffe4f0'; ctx.lineWidth = 1.4;
+    ctx.save(); ctx.translate(0, -sgn * 1.2); etEdge(edge); ctx.stroke(); ctx.restore();
+  }
+  // 테두리에서 뻗은 유리 날 — 깨진 공간의 조각
+  for (let i = 0; i < 18; i++) {
+    const up = etH(i, 5.9) > 0.5;
+    const k = 2 + Math.floor(etH(i, 2.4) * (P.top.length - 6));
+    const bx = up ? P.top[k][0] : P.bot[k][0];
+    const by = up ? P.top[k][1] : P.bot[k][1];
+    const ang = Math.atan2(by - VY, (bx - VX) * 0.6) + (etH(i, 1.3) - 0.5) * 0.5;
+    const len = VH * (0.09 + etH(i, 8.8) * 0.22);
+    const al = a * (0.30 + etH(i, 6.6) * 0.42) * (0.6 + 0.4 * Math.sin(T * 2.8 + i));
+    FXQ.shard(bx + Math.cos(ang) * len * 0.45, by + Math.sin(ang) * len * 0.45, ang, len, 2.6,
+      i % 3 ? '#2f1a55' : '#c6b0ff', al);
+  }
+  // 파쇄된 공간 조각 — 틈 둘레를 맴도는 유리 파편
+  for (let i = 0; i < 18; i++) {
+    const th = etH(i, 2.7) * 6.283 + T * 0.32 * (i % 2 ? 1 : -1);
+    const rr = 1.04 + etH(i, 8.8) * 0.34;
+    const px = VX + Math.cos(th) * VW * rr * open, py = VY + Math.sin(th) * VH * rr * open;
+    const sz = 2.2 + etH(i, 1.5) * 3.8;
+    const al = a * (0.28 + 0.5 * etH(i, 7.2)) * (0.55 + 0.45 * Math.sin(T * 2.4 + i));
+    ctx.save(); ctx.translate(px, py); ctx.rotate(th + T * (i % 2 ? 0.8 : -0.6));
+    ctx.globalAlpha = al; ctx.fillStyle = i % 3 ? '#2b1650' : '#3d1f6a';
+    ctx.beginPath(); ctx.moveTo(0, -sz); ctx.lineTo(sz * 0.62, sz * 0.42); ctx.lineTo(-sz * 0.5, sz * 0.62); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#b9a2ff'; ctx.lineWidth = 0.7; ctx.stroke();
+    ctx.restore();
+  }
+  // 양 끝에서 뻗는 짧은 균열
+  for (const sgn of [-1, 1]) {
+    for (let k = 0; k < 2; k++) {
+      const y0 = VY + (k ? 1 : -1) * VH * 0.12 * open;
+      FXQ.bolt(VX + sgn * VW * open * 0.94, y0, VX + sgn * VW * open * (1.06 + etH(k + sgn, 3.3) * 0.12), y0 + (etH(k, 5.5) - 0.5) * VH * 0.42,
+        k + sgn * 3, 4, k ? ET_PAL.au : ET_PAL.ve, a * 0.26 * (0.6 + 0.4 * Math.sin(T * 4 + k)), 1.0, VH * 0.09);
+    }
+  }
+  // 응시 — 눈 아래로 흐르는 빛의 장막(아주 옅게)
+  if (eyeOpen > 0.3 && zip < 0.5) {
+    const gz = a * 0.06 * eyeOpen * (0.7 + 0.3 * Math.sin(T * 2.2));
+    const gy = VY + VH * 0.55 * open;
+    const gG = ctx.createLinearGradient(0, gy, 0, gy + VH * 2.6);
+    gG.addColorStop(0, 'rgba(255,150,190,' + gz.toFixed(3) + ')');
+    gG.addColorStop(1, 'rgba(120,70,200,0)');
+    ctx.globalAlpha = 1; ctx.fillStyle = gG;
+    ctx.beginPath();
+    ctx.moveTo(VX - VW * 0.14 * open, gy); ctx.lineTo(VX + VW * 0.14 * open, gy);
+    ctx.lineTo(VX + VW * 0.62 * open, gy + VH * 2.6); ctx.lineTo(VX - VW * 0.62 * open, gy + VH * 2.6);
+    ctx.closePath(); ctx.fill();
+  }
+  // ── 지퍼 봉합 — 테두리가 안쪽으로 물리며 빛줄기가 오므라들어요
+  if (zip > 0.03) {
+    const K = P.top.length - 1;
+    const seam = a * Math.min(1, Math.max(0, (zip - 0.16) / 0.32)) * (1 - Math.pow(zip, 4) * 0.35);
+    // ① 맞물리는 이빨 — 위·아래에서 교대로 짧게 튀어나와 물려요
+    for (let j = 1; j < K; j++) {
+      const ty = P.top[j][1], by = P.bot[j][1], gap = by - ty;
+      if (gap < 0.8) continue;
+      const up = j % 2 === 0;
+      const ex = P.top[j][0], ey = up ? ty : by, len = gap * 0.46;
+      ctx.globalAlpha = seam * 0.42; ctx.strokeStyle = up ? '#e2d0ff' : '#a07ad2'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + 0.6, ey + (up ? len : -len)); ctx.stroke();
+    }
+    // ② 봉합선 — 남은 틈 한가운데를 따라 흐르는 빛(양 끝에서 가운데로 빨려 들어가요)
+    const halfW = Math.max(0, P.top[K][0] - VX);
+    const tuck = Math.pow(zip, 2.6) * 0.55;
+    const hl = halfW * (1 - tuck);
+    if (hl > 0.6) {
+      ctx.globalAlpha = seam * 0.34; ctx.strokeStyle = '#b48ae8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(VX - hl, VY); ctx.quadraticCurveTo(VX, VY + 0.9, VX + hl, VY); ctx.stroke();
+      ctx.globalAlpha = seam * 0.92; ctx.strokeStyle = '#fdf6ff'; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(VX - hl, VY); ctx.quadraticCurveTo(VX, VY + 0.9, VX + hl, VY); ctx.stroke();
+      // 봉합되는 자리에서 톡톡 튀는 잔불
+      for (let i = 1; i < 8; i++) {
+        const f = i / 8, tw = 0.5 + 0.5 * Math.sin(T * 13 + i * 2.3);
+        ctx.globalAlpha = seam * 0.6 * tw; ctx.fillStyle = i % 3 ? '#ffd8ec' : '#ffffff';
+        ctx.fillRect(q(VX - hl + 2 * hl * f), q(VY - 0.5), 1, 1);
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   6) 시전자 발밑 — 짧게 도는 룬 고리(연출의 뿌리)
+   ───────────────────────────────────────────────────────────────────────────── */
+function etSigil(X, Y, R, T, a) {
+  const op = etEo(etCl(T / 0.3, 0, 1)) * (1 - etSm(etCl((T - 2.1) / 0.4, 0, 1)));
+  if (op <= 0.01) return;
+  ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.52);
+  FXQ.ring(0, 0, R, R, ET_PAL.au, 1.4, a * 0.40 * op);
+  FXQ.ring(0, 0, R * 0.66, R * 0.66, ET_PAL.b4, 0.9, a * 0.26 * op);
+  FXQ.ticks(0, 0, R, R, 24, -T * 0.5, R * 0.07, ET_PAL.sp, a * 0.30 * op, 0.9);
+  for (let i = 0; i < 6; i++) {
+    const th = i / 6 * 6.283 + T * 0.6;
+    ctx.globalAlpha = a * 0.24 * op; ctx.strokeStyle = ET_PAL.sp; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(Math.cos(th) * R * 0.66, Math.sin(th) * R * 0.66);
+    ctx.lineTo(Math.cos(th + 0.18) * R * 1.0, Math.sin(th + 0.18) * R * 1.0); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   7) 촉수 궤적 준비 — 틈 입구의 밑동과 '후려치기' 키프레임
+   ───────────────────────────────────────────────────────────────────────────── */
+function etBuild(n) {
+  if (n.__etb) return n.__etb;
+  const X = n.x, Y = n.y, rad = n.rad || 120;
+  const VW = rad * 0.56, VH = rad * 0.30, VX = X, VY = Y - rad * 0.44;
+  const NT = 5, slot = [[], [], [], [], []];
+  for (const sp of (n.spots || [])) {
+    const aa = Math.atan2(sp.y - Y, sp.x - X);
+    const k = Math.floor(((aa + Math.PI) / (Math.PI * 2)) * NT);
+    slot[Math.max(0, Math.min(NT - 1, k))].push(sp);
+  }
+  // 한 갈래에 너무 몰리지 않게 개수를 고르게
+  for (let guard = 0; guard < 50; guard++) {
+    let mx = 0, mi = 0;
+    for (let g = 1; g < NT; g++) {
+      if (slot[g].length > slot[mx].length) mx = g;
+      if (slot[g].length < slot[mi].length) mi = g;
+    }
+    if (slot[mx].length <= slot[mi].length + 1) break;
+    slot[mi].push(slot[mx].pop());
+  }
+  const arms = [];
+  for (let g = 0; g < NT; g++) {
+    const B = [VX + (g - 2) * VW * 0.30 + (etH(g * 7 + 3, 5.5) - 0.5) * VW * 0.14,
+               VY + VH * (0.56 + etH(g * 3 + 1, 9.1) * 0.18)];
+    const t0 = 0.42 + g * 0.07;
+    const list = slot[g].slice().sort((p, q2) => p.te - q2.te);
+    const keys = [];
+    keys.push({ t: t0 - 0.14, x: B[0], y: B[1] + VH * 0.24, e: -1 });
+    keys.push({ t: t0, x: B[0], y: B[1], e: 1 });
+    const tS = t0 + 0.30, tE = 1.62;
+    if (list.length) {
+      list.forEach((sp, i2) => {
+        const ts = tS + (tE - tS) * (i2 + 0.5) / list.length;
+        sp.st = ts;
+        const bx = sp.x + (etH(sp.i, 3.3) - 0.5) * 26;
+        keys.push({ t: ts - 0.20, x: bx, y: sp.y - 38 - etH(sp.i, 1.1) * 10, e: -1 });
+        keys.push({ t: ts, x: sp.x, y: sp.y, e: 1 });
+        keys.push({ t: ts + 0.09, x: sp.x + 5, y: sp.y - 1.5, e: 0 });
+        keys.push({ t: ts + 0.25, x: sp.x + (etH(sp.i, 7.7) - 0.5) * 40, y: sp.y - 48, e: -1 });
+        sp.ang = Math.atan2(sp.y - B[1], sp.x - B[0]) + Math.PI / 2;
+      });
+    } else {
+      // 이 구역에 적이 없으면 허공을 크게 후려쳐요
+      const aa = -Math.PI + (g + 0.5) * (Math.PI * 2 / NT);
+      const px = X + Math.cos(aa) * rad * 0.95, py = Y + Math.sin(aa) * rad * 0.58;
+      keys.push({ t: t0 + 0.22, x: (B[0] + px) / 2, y: (B[1] + py) / 2 - 26, e: 0 });
+      keys.push({ t: t0 + 0.46, x: px, y: py, e: 1 });
+      keys.push({ t: t0 + 0.80, x: px + 16, y: py - 46, e: -1 });
+      list.push({ x: px, y: py, st: t0 + 0.46, pr: 18, seed: 0.3 + g, i: g, ang: aa });
+    }
+    // 피니시: 크게 치켜들었다가 일제 강타
+    const last = list.length ? list[list.length - 1] : { x: X, y: Y + 30 };
+    keys.push({ t: 1.84, x: last.x + 20 * (g % 2 ? 1 : -1), y: last.y - 74, e: -1 });
+    keys.push({ t: 2.04, x: last.x, y: last.y, e: 1 });
+    keys.push({ t: 2.20, x: last.x - 16 * (g % 2 ? 1 : -1), y: last.y - 56, e: -1 });
+    keys.sort((p, q2) => p.t - q2.t);
+    arms.push({
+      B, keys, g,
+      W: 11.2 + (g % 3) * 1.5,
+      bow: (g % 2 ? 1 : -1) * (32 + (g * 11) % 22),
+      amp: 5.6 + (g % 4) * 1.6,
+      ph: g * 2.1 + 0.7
+    });
+  }
+  n.__etb = { VX, VY, VW, VH, arms };
+  return n.__etb;
+}
+function etTipAt(keys, T) {
+  if (!keys.length || T < keys[0].t) return null;
+  let i = 0;
+  while (i < keys.length - 1 && keys[i + 1].t <= T) i++;
+  if (i >= keys.length - 1) { const k = keys[keys.length - 1]; return [k.x, k.y]; }
+  const k0 = keys[i], k1 = keys[i + 1];
+  const u0 = (T - k0.t) / Math.max(0.001, k1.t - k0.t);
+  let u;
+  if (k1.e === 1) u = u0 * u0;
+  else if (k1.e === -1) u = 1 - Math.pow(1 - u0, 2.2);
+  else u = etSm(u0);
+  return [k0.x + (k1.x - k0.x) * u, k0.y + (k1.y - k0.y) * u];
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   8) 본체 렌더 (drawQ4 분기에서 호출)
+   ───────────────────────────────────────────────────────────────────────────── */
+function k4Eldritch(n, t) {
+  const T = n.t, life = n.life || 2.6;
+  const fade = Math.max(0, Math.min(1, T / 0.10, (life - T) / 0.12));
+  if (!(fade > 0)) { ctx.globalAlpha = 1; return; }
+  const X = etX(n.x), Y = etY(n.y), rad = n.rad || 120, a = fade;
+  const B = etBuild(n);
+  const VX = X, VY = Y - rad * 0.46, VW = B.VW, VH = B.VH, VW0 = B.VW, VH0 = B.VH;
+  const fin = etCl((T - 1.86) / 0.36, 0, 1);
+  const blaze = Math.max(0, Math.min(1, (T - 1.80) / 0.22)) * (1 - etSm(etCl((T - 2.10) / 0.22, 0, 1)));
+  // ── 닫힘 박자: 눈이 천천히 감기고(2.02~2.38), 그 위로 틈이 지퍼처럼 물려요(2.16~2.50)
+  const ec = etSm(etCl((T - 2.02) / 0.36, 0, 1));
+  const zip = Math.pow(etCl((T - 2.16) / 0.34, 0, 1), 1.7);
+  const open = etRiftOpen(T, life, zip);
+  const P = open > 0.008 ? etRiftGeom(VX, VY, VW, VH, open, T, zip) : null;
+  const eyeOpen = etEo(etCl((T - 0.26) / 0.46, 0, 1));
+  // ── ① 바닥에 드리우는 틈의 그림자 + 심연 그늘
+  ctx.globalAlpha = a * 0.32;
+  const gS = ctx.createRadialGradient(X, Y, rad * 0.1, X, Y, rad * 0.95);
+  gS.addColorStop(0, 'rgba(24,9,44,0.6)'); gS.addColorStop(0.55, 'rgba(11,5,22,0.3)'); gS.addColorStop(1, 'rgba(4,2,10,0)');
+  ctx.fillStyle = gS;
+  ctx.save(); ctx.translate(X, Y); ctx.scale(1, 0.55);
+  ctx.beginPath(); ctx.arc(0, 0, rad * 0.95, 0, 6.283); ctx.fill(); ctx.restore();
+  // ── ② 발밑 룬 고리
+  etSigil(X, Y, rad * 0.34, T, a);
+  // ── ③ 공허의 틈 뒤판 + 괴수의 눈
+  if (P) etRiftBack(n, VX, VY, VW, VH, open, P, T, a, blaze, eyeOpen, ec);
+  // ── ④ 틈 '입'에서 흘러나오는 거대 촉수 — 틈 안쪽은 잘라서 눈을 가리지 않아요
+  const drawable = [];
+  for (const A of B.arms) {
+    let Pt = etTipAt(A.keys, T);
+    if (!Pt) continue;
+    const rt = etSm(etCl((T - 2.18) / 0.26, 0, 1));
+    if (rt > 0) Pt = [Pt[0] + (A.B[0] - Pt[0]) * rt, Pt[1] + (A.B[1] - Pt[1]) * rt];
+    drawable.push({ A, P: Pt, rt });
+  }
+  drawable.sort((p, q2) => p.P[1] - q2.P[1]);
+  {
+    // 눈만 비켜서 잘라요 — 촉수는 틈 앞을 지나가되 눈은 가리지 않습니다
+    const er2 = VH * 0.64 * open;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(VX - VW * 4, VY - VH * 9, VW * 8, VH * 20);
+    ctx.ellipse(VX, VY - VH * 0.02, er2 * 1.50 * 1.10, er2 * 0.80 * open + er2 * 0.46, 0, 0, 6.283);
+    ctx.clip('evenodd');
+  }
+  for (const d of drawable) {
+    etGiant({ B: d.A.B, P: d.P, T, a: a * (1 - d.rt * 0.5), g: d.A.g, W: d.A.W, bow: d.A.bow, amp: d.A.amp, ph: d.A.ph, sc: 1 - d.rt * 0.3 });
+  }
+  ctx.restore();
+  // ── ⑤ 틈의 테두리·파편(촉수 위에 얹어 잘린 자리를 가려요)
+  if (P) etRiftFront(n, VX, VY, VW, VH, open, P, T, a, blaze, eyeOpen, zip);
+  // ── ⑥ 후려친 자리(상처 · 타격)
+  for (const sp of (n.spots || [])) {
+    etWound(sp, T, a);
+    etHit(sp, T, a);
+  }
+  // ── ⑦ 피니시 — 틈이 터지는 순간
+  if (fin > 0) {
+    const e2 = 1 - fin;
+    const fl = Math.max(0, 1 - fin * 2.4);
+    if (fl > 0) {
+      ctx.globalAlpha = a * fl * 0.38; ctx.fillStyle = '#e8d8ff';
+      ctx.save(); ctx.translate(VX, VY); ctx.scale(1, VH / VW);
+      ctx.beginPath(); ctx.arc(0, 0, VW * (0.35 + 0.9 * fin), 0, 6.283); ctx.fill(); ctx.restore();
+      ctx.globalAlpha = a * fl * 0.7; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(VX, VY, VW * 0.16, VH * 0.40, 0, 0, 6.283); ctx.fill();
+    }
+    FXM.shock(n.x, n.y, rad * (0.35 + fin * 1.7), ET_PAL.li, a * e2 * 0.9, 0.52);
+    FXM.shock(n.x, n.y, rad * (0.2 + fin * 2.5), ET_PAL.wh, a * e2 * 0.45, 0.52);
+    FXQ.ring(VX, VY, VW * (0.5 + fin * 1.3), VH * (0.5 + fin * 1.3), ET_PAL.au, 1.5, a * e2 * 0.5);
+    for (let i = 0; i < 14; i++) {
+      const th = i / 14 * 6.283 + fin * 1.4;
+      FXQ.spark(VX + Math.cos(th) * VW * 0.4, VY + Math.sin(th) * VH * 0.5, th, VW * 0.42 * e2, VW * 0.028, i % 2 ? ET_PAL.sp : ET_PAL.ve2, a * e2 * 0.55);
+    }
+    for (let i = 0; i < 9; i++) {
+      const th = etH(i, 3.7) * 6.283, d = VW * (0.3 + fin * 0.8);
+      FXQ.shard(VX + Math.cos(th) * d, VY + Math.sin(th) * d * 0.5, th + fin * 1.2,
+        4 + etH(i, 6.2) * 5, 1.8, i % 3 ? '#3d1f6a' : ET_PAL.sp, a * e2 * 0.75);
+    }
+    for (let i = 0; i < 14; i++) {
+      const th = etH(i, 2.9) * 6.283, d = VW * (0.2 + etH(i, 8.4) * 0.8);
+      ctx.globalAlpha = a * e2 * 0.5;
+      ctx.fillStyle = i % 2 ? '#4a3560' : ET_PAL.ve2;
+      ctx.fillRect(q(X + Math.cos(th) * d), q(Y + Math.sin(th) * d * 0.5 - fin * 16 * etH(i, 5.1)), 1, 1);
+    }
+  }
+  // ── ⑧ 틈에서 떨어지는 잔불·재
+  for (let i = 0; i < 16; i++) {
+    const ph = ((T * 0.42 + etH(i, 5.5)) % 1);
+    const bx = VX + (etH(i, 1.7) - 0.5) * VW * 1.4, by = VY + VH * 0.9 + ph * rad * 0.8;
+    ctx.globalAlpha = a * (0.38 - ph * 0.32);
+    ctx.fillStyle = i % 3 ? ET_PAL.au : ET_PAL.ve2;
+    ctx.fillRect(q(bx + Math.sin(T * 1.6 + i) * 3), q(by), 1, 1);
+  }
+  // ── ⑨ 틈이 다 물린 뒤 — 마지막 잔광 한 점, 그리고 공간의 봉합 자국
+  const glim = etCl((T - 2.50) / 0.10, 0, 1);
+  if (glim < 0.999 && zip > 0.9) {
+    const k = 1 - glim;
+    const gr = Math.max(0.6, VW0 * 0.055 * k * k + 0.5);
+    ctx.globalAlpha = a * k * 0.42; ctx.fillStyle = '#8b5cd6';
+    ctx.beginPath(); ctx.ellipse(VX, VY, gr * 4.2, gr * 2.6, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = a * k * 0.95; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(VX, VY, gr, gr * 0.92, 0, 0, 6.283); ctx.fill();
+    // 잔광에서 뿜어지는 네 갈래 빛
+    ctx.globalAlpha = a * k * 0.62; ctx.strokeStyle = '#f6ecff'; ctx.lineWidth = 0.9;
+    for (let i = 0; i < 4; i++) {
+      const th = i / 4 * 6.283 + glim * 0.5, L = gr * (6.5 - glim * 3.5);
+      ctx.beginPath(); ctx.moveTo(VX, VY);
+      ctx.lineTo(VX + Math.cos(th) * L, VY + Math.sin(th) * L * 0.60); ctx.stroke();
+    }
+    // 꺼지며 퍼지는 얇은 파문 — 사라지는 숨결
+    FXQ.ring(VX, VY, VW0 * (0.05 + glim * 0.55), VH0 * (0.05 + glim * 0.50), ET_PAL.sp, 1.0, a * k * 0.34);
+  }
+  // 봉합 자국 — 틈이 닫힌 자리에 남은 가느다란 빛금
+  if (zip > 0.5) {
+    const sc = a * (1 - etCl((T - 2.50) / 0.10, 0, 1)) * 0.30;
+    if (sc > 0.01) {
+      const halfW = VW0 * (0.10 + Math.pow(1 - zip, 1.6) * 1.7);
+      ctx.globalAlpha = sc; ctx.strokeStyle = '#8b5cd6'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(VX - halfW, VY); ctx.quadraticCurveTo(VX, VY + 1.4, VX + halfW, VY); ctx.stroke();
+      ctx.globalAlpha = sc * 0.7; ctx.strokeStyle = '#d8c4ff'; ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(VX - halfW * 0.7, VY + 0.6); ctx.quadraticCurveTo(VX, VY + 1.6, VX + halfW * 0.7, VY + 0.6); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function r4v3(n, art, X, Y, R, T, fade) {
   const V = Math.max(22, Math.min(R, 62));      // 조형 단위(화면 320×180 기준)
   const col = n.col || '#b98cff';
@@ -32008,6 +33003,7 @@ function drawRest4(n, t) {
   ctx.restore(); ctx.globalAlpha = 1;
 }
 function drawQ4(n, t) {
+  if (n.art === 'k4eldritch') { k4Eldritch(n, t); return; }
   if (n.art && (n.art.indexOf('m4') === 0 || n.art.indexOf('s4') === 0 || n.art.indexOf('e4') === 0 || n.art.indexOf('k4') === 0)) { drawRest4(n, t); return; }
   if (n.art && n.art.indexOf('b4') === 0) { drawBow4(n, t); return; }
   if (n.art && (n.art.indexOf('w4') === 0 || n.art.indexOf('r4') === 0)) { drawJ4(n, t); return; }
@@ -34377,6 +35373,7 @@ function runSlabRow(p, t) {
 }
 
 function drawEntAir(n, t) {
+  if (n.k === 'tent' && n.inv) return;
   if (SD_KINDS[n.k] || SD_ENT[n.k]) { sumDrawEnt(n, t); return; }
   if (n.k === 'art') { drawArt(n, t, 0); return; }
   if (n.k === 'q4') { drawQ4(n, t); return; }
