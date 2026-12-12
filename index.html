@@ -11647,16 +11647,17 @@ function railCoil(x, y, ax, ay, o) {
   o = o || {};
   G.beams.push({ k: 'coil', x0: x, y0: y, ax, ay, t: 0, delay: o.delay || 0,
     life: o.life || (0.22 + (o.hot ? 0.1 : 0)), n: o.n || (o.hot ? 3 : 2),
-    spread: o.spread || (o.hot ? 106 : 74), rad: o.rad || (o.hot ? 8.4 : 6.0),
+    spread: o.spread || (o.hot ? 106 : 74), rad: o.rad || (o.hot ? 9.6 : 7.0),
     col: o.col || (o.hot ? '#e8fbff' : '#7fd0ff'), hot: o.hot ? 1 : 0 });
 }
 function railBeam(x0, y0, ax, ay, len, o) {
   o = o || {};
   const hot = o.hot ? 1 : 0, w = o.w || (hot ? 5.4 : 3.6), life = o.life || (hot ? 0.3 : 0.22);
   const x1 = x0 + ax * len, y1 = y0 + ay * len;
-  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.15, col: hot ? '#bfeaff' : '#7fd0ff', w: w * 2.2, tint: 1 });   // 네온 시안 외곽
-  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0.01, life: life * 0.78, col: '#eafcff', w: w * 0.9, tint: 1 });              // 청백 몸통
-  G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0, life, w: w * 0.5, cur: 0, al: 1, col: '#ffffff' });          // 순백 중심선
+  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.15, col: hot ? '#7fe4ff' : '#38c8ff', w: w * 2.4, tint: 1 });   // 네온 시안 외곽
+  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.0, col: '#bfeaff', w: w * 1.25, tint: 1 });                      // 청백 몸통
+  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0.01, life: life * 0.72, col: '#eafcff', w: w * 0.55, tint: 1 });                 // 밝은 심
+  G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0, life, w: w * 0.34, cur: 0, al: 1, col: '#ffffff' });             // 순백 중심선
   for (let k = 0; k < (o.arcs == null ? (hot ? 4 : 2) : o.arcs); k++) {
     const pts = [];
     for (let i = 0; i <= 10; i++) { const f = i / 10; pts.push([x0 + ax * len * f + (rnd() - 0.5) * (hot ? 15 : 9), y0 + ay * len * f + (rnd() - 0.5) * (hot ? 15 : 9)]); }
@@ -34203,9 +34204,14 @@ function drawRailCoil(b) {
     const grow = 0.55 + 0.75 * Math.min(1, age / (b.life * 0.5));
     const rr = R0 * grow * (1 - f * 0.18);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
-    ctx.globalAlpha = e * 0.9; ctx.strokeStyle = hot ? '#e8fbff' : '#bfeaff'; ctx.lineWidth = 1.4 + (hot ? 0.8 : 0);
+    ctx.globalAlpha = e * 0.35; ctx.strokeStyle = hot ? '#7fe4ff' : '#38c8ff'; ctx.lineWidth = 3.4 + hot;
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.56, rr * 1.1, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = e * 0.95; ctx.strokeStyle = hot ? '#d8f7ff' : '#8fe8ff'; ctx.lineWidth = 2.0 + (hot ? 0.8 : 0);
     ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.5, rr, 0, 0, 6.283); ctx.stroke();
-    ctx.globalAlpha = e * 0.6; ctx.strokeStyle = hot ? '#ffffff' : '#7fd0ff'; ctx.lineWidth = 0.8;
+    ctx.globalAlpha = e * 0.8; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.5, rr, 0, 0.15, 3.0); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.5, rr, 0, 0.15 + 3.1416, 3.0 + 3.1416); ctx.stroke();
+    ctx.globalAlpha = e * 0.6; ctx.strokeStyle = hot ? '#ffffff' : '#7fd0ff'; ctx.lineWidth = 0.9;
     ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.88, rr * 1.52, 0, 0.6, 2.55); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.88, rr * 1.52, 0, 0.6 + 3.1416, 2.55 + 3.1416); ctx.stroke();
     ctx.restore();
@@ -34589,11 +34595,11 @@ const raw = (c, x, y, w, h) => ctx.drawImage(c, q(x - camX), q(y - camY), w, h);
 // ⚡ 레일 전탄: 화살촉이 아니라 길고 날카로운 고휘도 전자기 슬러그 + 긴 청백 플라즈마 잔상 꼬리
 function railShotBody(x, y, a, s, t) {
   const hot = s.railHot ? 1 : 0, c = Math.cos(a), sn = Math.sin(a), X = q(x - camX), Y = q(y - camY);
-  const tail = hot ? 46 : 34;
+  const tail = hot ? 54 : 42;
   // 꼬리: 뒤로 갈수록 가늘고 흔들리는 4중 리본(남청 외곽 → 시안 → 청백 → 백색 심)
   const pts = [];
   for (let i = 0; i <= 8; i++) { const f = i / 8, wb = Math.sin(f * 5 + t * 26) * (1 - f) * (hot ? 2.6 : 1.6); pts.push([X - c * tail * f + sn * wb, Y - sn * tail * f - c * wb]); }
-  FXQ.band(pts, f => (hot ? 3.4 : 2.4) * (0.18 + f * 0.95), [[2.2, hot ? '#2a6a8a' : '#1a4a6a', 0.22], [1.1, '#7fd0ff', 0.5], [0.5, '#bfeaff', 0.8], [0.16, '#ffffff', 0.95]]);
+  FXQ.band(pts, f => (hot ? 4.2 : 3.1) * (0.16 + f * 0.98), [[2.6, hot ? '#1e5f80' : '#123a56', 0.3], [1.4, '#38c8ff', 0.55], [0.62, '#bfeaff', 0.85], [0.2, '#ffffff', 0.98]]);
   // 꼬리를 타고 지지직 흐르는 전류 갈래
   for (let i = 0; i < (hot ? 3 : 2); i++) {
     const f0 = 0.1 + i * 0.24, f1 = f0 + 0.24;
@@ -34601,7 +34607,7 @@ function railShotBody(x, y, a, s, t) {
   }
   ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
   // 탄두: 길고 날카로운 레일 슬러그(외곽 청람 → 몸통 시안 → 백색 심)
-  const Ls = hot ? 11 : 8.5, Ws = hot ? 2.4 : 1.8;
+  const Ls = hot ? 14 : 11, Ws = hot ? 3.1 : 2.4;
   ctx.globalAlpha = 0.35 + hot * 0.15; ctx.fillStyle = hot ? '#3a9ac8' : '#2a7aa8';
   ctx.beginPath(); ctx.moveTo(-Ls * 0.6, -Ws * 1.5); ctx.lineTo(Ls, 0); ctx.lineTo(-Ls * 0.6, Ws * 1.5); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 0.9; ctx.fillStyle = hot ? '#bfeaff' : '#7fd0ff';
