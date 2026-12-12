@@ -7632,8 +7632,8 @@ const GAMSK = {
   // ── 0차 공통 장착형 패시브 2 ──
   allin: { n: '올인의 미학', el: '도박', ic: 'gallin', col: 37, row: 1, gam: 1, eqp: 1, max: 5, req: null, vl: 2,
     gcUp: [0.5, 0.75, 1, 1.25, 1.5], goldGain: [0.6, 0.95, 1.3, 1.65, 2], dmgUp: [0.25, 0.39, 0.53, 0.66, 0.8], luk: [15, 24, 32, 41, 50], radMul: 0.5,
-    d: '전부 걸고 싸우는 미학이에요. 기술에 드는 골드가 크게 늘지만, 골드 획득·기술 피해·폭발 범위(×1.5)·행운(LUK)이 함께 폭증해요. 장착한 채 공격 기술을 쓰면 가진 칩을 남김없이 걸어요 — 칩 5개당 1회, 최대 12회까지 터져요. 슬롯에 장착해야 켜져요.',
-    st: l => { const s = GAMSK.allin; return [`골드 소모 +${Math.round(s.gcUp[l] * 100)}%`, `골드 획득 +${Math.round(s.goldGain[l] * 100)}%`, `피해 +${Math.round(s.dmgUp[l] * 100)}% · LUK +${s.luk[l]}`, '폭발 범위 ×1.5 · 칩 전부 걸기']; } },
+    d: '전부 걸고 싸우는 미학이에요. 기술에 드는 골드가 크게 늘지만, 골드 획득·기술 피해·폭발 범위(×1.5)·행운(LUK)이 함께 폭증해요. 장착한 채 공격 기술을 쓰면 가진 칩을 남김없이 걸어요 — 칩 5개당 1회, 최대 12회까지 터져요. 12회를 넘긴 칩은 폭발 대신 피해가 되어, 초과 1회마다 그 기술 피해 +15%로 들어가요. 슬롯에 장착해야 켜져요.',
+    st: l => { const s = GAMSK.allin; return [`골드 소모 +${Math.round(s.gcUp[l] * 100)}%`, `골드 획득 +${Math.round(s.goldGain[l] * 100)}%`, `피해 +${Math.round(s.dmgUp[l] * 100)}% · LUK +${s.luk[l]}`, '폭발 범위 ×1.5 · 칩 전부 걸기', '12회 연속 상한 · 초과 1회당 피해 +15%']; } },
   chipdiv: { n: '칩 배당', el: '도박', ic: 'gchipdiv', col: 37, row: 1, gam: 1, eqp: 1, max: 5, req: null, vl: 2,
     bonus: [1, 1, 2, 2, 3], capUp: [5, 6, 8, 9, 10],
     d: '레이즈로 받는 칩이 늘고 칩 상한도 늘어나요. 칩이 많을수록 폭쇄가 길게 이어져요. 슬롯에 장착해야 켜져요.',
@@ -16178,7 +16178,11 @@ const gamChipCap = () => gamB().chipCap;
 const gamChips = () => G.p ? Math.max(0, Math.floor(G.p.mp)) : 0;
 // 한 번에 몇 번 터지나 — 칩 5개당 1회, 최대 4회(올인의 미학을 끼면 칩을 다 걸어 최대 12회)
 const GAM_ALLIN_MAX = 12;
-const gamBursts = () => { const s = G.p && G.p.gamN ? G.p.gamN : 1; return Math.max(1, Math.min(GAM_ALLIN_MAX, s)); };
+// 12회를 넘긴 칩은 렉 때문에 폭발을 더 늘리지 않고 그 시전의 피해로 돌려줘요 — 초과 1회마다 +15%
+const GAM_OVER_DMG = 0.15;
+const gamOverOf = raw => Math.max(0, Math.max(1, Math.ceil(raw || 0)) - GAM_ALLIN_MAX);
+const gamOverMul = over => 1 + Math.max(0, over || 0) * GAM_OVER_DMG;
+const gamBursts = () => { const s = G.p && G.p.gamN ? G.p.gamN : 1; return Math.max(1, Math.min(GAM_ALLIN_MAX, s)); }; // 12회 상한은 그대로(렉 방지)
 // 스킬창에 보여 줄 폭발 반경 — 패시브(스페이드 블룸·룬·올인의 미학)까지 반영
 function gamRadShow(id, l) { const k = SK[id]; if (!k || !k.rad) return 0; const b = gamB(); return Math.round(k.rad[Math.min(k.rad.length - 1, l)] * (1 + b.radUp + gamConv().rad + b.radMul)); }
 // ── 족보 ──
@@ -19108,7 +19112,9 @@ function tryCast(slot, aim) {
     const need = s.cost[e.l];
     const allIn = gamEq('allin') && !s.ult;   // 올인의 미학: 칩이 1개만 있어도 전부 걸 수 있어요
     if (G.p.mp < (allIn ? 1 : need)) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🎰 칩이 ${need - Math.floor(G.p.mp)}개 모자라요 · 레이즈로 모아요` }); G.lowT = 1.2; } return; }
-    G.p.gamN = s.ult ? 1 : allIn ? Math.max(1, Math.min(GAM_ALLIN_MAX, Math.ceil(G.p.mp / need))) : Math.max(1, Math.min(4, Math.floor(G.p.mp / need)));
+    if (s.ult) { G.p.gamN = 1; G.p.gamOver = 0; }
+    else if (allIn) { const rawN = Math.max(1, Math.ceil(G.p.mp / need)); G.p.gamOver = gamOverOf(rawN); G.p.gamN = Math.max(1, Math.min(GAM_ALLIN_MAX, rawN)); }
+    else { G.p.gamN = Math.max(1, Math.min(4, Math.floor(G.p.mp / need))); G.p.gamOver = 0; }
   }
   if (isGam() && s.gam && s.gc) { const gc = gamGC(id, e.l); if ((G.save.gold || 0) < gc) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `🪙 골드가 ${(gc - (G.save.gold || 0)).toLocaleString()} 모자라요` }); G.lowT = 1.2; } return; } }
   if (stkMax(id)) { if (stkOf(id) <= 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: `⚙️ 포탑 충전 중 · ×0 (${Math.ceil(G.cds[id] || 0)}초 뒤 +1)` }); G.lowT = 1.2; } return; } }
@@ -19215,8 +19221,12 @@ function doCast(id, e, aim, slot) {
   const s = SK[id], rec = { id, done: 0 }, shot0 = G.shots.length;
   // 올인의 미학: 공격 기술을 쓰면 남은 칩을 남김없이 걸어요(칩 5개당 1회 · 최대 12회)
   const gamAll = !!(isGam() && s.gam && s.cost && s.cost[e.l] > 0 && !s.ult && gamEq('allin') && G.p && G.p.mp > 0);
-  if (gamAll) G.p.gamN = Math.max(1, Math.min(GAM_ALLIN_MAX, Math.ceil(G.p.mp / s.cost[e.l])));
+  let gamOver = 0;
+  if (gamAll) { const rawN = Math.max(1, Math.ceil(G.p.mp / s.cost[e.l])); gamOver = gamOverOf(rawN); G.p.gamOver = gamOver; G.p.gamN = Math.max(1, Math.min(GAM_ALLIN_MAX, rawN)); }
+  else G.p.gamOver = 0;
   if (G.p && G.p.next3 && !G.multiX && id !== 'fatewheel' && id !== 'pray') { G.p.next3 = 0; e = Object.assign({}, e, { dm: e.dm * 3, d: v => Math.round(v * e.dm * 3) }); word(G.p.x, G.p.y - 46, '✖3 운명 3배!', '#c8b0ff'); G.flash = { x: G.p.x, y: G.p.y - 14, t: 0.2, r: 50 }; }
+  // 12회를 넘긴 칩 → 남는 폭발 대신 피해: 초과 1회당 +15%를 이 시전의 모든 피해에 곱해요
+  if (gamOver > 0) { const dmO = e.dm, om = gamOverMul(gamOver); e = Object.assign({}, e, { dm: dmO * om, d: v => Math.round(v * dmO * om) }); }
   G.castSlot = slot == null ? 0 : slot;
   G.aimOv = aim && isFinite(aim.x) && isFinite(aim.y) ? aim : null;
   G.castRng = !!(G.save && !G.curOw && !s.war && !s.rog);   // 마법·사제·궁수 기술만 사거리 배율
@@ -19226,6 +19236,7 @@ function doCast(id, e, aim, slot) {
   const _artPos = _artCfg ? artSpot(_artCfg) : null;   // 조형 자리는 조준 상태에서 미리 재요
   let r; try { r = CAST[id](e, rec); } finally { G.aimOv = null; G.castRng = 0; }
   if (r === false) return;   // 발동하지 못했으면(재장전·쿨·자원 부족 등) 발밑 마법진도 그리지 않아요
+  if (gamOver > 0) word(G.p.x, G.p.y - 64, `🔥 12초과 ×${gamOver} · 피해 +${Math.round(gamOver * GAM_OVER_DMG * 100)}%`, '#ffd166');
   // 발밑 마법진 링은 실제로 발동한 기술에만 — 실패한 시전에 헛이펙이 남지 않게 여기서 그려요
   if (!s.war && !s.bow && !s.rog && !s.pri && G.rings.length < 50) { const cc = (D.COLS.find(x => x[0] === s.el) || [0, '#b98cff'])[1]; G.rings.push({ x: G.p.x, y: G.p.y - 2, t: 0, life: 0.3, rad: 18 + (s.row || 0) * 4, col: cc }); }
   if (_artPos && !G.curOw && !NOAUTO_ART[id] && slot !== 0) artSpawn(id, _artPos);
@@ -21172,7 +21183,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
