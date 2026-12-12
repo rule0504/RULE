@@ -6835,7 +6835,7 @@ const SKILLS = {
   toss: { n: '트릭 엣지', el: '검', ic: 'toss', col: 19, row: 0, rog: 1, max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0.46, 0.44, 0.42, 0.4, 0.38], dmg: [9, 11, 13, 15, 18],
     d: '카드 모드에서는 트럼프 카드를 던지고(3타째는 카드 3장 부채꼴), 레이피어 모드에서는 길게 찔러요. 맞히면 콤보가 1 쌓여요. 마나를 쓰지 않아요.',
-    st: (l, e) => { const s = SKILLS.toss, w = G.save && G.save.wm === 'rapier'; return [`피해 ${e.d(s.dmg[l] * (w ? 1.05 : 1))}`, w ? '레이피어 · 긴 찌르기' : '카드 1장 · 3타 3장', '콤보 +1']; } },
+    st: (l, e) => { const s = SKILLS.toss, w = (typeof GM !== 'undefined' && GM.G && GM.G.save && GM.G.save.wm === 'rapier'); return [`피해 ${e.d(s.dmg[l] * (w ? 1.05 : 1))}`, w ? '레이피어 · 긴 찌르기' : '카드 1장 · 3타 3장', '콤보 +1']; } },
   cardtrick: { n: '트리플 딜', el: '검', ic: 'cardtrick', col: 19, row: 1, rog: 1, max: 5, req: ['toss', 1], vl: 3,
     cost: [10, 11, 12, 14, 15], cd: [4.8, 4.5, 4.2, 3.9, 3.6], dmg: [14, 17, 20, 24, 28], boom: [1.6, 1.65, 1.7, 1.75, 1.8],
     d: '붉은 카드와 검은 카드 세 장을 부채꼴로 던져요. 붉은 카드는 맞으면 폭발하고, 검은 카드는 적을 꿰뚫고 늦춰요.',
@@ -9005,7 +9005,7 @@ function stats(it) {
 }
 function sum(list) { const o = {}; for (const it of list) { if (!it) continue; const s = stats(it); for (const k in s) o[k] = (o[k] || 0) + s[k]; } return o; }
 const fmt = (k, v) => { const s = ST[k]; if (!s) return ''; return s.f === '+' ? `${s.n} +${v}` : s.f === '-%' ? `${s.n} −${v}%` : `${s.n} +${v}%`; };
-function lines(it) { const L = [fmt(mainKey(it), mainVal(it))]; for (const [k, v] of it.a) L.push(fmt(k, v)); if (it.s === 'rune' && it.r >= 3) L.push('✨ 각성: ' + (D.RUNES[it.race] || {}).awkD); if (it.s === 'rune' && G.save && G.save.cls === 'gam' && D.GAM_RUNE_NOTE && D.GAM_RUNE_NOTE[it.race]) L.push('🎲 ' + D.GAM_RUNE_NOTE[it.race]); if (it.s === 'holy') { const G2 = D.GODS[it.g] || {}, gx = HOLY_GOD[it.g]; L.push(`${G2.ic || '⛩️'} ${G2.n || ''}의 성유물 · 사제 전용`); if (gx) L.push('★ ' + gx.d); } const e = it.enc && ENC[it.enc.el]; if (e) L.push(`${e.ic} ${e.n} 인챈트 Lv${it.enc.lv} · 무기 공격에 ${e.n} 추가 피해 +${Math.round(e.dmg * it.enc.lv * 100)}% (${e.d})`); return L; }
+function lines(it) { const L = [fmt(mainKey(it), mainVal(it))]; for (const [k, v] of it.a) L.push(fmt(k, v)); if (it.s === 'rune' && it.r >= 3) L.push('✨ 각성: ' + (D.RUNES[it.race] || {}).awkD); if (it.s === 'rune' && typeof GM !== 'undefined' && GM.G && GM.G.save && GM.G.save.cls === 'gam' && D.GAM_RUNE_NOTE && D.GAM_RUNE_NOTE[it.race]) L.push('🎲 ' + D.GAM_RUNE_NOTE[it.race]); if (it.s === 'holy') { const G2 = D.GODS[it.g] || {}, gx = HOLY_GOD[it.g]; L.push(`${G2.ic || '⛩️'} ${G2.n || ''}의 성유물 · 사제 전용`); if (gx) L.push('★ ' + gx.d); } const e = it.enc && ENC[it.enc.el]; if (e) L.push(`${e.ic} ${e.n} 인챈트 Lv${it.enc.lv} · 무기 공격에 ${e.n} 추가 피해 +${Math.round(e.dmg * it.enc.lv * 100)}% (${e.d})`); return L; }
 // ---------- 장비 강화(대장장이 무쇠) ----------
 // +1마다 주 능력치 +10%. 실패해도 장비는 그대로, 실패할 때마다 다음 확률 +5%
 const ENH_MAX = 10, ENH_RATE = [1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3], ENH_R = [1, 1.3, 1.6, 2, 2.5];
@@ -40236,9 +40236,16 @@ function renderBag() {
   h += `<div class="detail">${bagDetail()}</div>`;
   $('#panel').innerHTML = `<div class="pn bag">${h}</div>`;
 }
+// 종족 룬 칸에서 바로 고르기 — 가방에 있는 룬을 눌러 끼우거나 갈아 끼워요
+function runePickHTML(slot) {
+  const s = G.save; if (slot !== 'rune') return '';
+  const own = s.bag.filter(x => x && x.s === 'rune'); if (!own.length) return '';
+  const RN = (D.RUNES[s.char] || {}).n || '종족 룬', cur = s.eq.rune;
+  return `<div class="lab2">🔮 ${esc(RN)} 고르기 <small>· 가방에 있는 룬을 누르면 바로 껴요</small></div><div class="dbtns">${own.map(x => { const ok = x.race === s.char, same = cur && cur.id === x.id; return `<button class="btn${ok && !same ? ' pri' : ''}" data-equip="${x.id}"${ok && !same ? '' : ' disabled'}>${esc(IT.name(x))}${ok ? (same ? ' · 끼고 있어요' : '') : ` · ${esc((D.CHARS[x.race] || {}).n || '다른 종족')} 전용`}</button>`; }).join('')}</div>`;
+}
 function bagDetail() {
   if (!pick2) return '<div class="dhint">장비를 누르면 자세히 보여요. 마을 광장의 상인 피포에게 팔 수도 있어요.</div>';
-  if (pick2.from === 'eq') { const it = G.save.eq[pick2.slot]; if (!it) return `<div class="dhint">${pick2.slot === 'rune' ? `종족 룬 칸이에요. 의뢰 게시판의 <b>종족 의뢰</b>를 해내면 ${esc(D.RUNES[G.save.char].n)}을 받아요. 보스 상자에서 다른 종족 룬이 나오면 친구와 거래해요.` : `${IT.slotName(pick2.slot)} 칸이 비어 있어요. 던전 상자나 상인에게서 구해요.`}</div>`; return itemCard(it) + `<div class="dbtns"><button class="btn" data-uneq="${pick2.slot}">벗기</button></div>`; }
+  if (pick2.from === 'eq') { const it = G.save.eq[pick2.slot]; if (!it) return `<div class="dhint">${pick2.slot === 'rune' ? `종족 룬 칸이에요. 의뢰 게시판의 <b>종족 의뢰</b>를 해내면 ${esc(D.RUNES[G.save.char].n)}을 받아요. 보스 상자에서 다른 종족 룬이 나오면 친구와 거래해요.` : `${IT.slotName(pick2.slot)} 칸이 비어 있어요. 던전 상자나 상인에게서 구해요.`}</div>` + runePickHTML(pick2.slot); return itemCard(it) + `<div class="dbtns"><button class="btn" data-uneq="${pick2.slot}">벗기</button></div>` + runePickHTML(pick2.slot); }
   const it = findIt(pick2.id); if (!it) return '';
   const badCls = IT.clsOf(it) && IT.clsOf(it) !== G.save.cls, badRune = it.s === 'rune' && it.race !== G.save.char, badTier = tierBan(it);
   return itemCard(it) + cmpHTML(it) + `<div class="dbtns"><button class="btn pri" data-equip="${it.id}"${badCls || badRune || badTier ? ' disabled' : ''}>${badCls ? `${D.CLASSES[IT.clsOf(it)].n} 전용 · 장착 불가` : badRune ? '다른 종족 룬 · 장착 불가' : badTier ? '갈래 전용 · 장착 불가' : '장착'}</button></div>${badTier ? `<div class="why">${badTier}</div>` : ''}`;
