@@ -11406,6 +11406,15 @@ function runGateOk(g) {
   if (g === 4) return s.job4 ? { ok: 1 } : { ok: 0, why: '4차 전직이 열어 주는 룬이에요' };
   return rt === g ? { ok: 1 } : { ok: 0, why: (g === 'ember' ? '각인술사' : g === 'ward' ? '결계술사' : '각성술사') + ' 갈래로 전직해야 배워요' };
 }
+// 마을 1차 스승 — 새 기술을 처음 배우는 곳. key는 마을 NPC 종류를 가리켜요
+const TEACHER_J1 = {
+  mage: { key: 'lumen', who: '스승 루멘' }, war: { key: 'dante', who: '기사 단테' }, bow: { key: 'sera', who: '사냥꾼 세라' },
+  rogue: { key: 'veil', who: '그림자 길드의 베일' }, pri: { key: 'statue', who: '신전의 신상' }, sum: { key: 'mirea', who: '소환사 미레아' },
+  eng: { key: 'bolt', who: '공학자 볼트' }, sha: { key: 'cheongha', who: '무당 청하' }, gam: { key: 'myeongwol', who: '노름 천막의 명월' },
+  rune: { key: 'sion', who: '동쪽 룬서고의 서기 시온' }
+};
+const teacherOf = cls => TEACHER_J1[cls || 'mage'] || TEACHER_J1.mage;
+const WORD_OF = { mage: '마법', war: '기술', bow: '사격술', rogue: '기술', pri: '기술', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '기술', rune: '룬' };
 function canLearn(id, atTeacher) {
   const s = SK[id], l = lv(id);
   if (!l && s.runGate) { const g = runGateOk(s.runGate); if (!g.ok) return { ok: 0, why: g.why, job: 1 }; }
@@ -11425,7 +11434,9 @@ function canLearn(id, atTeacher) {
   const priFree = s.pri && s.prk && prk() >= s.prk;   // 서품을 받았으면 그 등급 기술은 그릇 요구 없이 열려요
   if (!l && !priFree && G.save.vl < s.vl) return { ok: 0, why: `${isPri() ? '신성력' : '마나 그릇'} ${s.vl}레벨이 필요해요` };
   if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' };
-  if (!l && !atTeacher && !(SK[id].job4 && job4() === SK[id].job4)) return { ok: 0, why: isGam() ? isRun() ? '처음 배우는 룬은 마을 동쪽 룬서고의 서기 시온에게서 배워요' : '처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서 배워요' : isSha && isSha() ? '처음 배우는 주술은 마을 광장의 무당 청하에게서 배워요' : isSum() ? '처음 배우는 소환술은 마을 광장의 소환사 스승 미레아에게서 배워요' : isEng() ? '처음 배우는 공학 기술은 마을 광장의 공학자 스승 볼트에게서 배워요' : isWar() ? '처음 배우는 기술은 기사 단테에게서 배워요' : isPri() ? '처음 배우는 기술은 마을 신전의 신상 앞에서 배워요' : isBow() ? '처음 배우는 사격술은 광장 오른쪽 사냥꾼 세라에게서 배워요' : isRogue() ? '처음 배우는 기술은 마을 오른쪽 그림자 길드의 베일에게서 배워요' : '처음 배우는 마법은 스승 루멘에게서 배워요', teacher: 1 };
+  if (!l && !atTeacher && !(SK[id].job4 && job4() === SK[id].job4)) return { ok: 0, why: `처음 배우는 ${WORD_OF[sc] || '기술'}은(는) ${teacherOf(sc).who} 곁에서 배워요`, teacher: 1 };
+  // 스승이 정해져 있으면 그 스승 곁에서만 처음 배워요 (예: 룬술사는 루멘 곁이 아니라 룬서고 시온 곁에서)
+  if (!l && atTeacher && atTeacher !== true && teacherOf(sc).key && atTeacher !== teacherOf(sc).key) return { ok: 0, why: `처음 배우는 ${WORD_OF[sc] || '기술'}은(는) ${teacherOf(sc).who} 곁에서 배워요 · 지금은 다른 스승 곁이에요`, teacher: 1 };
   return { ok: 1 };
 }
 // 다른 원소 마법 열기
@@ -22087,7 +22098,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -38668,7 +38679,7 @@ const isEng = () => !!(G.save && G.save.cls === 'eng');
 const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
 const isRogue = () => !!(G.save && G.save.cls === 'rogue');
-const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : isGam() ? String(t).replace(/스승 루멘에게서/g, '노름 천막의 명월에게서').replace(/스승 루멘/g, '노름 천막의 명월').replace(/마법/g, '기술') : t;   // 직업마다 자기 스승으로
+const wd = t => isWar() ? String(t).replace(/스승 루멘/g, '기사 단테').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isRogue() ? String(t).replace(/스승 루멘/g, '그림자 길드의 베일').replace(/마법/g, '기술').replace(/원소 반응/g, '치명타') : isPri() ? String(t).replace(/스승 루멘에게서/g, '신전의 신상 앞에서').replace(/스승 루멘/g, '신전의 신상').replace(/마나 그릇/g, '신성력').replace(/마나/g, '신성력').replace(/마법/g, '기술').replace(/원소 반응/g, '신의 은총') : isBow() ? String(t).replace(/스승 루멘/g, '사냥꾼 세라').replace(/마법/g, '사격술').replace(/마나 그릇/g, '화살통').replace(/원소 반응/g, '치명타') : isGam() ? String(t).replace(/스승 루멘에게서/g, '노름 천막의 명월에게서').replace(/스승 루멘/g, '노름 천막의 명월').replace(/마법/g, '기술') : isRun() ? String(t).replace(/마을의 스승 루멘에게서/g, '동쪽 룬서고의 서기 시온에게서').replace(/스승 루멘에게서/g, '룬서고의 서기 시온에게서').replace(/스승 루멘/g, '룬서고의 서기 시온').replace(/마법/g, '룬') : isSum() ? String(t).replace(/스승 루멘에게서/g, '소환사 미레아에게서').replace(/스승 루멘/g, '소환사 미레아').replace(/마법/g, '소환술') : isEng() ? String(t).replace(/스승 루멘에게서/g, '공학자 볼트에게서').replace(/스승 루멘/g, '공학자 볼트').replace(/마법/g, '공학 기술') : isSha() ? String(t).replace(/스승 루멘에게서/g, '무당 청하에게서').replace(/스승 루멘/g, '무당 청하').replace(/마법/g, '주술') : t;   // 직업마다 자기 스승으로
 let panel = null, sel = 'mm', treeAtTeacher = false, slotPick = false, slotSel = null, detailOpen = false;   // sel은 트리를 열 때 그 직업 기본 기술로 맞춰요(openTree)
 
 RD.setup($('#cv'));
@@ -38815,6 +38826,9 @@ function talkGamTeacher() {
 }
 function talkTeacher() {
   if (isGam()) return talkGamTeacher();
+  if (isRun()) return dlg({ who: T_NAME, face: portrait(), text: '룬문을 다루는 손이로구나. 룬과 조합 마법은 내가 가르칠 수 없단다. 마을 동쪽 <b>룬서고의 서기 시온</b>에게 찾아가 보거라.', btns: [{ t: '알겠어요' }] });
+  if (isSum()) return dlg({ who: T_NAME, face: portrait(), text: '정령을 부르는 손이로구나. 소환술은 내 분야가 아니란다. 마을 광장 왼쪽의 <b>소환사 미레아</b>를 찾아가 보거라.', btns: [{ t: '알겠어요' }] });
+  if (isEng()) return dlg({ who: T_NAME, face: portrait(), text: '태엽을 다루는 손이로구나. 공학 기술은 내가 가르칠 수 없단다. 마을 광장 오른쪽 <b>장인 볼트</b>를 찾아가 보거라.', btns: [{ t: '알겠어요' }] });
   if (isBow()) return dlg({ who: T_NAME, face: portrait(), text: '활을 다루는 손이로구나. 활과 석궁은 내 분야가 아니란다. 광장 오른쪽의 <b>사냥꾼 세라</b>를 찾아가 보거라.', btns: [{ t: '알겠어요' }] });
   if (isPri()) return dlg({ who: T_NAME, face: portrait(), text: '신의 길을 걷는구나. 기도와 신의 기술은 내가 가르칠 수 없단다. 마을 아래쪽 <b>신전 광장의 신상</b> 앞에서 배우거라.', btns: [{ t: '알겠어요' }] });
   if (isWar()) return dlg({ who: T_NAME, face: portrait(), text: '오, 칼을 든 손이로구나. 칼 쓰는 법은 내 분야가 아니란다. 왼쪽 아래 훈련장의 <b>기사 단테</b>를 찾아가 보거라.', btns: [{ t: '알겠어요' }] });
@@ -39153,7 +39167,7 @@ function doInteract() {
 function talkRunTeacher() {
   const s = G.save, f = face('sion', 0), who = '🔮 룬서고의 서기 시온';
   if (!isRun()) return dlg({ who, face: f, text: `룬문은 아무에게나 읽히지 않아. ${CLS_N[s.cls || 'mage']}인 그대에게는 다른 이의 룬서고지.`, btns: [{ t: '알겠어요' }] });
-  const btns = [{ t: '📖 룬 레시피북', cb: () => openRunBook() }];
+  const btns = [{ t: '📖 룬 배우기', cb: () => openTree(true) }, { t: '📖 룬 레시피북', cb: () => openRunBook() }];
   if (!s.job) {
     btns.unshift({ t: `🔮 전직 (레벨 ${D.JOB_LVL})`, pri: 1, cb: () => openJobs() });
     return dlg({ who, face: f, text: `그대 손에 <b class="gold">룬 볼트</b>가 깨어났군. 룬 세 개를 세우면 그 자리에서 법이 완성되지.<br><br>세 번째 룬을 <b>짧게 톡</b> 누르면 가까운 적에게, <b>꾹 끌어서</b> 놓으면 그 자리에 발동해. 그리고 방금 쓴 조합은 <b>기억</b> 슬롯에 남아 다시 펼칠 수 있어.<br><br>레벨 <b>${D.JOB_LVL}</b>이 되면 <b>각인·결계·각성</b> 세 갈래 중 하나를 골라.`, btns });
@@ -40057,8 +40071,17 @@ function gOnTown(k, peer, d) {
 }
 
 // ---------- 스킬 트리 ----------
+// 지금 곁에 있는 스승 — 처음 배우는 스킬은 이 스승의 직업 것만 열려요 (룬술사가 루멘 곁에서 룬을 배우던 버그)
+const TEACHER_KEYS = { teacher: 'lumen', knight: 'dante', archer: 'sera', rogue: 'veil', statue: 'statue', sumteacher: 'mirea', engteacher: 'bolt', shateacher: 'cheongha', gamteacher: 'myeongwol', runeteacher: 'sion' };
+// 지금 곁에 있는 스승의 짧은 이름 — wd()가 '스승 루멘'을 다른 이름으로 바꾸지 않게 짧게 적어요
+const TEACHER_NAMES = { lumen: '루멘', dante: '단테', sera: '세라', veil: '베일', statue: '신상', mirea: '미레아', bolt: '볼트', cheongha: '청하', myeongwol: '명월', sion: '시온' };
+function teacherKeyAt() {
+  const it = G.near; if (!it) return null;
+  if (it.k === 'j2' || it.k === 'j3' || it.k === 'hall') { const T = GM.teacherOf(it.j) || {}; return T.key || null; }   // 별빛 항구·성도의 전직 스승
+  return TEACHER_KEYS[it.k] || null;
+}
 function openTree(atTeacher) {
-  if (atTeacher && G.map.kind === 'village' && G.save.lvl >= D.JOB2_LVL && G.save.job && !G.save.job2 && !G.save.j2hint) { G.save.j2hint = 1; toast(`${D.CLASSES[G.save.cls || 'mage'].ic} 스승: 레벨 30이구나! 마을 아래쪽 길로 나가 <b>${D.promoWho(2, G.save.cls)}</b>를 찾아가 보거라. 2차 전직의 길이 있단다`, 4200); } panel = 'tree'; treeAtTeacher = !!atTeacher && G.map.kind === 'village'; slotPick = false; treeTab = SK[sel] ? SK[sel].col : 0; if (!D.CLS_COLS[G.save.cls || 'mage'].includes(treeTab)) { const _b = D.CLS_BASE[G.save.cls || 'mage'] || 'mm'; treeTab = D.SKILLS[_b] ? D.SKILLS[_b].col : D.CLS_COLS[G.save.cls || 'mage'][0]; sel = _b; } $('#panel').hidden = false; renderTree(); pause(); AU.sfx('ui'); }
+  if (atTeacher && G.map.kind === 'village' && G.save.lvl >= D.JOB2_LVL && G.save.job && !G.save.job2 && !G.save.j2hint) { G.save.j2hint = 1; toast(`${D.CLASSES[G.save.cls || 'mage'].ic} 스승: 레벨 30이구나! 마을 아래쪽 길로 나가 <b>${D.promoWho(2, G.save.cls)}</b>를 찾아가 보거라. 2차 전직의 길이 있단다`, 4200); } panel = 'tree'; treeAtTeacher = !!atTeacher && G.map.kind === 'village' ? (teacherKeyAt() || GM.teacherOf(G.save.cls).key) : false; slotPick = false; treeTab = SK[sel] ? SK[sel].col : 0; if (!D.CLS_COLS[G.save.cls || 'mage'].includes(treeTab)) { const _b = D.CLS_BASE[G.save.cls || 'mage'] || 'mm'; treeTab = D.SKILLS[_b] ? D.SKILLS[_b].col : D.CLS_COLS[G.save.cls || 'mage'][0]; sel = _b; } $('#panel').hidden = false; renderTree(); pause(); AU.sfx('ui'); }
 const canL = id => GM.canLearn(id, treeAtTeacher);
 function closePanel() { panel = null; $('#panel').classList.remove('top'); $('#panel').hidden = true; $('#panel').innerHTML = ''; $('#panel').onclick = null; pause(); }
 function nodeState(id) { const l = GM.lv(id), c = canL(id); return l ? (c.ok ? 'up' : 'got') : (c.ok ? 'can' : (c.teacher ? 'tch' : 'lock')); }
@@ -40083,7 +40106,16 @@ function renderTree() {
   const sp = GM.spAvail(), s = G.save, J = GM.job();
   let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += slotBarHTML();
-  h += `<div class="note">${wd(treeAtTeacher ? (isGam() ? '노름 천막의 명월 곁이에요. 새 기술을 배울 수 있어요.' : '스승 루멘 곁이에요. 새 마법을 배울 수 있어요.') : (isGam() ? '아는 기술은 <b>여기서 바로 강화</b>해요. 처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서.' : '아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 마을의 스승 루멘에게서.'))}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${mpWord()} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  // 처음 배우는 스킬은 자기 직업 스승 곁에서만 — 지금 곁에 다른 스승이 있으면 그 이름으로 바르게 안내해요
+  const T1 = GM.teacherOf(s.cls);
+  const nearKey = typeof treeAtTeacher === 'string' ? treeAtTeacher : null;
+  const okTeach = !!treeAtTeacher && (!nearKey || nearKey === T1.key);
+  // 아래 글자는 패널 전체가 wd()를 거치며 직업 말투로 바뀌어요(마법 → 기술·룬·소환술…)
+  const noteTxt = !treeAtTeacher
+    ? (isGam() ? '아는 기술은 <b>여기서 바로 강화</b>해요. 처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서.' : `아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 ${T1.who} 곁에서.`)
+    : okTeach ? `${T1.who} 곁이에요 · 새 마법을 배울 수 있어요.`
+    : `지금은 ${TEACHER_NAMES[nearKey] || '다른 스승'} 곁이에요 · 새 마법은 <b>${T1.who}</b> 곁에서 배워요.`;
+  h += `<div class="note">${noteTxt}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${mpWord()} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
   if (treeTab === 12) { for (let i = col.length - 1; i >= 0; i--) if (SK[col[i]].god && SK[col[i]].god !== s.god) col.splice(i, 1); }
@@ -40145,7 +40177,7 @@ function detailHTML(id) {
   else if (!l && s.job2) { const J2 = D.JOB2[s.job2] || { ic: '🎓', n: '2차 전직' }, ok = GM.job2() === s.job2; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${J2.ic} ${J2.n}(2차 전직) 전용</li>`; }
   else if (!l && s.pri) { if (s.god) { const ok = G.save.god === s.god; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 사제</li>`; } if (s.ft) { const ok = GM.fTier() >= s.ft; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} 신앙 ${s.ft}단계</li>`; } if (s.prk) { const ok = GM.prk() >= s.prk; reqs += `<li class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'} ${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 서품)</li>`; } }
   else if (!l && D.isAdv(id)) { const j = D.jobOfSkill(id), ok = G.save.job === j, un = (G.save.unl || {})[id]; reqs += `<li class="${ok || un ? 'ok' : 'no'}">${ok || un ? '✓' : '✗'} ${D.JOBS[j].ic} ${D.JOBS[j].n} ${isGam() ? '기술' : '마법'}${un ? ` · 🔓 열었어요(${un}포인트)` : ok ? '' : isGam() ? ' · 🔄 갈래 바꾸기로 옮겨야 배워요' : ` · 다른 원소는 ${GM.unlCost(id)}포인트로 열 수 있어요`}</li>`; }
-  if (!l) reqs += `<li class="${treeAtTeacher ? 'ok' : 'no'}">${treeAtTeacher ? '✓' : '✗'} ${wd('처음 배울 때는 스승 루멘 곁에서')}</li>`;
+  if (!l) reqs += `<li class="${okTeach ? 'ok' : 'no'}">${okTeach ? '✓' : '✗'} ${esc(`처음 배울 때는 ${T1.who} 곁에서`)}</li>`;
   const n = GM.profN(id), r = GM.profRank(id), nxt = D.PROF_AT[r], prev = r ? D.PROF_AT[r - 1] : 0;
   const prof = l && !s.passive ? `<div class="prof"><div class="ph2"><b>🔮 숙련도 ${r}단계</b><span>${nxt ? `${Math.floor(n)} / ${nxt}번` : '최고 단계!'}</span></div><div class="pb"><i style="width:${nxt ? Math.min(100, (n - prev) / (nxt - prev) * 100) : 100}%"></i></div><small>${r ? `피해 +${Math.round(D.PROF.dmg * r * 100)}% · ${mpWord()} −${Math.round(D.PROF.cost * r * 100)}% · 재사용 −${Math.round(D.PROF.cd * r * 100)}%${id !== 'mm' ? ` · 영창 −${Math.round(Math.min(0.5, D.PROF.cast * r) * 100)}%` : ''}` : `적에게 맞힐수록 쌓여요. 단계마다 피해↑ ${mpWord()}↓ 재사용↓ 영창↓`}</small></div>` : '';
   const inSlot = G.save.slots.includes(id);
@@ -40924,7 +40956,7 @@ function openMenu() {
 }
 // ---------- 🗺️ 전직 길잡이: 각 직업 1·2·3차 루트를 게임 안에서 한눈에 ----------
 // 레벨·장소·스승·조건은 전직 코드(JOBS·JOB2·JOB3·PRI_RANK)와 맞춰 둬요.
-const GUIDE_ORDER = ['mage', 'war', 'bow', 'rogue', 'pri'];
+const GUIDE_ORDER = ['mage', 'war', 'bow', 'rogue', 'pri', 'rune'];
 const GUIDE = {
   mage: { n: '마법사', ic: '🪄', c: '#b98cff', steps: [
     { r: '1차', lv: 10, at: '시작 마을 · 중앙 광장', who: '스승 루멘', cond: '레벨 10 · 무료',
@@ -40967,6 +40999,14 @@ const GUIDE = {
       wp: '성유물', list: '대신관 · 신의 시선이 100 차면 강림 기술' },
     { r: '4차', lv: 90, at: '왕도 · 내 신 대성당', who: '교황', cond: '레벨 90 · 지하 70층 클리어 · 신앙 10단계 · 신의 시련 800점 · 왕도 성당의 4차 의식',
       wp: '신별 교황복 · 교황 성물', list: '👑 신마다 다른 교황복 9종 · 신의 4차 기술 2종(최대 10레벨) — 새벽 대성당 · 태양 강림 · 천칭의 단죄 · 신성 대심판 · 천상의 합창 · 영광의 대교향곡 · 심연의 개안 · 외신 촉수 해방 · 만병의 종말 · 흑사병 대역병진 · 혈월의 제단 · 핏빛 성배 개방 · 운명의 대수레 · 기적의 올인 · 명계의 대낫 · 영혼 수확제 · 태고 야수신 강림 · 신수 대포효' }
+  ] },
+  rune: { n: '룬술사', ic: '🔮', c: '#b98cff', steps: [
+    { r: '1차', lv: 10, at: '시작 마을 · 동쪽 룬서고', who: '룬서고의 서기 시온', cond: '레벨 10 · 무료',
+      wp: '룬 지팡이 · 룬 로브', list: '💥 각인술사 · 🛡️ 결계술사 · ⚡ 각성술사' },
+    { r: '2차', lv: 30, at: '별빛 항구 · 동쪽 룬서고', who: '룬각의 서기 시온', cond: '레벨 30 · 1차 전직 완료 · 지하 20층 보스 처치(하늘정원·평야는 5층) · 스승의 시련의 방',
+      wp: '룬 지팡이', list: '🔥 화염각인사 · ❄️ 서리서기관 · 🕸️ 문양직조사' },
+    { r: '3차', lv: 50, at: '성도 아스텔리아 · 룬결 전당', who: '천벌의 서기관 아르카', cond: '레벨 50 + 지하 40층 보스 처치(하늘정원·평야는 10층) · 스승의 시련의 방',
+      wp: '룬 지팡이', list: '☄️ 천벌 서기관 · 🛡️ 영원결계사 · 🌀 만상각인사' }
   ] }
 };
 // 지금 어디까지 왔는지: 0 = 아직 1차 전, 1·2·3 = 그 단계 완료
@@ -40983,7 +41023,11 @@ function guideWho(K) {
   return `${cur ? `${cur.ic} ${cur.n}` : D.CLASSES[K].start} Lv ${s.lvl}`;
 }
 function openGuide(tab) {
-  const s = G.save, K = tab || s.cls || 'mage', G2 = GUIDE[K] || GUIDE.mage;
+  const s = G.save, K = tab || s.cls || 'mage', G2 = GUIDE[K];
+  if (!G2) {   // 아직 표를 만들지 않은 직업 — 자기 스승으로만 안내해요(마법사 길로 잘못 안내하지 않게)
+    const C = D.CLASSES[K] || D.CLASSES.mage;
+    return dlg({ who: '🗺️ 전직 길잡이', text: `${C.ic} <b>${C.n}</b>의 전직 길은 이렇게 열려요.<br><br>📍 1차 · 레벨 ${D.JOB_LVL} · <b>${esc(GM.teacherOf(K).who)}</b> 곁에서<br>📍 2차 · 레벨 ${D.JOB2_LVL} · <b>${esc(D.promoWho(2, K))}</b><br>📍 3차 · 레벨 ${D.JOB3_LVL} · <b>${esc(D.promoWho(3, K))}</b><br><span class="muted">2차는 지하 20층, 3차는 지하 ${D.JOB3_BOSS}층 보스와 스승의 시련이 관문이에요.</span>`, btns: [{ t: '닫기', pri: 1 }] });
+  }
   if (!tab && !panel) pause();
   const step = guideStep(K), mine = step >= 0;
   const next = mine && step < 3 ? G2.steps[step] : null;
