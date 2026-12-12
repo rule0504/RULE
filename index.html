@@ -11641,6 +11641,61 @@ function fireArrow(o) {
   G.shots.push({ k: kind, own: 'p', pet: 0, skin: o.skin || null, railHot: o.railHot || 0, col: ['#9be07a', '#e9fff0', '#3f8a5a'], x: p.x + o.ax * 6, y: p.y + o.ay * 5 + (o.yOff || 0), vx: o.ax * o.spd, vy: o.ay * o.spd, spd: o.spd, dmg: o.dmg, life: o.life || 1.25, r: o.r || 3, z: 12, tg: o.tg || null, home: o.home || 1.4, pierceLeft: o.pierceLeft || 0, critPlus: o.critPlus || 0, boom: o.boom || 0, boomR: o.boomR || 0, rootT: o.rootT || 0, rad: o.rad || 0, slow: o.slow || 0, stun: o.stun || 0, kb: o.kb || 0, tip: o.tip || null, src: o.src || 'shot', rec: o.rec });
   return kind;
 }
+// ⚡ 레일건 연출 도구 — 총구 전자 가속 코일 링 · 이중 코어 레일 빔 · 지짐 전격 아크
+// (판정·피해는 건드리지 않고 연출만 얹어요. hot = 과충전/강화 사격)
+function railCoil(x, y, ax, ay, o) {
+  o = o || {};
+  G.beams.push({ k: 'coil', x0: x, y0: y, ax, ay, t: 0, delay: o.delay || 0,
+    life: o.life || (0.22 + (o.hot ? 0.1 : 0)), n: o.n || (o.hot ? 3 : 2),
+    spread: o.spread || (o.hot ? 106 : 74), rad: o.rad || (o.hot ? 8.4 : 6.0),
+    col: o.col || (o.hot ? '#e8fbff' : '#7fd0ff'), hot: o.hot ? 1 : 0 });
+}
+function railBeam(x0, y0, ax, ay, len, o) {
+  o = o || {};
+  const hot = o.hot ? 1 : 0, w = o.w || (hot ? 5.4 : 3.6), life = o.life || (hot ? 0.3 : 0.22);
+  const x1 = x0 + ax * len, y1 = y0 + ay * len;
+  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0, life: life * 1.15, col: hot ? '#bfeaff' : '#7fd0ff', w: w * 2.2, tint: 1 });   // 네온 시안 외곽
+  G.beams.push({ x0, y0, x1, y1, t: 0, delay: 0.01, life: life * 0.78, col: '#eafcff', w: w * 0.9, tint: 1 });              // 청백 몸통
+  G.beams.push({ k: 'fslash', x0, y0, x1, y1, t: 0, delay: 0, life, w: w * 0.5, cur: 0, al: 1, col: '#ffffff' });          // 순백 중심선
+  for (let k = 0; k < (o.arcs == null ? (hot ? 4 : 2) : o.arcs); k++) {
+    const pts = [];
+    for (let i = 0; i <= 10; i++) { const f = i / 10; pts.push([x0 + ax * len * f + (rnd() - 0.5) * (hot ? 15 : 9), y0 + ay * len * f + (rnd() - 0.5) * (hot ? 15 : 9)]); }
+    G.bolts.push({ pts, t: -k * 0.02, life: 0.13 + hot * 0.06, col: k % 2 ? '#ffffff' : (hot ? '#d8fbff' : '#7fd0ff') });
+  }
+  return { x1, y1 };
+}
+function railImpact(x, y, o) {
+  o = o || {}; const hot = o.hot ? 1 : 0, sc = o.scale || 1, ax = o.ax == null ? 1 : o.ax, ay = o.ay || 0;
+  if (G.rings.length < 52) {
+    G.rings.push({ x, y, t: 0, life: 0.2 + hot * 0.06, rad: (hot ? 27 : 16) * sc, col: hot ? '#e8fbff' : '#7fd0ff' });
+    G.rings.push({ x, y, t: 0.02, life: 0.14, rad: (hot ? 12 : 8) * sc, col: '#ffffff' });
+  }
+  railCoil(x - ax * 9, y - ay * 9, ax, ay, { n: hot ? 3 : 2, hot, spread: (hot ? 28 : 18) * sc, rad: (hot ? 7 : 5) * sc, life: 0.18 });
+  for (let k = 0; k < (hot ? 4 : 2); k++) {
+    const a = k * 1.7 + rnd() * 1.2, L = (hot ? 23 : 14) * sc;
+    G.bolts.push({ pts: [[x, y], [x + Math.cos(a) * L * 0.55 + (rnd() - 0.5) * 6, y + Math.sin(a) * L * 0.55 + (rnd() - 0.5) * 6], [x + Math.cos(a) * L, y + Math.sin(a) * L]], t: 0, life: 0.12, col: k % 2 ? '#ffffff' : '#bfeaff' });
+  }
+  if (!G.curOw) G.shake = Math.max(G.shake, hot ? 1.8 : 1.0);
+}
+function railMuzzle(x, y, ax, ay, o) {
+  o = o || {}; const hot = o.hot ? 1 : 0, a = Math.atan2(ay, ax);
+  if (o.weak) {   // 마나 부족: 가속 링 없이 총구에 잠깐 남는 희미한 잔여 스파크
+    G.beams.push({ x0: x, y0: y, x1: x + ax * 26, y1: y + ay * 26, t: 0, life: 0.11, col: '#7fd0ff', w: 1.5, tint: 1 });
+    for (let i = 0; i < 3; i++) G.fx.push({ x: x + ax * (2 + i * 3), y: y + ay * (2 + i * 3), z: 10, vx: ax * 26 + (rnd() - 0.5) * 18, vy: ay * 26 + (rnd() - 0.5) * 12, vz: 6 + rnd() * 8, col: i ? '#7fd0ff' : '#bfeaff', t: 0, life: 0.15, g: 0, sz: 0.8 });
+    if (!G.curOw) G.shake = Math.max(G.shake, 0.5);
+    return;
+  }
+  railBeam(x, y, ax, ay, o.len || (hot ? 122 : 94), { hot, w: hot ? 5.4 : 3.6, arcs: hot ? 4 : 2 });
+  railCoil(x, y, ax, ay, { n: hot ? 3 : 2, hot, spread: hot ? 108 : 76 });
+  G.flash = { x: x + ax * 10, y: y + ay * 8, t: hot ? 0.13 : 0.09, r: hot ? 36 : 24 };
+  railCoil(x, y, -ax, -ay, { n: 1, hot, spread: 16, rad: hot ? 9 : 6, life: 0.16 });   // 총구 반동 링(뒤로 튕김)
+  if (!G.curOw) G.shake = Math.max(G.shake, hot ? 2.2 : 1.2);
+  const n = hot ? 13 : 8;   // 반동 불꽃: 총구 반대쪽으로 튀는 불티
+  for (let i = 0; i < n; i++) {
+    const a2 = a + Math.PI + (rnd() - 0.5) * 1.5, sp = 70 + rnd() * (hot ? 150 : 100);
+    G.fx.push({ star: i % 3 === 0 ? 1 : 0, x, y, z: 8 + rnd() * 8, vx: Math.cos(a2) * sp * 0.5, vy: Math.sin(a2) * sp * 0.3, vz: 20 + rnd() * 40, col: i % 4 === 0 ? '#ffffff' : i % 2 ? '#bfeaff' : '#7fd0ff', t: 0, life: 0.16 + rnd() * 0.2, g: 1, sz: hot ? 1.5 : 1.1 });
+  }
+}
 // 허수아비(마을 훈련장)
 function dummyHit(x, y, ax, ay, reach, half, dmg) {
   let n = 0; for (const d of (G.map.tdum || [])) { const dx = d.x - x, dy = d.y - 8 - y, dd = Math.hypot(dx, dy); if (dd > reach + 8) continue; if (half < 3 && dd > 6 && (dx * ax + dy * ay) / dd < Math.cos(half)) continue; d.hit = 0.25; d.n = (d.n || 0) + 1; txt(d.x, d.y - 26, Math.round(dmg * (0.9 + rnd() * 0.2)) + '', '#ffffff'); burst(d.x, d.y - 14, 4, '#f0dcb0', 6, 50, 0.3); n++; }
@@ -11977,20 +12032,24 @@ const BOW_CAST = {
     if (fev) { p.focN = (p.focN || 0) + 1; if (p.focN >= fev) { p.focN = 0; pierceP = 99; critP += 1; word(p.x, p.y - 38, '꿰뚫는 한 발!', '#bff56a'); G.rings.push({ x: p.x, y: p.y - 4, t: 0, life: 0.24, rad: 18, col: '#bff56a' }); burst(p.x + ax * 9, p.y - 10 + ay * 6, 6, '#d8ffb0', 12, 70, 0.3); } }
     // ⚡ 레일건 갈래: 평타도 마나를 써요. 마나가 없으면 약한 기본 탄이 나가 멈추지 않아요
     const railJ = G.save.job === 'rail' || G.save.job2 === 'rail2' || G.save.job3 === 'starforge';
-    let railMul = 1, railP = pierceP, railCol = null, railHot = 0;
+    let railMul = 1, railP = pierceP, railCol = null, railHot = 0, railWeak = 0;
     if (railJ) {
       const rc = 5 + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 1 : 0);
       if (ov) { railMul = 1.95 + overBoostPas(); railP = 99; railCol = '#bfeaff'; railHot = 1; }   // 축전탄: 마나 0 · 관통 · 강화
       else if (fFx === 'rail') { railMul = p.railT > 0 ? 1.9 : 1; railP = 99; railCol = '#bfeaff'; railHot = 1; }   // 과충전 레일: 마나 0 · 관통 · 착탄 강화(과충전 스킬과 겹쳐도 유지)
       else if (p.mp >= rc) { p.mp -= rc; railMul = (p.railT > 0 ? 1.9 : 1.95) + (G.save.job2 === 'rail2' || G.save.job3 === 'starforge' ? 0.1 : 0); if (p.railT > 0) railP = 99; railCol = '#7fd0ff'; }
-      else { railMul = 0.45; p.mp = Math.min(maxMP(), p.mp + 1); if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⚡ 마나가 모자라 약한 기본 탄이 나가요 · 잠시 뒤 마나가 차요' }); G.lowT = 2; } }
+      else { railMul = 0.45; railWeak = 1; p.mp = Math.min(maxMP(), p.mp + 1); if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⚡ 마나가 모자라 약한 기본 탄이 나가요 · 잠시 뒤 마나가 차요' }); G.lowT = 2; } }
     } else if (ov) { railMul = 1 + overBoostPas(); railP = 99; }
     // 🌠 팬텀 슈터: 쌍발·삼연 쌍발로 탄이 많아 기본 평타 피해는 0.7배로 낮춰요
     const phMul = G.save.job3 === 'phantoms' ? 0.7 : 1;
     const sdmg = s.dmg[e.l] * e.dm * (xb ? 1.2 : 1) * m.mul * (enh ? 1.3 : 1) * railMul * phMul;
     if (ov) { word(p.x, p.y - 42, '과충전!', '#bfeaff'); G.rings.push({ x: p.x, y: p.y - 6, t: 0, life: 0.3, rad: 20, col: '#bfeaff' }); burst(p.x + ax * 10, p.y - 10, 8, '#bfeaff', 14, 80, 0.35); sfx('thunder'); }
+    // ⚡ 레일건 평타는 초고속 전자탄: 마나가 있으면 600~640, 모자라면 조금 느린 잔여탄이에요(관통·유도·피해 계산은 그대로)
+    const railHotFx = railJ && (railHot || enh || (p.railT || 0) > 0) ? 1 : 0;
+    const spd2 = railJ ? (railWeak ? 468 : (railHot ? 640 : 600)) : (xb ? 250 : 235);
     { const ca = Math.cos(hAng), sa = Math.sin(hAng), a2 = ax * ca - ay * sa, b2 = ax * sa + ay * ca;
-      fireArrow({ ax: a2, ay: b2, yOff: hOff, spd: xb ? 250 : 235, dmg: sdmg, tg, home: enh ? 3.4 : 1.6, pierceLeft: (enh || ov) ? 99 : railP, critPlus: critP, kb: enh ? 72 : 0, r: enh ? 5 : 3, tip: tk, rec, src: 'shot', skin: railJ ? ASKIN.rail : ASKIN.shot, bolt: railJ ? 1 : 0, railHot });
+      fireArrow({ ax: a2, ay: b2, yOff: hOff, spd: spd2, dmg: sdmg, tg, home: enh ? 3.4 : 1.6, pierceLeft: (enh || ov) ? 99 : railP, critPlus: critP, kb: enh ? 72 : 0, r: enh ? 5 : 3, tip: tk, rec, src: 'shot', skin: railJ ? ASKIN.rail : ASKIN.shot, bolt: railJ ? 1 : 0, railHot: railHotFx });
+      if (railJ) railMuzzle(p.x + a2 * 10, p.y - 9 + b2 * 6 + hOff, a2, b2, { hot: railHotFx, weak: railWeak });
       // 양손 쌍발: 반대손에서 한 발 더(가볍게 X자로)
       for (let i = 1; i < twinN; i++) { const ang = hAng + (i % 2 ? 0.11 : -0.11), cx2 = Math.cos(ang), sy2 = Math.sin(ang);
         fireArrow({ ax: ax * cx2 - ay * sy2, ay: ax * sy2 + ay * cx2, yOff: -hOff, spd: xb ? 250 : 235, dmg: sdmg * (i === 1 ? 0.7 : 0.55), tg, home: 1.8, pierceLeft: railP, critPlus: critP, r: 3, rec, src: 'shot', skin: ASKIN.twin, bolt: 0 }); }
@@ -12009,7 +12068,8 @@ const BOW_CAST = {
     }
     if (m.aim) p.focAim = Math.max(0, (p.focAim || 0) - 1);
     if (!p.moving) p.castT = 0.16;   // 달리면서 쏠 때는 걸음이 끊기지 않게
-    sfx('arrow');
+    if (railJ) { if (railWeak) sfx('zap'); else { sfx('thunder'); if (railHotFx) sfx('zap'); } }   // 레일건: 화살 소리 대신 전자포의 묵직한 울림
+    else sfx('arrow');
   },
   fanshot(e, rec) {
     // 부채꼴 속사: 전방으로 화살 세 발을 부채꼴로 빠르게 — 재장전이 패시브가 된 자리를 채우는 즉발 사격
@@ -15031,6 +15091,9 @@ const BOW4_CAST = {
     const x1 = x0 + ax * len, y1 = y0 + ay * len;
     ultFx('superrail', col);
     G.ents.push({ k: 'q4', art: 'b4rail', x: x0, y: y0, x0, y0, x1, y1, ax, ay, len, t: 0, life: 1.2, dmg: e.d(s.dmg[e.l]), rad: s.rad[e.l], chain: s.chain[e.l], rec, col, hit: 0, hit2: 0 });
+    // 4차 궁극기 총구: 대형 3단 코일 링이 레일 빔을 타고 착탄까지 펼쳐져요
+    railCoil(x0, y0, ax, ay, { n: 3, hot: 1, spread: Math.max(90, Math.min(190, len * 0.55)), rad: 10.5, life: 0.38 });
+    G.flash = { x: x0 + ax * 18, y: y0 + ay * 18, t: 0.2, r: 64 };
     for (let k = 0; k < 4; k++) G.rings.push({ x: p.x, y: p.y, t: -k * 0.05, life: 0.55 + k * 0.1, rad: 22 + k * 14, col: k % 2 ? '#ffffff' : col });
     sfx('thunder');
     if (G.map.kind === 'dungeon') credit(rec);
@@ -16948,6 +17011,18 @@ function updEnts(dt) {
     const p = G.p;
     n.t += dt;
     if (n.k === 'q4') { q4Tick(n, dt); continue; }
+    if (n.k === 'dvolley') {   // 데스페라도 피날레 5연발 타이머(첫 탄창은 시전에서 쐈어요)
+      if (!p || p.dead) { n.t = n.life; continue; }
+      n.x = p.x; n.y = p.y;
+      if (n.wave < n.nv && (n.tick -= dt) <= 0) {
+        n.wave++; n.tick = n.gap;
+        const bb = n.b + n.wave * 0.26;   // 연발마다 조금씩 돌아가며 사방으로 퍼져요
+        for (let i = 0; i < n.cnt; i++) { const a = bb + i * 6.283 / n.cnt + (rnd() - 0.5) * 0.1; _shot({ a, spd: 280 + rnd() * 70, dmg: n.dmg, rec: n.rec, src: 'desperado', bolt: 1, skin: ASKIN.twin, r: 2.8, life: 0.9, pierceLeft: 0 }); }
+        for (let i = 0; i < 7; i++) { const a2 = bb + rnd() * 6.283; G.fx.push({ star: i % 2 ? 1 : 0, x: p.x + Math.cos(a2) * 7, y: p.y - 9 + Math.sin(a2) * 4, z: 10, vx: Math.cos(a2) * 80, vy: Math.sin(a2) * 44, vz: 8 + rnd() * 12, col: i % 2 ? '#e9ffb0' : '#ffffff', t: 0, life: 0.18 + rnd() * 0.1, g: 0, sz: 1.2 }); }
+        G.shake = Math.max(G.shake, 1.8); sfx('arrow');
+      }
+      continue;
+    }
     if (SUM_KINDS[n.k] || SUM_ENT[n.k]) { sumEntAI(n, dt, p); if (n.t >= n.life && isMinion(n) && n.hp > 0) { n.gone = 1; burst(n.x, n.y - 6, 4, '#bfeaff', 6, 40, 0.35); } continue; }
     if (n.k === 'ball') {
       const nx = n.x + n.vx * dt, ny = n.y + n.vy * dt; if (W.solidAt(G.map, Math.floor(nx / T), Math.floor(ny / T))) { n.vx = 0; n.vy = 0; } else { n.x = nx; n.y = ny; }
@@ -20436,10 +20511,9 @@ function updShots(dt) {
             credit(s.rec);
             hurt(m, s.dmg, { el: 'phys', src: s.src, kx: s.vx, ky: s.vy, kb: s.kb || (s.k === 'bbolt' ? 45 : 22), critPlus: s.critPlus || 0, stun: s.stun || 0, col: '#ffffff' });
             burst(s.x, s.y, s.z, s.skin ? s.skin.tip : (s.k === 'bbolt' ? '#d8dce4' : '#9be07a'), 5, 45, 0.28);
-            if (s.railHot) {   // 과충전 레일 착탄: 전류가 한 번 더 터져요
-              if (G.rings.length < 50) G.rings.push({ x: s.x, y: s.y, t: 0, life: 0.16, rad: 12 + m.r, col: '#bfeaff' });
-              G.beams.push({ x0: s.x - 10, y0: s.y - 3, x1: s.x + 10, y1: s.y + 3, t: 0, life: 0.1, col: '#ffffff', w: 1.6 });
-              G.shake = Math.max(G.shake, 1.2);
+            if (s.railHot) {   // 과충전 레일 착탄: 전자 충격파 + 지그재그 아크가 한 번 더 터져요
+              railImpact(m.x, m.y - 6, { hot: 1, scale: 1.1, ax: s.vx, ay: s.vy });
+              G.hitStop = Math.max(G.hitStop || 0, 0.03);
             }
             focusAdd(4);
             if (!G.curOw && s.k === 'bbolt') G.hitStop = Math.max(G.hitStop || 0, 0.02);
@@ -20601,7 +20675,7 @@ function revive() { G.deadShown = 0; toVillage('dead'); emit('save'); }
 // 화살 생김새
 Object.assign(ASKIN, {
   twin:  { n: '쌍쇠뇌 볼트', main: '#b8c88a', tip: '#ffffff', fth: '#d8ff8a', len: 8,  w: 1.3, head: 'broad', glow: 0.2, trail: 1 },
-  rail:  { n: '레일 전탄',   main: '#7fd0ff', tip: '#ffffff', fth: '#bfeaff', len: 18, w: 1.8, head: 'lance', glow: 0.55, trail: 1 },
+  rail:  { n: '레일 전탄',   main: '#7fd0ff', tip: '#ffffff', fth: '#bfeaff', len: 18, w: 1.8, head: 'lance', glow: 0.55, trail: 1, rg: 1 },
   hook:  { n: '갈고리 화살', main: '#8fe0c0', tip: '#e9fff0', fth: '#bff5dc', len: 12, w: 1,   head: 'net',   glow: 0.25, trail: 1 },
   petal: { n: '꽃잎 칼날',   main: '#ffb3d9', tip: '#ffffff', fth: '#ff9ac8', len: 9,  w: 1,   head: 'leaf',  glow: 0.3 },
   void:  { n: '균열 파편',   main: '#b48ae8', tip: '#f0e6ff', fth: '#7a4fb0', len: 13, w: 1.2, head: 'shard', glow: 0.4, trail: 1 }
@@ -20667,10 +20741,14 @@ NC.blitstorm = (e, rec) => {
 NC.desperado = (e, rec) => {
   const s = SK.desperado, p = G.p, { ax, ay, b } = _aim(220), n = s.cnt[e.l];
   ultFx('desperado', '#e9ffb0'); artSpawn('desperado', { x: p.x, y: p.y, a: b, len: 120 });
+  const vdmg = s.dmg[e.l] * e.dm * 0.27;   // 5연발 합계 약 1.35배 — 3차 궁극기 손맛은 살리고 과한 폭딜은 막아요
   for (let i = 0; i < n; i++) {
     const a = b + i * 6.283 / n + (rnd() - 0.5) * 0.12;
-    _shot({ a, spd: 280 + rnd() * 70, dmg: s.dmg[e.l] * e.dm * 0.5, rec, src: 'desperado', bolt: 1, skin: ASKIN.twin, r: 2.8, life: 0.9, pierceLeft: 0 });
+    _shot({ a, spd: 280 + rnd() * 70, dmg: vdmg, rec, src: 'desperado', bolt: 1, skin: ASKIN.twin, r: 2.8, life: 0.9, pierceLeft: 0 });
   }
+  // 0초 첫 탄창 → 0.17초 간격으로 4번 더(총 5연발), 터지기 전(0.9초)까지 쏟아져요
+  // 타이머는 setTimeout 대신 게임 루프(G.ents) — 맵을 옮기거나 죽으면 저절로 멈춰요
+  G.ents.push({ k: 'dvolley', x: p.x, y: p.y, t: 0, life: 0.86, wave: 0, nv: 4, gap: 0.17, tick: 0.17, b, cnt: n, dmg: vdmg, rec });
   _warn(p.x + ax * 70, p.y - 8 + ay * 70, 64, 0.9, s.dmg[e.l] * e.dm * 1.8, '#e9ffb0', rec, h => { bigBoom(h.x, h.y, h.r, s.dmg[e.l] * e.dm * 0.9, 'phys', '#e9ffb0', 'desperado', rec, { kb: 120, shake: 9 }); });
   G.shake = 6; p.inv = Math.max(p.inv, 0.4); p.castT = 0.3; sfx('boom');
 };
@@ -20678,13 +20756,14 @@ NC.desperado = (e, rec) => {
 NC.chargeshot = (e, rec) => {
   const s = SK.chargeshot, p = G.p, { ax, ay, b } = _aim(230), fm = focusFx() === 'rail' ? 1.25 : 1;   // 과충전 레일이면 빔 위력 ↑
   const len = _lineLen(p.x, p.y, ax, ay, s.len[e.l]);
-  const x0 = p.x + ax * 8, y0 = p.y - 8 + ay * 8;
-  G.beams.push({ k: 'fslash', col: '#bfeaff', neg: 1, core: 1, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, life: 0.3, w: 4.6, cur: 3, al: 1 });
-  G.beams.push({ tint: 0, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, delay: 0.02, life: 0.2, col: '#7fd0ff', w: 7 });
-  for (let k = 0; k < 4; k++) { const pts = []; for (let i = 0; i <= 12; i++) { const f = i / 12; pts.push([x0 + (x0 + ax * len - x0) * f + (rnd() - 0.5) * 10, y0 + (y0 + ay * len - y0) * f + (rnd() - 0.5) * 10]); } G.bolts.push({ pts, t: 0, life: 0.16, col: k < 2 ? '#ffffff' : '#bfeaff', star: k === 0 ? 1 : 0 }); }
+  const x0 = p.x + ax * 8, y0 = p.y - 8 + ay * 8, hot = fm > 1 ? 1 : 0;
+  // 굵은 이중 코어 레일 빔(순백 중심선 + 네온 시안 외곽) + 경로 위 전격 아크 + 3단 코일 링
+  railBeam(x0, y0, ax, ay, len, { hot: 1, w: hot ? 6.4 : 5.0, arcs: hot ? 5 : 3, life: 0.32 });
+  railCoil(x0, y0, ax, ay, { n: hot ? 3 : 2, hot: 1, spread: Math.min(160, len * 0.6), rad: hot ? 9 : 7, life: 0.3 });
   _lineHit(x0, y0 + 8, ax, ay, len, 10, s.dmg[e.l] * e.dm * fm, rec, { el: 'phys', src: 'chargeshot', col: '#7fd0ff', kb: 60, critPlus: 0.1 });
+  railImpact(x0 + ax * len, y0 + ay * len, { hot: 1, scale: 0.9, ax, ay });
   burst(x0, y0, 12, '#bfeaff', 16, 110, 0.4); G.flash = { x: x0 + ax * len * 0.6, y: y0 + ay * len * 0.6, t: 0.22, r: 70 };
-  p.face = ax >= 0 ? 1 : -1; p.castT = 0.2; G.shake = 3; sfx('zap');
+  p.face = ax >= 0 ? 1 : -1; p.castT = 0.2; G.shake = 3; sfx('zap'); sfx('thunder');
   word(p.x, p.y - 34, '집속 사격!', '#bfeaff');
 };
 NC.overcharge = (e, rec) => {
@@ -20699,11 +20778,16 @@ NC.railpierce = (e, rec) => {
   const len = _lineLen(p.x, p.y, ax, ay, s.len[e.l]);
   const x0 = p.x + ax * 8, y0 = p.y - 8 + ay * 8;
   ultFx('railpierce', '#7fd0ff'); artSpawn('railpierce', { x: p.x, y: p.y, a: b, len });
-  G.beams.push({ k: 'fslash', col: '#bfeaff', neg: 1, core: 1, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, life: 0.4, w: 8, cur: 5, al: 1 });
-  G.beams.push({ tint: 0, x0, y0, x1: x0 + ax * len, y1: y0 + ay * len, t: 0, delay: 0.03, life: 0.28, col: '#bfeaff', w: 14 });
-  G.beams.push({ tint: 1, x0: x0 - ay * 14, y0: y0 + ax * 14, x1: x0 + ax * len - ay * 14, y1: y0 + ay * len + ax * 14, t: 0, delay: 0.05, life: 0.22, col: '#7fd0ff', w: 4 });
+  // 굵은 이중 코어 레일 빔 + 관통 궤적을 따라 연쇄 전개되는 코일 링 + 지짐 전격
+  railBeam(x0, y0, ax, ay, len, { hot: 1, w: 8, arcs: 6, life: 0.4 });
+  for (let i = 0; i < 4; i++) {
+    const f = 0.18 + i * 0.22;
+    railCoil(x0 + ax * len * f, y0 + ay * len * f, ax, ay, { n: 2, hot: 1, spread: 34, rad: 7, life: 0.26, delay: 0.035 * i });
+  }
+  G.beams.push({ tint: 1, x0: x0 - ay * 14, y0: y0 + ax * 14, x1: x0 + ax * len - ay * 14, y1: y0 + ay * len + ax * 14, t: 0.03, life: 0.22, col: '#7fd0ff', w: 4 });
   for (let k = 0; k < 6; k++) { const pts = []; for (let i = 0; i <= 14; i++) { const f = i / 14; pts.push([x0 + ax * len * f + (rnd() - 0.5) * 16, y0 + ay * len * f + (rnd() - 0.5) * 16]); } G.bolts.push({ pts, t: -k * 0.02, life: 0.2, col: k % 2 ? '#ffffff' : '#bfeaff', star: k === 0 ? 1 : 0 }); }
   _lineHit(x0, y0 + 8, ax, ay, len, 15, s.dmg[e.l] * e.dm * fm, rec, { el: 'phys', src: 'railpierce', col: '#7fd0ff', kb: 90, critPlus: 0.2, stun: 0.4 });
+  railImpact(x0 + ax * len, y0 + ay * len, { hot: 1, scale: 1.15, ax, ay });
   G.zones.push({ k: 'thunder', el: 'thunder', col: '#7fd0ff', x: x0 + ax * len * 0.5, y: y0 + ay * len * 0.5 + 8, rad: 26, dps: s.dmg[e.l] * e.dm * 0.8 * fm, t: 1.4, life: 1.4, tick: 0, rec });
   G.flash = { x: x0 + ax * len * 0.6, y: y0 + ay * len * 0.6, t: 0.3, r: 100 }; G.shake = 6; p.castT = 0.26; sfx('thunder');
   word(p.x, p.y - 36, '초전자 관통탄!', '#bfeaff');
@@ -20715,9 +20799,11 @@ NC.orbital = (e, rec) => {
     const a = i * 6.283 / n + rnd(), r = i ? 22 + rnd() * 34 : 0;
     const x = sp.x + Math.cos(a) * r, y = sp.y + Math.sin(a) * r * 0.7;
     _warn(x, y, 30, 0.35 + i * 0.14, s.dmg[e.l] * e.dm, '#bfeaff', rec, h => {
-      G.beams.push({ x0: h.x + (rnd() - 0.5) * 10, y0: h.y - 210, x1: h.x, y1: h.y - 2, t: 0, life: 0.24, col: i % 2 ? '#e0fbff' : '#7fd0ff', w: 13 });
-      G.beams.push({ x0: h.x, y0: h.y - 210, x1: h.x, y1: h.y - 2, t: 0.02, life: 0.3, col: '#ffffff', w: 4 });
+      // 상공 궤도에서 내려꽂히는 수직 레일 빔(순백 중심 + 네온 시안 외곽) + 하강 코일 링 + 지면 전자 충격파
+      railBeam(h.x, h.y - 210, 0, 1, 208, { hot: 1, w: 7, arcs: 3, life: 0.26 });
+      railCoil(h.x, h.y - 210, 0, 1, { n: 3, hot: 1, spread: 200, rad: 8, life: 0.24 });
       bigBoom(h.x, h.y, h.r + 6, s.dmg[e.l] * e.dm * 0.7, 'holy', '#bfeaff', 'orbital', rec, { kb: 60, shake: 5 });
+      railImpact(h.x, h.y, { hot: 1, scale: 1.1, ax: 0, ay: 1 });
       _ring(h.x, h.y, h.r + 18, '#e0fbff', 0.4);
       for (let k = 0; k < 10; k++) { const aa = k * 0.63; G.fx.push({ x: h.x + Math.cos(aa) * 8, y: h.y, z: 2, vx: Math.cos(aa) * 70, vy: Math.sin(aa) * 40, vz: 90 + rnd() * 60, col: k % 2 ? '#e0fbff' : '#7fd0ff', t: 0, life: 0.45, g: 1, sz: 1.8 }); }
     });
@@ -26774,9 +26860,23 @@ function drawBow4(n, t) {
     const ex = x0 + (x1 - x0) * grow, ey = y0 + (y1 - y0) * grow;
     const rail = n.art === 'b4rail';
     if (rail) {
-      for (let k = 0; k < 3; k++) FXQ.bolt(x0, y0, ex, ey, k * 3 + Math.floor(T * 8), 5, k === 1 ? '#ffffff' : col, fade * 0.45, 1.3, 16);
-      FXQ.band([[x0, y0], [ex, ey]], f => 6 + 4 * Math.sin(T * 22 + f * 9), [[4, col, fade * 0.2], [1.6, '#eafff2', fade * 0.55], [0.55, '#ffffff', fade * 0.95]]);
-      for (let i = 1; i <= 4; i++) { const f = i / 4, rx = x0 + (ex - x0) * f, ry = y0 + (ey - y0) * f; ctx.save(); ctx.translate(rx, ry); ctx.scale(0.42, 1.5); FXQ.ring(0, 0, R * 0.72, R * 0.72, col, 1.2, fade * 0.4); FXQ.ring(0, 0, R * 0.52, R * 0.52, '#ffffff', 0.7, fade * 0.3); ctx.restore(); }
+      // 초전도 하전 레일: 화면을 가르는 굵은 이중 코어 빔 + 다중 코일 링 + 연쇄 전격
+      for (let k = 0; k < 5; k++) FXQ.bolt(x0, y0, ex, ey, k * 3 + Math.floor(T * 10), 6, k === 1 ? '#ffffff' : (k % 2 ? col : '#7fd0ff'), fade * (0.5 - k * 0.05), 1.4 - k * 0.15, 18);
+      FXQ.band([[x0, y0], [ex, ey]], f => 7 + 5 * Math.sin(T * 24 + f * 9), [[5, col, fade * 0.2], [2.4, '#bfeaff', fade * 0.45], [1.1, '#eafff2', fade * 0.72], [0.5, '#ffffff', fade * 0.98]]);
+      // 두 번째 코어: 빔 위아래로 미세하게 어긋난 백색 심선(이중 코어)
+      const nx2 = -(ey - y0), ny2 = (ex - x0), nl = Math.hypot(nx2, ny2) || 1;
+      for (const sg of [-1, 1]) FXQ.band([[x0 + nx2 / nl * sg * 1.6, y0 + ny2 / nl * sg * 1.6], [ex + nx2 / nl * sg * 1.6, ey + ny2 / nl * sg * 1.6]], f => 1.4 * (0.35 + f * 0.5), [[1.2, '#ffffff', fade * 0.5]]);
+      // 코일 링 7단: 총구에서 착탄까지 차례대로 전개
+      for (let i = 1; i <= 7; i++) {
+        const f = i / 7.4, rx = x0 + (ex - x0) * f, ry = y0 + (ey - y0) * f;
+        const rr = R * (0.42 + 0.16 * Math.sin(T * 9 - i * 0.7)) * (1 - f * 0.22);
+        ctx.save(); ctx.translate(rx, ry); ctx.scale(0.34, 1.42);
+        FXQ.ring(0, 0, rr, rr, col, 1.5, fade * 0.55);
+        FXQ.ring(0, 0, rr * 0.68, rr * 0.68, '#ffffff', 0.8, fade * 0.42);
+        ctx.restore();
+      }
+      // 빔을 타고 흐르는 빛 알갱이
+      for (let i = 0; i < 6; i++) { const ph = ((T * 1.6 + i / 6) % 1), px = x0 + (ex - x0) * ph, py = y0 + (ey - y0) * ph; FXQ.star(px, py, R * 0.16, { a: fade * (1 - ph) * 0.9, c1: '#ffffff', c2: col, n: 4, rot: T * 6 + i }); }
     } else {
       for (let i = 1; i <= 6; i++) {
         const f = i / 6, rx = x0 + (ex - x0) * f, ry = y0 + (ey - y0) * f;
@@ -34088,6 +34188,37 @@ function drawBolt(b) { const k = b.t / b.life, e = 1 - k * 0.6, wd = b.sky ? 2 :
   if (b.star) { const [ox, oy] = b.pts[0]; for (let i = 1; i < b.pts.length; i++) { jag([[ox, oy], b.pts[i]], b.col, wd); jag([[ox, oy], b.pts[i]], '#ffffff', 0.5); } } else { jag(b.pts, b.col, wd); jag(b.pts, '#ffffff', 0.5); }
   const en = b.pts[b.pts.length - 1]; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q(en[0] - camX), q(en[1] - camY), 1.7, 0, 6.283); ctx.fill();
   ctx.globalAlpha = 1; }
+// ⚡ 전자 가속 코일 링: 총구 앞에서 진행 방향으로 촤악 펼쳐지는 타원 고리(3단이면 대형)
+function drawRailCoil(b) {
+  const age = b.t - (b.delay || 0); if (age < 0) return;
+  const k = Math.min(1, age / b.life), e = 1 - k;
+  const ax = b.ax || 1, ay = b.ay || 0, a = Math.atan2(ay, ax);
+  const n = Math.max(1, b.n || 2), L = b.spread || 72, R0 = b.rad || 6, hot = b.hot;
+  const X0 = q(b.x0 - camX), Y0 = q(b.y0 - camY);
+  const push = 0.35 + Math.min(1, age / (b.life * 0.55)) * 0.65;   // 앞으로 미끄러지듯 펼쳐짐
+  for (let i = 0; i < n; i++) {
+    const f = n === 1 ? 0.3 : i / (n - 1);
+    const adv = f * L * push;
+    const cx = X0 + Math.cos(a) * adv, cy = Y0 + Math.sin(a) * adv;
+    const grow = 0.55 + 0.75 * Math.min(1, age / (b.life * 0.5));
+    const rr = R0 * grow * (1 - f * 0.18);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+    ctx.globalAlpha = e * 0.9; ctx.strokeStyle = hot ? '#e8fbff' : '#bfeaff'; ctx.lineWidth = 1.4 + (hot ? 0.8 : 0);
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.5, rr, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = e * 0.6; ctx.strokeStyle = hot ? '#ffffff' : '#7fd0ff'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.88, rr * 1.52, 0, 0.6, 2.55); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, rr * 0.88, rr * 1.52, 0, 0.6 + 3.1416, 2.55 + 3.1416); ctx.stroke();
+    ctx.restore();
+    // 링을 감아 도는 전류 점
+    ctx.globalAlpha = e * (hot ? 0.95 : 0.65);
+    for (let j = 0; j < (hot ? 3 : 2); j++) {
+      const th = b.t * 16 + j * 2.09 + i, off = Math.cos(th) * rr;
+      ctx.fillStyle = j === 0 ? '#ffffff' : (hot ? '#bfeaff' : '#7fd0ff');
+      ctx.fillRect(cx - Math.sin(a) * off - 0.6, cy + Math.cos(a) * off - 0.6, 1.2, 1.2);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 function drawFlashSlash(b) {
   const age = b.t - (b.delay || 0); if (age < 0) return;
   const k = Math.min(1, age / b.life), A = 1 - k;
@@ -34353,6 +34484,7 @@ function drawBeam(b) {
   if (b.k === 'hwBeam') return drawHeatBeam(b);
   if (b.k === 'chunji') return drawChunji(b);
   if (b.k === 'fslash') return drawFlashSlash(b);
+  if (b.k === 'coil') return drawRailCoil(b);
   if (b.k === 'curtain') return drawCurtain(b);
   if (FXM.beamHi(b)) return;
   const k = b.t / b.life, e = 1 - k, w = b.w || 7;
@@ -34454,6 +34586,41 @@ function orbSprite(col, n) {
   return (ORB[k] = c);
 }
 const raw = (c, x, y, w, h) => ctx.drawImage(c, q(x - camX), q(y - camY), w, h);
+// ⚡ 레일 전탄: 화살촉이 아니라 길고 날카로운 고휘도 전자기 슬러그 + 긴 청백 플라즈마 잔상 꼬리
+function railShotBody(x, y, a, s, t) {
+  const hot = s.railHot ? 1 : 0, c = Math.cos(a), sn = Math.sin(a), X = q(x - camX), Y = q(y - camY);
+  const tail = hot ? 46 : 34;
+  // 꼬리: 뒤로 갈수록 가늘고 흔들리는 4중 리본(남청 외곽 → 시안 → 청백 → 백색 심)
+  const pts = [];
+  for (let i = 0; i <= 8; i++) { const f = i / 8, wb = Math.sin(f * 5 + t * 26) * (1 - f) * (hot ? 2.6 : 1.6); pts.push([X - c * tail * f + sn * wb, Y - sn * tail * f - c * wb]); }
+  FXQ.band(pts, f => (hot ? 3.4 : 2.4) * (0.18 + f * 0.95), [[2.2, hot ? '#2a6a8a' : '#1a4a6a', 0.22], [1.1, '#7fd0ff', 0.5], [0.5, '#bfeaff', 0.8], [0.16, '#ffffff', 0.95]]);
+  // 꼬리를 타고 지지직 흐르는 전류 갈래
+  for (let i = 0; i < (hot ? 3 : 2); i++) {
+    const f0 = 0.1 + i * 0.24, f1 = f0 + 0.24;
+    FXQ.bolt(X - c * tail * f0 + sn * 2.5, Y - sn * tail * f0 - c * 2.5, X - c * tail * f1, Y - sn * tail * f1, i * 2.3 + Math.floor(t * 16), 3, i % 2 ? '#bfeaff' : '#7fd0ff', 0.55 + hot * 0.2, 0.9, 5);
+  }
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
+  // 탄두: 길고 날카로운 레일 슬러그(외곽 청람 → 몸통 시안 → 백색 심)
+  const Ls = hot ? 11 : 8.5, Ws = hot ? 2.4 : 1.8;
+  ctx.globalAlpha = 0.35 + hot * 0.15; ctx.fillStyle = hot ? '#3a9ac8' : '#2a7aa8';
+  ctx.beginPath(); ctx.moveTo(-Ls * 0.6, -Ws * 1.5); ctx.lineTo(Ls, 0); ctx.lineTo(-Ls * 0.6, Ws * 1.5); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 0.9; ctx.fillStyle = hot ? '#bfeaff' : '#7fd0ff';
+  ctx.beginPath(); ctx.moveTo(-Ls * 0.55, -Ws); ctx.lineTo(Ls * 0.95, 0); ctx.lineTo(-Ls * 0.55, Ws); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.moveTo(-Ls * 0.45, -Ws * 0.4); ctx.lineTo(Ls * 0.92, 0); ctx.lineTo(-Ls * 0.45, Ws * 0.4); ctx.closePath(); ctx.fill();
+  // 가속 흔적: 탄두 뒤에 남는 예광 테
+  ctx.globalAlpha = 0.7; ctx.fillStyle = hot ? '#e8fbff' : '#bfeaff';
+  for (let i = 0; i < 3; i++) ctx.fillRect(-Ls * 0.75 - i * 1.8, -Ws * (0.5 - i * 0.12), 1.2, Ws * (1 - i * 0.24));
+  ctx.restore();
+  FXQ.glow(X + c * 1.5, Y + sn * 1.5, hot ? 12 : 8, hot ? '#e8fbff' : '#bfeaff', hot ? 0.5 : 0.36);
+  if (hot) FXQ.star(X, Y, 7 + Math.sin(t * 24) * 1.2, { a: 0.6, c1: '#ffffff', c2: '#bfeaff', n: 4, rot: t * 7 });
+  for (let i = 0; i < (hot ? 4 : 2); i++) {   // 탄로를 흘리는 불티
+    const f = ((t * 9 + i / (hot ? 4 : 2)) % 1), sd = (i % 2 ? 1 : -1) * (1 + f * 2);
+    ctx.globalAlpha = (1 - f) * (hot ? 0.8 : 0.5); ctx.fillStyle = i % 2 ? '#ffffff' : '#bfeaff';
+    ctx.fillRect(X - c * (6 + f * tail) + sn * sd - 0.5, Y - sn * (6 + f * tail) - c * sd - 0.5, 1.2, 1.2);
+  }
+  ctx.globalAlpha = 1;
+}
 function drawShot(s, t) {
   try { FXM.trail(s, t); } catch (e) {}
   const x = s.x, y = s.y - s.z;
@@ -34670,6 +34837,7 @@ function drawShot(s, t) {
   else if (s.k === 'arrow') { const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a); for (let i = 0; i < 14; i++) { ctx.fillStyle = i < 3 ? '#d9d2c0' : i > 11 ? '#f2f2f2' : '#9b6a3c'; const sz = i < 2 ? 1 : 0.5; ctx.fillRect(q(x - c * i * 0.5 - camX), q(y - sn * i * 0.5 - camY), sz, sz); } }
   else if (s.k === 'barrow' || s.k === 'bbolt') {
     const a = Math.atan2(s.vy, s.vx), c = Math.cos(a), sn = Math.sin(a), heavy = s.k === 'bbolt', K = s.skin;
+    if (K && K.rg) { railShotBody(x, y, a, s, t); return; }   // 레일건 전용 탄두·플라즈마 꼬리
     if (K) {
       const back = (i2) => [x - c * i2, y - sn * i2];
       if (K.trail) {   // 바람 꼬리: 자루 뒤로 가늘어지는 빛줄기 + 흩어지는 잔알
