@@ -40947,7 +40947,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           for (var i = 0; i < n; i++) GM.update(1 / 60);
           if (cfg.steps2) for (var i2 = 0; i2 < cfg.steps2; i2++) { GM.update(1 / 60); }
           G.cam.x = G.p.x + (cfg.camx || 0); G.cam.y = G.p.y + (cfg.camy || 0);
+          // 카메라를 목표 자리로 확실히 붙여요(정지 프레임은 dt 0이라 lerp가 멈춰요)
+          try { for (var ci = 0; ci < 40; ci++) R.RD.draw(G, 0.35); } catch (e2) {}
           G.paused = true;
+          try { R.RD.draw(G, 0); } catch (e3) {}
           document.title = 'READY';
         } catch (e) { document.title = 'ERR ' + e.message; window.__errs.push(String(e && e.stack || e)); }
       }, 700);
