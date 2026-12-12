@@ -41354,10 +41354,10 @@ function onEvents() {
         AU.play(v ? 'village' : (G.map.boss ? 'boss' : 'dungeon'));
         if (e.why === 'harbor') { banner('⛵ 별빛 항구', GM.job2() ? '바닷바람이 시원해요' : `${D.promoWho(2, GM.G.save.cls)}에게 가요`, 2600); store.save(); break; }
         if (e.why === 'field') { banner('🌾 바람의 언덕', `몬스터가 계속 다시 나타나요 · 60마리마다 들판의 주인이 나와요`, 2800); store.save(); break; }
-        if (v) { if (sbPending) { try { sbFlushPending(); } catch (er) {} } if (e.why !== 'start') banner('🏠 마을', e.why === 'gate' ? '마을로 돌아왔어요' : e.why === 'dead' ? '스승 루멘이 데려왔어요' : e.why === 'arena' ? `투기장에서 돌아왔어요${G.ar.k || G.ar.d ? ` · ${G.ar.k}처치 ${G.ar.d}쓰러짐` : ''}` : '무사히 돌아왔어요'); RANK.push(store.acct()); rankPushSoon(900); if (G.save.intro && GM.dailyState().can) setTimeout(() => { if (G.save && !panel && $('#dlg').hidden && GM.dailyState().can) showDaily(); }, e.why === 'start' ? 900 : 2200); }
+        if (v) { if (sbPending) { try { sbFlushPending(); } catch (er) {} } if (e.why !== 'start') banner('🏠 마을', e.why === 'gate' ? '마을로 돌아왔어요' : e.why === 'dead' ? (G.save.cls === 'rune' ? '동쪽 룬서고의 서기 시온이 데려왔어요' : '스승 루멘이 데려왔어요') : e.why === 'arena' ? `투기장에서 돌아왔어요${G.ar.k || G.ar.d ? ` · ${G.ar.k}처치 ${G.ar.d}쓰러짐` : ''}` : '무사히 돌아왔어요'); RANK.push(store.acct()); rankPushSoon(900); if (G.save.intro && GM.dailyState().can) setTimeout(() => { if (G.save && !panel && $('#dlg').hidden && GM.dailyState().can) showDaily(); }, e.why === 'start' ? 900 : 2200); }
         else if (G.curse) banner(`☠️ ${G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].n : '던전'} ${G.floor}층 · 저주 층`, `${G.curse.n} — ${G.curse.d}`, 3000);
         else banner(`${G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].n : '던전'} ${G.floor}층`, G.map.boss ? `👑 ${D.MON[G.bossM ? G.bossM.k : D.bossFor(G.floor)].intro}` : `${D.THEMES[G.map.theme]} — ${D.mixTip(G.floor, G.zone)} · 몬스터 ${G.floorTotal}마리`, 2000);
-        if (!v && G.floor === 1 && !G.save.tut1) { G.save.tut1 = 1; setTimeout(() => toast('🔮 오른쪽 큰 버튼을 누르고 있으면 가장 가까운 적에게 매직 미사일을 쏴요', 3400), 2100); }
+        if (!v && G.floor === 1 && !G.save.tut1) { G.save.tut1 = 1; setTimeout(() => toast(G.save.cls === 'rune' ? '🔮 오른쪽 큰 버튼을 누르고 있으면 가장 가까운 적에게 룬 볼트를 쏴요 · 룬 셋을 채우면 조합 마법이 터져요' : '🔮 오른쪽 큰 버튼을 누르고 있으면 가장 가까운 적에게 매직 미사일을 쏴요', 3400), 2100); }
         store.save(); break;
       }
       case 'wbt': {
@@ -41694,7 +41694,7 @@ function begin(save) {
   for (const k in hud) hud[k] = -1; hud.loc = ''; hud.vn = ''; hud.pots = ''; hud.q = null; hud.near = undefined;
   G.skPage = 0;
   refreshSkills();
-  if (!save.intro) setTimeout(() => { if (G.save && !G.save.intro && G.map && G.map.kind === 'village') toast(G.save.cls === 'sum' ? '💬 광장 왼쪽 정령의 자리에서 미레아에게 말을 걸어 보세요 · 소환수와 전직을 배워요' : G.save.cls === 'eng' ? '💬 광장 오른쪽 작업대에서 볼트에게 말을 걸어 보세요 · 포탑과 전직을 배워요' : G.save.cls === 'sha' ? '💬 마을 아래쪽 신령 제단의 무당 청하에게 말을 걸어 보세요 · 부적과 전직을 배워요' : G.save.cls === 'pri' ? '💬 아래쪽 신전 광장의 신상에게 가 보세요 · 사제는 상자의 보물을 신께 바쳐 레벨을 올려요' : G.save.cls === 'war' ? '💬 왼쪽 아래 훈련장의 기사 단테에게 말을 걸어 보세요' : G.save.cls === 'bow' ? '💬 광장 오른쪽의 사냥꾼 세라에게 말을 걸어 보세요 · 화살통과 집중을 배워요' : G.save.cls === 'rogue' ? '💬 마을 오른쪽 그림자 길드의 베일에게 말을 걸어 보세요 · 콤보와 단검을 배워요' : '💬 왼쪽의 스승 루멘에게 말을 걸어 보세요', 3200); }, 2000);
+  if (!save.intro) setTimeout(() => { if (G.save && !G.save.intro && G.map && G.map.kind === 'village') toast(G.save.cls === 'sum' ? '💬 광장 왼쪽 정령의 자리에서 미레아에게 말을 걸어 보세요 · 소환수와 전직을 배워요' : G.save.cls === 'eng' ? '💬 광장 오른쪽 작업대에서 볼트에게 말을 걸어 보세요 · 포탑과 전직을 배워요' : G.save.cls === 'sha' ? '💬 마을 아래쪽 신령 제단의 무당 청하에게 말을 걸어 보세요 · 부적과 전직을 배워요' : G.save.cls === 'pri' ? '💬 아래쪽 신전 광장의 신상에게 가 보세요 · 사제는 상자의 보물을 신께 바쳐 레벨을 올려요' : G.save.cls === 'war' ? '💬 왼쪽 아래 훈련장의 기사 단테에게 말을 걸어 보세요' : G.save.cls === 'bow' ? '💬 광장 오른쪽의 사냥꾼 세라에게 말을 걸어 보세요 · 화살통과 집중을 배워요' : G.save.cls === 'rogue' ? '💬 마을 오른쪽 그림자 길드의 베일에게 말을 걸어 보세요 · 콤보와 단검을 배워요' : G.save.cls === 'rune' ? '💬 마을 동쪽 룬서고의 서기 시온에게 말을 걸어 보세요 · 룬과 조합 마법을 배워요' : '💬 왼쪽의 스승 루멘에게 말을 걸어 보세요', 3200); }, 2000);
 }
 function drawPreview(t) {
   const c = $('#tPrev'); if (!c || $('#title').hidden) return;
