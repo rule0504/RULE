@@ -163,7 +163,8 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .rrow.lock{opacity:.5;border-style:dashed;cursor:default}
 .rrow .rrg{display:inline-flex;align-items:center;gap:1px;flex:none}
 .rrow .rplus{font-size:9px;color:#8a7fb0}
-.rrow .rg{display:inline-flex;align-items:center;justify-content:center;width:17px;height:19px;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:3px;text-shadow:0 1px 2px #000}
+.rrow .rg{display:inline-flex;align-items:center;justify-content:center;width:19px;height:21px;font-size:11px;font-weight:700;color:#fff;background:color-mix(in srgb,var(--c) 30%,#1a1428);border:1px solid var(--c);border-radius:3px}
+.rrow .rg img{width:17px;height:17px;image-rendering:pixelated}
 .rrow .rg.vac{background:rgba(255,255,255,.08);color:#6a6280}
 .rrow .rn{display:flex;flex-direction:column;min-width:0}
 .rrow .rn b{font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -40110,7 +40111,7 @@ function refreshSkills() {
 let mdT = 0;
 // 지금 페이지의 스킬 버튼 쿨·칩·개수 표시(페이지를 넘길 때도 따로 부를 수 있게 분리)
 // ── 🔮 룬술사 UI: 레시피북 · 단축키 · HUD ──
-function runRuneGlyphs(rs) { return rs.map(r => '<i class="rg" style="--c:' + D.RUN_RUNE[r].c + '">' + D.RUN_RUNE[r].g + '</i>').join('<span class="rplus">+</span>'); }
+function runRuneGlyphs(rs) { return rs.map(r => '<i class="rg" title="' + D.RUN_RUNE[r].n + '" style="--c:' + D.RUN_RUNE[r].c + '"><img src="' + icon(D.RUN_RUNE[r].sk) + '" alt=""></i>').join('<span class="rplus">+</span>'); }
 function runUnlocked(c) {
   const s = G.save || {};
   if (!c.runes.length) return true;
@@ -40125,7 +40126,7 @@ const RUN_NEED = { 1: { ember: '각인술사', ward: '결계술사', awake: '각
 function runBookHTML() {
   const s = G.save || {}, Q = Array.isArray(G.p && G.p.runQ) ? G.p.runQ : [];
   let h = '<div class="rbook">';
-  h += '<div class="rbslots"><b>지금 장전</b><span class="rq">' + [0, 1, 2].map(i => Q[i] ? '<i class="rg" style="--c:' + D.RUN_RUNE[Q[i]].c + '">' + D.RUN_RUNE[Q[i]].g + '</i>' : '<i class="rg vac">·</i>').join('') + '</span><span class="rbmem">기억 ' + (s.runMem && D.RUN_C[s.runMem.c] ? '<b>' + D.RUN_C[s.runMem.c].n + '</b>' : '없음') + '</span></div>';
+  h += '<div class="rbslots"><b>지금 장전</b><span class="rq">' + [0, 1, 2].map(i => Q[i] ? '<i class="rg" title="' + D.RUN_RUNE[Q[i]].n + '" style="--c:' + D.RUN_RUNE[Q[i]].c + '"><img src="' + icon(D.RUN_RUNE[Q[i]].sk) + '" alt=""></i>' : '<i class="rg vac">·</i>').join('') + '</span><span class="rbmem">기억 ' + (s.runMem && D.RUN_C[s.runMem.c] ? '<b>' + D.RUN_C[s.runMem.c].n + '</b>' : '없음') + '</span></div>';
   const tiers = [[0, '0차 · 기본 3룬 조합 10종'], [1, '1차 · 갈래 해금'], [2, '2차 · 서기관'], [3, '3차 · 극의 룬'], [4, '4차 · 신의 룬']];
   for (const [tier, label] of tiers) {
     const list = D.RUN_C_ORDER.filter(id => D.RUN_C[id].tier === tier && D.RUN_C[id].runes.length);
