@@ -34095,15 +34095,18 @@ function runSigil(X, Y, R, t, T, col, growT) {
 }
 function runSlab(X, Y, s, ang, seed, col, a) {
   if (a <= 0) return;
-  ctx.save(); ctx.translate(X, Y); ctx.rotate(ang); ctx.globalAlpha = a;
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) { const th = i * 0.785 + 0.3927, px = Math.cos(th) * s, py = Math.sin(th) * s * 1.22; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(16,10,30,.92)'; ctx.fill();
-  ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6; ctx.stroke();
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(ang);
+  ctx.globalAlpha = a * 0.55; FXQ.glow(0, 0, s * 2.0, col, a * 0.55);
   ctx.globalAlpha = a;
-  runGlyph(0, 0, s * 0.62, seed, col, a, 1.2);
+  const oct = k => { ctx.beginPath(); for (let i = 0; i < 8; i++) { const th = i * 0.785 + 0.3927, px = Math.cos(th) * s * k, py = Math.sin(th) * s * k * 1.22; if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); } ctx.closePath(); };
+  oct(1); ctx.fillStyle = 'rgba(10,7,20,.95)'; ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.globalAlpha = a * 0.9; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8; ctx.stroke();
+  ctx.globalAlpha = a * 0.55; ctx.strokeStyle = col; ctx.lineWidth = 0.9; oct(0.72); ctx.stroke();
+  for (let i = 0; i < 4; i++) { const th = i * 1.571 + 0.785; ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.cos(th) * s - 0.7, Math.sin(th) * s * 1.22 - 0.7, 1.4, 1.4); }
+  ctx.globalAlpha = a;
+  runGlyph(0, 0, s * 0.64, seed, '#ffffff', a * 0.96, 1.35);
+  runGlyph(0, 0, s * 0.64, seed, col, a * 0.55, 2.6);
   ctx.restore(); ctx.globalAlpha = 1;
 }
 function runPillar(X, Y, h, w, col, a) {
@@ -34310,22 +34313,31 @@ function runcDraw(n) {
     }
     for (let i = 0; i < 10; i++) { const a2 = i * 0.628 - t * 0.8, rr = R * (0.4 + (i % 4) * 0.18); runSlab(X + Math.cos(a2) * rr, Y - 18 + Math.sin(a2) * rr * 0.5, 6, a2 * 2, 'ult', '#e6d6ff', fade * 0.7); }
   } else if (cid === 'overdrive') {
-    const R0 = R * 0.72;
+    const R0 = R * 0.74, spd = 1.05;
+    ctx.globalAlpha = fade * 0.3; FXQ.glow(X, Y - 24, R0 * 0.75, '#9dffd8', fade * 0.5);
+    FXQ.ring(X, Y - 24, R0, R0 * 0.5, '#bff5dc', 1.6, fade * 0.55);
+    FXQ.ring(X, Y - 24, R0 * 0.74, R0 * 0.37, '#ffffff', 0.9, fade * 0.4);
+    FXQ.ticks(X, Y - 24, R0 * 1.1, R0 * 0.56, 14, -t * 0.3, R0 * 0.05, '#bff5dc', fade * 0.5, 0.9);
+    {   // 석판 사이 에너지 링크(궤도 위를 흐르는 빛)
+      ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = '#9dffd8'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(X, Y - 24, R0, R0 * 0.5, 0, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = fade * 0.3; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.ellipse(X, Y - 24, R0 * 0.995, R0 * 0.498, 0, 0, 6.283); ctx.stroke();
+    }
     for (let i = 0; i < 7; i++) {
-      const a2 = t * 1.5 + i * 0.8976, rr = R0 * (0.92 + 0.08 * Math.sin(t * 3 + i));
+      const a2 = t * spd + i * 0.8976, rr = R0 * (0.94 + 0.06 * Math.sin(t * 3 + i));
       const bx = X + Math.cos(a2) * rr, by = Y - 24 + Math.sin(a2) * rr * 0.5;
-      for (let g3 = 3; g3 >= 1; g3--) { const a3 = a2 - g3 * 0.14; runSlab(X + Math.cos(a3) * rr, Y - 24 + Math.sin(a3) * rr * 0.5, 11, a3, ['chain', 'ult', 'god'][i % 3], '#bff5dc', fade * 0.16 * (4 - g3) / 3); }
-      runSlab(bx, by, 12, a2, ['chain', 'ult', 'god'][i % 3], i % 2 ? '#ffffff' : '#bff5dc', fade * 0.95);
-      ctx.globalAlpha = fade * 0.4; ctx.strokeStyle = i % 2 ? '#9dffd8' : '#ffffff'; ctx.lineWidth = 0.9;
+      for (let g3 = 3; g3 >= 1; g3--) { const a3 = a2 - g3 * 0.16; runSlab(X + Math.cos(a3) * rr, Y - 24 + Math.sin(a3) * rr * 0.5, 11, a3, ['chain', 'ult', 'god'][i % 3], '#bff5dc', fade * 0.12 * (4 - g3) / 3); }
+      runSlab(bx, by, 13, a2, ['chain', 'ult', 'god'][i % 3], i % 2 ? '#ffffff' : '#bff5dc', fade * 0.96);
+      // 중심과 잇는 빛줄기 + 이웃 석판과의 마디
+      ctx.globalAlpha = fade * 0.55; ctx.strokeStyle = i % 2 ? '#ffffff' : '#9dffd8'; ctx.lineWidth = 1.1;
       ctx.beginPath(); ctx.moveTo(X, Y - 24); ctx.lineTo(bx, by); ctx.stroke();
       const a4 = a2 + 0.8976, bx2 = X + Math.cos(a4) * rr, by2 = Y - 24 + Math.sin(a4) * rr * 0.5;
-      ctx.globalAlpha = fade * 0.28; ctx.strokeStyle = '#9dffd8';
+      ctx.globalAlpha = fade * 0.4; ctx.strokeStyle = '#bff5dc'; ctx.lineWidth = 0.9;
       ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx2, by2); ctx.stroke();
+      ctx.globalAlpha = fade * 0.8; ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 1, by - 1, 2, 2);
     }
-    FXQ.ring(X, Y - 24, R0, R0 * 0.5, '#bff5dc', 1.4, fade * 0.6);
-    FXQ.ring(X, Y - 24, R0 * 0.72, R0 * 0.36, '#ffffff', 0.8, fade * 0.4);
-    ctx.globalAlpha = fade * 0.5; FXQ.glow(X, Y - 24, R0 * 0.6, '#9dffd8', fade * 0.6);
-    for (let i = 0; i < 6; i++) { const a2 = i * 1.047 + t * 0.9; FXQ.spark(X + Math.cos(a2) * R * 0.9, Y - 20 + Math.sin(a2) * R * 0.45, a2, 12, 1.8, '#ffffff', fade * 0.6); }
+    for (let i = 0; i < 10; i++) { const a2 = i * 0.628 - t * 1.1; FXQ.spark(X + Math.cos(a2) * R * 0.95, Y - 20 + Math.sin(a2) * R * 0.48, a2, 13, 2, i % 2 ? '#ffffff' : '#bff5dc', fade * 0.55); }
   } else if (cid === 'chainwave') {
     const k2 = Math.min(1, t / 0.3);
     FXQ.ring(X, Y, R * k2, R * 0.55 * k2, '#9dffd8', 1.8, fade * 0.7);
