@@ -607,6 +607,15 @@ em.cnt{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;borde
 #skills #bSwap[hidden]{display:none}
 #skills #bSwap::after{content:'전환';position:absolute;left:0;right:0;bottom:3px;font-size:9px;letter-spacing:.5px;color:#f0dcff;text-shadow:0 1px 0 #1a1024}
 #skills #bSwap:active{transform:scale(.94);box-shadow:inset 0 0 0 2px #ffd166,0 0 14px rgba(224,168,255,.7)}
+/* 냥코식 스킬 페이지 전환: 부채꼴 바로 위 오른쪽 바깥(카드↔레이피어 bSwap과 안 겹쳐요) */
+#skills #bPage{position:absolute;right:2px;top:-54px;width:48px;height:48px;box-sizing:border-box;padding:0 0 10px;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:50%;border:2px solid #ffd166;background:radial-gradient(circle at 40% 35%,#4d3678,#241a34);box-shadow:inset 0 0 0 2px rgba(255,209,102,.5),0 3px 0 rgba(0,0,0,.45),0 0 12px rgba(255,209,102,.35);font:inherit;font-size:14px;font-weight:800;line-height:1;color:#ffe9a8;font-variant-numeric:tabular-nums}
+#skills #bPage::after{content:'페이지';position:absolute;left:0;right:0;bottom:3px;font-size:9px;letter-spacing:.5px;color:#ffe9a8;text-shadow:0 1px 0 #1a1024}
+#skills #bPage:active{transform:scale(.94);box-shadow:inset 0 0 0 2px #fff2b0,0 0 16px rgba(255,209,102,.7)}
+#skills #bPage.p2{border-color:#8fd4ff;color:#d8f2ff;box-shadow:inset 0 0 0 2px rgba(143,212,255,.55),0 3px 0 rgba(0,0,0,.45),0 0 12px rgba(143,212,255,.4)}
+#skills #bPage.p2::after{color:#d8f2ff}
+.slpages{grid-column:1/-1;display:flex;gap:6px;margin:0 0 2px}
+.pgb{flex:1;min-height:30px;padding:3px 8px;border-radius:6px;border:2px solid #0d0a14;background:#241d33;box-shadow:inset 0 0 0 2px #3a3150;color:#b8a8d8;font:inherit;font-size:11.5px;font-weight:700}
+.pgb.on{background:#3a2a5a;box-shadow:inset 0 0 0 2px #ffd166;color:#ffe9a8}
 .bar.rage.pri i{background:linear-gradient(90deg,#c8a040,#fff2a8)}.bar.rage.pri.on i{background:linear-gradient(90deg,#5a4a6a,#8a7a9a);animation:none}
 .bar.rage.rog i{background:linear-gradient(90deg,#6a44b0,#c9a8ff)}.bar.rage.rog.on i{background:linear-gradient(90deg,#8a5ad8,#f1e6ff);animation:rg .4s infinite alternate}
 .bar.rage.bow i{background:linear-gradient(90deg,#2f8a3a,#7fe07a)}.bar.rage.bow.on i{background:linear-gradient(90deg,#4fd06a,#c8ffd8);animation:rg .4s infinite alternate}
@@ -704,7 +713,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
 <canvas id="cv"></canvas>
 <div id="ctl" hidden>
   <div id="dpad"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><b></b></div>
-  <div id="skills"><button id="bSwap" class="swp" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button class="sk s0" aria-label="마법 1"></button><button class="sk s1" aria-label="마법 2"></button><button class="sk s2" aria-label="마법 3"></button><button class="sk s3" aria-label="마법 4"></button><button class="sk s4" aria-label="마법 5"></button><button class="sk s5" aria-label="마법 6"></button><button class="sk s6" aria-label="마법 7"></button><button class="sk s7" aria-label="마법 8"></button></div>
+  <div id="skills"><button id="bPage" aria-label="스킬 페이지 1/2" title="스킬 페이지 1/2 전환 (Tab)">1/2</button><button id="bSwap" class="swp" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button class="sk s0" aria-label="마법 1"></button><button class="sk s1" aria-label="마법 2"></button><button class="sk s2" aria-label="마법 3"></button><button class="sk s3" aria-label="마법 4"></button><button class="sk s4" aria-label="마법 5"></button><button class="sk s5" aria-label="마법 6"></button><button class="sk s6" aria-label="마법 7"></button><button class="sk s7" aria-label="마법 8"></button></div>
   <div id="pots"><button class="pot" id="pHp" aria-label="체력 물약"><img alt=""><b>0</b></button><button class="pot" id="pMp" aria-label="마나 물약"><img alt=""><b>0</b></button></div>
   <button id="act" hidden></button>
 </div>
@@ -7612,10 +7621,10 @@ const GAMSK = {
     d: '금빛 데저트 이글을 쏴요. 탄창은 8발이고, 탄환이 적을 하나 꿰뚫어요. 7·8발째는 굵은 홍금 특수탄이라 적을 둘 꿰뚫고 더 묵직하게 박히며, 손목 스냅을 끼면 그 두 발에 치명타 확률이 붙어요. 탄창을 다 쓰면 4초 동안 재장전해요(패시브·종족 특성으로 1.4초까지 줄어요 · 골드·칩을 쓰지 않아요).',
     st: (l, e) => { const gv = GM.gamConv(), qd = GM.GAMDBG.b().quick || 0; return [`피해 ${e.d(GAMSK.deagle.dmg[l] * (1 + (gv.deagle || 0)) * (1 + qd))}`, '탄창 8발', `재장전 ${GM.gamReloadT().toFixed(1)}초`, '7·8발째 특수탄 · 2관통']; } },
   // ── 0차 기본 액티브 2 ──
-  graise: { n: '레이즈', el: '도박', ic: 'graise', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 2,
-    cost: [0, 0, 0, 0, 0], gc: [0, 0, 0, 0, 0], cd: [1.2, 1.15, 1.1, 1.05, 1], bet: [130, 170, 210, 250, 290], rate: [0.1, 0.11, 0.12, 0.13, 0.14],
-    d: '골드를 걸어 칩을 모아요. 누르고 있는 동안 판돈이 차곡차곡 올라가 칩이 쌓이고, 손을 떼면 그 자리에서 끝나 쿨타임이 돌아요. 칩이 가득 차면 더는 못 걸어요.',
-    st: (l, e) => [`최대 판돈 🪙${GAMSK.graise.bet[l]}`, `칩 +${Math.round(GAMSK.graise.bet[l] * GAMSK.graise.rate[l])}`, '누르고 있으면 판돈↑'] },
+  graise: { n: '레이즈', el: '도박', ic: 'graise', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 2, passive: 1,
+    bet: [130, 170, 210, 250, 290], rate: [0.1, 0.11, 0.12, 0.13, 0.14],
+    d: '패시브 · 도박 공격 기술을 꾹 누르고 있으면 골드를 걸어 칩이 최대 칩까지 계속 차오르고, 손을 떼는 순간 그 공격 기술이 발동해요.',
+    st: (l, e) => [`최대 판돈 🪙${GAMSK.graise.bet[l]}`, `한 걸음 칩 +${Math.round(GAMSK.graise.bet[l] / 8 * GAMSK.graise.rate[l])}`, '공격 기술을 꾹 누르면 칩이 차올라요'] },
   coinsplash: { n: '코인 스플래시', el: '도박', ic: 'gcoinsplash', col: 37, row: 1, gam: 1, max: 5, req: null, vl: 4,
     cost: [5, 5, 5, 5, 5], gc: [6, 7, 8, 9, 10], cd: [1.15, 1.1, 1.05, 1, 0.95], dmg: [10, 12, 15, 18, 22], rad: [52, 56, 60, 64, 70],
     d: '칩 5개를 걸어 금화 폭발을 일으켜요. 칩이 10개·15개면 5개 단위로 연달아 터져요. 1차 전직하면 그 갈래의 족보 폭쇄로 진화해요.',
@@ -10248,7 +10257,7 @@ const BASIC_ATK = { mm: 1, hbolt: 1, slash: 1, shot: 1, stab: 1, toss: 1, sbolt:
 const G = {
   save: null, map: null, floor: 0, time: 0, mons: [], shots: [], fx: [], orbs: [], texts: [], zones: [], strikes: [], auras: [], rings: [], slashes: [], corpses: [], amb: [],
   cds: {}, stk: {}, stkCd: {}, input: { mx: 0, my: 0, hold: [0, 0, 0, 0, 0, 0, 0, 0], tap: [0, 0, 0, 0, 0, 0, 0, 0] }, ev: [], shake: 0, near: null, cam: { x: 0, y: 0 },
-  p: null, paused: false, floorTotal: 0, floorKills: 0, bossM: null, deadT: 0, seed: 1, fadeIn: 0, cat: null
+  p: null, paused: false, floorTotal: 0, floorKills: 0, bossM: null, deadT: 0, seed: 1, fadeIn: 0, cat: null, skPage: 0
 };
 const rnd = Math.random;
 // ---------- 저장 ----------
@@ -10327,6 +10336,10 @@ function fixSave(s) {
     if (s.skills && s.skills.raise && !s.skills.graise) s.skills.graise = s.skills.raise;
     if (s.skills) delete s.skills.raise;
     if (Array.isArray(s.slots)) s.slots = s.slots.map(x => x === 'raise' ? 'graise' : x);
+    // 4.0: 레이즈가 패시브가 됐어요 — 장착 칸에서 빼고(빈칸) 늘 켜지는 기본 기술로 남겨요
+    s.skills = s.skills || {};
+    if (!(s.skills.graise > 0)) s.skills.graise = 1;
+    if (Array.isArray(s.slots)) s.slots = s.slots.map(x => x === 'graise' ? null : x);
   }
   if (s && s.cls === 'gam' && D && D.SKILLS && D.SKILLS.gdoubledown) {   // 3.2: 도박사 '더블 다운' id를 gdoubledown으로 분리했어요(베라티아 사제 '더블 다운'과 충돌 제거)
     if (s.skills && s.skills.doubledown && !s.skills.gdoubledown) s.skills.gdoubledown = s.skills.doubledown;
@@ -10390,7 +10403,8 @@ function fixSave(s) {
   if (s.gender !== 'f' && s.gender !== 'm') s.gender = CH.genderOf(s.char || 'luna');
   if (s.gold == null) s.gold = 0;
   if (!s.key && s.deepest > D.KEY_FLOOR) s.key = 1;
-  if (s.slots) while (s.slots.length < 8) s.slots.push(null);   // 마법 칸 8개
+  if (!Array.isArray(s.slots)) s.slots = [null];
+  while (s.slots.length < 15) s.slots.push(null);   // 큰 평타 + 1페이지(1~7번) + 2페이지(8~14번) = 15칸
   if (!s.bag) s.bag = [];
   if (s.cls === 'bow') {   // 재장전은 패시브가 되었어요: 옛 액티브 칸은 부채꼴 속사로 바꾸고, 재장전은 늘 켜지는 패시브로 남겨요
     s.skills = s.skills || {};
@@ -16234,40 +16248,52 @@ function gamBoom(x, y, rad, dmg, rec, col, src, o) {
   G.flash = { x, y, t: 0.22, r: rad * 0.7 }; G.shake = Math.max(G.shake, o.shake || 4);
   sfx('boom');
 }
-// ── 레이즈: 누르는 동안 골드를 걸어 칩이 차곡차곡 쌓이고, 손을 떼면 그 자리에서 끝나 쿨타임 ──
+// ── 레이즈(패시브): 도박 공격 기술을 꾹 누르는 동안 골드를 걸어 칩이 최대 칩까지 계속 차오르고, 손을 떼면 그 기술이 발동 ──
 const GAMRZ_STEPS = 8, GAMRZ_DUR = 1.25;
-function gamRaiseStart(slot) {
-  const p = G.p; if (!p || p.dead || p.gamRz) return;
-  const L0 = lv('graise'); if (!L0) return;
-  const sl = slot == null ? 0 : slot;
-  if ((G.cds[sl] || 0) > 0) { if ((G.lowT || 0) <= 0) { emit('toast', { msg: '⏳ 아직 쿨타임이에요' }); G.lowT = 1; } return; }
+// 칩을 쓰는 도박 공격 기술인가(레이즈 홀드 대상) — 코인 스플래시·족보 폭쇄·4차 필살기
+function gamRzAtk(id) { const k = SK[id]; return !!(k && k.gam && !k.eqp && !k.passive && k.cost && k.cost.some(v => v > 0)); }
+// 이 슬롯의 기술을 누르고 있으면 레이즈가 걸리는가(도박사 · 레이즈 패시브 · 공격 기술)
+const gamRzHold = id => !!(id && isGam() && lv('graise') >= 1 && gamRzAtk(id));
+// 스킬 버튼 번호(0=큰 평타, 1~7=부채꼴) → 지금 페이지의 장착 칸 번호
+function slotOfBtn(i) { i = i | 0; if (i <= 0) return 0; return 1 + ((G.skPage | 0) ? 7 : 0) + (i - 1); }
+function gamRaiseStart(slot, opts) {
+  const p = G.p; if (!p || p.dead || p.gamRz) return false;
+  const L0 = lv('graise'); if (!L0) return false;
+  const o = opts || {}, sl = slot == null ? 0 : slot;
   const cap = maxMP();
-  if (p.mp >= cap - 0.001) {   // 🎰 칩이 가득 차면 아예 못 걸어요(골드도 안 나감)
-    if ((G.lowT || 0) <= 0) { emit('toast', { msg: '🎰 칩이 가득 찼어요' }); G.lowT = 1; }
-    G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.24, rad: 15, col: '#9a94b0' });
-    return;
+  // 그 칸의 공격 기술이 쿨타임 중이면 레이즈를 걸지 않아요(누르고 있다가 떼면 평소처럼 시전만 시도)
+  const slId = G.save && G.save.slots ? G.save.slots[sl] : null;
+  if (slId && (G.cds[slId] || 0) > 0) {
+    if (!o.quiet && (G.lowT || 0) <= 0) { emit('toast', { msg: '⏳ 아직 쿨타임이에요' }); G.lowT = 1; }
+    return false;
+  }
+  if (p.mp >= cap - 0.001) {   // 🎰 칩이 가득 차면 더 걸 게 없어요(골드도 안 나감) — 공격 버튼 홀드면 조용히 넘어가고 손 떼면 기술이 나가요
+    if (!o.quiet) {
+      if ((G.lowT || 0) <= 0) { emit('toast', { msg: '🎰 칩이 가득 찼어요' }); G.lowT = 1; }
+      G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.24, rad: 15, col: '#9a94b0' });
+    }
+    return false;
   }
   const L = Math.max(0, Math.min(4, L0 - 1));
-  p.gamRz = { t: 0, acc: 0, step: 0, slot: sl, L, paid: 0, got: 0, reason: '' };
+  p.gamRz = { t: 0, acc: 0, step: 0, slot: sl, L, paid: 0, got: 0, reason: '', cast: !!o.cast };
   // 첫 프레임부터 바로 반응: 금빛·보랏빛 오라 + 칩이 몰려드는 입자 + 동전 소리
   G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.3, rad: 20, col: GAMC.gold });
   G.rings.push({ x: p.x, y: p.y - 2, t: -0.04, life: 0.36, rad: 28, col: GAMC.ppl });
   G.flash = { x: p.x, y: p.y - 10, t: 0.1, r: 26 };
   if (G.fx.length < 540) for (let i = 0; i < 6; i++) { const a = i * 1.047; G.fx.push({ chip: i % 2, coin: i % 3 === 0 ? 1 : 0, star: 1, x: p.x + Math.cos(a) * 20, y: p.y - 8 + Math.sin(a) * 12, z: 6 + i, vx: -Math.cos(a) * 62, vy: -Math.sin(a) * 40, vz: 16, col: i % 2 ? GAMC.gold : GAMC.ppl, t: 0, life: 0.34, g: 0, sz: 1.9 }); }
   sfx('coin');
+  return true;
 }
 function gamRaiseEnd(auto) {   // auto: 칩 만땅·골드 부족으로 저절로 멈춤
   const p = G.p, R = p && p.gamRz; if (!R) return;
   p.gamRz = null;
-  const sl = R.slot == null ? 0 : R.slot, cd = (SK.graise.cd && SK.graise.cd[Math.max(0, Math.min(4, R.L))]) || 1.2;
-  G.cds[sl] = Math.max(G.cds[sl] || 0, cd);
   G.rings.push({ x: p.x, y: p.y - 1, t: 0, life: 0.24, rad: 20, col: R.paid > 0 ? GAMC.gold : '#9a94b0' });
-  if (auto) {
+  if (auto && !R.cast) {   // 공격 버튼 홀드 중 저절로 멈춘 건 토스트로 재촉하지 않아요
     if ((G.lowT || 0) <= 0) { emit('toast', { msg: R.reason === 'gold' ? '🪙 걸 골드가 없어요' : '🎰 칩이 가득 찼어요' }); G.lowT = 1; }
   }
   if (R.paid > 0) emit('save');
 }
-function gamRaiseCash() { gamRaiseEnd(false); }   // 손을 떼면 그 즉시 끝나고 쿨타임으로
+function gamRaiseCash() { gamRaiseEnd(false); }   // 손을 떼면 그 즉시 끝나고(패시브라 쿨타임 없음) 그 기술이 나가요
 function gamTick(dt) {
   const p = G.p; if (!p || !G.save || G.save.cls !== 'gam') return;
   if (p.gamAm == null) p.gamAm = 8;
@@ -16293,7 +16319,7 @@ function gamTick(dt) {
     }
     // 스텝마다 골드를 걸고 칩이 차곡차곡
     const stepDur = GAMRZ_DUR / GAMRZ_STEPS;
-    while (R.step < GAMRZ_STEPS && R.acc >= stepDur) {
+    while (R.acc >= stepDur) {   // 개수·시간 제한 없이 최대 칩(또는 골드 소진)까지 계속 걸어요
       R.acc -= stepDur;
       const gold = G.save.gold || 0;
       if (gold < 1) { R.reason = 'gold'; gamRaiseEnd(true); break; }
@@ -16302,7 +16328,7 @@ function gamTick(dt) {
       const pay = Math.min(gold, stepBet);
       G.save.gold -= pay; R.paid += pay;
       const cap = maxMP(), before = p.mp;
-      let chips = Math.round(pay * s.rate[L] * (1 + gamConv().raiseEff)) + (R.step === GAMRZ_STEPS ? Math.round(gamB().raiseBonus) : 0);
+      let chips = Math.round(pay * s.rate[L] * (1 + gamConv().raiseEff)) + (R.step === 1 ? Math.round(gamB().raiseBonus) : 0);
       if (chips < 1) chips = 1;
       p.mp = Math.min(cap, p.mp + chips);
       const gained = Math.round(p.mp - before);
@@ -16323,7 +16349,6 @@ function gamTick(dt) {
       }
       if (p.mp >= cap - 0.001) { R.reason = 'chip'; gamRaiseEnd(true); break; }   // 칩 만땅 → 자동 중단
     }
-    if (R.t >= GAMRZ_DUR && p.gamRz) gamRaiseEnd(false);   // 판돈 끝까지 → 쿨타임
   }
 }
 const GAM_CAST = {
@@ -20270,7 +20295,7 @@ function sumTick(dt) {
     if (p.shieldCd > 0 && p.shield <= 0) { G.cds.shield = Math.max(G.cds.shield || 0, p.shieldCd); p.shieldCd = 0; }   // 보호막이 깨지거나 끝난 뒤부터 재사용 대기
     chanTick(dt);
     if (locked) { for (let i = 0; i < 8; i++) { inp.tap[i] = 0; if (inp.tapAim) inp.tapAim[i] = null; } }
-    else for (let i = 0; i < 8; i++) if (inp.hold[i] || inp.tap[i]) { tryCast(i, (inp.tapAim && inp.tapAim[i]) || (inp.aimSlot === i && inp.aim) || null); inp.tap[i] = 0; if (inp.tapAim) inp.tapAim[i] = null; }
+    else for (let i = 0; i < 8; i++) if ((inp.hold[i] && !(inp.rzB && inp.rzB[i])) || inp.tap[i]) { tryCast(slotOfBtn(i), (inp.tapAim && inp.tapAim[i]) || (inp.aimSlot === i && inp.aim) || null); inp.tap[i] = 0; if (inp.tapAim) inp.tapAim[i] = null; }
     if (town && G.map.teacher) { const t = G.map.teacher, dx = p.x - t.x, dy = p.y - t.y, d = Math.hypot(dx, dy); if (d < 9) { const k = (9 - d) / (d || 1); move(p, dx * k, dy * k); } }
   }
   if (!hold) for (const m of G.mons) if (!m.dead && !m.pv) updMon(m, dt);   // 시간 정지: 몹의 이동·공격·쿨다운·패턴이 전부 멈춰요
@@ -21147,7 +21172,7 @@ Object.assign(ART_MAP, {
   miragemael: { a: 'mirageStorm', at: 'self', life: 1.1, r: 90 }
 });
 
-return { sellRare, sellRareList, gamRadShow, GAMDBG: { b: gamB, conv: gamConv, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -22072,7 +22097,7 @@ function draw(G, dt) {
   // 직접 조준 중: 최대 사거리(점선 고리) + 방향선 + 실제로 닿을 자리
   const ai = G.input.aim, as = G.input.aimSlot;
   if (ai && as != null && as > 0 && !G.p.dead) {   // 0번(기본 공격)은 드래그 거리 조준에서 빼요
-    const id = G.save.slots[as], A = id && GM.aimInfo(id, ai.k);
+    const id = G.save.slots[GM.slotOfBtn(as)], A = id && GM.aimInfo(id, ai.k);
     if (A) {
       const px = G.p.x, py = G.p.y;
       if (A.t === 'self') {   // 내 몸 중심 기술: 발밑 범위만 표시
@@ -36274,7 +36299,7 @@ GM.setSfx(k => AU.sfx(k));
 function toast(msg, ms) { const el = $('#toast'); el.innerHTML = msg; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms || 2200); }
 let banT = 0;
 function banner(main, sub, ms) { const b = $('#banner'), my = ++banT; b.innerHTML = `<b>${main}</b>${sub ? `<span>${sub}</span>` : ''}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); setTimeout(() => { if (my === banT) b.classList.remove('on'); }, ms || 1900); }
-function pause() { G.paused = !G.arena && !!(panel || !$('#dlg').hidden); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) gamRaiseEnd(false); }
+function pause() { G.paused = !G.arena && !!(panel || !$('#dlg').hidden); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.input.rzB) for (let i = 0; i < 8; i++) G.input.rzB[i] = 0; if (G.p && G.p.gamRz) GM.raiseEnd(false); }
 
 // ---------- 대화 상자 ----------
 function dlg(o) {
@@ -37644,12 +37669,15 @@ let treeTab = 0;
 const colOf = id => SK[id].col;
 function tabHas(c) { let pts = 0, can = false; for (const id of D.SKILL_ORDER) { if (SK[id].col !== c) continue; pts += GM.lv(id); const st = nodeState(id); if (st === 'can' || st === 'up') can = true; } return { pts, can }; }
 // 장착 칸 바(항상 위에 붙어 있어요) — 칸을 눌러 바로 옮기고 바꿔요
+// 지금 페이지 → 다른 페이지 순서로 빈 칸을 찾아요(없으면 -1)
+function freeSlot() { const sl = G.save.slots, b0 = 1 + ((G.skPage | 0) ? 7 : 0); for (let k = 0; k < 7; k++) if (!sl[b0 + k]) return b0 + k; for (let i = 1; i < 15; i++) if (!sl[i]) return i; return -1; }
 function slotBarHTML() {
-  const sl = G.save.slots;
+  const sl = G.save.slots, pg = G.skPage | 0, base = 1 + pg * 7;
+  const idxs = [0].concat([0, 1, 2, 3, 4, 5, 6].map(k => base + k)), here = idxs.slice(1);
   const hint = slotSel != null
     ? (sl[slotSel] ? `「${SK[sl[slotSel]].n}」 선택 · 다른 칸=자리 바꾸기, 같은 칸=비우기` : '빈 칸 선택 · 스킬을 골라 넣거나 다른 칸과 바꿔요')
     : slotPick ? '넣을 칸을 눌러요' : '칸을 누르면 옮기기 · 같은 칸 다시 누르면 비워요';
-  return `<div class="slotbar${slotSel != null || slotPick ? ' moving' : ''}"><span class="slhead">장착<em class="slhint">${hint}</em><button class="btn sm slauto" data-slotauto="1">⚡ 자동 채우기</button></span>${sl.map((id, i) => `<button class="sl${slotPick ? ' pick' : ''}${slotSel === i ? ' sel' : ''}${id ? '' : ' vac'}" data-slot="${i}">${id ? `<img src="${icon(id)}" alt="">` : '<i>빈칸</i>'}<small>${i === 0 ? '큰 버튼' : i + 1}</small></button>`).join('')}</div>`;
+  return `<div class="slotbar${slotSel != null && here.indexOf(slotSel) >= 0 || slotPick ? ' moving' : ''}"><span class="slhead">장착<em class="slhint">${hint}</em><button class="btn sm slauto" data-slotauto="1">⚡ 자동 채우기</button></span><span class="slpages"><button class="pgb${pg ? '' : ' on'}" data-page="0">1페이지 · 1~7번</button><button class="pgb${pg ? ' on' : ''}" data-page="1">2페이지 · 8~14번</button></span>${idxs.map(i => `<button class="sl${slotPick ? ' pick' : ''}${slotSel === i ? ' sel' : ''}${sl[i] ? '' : ' vac'}" data-slot="${i}">${sl[i] ? `<img src="${icon(sl[i])}" alt="">` : '<i>빈칸</i>'}<small>${i === 0 ? '큰 버튼' : i}</small></button>`).join('')}</div>`;
 }
 function treeRe() { const sc = $('#panel').scrollTop; renderTree(); $('#panel').scrollTop = sc; }
 function slotMsg(t) { if (t) toast(t, 1500); }
@@ -37727,10 +37755,11 @@ $('#panel').addEventListener('click', e => {
   if (b.dataset.id) { sel = b.dataset.id; slotPick = false; AU.sfx('ui'); renderTree(); return; }
   if (b.dataset.unlock) { const r = GM.unlockSkill(sel); if (r.ok) { toast(`🔓 <b>${SK[sel].n}</b>을(를) 열었어요 (스킬 포인트 ${r.cost}개) · 이제 배울 수 있어요`, 2600); store.save(); } else if (r.why) toast(r.why); renderTree(); return; }
   if (b.dataset.learn) { const r = GM.learn(sel, treeAtTeacher); if (r.ok) { AU.sfx('learn'); toast(`✨ ${SK[sel].n} ${GM.lv(sel) === 1 ? '배웠어요!' : `${GM.lv(sel)}레벨로 강화했어요!`}${r.noSlot ? ' · 장착 칸이 가득 차서 「슬롯에 넣기」로 넣어 주세요' : ''}`, r.noSlot ? 3600 : 1800); store.save(); refreshSkills(); if (r.noSlot) slotPick = true; } else toast(r.why); renderTree(); return; }
+  if (b.dataset.page != null) { setSkPage(+b.dataset.page); AU.sfx('ui'); treeRe(); return; }
   if (b.dataset.slotpick) {
-    const sl = G.save.slots, e = sl.indexOf(null);
-    if (e >= 0) { GM.setSlot(e, sel); slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${e === 0 ? '큰 버튼' : (e + 1) + '번'} 칸에 넣었어요`); return; }
-    slotPick = true; slotSel = null; treeRe(); slotMsg('자리가 다 찼어요 · 바꿀 칸을 눌러요');
+    const e = freeSlot();
+    if (e >= 0) { GM.setSlot(e, sel); slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${e === 0 ? '큰 버튼' : e + '번'} 칸에 넣었어요`); return; }
+    slotPick = true; slotSel = null; treeRe(); slotMsg('1·2페이지 자리가 다 찼어요 · 바꿀 칸을 눌러요');
     return;
   }
   if (b.dataset.dtoggle) { detailOpen = !detailOpen; AU.sfx('ui'); treeRe(); return; }
@@ -37743,13 +37772,13 @@ $('#panel').addEventListener('click', e => {
   }
   if (b.dataset.slot != null) {
     const i = +b.dataset.slot, sl = G.save.slots;
-    if (slotPick) { GM.setSlot(i, sel); slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${i === 0 ? '큰 버튼' : (i + 1) + '번'} 칸에 넣었어요`); return; }
+    if (slotPick) { GM.setSlot(i, sel); slotPick = false; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${i === 0 ? '큰 버튼' : i + '번'} 칸에 넣었어요`); return; }
     if (slotSel != null) {
       if (slotSel === i) { if (sl[i]) { const nm = SK[sl[i]].n; sl[i] = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${nm}」 칸을 비웠어요`); } else { slotSel = null; treeRe(); } return; }
       const a = sl[slotSel]; sl[slotSel] = sl[i]; sl[i] = a; slotSel = null; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg('자리를 바꿨어요'); return;
     }
     if (sl[i]) { slotSel = i; sel = sl[i]; AU.sfx('ui'); treeRe(); return; }
-    if (sel && GM.lv(sel) > 0 && !sl.includes(sel)) { sl[i] = sel; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${i === 0 ? '큰 버튼' : (i + 1) + '번'} 칸에 넣었어요`); return; }
+    if (sel && GM.lv(sel) > 0 && !sl.includes(sel)) { sl[i] = sel; store.save(); refreshSkills(); AU.sfx('ui'); treeRe(); slotMsg(`「${SK[sel].n}」을 ${i === 0 ? '큰 버튼' : i + '번'} 칸에 넣었어요`); return; }
     slotSel = i; AU.sfx('ui'); treeRe();
   }
 });
@@ -38791,16 +38820,61 @@ function openInvite() {
 // ---------- HUD ----------
 const hud = { hp: -1, mp: -1, mhp: -1, mmp: -1, loc: '', sp: -1, exp: -1, lv: -1, vl: -1, vn: '', near: null, boss: -1, gold: -1, pots: '', nw: -1, q: '', cp: '' };
 const skBtns = [...document.querySelectorAll('.sk')];
+// 냥코식 페이지: 큰 평타(s0)는 고정, s1~s7이 지금 페이지의 장착 칸(1~7 / 8~14)을 보여 줘요
+const bPage = $('#bPage');
+function pageLabel() {
+  if (!bPage) return;
+  const p2 = !!G.skPage;
+  bPage.textContent = p2 ? '2/2' : '1/2';
+  bPage.classList.toggle('p2', p2);
+  bPage.setAttribute('aria-label', `스킬 페이지 ${p2 ? '2/2' : '1/2'} · 누르면 ${p2 ? '1/2' : '2/2'}로`);
+  bPage.title = `스킬 페이지 ${p2 ? '2/2' : '1/2'} · 누르면 ${p2 ? '1/2' : '2/2'} (Tab)`;
+}
+function setSkPage(p) { G.skPage = p ? 1 : 0; pageLabel(); refreshSkills(); refreshSkillHud(); }
 function refreshSkills() {
   const sl = G.save.slots;
   skBtns.forEach((b, i) => {
-    const id = sl[i], e = id && SK[id] ? SK[id] : null;   // 예전 저장에 남은 이름 없는 기술은 빈칸으로(크래시 방지)
+    const id = sl[GM.slotOfBtn(i)], e = id && SK[id] ? SK[id] : null;   // 예전 저장에 남은 이름 없는 기술은 빈칸으로(크래시 방지)
+    b.dataset.slot = GM.slotOfBtn(i);
     if (!e) { if (b.innerHTML) b.innerHTML = ''; b.classList.add('empty'); b.setAttribute('aria-label', '빈 슬롯'); b.dataset.cost = ''; return; }
     b.innerHTML = `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span><span class="stk"></span><span class="chg"><i></i></span>`;
     b.classList.remove('empty'); b.classList.toggle('stack', GM.stkMax(id) > 0); b.setAttribute('aria-label', e.n); b.dataset.cost = '';
   });
+  if (typeof pageLabel === 'function') pageLabel();
 }
 let mdT = 0;
+// 지금 페이지의 스킬 버튼 쿨·칩·개수 표시(페이지를 넘길 때도 따로 부를 수 있게 분리)
+function refreshSkillHud() {
+  const s = G.save, p = G.p; if (!s || !s.slots || !p) return;
+  skBtns.forEach((b, i) => {
+    const id = s.slots[GM.slotOfBtn(i)];
+    if (!id) {   // 빈칸: 남은 쿨·가림·비용 표시를 지워요
+      b.style.setProperty('--cd', '0deg'); b.classList.remove('cool', 'nomp', 'stack'); b.title = '';
+      if (b.dataset.cost !== '') { b.dataset.cost = ''; const cs = b.querySelector('.cost'); if (cs) cs.textContent = ''; }
+      return;
+    }
+    const e = GM.eff(id); if (!e) return;
+    const sm = GM.stkMax(id), sn = sm ? GM.stkOf(id) : 0, sfull = !sm || sn >= sm;
+    const shOn = id === 'shield' && p.shield > 0;
+    const cd = Math.max(0, G.cds[id] || 0);
+    const k = sm ? (sfull ? 0 : 1 - GM.stkProg(id, e.cd)) : shOn ? Math.min(1, p.shield / Math.max(0.1, p.shieldMax || 1)) : e.cd ? cd / e.cd : 0;
+    b.style.setProperty('--cd', (Math.min(1, k) * 360).toFixed(0) + 'deg');
+    b.classList.toggle('cool', sm ? !sfull : (cd > 0.05 || shOn)); b.classList.toggle('nomp', p.mp < e.cost);
+    if (sm) {
+      b.classList.add('stack');
+      const se = b.querySelector('.stk'), tx = '×' + sn;
+      if (se && se.textContent !== tx) { se.textContent = tx; se.classList.toggle('zero', sn <= 0); }
+      const bar = b.querySelector('.chg i'); if (bar) bar.style.width = (GM.stkProg(id, e.cd) * 100).toFixed(1) + '%';
+      const tt = `포탑 ${sn}/${sm}기 설치 가능${sn < sm ? ` · 다음 충전 ${cd.toFixed(1)}초` : ''}`;
+      if (b.title !== tt) b.title = tt;
+    } else {
+      b.classList.remove('stack');
+      const tt = shOn ? `마나 실드 ${p.shield.toFixed(1)}초` : '';
+      if (b.title !== tt) b.title = tt;
+    }
+    const c = String(e.cost); if (b.dataset.cost !== c) { b.dataset.cost = c; const el = b.querySelector('.cost'); if (el) el.textContent = c; }
+  });
+}
 function updHUD() {
   if ((mdT -= 1) <= 0) { mdT = 60; const n = GM.achReady() + (GM.dailyState().can ? 1 : 0), md = $('#menuDot'); md.textContent = n || ''; md.hidden = !n; }
   const p = G.p, s = G.save, mhp = GM.maxHP(), mmp = GM.maxMP();
@@ -38813,7 +38887,7 @@ function updHUD() {
     if (gam) {
       const am = Math.max(0, p.gamAm == null ? 8 : p.gamAm), rl = p.gamRel > 0;
       const pct = rl ? (1 - p.gamRel / (p.gamRelT || 4)) * 100 : am / 8 * 100;
-      const rz = p.gamRz ? ` · 레이즈 ${Math.round(Math.min(1, p.gamRz.t / 1.25) * 100)}%` : '';
+      const rz = p.gamRz ? ` · 레이즈 +${Math.round(p.gamRz.got)}` : '';
       const tx = rl ? `🔫 재장전 중 ${p.gamRel.toFixed(1)}초${rz}` : `🎰 칩 ${Math.floor(p.mp)} · 🔫 ${am}/8${rz}`;
       if (tx !== hud.gam || Math.abs(pct - (hud.gamP || 0)) > 0.5) { hud.gam = tx; hud.gamP = pct; $('#hRage').style.width = Math.min(100, Math.max(0, pct)) + '%'; $('#hRageT').textContent = tx; rb.classList.toggle('on', rl || !!p.gamRz); }
     }
@@ -38845,29 +38919,7 @@ function updHUD() {
     if (tw) { const m = GM.wMode() === 'rapier' ? '🤺' : '🃏', tx = GM.wMode() === 'rapier' ? '🃏 카드로 전환 (F)' : '🤺 레이피어로 전환 (F)'; if (sb.textContent !== m) sb.textContent = m; if (sb.title !== tx) sb.title = tx; } }
   const loc = G.map.wb ? `🌌 월드보스 · ${(GM.wbInfo().boss || {}).n || ''}` : G.map.trial ? '⚔️ 시련의 방 · 1:1' : G.arena ? '⚔️ 투기장' : G.map.shrine ? `⛩️ ${D.GODS[G.map.shrine] ? D.GODS[G.map.shrine].n : ''} 대신전` : G.map.hall ? '🏟️ 3차 전직장' : G.map.temple2 ? '⛩️ 항구 대신전' : G.map.town4 ? '👑 왕도' : G.map.town3 ? '🏛️ 성도 아스텔리아' : G.map.temple ? '⛩️ 대신전' : G.map.town2 ? '⛵ 별빛 항구' : G.map.field ? `🌾 바람의 언덕 · 처치 ${G.fieldK || 0}` : G.map.kind === 'village' ? '🏠 마을' : (G.zone && G.zone !== 'cave' ? D.ZONES[G.zone].ic + ' ' : '') + (G.map.boss ? `👑 ${G.floor}층` : G.curse ? `☠️ ${G.floor}층` : `🕯️ ${G.floor}층`) + ` · ${G.floorKills}/${G.floorTotal}`;
   if (loc !== hud.loc) { hud.loc = loc; $('#hLoc').textContent = loc; }
-  s.slots.forEach((id, i) => {
-    const b = skBtns[i]; if (!b || !id) return;
-    const e = GM.eff(id); if (!e) return;
-    const sm = GM.stkMax(id), sn = sm ? GM.stkOf(id) : 0, sfull = !sm || sn >= sm;
-    const shOn = id === 'shield' && p.shield > 0;
-    const cd = Math.max(0, G.cds[id] || 0);
-    const k = sm ? (sfull ? 0 : 1 - GM.stkProg(id, e.cd)) : shOn ? Math.min(1, p.shield / Math.max(0.1, p.shieldMax || 1)) : e.cd ? cd / e.cd : 0;
-    b.style.setProperty('--cd', (Math.min(1, k) * 360).toFixed(0) + 'deg');
-    b.classList.toggle('cool', sm ? !sfull : (cd > 0.05 || shOn)); b.classList.toggle('nomp', p.mp < e.cost);
-    if (sm) {
-      b.classList.add('stack');
-      const se = b.querySelector('.stk'), tx = '×' + sn;
-      if (se && se.textContent !== tx) { se.textContent = tx; se.classList.toggle('zero', sn <= 0); }
-      const bar = b.querySelector('.chg i'); if (bar) bar.style.width = (GM.stkProg(id, e.cd) * 100).toFixed(1) + '%';
-      const tt = `포탑 ${sn}/${sm}기 설치 가능${sn < sm ? ` · 다음 충전 ${cd.toFixed(1)}초` : ''}`;
-      if (b.title !== tt) b.title = tt;
-    } else {
-      b.classList.remove('stack');
-      const tt = shOn ? `마나 실드 ${p.shield.toFixed(1)}초` : '';
-      if (b.title !== tt) b.title = tt;
-    }
-    const c = String(e.cost); if (b.dataset.cost !== c) { b.dataset.cost = c; const el = b.querySelector('.cost'); if (el) el.textContent = c; }
-  });
+  refreshSkillHud();
   const nr = G.near && !p.dead ? G.near : null;
   if ((nr && nr.label) !== (hud.near && hud.near.label)) { hud.near = nr; const a = $('#act'); if (nr) { a.textContent = nr.label; a.hidden = false; } else a.hidden = true; }
   { const wh = $('#wbhud'), wm = G.wb && G.bossM && !G.bossM.dead ? G.bossM : null;
@@ -39043,13 +39095,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sti
 // 마법 버튼: 톡 누르면 가까운 적 자동 조준, 누른 채 끌면 그 방향(끈 거리 = 사거리)으로 직접 조준해 놓으면 시전
 // 큰 버튼(매직 미사일)은 누르는 동안 계속 쏘고, 끌면 쏘는 방향을 정해요
 G.input.tapAim = [null, null, null, null, null, null, null, null];
+G.input.rzB = [0, 0, 0, 0, 0, 0, 0, 0];   // 1 = 이 버튼을 꾹 눌러 레이즈 중(누르고 있는 동안은 시전하지 않아요)
+// 이 버튼의 기술이 '꾹 누르면 레이즈' 대상인가
+const rzSkillOf = i => { const id = G.save && G.save.slots ? G.save.slots[GM.slotOfBtn(i)] : null; return id && GM.gamRzHold(id) ? id : null; };
+// 쿨타임 중이면 레이즈를 시작하지 않고 토스트만 — 손을 떼면 평소처럼 시전을 시도해요
+const rzBegin = i => {
+  const id = rzSkillOf(i); if (!id) return;
+  if (!G.paused && (G.cds[id] || 0) > 0) { GM.raiseEnd(); if ((G.lowT || 0) <= 0) { toast('⏳ 아직 쿨타임이에요', 1200); G.lowT = 1; } return; }
+  if (!G.paused && GM.raiseStart(GM.slotOfBtn(i), { quiet: 1, cast: 1 })) G.input.rzB[i] = 1;
+};
+// 손을 떼는 순간: 레이즈를 즉시 끝내고(패시브라 쿨 없음) 그 기술이 바로 나가게
+const rzRelease = i => { if (!G.input.rzB[i]) return; G.input.rzB[i] = 0; GM.raiseEnd(); };
 skBtns.forEach((b, i) => {
   let pid = null, ox = 0, oy = 0, aiming = false;
   b.addEventListener('pointerdown', e => {
     AU.resume(); e.preventDefault(); e.stopPropagation(); if (G.paused) return;
     pid = e.pointerId; ox = e.clientX; oy = e.clientY; aiming = false; b.classList.add('down');
     if (i === 0) { G.input.hold[0] = 1; G.input.tap[0] = 1; }
-    if (G.save && G.save.slots[i] === 'graise' && !G.paused) GM.raiseStart(i);   // 🎲 레이즈: 누르고 있는 동안 판돈이 올라가요
+    else rzBegin(i);   // 🎲 도박 공격 기술: 꾹 누르고 있으면 골드를 걸어 칩이 차올라요
     try { b.setPointerCapture(e.pointerId); } catch (er) {}
   });
   b.addEventListener('pointermove', e => {
@@ -39063,14 +39126,23 @@ skBtns.forEach((b, i) => {
   const up = e => {
     if (e && e.pointerId !== pid) return;
     if (pid == null) return; pid = null; b.classList.remove('down', 'aim');
+    rzRelease(i);   // 🎲 손을 떼면 레이즈는 그 자리에서 끝나고
     if (i === 0) G.input.hold[0] = 0;
-    else if (!G.paused) { G.input.tap[i] = 1; G.input.tapAim[i] = aiming && G.input.aimSlot === i ? G.input.aim : null; }
-    if (G.save && G.save.slots[i] === 'graise') GM.raiseCash();   // 🎲 손을 떼면 판돈만큼 칩을 받아요
+    else if (!G.paused) { G.input.tap[i] = 1; G.input.tapAim[i] = aiming && G.input.aimSlot === i ? G.input.aim : null; }   // 그 기술이 바로 나가요
     if (G.input.aimSlot === i) { G.input.aim = null; G.input.aimSlot = null; }
     aiming = false;
   };
-  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', e => { if (e.pointerId === pid) { pid = null; aiming = false; b.classList.remove('down', 'aim'); if (i === 0) G.input.hold[0] = 0; if (G.save && G.save.slots[i] === 'graise') GM.raiseCash(); if (G.input.aimSlot === i) { G.input.aim = null; G.input.aimSlot = null; } } });
+  b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', e => { if (e.pointerId === pid) { pid = null; aiming = false; b.classList.remove('down', 'aim'); rzRelease(i); if (i === 0) G.input.hold[0] = 0; else if (!G.paused) G.input.tap[i] = 1; if (G.input.aimSlot === i) { G.input.aim = null; G.input.aimSlot = null; } } });
 });
+// 스킬 페이지 전환(1/2 ↔ 2/2) — 누르면 1페이지(1~7번)·2페이지(8~14번) 슬롯이 바뀌어요
+(() => {
+  if (!bPage) return;
+  const flip = () => { if (G.paused || panel || !$('#dlg').hidden) return; AU.resume(); setSkPage(G.skPage ? 0 : 1); AU.sfx('ui'); };
+  bPage.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); flip(); }, { passive: false });
+  bPage.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });   // pointerdown에서 이미 바꿨어요
+  bPage.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); flip(); } });
+})();
 $('#act').addEventListener('click', e => { e.stopPropagation(); doInteract(); });
 $('#bTree').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg').hidden) openTree(false); });
 // 괴도 무기 전환: 조이스틱으로 이동하는 중에도 끊기지 않게 pointerdown에서 바로 바꿔요.
@@ -39124,6 +39196,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Escape' || (panel === 'bag' && e.code === 'KeyB')) { if (panel) closePanel(); else if (!$('#dlg').hidden) closeDlg(); return; }
   if (!$('#dlg').hidden && (e.code === 'Enter' || e.code === 'KeyE' || e.code === 'Space')) { const b = $('#dlg .btn.pri') || $('#dlg .btn'); if (b) b.click(); e.preventDefault(); return; }
   if (panel) return;
+  if (e.code === 'Tab') { e.preventDefault(); if ($('#dlg').hidden && G.map) { setSkPage(G.skPage ? 0 : 1); AU.sfx('ui'); } return; }   // 스킬 페이지 1/2 ↔ 2/2
   if (e.code === 'KeyT') { openTree(false); return; }
   if (e.code === 'KeyB') { openBag(); return; }
   if (e.code === 'KeyP' && G.map && !panel && $('#dlg').hidden) { openPets(); return; }
@@ -39131,11 +39204,11 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyQ') { GM.usePot('hp'); return; }
   if (e.code === 'KeyR') { GM.usePot(IT.pot2()); return; }
   if (e.code === 'KeyE' || e.code === 'Enter') { doInteract(); return; }
-  if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (!G.input.hold[i]) { G.input.tap[i] = 1; if (G.save && G.save.slots[i] === 'graise' && !G.paused) GM.raiseStart(i); } G.input.hold[i] = 1; e.preventDefault(); return; }
+  if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (!G.input.hold[i]) { if (i > 0 && rzSkillOf(i)) rzBegin(i); else G.input.tap[i] = 1; } G.input.hold[i] = 1; e.preventDefault(); return; }
   keys.add(e.code); keyMove(); if (e.code.startsWith('Arrow')) e.preventDefault();
 });
-window.addEventListener('keyup', e => { if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (G.save && G.save.slots[i] === 'graise') GM.raiseCash(); G.input.hold[i] = 0; } keys.delete(e.code); keyMove(); });
-window.addEventListener('blur', () => { keys.clear(); keyMove(); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) GM.raiseCash(); resetStick(); });
+window.addEventListener('keyup', e => { if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (G.input.rzB[i]) { rzRelease(i); G.input.tap[i] = 1; } G.input.hold[i] = 0; } keys.delete(e.code); keyMove(); });
+window.addEventListener('blur', () => { keys.clear(); keyMove(); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) GM.raiseCash(); if (G.input.rzB) for (let i = 0; i < 8; i++) G.input.rzB[i] = 0; resetStick(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.p && G.p.gamRz) GM.raiseCash(); store.save(); } else syncNow(); });
 window.addEventListener('focus', () => { try { syncNow(); } catch (e) {} });
 window.addEventListener('pagehide', () => store.save());
@@ -39231,6 +39304,7 @@ function begin(save) {
   if (save.migJ2) { const J2 = D.JOB2[save.migJ2]; delete save.migJ2; store.save(); setTimeout(() => toast(`🎓 2차 전직이 새로 바뀌었어요! <b>${J2.ic} ${J2.n}</b>(으)로 이어져요<br><span class="muted">새 마법 ${D.SKILLS[J2.spell].n} · 예전 전용 마법에 쓴 포인트는 돌려받았어요</span>`, 5200), 1400); }
   if (save.migJob) { const m = save.migJob; delete save.migJob; store.save(); setTimeout(() => toast(m.job ? `🎓 전직 제도가 생겼어요! 배운 마법을 보고 <b>${D.JOBS[m.job].n}</b>로 정했어요${m.back ? ` · 다른 계열 상급 마법 포인트 ${m.back}개 돌려받음` : ''}<br><span class="muted">스승 루멘에게서 바꿀 수 있어요</span>` : `🎓 전직 제도가 생겼어요! 상급 마법 포인트 ${m.back}개를 돌려받았어요<br><span class="muted">레벨 ${D.JOB_LVL}이 되면 스승 루멘에게서 전직해요</span>`, 5200), 1200); }
   for (const k in hud) hud[k] = -1; hud.loc = ''; hud.vn = ''; hud.pots = ''; hud.q = null; hud.near = undefined;
+  G.skPage = 0;
   refreshSkills();
   if (!save.intro) setTimeout(() => { if (G.save && !G.save.intro && G.map && G.map.kind === 'village') toast(G.save.cls === 'sum' ? '💬 광장 왼쪽 정령의 자리에서 미레아에게 말을 걸어 보세요 · 소환수와 전직을 배워요' : G.save.cls === 'eng' ? '💬 광장 오른쪽 작업대에서 볼트에게 말을 걸어 보세요 · 포탑과 전직을 배워요' : G.save.cls === 'sha' ? '💬 마을 아래쪽 신령 제단의 무당 청하에게 말을 걸어 보세요 · 부적과 전직을 배워요' : G.save.cls === 'pri' ? '💬 아래쪽 신전 광장의 신상에게 가 보세요 · 사제는 상자의 보물을 신께 바쳐 레벨을 올려요' : G.save.cls === 'war' ? '💬 왼쪽 아래 훈련장의 기사 단테에게 말을 걸어 보세요' : G.save.cls === 'bow' ? '💬 광장 오른쪽의 사냥꾼 세라에게 말을 걸어 보세요 · 화살통과 집중을 배워요' : G.save.cls === 'rogue' ? '💬 마을 오른쪽 그림자 길드의 베일에게 말을 걸어 보세요 · 콤보와 단검을 배워요' : '💬 왼쪽의 스승 루멘에게 말을 걸어 보세요', 3200); }, 2000);
 }
