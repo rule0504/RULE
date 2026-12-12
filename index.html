@@ -40241,7 +40241,7 @@ function runePickHTML(slot) {
   const s = G.save; if (slot !== 'rune') return '';
   const own = s.bag.filter(x => x && x.s === 'rune'); if (!own.length) return '';
   const RN = (D.RUNES[s.char] || {}).n || '종족 룬', cur = s.eq.rune;
-  return `<div class="lab2">🔮 ${esc(RN)} 고르기 <small>· 가방에 있는 룬을 누르면 바로 껴요</small></div><div class="dbtns">${own.map(x => { const ok = x.race === s.char, same = cur && cur.id === x.id; return `<button class="btn${ok && !same ? ' pri' : ''}" data-equip="${x.id}"${ok && !same ? '' : ' disabled'}>${esc(IT.name(x))}${ok ? (same ? ' · 끼고 있어요' : '') : ` · ${esc((D.CHARS[x.race] || {}).n || '다른 종족')} 전용`}</button>`; }).join('')}</div>`;
+  return `<div class="lab2">🔮 ${esc(RN)} 고르기 <small>· 가방에 있는 룬을 누르면 바로 껴요</small></div><div class="dbtns">${own.map(x => { const ok = x.race === s.char, same = cur && cur.id === x.id; return `<button class="btn${ok && !same ? ' pri' : ''}" data-equip="${x.id}"${ok && !same ? '' : ' disabled'}>${esc((IT.RAR[x.r] || {}).n || '')} ${esc(IT.name(x))}${ok ? (same ? ' · 끼고 있어요' : '') : ` · ${esc((D.CHARS[x.race] || {}).n || '다른 종족')} 전용`}</button>`; }).join('')}</div>`;
 }
 function bagDetail() {
   if (!pick2) return '<div class="dhint">장비를 누르면 자세히 보여요. 마을 광장의 상인 피포에게 팔 수도 있어요.</div>';
