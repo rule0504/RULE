@@ -40065,9 +40065,26 @@ function renderTree() {
   if (treeTab === 12) h += `<div class="jobline2 ult"><span>${s.god ? `${D.GODS[s.god].ic} ${D.GODS[s.god].n}의 기술 · 신앙 1단계부터 · 신상 앞에서` : `⛩️ 레벨 ${D.JOB_LVL}에 신을 모시면 그 신의 기술이 열려요`}</span></div>`;
   const j = D.ALL_JOBS.find(x => D.JOBS[x].col === treeTab), JJ = D.JOBS[j];
   h += `<div class="tcol" style="--tc:${D.COLS[treeTab][1]}">`;
+  let runeT = 0;   // 룬술사 갈래는 단마다 머리글을 새로 붙여요
   col.forEach((id, n) => {
     const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && s.job !== j, isRoot = id === root && !D.BASE_COL[treeTab];
-    if (k.pri && k.prk && (n === 0 || SK[col[n - 1]].prk !== k.prk || (k.row === 4 && SK[col[n - 1]].row !== 4))) { const R = D.PRI_RANK[k.prk]; h += `<div class="jobline2 ult"><span>${k.row === 4 ? '👁️ 강림 · 대신관 · 신의 시선이 가득 차면' : `${k.prk === 1 ? '🎓' : '🌟'} ${R.n}(${k.prk + 1}차 · 레벨 ${R.lvl} · 신앙 ${R.ft}단계)의 기술${GM.prk() >= k.prk ? '' : ' · 신전에서 서품'}`}</span></div>`; }
+    // 🔮 룬술사: 1차가 2단 · 2차가 3단 · 3차(極)가 4단 · 4차(神)가 5단 — 다른 직업과 단 위치가 달라요
+    if (k.col >= 41 && k.col <= 44) {
+      const tierOf = x => !x ? 0 : (x.runGate === 'ember' || x.runGate === 'ward' || x.runGate === 'awake') ? 1 : x.job2 ? 2 : (x.runGate === 3 || x.job3) ? 3 : (x.runGate === 4 || x.job4) ? 4 : 0;
+      const T = tierOf(k);
+      if (T && T !== runeT) {
+        runeT = T;
+        const J2 = D.JOB2[k.job2] || null, J3 = D.JOB3[k.job3] || null, J4 = D.JOB4[k.job4] || null;
+        const R1 = { ember: ['💥', '각인술사'], ward: ['🛡️', '결계술사'], awake: ['⚡', '각성술사'] }[k.runGate] || null;
+        let txt = '';
+        if (T === 1 && R1) txt = `${R1[0]} ${R1[1]}(1차 갈래 · 레벨 ${D.JOB_LVL})의 룬 · ${k.n} 해금`;
+        else if (T === 2 && J2) txt = `🎓 ${J2.ic} ${J2.n}(2차 전직 · 레벨 ${D.JOB2_LVL})의 룬${GM.job2() === k.job2 ? '' : ' · 별빛 항구 룬서고의 시온에게서'}`;
+        else if (T === 3) txt = k.runGate === 3 ? `🌟 극의 룬(極) · 3차 전직(레벨 ${D.JOB3_LVL})이 열어요` : (J3 ? `🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 룬` : '');
+        else if (T === 4) txt = k.runGate === 4 ? `🌠 신의 룬(神) · 4차 전직(레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)이 열어요` : (J4 ? `${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)의 룬` : '');
+        if (txt) h += `<div class="jobline2${T >= 3 ? ' ult' : ''}"><span>${txt}</span></div>`;
+      } else if (n) h += '<i class="tlink"></i>';
+    }
+    else if (k.pri && k.prk && (n === 0 || SK[col[n - 1]].prk !== k.prk || (k.row === 4 && SK[col[n - 1]].row !== 4))) { const R = D.PRI_RANK[k.prk]; h += `<div class="jobline2 ult"><span>${k.row === 4 ? '👁️ 강림 · 대신관 · 신의 시선이 가득 차면' : `${k.prk === 1 ? '🎓' : '🌟'} ${R.n}(${k.prk + 1}차 · 레벨 ${R.lvl} · 신앙 ${R.ft}단계)의 기술${GM.prk() >= k.prk ? '' : ' · 신전에서 서품'}`}</span></div>`; }
     else if (k.pri) { if (n) h += '<i class="tlink"></i>'; }
     // 4차 기술 — 도박사는 3차가 4단, 4차가 6·7단이라 6단도 4차예요
     else if (k.row === 7 || (k.row === 6 && k.job4)) { const _p4 = n ? SK[col[n - 1]] : null; const _p4s = !!_p4 && _p4.job4 === k.job4 && (_p4.row === 7 || (_p4.row === 6 && _p4.job4)); if (!_p4s) { const J4 = D.JOB4[k.job4] || { ic: '🌠', n: '4차' }; const HN = CLS_N[J4.cls || 'bow'] || '마법사'; h += `<div class="jobline2 ult"><span>${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)의 ${J4_WORD_UI[J4.cls || 'bow'] || '기술'}${GM.job4() === k.job4 ? '' : ` · 👑 왕도 ${HN} 4차 전당에서`}</span></div>`; } else h += '<i class="tlink"></i>'; }
