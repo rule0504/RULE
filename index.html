@@ -7908,7 +7908,7 @@ const RUN_RUNE = {
 };
 const RUN_RK = { rfire: 'fire', rice: 'ice', rthunder: 'thunder', rblast: 'blast', rhell: 'hell', rult: 'ult', rgod: 'god', rward: 'ward', rholy: 'holy', rseal: 'seal', rchain: 'chain' };
 // ── 룬 조합 22종 — 세 룬의 '집합'으로 찾아요(누르는 순서는 상관없어요) ──
-// tier: 0 기본 · 1~4 전직 단계 / route: 어느 갈래가 여는지 / dmg: 룬 레벨(1~5)별 피해
+// tier: 0 기본 · 1~4 전직 단계 / route: 어느 갈래가 여는지 / dmg: 룬 레벨 1 기준 기본 피해(룬 스킬 레벨만큼 RUNSK.sc가 더해져요)
 const RUN_C = {
   // ── 0차 · 기본 3룬의 중복 조합 10종 ──
   solarcollapse: { n: '태양 붕괴', runes: ['fire', 'fire', 'fire'], tier: 0, route: 'base', c: '#ff8a2a', shape: 'sun', at: 'spot', range: 190,
@@ -8045,6 +8045,7 @@ const RUN_RUNE_NOTE = {
   mor: '금서의 룬: 어둠 흡혈 → 룬 조합 흡혈로 치환',
   sol: '별의 룬: 최대 마나를 그대로 받고, 3회마다 성좌 폭발이 붙어요'
 };
+const rp = v => Math.round((v || 0) * 100);
 const RUNSK = {
   // ── 0차 기본 평타: 룬 볼트 ──
   rbolt: { n: '룬 볼트', el: '비전', ic: 'rbolt', col: 41, row: 1, rune: 1, max: 5, req: null, vl: 1,
@@ -8054,57 +8055,68 @@ const RUNSK = {
   // ── 0차 룬 3종 ──
   rfire: { n: '화염의 룬', el: '불', ic: 'runeF', col: 41, row: 1, rune: 'fire', max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.08, 0.16, 0.24, 0.32, 0.40], rad: [0.02, 0.05, 0.08, 0.11, 0.15], burn: [0.015, 0.03, 0.045, 0.06, 0.08] },
     d: '화염 룬을 머리 위 슬롯에 장전해요. 세 번째 룬을 누르면 조합 마법이 그 자리에서 발동해요.',
-    st: l => ['머리 위 3칸에 장전', '3번째 룬 → 즉시 발동', '끌어서 놓으면 그 자리로 조준'] },
+    st: l => ['머리 위 3칸에 장전 · 3번째 룬 → 즉시 발동', `조합 피해 +${rp(RUNSK.rfire.sc.dmg[l])}%`, `불꽃 범위 +${rp(RUNSK.rfire.sc.rad[l])}% · 화상 +${rp(RUNSK.rfire.sc.burn[l])}%/틱`] },
   rice: { n: '냉기의 룬', el: '얼음', ic: 'runeI', col: 41, row: 1, rune: 'ice', max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.08, 0.16, 0.24, 0.32, 0.40], frz: [0.06, 0.12, 0.18, 0.24, 0.30] },
     d: '냉기 룬을 장전해요. 얼음 계열 조합은 적을 얼려요.',
-    st: l => ['머리 위 3칸에 장전', '3번째 룬 → 즉시 발동', '얼음 조합은 빙결'] },
+    st: l => ['머리 위 3칸에 장전 · 3번째 룬 → 즉시 발동', `조합 피해 +${rp(RUNSK.rice.sc.dmg[l])}%`, `빙결 지속 +${rp(RUNSK.rice.sc.frz[l])}%`] },
   rthunder: { n: '번개의 룬', el: '번개', ic: 'runeT', col: 41, row: 1, rune: 'thunder', max: 5, req: null, vl: 1,
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.08, 0.16, 0.24, 0.32, 0.40], chain: [0.04, 0.08, 0.12, 0.16, 0.20], shock: [0.05, 0.10, 0.15, 0.20, 0.25] },
     d: '번개 룬을 장전해요. 번개 계열 조합은 연달아 내리쳐요.',
-    st: l => ['머리 위 3칸에 장전', '3번째 룬 → 즉시 발동', '번개 조합은 연쇄'] },
+    st: l => ['머리 위 3칸에 장전 · 3번째 룬 → 즉시 발동', `조합 피해 +${rp(RUNSK.rthunder.sc.dmg[l])}%`, `연쇄 파동 +${rp(RUNSK.rthunder.sc.chain[l])}% · 감전 +${rp(RUNSK.rthunder.sc.shock[l])}%`] },
   // ── 기억 슬롯 ──
   rmem: { n: '기억', el: '비전', ic: 'rmem', col: 41, row: 1, rune: 1, max: 5, req: null, vl: 2, mem: 1,
-    cost: [0, 0, 0, 0, 0], cd: [6, 6, 6, 6, 6],
+    cost: [0, 0, 0, 0, 0], cd: [6, 5.3, 4.6, 3.9, 3.2], memPow: [0, 0.05, 0.10, 0.15, 0.20],
     d: '방금 터뜨린 조합 마법 하나를 기억해 두고, 쿨타임마다 다시 펼쳐요. 기억은 마지막 조합 하나만 남아요.',
-    st: l => ['마지막 조합 1개 재시전', '룬을 다시 모을 필요 없음'] },
+    st: l => ['마지막 조합 1개 재시전 · 룬을 다시 모을 필요 없음', `재사용 ${RUNSK.rmem.cd[l]}초`, `기억 위력 +${rp(RUNSK.rmem.memPow[l])}%`] },
   // ── 1차 해금 룬 ──
   rblast: { n: '폭렬의 룬', el: '불', ic: 'runeB', col: 42, row: 2, rune: 'blast', max: 5, req: ['rfire', 2], vl: 8, runGate: 'ember',
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], rad: [0.02, 0.05, 0.08, 0.11, 0.15] },
     d: '폭렬 룬을 장전해요. 화염 룬과 겹치면 각인이 연달아 터지는 조합이 열려요.',
-    st: l => ['각인 폭발 룬', '[火火爆] 룬 폭렬'] },
+    st: l => ['각인 폭발 룬 · [火火爆] 룬 폭렬', `조합 피해 +${rp(RUNSK.rblast.sc.dmg[l])}%`, `조합 재사용 −${rp(RUNSK.rblast.sc.cd[l])}% · 폭발 범위 +${rp(RUNSK.rblast.sc.rad[l])}%`] },
   rward: { n: '결계의 룬', el: '얼음', ic: 'runeW', col: 43, row: 2, rune: 'ward', max: 5, req: ['rice', 2], vl: 8, runGate: 'ward',
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], shield: [0.10, 0.175, 0.25, 0.325, 0.40] },
     d: '결계 룬을 장전해요. 냉기 룬과 겹치면 방벽이 서는 조합이 열려요.',
-    st: l => ['막아 세우는 룬', '[氷氷盾] 서리 방벽'] },
+    st: l => ['막아 세우는 룬 · [氷氷盾] 서리 방벽', `조합 피해 +${rp(RUNSK.rward.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rward.sc.cd[l])}%`, `보호막 지속 +${rp(RUNSK.rward.sc.shield[l])}%`] },
   rseal: { n: '각인의 룬', el: '번개', ic: 'runeP', col: 44, row: 2, rune: 'seal', max: 5, req: ['rthunder', 2], vl: 8, runGate: 'awake',
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], aspd: [0.03, 0.045, 0.06, 0.075, 0.09], speed: [0.02, 0.03, 0.04, 0.05, 0.06] },
     d: '각인 룬을 장전해요. 번개 룬과 겹치면 몸에 각인이 새겨지는 조합이 열려요.',
-    st: l => ['몸에 새기는 룬', '[雷雷印] 뇌전 신체 각인'] },
+    st: l => ['몸에 새기는 룬 · [雷雷印] 뇌전 신체 각인', `조합 피해 +${rp(RUNSK.rseal.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rseal.sc.cd[l])}%`, `각인 공속 +${rp(RUNSK.rseal.sc.aspd[l])}% · 이속 +${rp(RUNSK.rseal.sc.speed[l])}%`] },
   // ── 2차 해금 룬 ──
   rhell: { n: '업화의 룬', el: '불', ic: 'runeH', col: 42, row: 3, rune: 'hell', max: 5, req: ['rblast', 2], vl: 28, job2: 'hwayeom',
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], burn: [0.02, 0.04, 0.06, 0.08, 0.10] },
     d: '업화 룬을 장전해요. 지옥불이 땅을 갈라요.',
-    st: l => ['지옥불 룬', '[火爆獄] 업화 지옥'] },
+    st: l => ['지옥불 룬 · [火爆獄] 업화 지옥', `조합 피해 +${rp(RUNSK.rhell.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rhell.sc.cd[l])}%`, `업화 화상 +${rp(RUNSK.rhell.sc.burn[l])}%/틱`] },
   rholy: { n: '성역의 룬', el: '빛', ic: 'runeY', col: 43, row: 3, rune: 'holy', max: 5, req: ['rward', 2], vl: 28, job2: 'seori',
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], shield: [0.10, 0.175, 0.25, 0.325, 0.40] },
     d: '성역 룬을 장전해요. 신성한 돔이 나를 감싸요.',
-    st: l => ['신성한 룬', '[氷盾聖] 영원의 신성 결계'] },
+    st: l => ['신성한 룬 · [氷盾聖] 영원의 신성 결계', `조합 피해 +${rp(RUNSK.rholy.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rholy.sc.cd[l])}%`, `보호막 지속 +${rp(RUNSK.rholy.sc.shield[l])}%`] },
   rchain: { n: '연쇄의 룬', el: '번개', ic: 'runeL', col: 44, row: 3, rune: 'chain', max: 5, req: ['rseal', 2], vl: 28, job2: 'munyang',
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], chain: [0.06, 0.12, 0.18, 0.24, 0.30] },
     d: '연쇄 룬을 장전해요. 힘이 이어져 파동이 번져요.',
-    st: l => ['이어 터지는 룬', '[雷印連] 만상 룬 각성'] },
+    st: l => ['이어 터지는 룬 · [雷印連] 만상 룬 각성', `조합 피해 +${rp(RUNSK.rchain.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rchain.sc.cd[l])}%`, `연쇄 파동 +${rp(RUNSK.rchain.sc.chain[l])}%`] },
   // ── 3차 공통 極 ──
   rult: { n: '극의 룬', el: '비전', ic: 'runeG', col: 41, row: 4, rune: 'ult', max: 5, req: null, vl: 36, runGate: 3,
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], pow: [0.04, 0.08, 0.12, 0.16, 0.20], rad: [0.02, 0.04, 0.06, 0.08, 0.10] },
     d: '한계를 넘기는 極의 룬이에요. 3차 전직이 열어 주고, 어느 갈래든 조합의 마지막 한 칸으로 쓰여요.',
-    st: l => ['3차 전직 해금', '모든 갈래 조합의 마지막 룬'] },
+    st: l => ['3차 전직 해금 · 모든 갈래 조합의 마지막 룬', `조합 피해 +${rp(RUNSK.rult.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rult.sc.cd[l])}%`, `최종 위력 +${rp(RUNSK.rult.sc.pow[l])}% · 범위 +${rp(RUNSK.rult.sc.rad[l])}%`] },
   // ── 4차 공통 神 ──
   rgod: { n: '신의 룬', el: '빛', ic: 'runeS', col: 41, row: 5, rune: 'god', max: 5, req: ['rult', 1], vl: 44, runGate: 4,
     cost: [0, 0, 0, 0, 0], cd: [0, 0, 0, 0, 0],
+    sc: { dmg: [0.10, 0.20, 0.30, 0.40, 0.50], cd: [0.03, 0.06, 0.09, 0.12, 0.15], pow: [0.05, 0.10, 0.15, 0.20, 0.25], rad: [0.03, 0.06, 0.09, 0.12, 0.15] },
     d: '신의 경지에 닿는 神의 룬이에요. 4차 전직이 열어 주고, 갈래마다 다른 궁극 조합을 완성해요.',
-    st: l => ['4차 전직 해금', '궁극 조합의 완성'] },
+    st: l => ['4차 전직 해금 · 궁극 조합의 완성', `조합 피해 +${rp(RUNSK.rgod.sc.dmg[l])}% · 재사용 −${rp(RUNSK.rgod.sc.cd[l])}%`, `최종 위력 +${rp(RUNSK.rgod.sc.pow[l])}% · 범위 +${rp(RUNSK.rgod.sc.rad[l])}%`] },
   // ── 4차 필살기: 그 갈래의 궁극 조합을 룬 없이 한 번에 ──
   rnova: { n: '창세의 항성', el: '불', ic: 'runeS', col: 42, row: 5, rune: 1, max: 5, req: null, vl: 44, job4: 'changse', cost: [60, 60, 60, 60, 60], cd: [64, 61, 58, 55, 52],
     d: '룬을 모으지 않고도 <b>창세 아포칼립스</b>를 부를 수 있어요. 거대한 항성이 유성 꼬리를 끌며 내리꽂혀요. (창세의 룬마스터 전용)',
@@ -19729,17 +19741,48 @@ function runLevel(c, set) {
   for (const r of rs) { const R = D.RUN_RUNE[r]; const l = R ? lv(R.sk) : 0; L = Math.min(L, l || 1); }
   return Math.max(1, L);
 }
-function runPower(c, L) {
-  const Lv = L || runLevel(c);
+// 룬 스킬 레벨(1~5)이 조합에 실제로 보태는 몫 — 룬마다 자기 레벨만큼 따로 쌓여요
+function runRuneScale(c, set) {
+  const rs = (set && set.length) ? set : (c.runes || []);
+  const o = { dmg: 0, pow: 0, cd: 0, rad: 0, frz: 0, chain: 0, shield: 0, burn: 0, shock: 0, aspd: 0, speed: 0, lvs: [], lvAvg: 1, n: 0 };
+  if (!rs.length) return o;
+  let sum = 0, cdSum = 0, adv = 0;
+  for (const r of rs) {
+    const R = D.RUN_RUNE[r]; if (!R) continue;
+    const sc = (D.RUNSK[R.sk] || {}).sc; if (!sc) continue;
+    const L = Math.max(1, Math.min(5, lv(R.sk) || 1)), l = L - 1;
+    sum += L; o.n++; o.lvs.push(L);
+    o.dmg += (sc.dmg && sc.dmg[l]) || 0;
+    o.pow += (sc.pow && sc.pow[l]) || 0;
+    o.rad += (sc.rad && sc.rad[l]) || 0;
+    o.frz += (sc.frz && sc.frz[l]) || 0;
+    o.chain += (sc.chain && sc.chain[l]) || 0;
+    o.shield += (sc.shield && sc.shield[l]) || 0;
+    o.burn = Math.max(o.burn, (sc.burn && sc.burn[l]) || 0);
+    o.shock = Math.max(o.shock, (sc.shock && sc.shock[l]) || 0);
+    o.aspd += (sc.aspd && sc.aspd[l]) || 0;
+    o.speed += (sc.speed && sc.speed[l]) || 0;
+    if (sc.cd) { cdSum += sc.cd[l] || 0; adv++; }
+  }
+  o.lvAvg = o.n ? sum / o.n : 1;
+  o.cd = adv ? cdSum / adv : 0;   // 쿨감은 룬마다 더하지 않고 평균 — −3% ~ −15% 범위
+  return o;
+}
+// 기억 재시전 위력 보너스
+function runMemPow() { const a = (D.RUNSK.rmem && D.RUNSK.rmem.memPow) || [0], l = Math.max(1, Math.min(a.length, lv('rmem') || 1)); return a[l - 1] || 0; }
+function runPower(c, L, set) {
+  const Lv = L || runLevel(c, set);
   const prim = (c.runes && c.runes.length) ? D.RUN_RUNE[c.runes[0]].sk : 'rbolt';
   const e = eff(prim, Lv) || { dm: 1, cd: 1, l: 0, d: v => Math.round(v) };
   const b = runB(), I = info(), J4 = (D.JOB4[job4()] || {});
   const boom = (c.route === 'ember' || c.route === 'ward') ? 1 : 0;
-  const dmgMul = 1 + b.dmg + boom * (I.runBoom || 0) + (J4.runDmg || 0);
-  const radMul = 1 + b.rad + boom * ((I.runRad || 0) * 0.6);
-  const cdCut = Math.min(0.7, b.cdCut + ((J4.cdAll || 0)));
+  const rb = runRuneScale(c, set);
+  const dmgMul = 1 + b.dmg + rb.dmg + rb.pow + boom * (I.runBoom || 0) + (J4.runDmg || 0);
+  const radMul = 1 + b.rad + rb.rad + boom * ((I.runRad || 0) * 0.6);
+  const cdCut = Math.min(0.7, b.cdCut + rb.cd + ((J4.cdAll || 0)));
   const costCut = Math.min(0.6, b.costCut);
-  return { L: Lv, e, dmg: c.dmg[Lv - 1] * e.dm * dmgMul, rad: Math.max(20, Math.round(c.rad[Lv - 1] * radMul)), cd: Math.max(1, Math.round(c.cd * (1 - cdCut) * 10) / 10), cost: Math.max(1, Math.round(c.cost[Lv - 1] * (1 - costCut))), prim };
+  const mi = Math.max(1, Math.min(5, Math.round(rb.lvAvg))) - 1;   // 마나·범위는 조합 룬들의 평균 레벨을 따라가요
+  return { L: Lv, e, rb, dmg: c.dmg[0] * e.dm * dmgMul, rad: Math.max(20, Math.round(c.rad[mi] * radMul)), cd: Math.max(1, Math.round(c.cd * (1 - cdCut) * 10) / 10), cost: Math.max(1, Math.round(c.cost[mi] * (1 - costCut))), prim };
 }
 const RUN_EL = { fire: 'fire', ice: 'ice', thunder: 'thunder', holy: 'holy', arc: 'arc' };
 const RUN_ELEM = { solarcollapse: 'fire', glacierzone: 'ice', thundervex: 'thunder', steamburst: 'fire', plasmarail: 'fire', frostburst: 'ice', zerofield: 'ice', whitebolt: 'thunder', thunderfrost: 'thunder', prismbreak: 'arc', runeblast: 'fire', hellfire: 'fire', supernova: 'fire', apocalypse: 'fire', frostwall: 'ice', eternalward: 'holy', permafreeze: 'ice', primesanctuary: 'holy', thunderbrand: 'thunder', allawaken: 'thunder', spaceoverdrive: 'arc', overdrive: 'thunder', arcanevent: 'arc' };
@@ -19750,6 +19793,8 @@ function runHit(n, frac) {
   bigBoom(n.x, n.y, R, n.dmg * frac, RUN_EL[n.el] || 'arc', n.col, 'rune_' + n.cid, n.rec, { kb: n.ult ? 95 : 52 });
   G.shake = Math.max(G.shake, n.ult ? 7 : 3.4);
   if (n.frz) for (const m of G.mons) { if (m.dead || (D.MON[m.k] && D.MON[m.k].nofreeze)) continue; if (Math.hypot(m.x - n.x, m.y - n.y) < n.rad + m.r) m.frz = Math.max(m.frz || 0, n.frz * (m.boss ? 0.3 : 1)); }
+  if (n.burnF > 0) for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - n.x, m.y - n.y) < n.rad + m.r) { m.burn = Math.max(m.burn || 0, n.burnT || 3); m.burnD = Math.max(m.burnD || 0, Math.max(1, Math.round(n.dmg * frac * (0.06 + n.burnF)))); } }
+  if (n.shockS > 0) for (const m of G.mons) { if (m.dead) continue; if (Math.hypot(m.x - n.x, m.y - n.y) < n.rad + m.r) m.shock = Math.max(m.shock || 0, 3 * (1 + n.shockS) * (m.boss ? 0.6 : 1)); }
   if (n.drain && !G.curOw) { const h = Math.round(n.dmg * frac * n.drain * healMul()); if (h > 0) G.p.hp = Math.min(maxHP(), G.p.hp + h); }
   for (let i = 0; i < 8; i++) { const a2 = i * 0.785 + n.t; G.fx.push({ star: i % 2 ? 1 : 0, x: n.x + Math.cos(a2) * n.rad * 0.4, y: n.y - 6 + Math.sin(a2) * n.rad * 0.22, z: 8, vx: Math.cos(a2) * 70, vy: Math.sin(a2) * 42, vz: 20, col: i % 2 ? n.col : '#ffffff', t: 0, life: 0.4, g: 0, sz: 1.6 }); }
   if (G.fx.length < 560) for (let i = 0; i < 12; i++) { const a2 = rnd() * 6.283, v = 40 + rnd() * 110; G.fx.push({ star: i % 4 === 0 ? 1 : 0, x: n.x + (rnd() - 0.5) * n.rad * 0.35, y: n.y - 4, z: 4 + rnd() * 16, vx: Math.cos(a2) * v, vy: Math.sin(a2) * v * 0.55, vz: 26 + rnd() * 60, col: i % 3 ? n.col : '#ffffff', t: 0, life: 0.4 + rnd() * 0.35, g: 1, sz: 1.4 + rnd() * 0.9, rot: rnd() * 6.28, spin: (rnd() - 0.5) * 12 }); }
@@ -19768,7 +19813,8 @@ function runCastCombo(cid, c, aim, opts) {
   if (!opts.mem && (p.runGcd || 0) > 0) return false;
   c = c || D.RUN_C[cid]; if (!c) return false;
   const L = runLevel(c, opts.set);
-  const P = runPower(c, L);
+  const P = runPower(c, L, opts.set);
+  if (opts.mem) P.dmg *= 1 + runMemPow();   // 기억 재시전은 레벨만큼 더 세게
   if (!G.runGhost) { if (p.mp < P.cost) { if ((G.lowT || 0) <= 0) { runToast('🔮 마나가 ' + Math.ceil(P.cost - p.mp) + ' 모자라요', 1200); G.lowT = 1.2; } return false; } }
   let ax = (aim && (aim.x || aim.y)) ? aim.x : (p.aimX || p.face || 1), ay = (aim && (aim.x || aim.y)) ? aim.y : (p.aimY || 0);
   let al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
@@ -19788,25 +19834,27 @@ function runCastCombo(cid, c, aim, opts) {
   if (!G.runGhost) {
     p.mp -= P.cost; p.runGcd = 0.26;
     G.save.runMem = { c: cid, set: (opts.set || null) };
-    const memCd = Math.max(2, P.cd * (1 - Math.min(0.5, runB().memCd)));
+    const memCd = Math.max(1.2, ((eff('rmem') || { cd: 6 }).cd || 6) * (1 - Math.min(0.5, runB().memCd)));
     G.cds.rmem = Math.round(memCd * 10) / 10;
     if (runB().star) {
       p.runStarN = (p.runStarN || 0) + 1;
       if (p.runStarN >= 3) { p.runStarN = 0; G.ents.push({ k: 'runc', cid: 'starburst', x: tx, y: ty, ang, t: 0, life: 1.0, rad: P.rad * 0.7, dmg: P.dmg * 0.45, rec: null, col: '#ffe08a', el: 'holy', hits: 1, gap: 0.2, i: 0, next: 0.18, drain: 0, ult: 0 }); word(p.x, p.y - 44, '별빛 성좌 폭발!', '#ffe08a'); }
     }
-    const bf = c.buff;
-    if (bf === 'brand') { p.runBuffT = 4; p.runBuffP = 0.15 + 0.02 * L; p.runBuffSpd = 0.15; word(p.x, p.y - 40, '뇌전 각인!', '#ffe14a'); }
-    else if (bf === 'awaken') { p.runBuffT = 6; p.runBuffP = 0.22 + 0.02 * L; p.runBuffSpd = 0.18; }
-    else if (bf === 'rift') { p.runBuffT = 5; p.runBuffP = 0.18; p.runBuffSpd = 0.12; for (const k2 in G.cds) if (G.cds[k2] > 0) G.cds[k2] *= 0.65; }
-    else if (bf === 'over') { p.runBuffT = 7; p.runBuffP = 0.3; p.runBuffSpd = 0.22; for (const k2 in G.cds) if (G.cds[k2] > 0) G.cds[k2] *= 0.55; }
+    const bf = c.buff, rbx = P.rb || {};
+    if (bf === 'brand') { p.runBuffT = 4; p.runBuffP = 0.15 + 0.02 * L + (rbx.aspd || 0); p.runBuffSpd = 0.15 + (rbx.speed || 0); word(p.x, p.y - 40, '뇌전 각인!', '#ffe14a'); }
+    else if (bf === 'awaken') { p.runBuffT = 6; p.runBuffP = 0.22 + 0.02 * L + (rbx.aspd || 0); p.runBuffSpd = 0.18 + (rbx.speed || 0); }
+    else if (bf === 'rift') { p.runBuffT = 5; p.runBuffP = 0.18 + (rbx.aspd || 0); p.runBuffSpd = 0.12 + (rbx.speed || 0); for (const k2 in G.cds) if (G.cds[k2] > 0) G.cds[k2] *= 0.65; }
+    else if (bf === 'over') { p.runBuffT = 7; p.runBuffP = 0.3 + (rbx.aspd || 0); p.runBuffSpd = 0.22 + (rbx.speed || 0); for (const k2 in G.cds) if (G.cds[k2] > 0) G.cds[k2] *= 0.55; }
     const sh = (c.shield || 0) + runB().shield;
-    if (sh > 0) { const secs = 2.2 + 3.2 * sh; p.shield = Math.max(p.shield || 0, secs); p.shieldMax = Math.max(p.shieldMax || 0, secs); p.shieldRate = Math.min(p.shieldRate || 1, 0.62); }
+    if (sh > 0) { const secs = (2.2 + 3.2 * sh) * (1 + (rbx.shield || 0)); p.shield = Math.max(p.shield || 0, secs); p.shieldMax = Math.max(p.shieldMax || 0, secs); p.shieldRate = Math.min(p.shieldRate || 1, 0.62); }
     try { addUse(P.prim); } catch (e2) { }
   }
   const n = { k: 'runc', cid, x: tx, y: ty, ang, t: 0, life: c.life, rad: P.rad, dmg: P.dmg, rec: (opts.mem ? null : { id: P.prim, done: 0 }), col: c.c, el: RUN_ELEM[cid] || 'arc', hits: c.hits || 1, gap: c.gap || 0.28, i: 0, next: (c.first == null ? 0.12 : c.first), drain: runB().drain, ult: (c.tier >= 4 ? 1 : 0), ghost: !!G.runGhost, L, tier: c.tier, buff: c.buff || '' };
-  n.frz = (c.frz || 0) * (1 + runB().frz);
+  const rbE = P.rb || {};
+  n.frz = (c.frz || 0) * (1 + runB().frz + (rbE.frz || 0));
+  n.burnF = rbE.burn || 0; n.burnT = 3; n.shockS = rbE.shock || 0;
   G.ents.push(n);
-  if (c.chain || runB().chain) G.ents.push({ k: 'runc', cid: 'chainwave', x: tx, y: ty, ang, t: 0, life: 0.8, rad: P.rad * 0.9, dmg: P.dmg * (0.2 + (runB().chain || 0)), rec: null, col: c.c, el: n.el, hits: 2, gap: 0.24, i: 0, next: 0.3, ghost: n.ghost, drain: 0, ult: 0 });
+  if (c.chain || runB().chain || rbE.chain) G.ents.push({ k: 'runc', cid: 'chainwave', x: tx, y: ty, ang, t: 0, life: 0.8, rad: P.rad * 0.9, dmg: P.dmg * (0.2 + (runB().chain || 0) + (rbE.chain || 0)), rec: null, col: c.c, el: n.el, hits: 2, gap: 0.24, i: 0, next: 0.3, ghost: n.ghost, drain: 0, ult: 0 });
   p.castT = 0.26;
   G.hitStop = Math.max(G.hitStop || 0, c.tier >= 3 ? 0.06 : 0.03);
   G.flash = { x: tx, y: ty, t: 0.3, r: P.rad };
@@ -41194,9 +41242,11 @@ function runBookHTML() {
     for (const id of list) {
       const c = D.RUN_C[id], ok = runUnlocked(c);
       const need = tier ? (RUN_NEED[tier] || {})[c.route] || '' : '';
+      const P = ok ? GM.runPower(c) : null;
+      const stat = P ? '피해 ' + Math.round(P.dmg) + ' · ' + Math.round(P.cost) + ' 마나 · ' + P.cd.toFixed(1) + '초' : '';
       h += '<button type="button" class="rrow' + (ok ? '' : ' lock') + '"' + (ok ? ' data-rins="' + id + '"' : ' disabled') + '>' +
         '<span class="rrg">' + runRuneGlyphs(c.runes) + '</span>' +
-        '<span class="rn"><b>' + c.n + '</b><em>' + (ok ? Math.round(c.cost[0]) + ' 마나 · ' + c.cd.toFixed(1) + '초' : '🔒 ' + need + ' 해금') + '</em></span></button>';
+        '<span class="rn"><b>' + c.n + '</b><em>' + (ok ? stat : '🔒 ' + need + ' 해금') + '</em></span></button>';
     }
     h += '</div></div>';
   }
