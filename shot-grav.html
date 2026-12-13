@@ -10084,11 +10084,12 @@ const BASES = {
   honlantern: [[1, '종이 랜턴'], [4, '푸른 혼불 랜턴'], [8, '원혼 랜턴'], [12, '무당의 혼불 랜턴'], [17, '별빛 혼불 랜턴'], [23, '고대의 백귀 랜턴']],
   sharobe: [[1, '수습 무복'], [4, '부적 도복'], [8, '저주 망토'], [12, '무녀의 소복'], [17, '별빛 신령복'], [23, '고대의 천지 무복']]
 };
-const MAIN = { dreampillow: 'dmg', dreamrobe: 'hp', runestaff: 'dmg', runerobe: 'hp', deagle: 'atk', gamcoat: 'hp', magwand: 'dmg', magcoat: 'hp', staff: 'dmg', robe: 'hp', charm: 'mp', sword: 'atk', gsword: 'atk', armor: 'hp', relic: 'pdmg', vest: 'hp', bow: 'atk', xbow: 'atk', cloak: 'hp', katana: 'atk', dagger: 'atk', shuriken: 'atk', rapier: 'atk', light: 'hp', holy: 'pdmg', twinbow: 'atk', railbow: 'atk', hookbow: 'atk', magsword: 'atk', spear: 'atk', twinsaber: 'atk', chronodagger: 'atk', wand_r: 'dmg', rod: 'dmg', bate: 'dmg', soul_lantern: 'dmg', srobe: 'hp', wrench: 'atk', arifle: 'atk', flamec: 'atk', alch_flask: 'atk', ecoat: 'hp', ofudafan: 'dmg', eumbell: 'dmg', dollstaff: 'dmg', needlerod: 'dmg', altarbell: 'dmg', honlantern: 'dmg', sharobe: 'hp' };
-const MAIN_MUL = { dreampillow: 1.10, dreamrobe: 1.05, runestaff: 1.12, runerobe: 1.05, deagle: 1.18, magwand: 1.11, magcoat: 1.05, gsword: 1.2, armor: 1.2, xbow: 1.25, cloak: 1.1, katana: 1.16, dagger: 1.08, shuriken: 1.04, rapier: 1.07, light: 1.05, twinbow: 1.02, railbow: 1.3, hookbow: 1.06, magsword: 1.14, spear: 1.18, twinsaber: 1.05, chronodagger: 1.06, arifle: 1.18, flamec: 1.22, alch_flask: 1.06, ofudafan: 1.02, eumbell: 1.14, dollstaff: 1.1, needlerod: 1.08, altarbell: 1.04, honlantern: 1.12 };   // 대검·석궁은 공격력이, 갑옷·망토는 체력이 더 높아요
+const MAIN = { dreampillow: 'dmg', dreamrobe: 'hp', runestaff: 'dmg', runerobe: 'hp', gravorb: 'dmg', gravrobe: 'hp', deagle: 'atk', gamcoat: 'hp', magwand: 'dmg', magcoat: 'hp', staff: 'dmg', robe: 'hp', charm: 'mp', sword: 'atk', gsword: 'atk', armor: 'hp', relic: 'pdmg', vest: 'hp', bow: 'atk', xbow: 'atk', cloak: 'hp', katana: 'atk', dagger: 'atk', shuriken: 'atk', rapier: 'atk', light: 'hp', holy: 'pdmg', twinbow: 'atk', railbow: 'atk', hookbow: 'atk', magsword: 'atk', spear: 'atk', twinsaber: 'atk', chronodagger: 'atk', wand_r: 'dmg', rod: 'dmg', bate: 'dmg', soul_lantern: 'dmg', srobe: 'hp', wrench: 'atk', arifle: 'atk', flamec: 'atk', alch_flask: 'atk', ecoat: 'hp', ofudafan: 'dmg', eumbell: 'dmg', dollstaff: 'dmg', needlerod: 'dmg', altarbell: 'dmg', honlantern: 'dmg', sharobe: 'hp' };
+const MAIN_MUL = { dreampillow: 1.10, dreamrobe: 1.05, runestaff: 1.12, runerobe: 1.05, gravorb: 1.12, gravrobe: 1.05, deagle: 1.18, magwand: 1.11, magcoat: 1.05, gsword: 1.2, armor: 1.2, xbow: 1.25, cloak: 1.1, katana: 1.16, dagger: 1.08, shuriken: 1.04, rapier: 1.07, light: 1.05, twinbow: 1.02, railbow: 1.3, hookbow: 1.06, magsword: 1.14, spear: 1.18, twinsaber: 1.05, chronodagger: 1.06, arifle: 1.18, flamec: 1.22, alch_flask: 1.06, ofudafan: 1.02, eumbell: 1.14, dollstaff: 1.1, needlerod: 1.08, altarbell: 1.04, honlantern: 1.12 };   // 대검·석궁은 공격력이, 갑옷·망토는 체력이 더 높아요
 let CLS = 'mage', WKIND = 'sword';
 // 지금 캐릭터의 직업: 상자·상점에서 그 직업 장비가 나와요(검사는 도검, 대검사는 대검이 더 자주)
-function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls === 'bow' || cls === 'rogue' || cls === 'sum' || cls === 'eng' || cls === 'sha' || cls === 'gam' || cls === 'rune' || cls === 'dream' || cls === 'mag'; CLS = CLS2 ? cls : 'mage';
+function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls === 'bow' || cls === 'rogue' || cls === 'sum' || cls === 'eng' || cls === 'sha' || cls === 'gam' || cls === 'rune' || cls === 'dream' || cls === 'mag' || cls === 'grav'; CLS = CLS2 ? cls : 'mage';
+  if (CLS === 'grav') { WKIND = 'gravorb'; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; return; }
   if (CLS === 'mag') { WKIND = 'magwand'; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; return; }
   if (CLS === 'dream') { WKIND = (job === 'moonweaver' || job === 'abyss' || job === 'walker' || job === 'eternalight' || job === 'nightlord' || job === 'lucidlord') ? 'dreamstaff' : 'dreampillow'; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; return; }
   if (CLS === 'rune') { WKIND = 'runestaff'; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; return; }
@@ -10106,13 +10107,14 @@ function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls =
     return;
   }
   WKIND = job === 'gsword' ? 'gsword' : job === 'sword' ? 'sword' : job === 'ronin' || job === 'kensei' ? 'katana' : job === 'xbow' || job === 'ballista' || job === 'wyrm' ? 'xbow' : job === 'marks' || job === 'gale' || job === 'sky' ? 'bow' : job === 'trick' || job === 'trickster' || job === 'phantom' ? 'rapier' : job === 'ninja' || job === 'jounin' || job === 'mirage' ? 'shuriken' : job === 'assassin' || job === 'tracker' || job === 'shadsin' || job === 'rogue' ? 'dagger' : job === 'two' || job === 'twinbow' || job === 'phantoms' ? 'twinbow' : job === 'rail' || job === 'rail2' || job === 'starforge' ? 'railbow' : job === 'wire' || job === 'wire2' || job === 'winddancer' ? 'hookbow' : job === 'magblade' || job === 'rune' || job === 'arcblade' ? 'magsword' : job === 'spear' || job === 'dragoon' || job === 'changsung' ? 'spear' : job === 'dancer' || job === 'shadowdancer' || job === 'illusion' ? 'twinsaber' : job === 'chrono' || job === 'timekeeper' || job === 'chronomaster' || job === 'voidwalker' || job === 'voidreaper' || job === 'echoer' || job === 'mirageloop' ? 'chronodagger' : ''; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; }
-const slotName = sl => CLS === 'mag' ? ({ staff: '무기', robe: '연미복' }[sl] || SLOT_N[sl]) : CLS === 'gam' ? ({ staff: '무기', robe: '도박사 코트' }[sl] || SLOT_N[sl]) : CLS === 'sha' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'sum' ? ({ staff: '무기', robe: '로브' }[sl] || SLOT_N[sl]) : CLS === 'dream' ? ({ staff: '무기', robe: '꿈잠옷' }[sl] || SLOT_N[sl]) : CLS === 'rune' ? ({ staff: '무기', robe: '룬 로브' }[sl] || SLOT_N[sl]) : CLS === 'eng' ? ({ staff: '무기', robe: '정비복' }[sl] || SLOT_N[sl]) : CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl];
+const slotName = sl => CLS === 'grav' ? ({ staff: '중력 오브', robe: '은하수 로브' }[sl] || SLOT_N[sl]) : CLS === 'mag' ? ({ staff: '무기', robe: '연미복' }[sl] || SLOT_N[sl]) : CLS === 'gam' ? ({ staff: '무기', robe: '도박사 코트' }[sl] || SLOT_N[sl]) : CLS === 'sha' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'sum' ? ({ staff: '무기', robe: '로브' }[sl] || SLOT_N[sl]) : CLS === 'dream' ? ({ staff: '무기', robe: '꿈잠옷' }[sl] || SLOT_N[sl]) : CLS === 'rune' ? ({ staff: '무기', robe: '룬 로브' }[sl] || SLOT_N[sl]) : CLS === 'eng' ? ({ staff: '무기', robe: '정비복' }[sl] || SLOT_N[sl]) : CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl];
 function slotsFor(rnd) { rnd = rnd || Math.random; if (CLS === 'pri') { const F = ['staff', 'robe', 'sword', 'gsword', 'armor']; return [F[Math.floor(rnd() * 5)], F[Math.floor(rnd() * 5)], 'holy']; }   // 사제: 못 끼는 장비는 제물이 되고, 세 번째는 성유물
   if (CLS === 'bow') { const w = WKIND ? (rnd() < 0.85 ? WKIND : WKIND === 'bow' ? 'xbow' : WKIND === 'xbow' ? 'bow' : WKIND) : (rnd() < 0.5 ? 'bow' : 'xbow'); return [w, 'cloak', 'charm']; }
   if (CLS === 'rogue') { const w = WKIND ? (rnd() < 0.88 ? WKIND : WKIND === 'dagger' ? 'shuriken' : WKIND === 'rapier' ? 'dagger' : WKIND) : (rnd() < 0.5 ? 'dagger' : 'shuriken'); return [w, 'light', 'charm']; }
   if (CLS === 'sha') { const w = WKIND || 'ofudafan'; return [w, 'sharobe', 'charm']; }
   if (CLS === 'gam') { const w = WKIND || 'deagle'; return [w, 'gamcoat', 'charm']; }
   if (CLS === 'dream') { const w = WKIND || 'dreampillow'; return [w, 'dreamrobe', 'charm']; }
+  if (CLS === 'grav') { const w = WKIND || 'gravorb'; return [w, 'gravrobe', 'charm']; }
   if (CLS === 'mag') { const w = WKIND || 'magwand'; return [w, 'magcoat', 'charm']; }
   if (CLS === 'rune') { const w = WKIND || 'runestaff'; return [w, 'runerobe', 'charm']; }
   if (CLS === 'sum') { const w = WKIND || 'wand_r'; return [w, 'srobe', 'charm']; }
@@ -10735,19 +10737,107 @@ function lightIcon(t, u) {
   p.set(7, 9, '#ffffff'); p.set(9, 9, '#c8a040');
   return p;
 }
+// 🌌 그래비터 장비 도트 도우미 — 타원 궤도 픽셀과 위-왼쪽이 밝은 공 음영
+function gravRing(p, cx, cy, rx, ry, c, keep) { for (let a = 0; a < 6.2832; a += 0.04) { const x = Math.floor(cx + Math.cos(a) * rx), y = Math.floor(cy + Math.sin(a) * ry); if (keep && !keep(x, y, Math.sin(a))) continue; p.set(x, y, c); } return p; }
+function gravBall(p, cx, cy, r, c, lit, dark) { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { const dx = x + 0.5 - cx, dy = y + 0.5 - cy; if (dx * dx + dy * dy > r * r) continue; const k = (dx * -0.5 + dy * -0.7) / r; p.set(x, y, k > 0.42 ? lit : k < -0.35 ? dark : c); } return p; }
 function newKindIcon(kind, b, u) {
   const p = new Px(16, 16), C = ['#8a7a5a', '#8fbf6a', '#6fa8e0', '#a88ae0', '#ffb347'][b] || '#8a7a5a';
   if (u) { const p2 = 3; for (let i = 0; i < 4; i++) p.set(1 + i * 2, 14 - i, '#ffd166'); }
 
-  if (kind === 'gravorb') {   // 중력 오브: 작은 특이점 + 두 겹 궤도
-    p.disc(8, 8, 5.4, C); p.disc(8, 8, 3.8, '#241a4a'); p.disc(8, 8, 2.2, '#0c0818');
-    p.set(8, 8, '#ffffff'); p.set(7, 7, C);
-    for (let i = 0; i < 16; i++) { const a = i * 0.393; p.set(8 + Math.cos(a) * 6.6, 8 + Math.sin(a) * 2.6, i % 3 ? C : '#ffffff'); }
-    for (let i = 0; i < 12; i++) { const a = i * 0.524 + 0.5; p.set(8 + Math.cos(a) * 5.4, 8 + Math.sin(a) * 1.8, i % 2 ? '#eaf0ff' : C); }
-  } else if (kind === 'gravrobe') {   // 은하수 로브: 짙은 남보라 + 성운 띠 + 별가루 + 빛나는 자락
-    p.rect(5, 2, 6, 3, C); p.rect(4, 4, 8, 8, C); p.rect(3, 8, 10, 5, C); p.rect(4, 4, 1, 9, '#eaf0ff');
-    p.rect(7, 4, 2, 8, '#3a2a6a'); p.set(8, 3, '#ffd166'); p.set(6, 9, '#eaf0ff'); p.set(10, 7, '#ffffff'); p.set(11, 11, '#eaf0ff');
-    p.rect(4, 13, 8, 1, '#bfeaff'); p.set(5, 5, '#a89cff'); p.set(9, 12, '#ffd166');
+  if (kind === 'gravorb') {   // 🌌 중력 오브 — 티어마다 코어·궤도·광채가 달라져요(작은 구슬 → 고대의 특이점)
+    const t = Math.max(0, Math.min(5, b | 0));
+    if (t === 0) {   // 작은 중력 구슬: 묵직한 보랏빛 구슬 + 얇은 궤도 한 줄
+      gravRing(p, 8, 8.4, 6.2, 2.0, '#6a5aa0');
+      gravBall(p, 8, 8, 3.4, '#8a78c8', '#b8aaff', '#5a4a92');
+      p.set(6, 6, '#e0d8ff'); p.set(8, 8, '#d8ccff');
+      gravRing(p, 8, 8.4, 6.2, 2.0, '#c8b8ff', (x, y) => y >= 9);
+      p.set(13, 5, '#cfc6ff'); p.set(2, 9, '#8a78c8');
+    } else if (t === 1) {   // 은하 오브: 나선 성운이 감긴 구체 + 별가루 궤도
+      gravRing(p, 8, 8, 6.6, 2.4, '#7a62c8', (x, y, sn) => sn > 0);
+      gravBall(p, 8, 8, 4.0, '#9a78e8', '#c8b0ff', '#5a3fa0');
+      for (let x = 4; x <= 11; x++) p.set(x, 8 + (x % 2 ? 1 : 0) - (x > 8 ? 1 : 0), x % 3 ? '#ff9ad0' : '#d8c8ff');
+      p.disc(8, 8, 1.3, '#fff0ff'); p.set(8, 8, '#ffffff');
+      gravRing(p, 8, 8, 6.6, 2.4, '#e0d4ff', (x, y, sn) => sn <= 0);
+      p.set(13, 3, '#ffffff'); p.set(2, 11, '#ffb0dc'); p.set(13, 12, '#e6dcff');
+    } else if (t === 2) {   // 블랙홀 오브: 사건의 지평선 + 금빛 광자 고리 + 청록 강착 원반
+      p.ell(8, 7.2, 6.6, 1.7, '#24407a'); p.ell(8, 7.2, 4.8, 1.0, '#4f94d8');
+      p.disc(8, 8, 3.6, '#2a1c4a'); gravBall(p, 8, 8, 3.2, '#2a1c4a', '#4a3488', '#0a0618');
+      p.disc(8, 8, 1.9, '#0a0618');
+      gravRing(p, 8, 8, 3.7, 3.6, '#8f7ae0');
+      gravRing(p, 8, 8, 4.4, 4.2, '#ffd166', (x, y, sn) => sn < -0.5 || sn > 0.75);
+      p.set(5, 6, '#fff6d0'); p.set(11, 10, '#ffe9a8');
+      p.ell(8, 9.2, 6.6, 1.4, '#4f94d8', (x, y) => y >= 9);
+      p.line(2, 9, 4, 9, '#bfeaff'); p.line(12, 9, 14, 9, '#bfeaff');
+      p.set(13, 4, '#ffffff'); p.set(7, 7, '#6a5aa8'); p.set(8, 9, '#4a2a6a');
+    } else if (t === 3) {   // 퀘이사 오브: 눈부신 코어 + 위아래 제트 + 얇은 원반
+      p.rect(7, 0, 2, 4, '#3f88c0'); p.rect(7, 0, 1, 2, '#7fe0ff'); p.set(7, 0, '#eaf6ff');
+      p.rect(7, 12, 2, 4, '#3f88c0'); p.rect(8, 14, 1, 2, '#7fe0ff'); p.set(8, 15, '#eaf6ff');
+      p.ell(8, 8, 6.6, 1.9, '#2a6a9a'); p.ell(8, 8, 5.2, 1.2, '#8fd8ff');
+      p.disc(8, 8, 3.2, '#ffe9a8'); p.disc(8, 8, 2.2, '#eaf6ff'); p.disc(8, 8, 1.1, '#ffffff');
+      p.set(4, 7, '#ffb347'); p.set(12, 9, '#ffb347'); p.set(13, 4, '#ffffff'); p.set(2, 12, '#8fd8ff');
+    } else if (t === 4) {   // 별빛 특이점: 백색 특이점 + 대각 성광 + 은하 고리
+      gravRing(p, 8, 8, 6.4, 2.8, '#5a7ad8', (x, y, sn) => sn > 0);
+      p.line(3, 3, 5, 5, '#fff2b8'); p.line(12, 12, 10, 10, '#fff2b8');
+      p.line(3, 12, 5, 10, '#bfeaff'); p.line(12, 3, 10, 5, '#bfeaff');
+      p.set(2, 2, '#ffffff'); p.set(13, 13, '#ffffff'); p.set(2, 13, '#bfeaff'); p.set(13, 2, '#bfeaff');
+      p.set(8, 3, '#ffe9a8'); p.set(8, 12, '#ffe9a8');
+      gravBall(p, 8, 8, 2.8, '#e8f4ff', '#ffffff', '#8fb8e8');
+      p.set(8, 8, '#ffffff'); p.set(7, 7, '#ffffff');
+      gravRing(p, 8, 8, 6.4, 2.8, '#bfeaff', (x, y, sn) => sn <= 0);
+      p.set(13, 6, '#eaf6ff'); p.set(14, 8, '#ffffff');
+    } else {   // 고대의 중력 오브: 금테 구체 + 금궤도 + 작은 위성과 행성
+      gravRing(p, 8, 8.2, 7.0, 3.2, '#b8862a');
+      gravBall(p, 8, 8, 3.4, '#e8b84a', '#ffe9a8', '#a8761a');
+      p.disc(8, 8, 2.6, '#3a2a6a'); p.disc(8, 8, 1.4, '#8f7ae0');
+      p.set(8, 8, '#ffffff'); p.set(7, 7, '#e6dcff');
+      gravRing(p, 8, 8.2, 7.0, 3.2, '#ffe9a8', (x, y) => y >= 9);
+      p.disc(13.4, 4.4, 1.1, '#8fdcff'); p.set(13, 4, '#eaf6ff');
+      p.disc(3.2, 12.4, 1.0, '#a89cff'); p.set(3, 12, '#e6dcff');
+      p.set(2, 11, '#ffd166'); p.set(3, 3, '#fff6d0'); p.set(12, 13, '#ffe9a8');
+    }
+  } else if (kind === 'gravrobe') {   // 🌌 은하수 로브 — 티어마다 깃·성운 띠·광자 고리가 쌓여요
+    const t = Math.max(0, Math.min(5, b | 0));
+    const bd = ['#4a3f7a', '#63509e', '#4a3488', '#1e1636', '#2a2a6a', '#3a2a6a'][t];
+    const lt = ['#5d5090', '#7a62b8', '#5f44a0', '#2c2450', '#3c3a8a', '#4a3a86'][t];
+    const tm = ['#9a8ad8', '#d8c8ff', '#ffd166', '#8f9cff', '#bfeaff', '#ffd166'][t];
+    p.rect(5, 1, 6, 2, bd); p.rect(5, 1, 6, 1, lt);
+    p.rect(4, 3, 8, 7, bd); p.rect(4, 3, 1, 7, lt);
+    p.rect(3, 4, 1, 4, bd); p.rect(12, 4, 1, 4, bd);
+    p.set(3, 4, lt); p.set(12, 4, tm);
+    p.rect(3, 10, 10, 3, bd); p.rect(3, 10, 1, 3, lt); p.rect(2, 12, 12, 1, bd);
+    p.rect(2, 13, 12, 1, tm); p.rect(7, 1, 2, 4, tm); p.set(6, 2, tm); p.set(9, 2, tm);
+    if (t === 0) {   // 수습 은하 로브: 수수한 남보라 + 은실 여밈 + 별 하나
+      p.set(10, 6, '#ffffff'); p.set(5, 8, lt);
+    } else if (t === 1) {   // 별가루 로브: 소매·자락에 별가루가 흩날려요
+      p.set(10, 5, '#ffffff'); p.set(5, 6, '#e6dcff'); p.set(11, 8, '#ffffff');
+      p.set(3, 11, '#ffffff'); p.set(6, 11, '#cfc6ff'); p.set(9, 11, '#ffffff'); p.set(11, 11, '#cfc6ff');
+      p.rect(2, 12, 12, 1, '#8f84c8');
+    } else if (t === 2) {   // 성운 로브: 후드 + 가슴 성운 띠 + 금 매듭
+      p.rect(5, 0, 6, 2, '#3a2a6a'); p.set(5, 0, '#5a4a9a'); p.set(10, 0, '#2a1e52');
+      for (let i = 1; i < 7; i++) p.set(4 + i, 5 + (i % 3 === 0 ? 1 : 0), i % 2 ? '#ff8ac8' : '#a8e0ff');
+      p.rect(7, 7, 2, 1, '#ffd166'); p.rect(2, 12, 12, 1, '#c89a2a');
+      p.set(6, 3, '#ffffff'); p.set(10, 10, '#ffffff'); p.set(3, 10, '#ffb0dc'); p.set(11, 6, '#ffe9a8');
+    } else if (t === 3) {   // 블랙홀 로브: 후드 + 가슴의 금빛 광자 고리 + 빛나는 밑단
+      p.rect(5, 0, 6, 2, '#120c22'); p.set(5, 0, '#241a44'); p.set(10, 0, '#0a0618');
+      p.rect(4, 2, 8, 1, '#1e1636'); p.ell(8, 1.8, 1.8, 1.1, '#0a0618');
+      p.set(7, 2, '#8f9cff'); p.set(9, 2, '#8f9cff');
+      p.disc(8, 6.4, 2.2, '#ffd166'); p.disc(8, 6.4, 1.3, '#1e1636'); p.set(8, 6, '#8f9cff'); p.set(7, 5, '#fff6d0');
+      p.rect(3, 12, 10, 1, '#6a72cf'); p.rect(2, 13, 12, 1, '#a8b4ff'); p.set(1, 13, '#8f9cff'); p.set(14, 13, '#8f9cff');
+      p.set(11, 9, '#bfeaff'); p.set(5, 10, '#8f9cff'); p.set(8, 10, '#bfeaff');
+    } else if (t === 4) {   // 별빛 은하 로브: 은색 깃 + 대각 별빛 띠 + 금별
+      p.rect(5, 0, 6, 1, '#dcefff'); p.set(5, 0, '#ffffff'); p.rect(4, 1, 8, 1, '#9ec8ff');
+      p.line(3, 9, 12, 4, '#7fd0ff'); p.line(3, 10, 12, 5, '#bfeaff');
+      for (let i = 0; i < 4; i++) p.set(5 + i * 2, 8 - i, i % 2 ? '#ffffff' : '#ffe9a8');
+      p.rect(2, 13, 12, 1, '#7fd0ff'); p.set(1, 13, '#bfeaff'); p.set(14, 13, '#bfeaff');
+      p.set(8, 10, '#ffd166'); p.set(6, 12, '#ffffff');
+    } else {   // 고대의 성운 로브: 금 어깨장식 + 오로라 가슴띠 + 금테
+      p.rect(4, 2, 1, 2, '#ffd166'); p.rect(11, 2, 1, 2, '#ffd166');
+      p.set(4, 2, '#fff6d0'); p.set(11, 2, '#fff6d0'); p.set(4, 4, '#c89a2a'); p.set(11, 4, '#c89a2a');
+      p.rect(5, 5, 6, 1, '#7fe0b0'); p.rect(5, 6, 6, 1, '#8fdcff'); p.set(7, 7, '#ff8ac8'); p.set(9, 7, '#ff8ac8');
+      p.rect(6, 9, 4, 1, '#ffd166'); p.set(8, 9, '#ffffff');
+      p.set(1, 13, '#ffe9a8'); p.set(14, 13, '#ffe9a8');
+      p.set(8, 4, '#ffffff'); p.set(5, 10, '#ffe9a8'); p.set(10, 11, '#bfeaff'); p.set(6, 12, '#ffffff');
+    }
   } else if (kind === 'dreampillow') {   // 구름 베개: 솜구름 + 초승달 자수
     p.disc(8, 9, 4.4, C); p.disc(8, 8.4, 3.6, '#f4f8ff'); p.rect(4, 9, 8, 1, '#dfe6ff'); p.rect(5, 11, 6, 1, '#c8d4ff');
     p.disc(10, 8, 1.6, '#eef2ff'); p.set(10, 7, '#ffffff'); p.set(6, 7, '#ffd166'); p.set(7, 6, '#ffe9a8');
@@ -10882,13 +10972,13 @@ function newKindIcon(kind, b, u) {
 function icon(it) {
   const k = it.s + it.b + (it.u || '') + (it.race || '') + (it.g || '') + (it.t || ''); if (icCache[k]) return icCache[k];
   const _keep = (v2) => { icCache[k] = v2; icQ.push(k); icTrim(); return v2; };
-  const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : CLS_OF[it.s] === 'sum' || CLS_OF[it.s] === 'eng' || CLS_OF[it.s] === 'sha' || CLS_OF[it.s] === 'gam' || CLS_OF[it.s] === 'rune' || CLS_OF[it.s] === 'dream' || CLS_OF[it.s] === 'mag' ? newKindIcon(it.s, it.b, it.u) : charmIcon(it.b, it.u);
+  const p = it.s === 'holy' ? holyIcon(it) : it.s === 'rune' ? runeIcon(it.race) : it.s === 'bow' ? bowIcon(it.b, it.u) : it.s === 'xbow' ? xbowIcon(it.b, it.u) : it.s === 'cloak' ? cloakIcon(it.b, it.u) : it.s === 'katana' ? katanaIcon(it.b, it.u) : it.s === 'rapier' ? rapierIcon(it.b, it.u) : it.s === 'dagger' ? daggerIcon(it.b, it.u) : it.s === 'shuriken' ? shurikenIcon(it.b, it.u) : it.s === 'light' ? lightIcon(it.b, it.u) : it.s === 'staff' ? staffIcon(it.b, it.u) : it.s === 'robe' ? robeIcon(it.b, it.u) : it.s === 'sword' ? swordIcon(it.b, 0, it.u) : it.s === 'gsword' ? swordIcon(it.b, 1, it.u) : it.s === 'armor' ? armorIcon(it.b, it.u) : it.s === 'relic' ? relicIcon(it) : it.s === 'vest' ? vestIcon(it.t) : CLS_OF[it.s] === 'sum' || CLS_OF[it.s] === 'eng' || CLS_OF[it.s] === 'sha' || CLS_OF[it.s] === 'gam' || CLS_OF[it.s] === 'rune' || CLS_OF[it.s] === 'dream' || CLS_OF[it.s] === 'mag' || CLS_OF[it.s] === 'grav' ? newKindIcon(it.s, it.b, it.u) : charmIcon(it.b, it.u);
   // 성유물·성물 아이콘은 이미 완성된 그림(canvas)을 돌려줘요 — 사제 상점·가방이 여기서 죽었어요
   if (p && p.outline) { p.outline(OUT); return _keep(p.canvas()); }
   return _keep(p);
 }
 // 빈 칸 그림(흐릿한 실루엣)
-function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'staff' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag') ? newKindIcon(CLS === 'gam' ? 'deagle' : CLS === 'rune' ? 'runestaff' : CLS === 'dream' ? 'dreampillow' : CLS === 'mag' ? 'magwand' : CLS === 'sum' ? 'wand_r' : CLS === 'sha' ? 'ofudafan' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag') ? newKindIcon(CLS === 'gam' ? 'gamcoat' : CLS === 'rune' ? 'runerobe' : CLS === 'dream' ? 'dreamrobe' : CLS === 'mag' ? 'magcoat' : CLS === 'sum' ? 'srobe' : CLS === 'sha' ? 'sharobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
+function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'staff' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravorb' : CLS === 'gam' ? 'deagle' : CLS === 'rune' ? 'runestaff' : CLS === 'dream' ? 'dreampillow' : CLS === 'mag' ? 'magwand' : CLS === 'sum' ? 'wand_r' : CLS === 'sha' ? 'ofudafan' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravrobe' : CLS === 'gam' ? 'gamcoat' : CLS === 'rune' ? 'runerobe' : CLS === 'dream' ? 'dreamrobe' : CLS === 'mag' ? 'magcoat' : CLS === 'sum' ? 'srobe' : CLS === 'sha' ? 'sharobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
 function potIcon(k) {
   const key = 'pot-' + k; if (icCache[key]) return icCache[key];
   const P = k === 'hp' ? ['#ff5d6c', '#c8343f', '#ffb3bb'] : k === 'holy' ? ['#ffe08a', '#c8a040', '#fff6d0'] : ['#5aa9ff', '#2f6fc8', '#c8e6ff'];
@@ -22732,6 +22822,7 @@ function enhance(ref) {
 }
 function shop() {
   const s = G.save, sh = s.shop, L = Math.max(1, s.deepest);
+  if (s.cls === 'grav' && !sh.gravV) { sh.gravV = 1; if ((sh.items || []).some(it => IT.clsOf(it) && IT.clsOf(it) !== 'grav')) sh.restock = 1; }   // 🌌 그래비터 진열대를 중력 오브·은하수 로브로 한 번 새로 채워요
   if (sh.restock || !sh.items || (sh.cls || 'mage') !== s.cls) { sh.items = []; const ks = IT.slotsFor(); for (let i = 0; i < 5; i++) sh.items.push(IT.make(L + 1, IT.rollRar('shop'), i === 3 ? IT.slotsFor()[0] : ks[i % 3])); sh.restock = 0; sh.cls = s.cls; }
   return sh;
 }
