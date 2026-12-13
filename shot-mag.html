@@ -44853,7 +44853,7 @@ function openMenu() {
 }
 // ---------- 🗺️ 전직 길잡이: 각 직업 1·2·3차 루트를 게임 안에서 한눈에 ----------
 // 레벨·장소·스승·조건은 전직 코드(JOBS·JOB2·JOB3·PRI_RANK)와 맞춰 둬요.
-const GUIDE_ORDER = ['mage', 'war', 'bow', 'rogue', 'pri', 'rune', 'dream'];
+const GUIDE_ORDER = ['mage', 'war', 'bow', 'rogue', 'pri', 'rune', 'dream', 'mag'];
 const GUIDE = {
   mage: { n: '마법사', ic: '🪄', c: '#b98cff', steps: [
     { r: '1차', lv: 10, at: '시작 마을 · 중앙 광장', who: '스승 루멘', cond: '레벨 10 · 무료',
@@ -44912,6 +44912,14 @@ const GUIDE = {
       wp: '구름 베개', list: '🌙 멜로디 드리머 · 👁️ 나이트메어 드리머 · 🌀 루시드 드리머' },
     { r: '3차', lv: 50, at: '성도 아스텔리아 · 몽결 전당', who: '달빛 직조공 루나', cond: '레벨 50 + 지하 40층 보스 처치(하늘정원·평야는 10층) · 스승의 시련의 방',
       wp: '꿈지팡이', list: '🌜 문라이트 위버 · 🌑 어비스 드리머 · 🌀 드림 워커' }
+  ] },
+  mag: { n: '마술사', ic: '🎩', c: '#ff8fa8', steps: [
+    { r: '1차', lv: 10, at: '시작 마을 · 동쪽 무대', who: '무대의 트릭시', cond: '레벨 10 · 무료',
+      wp: '마술 지팡이 · 연미복', list: '🎩 마술사(1차는 한 길)' },
+    { r: '2차', lv: 30, at: '별빛 항구 · 동쪽 무대', who: '무대의 트릭시', cond: '레벨 30 · 1차 전직 완료 · 지하 20층 보스 처치(하늘정원·평야는 5층) · 스승의 시련의 방',
+      wp: '마술 지팡이', list: '🃏 카드마술사 · 🪞 환영마술사 · 🔓 탈출마술사' },
+    { r: '3차', lv: 50, at: '성도 아스텔리아 · 마술 극장', who: '대마술사 트릭시', cond: '레벨 50 + 지하 40층 보스 처치(하늘정원·평야는 10층) · 스승의 시련의 방',
+      wp: '무대 지팡이', list: '🃏 덱 마스터 · 🪞 거울 대가 · 🔓 탈출왕' }
   ] }
 };
 // 지금 어디까지 왔는지: 0 = 아직 1차 전, 1·2·3 = 그 단계 완료
@@ -45761,12 +45769,12 @@ function newCharForm() {
   const A = store.acct(), tb = $('#tBody'), old = store.old(); if (old && !oldName) oldName = old.name;
   tb.innerHTML = `${A.chars.length ? '<button class="btn sm back" id="tBack">← 캐릭터 목록</button>' : ''}${old && !A.chars.length ? '<div class="note">성장 규칙이 새로 바뀌어서 처음부터 시작해요. 이름은 그대로 가져왔어요.</div>' : ''}
   ${saveBadgeHTML()}<label class="lab">⚡ 빠른 캐릭터 프리셋</label><div class="tlop">${CHAR_PRESETS.map((p, i) => `<button class="btn sm" data-cpre="${i}">${p.n}</button>`).join('')}</div>
-  <label class="lab">1. 직업 고르기</label><div class="clsel">${['mage', 'war', 'pri', 'bow', 'rogue', 'sum', 'eng', 'sha', 'gam', 'rune', 'dream'].map(k => `<button class="clb${k === pickCls ? ' on' : ''}" data-cls="${k}"><span>${D.CLASSES[k].ic}</span><b>${D.CLASSES[k].n}</b><small>${D.CLASSES[k].d}</small></button>`).join('')}</div>
+  <label class="lab">1. 직업 고르기</label><div class="clsel">${['mage', 'war', 'pri', 'bow', 'rogue', 'sum', 'eng', 'sha', 'gam', 'rune', 'dream', 'mag'].map(k => `<button class="clb${k === pickCls ? ' on' : ''}" data-cls="${k}"><span>${D.CLASSES[k].ic}</span><b>${D.CLASSES[k].n}</b><small>${D.CLASSES[k].d}</small></button>`).join('')}</div>
   <label class="lab">2. 종족 고르기 <span class="muted">· ${D.CLASSES[pickCls].n}일 때의 종족 특성이 보여요</span></label><div class="picks">${D.CHAR_ORDER.map(id => `<button class="pc${id === pick ? ' on' : ''}" data-c="${id}"><img src="${face(id, 0, undefined, GM.lookForClass(pickCls))}" alt=""><b>${D.CHARS[id].n}</b></button>`).join('')}</div>
   <div class="gsel" id="gSel"></div><div class="cinfo" id="cInfo"></div>
   <label class="lab">이름</label><input id="tName" maxlength="8" placeholder="${esc(D.CHARS[pick].dn)}" value="${esc(oldName)}" autocomplete="off">
   <button class="btn pri big" id="tStart">✨ 모험 시작</button><button class="btn sm" id="tBackup">💾 저장 백업/복구</button><button class="btn sm" id="tQR2">📱 QR 초대</button>${A.gold ? `<div class="muted" style="font-size:12px;text-align:center">🪙 ${A.gold}골드는 새 캐릭터도 함께 써요</div>` : ''}`;
-  const info = () => { const c = D.CHARS[pick]; $('#cInfo').innerHTML = `<div class="ct"><b>${c.n}</b><span>${c.t}</span></div><p>${c.d}</p><div class="perk">★ ${pickCls === 'war' ? D.WAR_PERK[pick].perk : pickCls === 'pri' ? D.PRI_PERK[pick].perk : pickCls === 'bow' ? D.BOW_PERK[pick].perk : pickCls === 'rogue' ? D.ROGUE_PERK[pick].perk : pickCls === 'gam' ? D.GAM_PERK[pick].perk : pickCls === 'rune' ? D.RUN_PERK[pick].perk : pickCls === 'dream' ? D.DRM_PERK[pick].perk : c.perk}</div><div class="vars">${CH.colorsOf(pick).map((col, i) => `<button class="rb${i === pickV ? ' on' : ''}" data-v="${i}" style="--c:${col}" aria-label="${c.colors[i]}"><span>${c.colors[i]}</span></button>`).join('')}</div>`; $('#tName').placeholder = c.dn; $('#gSel').innerHTML = `<span>성별</span>${[['f', '여자'], ['m', '남자']].map(([g, n]) => `<button class="gb${g === pickG ? ' on' : ''}" data-g="${g}">${n}</button>`).join('')}`; };
+  const info = () => { const c = D.CHARS[pick]; $('#cInfo').innerHTML = `<div class="ct"><b>${c.n}</b><span>${c.t}</span></div><p>${c.d}</p><div class="perk">★ ${pickCls === 'war' ? D.WAR_PERK[pick].perk : pickCls === 'pri' ? D.PRI_PERK[pick].perk : pickCls === 'bow' ? D.BOW_PERK[pick].perk : pickCls === 'rogue' ? D.ROGUE_PERK[pick].perk : pickCls === 'gam' ? D.GAM_PERK[pick].perk : pickCls === 'rune' ? D.RUN_PERK[pick].perk : pickCls === 'dream' ? D.DRM_PERK[pick].perk : pickCls === 'mag' ? D.MAG_PERK[pick].perk : c.perk}</div><div class="vars">${CH.colorsOf(pick).map((col, i) => `<button class="rb${i === pickV ? ' on' : ''}" data-v="${i}" style="--c:${col}" aria-label="${c.colors[i]}"><span>${c.colors[i]}</span></button>`).join('')}</div>`; $('#tName').placeholder = c.dn; $('#gSel').innerHTML = `<span>성별</span>${[['f', '여자'], ['m', '남자']].map(([g, n]) => `<button class="gb${g === pickG ? ' on' : ''}" data-g="${g}">${n}</button>`).join('')}`; };
   info();
   tb.oninput = () => { createTouched = true; };   // 이름을 칠기 시작하면 사용자가 만드는 중 → 절대 다시 그리지 않아요
   tb.onclick = e => {
