@@ -15569,7 +15569,7 @@ function j4Tick(n, dt) {
     if (!n.hit && n.t >= n.life - 0.45) {
       n.hit = 1;
       bigBoom(n.x, n.y, n.rad * 1.05, n.dmg * 2.4, 'phys', '#ff9ac8', 'sakurablizzard', n.rec, { kb: 80, shake: 11 });
-      for (let i = 0; i < 12; i++) { const a = i * 0.524; G.rings.push({ x: n.x + Math.cos(a) * n.rad * 0.5, y: n.y + Math.sin(a) * n.rad * 0.3, t: -i * 0.02, life: 0.55, rad: n.rad * 0.4, col: i % 2 ? '#fff2f8' : '#ff9ac8' }); }
+      for (let i = 0; i < 14; i++) { const a = i * 0.449; fxBlossom(n.x + Math.cos(a) * n.rad * 0.55, n.y + Math.sin(a) * n.rad * 0.34 - 10, 4.4 + (i % 3), i % 2 ? '#fff2f8' : '#ff9ac8', a); }
       word(n.x, n.y - 62, '만개!', '#ff9ac8');
     }
     return;
@@ -22958,11 +22958,14 @@ NC.phantomstep = (e, rec) => {
 NC.heavendance = (e, rec) => {
   const s = SK.heavendance, p = G.p, n = s.cnt[e.l], R = Math.round(s.rad[e.l] * 1.2), { b } = _aim(200);
   const HOLD = 1.7;
+  fxNebula(p.x, p.y - 10, R * 0.42, '#ffb3d9', 20);
+  for (let i = 0; i < 7; i++) { const a = i * 0.9; fxBlossom(p.x + Math.cos(a) * 30, p.y - 16 + Math.sin(a) * 20, 3.6, i % 2 ? '#ffb3d9' : '#fff6d0', a); }
+  word(p.x, p.y - 46, '천화난무!', '#ffb3d9');
   ultFx('heavendance', '#ffb3d9'); artSpawn('heavendance', { x: p.x, y: p.y, a: b, len: R });
   // 천화난무: 1.7초 동안 꽃잎 소용돌이가 돌며 여러 번 베고, 끝나면 꽃잎이 터져요
   G.ents.push({ k: 'dancespin', x: p.x, y: p.y, t: 0, life: HOLD, hits: 14, i: 0, tick: 0, b, R, ramp: 1, dmg: s.dmg[e.l] * e.dm * 0.44, rec, src: 'heavendance', col: '#ffb3d9', petal: 1, ult: 1 });
   _warnQ(p.x, p.y, R, HOLD, s.dmg[e.l] * e.dm * 1.4, '#ffb3d9', rec, h => {
-    bigBoom(h.x, h.y, h.r, s.dmg[e.l] * e.dm, 'phys', '#ffb3d9', 'heavendance', rec, { kb: 90, shake: 9 });
+    danceBoom(h.x, h.y, h.r, s.dmg[e.l] * e.dm, rec, '#ffb3d9', { kb: 90, shake: 7, src: 'heavendance' });
     for (let k = 0; k < 30; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * h.r; G.fx.push({ pet: 1, x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.6, z: 4, vx: Math.cos(a) * 60, vy: Math.sin(a) * 30, vz: 80 + rnd() * 60, col: k % 3 ? '#ffb3d9' : '#fff6d0', rot: rnd() * 6.28, spin: 10, sz: 2.2, t: 0, life: 0.6, g: 1 }); }
     for (let k = 0; k < 22; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * h.r; G.fx.push({ petal: 1, x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.6, z: 4, vx: Math.cos(a) * 55, vy: Math.sin(a) * 28, vz: 70 + rnd() * 50, col: k % 3 ? '#ffb3d9' : '#fff0f6', t: 0, life: 0.7 + rnd() * 0.3, g: 1, sz: k % 3 ? 1.8 : 2.4 }); }
     sfx('boom');
@@ -22972,6 +22975,17 @@ NC.heavendance = (e, rec) => {
   fxNebula(p.x, p.y - 10, R * 0.5, '#ffb3d9', 18);
 };
 
+// 무희 전용 폭발: 타원 링·화면 섬광 없이 5엽 만개와 꽃잎으로만 터져요
+function danceBoom(x, y, rad, dmg, rec, col, o) {
+  o = o || {};
+  for (const m of G.mons) if (!m.dead && Math.hypot(m.x - x, m.y - y) < rad + m.r) { credit(rec); hurt(m, dmg, { el: 'phys', src: o.src || 'dance', kx: m.x - x, ky: m.y - y, kb: o.kb || 60, stun: o.stun || 0, critPlus: o.critPlus }); }
+  const n = Math.min(26, 8 + Math.round(rad / 7));
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * rad; fxBlossom(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.62, 2.4 + rnd() * 2.6, i % 3 ? (col || '#ffb3d9') : '#fff2f8', rnd() * 6.28); }
+  fxPetals(x, y - 8, Math.min(18, 8 + Math.round(rad / 10)), 120, 72, col || '#ffb3d9');
+  fxNebula(x, y - 8, rad * 0.5, col || '#ffb3d9', 12);
+  G.shake = Math.max(G.shake || 0, o.shake || 5);
+  sfx(o.sfx || 'boom');
+}
 // ── 무희 V2 ULTRA 시전 연출 ──
 NC.bladedrift = (e, rec) => {
   const s = SK.bladedrift, p = G.p, { ax, ay } = _aim(140), n = s.cnt[e.l], perfect = p.danceQ === 'perfect';
