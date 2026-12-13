@@ -47188,10 +47188,14 @@ function toTitle() {
     if (b.id === 'tSlot') {
       const chk = store.slotCheck();
       if (!chk.ok) { toast(`골드가 부족해요 — 칸 하나에 ${comma(chk.price)}골드 (지금 ${comma(chk.gold)})`); AU.sfx('ui'); return; }
-      if (!confirm(`캐릭터 칸을 ${chk.slots + 1}칸으로 늘릴까요?\n${comma(chk.price)}골드를 써요.`)) return;
-      const r = store.buySlot();
-      if (r.ok) { toast(`🔓 캐릭터 칸 ${r.slots}칸! (${comma(r.price)}골드)`); AU.sfx('coin'); toTitle(); }
-      else toast(r.why || '칸을 늘리지 못했어요');
+      // 미니앱 화면에는 confirm() 창이 없어서(항상 '아니오') 게임 안 대화창으로 물어봐요
+      dlg({ who: '🔓 캐릭터 칸', text: `캐릭터 칸을 <b>${chk.slots + 1}칸</b>으로 늘릴까요?<br><span class="muted">${comma(chk.price)}골드를 써요 · 지금 ${comma(chk.gold)}골드</span>`,
+        btns: [{ t: `늘리기 (${comma(chk.price)}골드)`, cb: () => {
+          const r = store.buySlot();
+          if (r.ok) { toast(`🔓 캐릭터 칸 ${r.slots}칸! (${comma(r.price)}골드)`); AU.sfx('coin'); toTitle(); }
+          else toast(r.why || '칸을 늘리지 못했어요');
+        } }, { t: '취소' }] });
+      AU.sfx('ui');
       return;
     }
     if (b.id === 'tQR') { openInvite(); return; }
