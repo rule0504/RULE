@@ -36567,19 +36567,29 @@ function drmCrescent(X, Y, R, rot, col, a) {
 // 꿈 마법진 바닥: 세 겹 고리 + 눈금 + 초승달 세 개 + 별가루
 function drmBase(X, Y, R, t, fade, col, ry) {
   const b = ry == null ? 0.56 : ry;
-  FXQ.glow(X, Y - R * 0.16, R * 0.9, col, fade * 0.13);
-  FXQ.ring(X, Y, R, R * b, col, 2.6, fade * 0.95);
-  FXQ.ring(X, Y, R * 0.995, R * b * 0.995, '#ffffff', 1.1, fade * 0.75);
-  FXQ.ring(X, Y, R * 0.9, R * b * 0.9, col, 1.7, fade * 0.65);
-  FXQ.ring(X, Y, R * 0.58, R * b * 0.58, '#ffffff', 1.3, fade * 0.55);
-  FXQ.ring(X, Y, R * 0.34, R * b * 0.34, col, 1.0, fade * 0.45);
-  FXQ.ticks(X, Y, R * 0.94, R * b * 0.94, 24, t * 0.3, 3.6, '#ffffff', fade * 0.7, 1.1);
-  FXQ.ticks(X, Y, R * 0.72, R * b * 0.72, 12, -t * 0.22, 2.2, col, fade * 0.55, 0.8);
+  const LT = FXQ.lt(col, 0.3), HOT = FXQ.lt(col, 0.62);
+  FXQ.glow(X, Y - R * 0.16, R * 1.0, col, fade * 0.22);
+  FXQ.ring(X, Y, R, R * b, col, 3.2, fade);
+  FXQ.ring(X, Y, R * 0.995, R * b * 0.995, LT, 1.6, fade * 0.9);
+  FXQ.ring(X, Y, R * 0.97, R * b * 0.97, '#ffffff', 0.8, fade * 0.6);
+  FXQ.ring(X, Y, R * 0.9, R * b * 0.9, LT, 2.0, fade * 0.8);
+  FXQ.ring(X, Y, R * 0.78, R * b * 0.78, HOT, 0.9, fade * 0.55);
+  FXQ.ring(X, Y, R * 0.58, R * b * 0.58, '#ffffff', 1.5, fade * 0.7);
+  FXQ.ring(X, Y, R * 0.34, R * b * 0.34, LT, 1.2, fade * 0.6);
+  FXQ.ticks(X, Y, R * 0.94, R * b * 0.94, 24, t * 0.3, 4.4, '#ffffff', fade * 0.85, 1.3);
+  FXQ.ticks(X, Y, R * 0.72, R * b * 0.72, 12, -t * 0.22, 2.6, HOT, fade * 0.7, 0.9);
+  // 성광 살: 중심에서 가장자리로 뻗는 가는 광선
+  for (let i = 0; i < 8; i++) {
+    const a3 = i * 0.785 + t * 0.18;
+    ctx.globalAlpha = fade * (i % 2 ? 0.22 : 0.34); ctx.strokeStyle = i % 2 ? LT : '#ffffff'; ctx.lineWidth = i % 2 ? 0.9 : 1.4;
+    ctx.beginPath(); ctx.moveTo(X + Math.cos(a3) * R * 0.42, Y + Math.sin(a3) * R * b * 0.42);
+    ctx.lineTo(X + Math.cos(a3) * R * 0.96, Y + Math.sin(a3) * R * b * 0.96); ctx.stroke();
+  }
   const rot = t * 0.55;
   for (let i = 0; i < 3; i++) {
     const a2 = rot + i * 2.094, mx = X + Math.cos(a2) * R * 0.95, my = Y + Math.sin(a2) * R * b * 0.95;
-    FXQ.crescent(mx, my, Math.max(3.2, R * 0.1), 0.95, Math.max(1.6, R * 0.035),
-      [['#ffefb0', fade * 0.45, 2.2, 1.5], ['#fff6d0', fade * 0.95, 0, 1], ['#ffffff', fade, 0, 0.42]],
+    FXQ.crescent(mx, my, Math.max(4.0, R * 0.13), 1.0, Math.max(2.2, R * 0.05),
+      [['#ffe9a8', fade * 0.4, 3.0, 1.7], ['#ffefb0', fade * 0.7, 1.2, 1.25], ['#fff6d0', fade, 0, 1], ['#ffffff', fade, 0, 0.4]],
       { rot: a2 + 1.5708, flat: 0.92 });
   }
   for (let i = 0; i < 22; i++) {
