@@ -12557,11 +12557,12 @@ const wMode = () => !isTrick() ? 'blade' : (G.save && G.save.wm === 'rapier') ? 
 // 무희 계열(칼춤꾼·섀도우댄서·환영무희) — 기본기마다 벚꽃 꽃잎이 흩날려요
 const DANCE_JOBS = { dancer: 1, shadowdancer: 1, illusion: 1 };
 const isDancer = () => { const s = G.save; return !!(s && s.cls === 'rogue' && (DANCE_JOBS[s.job] || DANCE_JOBS[s.job2] || DANCE_JOBS[s.job3])); };
-function petalBurst(x, y, n, spd, lift) {
+function petalBurst(x, y, n, spd, lift, col) {
   n = Math.max(1, Math.round(n));
+  const c1 = col || '#ffb3d9';
   for (let i = 0; i < n; i++) {
     const a = rnd() * 6.283, v = (0.35 + rnd() * 0.65) * (spd || 60);
-    G.fx.push({ petal: 1, x, y, z: 4 + rnd() * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: (lift == null ? 34 : lift) * (0.6 + rnd() * 0.8), col: i % 3 ? '#ffb3d9' : '#fff0f6', t: 0, life: 0.55 + rnd() * 0.35, g: 1, sz: i % 3 ? 1.6 : 2.1 });
+    G.fx.push({ petal: 1, x, y, z: 4 + rnd() * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: (lift == null ? 34 : lift) * (0.6 + rnd() * 0.8), col: i % 3 ? c1 : '#fff0f6', t: 0, life: 0.55 + rnd() * 0.35, g: 1, sz: i % 3 ? 1.6 : 2.1 });
   }
 }
 
@@ -12716,7 +12717,7 @@ function danceChor(c) {
     for (let i = 0; i < n; i++) {
       const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 96;
       const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.62;
-      _warn(x, y, 26, 0.16 + i * 0.09, base * 0.8, col, null, h => {
+      _warnQ(x, y, 26, 0.16 + i * 0.09, base * 0.8, col, null, h => {
         for (let k = 0; k < 4; k++) { const aa = k * 1.5708 + rnd(); thrustFx(h.x, h.y, Math.cos(aa), Math.sin(aa), 30, 2.0, k % 2 ? col : '#ffffff', 0); }
         j4Wave(h.x, h.y, 30, base * 0.8, null, { el: 'phys', kb: 30, col: col });
         fxBlossom(h.x, h.y - 8, 3.6, i % 2 ? '#ffd166' : col, rnd() * 6.28);
@@ -14372,7 +14373,7 @@ const ROG_CAST = {
     const dmg = s.dmg[e.l] * e.dm * (second ? 1.3 : 1) * (amb ? 1.6 : 1) * (dj ? dj.mul : 1);
     thrustFx(p.x, p.y, ax, ay, reach, (second || amb) ? 1.4 : 1.1, amb ? '#e2c8ff' : '#efe8ff', second || amb, undefined, 1);
       const hits = meleeArc(p.x, p.y - 2, ax, ay, reach, half, dmg, { src: 'stab', rec, kb: second ? 40 : 20, critPlus: amb ? 1 : 0.03 });
-    if (isDancer()) petalBurst(p.x + ax * reach * 0.55, p.y - 8 + ay * reach * 0.4, second ? 6 : 4, 70, 30);   // 무희: 베는 자리에 벚꽃 꽃잎
+    if (isDancer()) petalBurst(p.x + ax * reach * 0.55, p.y - 8 + ay * reach * 0.4, second ? 6 : 4, 70, 30, danceTierCol());   // 무희: 베는 자리에 계급 빛 벚꽃 꽃잎
     if (hits && !G.curOw) {
       cpAdd(second ? 2 : 1);
       if (amb) { let pc = 0; for (const m of G.mons) if (!m.dead && Math.hypot(m.x - p.x, m.y - p.y) < reach + m.r) { poison(m, Math.max(1, Math.round(dmg * 0.1)) * 2, 6); pc++; } word(p.x, p.y - 30, pc ? '암습! 독 2배' : '암습!', '#e2c8ff'); }
@@ -18816,12 +18817,15 @@ function updEnts(dt) {
         const bx = n.x + Math.cos(a) * rr * 0.6, by = n.y - 8 + Math.sin(a) * rr * 0.4;
         G.beams.push({ k: 'fslash', col: n.col, neg: 1, core: 1, x0: n.x, y0: n.y - 10, x1: n.x + Math.cos(a) * rr, y1: n.y - 10 + Math.sin(a) * rr, t: 0, life: 0.2, w: n.ult ? 3.4 : 2.6, cur: n.ult ? 7 : 5, al: 1 });
         G.beams.push({ k: 'fslash', col: n.col, neg: 1, core: 1, x0: n.x, y0: n.y - 8, x1: n.x - Math.cos(a) * rr, y1: n.y - 8 - Math.sin(a) * rr, t: 0.02, life: 0.18, w: n.ult ? 3.0 : 2.2, cur: n.ult ? 6 : 4, al: 0.9 });
-        G.rings.push({ x: n.x, y: n.y - 2, t: 0, life: 0.24, rad: rr * 0.92, col: n.col });   // 분홍 검기 링
+        if (n.petal) {   // 무희 회전: 타원 틀 대신 꽃잎이 맺히고 만개가 터져요
+          fxBlossom(n.x + Math.cos(a) * rr * 0.7, n.y - 10 + Math.sin(a) * rr * 0.5, 3.2, n.col, a);
+          fxPetals(n.x, n.y - 8, 2, 54, 30, n.col);
+        } else G.rings.push({ x: n.x, y: n.y - 2, t: 0, life: 0.24, rad: rr * 0.92, col: n.col });
         // 360도 전체 타격: 부채각 9(제한 없음) → 주변 모든 적을 한꺼번에 베어요
         meleeArc(n.x, n.y - 2, Math.cos(a), Math.sin(a), rr, 9, n.dmg, { src: n.src, rec: n.rec, kb: n.i === n.hits ? (n.ult ? 60 : 45) : 8, col: n.col, critPlus: n.ult ? 0.15 : 0.1, stop: 0.006 });
-        if (n.petal) petalBurst(bx, by, n.ult ? 5 : 3, 65, n.ult ? 55 : 40);
+        if (n.petal) petalBurst(bx, by, n.ult ? 5 : 3, 65, n.ult ? 55 : 40, n.col);
       }
-      if (n.t + dt >= n.life && !n.done) { n.done = 1; if (n.petal) petalBurst(n.x, n.y - 8, n.ult ? 16 : 6, 90, 60); }
+      if (n.t + dt >= n.life && !n.done) { n.done = 1; if (n.petal) { petalBurst(n.x, n.y - 8, n.ult ? 16 : 6, 90, 60, n.col); for (let b2 = 0; b2 < (n.ult ? 4 : 2); b2++) fxBlossom(n.x + (rnd() - 0.5) * 30, n.y - 14 - rnd() * 16, n.ult ? 4.4 : 3, n.col, rnd() * 6.28); } }
     } else if (n.k === 'whirl2') {
       if (n.t >= 0.18 && !n.hit) { n.hit = 1; swing(p.x, p.y, -1, 0, n.r, 3.2, 1, '#e8d0a0'); meleeArc(p.x, p.y - 2, 1, 0, n.r, 9, n.dmg, { src: 'whirl', rec: n.rec, kb: 55, big: 1 }); }
     } else if (n.k === 'rapid') {
@@ -22598,6 +22602,8 @@ function _shot(o) {
 }
 function _ring(x, y, rad, col, life) { if (G.rings.length < 55) G.rings.push({ x, y, t: 0, life: life || 0.3, rad, col }); }
 function _warn(x, y, r, warn, dmg, col, rec, fx, o) { hz(Object.assign({ shape: 'circle', x, y, r, warn, dmg, col, rec, fx, ally: 1 }, o || {})); }
+// 무희처럼 '타원 틀' 없이 꽃잎으로만 예고하는 기술용
+function _warnQ(x, y, r, warn, dmg, col, rec, fx, o) { return _warn(x, y, r, warn, dmg, col, rec, fx, Object.assign({ quiet: 1 }, o || {})); }
 function _nearest(x, y, r) { let b = null, bd = r * r; for (const m of G.mons) { if (!foeOk(m)) continue; const d2 = (m.x - x) ** 2 + (m.y - y) ** 2; if (d2 < bd) { bd = d2; b = m; } } return b; }
 
 // ── 양손 궁수 ──
@@ -22937,7 +22943,7 @@ NC.heavendance = (e, rec) => {
   ultFx('heavendance', '#ffb3d9'); artSpawn('heavendance', { x: p.x, y: p.y, a: b, len: R });
   // 천화난무: 1.7초 동안 꽃잎 소용돌이가 돌며 여러 번 베고, 끝나면 꽃잎이 터져요
   G.ents.push({ k: 'dancespin', x: p.x, y: p.y, t: 0, life: HOLD, hits: 14, i: 0, tick: 0, b, R, ramp: 1, dmg: s.dmg[e.l] * e.dm * 0.44, rec, src: 'heavendance', col: '#ffb3d9', petal: 1, ult: 1 });
-  _warn(p.x, p.y, R, HOLD, s.dmg[e.l] * e.dm * 1.4, '#ffb3d9', rec, h => {
+  _warnQ(p.x, p.y, R, HOLD, s.dmg[e.l] * e.dm * 1.4, '#ffb3d9', rec, h => {
     bigBoom(h.x, h.y, h.r, s.dmg[e.l] * e.dm, 'phys', '#ffb3d9', 'heavendance', rec, { kb: 90, shake: 9 });
     for (let k = 0; k < 30; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * h.r; G.fx.push({ pet: 1, x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.6, z: 4, vx: Math.cos(a) * 60, vy: Math.sin(a) * 30, vz: 80 + rnd() * 60, col: k % 3 ? '#ffb3d9' : '#fff6d0', rot: rnd() * 6.28, spin: 10, sz: 2.2, t: 0, life: 0.6, g: 1 }); }
     for (let k = 0; k < 22; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * h.r; G.fx.push({ petal: 1, x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * 0.6, z: 4, vx: Math.cos(a) * 55, vy: Math.sin(a) * 28, vz: 70 + rnd() * 50, col: k % 3 ? '#ffb3d9' : '#fff0f6', t: 0, life: 0.7 + rnd() * 0.3, g: 1, sz: k % 3 ? 1.8 : 2.4 }); }
@@ -23005,7 +23011,7 @@ NC.shadecouple = (e, rec) => {
   // 반 박자(0.23초) 늦게 그림자 짝이 같은 춤을 70% 위력으로 따라 춰요
   const sx = p.x + ax * 18, sy = p.y + ay * 14;
   fxNebula(sx, sy, 26, '#8a5ad8', 8);
-  _warn(sx, sy, 30, 0.23, 0, '#8a5ad8', null, h => {
+  _warnQ(sx, sy, 30, 0.23, 0, '#8a5ad8', null, h => {
     for (let i = 0; i < 3; i++) { const a = b + (i - 1) * 0.34;
       G.beams.push({ k: 'fslash', col: '#8a5ad8', neg: 1, core: 1, x0: h.x, y0: h.y - 10, x1: h.x + Math.cos(a) * 66, y1: h.y - 10 + Math.sin(a) * 66, t: i * 0.03, life: 0.22, w: 2.4, cur: 5, al: 1 }); }
     meleeArc(h.x, h.y - 2, Math.cos(b), Math.sin(b), 66, 0.88, dmg * (s.follow[e.l] / 100), { src: 'shadecouple', rec, kb: 26, col: '#8a5ad8', critPlus: 0.15, big: 1 });
@@ -23079,7 +23085,7 @@ NC.moonwaltz = (e, rec) => {
   // 달그림자 왈츠: 황금 달 3개가 돌며 계속 베어요
   const n = 6;
   for (let i = 0; i < n; i++) {
-    _warn(tg.x, tg.y - 4, 22, 0.2 + i * (hold / n), dmg * 0.34, '#ffd166', rec, h => {
+    _warnQ(tg.x, tg.y - 4, 22, 0.2 + i * (hold / n), dmg * 0.34, '#ffd166', rec, h => {
       for (const m of G.mons) { if (m.dead || Math.hypot(m.x - h.x, m.y - h.y) > 46 + m.r) continue; credit(rec); hurt(m, dmg * 0.34, { el: 'phys', src: 'moonwaltz', kx: 0, ky: -1, kb: 4, col: '#ffd166' }); }
       G.fx.push({ bloom: 1, x: h.x + (rnd() - 0.5) * 30, y: h.y - 12, z: 12, vx: 0, vy: 0, vz: 0, col: i % 2 ? '#ffd166' : '#fff2d0', rot: rnd() * 6.28, sz: 2.8, t: 0, life: 0.45 });
       fxPetals(h.x, h.y - 8, 3, 66, 40, '#ffd166');
@@ -23097,7 +23103,7 @@ NC.heavenbloom = (e, rec) => {
   const dmg = s.dmg[e.l] * e.dm;
   ultFx('heavenbloom', '#ffd166');
   for (let L = 0; L < layers; L++) {
-    _warn(sp.x, sp.y, R * (0.5 + L * 0.12) * grow, 0.3 + L * 0.16, dmg, '#ffd166', rec, hh => {
+    _warnQ(sp.x, sp.y, R * (0.5 + L * 0.12) * grow, 0.3 + L * 0.16, dmg, '#ffd166', rec, hh => {
       j4Wave(hh.x, hh.y, hh.r, dmg, rec, { el: 'phys', kb: 40 + L * 10, col: L % 2 ? '#ffb3d9' : '#ffd166' });
       const cnt = 10 + L * 2;
       for (let i = 0; i < cnt; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * hh.r * 0.9;
@@ -39278,6 +39284,7 @@ function drawHz(h, t) {
   ctx.globalAlpha = 1;
   if (h.shape === 'circle') { ell(h.x, h.y, h.r, h.r * 0.72, fill, col, 1); if (!done) ell(h.x, h.y, h.r * k, h.r * 0.72 * k, null, col, 0.5); }
   else if (h.shape === 'line') { const a = Math.atan2(h.y2 - h.y, h.x2 - h.x), L = Math.hypot(h.x2 - h.x, h.y2 - h.y); ctx.save(); ctx.translate(q(h.x - camX), q(h.y - camY)); ctx.rotate(a); ctx.fillStyle = fill; ctx.fillRect(0, -h.w, L, h.w * 2); ctx.fillStyle = col; ctx.fillRect(0, -h.w, L * (done ? 1 : k), 0.5); ctx.fillRect(0, h.w - 0.5, L * (done ? 1 : k), 0.5); ctx.restore(); }
+  else if (h.quiet) return;   // 무희·연출형 기술: 타원 예고 없이 꽃잎으로만 알려요
   else if (h.shape === 'arc') { ctx.beginPath(); ctx.moveTo(q(h.x - camX), q(h.y - camY)); ctx.ellipse(q(h.x - camX), q(h.y - camY), h.r, h.r * 0.75, 0, h.a - h.span, h.a + h.span); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 0.5; ctx.stroke(); }
 }
 // 반응 글씨(갈무리 글꼴, 고운 픽셀)
