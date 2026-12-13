@@ -24343,7 +24343,7 @@ function magFinaleOn() {
 function magFinaleRelease(id) {
   const p = G.p; if (!p || p.fin <= 0) return;
   p.fin = 0; p.finT = 0; p.appl = 0;
-  const R = 152, dmg = Math.round((130 + (G.save.lvl || 1) * 8) * (1 + (info().applUp || 0) * 0.5) * (1 + (magPas('destiny', 'dmgUp') || 0)));
+  const R = 138, dmg = Math.round((130 + (G.save.lvl || 1) * 8) * (1 + (info().applUp || 0) * 0.5) * (1 + (magPas('destiny', 'dmgUp') || 0)));
   magFx('finaleblast', p.x, p.y, { rad: R, life: 1.1, col: '#ffd166' });
   let n = 0;
   for (const m of G.mons) { if (m.dead || m.pv) continue; if (Math.hypot(m.x - p.x, m.y - p.y) > R + m.r) continue; hurt(m, dmg, { el: '마술', src: 'finale', col: '#ffd166', kb: 110 }); n++; }
@@ -38059,6 +38059,22 @@ function drmButterfly(X, Y, s, t, fade, col) {
 }
 // ---------- 🎩 마술사 연출(그리기) ----------
 // 무대 네온 성운 안개 + 별가루 위에, 스킬마다 다른 고유 조형을 그려요(똑같은 타원 틀은 쓰지 않아요).
+// 무대 글로우: 어둡게 깔리는 타원 대신, 가운데가 밝고 가장자리로 사라지는 빛
+function magRGBA(h, a) { const v = parseInt(String(h).slice(1), 16); return 'rgba(' + ((v >> 16) & 255) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + a + ')'; }
+function magGlow(X, Y, R, fade, col, squash) {
+  const rx = Math.max(8, R), ry = rx * (squash == null ? 0.5 : squash);
+  const g = ctx.createRadialGradient(X, Y, 0, X, Y, rx);
+  g.addColorStop(0, magRGBA(FXQ.lt(col, 0.7), 0.9 * fade));
+  g.addColorStop(0.3, magRGBA(col, 0.6 * fade));
+  g.addColorStop(0.62, magRGBA(col, 0.28 * fade));
+  g.addColorStop(1, magRGBA(col, 0));
+  ctx.save(); ctx.translate(X, Y); ctx.scale(1, ry / rx);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 6.283); ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha = fade * 0.5; ctx.fillStyle = magRGBA('#ffffff', 0.5 * fade);
+  ctx.beginPath(); ctx.ellipse(X, Y, rx * 0.24, ry * 0.3, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 1;
+}
 function magCardShape(X, Y, w, h, rot, col, a, back) {
   ctx.save(); ctx.translate(X, Y); ctx.rotate(rot); ctx.globalAlpha = a;
   ctx.fillStyle = back ? '#dfe4f4' : '#fbf8ff'; ctx.fillRect(-w / 2, -h / 2, w, h);
@@ -38077,7 +38093,8 @@ function magDraw(n) {
   const RR = R * (0.72 + 0.28 * grow);
   ctx.save();
   // 바닥: 무대 안개 + 별가루 (타원 틀 없이)
-  if (!/^(dove|coin|smoke|shadow|swapout|swapin|cardsnap)$/.test(cid)) { drmNebula(X, Y, Math.min(150, RR * 0.9), t, fade * 0.9, col); drmDust(X, Y, Math.min(150, RR), t, fade, col, 22); }
+  if (!/^(dove|coin|smoke|shadow|swapout|swapin|cardsnap|hat)$/.test(cid)) { magGlow(X, Y, Math.min(165, RR * 1.05), fade, col); }
+  if (!/^(dove|coin|cardsnap)$/.test(cid)) drmDust(X, Y, Math.min(150, RR), t, fade, col, 20);
 
   if (cid === 'cardsnap') {            // 손끝에서 카드 5장이 부채처럼 펼쳐졌다 돌아요
     for (let i = 0; i < 5; i++) {
@@ -38159,7 +38176,7 @@ function magDraw(n) {
       const a2 = a0 - 0.4 + i * 0.135, l = RR * (1.15 + (i % 3) * 0.12);
       ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = i % 2 ? '#ffd166' : '#ffffff'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(a2) * l, Y + Math.sin(a2) * l * 0.7); ctx.stroke();
-      magCardShape(X + Math.cos(a2) * l * 0.92, Y + Math.sin(a2) * l * 0.7 * 0.92, 5, 7.4, a2 + 1.5708, i % 2 ? '#ff5f7d' : '#ffd166', fade, 0);
+      magCardShape(X + Math.cos(a2) * l * 0.92, Y + Math.sin(a2) * l * 0.7 * 0.92, 7, 10, a2 + 1.5708, i % 2 ? '#ff5f7d' : '#ffd166', fade, 0);
     }
     ctx.globalAlpha = fade * 0.9; ctx.fillStyle = '#ff5f7d'; ctx.beginPath(); ctx.arc(X, Y, 5, 0, 6.283); ctx.fill();
     ctx.globalAlpha = 1;
@@ -38169,7 +38186,7 @@ function magDraw(n) {
       const ph = Math.min(1, Math.max(0, (t - i * 0.06) / 0.22));
       if (ph <= 0) continue;
       const bx = X - 40 + i * 20, by = Y - 26 + Math.abs(i - 2) * 6 - ph * 4;
-      magCardShape(bx, by, 15 * ph, 22 * ph, (i - 2) * 0.12, i === 2 ? '#c8102e' : '#ffd166', fade * ph, 0);
+      magCardShape(bx, by, 17 * ph, 25 * ph, (i - 2) * 0.12, i === 2 ? '#c8102e' : '#ffd166', fade * ph, 0);
     }
     ctx.globalAlpha = fade * 0.55; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(X, Y + 6, RR * 1.05, RR * 0.34, 0, 0, 6.283); ctx.stroke();
@@ -38186,11 +38203,12 @@ function magDraw(n) {
     ctx.globalAlpha = 1;
   } else if (cid === 'storm') {         // 16장 카드 나선 허리케인
     for (let i = 0; i < 16; i++) {
-      const a2 = i * 0.3927 + t * 2.6, rr = RR * (0.35 + (i % 4) * 0.2);
-      magCardShape(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.55, 4.4, 6.4, a2 + 1.5708, i % 3 ? '#ff5f7d' : '#ffd166', fade * (0.55 + (i % 3) * 0.15), 0);
+      const a2 = i * 0.3927 + t * 2.2, rr = RR * (0.4 + (i % 4) * 0.26);
+      const lift = 10 + (i % 4) * 7 - t * 12;
+      magCardShape(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.55 - lift, 7.4, 10.6, a2 + 1.5708 + Math.sin(t * 4 + i) * 0.25, i % 3 ? '#ff5f7d' : '#ffd166', fade * (0.7 + (i % 3) * 0.12), 0);
     }
-    ctx.globalAlpha = fade * 0.35; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(X, Y, RR * 1.1, RR * 0.55, 0, 0, 6.283); ctx.stroke();
+    ctx.globalAlpha = fade * 0.3; ctx.strokeStyle = '#ffd8e2'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(X, Y, RR * 1.15, RR * 0.52, 0, 0, 6.283); ctx.stroke();
     ctx.globalAlpha = 1;
   } else if (cid === 'finaleon') {      // 골든 스포트라이트 점화
     ctx.globalAlpha = fade * 0.45; ctx.fillStyle = '#ffd166';
@@ -38200,10 +38218,10 @@ function magDraw(n) {
     ctx.globalAlpha = 1;
   } else if (cid === 'finaleblast') {   // 무대 대폭발
     const k = Math.min(1, t / 0.3);
-    ctx.globalAlpha = fade * (1 - k * 0.4); ctx.fillStyle = '#ffd166';
-    ctx.beginPath(); ctx.ellipse(X, Y - 4, RR * (0.4 + k * 1.15), RR * (0.2 + k * 0.6), 0, 0, 6.283); ctx.fill();
-    ctx.globalAlpha = fade * 0.85; ctx.fillStyle = '#fff6d0';
-    ctx.beginPath(); ctx.ellipse(X, Y - 4, RR * (0.2 + k * 0.5), RR * (0.1 + k * 0.26), 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = fade * (1 - k * 0.55) * 0.85; ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.ellipse(X, Y - 4, RR * (0.35 + k * 0.85), RR * (0.18 + k * 0.45), 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = fade * 0.7; ctx.fillStyle = '#fff6d0';
+    ctx.beginPath(); ctx.ellipse(X, Y - 4, RR * (0.18 + k * 0.4), RR * (0.09 + k * 0.22), 0, 0, 6.283); ctx.fill();
     for (let i = 0; i < 14; i++) {
       const a2 = i * 0.4488 + 0.3, rr = RR * (0.5 + k * 1.3);
       magCardShape(X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.55, 5, 7, a2 + t * 4, i % 3 ? '#ffd166' : '#ff5f7d', fade * (1 - k * 0.5), 0);
