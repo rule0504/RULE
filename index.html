@@ -23069,7 +23069,7 @@ const DRM_CAST = {
   },
   // 21. 꿈 조각 — 잠든 적당 +6%
   dreamshard: (e) => {
-    const p = G.p, s = SK.shard, at = drmAim(240, false);
+    const p = G.p, s = SK.dreamshard, at = drmAim(240, false);
     let sl = 0; for (const m of G.mons) if (!m.dead && (m.slp || 0) > 0) sl++;
     const mul = 1 + Math.min(s.cap[e.l], s.per[e.l] * sl);
     const rad = drmRad('dreamshard', s.rad[e.l]), dmg = e.d(s.dmg[e.l]) * mul;
@@ -23105,7 +23105,7 @@ const DRM_SKILL_IDS = Object.keys(DRM_CAST);
 for (const id of DRM_SKILL_IDS) NC[id] = (e, rec) => {
   const real = G.p;
   if (G.runGhost && G.runOx) G.p = { x: G.runOx.x, y: G.runOx.y, aimX: G.runOx.ax || 1, aimY: G.runOx.ay || 0, face: 1, mp: 1e6, dead: 0, doze: 0, dozeF: 0 };   // 남의 화면 재생: 그 사람 자리에서
-  try { DRM_CAST[id](e, rec); } catch (err) { } finally { G.p = real; }
+  try { DRM_CAST[id](e, rec); } catch (err) { if (typeof window !== 'undefined') (window.__castErrs = window.__castErrs || []).push(id + ': ' + err.message); } finally { G.p = real; }
   return true;
 };
 
@@ -23307,7 +23307,9 @@ function drmPlayerTick(dt) {
 function drmLucidPick() {
   const p = G.p; if (!p) return null;
   const d = D.DRMSK.lucid, L = Math.max(1, Math.min(5, lv('lucid') || 1)), dur = d.dur[L - 1];
-  dlg({ who: '💫 자각몽', text: '꿈이 꿈인 줄 아는 순간, 층의 규칙이 손에 들어옵니다.<br><span class="muted">' + dur + '초 동안 이 층의 규칙 하나를 골라요</span>', btns: [
+  const _dlg = (typeof window !== 'undefined' && window.__rpg && window.__rpg.dlg) || null;
+  if (!_dlg) return false;
+  _dlg({ who: '💫 자각몽', text: '꿈이 꿈인 줄 아는 순간, 층의 규칙이 손에 들어옵니다.<br><span class="muted">' + dur + '초 동안 이 층의 규칙 하나를 골라요</span>', btns: [
     { t: '🌓 적 크기 절반', pri: 1, cb: () => drmLucidOn('half', dur) },
     { t: '🪞 적 투사체 반사', cb: () => drmLucidOn('reflect', dur) },
     { t: '✨ 내 공격 모두 치명타', cb: () => drmLucidOn('crit', dur) },
@@ -44186,7 +44188,7 @@ setInterval(() => {
   if (!G.map || G.map.kind !== 'village' || panel) return;
   if (Date.now() - (GIFT.mailAt || 0) > 60000) gPull(0).then(() => { if (panel === 'gift') renderGift(); });
 }, 20000);
-window.__rpg = { openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
+window.__rpg = { dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
