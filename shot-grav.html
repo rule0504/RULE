@@ -3481,7 +3481,8 @@ function drawNum(ctx, str, x, y, col) {
 }
 function dataURL(c, scale) { const s = scale || 1, o = cv(c.width * s, c.height * s), x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL(); }
 
-return { OUT, ROBES, mage, teacher, mons, icons, tiles, dtiles, tiles2, dtiles2, props, drawNum, DIG, rng, cv, dataURL, Px, white };
+function resetSprites() { propS = null; monS = null; }
+ return { OUT, ROBES, mage, teacher, mons, icons, tiles, dtiles, tiles2, dtiles2, props, drawNum, DIG, rng, cv, dataURL, Px, white, resetSprites };
 })();
 
 </script>
@@ -26540,7 +26541,7 @@ function drawFrame(G, dt) {
   // 모바일에서 캔버스가 통째로 비는 경우(메모리 압박)를 스스로 낫게 해요 — 4초에 한 번 바닥 한 점을 확인.
   if (!G.paused && m.ground && t - (m.__gchk || 0) > 4) {
     m.__gchk = t;
-    try { const d2 = m.ground.getContext('2d').getImageData(2, 2, 1, 1).data; if (!d2[3]) { m.ground = W.renderGround(m, 0); m.ground2 = W.renderGround(m, 1); CH.clearCache(); try { PETSP.clearCache(); } catch (e2) {} } } catch (e) {}
+    try { const d2 = m.ground.getContext('2d').getImageData(2, 2, 1, 1).data; if (!d2[3]) { m.ground = W.renderGround(m, 0); m.ground2 = W.renderGround(m, 1); CH.clearCache(); try { PETSP.clearCache(); } catch (e2) {} try { SP.resetSprites(); } catch (e3) {} try { icQ.length = 0; for (const k3 in icCache) delete icCache[k3]; } catch (e4) {} } } catch (e) {}
   }
   ctx.fillStyle = (m.kind === 'village' && !m.temple) ? '#2f5a34' : '#0d0a14'; ctx.fillRect(0, 0, VW, VH);
   blitGround(m.kind === 'village' && m.ground2 && Math.floor(t * 1.6) % 2 ? m.ground2 : m.ground);
