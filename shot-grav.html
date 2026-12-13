@@ -5109,15 +5109,17 @@ function gravTier(w) { return w === 'horizon' || w === 'warpist' || w === 'voyag
 // 🌌 머리 위 특이점 고리 — 3차부터 두 겹 궤도가 함께 돈다
 function gravHalo(c, cx, hy, back, tier, ac) {
   const AC = ac || '#a89cff', GD = '#ffd166';
-  pixRing(c, cx, hy - 6.2, 8.4, 1.6, AC, 24);
-  set(c, cx - 8, hy - 6.2, AC); set(c, cx + 8, hy - 6.2, AC); set(c, cx, hy - 7.8, '#ffffff');
-  fillEll(c, cx, hy - 6.2, 2.6, 2.6, mat('#120c22'), { noHi: 1 });
-  set(c, cx - 1.2, hy - 6.8, AC); set(c, cx + 1.0, hy - 5.6, '#ffffff');
+  // 머리 위 작은 특이점 — 어두운 구 + 밝은 테두리 + 두 겹 궤도
+  fillEll(c, cx, hy - 7.6, 2.3, 2.3, mat('#0c0818'), { noHi: 1 });
+  pixRing(c, cx, hy - 7.6, 2.3, 2.3, AC, 12);
+  set(c, cx - 1, hy - 8.4, '#ffffff'); set(c, cx + 1.4, hy - 6.8, AC);
+  pixRing(c, cx, hy - 7.6, 4.8, 1.8, AC, 18);
   if (tier >= 3) {
-    for (let i = 0; i < 20; i++) { const a = i * 0.314; set(c, cx + Math.cos(a) * 9.6, hy - 6.4 + Math.sin(a) * 3.4, i % 3 ? AC : '#ffffff'); }
-    for (let i = 0; i < 16; i++) { const a = i * 0.393 + 0.6; set(c, cx + Math.cos(a) * 7.4, hy - 9.2 + Math.sin(a) * 2.2, i % 2 ? GD : '#ffffff'); }
+    pixRing(c, cx, hy - 7.6, 6.6, 2.6, '#ffffff', 20);
+    pixRing(c, cx, hy - 9.6, 4.4, 1.5, GD, 16);
+    set(c, cx - 6.4, hy - 8.6, GD); set(c, cx + 6.2, hy - 9.0, '#ffffff');
   }
-  if (!back) { set(c, cx - 6.4, hy - 8.4, '#ffffff'); set(c, cx + 6.8, hy - 9.4, AC); }
+  if (!back) { set(c, cx + 2.6, hy - 10.0, '#ffffff'); set(c, cx - 2.8, hy - 9.4, AC); }
 }
 // 🌌 4차 등 뒤 조형 — 가르강튀아 삼중 원반 / 시공간 격자 / 초신성 광선
 function grav4Cape(c, k, hy, sh0, lt, sw) {
@@ -5282,10 +5284,10 @@ function draw(def, P, g, f, L) {
     }
   }
   if (galax) {   // 🌌 은하수 로브: 짙은 남보라 + 성운 띠 + 별가루 + 가슴 특이점 + 빛나는 자락
-    const GX = mat('#241a4a'), GX2 = mat('#3a2a6a'), AC = mat(GRAVR[L.w] || '#a89cff'), GT = gravTier(L.w);
+    const GX = mat('#2a2050'), GX2 = mat('#4a3a86'), AC = mat(GRAVR[L.w] || '#a89cff'), GT = gravTier(L.w);
     if (!back) {
       fillPoly(c, [[9.4 - sw, sh0 + 0.6], [18.6 + sw, sh0 + 0.6], [19.2, lt + 1 + bob], [8.8, lt + 1 + bob]], GX, { deep: 1 });
-      for (let y = sh0 + 2; y < lt; y += 3) for (let x = 10; x < 19; x += 2) set(c, x, y, (x + y) % 4 ? GX2.b : AC.d1, GX2);
+      for (let y = sh0 + 2; y < lt; y += 3) for (let x = 10; x < 19; x += 2) set(c, x, y, (x + y) % 4 ? GX2.l1 : AC.b, GX2);
       fillPoly(c, [[12.6, sh0 + 0.6], [15.4, sh0 + 0.6], [15.0, sh0 + 7.4], [13.0, sh0 + 7.4]], mat('#120c22'), { noHi: 1 });
       fillEll(c, 14, sh0 + 4.4, 2.0, 2.0, AC); fillEll(c, 14, sh0 + 4.4, 1.1, 1.1, mat('#0c0818'), { noHi: 1 });
       set(c, 13.4, sh0 + 3.8, '#ffffff'); set(c, 14.8, sh0 + 5.0, AC.d1);
@@ -5451,7 +5453,7 @@ function drawSide(def, P, g, f, L) {
   fillPoly(c, [[11 - sw, sh0], [17 + sw, sh0], [17.2, bot + bob], [10.6, bot + bob]], CL, coat || casino || tuxed || galax ? { deep: 1 } : undefined);
   fillPoly(c, [[15.4, sh0], [17, sh0], [17, coat || casino || tuxed || galax || dreamy ? bot : sh0 + 5], [15.8, coat || casino || tuxed || galax || dreamy ? bot : sh0 + 5]], IN, { noHi: 1 });
   if (galax) {   // 🌌 은하수 로브 옆모습: 성운 띠 · 가슴 특이점 · 빛나는 자락
-    const GX = mat('#241a4a'), GX2 = mat('#3a2a6a'), AC = mat(GRAVR[L.w] || '#a89cff'), GT = gravTier(L.w);
+    const GX = mat('#2a2050'), GX2 = mat('#4a3a86'), AC = mat(GRAVR[L.w] || '#a89cff'), GT = gravTier(L.w);
     for (let y = sh0 + 1; y < lt + 2; y++) { set(c, 13, y, GX2.b, GX2); set(c, 11.4, y, GX.b, GX); set(c, 15.6, y, GX.b, GX); }
     fillEll(c, 15.4, sh0 + 4.6, 1.7, 1.7, AC); fillEll(c, 15.4, sh0 + 4.6, 0.9, 0.9, mat('#0c0818'), { noHi: 1 }); set(c, 15.0, sh0 + 4.0, '#ffffff');
     for (const [dx, dy] of [[12, sh0 + 8], [14, sh0 + 12], [12, lt - 3]]) set(c, dx, dy, '#eaf0ff');
