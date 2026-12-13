@@ -23119,15 +23119,16 @@ NC.heavenbloom = (e, rec) => {
   for (let L = 0; L < layers; L++) {
     _warnQ(sp.x, sp.y, R * (0.5 + L * 0.12) * grow, 0.3 + L * 0.16, dmg, '#ffd166', rec, hh => {
       j4Wave(hh.x, hh.y, hh.r, dmg, rec, { el: 'phys', kb: 40 + L * 10, col: L % 2 ? '#ffb3d9' : '#ffd166' });
-      const cnt = 10 + L * 2;
-      for (let i = 0; i < cnt; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * hh.r * 0.9;
-        G.fx.push({ bloom: 1, x: hh.x + Math.cos(a) * d, y: hh.y + Math.sin(a) * d * 0.62, z: 8 + rnd() * 10, vx: 0, vy: 0, vz: 0, col: i % 3 ? (L % 2 ? '#ffb3d9' : '#ffd166') : '#fff2f8', rot: rnd() * 6.28, sz: 2.6 + rnd() * 2.2, t: 0, life: 0.6 + rnd() * 0.3 }); }
+      const cnt = 14 + L * 3;
+      for (let i = 0; i < cnt; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * hh.r * 0.92;
+        G.fx.push({ bloom: 1, x: hh.x + Math.cos(a) * d, y: hh.y + Math.sin(a) * d * 0.62, z: 8 + rnd() * 12, vx: 0, vy: 0, vz: 0, col: i % 3 ? (L % 2 ? '#ffb3d9' : '#ffd166') : '#fff2f8', rot: rnd() * 6.28, sz: 4 + rnd() * 3.6, t: 0, life: 0.7 + rnd() * 0.35 }); }
       fxPetals(hh.x, hh.y - 8, 12, 120, 70, L % 2 ? '#ffb3d9' : '#ffd166');
       G.shake = Math.max(G.shake || 0, 5);
     });
   }
   // 다섯 겹 벚꽃이 하늘까지 피어올라요
-  for (let i = 0; i < 5; i++) { const a2 = i * 1.2566 - 1.5708; G.fx.push({ bloom: 1, x: sp.x + Math.cos(a2) * 24 * grow, y: sp.y - 26 - Math.sin(a2) * 18, z: 26 + i * 4, vx: Math.cos(a2) * 8, vy: -6, vz: 6, col: i % 2 ? '#ffd166' : '#fff2f8', rot: a2, sz: 7 * grow, t: 0, life: 0.9 }); }
+  G.fx.push({ bloom: 1, x: sp.x, y: sp.y - 30, z: 30, vx: 0, vy: -4, vz: 4, col: '#fff2f8', rot: 0.3, sz: 13 * grow, t: 0, life: 1.05 });
+  for (let i = 0; i < 5; i++) { const a2 = i * 1.2566 - 1.5708; G.fx.push({ bloom: 1, x: sp.x + Math.cos(a2) * 30 * grow, y: sp.y - 26 - Math.sin(a2) * 20, z: 26 + i * 4, vx: Math.cos(a2) * 10, vy: -6, vz: 6, col: i % 2 ? '#ffd166' : '#fff2f8', rot: a2, sz: 9 * grow, t: 0, life: 1.0 }); }
   fxNebula(sp.x, sp.y - 10, R * 0.5, '#ffd166', 22);
   word(sp.x, sp.y - 62, h >= 90 ? '대만개!' : '만개!', '#ffd166');
   p.castT = 0.3; sfx('heal');
