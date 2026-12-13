@@ -39810,13 +39810,13 @@ function gravDraw(n) {
     gravRing(X, Y - 16, R * 1.36, R * 0.74, 0, FXQ.dk('#ffd166', 0.2), fade * 0.3, 1);
     if (k > 0.55) gravCross(X, Y - 16, R * (0.4 + k * 0.95), fade * Math.min(1, (k - 0.55) / 0.3), '#ffffff', 8, t * 2);
   } else if (cid === 'sqz') {            // ⑬ 공간 압축: 3D 와이어프레임 큐브 3겹이 1점으로 압착
-    const s0 = R * (0.95 - k * 0.55), dy = 14;
+    const s0 = R * (1.28 - k * 0.72), dy = 16;
     const p3 = (x, y, z) => [X + x + z * 0.55, Y - dy + y + z * 0.3];
     const E = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]];
     for (let lay = 0; lay < 3; lay++) {
       const sc = 1 - lay * 0.26, s1 = s0 * sc, V = [];
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) V.push(p3(sx * s1, sy * s1 * 0.62, sz * s1 * 0.34));
-      ctx.globalAlpha = fade * (0.36 - lay * 0.1); ctx.strokeStyle = lay === 1 ? '#ffffff' : FXQ.lt(col, 0.3); ctx.lineWidth = 1.5 - lay * 0.3;
+      ctx.globalAlpha = fade * (0.5 - lay * 0.12); ctx.strokeStyle = lay === 1 ? FXQ.lt(col, 0.65) : FXQ.lt(col, 0.2); ctx.lineWidth = 1.7 - lay * 0.32;
       for (const [a2, b2] of E) { ctx.beginPath(); ctx.moveTo(V[a2][0], V[a2][1]); ctx.lineTo(V[b2][0], V[b2][1]); ctx.stroke(); }
       if (lay === 0) for (const p2 of V) {
         ctx.globalAlpha = fade * 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(p2[0] - 1.4, p2[1] - 1.4, 2.8, 2.8);
@@ -39967,7 +39967,7 @@ function gravDraw(n) {
       ctx.beginPath(); ctx.arc(X + dx, my + dy, r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = fade * 0.96; ctx.fillStyle = '#0d0a1a';                               // 초승달 음영
-    ctx.beginPath(); ctx.arc(X + mr * 0.52, my + mr * 0.1, mr * 0.98, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(X + mr * 0.6, my + mr * 0.12, mr * 0.94, 0, 6.283); ctx.fill();
     ctx.globalAlpha = fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.arc(X, my, mr, 2.1, 4.62); ctx.stroke();
     for (let i = 0; i < 3; i++) {             // 3중 물보라 해일
@@ -39989,8 +39989,8 @@ function gravDraw(n) {
       ctx.beginPath(); ctx.ellipse(X, Y - 8, rx * (1 - i * 0.15), ry * (1 - i * 0.15), rot, Math.PI, 6.283); ctx.stroke();
     }
     gravGlow3(X, Y - 8, pr * 0.85, '#ffe9a8', fade * 0.5);
-    gravPlanet3D(X, Y - 8, pr, '#c89a52', '#ffe9a8', t, fade, { stripe: '#b9782f' });
-    ctx.globalAlpha = fade * 0.3; ctx.fillStyle = '#0d0a1a';                                 // 고리가 드리우는 그림자
+    gravPlanet3D(X, Y - 8, pr, '#e8bc6a', '#fff6d0', t, fade, { stripe: '#c8843a' });
+    ctx.globalAlpha = fade * 0.18; ctx.fillStyle = '#0d0a1a';                                // 고리가 드리우는 그림자
     ctx.beginPath(); ctx.ellipse(X + pr * 0.42, Y - 8 + ry * 0.2, rx * 0.52, ry * 0.7, rot, 0, 6.283); ctx.fill();
     for (let i = 0; i < 3; i++) {             // 앞 고리(행성 앞을 가로질러요)
       ctx.globalAlpha = fade * (0.92 - i * 0.12); ctx.strokeStyle = i === 1 ? '#ffffff' : '#ffd166'; ctx.lineWidth = Math.max(2, R * (0.14 - i * 0.03));
@@ -40026,7 +40026,7 @@ function gravDraw(n) {
     const rg = ctx.createRadialGradient(X, Y - 9, Math.max(1, R * 0.04), X, Y - 8, Math.max(8, R * 1.05));
     rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.14, 'rgba(255,250,230,.95)');
     rg.addColorStop(0.4, 'rgba(255,226,160,.8)'); rg.addColorStop(0.7, 'rgba(255,180,90,.34)'); rg.addColorStop(1, 'rgba(255,150,60,0)');
-    ctx.globalAlpha = fade; ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(X, Y - 8, Math.max(6, R * 0.78), 0, 6.283); ctx.fill();
+    ctx.globalAlpha = fade; ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(X, Y - 8, Math.max(6, R * 0.62), 0, 6.283); ctx.fill();
     const star = [];                          // 백금빛 8각 성광
     for (let i = 0; i < 16; i++) {
       const aa = i * 0.3927 + t * 0.2, rr = (i % 2 ? R * 0.17 : R * (0.86 + k * 0.4));
