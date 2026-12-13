@@ -44897,6 +44897,11 @@ window.__cap = {
   freeze() { window.__rpg.G.paused = true; },
   unfreeze() { window.__rpg.G.paused = false; },
   clear() { const G = window.__rpg.G; G.slashes.length = 0; G.fx.length = 0; G.rings.length = 0; G.ents.length = 0; G.hz.length = 0; G.shots.length = 0; G.words.length = 0; },
+  clean() {
+    const t = document.getElementById('toast'); if (t) { t.textContent = ''; t.style.display = 'none'; }
+    const b = document.getElementById('banner'); if (b) { b.textContent = ''; b.style.display = 'none'; }
+    const st = document.getElementById('act'); if (st) st.hidden = true;
+  },
   errs() { return window.__errs || []; }
 };
 </script><script>
@@ -44923,6 +44928,7 @@ window.__cap = {
         const G = R.G; G.p.danceH = 74; G.p.danceSeq = [{ s: 'stab', q: 'perfect' }]; G.p.danceQ = 'perfect';
         if (R.refreshSkills) R.refreshSkills();
         if (R.updHUD) R.updHUD();
+        C.clean();
       } else if (SC === 'fx2') {    // 만개(滿開) — 다섯 겹 벚꽃
         C.dummy(20, -6); C.dummy(-30, 18); C.dummy(70, 12);
         const G = R.G; G.p.danceH = 100;
@@ -44930,6 +44936,7 @@ window.__cap = {
         C.step(24, 1 / 60);
         if (R.refreshSkills) R.refreshSkills();
         if (R.updHUD) R.updHUD();
+        C.clean();
       } else if (SC === 'chor') {   // 제비꽃잎 안무(찌르기→돌기→뛰기)
         C.dummy(44, -6); C.dummy(-40, 10); C.dummy(6, 30);
         C.cast(0, true); C.step(4, 1 / 60);
@@ -44937,6 +44944,7 @@ window.__cap = {
         C.cast(2, true); C.step(5, 1 / 60);
         if (R.refreshSkills) R.refreshSkills();
         if (R.updHUD) R.updHUD();
+        C.clean();
       } else if (SC === 'guide') {  // 금빛 스텝 가이드 + 흥 게이지
         C.dummy(50, 0); C.dummy(-46, 8);
         C.cast(0, true); C.step(8, 1 / 60);
@@ -44948,11 +44956,11 @@ window.__cap = {
         const e2 = document.getElementById('spDot'); if (e2) { e2.textContent = '3'; e2.hidden = false; }
         R.hudFold(true, 1);
         if (R.updHUD) R.updHUD();
-        C.step(2, 1 / 60);
+        C.step(2, 1 / 60); C.clean(); C.step(1, 1 / 60);
       } else if (SC === 'open') {   // 펼친 상단 메뉴
         R.hudFold(false, 1);
         if (R.updHUD) R.updHUD();
-        C.step(2, 1 / 60);
+        C.step(2, 1 / 60); C.clean(); C.step(1, 1 / 60);
       }
     } catch (e) { window.__errs.push('scene: ' + e.message + ' @ ' + (e.stack || '')); }
   };
