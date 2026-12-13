@@ -36585,14 +36585,21 @@ function drmBase(X, Y, R, t, fade, col, ry) {
     ctx.beginPath(); ctx.moveTo(X + Math.cos(a3) * R * 0.42, Y + Math.sin(a3) * R * b * 0.42);
     ctx.lineTo(X + Math.cos(a3) * R * 0.96, Y + Math.sin(a3) * R * b * 0.96); ctx.stroke();
   }
-  const rot = t * 0.55;
-  for (let i = 0; i < 3; i++) {
-    const a2 = rot + i * 2.094, mx = X + Math.cos(a2) * R * 0.95, my = Y + Math.sin(a2) * R * b * 0.95;
-    FXQ.crescent(mx, my, Math.max(4.0, R * 0.13), 1.0, Math.max(2.2, R * 0.05),
-      [['#ffd166', fade * 0.3, 3.4, 1.8], ['#ffe9a8', fade * 0.5, 1.4, 1.3], ['#fff6d0', fade * 0.85, 0, 1]],
-      { rot: a2 + 1.5708, flat: 0.92 });
-    drmCrescent(mx, my, Math.max(4.6, R * 0.11), a2 + 1.5708, '#fff6d0', fade * 0.95);   // 또렷한 초승달
-    ctx.globalAlpha = fade * 0.85; ctx.fillStyle = '#ffffff'; ctx.fillRect(mx - R * 0.05, my - R * 0.05, R * 0.1, R * 0.1);
+  // 큰 발광 초승달: 마법진 위쪽에 하나만 또렷하게
+  {
+    const mx = X + Math.cos(-2.2 + t * 0.12) * R * 0.62, my = Y + Math.sin(-2.2 + t * 0.12) * R * b * 0.62 - R * 0.1;
+    const mr = Math.max(5.5, R * 0.19);
+    FXQ.glow(mx, my, mr * 2.0, '#ffefb0', fade * 0.34);
+    drmCrescent(mx, my, mr * 1.16, -0.5 + t * 0.1, '#ffd166', fade * 0.55);
+    drmCrescent(mx, my, mr, -0.5 + t * 0.1, '#fff6d0', fade * 0.98);
+    ctx.globalAlpha = fade * 0.9; ctx.fillStyle = '#ffffff';
+    ctx.fillRect(mx + mr * 0.52, my - mr * 0.34, mr * 0.16, mr * 0.16);
+  }
+  // 링 위를 도는 작은 별
+  for (let i = 0; i < 4; i++) {
+    const a2 = t * 0.5 + i * 1.571;
+    FXQ.star(X + Math.cos(a2) * R * 0.98, Y + Math.sin(a2) * R * b * 0.98, Math.max(1.8, R * 0.055),
+      { a: fade * (i % 2 ? 0.7 : 0.95), c1: '#ffffff', c2: '#ffe9a8', n: 4, rot: t * 1.4 + i });
   }
   for (let i = 0; i < 22; i++) {
     const a2 = FXQ.hs(i, 7) * 6.283 + t * 0.14, rr = FXQ.hs(i + 11, 7) * 0.98;
