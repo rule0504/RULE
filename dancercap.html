@@ -22961,7 +22961,7 @@ NC.heavendance = (e, rec) => {
   fxNebula(p.x, p.y - 10, R * 0.42, '#ffb3d9', 20);
   for (let i = 0; i < 7; i++) { const a = i * 0.9; fxBlossom(p.x + Math.cos(a) * 30, p.y - 16 + Math.sin(a) * 20, 3.6, i % 2 ? '#ffb3d9' : '#fff6d0', a); }
   word(p.x, p.y - 46, '천화난무!', '#ffb3d9');
-  ultFx('heavendance', '#ffb3d9'); artSpawn('heavendance', { x: p.x, y: p.y, a: b, len: R });
+  artSpawn('heavendance', { x: p.x, y: p.y, a: b, len: R });
   // 천화난무: 1.7초 동안 꽃잎 소용돌이가 돌며 여러 번 베고, 끝나면 꽃잎이 터져요
   G.ents.push({ k: 'dancespin', x: p.x, y: p.y, t: 0, life: HOLD, hits: 14, i: 0, tick: 0, b, R, ramp: 1, dmg: s.dmg[e.l] * e.dm * 0.44, rec, src: 'heavendance', col: '#ffb3d9', petal: 1, ult: 1 });
   _warnQ(p.x, p.y, R, HOLD, s.dmg[e.l] * e.dm * 1.4, '#ffb3d9', rec, h => {
@@ -28559,12 +28559,16 @@ ART.cloneStep = { raw: 1, d(n, t, fd) {   // 환영 스텝: 겹쳐 흐르는 잔
 } };
 ART.petalStorm = { raw: 1, d(n, t, fd) {   // 천화난무: 회전 만다라 꽃잎 소용돌이 + 다층 테이퍼 검무 호
   const R = n.r || 100, X = AX(n), Y = AY(n), C = NCOL.dance;
-  // 바닥 꽃 만다라: 3겹 고리
+  // 바닥 꽃 만다라: 고리 대신 다섯 송이 벚꽃이 둥글게 피어난 자리
   ctx.save(); ctx.translate(X, Y + q(2)); ctx.scale(1, 0.56);
-  for (let k = 0; k < 3; k++) FXQ.ring(0, 0, R * (0.4 + k * 0.28), R * (0.4 + k * 0.28), k === 1 ? '#ffffff' : C[1], 1.2 - k * 0.28, fd * (0.5 - k * 0.1));
-  for (let i = 0; i < 18; i++) {   // 바닥에 깔린 꽃잎 테
-    const th = t * 0.5 + i * 0.349, rr = R * (0.55 + (i % 3) * 0.16);
-    FXQ.petal(Math.cos(th) * rr, Math.sin(th) * rr, th + 1.57, 4.4, i % 3 ? C[1] : C[2], fd * 0.55);
+  for (let i = 0; i < 26; i++) {   // 바닥에 깔린 꽃잎 테(고리 없이 꽃잎만)
+    const th = t * 0.5 + i * 0.2417, rr = R * (0.42 + (i % 4) * 0.13);
+    FXQ.petal(Math.cos(th) * rr, Math.sin(th) * rr, th + 1.57, 4.4 + (i % 3), i % 3 ? C[1] : C[2], fd * 0.6);
+  }
+  for (let i = 0; i < 5; i++) {   // 다섯 송이 만개
+    const th = t * 0.35 + i * 1.2566, rr = R * (i === 0 ? 0 : 0.55);
+    FXQ.petal(Math.cos(th) * rr, Math.sin(th) * rr, th, i === 0 ? 12 : 7.5, i === 0 ? '#fff2f8' : C[2], fd * 0.9);
+    for (let k = 0; k < 5; k++) { const a2 = k * 1.2566 + th; FXQ.petal(Math.cos(th) * rr + Math.cos(a2) * (i === 0 ? 7 : 4.4), Math.sin(th) * rr + Math.sin(a2) * (i === 0 ? 7 : 4.4), a2, i === 0 ? 4.6 : 3, k % 2 ? C[1] : C[2], fd * 0.8); }
   }
   ctx.restore();
   // 꽃잎 소용돌이: 세 겹이 서로 다른 속도로
