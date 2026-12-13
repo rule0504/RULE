@@ -39414,40 +39414,38 @@ function gravCrystal(X, Y, sz, rot, a, col) {
   ctx.fillRect(-0.5, -h * 0.52, 1, h * 1.04);
   ctx.restore(); ctx.globalAlpha = 1;
 }
-// 도플러 비대칭 가르강튀아: 위쪽 렌즈 광환 + 채운 강착원반(뒤·앞 반쪽) + 사건의 지평선/광자 고리 + 아래 렌즈 아크
+// 도플러 비대칭 가르강튀아: 위쪽 렌즈 광환 + 두꺼운 강착원반 띠(뒤→앞) + 사건의 지평선/광자 고리 + 아래 렌즈 아크
 function gravGargantua(X, Y, r, drx, dry, t, a, opt) {
   opt = opt || {};
   if (!(a > 0) || !(r > 0)) return;
-  const rot = opt.rot == null ? -0.05 : opt.rot;
-  ctx.save(); gravAdd(true); FXQ.glow(X, Y, r * 2.6, '#ff9a4a', a * 0.34); ctx.restore();
-  ctx.globalAlpha = a * 0.55; ctx.strokeStyle = '#ff8a3a'; ctx.lineWidth = Math.max(2, r * 0.26);      // 렌즈 광환(위)
-  ctx.beginPath(); ctx.ellipse(X, Y, r * 1.9, r * 1.28, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
-  ctx.globalAlpha = a * 0.9; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(1.2, r * 0.12);
-  ctx.beginPath(); ctx.ellipse(X, Y, r * 1.74, r * 1.16, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-  const gb = ctx.createLinearGradient(X - drx, Y, X + drx, Y);                                        // 뒤 원반(위 반쪽)
-  gb.addColorStop(0, '#ffb050'); gb.addColorStop(0.5, '#ff7a2a'); gb.addColorStop(1, '#8a3208');
-  ctx.globalAlpha = a * 0.55; ctx.fillStyle = gb;
-  ctx.beginPath(); ctx.ellipse(X, Y, drx, dry, rot, Math.PI, Math.PI * 2); ctx.ellipse(X, Y, drx * 0.58, dry * 0.58, rot, Math.PI * 2, Math.PI, true); ctx.fill();
-  ctx.globalAlpha = a * 0.7; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(1, r * 0.07);
+  const rot = opt.rot == null ? -0.045 : opt.rot, band = Math.max(3, dry * 1.05);
+  ctx.save(); gravAdd(true); FXQ.glow(X, Y, r * 2.7, '#ff9a4a', a * 0.34); ctx.restore();
+  ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ff8a3a'; ctx.lineWidth = Math.max(2, r * 0.28);      // 위쪽 렌즈 광환
+  ctx.beginPath(); ctx.ellipse(X, Y, r * 1.92, r * 1.3, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+  ctx.globalAlpha = a * 0.88; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(1.2, r * 0.13);
+  ctx.beginPath(); ctx.ellipse(X, Y, r * 1.76, r * 1.18, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  ctx.globalAlpha = a * 0.98; ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = Math.max(0.8, r * 0.055);   // 광환 백색 심
+  ctx.beginPath(); ctx.ellipse(X, Y, r * 1.66, r * 1.1, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.globalAlpha = a * 0.6; ctx.strokeStyle = '#ff7a2a'; ctx.lineWidth = band;                        // 뒤 원반(구체 뒤로 지나가요)
+  ctx.beginPath(); ctx.ellipse(X, Y, drx, dry, rot, Math.PI, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = a * 0.85; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = Math.max(1, band * 0.2);
   ctx.beginPath(); ctx.ellipse(X, Y, drx, dry, rot, Math.PI, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = a; ctx.fillStyle = '#05030a'; ctx.beginPath(); ctx.arc(X, Y, r, 0, 6.283); ctx.fill();   // 사건의 지평선
-  ctx.globalAlpha = a * 0.98; ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = Math.max(1, r * 0.1);            // 광자 고리
-  ctx.beginPath(); ctx.arc(X, Y, r * 1.04, 0, 6.283); ctx.stroke();
-  ctx.globalAlpha = a * 0.7; ctx.strokeStyle = '#ffb040'; ctx.lineWidth = Math.max(1.4, r * 0.15);
-  ctx.beginPath(); ctx.arc(X, Y, r * 1.2, 0, 6.283); ctx.stroke();
-  const gf = ctx.createLinearGradient(X - drx, Y, X + drx, Y);                                        // 앞 원반(아래 반쪽) — 왼쪽이 더 밝아요
-  gf.addColorStop(0, '#fffdf0'); gf.addColorStop(0.26, '#ffe6a8'); gf.addColorStop(0.58, '#ff9a4a'); gf.addColorStop(1, '#b8500c');
-  ctx.globalAlpha = a * 0.88; ctx.fillStyle = gf;
-  ctx.beginPath(); ctx.ellipse(X, Y, drx, dry, rot, 0, Math.PI); ctx.ellipse(X, Y, drx * 0.52, dry * 0.52, rot, Math.PI, 0, true); ctx.fill();
-  ctx.globalAlpha = a * 0.95; ctx.strokeStyle = '#fff8dc'; ctx.lineWidth = Math.max(1, r * 0.07);       // 앞 원반 테
-  ctx.beginPath(); ctx.ellipse(X, Y, drx * 0.99, dry * 0.99, rot, 0, Math.PI); ctx.stroke();
-  ctx.globalAlpha = a * 0.35; ctx.strokeStyle = '#ff7a2a'; ctx.lineWidth = Math.max(1, r * 0.06);       // 원반 안쪽 줄무늬
-  ctx.beginPath(); ctx.ellipse(X, Y, drx * 0.76, dry * 0.76, rot, 0.2, Math.PI - 0.2); ctx.stroke();
-  ctx.globalAlpha = a * 0.72; ctx.strokeStyle = '#ffb060'; ctx.lineWidth = Math.max(1.2, r * 0.1);       // 아래로 휘는 렌즈 아크
-  ctx.beginPath(); ctx.ellipse(X, Y + r * 0.3, r * 1.44, r * 1.44, 0, Math.PI * 0.06, Math.PI * 0.94); ctx.stroke();
-  for (let i = 0; i < 10; i++) {                                                                        // 빨려드는 빛
-    const a2 = (i / 10) * 6.283 + t * 0.9, rr = drx * 0.9;
-    FXQ.spark(X + Math.cos(a2) * rr, Y + Math.sin(a2) * dry * 0.9, a2 + Math.PI, Math.max(4, r * 0.34), 1, i % 2 ? '#fff6d0' : '#ffd166', a * 0.45);
+  ctx.globalAlpha = a; ctx.strokeStyle = '#fff6d0'; ctx.lineWidth = Math.max(1, r * 0.11);                  // 광자 고리
+  ctx.beginPath(); ctx.arc(X, Y, r * 1.05, 0, 6.283); ctx.stroke();
+  ctx.globalAlpha = a * 0.6; ctx.strokeStyle = '#ffb040'; ctx.lineWidth = Math.max(1.4, r * 0.16);
+  ctx.beginPath(); ctx.arc(X, Y, r * 1.22, 0, 6.283); ctx.stroke();
+  const gf = ctx.createLinearGradient(X - drx, Y, X + drx, Y);                                        // 앞 원반(구체 앞을 가로질러요) — 왼쪽이 더 밝아요
+  gf.addColorStop(0, '#fffdf0'); gf.addColorStop(0.3, '#ffe6a8'); gf.addColorStop(0.66, '#ff9a4a'); gf.addColorStop(1, '#a84a0c');
+  ctx.globalAlpha = a * 0.95; ctx.strokeStyle = gf; ctx.lineWidth = band * 1.15;
+  ctx.beginPath(); ctx.ellipse(X, Y, drx, dry, rot, 0, Math.PI); ctx.stroke();
+  ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, band * 0.2);            // 앞 원반 백색 심
+  ctx.beginPath(); ctx.ellipse(X, Y, drx * 0.99, dry * 0.86, rot, 0, Math.PI); ctx.stroke();
+  ctx.globalAlpha = a * 0.72; ctx.strokeStyle = '#ffb060'; ctx.lineWidth = Math.max(1.2, r * 0.1);      // 아래로 휘는 렌즈 아크
+  ctx.beginPath(); ctx.ellipse(X, Y + r * 0.34, r * 1.42, r * 1.42, 0, Math.PI * 0.08, Math.PI * 0.92); ctx.stroke();
+  for (let i = 0; i < 10; i++) {                                                                       // 빨려드는 빛
+    const a2 = (i / 10) * 6.283 + t * 0.9, rr = drx * 0.92;
+    FXQ.spark(X + Math.cos(a2) * rr, Y + Math.sin(a2) * dry * 1.1, a2 + Math.PI, Math.max(4, r * 0.34), 1, i % 2 ? '#fff6d0' : '#ffd166', a * 0.45);
   }
   ctx.globalAlpha = 1;
 }
