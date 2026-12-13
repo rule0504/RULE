@@ -56,6 +56,12 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .nx{font-size:10px;color:#a89cc8;margin-top:2px;white-space:nowrap}
 #tr{position:absolute;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 #tr .row{display:flex;gap:5px;align-items:center}
+#tr .hbtns{display:flex;gap:5px;align-items:center}
+#tr.folded .hbtns{display:none}
+#bFold.fold{background:rgba(40,30,60,.92);box-shadow:inset 0 0 0 2px #ffd166}
+#tr.folded #bFold{box-shadow:inset 0 0 0 2px #ffd166,0 0 10px rgba(255,209,102,.55)}
+#bFold span{font-size:15px;font-weight:800;color:#ffd166;line-height:1}
+#foldDot{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e8404f;color:#fff;font-size:11px;font-style:normal;line-height:18px;font-weight:700;border:2px solid #0d0a14}
 #hLoc{padding:4px 8px;font-size:12px;font-weight:700;background:rgba(22,16,34,.78);border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #4a3d73;border-radius:6px;white-space:nowrap}
 #tr button{pointer-events:auto;position:relative;width:38px;height:38px;border:2px solid #0d0a14;border-radius:6px;background:rgba(46,37,69,.92);box-shadow:inset 0 0 0 2px #5a4a8a;font-size:17px;padding:0}
 #tr button.pulse{animation:pulse .6s 4}
@@ -106,6 +112,9 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .sk.s4 img,.sk.s5 img,.sk.s6 img,.sk.s7 img{width:25px;height:25px}
 .sk.s0 .cost{font-size:11px}
 .sk.empty{opacity:.3}
+.sk .stepg{position:absolute;left:-4px;top:-5px;min-width:15px;height:15px;padding:0 1px;border-radius:8px;background:#241a38;border:1.5px solid #0d0a14;color:#ffd166;font-size:9px;font-weight:800;line-height:12px;font-style:normal;text-align:center;pointer-events:none}
+.sk.stepglow{box-shadow:inset 0 0 0 2px #7a66b8,0 0 0 3px #ffd166,0 0 14px rgba(255,209,102,.85);animation:stepglow .78s ease-in-out infinite}
+@keyframes stepglow{50%{box-shadow:inset 0 0 0 2px #7a66b8,0 0 0 4px #fff2c8,0 0 20px #ffd166}}
 .sk .cost{position:absolute;right:2px;bottom:-2px;font-size:10px;font-weight:700;color:#7fd0ff;text-shadow:1px 1px 0 #0d0a14,-1px -1px 0 #0d0a14,1px -1px 0 #0d0a14,-1px 1px 0 #0d0a14;pointer-events:none}
 .sk .cd{position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(10,6,20,.72) var(--cd,0deg),transparent 0);pointer-events:none}
 .sk .stk{display:none}
@@ -750,7 +759,7 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div class="nx" id="hNext"></div>
   </div>
   <div id="tr">
-    <div class="row"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bBook" aria-label="룬 레시피북" title="룬 레시피북 (B)" hidden>📓</button><button id="bMap" aria-label="지도">🗺️</button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></div>
+    <div class="row" id="hudRow"><button id="bFold" class="fold" aria-label="메뉴 접기" aria-expanded="true" title="메뉴 접기/펼치기 (H)"><span id="foldIc">◂</span><em id="foldDot" hidden></em></button><span id="hudBtns" class="hbtns"><button id="bPet" aria-label="펫">🐾<em id="petDot" hidden>!</em></button><button id="bBag" aria-label="가방">🎒<em id="bagDot" hidden></em></button><button id="bTree" aria-label="스킬 트리">📖<em id="spDot" hidden></em></button><button id="bBook" aria-label="룬 레시피북" title="룬 레시피북 (B)" hidden>📓</button><button id="bMap" aria-label="지도">🗺️</button><button id="bMenu" aria-label="메뉴">☰<em id="menuDot" hidden></em></button></span></div>
     <div id="hLoc">🏠 마을</div>
     <div id="hGold">🪙 <b id="hG">0</b></div>
     <button id="hQuest" hidden></button>
@@ -1656,6 +1665,39 @@ const ICONS = {
     for (let a = -1.2; a <= 1.2; a += 0.18) p.set(Math.round(8 + Math.cos(a + 0.6) * 4.4), Math.round(9 + Math.sin(a + 0.6) * 4.4), '#ffffff');
     for (let a = 2.0; a <= 4.2; a += 0.18) p.set(Math.round(8 + Math.cos(a) * 5.6), Math.round(9 + Math.sin(a) * 5.6), '#9ad0ff');
     p.rect(7, 2, 2, 2, '#c8a040'); p.set(12, 3, '#ffffff'); p.outline(OUT);
+  },
+  bdrift(p) {   // 칼바람 스텝: 비껴가는 칼바람 두 줄 + 꽃잎
+    p.line(1, 12, 12, 4, '#ffb3d9'); p.line(3, 14, 14, 6, '#ffffff'); p.line(1, 8, 9, 2, '#ff8ac4');
+    p.set(13, 10, '#ffd166'); p.set(12, 12, '#ffd166'); p.set(3, 6, '#fff2f8'); p.outline(OUT);
+  },
+  swallowstep(p) {   // 제비 도약: 제비 날개 + 솟는 칼날
+    p.line(2, 9, 7, 5, '#7fe0b0'); p.line(7, 5, 8, 8, '#ffffff'); p.line(8, 8, 13, 4, '#7fe0b0'); p.line(13, 4, 12, 9, '#bfffe0');
+    p.rect(8, 9, 2, 5, '#e8fff2'); p.set(6, 11, '#bfffe0'); p.set(11, 11, '#bfffe0'); p.set(8, 2, '#ffffff'); p.outline(OUT);
+  },
+  shadecouple(p) {   // 그림자 짝: 나란히 춤추는 두 실루엣
+    p.ell(5, 5, 2, 2, '#c08ae8'); p.rect(4, 7, 3, 6, '#c08ae8'); p.line(3, 8, 2, 13, '#8a5ad8'); p.line(8, 8, 9, 13, '#8a5ad8');
+    p.ell(11, 6, 1.8, 1.8, '#e6d6ff'); p.rect(10, 8, 3, 5, '#e6d6ff'); p.line(9, 9, 8, 14, '#c08ae8'); p.line(14, 9, 15, 14, '#c08ae8'); p.outline(OUT);
+  },
+  moonstep(p) {   // 월하 스텝: 초승달 + 발자국
+    p.ell(9, 6, 5, 5, (x, y, dx, dy) => (dx * dx + dy * dy > 0.42 ? '#dfe8ff' : null));
+    p.ell(11, 5, 4, 4, '#1a1030');
+    p.rect(3, 12, 2, 1, '#ffffff'); p.rect(6, 13, 2, 1, '#dfe8ff'); p.rect(9, 12, 2, 1, '#ffffff'); p.set(12, 14, '#dfe8ff'); p.outline(OUT);
+  },
+  blackribbon(p) {   // 검은 띠: 물결치는 비단 띠
+    for (let x = 1; x < 15; x++) { const y = 8 + Math.round(Math.sin(x * 0.8) * 4); p.rect(x, y, 1.4, 3, x % 4 < 2 ? '#8a5ad8' : '#c08ae8'); p.set(x, y, '#e6d6ff'); }
+    p.set(2, 3, '#ffd166'); p.set(13, 12, '#ffd166'); p.outline(OUT);
+  },
+  fanbloom(p) {   // 부채 꽃보라: 펼친 부챗살 + 꽃잎
+    for (let i = 0; i < 7; i++) { const a = 3.55 + i * 0.32; p.line(2, 14, Math.round(2 + Math.cos(a) * 12), Math.round(14 + Math.sin(a) * 12), i % 2 ? '#ffb3d9' : '#ffffff'); }
+    p.ell(3, 13, 2.2, 1.8, '#ffd166'); p.set(9, 4, '#fff2f8'); p.set(12, 6, '#ffd166'); p.outline(OUT);
+  },
+  moonwaltz(p) {   // 달그림자 왈츠: 달 + 맞잡은 두 손
+    p.ell(8, 5, 4.4, 4.4, (x, y, dx, dy) => (dx * dx + dy * dy > 0.4 ? '#ffd166' : null)); p.ell(9.6, 4.4, 3.4, 3.4, '#1a1030');
+    p.ell(5, 12, 1.8, 1.8, '#fff2d0'); p.ell(11, 12, 1.8, 1.8, '#ffb3d9'); p.line(6, 13, 10, 13, '#ffd166'); p.outline(OUT);
+  },
+  heavenbloom(p) {   // 만개: 다섯 겹 벚꽃
+    for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.5708; p.ell(8 + Math.cos(a) * 3.6, 8 + Math.sin(a) * 3.6, 2.6, 2.6, i % 2 ? '#ffd166' : '#fff2f8'); }
+    p.disc(8, 8, 1.8, '#ffb3d9'); p.set(8, 7, '#ffffff'); p.set(2, 3, '#ffd166'); p.set(13, 12, '#ffd166'); p.outline(OUT);
   },
   hdance(p) {   // 천화난무: 사방으로 흩날리는 꽃잎 칼날
     for (let i = 0; i < 8; i++) { const a = i * 0.785; const x = Math.round(8 + Math.cos(a) * 5.6), y = Math.round(8 + Math.sin(a) * 5.6);
@@ -6686,12 +6728,12 @@ const SKILLS = {
     cnt: [6, 6, 7, 7, 8, 8, 9, 9, 10, 10], dmg: [210, 242, 278, 318, 363, 412, 466, 524, 587, 655], rad: [130, 133, 136, 139, 142, 145, 148, 151, 154, 162],
     d: '무대 조명이 켜지고 사방에 카드 트랩이 깔려요. 모래시계가 다 떨어지면 트랩이 동시에 터지며 쇼타임 대폭발이 일어나요. (그랜드 팬텀 전용)',
     st: (l, e) => { const s = SKILLS.showtime; return [`트랩 ${s.cnt[l]}개 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '동시 폭발']; } },
-  sakurablizzard: { n: '전장 전체 벚꽃 만개 폭풍', el: '검', ic: 'sakurablizzard', col: 25, row: 7, rog: 1, job4: 'manhwa', max: 10, vl: 45,
+  sakurablizzard: { n: '전장 전체 벚꽃 만개 폭풍', el: '검', ic: 'sakurablizzard', col: 25, row: 7, rog: 1, job4: 'manhwa', step: 'special', max: 10, vl: 45,
     cost: [84, 86, 88, 90, 92, 94, 96, 98, 100, 104], cd: [32, 31, 30, 29, 28, 27, 26, 25, 24, 22],
     cnt: [40, 42, 44, 46, 48, 50, 52, 54, 56, 60], dmg: [60, 69, 79, 90, 102, 115, 129, 144, 160, 178], rad: [220, 225, 230, 235, 240, 245, 250, 255, 260, 280],
     d: '전장에 벚꽃이 만개해요. 꽃잎 40장(최대 60장)이 칼날이 되어 흩날리고, 꽃잎이 모여 거대 꽃이 피며 폭풍이 돼요. (만화 천무희 전용)',
     st: (l, e) => { const s = SKILLS.sakurablizzard; return [`꽃잎 ${s.cnt[l]}장 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '만개 폭풍']; } },
-  flowerwaltz: { n: '천화 선율 무한 회전 연타', el: '검', ic: 'flowerwaltz', col: 25, row: 7, rog: 1, job4: 'manhwa', max: 10, vl: 45,
+  flowerwaltz: { n: '천화 선율 무한 회전 연타', el: '검', ic: 'flowerwaltz', col: 25, row: 7, rog: 1, job4: 'manhwa', step: 'special', max: 10, vl: 45,
     cost: [86, 88, 90, 92, 94, 96, 98, 100, 102, 106], cd: [30, 29, 28, 27, 26, 25, 24, 23, 22, 20],
     cnt: [18, 18, 20, 20, 21, 22, 23, 24, 26, 28], dmg: [74, 85, 97, 111, 126, 143, 161, 181, 203, 227], rad: [122, 125, 128, 131, 134, 137, 140, 143, 146, 154],
     d: '천화의 선율에 맞춰 몸이 회전하며 18번(최대 28번) 연속으로 베어요. 회전마다 꽃잎 칼날이 사방으로 흩어지고, 마지막 회전에 꽃 폭풍이 터져요. (만화 천무희 전용)',
@@ -7502,22 +7544,55 @@ const NSK = {
     d: '하늘에서 창비가 쏟아져요. 창마다 번개가 달려 땅을 갈라놓아요. (창성 전용)',
     st: (l, e) => { const s = SKILLS.changsung; return [`${s.cnt[l]}창 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '낙뢰']; } },
   // ── 무희 ──
-  danceblade: { n: '춤추는 칼날', el: '검', ic: 'dblade', col: 25, row: 1, rog: 1, rt: 'dance', max: 5, req: null, vl: 2,
+  danceblade: { n: '춤추는 칼날', el: '검', ic: 'dblade', col: 25, row: 1, rog: 1, rt: 'dance', step: 'special', max: 5, req: null, vl: 2,
     cost: [10, 11, 12, 13, 15], cd: [7, 6.6, 6.2, 5.8, 5.4], dmg: [12, 14, 16, 19, 22], cnt: [4, 5, 6, 7, 8],
     d: '쌍곡도를 사방으로 휘둘러 춤을 춰요. 칼날이 돌면서 주변을 베어요.',
     st: (l, e) => { const s = SKILLS.danceblade; return [`${s.cnt[l]}회전 × ${e.d(s.dmg[l])}`, '주변 베기']; } },
-  twirlstep: { n: '회전 무도', el: '검', ic: 'tstep', col: 25, row: 2, rog: 1, rt: 'dance', max: 5, req: ['danceblade', 2], vl: 8,
+  twirlstep: { n: '회전 무도', el: '검', ic: 'tstep', col: 25, row: 2, rog: 1, rt: 'dance', step: 'spin', max: 5, req: ['danceblade', 2], vl: 8,
     cost: [14, 15, 16, 18, 20], cd: [9, 8.6, 8.2, 7.8, 7.4], dmg: [18, 21, 25, 30, 35], cnt: [3, 4, 4, 5, 6],
     d: '내 몸을 중심으로 0.95초 동안 사방 360도로 칼날을 휘둘러요(8연타). 주변 모든 적을 동시에 베고, 움직여도 회전이 따라와요. 돌 때는 잠깐 공격을 흘려요.',
     st: (l, e) => { const s = SKILLS.twirlstep; return ['8연타 × ' + e.d(s.dmg[l] * 0.55), '360도 · 내 몸 추종', '회피']; } },
-  phantomstep: { n: '환영 스텝', el: '검', ic: 'pstep', col: 25, row: 5, rog: 1, job2: 'shadowdancer', max: 5, req: ['twirlstep', 2], vl: 28,
+  phantomstep: { n: '환영 스텝', el: '검', ic: 'pstep', col: 25, row: 5, rog: 1, job2: 'shadowdancer', step: 'spin', max: 5, req: ['twirlstep', 2], vl: 28,
     cost: [18, 19, 20, 22, 23], cd: [11, 10.5, 10, 9.5, 9], dmg: [26, 30, 35, 41, 48], cnt: [3, 3, 4, 4, 5],
     d: '그림자 스텝으로 적 뒤로 미끄러지며 연속으로 베어요. 지나간 자리에 잔상이 남아요. (섀도우댄서 전용)',
     st: (l, e) => { const s = SKILLS.phantomstep; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, '순간이동', '잔상']; } },
-  heavendance: { n: '천화난무', el: '검', ic: 'hdance', col: 25, row: 6, rog: 1, job3: 'illusion', ult: 1, max: 5, req: ['phantomstep', 2], vl: 36,
+  heavendance: { n: '천화난무', el: '검', ic: 'hdance', col: 25, row: 6, rog: 1, job3: 'illusion', step: 'special', ult: 1, max: 5, req: ['phantomstep', 2], vl: 36,
     cost: [50, 54, 58, 62, 66], cd: [26, 25, 24, 23, 22], dmg: [24, 28, 33, 39, 45], cnt: [14, 16, 18, 20, 24], rad: [100, 110, 120, 130, 142],
     d: '꽃잎과 환영이 함께 소용돌이쳐요. 1.7초 동안 내 몸을 따라 360도로 14연타를 퍼붓고, 칼날이 끝나면 꽃잎이 크게 터져요. (환영무희 전용)',
     st: (l, e) => { const s = SKILLS.heavendance; return ['14연타 × ' + e.d(s.dmg[l] * 0.44), `반경 ${s.rad[l]} · 내 몸 추종`, '꽃잎 폭발']; } },
+  // ── 무희 V2 ULTRA: 스텝(찌르기·돌기·뛰기) + 특수 + 안무 ──
+  bladedrift: { n: '칼바람 스텝', el: '검', ic: 'bdrift', col: 25, row: 1, rog: 1, rt: 'dance', step: 'stab', max: 5, req: null, vl: 2,
+    cost: [9, 10, 11, 12, 14], cd: [6.4, 6.1, 5.8, 5.5, 5.2], dmg: [15, 18, 21, 25, 29], cnt: [2, 2, 3, 3, 4], len: [64, 70, 76, 82, 90],
+    d: '바람처럼 미끄러지며 두 번 베어요. 박자에 맞춰 누르면 칼바람이 한 번 더 뻗어요.',
+    st: (l, e) => { const s = SKILLS.bladedrift; return [`${s.cnt[l]}연 × ${e.d(s.dmg[l])}`, `돌진 ${s.len[l]}`, '찌르기 스텝']; } },
+  swallowstep: { n: '제비 도약', el: '검', ic: 'swallowstep', col: 25, row: 2, rog: 1, rt: 'dance', step: 'leap', max: 5, req: ['bladedrift', 1], vl: 8,
+    cost: [12, 13, 14, 16, 18], cd: [9.4, 9, 8.6, 8.2, 7.8], dmg: [20, 24, 28, 33, 39], rad: [46, 50, 54, 58, 64], dist: [54, 60, 66, 72, 80],
+    d: '제비처럼 뒤로 도약해 0.4초 무적이 되고, 착지한 자리에 칼날과 꽃잎이 솟아요.',
+    st: (l, e) => { const s = SKILLS.swallowstep; return [`피해 ${e.d(s.dmg[l])}`, `후퇴 ${s.dist[l]} · 무적 0.4초`, '뛰기 스텝']; } },
+  shadecouple: { n: '그림자 짝', el: '검', ic: 'shadecouple', col: 25, row: 5, rog: 1, job2: 'shadowdancer', step: 'special', max: 5, req: ['twirlstep', 2], vl: 28,
+    cost: [16, 17, 19, 21, 23], cd: [11.5, 11, 10.5, 10, 9.5], dmg: [24, 28, 33, 38, 44], follow: [70, 72, 74, 76, 80],
+    d: '그림자 짝이 반 박자 늦게 따라 춰요. 내 칼날 다음에 그림자 칼날이 70% 위력으로 한 번 더 베어요.',
+    st: (l, e) => { const s = SKILLS.shadecouple; return [`피해 ${e.d(s.dmg[l])}`, `그림자 ${s.follow[l]}%`, '지연 재타격']; } },
+  moonstep: { n: '월하 스텝', el: '검', ic: 'moonstep', col: 25, row: 5, rog: 1, job2: 'shadowdancer', step: 'leap', max: 5, req: ['twirlstep', 2], vl: 28,
+    cost: [17, 18, 20, 22, 24], cd: [12.4, 11.9, 11.4, 10.9, 10.4], dmg: [30, 35, 41, 48, 56],
+    d: '달빛 아래로 적의 등 뒤에 나타나 확정 치명타를 꽂아요. 돌아서는 순간 달그림자가 남아요.',
+    st: (l, e) => { const s = SKILLS.moonstep; return [`피해 ${e.d(s.dmg[l])}`, '등 뒤로', '확정 치명타']; } },
+  blackribbon: { n: '검은 띠', el: '검', ic: 'blackribbon', col: 25, row: 5, rog: 1, job2: 'shadowdancer', step: 'stab', max: 5, req: ['bladedrift', 2], vl: 28,
+    cost: [15, 16, 18, 20, 22], cd: [10.4, 10, 9.6, 9.2, 8.8], dmg: [20, 24, 28, 33, 39], dist: [90, 96, 102, 108, 116],
+    d: '비단 띠를 뻗어 90 거리의 적을 끌어오고 1초 동안 묶어요. 끌려온 적은 띠에 감긴 채 맞아요.',
+    st: (l, e) => { const s = SKILLS.blackribbon; return [`피해 ${e.d(s.dmg[l])}`, `끌어오기 ${s.dist[l]}`, '1초 속박']; } },
+  fanbloom: { n: '부채 꽃보라', el: '검', ic: 'fanbloom', col: 25, row: 6, rog: 1, job3: 'illusion', step: 'stab', max: 5, req: ['phantomstep', 2], vl: 36,
+    cost: [20, 21, 23, 25, 27], cd: [11.4, 10.9, 10.4, 9.9, 9.4], dmg: [16, 19, 22, 26, 31], cnt: [7, 7, 9, 9, 11], rad: [96, 100, 104, 108, 114],
+    d: '부채를 활짝 펴듯 꽃잎 칼날 7장을 부채꼴로 날려요. 박자에 맞추면 두 겹으로 펴져요.',
+    st: (l, e) => { const s = SKILLS.fanbloom; return [`꽃잎 ${s.cnt[l]}장 × ${e.d(s.dmg[l])}`, `부채꼴 ${s.rad[l]}`, '정박 = 2겹']; } },
+  moonwaltz: { n: '달그림자 왈츠', el: '검', ic: 'moonwaltz', col: 25, row: 6, rog: 1, job3: 'illusion', step: 'special', max: 5, req: ['phantomstep', 2], vl: 36,
+    cost: [24, 25, 27, 29, 31], cd: [16.4, 15.8, 15.2, 14.6, 14], dmg: [26, 30, 35, 41, 48], hold: [3, 3.2, 3.4, 3.6, 3.8],
+    d: '적 한 명과 3초 동안 왈츠를 춰요. 춤추는 동안 그 적은 나를 때리지 못하고 달그림자에 계속 베여요.',
+    st: (l, e) => { const s = SKILLS.moonwaltz; return [`피해 ${e.d(s.dmg[l])}`, `${s.hold[l]}초 짝춤 봉인`, '달그림자']; } },
+  heavenbloom: { n: '만개(滿開)', el: '검', ic: 'heavenbloom', col: 25, row: 7, rog: 1, job4: 'manhwa', step: 'special', ult: 1, max: 10, req: ['heavendance', 2], vl: 45,
+    cost: [70, 72, 74, 76, 78, 80, 82, 84, 86, 90], cd: [30, 29, 28, 27, 26, 25, 24, 23, 22, 20], dmg: [70, 80, 92, 105, 120, 137, 156, 178, 203, 232], cnt: [5, 5, 5, 5, 5, 5, 5, 6, 6, 6], rad: [150, 156, 162, 168, 174, 180, 186, 192, 198, 210],
+    d: '쌓은 흥을 전부 꽃잎에 실어 다섯 겹 벚꽃을 만개시켜요. 흥이 가득할수록 꽃이 크고 오래 피어요. (만화 천무희 전용)',
+    st: (l, e) => { const s = SKILLS.heavenbloom; return [`꽃잎 ${s.cnt[l]}겹 × ${e.d(s.dmg[l])}`, `반경 ${s.rad[l]}`, '흥 전부 소모']; } },
   // ── 크로노 시프 ──
   timeaccel: { n: '타임 액셀', el: '검', ic: 'taccel', col: 26, row: 1, rog: 1, rt: 'chrono', max: 5, req: null, vl: 2,
     cost: [12, 13, 14, 15, 17], cd: [19.5, 18.5, 17.5, 16.5, 15.5], dur: [5, 5.5, 6, 6.5, 7],
@@ -9120,9 +9195,31 @@ const ZONE_ORDER = ['cave', 'sky', 'plain'], KEY_FLOOR = 30;
 
 // 직업별 기본 기술 — 소환사는 sbolt(소환 화살), 공학자는 eshot(기계 탄). 마법사 mm은 마법사만 써요.
 // 같은 id가 두 번 들어간 기술 목록은 한 번만 남겨요 — 탭 노드가 두 개로 겹치고 포인트 합계가 두 배로 세지 않게
+// ── 💃 무희 V2: 스텝·안무·정박·흥·피버 ──
+// 스텝 3종(찌르기·돌기·뛰기) + 특수. 안무는 스텝을 순서대로 밟으면 자동으로 터져요.
+const DANCE_STEP = {
+  stab: { n: '찌르기', ic: '찌', c: '#ffb3d9' },
+  spin: { n: '돌기', ic: '돌', c: '#9ad0ff' },
+  leap: { n: '뛰기', ic: '뛰', c: '#7fe0b0' },
+  special: { n: '특수', ic: '특', c: '#ffd166' }
+};
+// 안무: steps 순서대로 스텝을 밟으면 발동. needBeat면 '정박 연속'으로 발동해요.
+const DANCE_CHOR = [
+  { id: 'chor1', n: '제비꽃잎', steps: ['stab', 'spin', 'leap'], low: 1, col: '#ff9ac8', ic: '🌸', d: '찌르기 → 돌기 → 뛰기 · 칼날 5자루' },
+  { id: 'chor2', n: '그림자 쌍무', steps: ['leap', 'stab', 'stab'], low: 2, col: '#c08ae8', ic: '🌑', d: '뛰기 → 찌르기 → 찌르기 · X자 교차참' },
+  { id: 'chor3', n: '환영 군무', steps: ['spin', 'spin', 'leap'], low: 3, col: '#ffb3d9', ic: '👥', d: '돌기 → 돌기 → 뛰기 · 잔상 4기 회전무도' },
+  { id: 'chor4', n: '꽃비', steps: ['*', '*', '*', '*', '*'], needBeat: 5, low: 4, col: '#ffd166', ic: '🌺', d: '정박 스텝 5연속 · 하늘에서 꽃비 연타' }
+];
+const DANCE_BPM = 132;                  // 분당 132박 = 한 박 0.4545초
+const DANCE_BEAT = 60 / DANCE_BPM;
+const DANCE_JUDGE = { perfect: 0.30, good: 0.46 };   // 박자에서 이만큼(박) 안쪽이면 정박/좋음 — 넉넉한 판정
+const DANCE_GAIN = { perfect: 14, good: 8, off: 3 }; // 흥 게이지
+const DANCE_MUL = { perfect: 1.3, good: 1.15, off: 1 };
+const DANCE_FEVER = { dur: 8, aspd: 0.3, crit: 0.15, speed: 0.22, dmg: 1.12 };
+const DANCE_RANK_N = { 1: '칼춤꾼', 2: '섀도우댄서', 3: '환영무희', 4: '만화 천무희' };
 { const _seen = Object.create(null), _ord = []; for (const _id of SKILL_ORDER) { if (!_seen[_id]) { _seen[_id] = 1; _ord.push(_id); } } SKILL_ORDER.length = 0; for (const _id of _ord) SKILL_ORDER.push(_id); }
 const CLS_BASE = { mage: 'mm', war: 'slash', pri: 'hbolt', bow: 'shot', rogue: 'stab', sum: 'sbolt', eng: 'eshot', sha: 'shabolt', gam: 'deagle', rune: 'rbolt', dream: 'dreambolt' };
-return { CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 })();
 if (typeof module !== 'undefined') module.exports = D;
 
@@ -11820,7 +11917,7 @@ const gamReloadT = () => Math.max(1.4, 4 - (gamConv().reload));
 const flowRegen = () => lv('flow') ? SK.flow.regen[lv('flow') - 1] : 0;
 const flowOrb = () => lv('flow') ? SK.flow.orb[lv('flow') - 1] : 0;
 const regen = () => (1 + overRegenPas()) * (1 + petFx().regen) * D.REGEN_BASE * (1 + D.LVL5_REGEN * lvl5()) * (1 + D.REGEN_LVL * Math.min(60, G.save.lvl - 1)) * (1 + (isPri() ? 0 : flowRegen()) + (isPri() ? (eqs().hregen || 0) / 100 : (info().regen || 0) + (eqs().regen || 0) / 100) + (isPri() ? 0 : (G.p && G.p.hymnT > 0 ? 0.5 : 0))) * ((G.curse && G.curse.regen) || 1) * (isPri() ? D.PRI_BASE.regenMul * (1 + (eqs().hregen || 0) / 200) * (apoOn() ? 0.7 : 1) * (1 + (dtx().regen || 0)) : 1) * (1 + ((job() || {}).mpRegen || 0)) * (isDream() ? (1 + (drmAsleep() ? D.DRM_SLEEP_REGEN : 0) + drmPas('dreamflow', 'regen')) : 1);
-const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (j4J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (focusFx() === 'wire' ? 0.25 : 0) + (dtx().spd || 0) + petFx().spd + (G.p && G.p.oniT > 0 ? 0.35 : 0) + (G.p && G.p.runBuffT > 0 ? (G.p.runBuffSpd || 0) : 0) + (isRun() ? runB().speed : 0) + (isDream() ? drmSpeedBonus() : 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
+const speed = () => 64 * (1 + (info().speed || 0) + ((job() || {}).speed || 0) + (j2J().speed || 0) + (j3J().speed || 0) + (j4J().speed || 0) + (eqs().spd || 0) / 100 + (G.p && G.p.beastT > 0 ? (G.p.wolf ? 0.3 : 0.1) : 0) + (G.p && G.p.hymnT > 0 ? 0.15 : 0) + (G.p && G.p.marchT > 0 ? 0.15 : 0) + (descG() === 'lyra' ? 0.2 : 0) + (G.p && G.p.stealthT > 0 ? 0.35 : 0) + (G.p && G.p.windT > 0 ? (G.p.windSpd || 0) : 0) + (G.p && G.p.hasteT > 0 ? (G.p.hasteP || 0) : 0) + (focusFx() === 'wire' ? 0.25 : 0) + (dtx().spd || 0) + petFx().spd + (G.p && G.p.oniT > 0 ? 0.35 : 0) + (G.p && G.p.runBuffT > 0 ? (G.p.runBuffSpd || 0) : 0) + (isRun() ? runB().speed : 0) + (isDream() ? drmSpeedBonus() : 0) + (G.p && G.p.danceFeverT > 0 ? D.DANCE_FEVER.speed : 0)) * (G.p && G.p.slowT > 0 ? 0.6 : 1) * (G.p && G.p.chan ? 0.45 : 1);
 // 지금 레벨·숙련도·캐릭터를 반영한 실제 숫자
 function eff(id, lvOverride) {
   const s = SK[id], L = lvOverride != null ? lvOverride : lv(id);
@@ -11865,7 +11962,7 @@ function eff(id, lvOverride) {
     if (id === 'roll') dr2 += info().rollCd || 0;
   }
   if (s.bow) { if (id === 'shot' || id === 'quickshot') dr2 += (info().aspd || 0) + (J.aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.windT > 0 ? (G.p.windAspd || 0) : 0) + (focusFx() === 'xbow' ? 0.25 : 0) + (focusFx() === 'twin' ? 0.3 : 0); if (focusFx() === 'wire') dr2 += 0.3; if (id === 'tumble') dr2 += info().rollCd || 0; }
-  if (s.rog) { if (id === 'stab' || id === 'fanblade' || id === 'toss' || id === 'cardtrick' || id === 'fleuret' || id === 'pilfer') dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (j4J().aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swAspd || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilAspd || 0) : 0) + (id === 'stab' || id === 'toss' ? wProf().aspd : wProf().aspd * 0.5); if (id === 'dodge') dr2 += info().rollCd || 0; }
+  if (s.rog) { if (id === 'stab' || id === 'fanblade' || id === 'toss' || id === 'cardtrick' || id === 'fleuret' || id === 'pilfer' || (SK[id] && SK[id].step)) dr2 += (info().aspd || 0) + (J.aspd || 0) + (j2J().aspd || 0) + (j3J().aspd || 0) + (j4J().aspd || 0) + (E.aspd || 0) / 100 + (G.p && G.p.swT > 0 ? (G.p.swAspd || 0) : 0) + (G.p && G.p.pilT > 0 ? (G.p.pilAspd || 0) : 0) + (id === 'stab' || id === 'toss' ? wProf().aspd : wProf().aspd * 0.5) + (G.p && G.p.danceFeverT > 0 && isDancer() ? D.DANCE_FEVER.aspd : 0); if (id === 'dodge') dr2 += info().rollCd || 0; }
   let cd = s.cd ? Math.round(s.cd[l] * (1 - Math.min(0.6, dr2)) * 100) / 100 : 0;
   if (s.rog && id === 'toss' && wMode() === 'card') cd = Math.round(cd * 1.42 * 100) / 100;   // 카드 난사는 조금 느긋하게(레이피어는 그대로)
   if (BASIC_ATK[id]) cd = Math.round(cd / ATK_SPEED_MUL * 100) / 100;   // 기본 평타만 0.85배 속도(쿨다운 ÷0.85)
@@ -12467,6 +12564,186 @@ function petalBurst(x, y, n, spd, lift) {
     G.fx.push({ petal: 1, x, y, z: 4 + rnd() * 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: (lift == null ? 34 : lift) * (0.6 + rnd() * 0.8), col: i % 3 ? '#ffb3d9' : '#fff0f6', t: 0, life: 0.55 + rnd() * 0.35, g: 1, sz: i % 3 ? 1.6 : 2.1 });
   }
 }
+
+
+// ── 무희 V2 연출 도구: 꽃잎 · 5엽 만개 · 성운 · 비단 띠 · 부채꼴 칼날 ──
+function fxPetals(x, y, n, spd, lift, col) {
+  n = Math.max(1, Math.round(n || 4));
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.283, v = (0.35 + rnd() * 0.65) * (spd || 72);
+    if (G.fx.length > 540) break;
+    G.fx.push({ petal: 1, x, y, z: 4 + rnd() * 12, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55, vz: (lift == null ? 36 : lift) * (0.6 + rnd() * 0.85), col: i % 3 ? (col || '#ffb3d9') : '#fff6fb', t: 0, life: 0.5 + rnd() * 0.4, g: 1, sz: i % 3 ? 1.7 : 2.3 });
+  }
+}
+// 5엽 벚꽃 만개 — 다섯 꽃잎 + 금빛 수술이 한 번에 피었다 지는 조형(타원 틀 없음)
+function fxBlossom(x, y, sz, col, rot) {
+  if (G.fx.length > 545) return;
+  G.fx.push({ bloom: 1, x, y, z: 6, vx: 0, vy: 0, vz: 5, col: col || '#ffb3d9', rot: rot || 0, sz: sz || 3, t: 0, life: 0.54, g: 0 });
+}
+// 성운: 나선으로 퍼지는 부드러운 빛가루(원형 틀 대신 쓰는 바탕 연출)
+function fxNebula(x, y, r, col, n) {
+  for (let i = 0; i < (n || 14); i++) {
+    if (G.fx.length > 545) break;
+    const a = i * 0.62 + rnd() * 0.35, d = (0.28 + rnd() * 0.72) * (r || 30);
+    G.fx.push({ x: x + Math.cos(a) * d, y: y - 8 + Math.sin(a) * d * 0.62, z: 6 + rnd() * 16, vx: Math.cos(a) * 18, vy: Math.sin(a) * 11, vz: 12 + rnd() * 22, col: i % 3 ? (col || '#ffb3d9') : '#ffffff', t: 0, life: 0.5 + rnd() * 0.42, g: 0, sz: 1.3 + rnd() * 1.0 });
+  }
+}
+// 비단 띠: 물결치는 반투명 띠 + 백색 심선 + 가로 실결
+function fxSilk(x0, y0, x1, y1, col, o) {
+  o = o || {};
+  G.beams.push({ k: 'silk', x0, y0, x1, y1, t: 0, life: o.life || 0.34, col: col || '#c08ae8', col2: o.col2 || '#ffe7f1', w: o.w || 9, wave: o.wave == null ? 4 : o.wave, ph: rnd() * 6.283 });
+}
+// 부채꼴 칼날: 한 점에서 부챗살처럼 뻗는 테이퍼 칼날
+function fxFan(x, y, ang, count, spread, reach, w, col) {
+  const n = Math.max(1, count | 0);
+  for (let i = 0; i < n; i++) {
+    const a = ang + (i - (n - 1) / 2) * spread;
+    thrustFx(x, y, Math.cos(a), Math.sin(a), reach * (0.86 + 0.14 * Math.cos((i - (n - 1) / 2) * 0.5)), w, i === (n - 1) / 2 ? '#ffffff' : (col || '#ffb3d9'), 0);
+  }
+}
+// ────────────── 💃 무희 V2 ULTRA: 비트 · 정박 · 흥 · 피버 · 안무 ──────────────
+// 나무(무희) 계급: 1 칼춤꾼 · 2 섀도우댄서 · 3 환영무희 · 4 만화 천무희
+function danceRank() { const s = G.save || {}; return s.job4 === 'manhwa' ? 4 : s.job3 === 'illusion' ? 3 : s.job2 === 'shadowdancer' ? 2 : 1; }
+function danceTierCol() { return ['#ff9ac8', '#ff9ac8', '#c08ae8', '#ffd0e8', '#ffd166'][danceRank()]; }
+function danceBeatPhase() { const T = D.DANCE_BEAT; return ((((G.danceBeatT || 0) % T) + T) % T) / T; }
+function danceBeatDist() { const ph = danceBeatPhase(); return Math.min(ph, 1 - ph); }   // 0 = 박자 위
+function danceHit() {   // 지금 누른 순간의 박자 판정
+  const p = G.p, fever = !!(p && p.danceFeverT > 0), dist = danceBeatDist(), J = D.DANCE_JUDGE;
+  const q = (fever || dist <= J.perfect) ? 'perfect' : dist <= J.good ? 'good' : 'off';
+  return { q: q, mul: D.DANCE_MUL[q], dist: dist, fever: fever };
+}
+function danceFever() {
+  const p = G.p, F = D.DANCE_FEVER;
+  p.danceH = 0; p.danceFeverT = F.dur; p.danceFeverMax = F.dur;
+  if (!G.curOw) {
+    word(p.x, p.y - 46, '피버 타임!', '#ffd166');
+    for (let i = 0; i < 3; i++) fxBlossom(p.x + (rnd() - 0.5) * 26, p.y - 18 - rnd() * 14, 4.4 + i, ['#ffd166', '#ffb3d9', '#fff2d0'][i], rnd() * 6.28);
+    fxNebula(p.x, p.y - 8, 34, '#ffd166', 14);
+    G.shake = Math.max(G.shake || 0, 2.5);
+  }
+  sfx('level');
+}
+// 판정 + 흥 게이지. defer면 스텝 기록은 시전이 실제로 발동한 뒤(danceStep)에 해요
+function danceTap(step, defer) {
+  const p = G.p; if (!p || p.dead || !isDancer()) return null;
+  const j = danceHit(), fever = j.fever;
+  p.danceH = Math.min(100, (p.danceH || 0) + D.DANCE_GAIN[j.q]);
+  p.danceT = 0; p.danceQ = j.q; p.danceAge = 0;
+  if (!G.curOw) {
+    if (j.q === 'perfect') {
+      word(p.x, p.y - 40, fever ? '피버 정박!' : '정박!', fever ? '#ffd166' : '#ffe7a8');
+      fxBlossom(p.x + (rnd() - 0.5) * 24, p.y - 16 - rnd() * 10, 3.2, fever ? '#ffd166' : '#ffb3d9', rnd() * 6.28);
+      fxPetals(p.x, p.y - 10, 5, 62, 34, fever ? '#ffd166' : '#ffd0e8');
+    } else if (j.q === 'good') fxPetals(p.x, p.y - 10, 3, 44, 26, danceTierCol());
+  }
+  if ((p.danceFeverT || 0) > 0) { if (p.danceH >= 100) { p.danceH = 0; p.danceFeverT = Math.min(12, (p.danceFeverT || 0) + 4); if (!G.curOw) word(p.x, p.y - 52, '피버 연장!', '#ffd166'); } }
+  else if (p.danceH >= 100) danceFever();
+  return { q: j.q, mul: j.mul * (fever ? D.DANCE_FEVER.dmg : 1) };
+}
+function danceChorMatch() {   // 지금까지 밟은 스텝 꼬리와 안무 모양을 비교
+  const p = G.p, seq = (p && p.danceSeq) || [], rk = danceRank();
+  for (const c of D.DANCE_CHOR) {
+    if (rk < c.low) continue;
+    if (c.needBeat) { if (seq.length >= c.needBeat && seq.slice(-c.needBeat).every(x => x.q === 'perfect')) return c; continue; }
+    const L = c.steps.length; if (seq.length < L) continue;
+    let ok = true; for (let i = 0; i < L; i++) if (seq[seq.length - L + i].s !== c.steps[i]) { ok = false; break; }
+    if (ok) return c;
+  }
+  return null;
+}
+// 다음에 눌러야 할 스텝 — 금빛 가이드(스킬 버튼 테두리)가 이 값을 봐요
+function danceHint() {
+  if (!G.p || !isDancer()) return null;
+  const seq = G.p.danceSeq || [], rk = danceRank(), F = D.DANCE_CHOR[0];
+  let best = null;
+  for (const c of D.DANCE_CHOR) {
+    if (rk < c.low) continue;
+    if (c.needBeat) {   // 꽃비: 정박이 이어지고 있으면 계속 정박을 노리게
+      if (seq.length >= 1 && seq.length < c.needBeat && seq.slice(-Math.min(4, seq.length)).every(x => x.q === 'perfect')) { const k = seq.length; if (!best || k > best.k) best = { k: k, step: 'perfect', chor: c }; }
+      continue;
+    }
+    const L = c.steps.length, maxK = Math.min(L - 1, seq.length);
+    for (let k = maxK; k >= 1; k--) {
+      let ok = true; for (let i = 0; i < k; i++) if (seq[seq.length - k + i].s !== c.steps[i]) { ok = false; break; }
+      if (ok) { if (!best || k > best.k) best = { k: k, step: c.steps[k], chor: c }; break; }
+    }
+  }
+  return best || { k: 0, step: F.steps[0], chor: F };
+}
+// 시전이 실제로 발동했을 때만 스텝을 기록하고 안무를 확인해요
+function danceStep(step) {
+  const p = G.p; if (!p || !step || !isDancer()) return;
+  p.danceSeq = p.danceSeq || [];
+  p.danceSeq.push({ s: step, q: p.danceQ || 'off' });
+  while (p.danceSeq.length > 8) p.danceSeq.shift();
+  p.danceAge = 0;
+  const c = danceChorMatch();
+  if (c) { p.danceSeq.length = 0; danceChor(c); }
+}
+// 안무 4종 — 스텝 연계로 자동 발동하는 무대형 연출
+function danceChor(c) {
+  const p = G.p; if (!p || !c) return;
+  const lv = (G.save && G.save.lvl) || 1, base = Math.round((18 + 0.6 * lv) * D.powFor(lv));
+  const col = c.col, { ax, ay } = aimAt(200);
+  const ang = Math.atan2(ay, ax) || 0;
+  G.hitStop = Math.max(G.hitStop || 0, 0.06); G.shake = Math.max(G.shake || 0, 3.4);
+  if (c.id === 'chor1') {          // 제비꽃잎: 칼날 5자루가 나선으로 퍼져요
+    for (let i = 0; i < 5; i++) {
+      const a = ang + i * 1.2566;
+      thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), 58 + i * 4, 2.6, i === 4 ? '#ffffff' : col, i === 4);
+      meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), 62 + i * 4, 0.9, base, { src: 'chor1', kb: 40, col: col, critPlus: 0.15, stop: 0.01 });
+    }
+    fxPetals(p.x, p.y - 12, 16, 110, 60, col);
+  } else if (c.id === 'chor2') {   // 그림자 쌍무: X자 교차참 + 그림자 잔상
+    const a1 = ang + 0.62, a2 = ang - 0.62;
+    for (const [a, cl] of [[a1, col], [a2, '#ffffff']]) {
+      thrustFx(p.x, p.y, Math.cos(a), Math.sin(a), 86, 3.4, cl, 1);
+      meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), 86, 0.75, base * 1.15, { src: 'chor2', kb: 55, col: cl, critPlus: 0.2 });
+    }
+    shadowFlurry(p, Math.cos(ang), Math.sin(ang), 62, 5, '#8a5ad8', 0.3);
+    for (let i = 0; i < 8; i++) fxBlossom(p.x + (rnd() - 0.5) * 60, p.y - 10 - rnd() * 26, 2.6, i % 2 ? col : '#e6d6ff', rnd() * 6.28);
+  } else if (c.id === 'chor3') {   // 환영 군무: 잔상 4기가 돌며 베어요
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.5708 + 0.4, d = 30 + i * 6;
+      const gx = p.x + Math.cos(a) * d, gy = p.y + Math.sin(a) * d * 0.6;
+      for (let k = 0; k < 3; k++) { const aa = a + k * 2.09; thrustFx(gx, gy, Math.cos(aa), Math.sin(aa), 46, 2.2, k === 2 ? '#ffffff' : col, 0); }
+      meleeArc(gx, gy - 2, Math.cos(a), Math.sin(a), 52, 2.2, base * 0.72, { src: 'chor3', kb: 34, col: col, critPlus: 0.1 });
+      G.fx.push({ bloom: 1, x: gx, y: gy - 10, z: 8, vx: 0, vy: 0, vz: 0, col: i % 2 ? col : '#fff2f8', rot: a, sz: 4.2, t: 0, life: 0.6 });
+    }
+    fxNebula(p.x, p.y - 8, 40, col, 12);
+  } else if (c.id === 'chor4') {   // 꽃비: 하늘에서 꽃잎 칼날이 쏟아져요
+    const n = 6;
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 96;
+      const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d * 0.62;
+      _warn(x, y, 26, 0.16 + i * 0.09, base * 0.8, col, null, h => {
+        for (let k = 0; k < 4; k++) { const aa = k * 1.5708 + rnd(); thrustFx(h.x, h.y, Math.cos(aa), Math.sin(aa), 30, 2.0, k % 2 ? col : '#ffffff', 0); }
+        j4Wave(h.x, h.y, 30, base * 0.8, null, { el: 'phys', kb: 30, col: col });
+        fxBlossom(h.x, h.y - 8, 3.6, i % 2 ? '#ffd166' : col, rnd() * 6.28);
+        fxPetals(h.x, h.y - 6, 5, 70, 46, col);
+      });
+    }
+    G.fx.push({ bloom: 1, x: p.x, y: p.y - 26, z: 14, vx: 0, vy: 0, vz: 0, col: '#ffd166', rot: 0, sz: 9, t: 0, life: 0.8 });
+  }
+  word(p.x, p.y - 52, c.ic + ' ' + c.n + '!', c.col);
+  fxPetals(p.x, p.y - 8, 10, 90, 40, c.col);
+  sfx('clash');
+}
+function danceTick(dt) {
+  G.danceBeatT = (G.danceBeatT || 0) + dt;
+  const p = G.p; if (!p || !isDancer()) return;
+  if (p.danceFeverT > 0) {
+    p.danceFeverT -= dt;
+    if (p.danceFeverT <= 0) { p.danceFeverT = 0; if (!G.curOw) word(p.x, p.y - 40, '피버 끝', '#c8a8ff'); }
+    else if (!G.curOw) {   // 벚꽃 오라: 발밑에서 금빛 꽃잎이 계속 피어올라요
+      if (rnd() < 0.5 && G.fx.length < 520) G.fx.push({ petal: 1, x: p.x + (rnd() - 0.5) * 24, y: p.y + 2, z: 2 + rnd() * 8, vx: (rnd() - 0.5) * 12, vy: -6 - rnd() * 8, vz: 20 + rnd() * 18, col: rnd() < 0.5 ? '#ffd166' : '#fff2d0', t: 0, life: 0.7, g: 0.3, sz: 1.6 + rnd() * 0.9 });
+      if (rnd() < 0.08) fxBlossom(p.x + (rnd() - 0.5) * 34, p.y - 14 - rnd() * 14, 2.4, '#ffd166', rnd() * 6.28);
+    }
+  }
+  p.danceT = (p.danceT || 0) + dt;
+  if (p.danceT > 6 && (p.danceH || 0) > 0) p.danceH = Math.max(0, p.danceH - 7 * dt);   // 한동안 춤추지 않으면 흥이 식어요
+  if (p.danceSeq && p.danceSeq.length) { p.danceAge = (p.danceAge || 0) + dt; if (p.danceAge > 3.2) { p.danceSeq.length = 0; p.danceAge = 0; } }
+}
 // 짧은 잔상 + 공속/치명 전환 버프를 남기고 손의 무기를 바꾼다
 function toggleW(silent) {
   if (!isTrick() || !G.p || G.p.dead) return false;
@@ -12488,6 +12765,7 @@ function cpTake() { const p = G.p; const n = p.cp || 0; p.cp = 0; p.cpT = 0; ret
 const cpBonus = n => 1 + n * (0.2 + (info().cpDmg || 0));
 function rogueTick(dt) {
   const p = G.p;
+  if (isDancer()) danceTick(dt);
   for (const k of ['stealthT', 'evadeT', 'swT', 'pilT']) if (p[k] > 0) p[k] -= dt;
   if (p.cpT > 0) { p.cpT -= dt; if (p.cpT <= 0) p.cp = 0; }
   if (p.stealthT > 0) { p.vanish = Math.max(p.vanish || 0, 0.15); if (p.stealthT <= 0.001) p.vanish = 0; }
@@ -14090,7 +14368,8 @@ const ROG_CAST = {
     p.combo = (p.comboT > 0 ? (p.combo || 0) + 1 : 0) % 2; p.comboT = 0.9;
     const wp2 = wProf(), second = p.combo === 1, reach = s.reach[e.l] * wp2.reach * (second ? 1.14 : 1), half = (second ? 1.7 : 1.25) * wp2.half;
     const amb = (p.ambush || 0) > 0; if (amb) p.ambush = 0;
-    const dmg = s.dmg[e.l] * e.dm * (second ? 1.3 : 1) * (amb ? 1.6 : 1);
+    const dj = isDancer() ? danceTap(null, 1) : null;   // 무희 평타도 박자를 타요
+    const dmg = s.dmg[e.l] * e.dm * (second ? 1.3 : 1) * (amb ? 1.6 : 1) * (dj ? dj.mul : 1);
     thrustFx(p.x, p.y, ax, ay, reach, (second || amb) ? 1.4 : 1.1, amb ? '#e2c8ff' : '#efe8ff', second || amb, undefined, 1);
       const hits = meleeArc(p.x, p.y - 2, ax, ay, reach, half, dmg, { src: 'stab', rec, kb: second ? 40 : 20, critPlus: amb ? 1 : 0.03 });
     if (isDancer()) petalBurst(p.x + ax * reach * 0.55, p.y - 8 + ay * reach * 0.4, second ? 6 : 4, 70, 30);   // 무희: 베는 자리에 벚꽃 꽃잎
@@ -20867,6 +21146,9 @@ function doCast(id, e, aim, slot) {
   const _sigOnly = _s0 && SIGIL_ART[_s0.el] && !_s0.war && !_s0.rog && !_s0.pri && ((_s0.row || 0) >= 2 || _s0.ult);   // 2차 이상 마법만 발밑에 마법진
   const _artCfg = ART_MAP[id] || (_sigOnly ? { at: AIM_SELF[id] ? 'self' : (AIM_SPOT[id] ? 'spot' : 'dir'), range: AIM_R[id] || 160 } : null);
   const _artPos = _artCfg ? artSpot(_artCfg) : null;   // 조형 자리는 조준 상태에서 미리 재요
+  // 💃 무희: 누른 순간의 박자를 판정해 흥을 채우고, 정박이면 이 시전 피해가 올라가요
+  let danceJ = null;
+  if (isDancer() && s.step) { danceJ = danceTap(s.step, 1); if (danceJ && danceJ.mul !== 1) e = Object.assign({}, e, { dm: e.dm * danceJ.mul }); }
   const _fn = CAST[id];
   if (typeof _fn !== 'function') { G.aimOv = null; G.castRng = 0; console.warn('[cast] no CAST for ' + id + ' — 건너뜁니다'); return; }   // 빠진 시전 함수가 프레임·화면을 망가뜨리지 않게
   let r;
@@ -20874,6 +21156,7 @@ function doCast(id, e, aim, slot) {
   catch (err) { G.aimOv = null; G.castRng = 0; console.error('[cast] ' + id + ' 실패: ' + (err && err.message)); return; }   // 시전 중 예외가 게임 루프를 끊지 않게 막아요
   finally { G.aimOv = null; G.castRng = 0; }
   if (r === false) return;   // 발동하지 못했으면(재장전·쿨·자원 부족 등) 발밑 마법진도 그리지 않아요
+  if (danceJ) danceStep(s.step);   // 실제로 발동했을 때만 스텝을 밟은 것으로 쳐요
   if (gamOver > 0) word(G.p.x, G.p.y - 64, `🔥 12초과 ×${gamOver} · 피해 +${Math.round(gamOver * GAM_OVER_DMG * 100)}%`, '#ffd166');
   // 발밑 마법진 링은 실제로 발동한 기술에만 — 실패한 시전에 헛이펙이 남지 않게 여기서 그려요
   if (!s.war && !s.bow && !s.rog && !s.pri && G.rings.length < 50) { const cc = (D.COLS.find(x => x[0] === s.el) || [0, '#b98cff'])[1]; G.rings.push({ x: G.p.x, y: G.p.y - 2, t: 0, life: 0.3, rad: 18 + (s.row || 0) * 4, col: cc }); }
@@ -21025,7 +21308,7 @@ function applyStatus(m, el, dmg, o) {
 // 치명타 확률이 100%를 넘으면 그 초과분(1%당 +1%p)이 치명타 피해로 바뀌어요 — 전 직업 공용
 function critInfo(o, m) {
   const E = eqs(), p = G.p;
-  let c = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (j4J().crit || 0) + (E.crit || 0) / 100 + (p && p.swT > 0 ? (p.swCrit || 0) : 0) + (p && p.pilT > 0 ? (p.pilCrit || 0) : 0) + ((o && o.critPlus) || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m && m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (p && p.fateT > 0 ? (p.fateP || 0) / 100 : 0) + (p && p.ddT > 0 ? (p.ddCrit || 0) : 0) + (p && p.eumT > 0 ? (p.eumCrit || 0.15) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0);
+  let c = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (j4J().crit || 0) + (E.crit || 0) / 100 + (p && p.swT > 0 ? (p.swCrit || 0) : 0) + (p && p.pilT > 0 ? (p.pilCrit || 0) : 0) + ((o && o.critPlus) || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m && m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (p && p.fateT > 0 ? (p.fateP || 0) / 100 : 0) + (p && p.ddT > 0 ? (p.ddCrit || 0) : 0) + (p && p.eumT > 0 ? (p.eumCrit || 0.15) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0) + (p && p.danceFeverT > 0 ? D.DANCE_FEVER.crit : 0);
   const over = Math.max(0, c - 1), cc = Math.min(1, c);
   const cd = D.CRIT_MUL + petFx().critD + (info().critD || 0) + (p && p.runCritD > 0 ? p.runCritD : 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (p && p.ddT > 0 ? (p.ddCritD || 0) : 0) + over;
   return { c: cc, over, cd };
@@ -22616,7 +22899,9 @@ NC.danceblade = (e, rec) => {
     G.fx.push({ x: p.x + Math.cos(a) * 20, y: p.y - 8 + Math.sin(a) * 14, z: 8, vx: Math.cos(a) * 60, vy: Math.sin(a) * 40, vz: 26, col: i % 2 ? '#ff9ac8' : '#ffffff', t: 0, life: 0.3, g: 1, sz: 1.6 });
   }
   _ring(p.x, p.y - 2, 34, '#ff9ac8', 0.3); p.castT = 0.18; sfx('slash');
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; G.fx.push({ bloom: 1, x: p.x + Math.cos(a) * 22, y: p.y - 12 + Math.sin(a) * 12, z: 10, vx: 0, vy: 0, vz: 0, col: i % 2 ? '#ffb3d9' : '#fff2f8', rot: a, sz: 3.2, t: 0, life: 0.5 }); }
   petalBurst(p.x, p.y - 8, 8, 75, 45);   // 무희: 칼날과 함께 벚꽃 꽃잎
+  fxPetals(p.x, p.y - 12, 6, 90, 52, '#ffb3d9');
 };
 NC.twirlstep = (e, rec) => {
   const s = SK.twirlstep, p = G.p, n = s.cnt[e.l], { b } = _aim(160);
@@ -22625,6 +22910,8 @@ NC.twirlstep = (e, rec) => {
   // 회전 무도: 0.95초 동안 계속 돌며 갈래마다 베고 벚꽃 꽃잎이 흩날려요
   G.ents.push({ k: 'dancespin', x: p.x, y: p.y, t: 0, life: 0.95, hits: 8, i: 0, tick: 0, b, R, dmg: s.dmg[e.l] * e.dm * 0.55, rec, src: 'twirlstep', col: '#ffb3d9', petal: 1 });
   petalBurst(p.x, p.y - 8, 6, 80, 40);
+  fxNebula(p.x, p.y - 8, 38, '#ffb3d9', 12);
+  fxSilk(p.x - 30, p.y - 16, p.x + 30, p.y - 4, '#ffb3d9', { w: 6, wave: 7, life: 0.5 });
   _ring(p.x, p.y - 2, 28, '#ffb3d9'); p.castT = 0.18; sfx('whoosh');
 };
 NC.phantomstep = (e, rec) => {
@@ -22641,6 +22928,8 @@ NC.phantomstep = (e, rec) => {
   }
   burst(p.x, p.y - 8, 8, '#c08ae8', 16, 90, 0.4); p.inv = Math.max(p.inv, 0.28); p.castT = 0.2; sfx('blink');
   word(p.x, p.y - 36, '환영 스텝!', '#e2c8ff');
+  for (let i = 0; i < 3; i++) G.fx.push({ bloom: 1, x: sx + (rnd() - 0.5) * 26, y: sy - 12 - rnd() * 16, z: 8 + rnd() * 8, vx: 0, vy: 0, vz: 0, col: i % 2 ? '#c08ae8' : '#e6d6ff', rot: rnd() * 6.28, sz: 3.4, t: 0, life: 0.55, });
+  fxPetals(p.x, p.y - 10, 8, 96, 46, '#c08ae8');
 };
 NC.heavendance = (e, rec) => {
   const s = SK.heavendance, p = G.p, n = s.cnt[e.l], R = Math.round(s.rad[e.l] * 1.2), { b } = _aim(200);
@@ -22655,6 +22944,174 @@ NC.heavendance = (e, rec) => {
     sfx('boom');
   });
   G.shake = 6; p.inv = Math.max(p.inv, 0.3); p.castT = 0.3; sfx('slash'); word(p.x, p.y - 40, '천화난무!', '#ffb3d9');
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; G.fx.push({ bloom: 1, x: p.x + Math.cos(a) * 34, y: p.y - 18 + Math.sin(a) * 22, z: 12, vx: 0, vy: 0, vz: 4, col: i % 2 ? '#ffb3d9' : '#fff6d0', rot: a, sz: 4.6, t: -i * 0.04, life: 0.7 }); }
+  fxNebula(p.x, p.y - 10, R * 0.5, '#ffb3d9', 18);
+};
+
+// ── 무희 V2 ULTRA 시전 연출 ──
+NC.bladedrift = (e, rec) => {
+  const s = SK.bladedrift, p = G.p, { ax, ay } = _aim(140), n = s.cnt[e.l], perfect = p.danceQ === 'perfect';
+  p.face = ax >= 0 ? 1 : -1; p.aimX = ax; p.aimY = ay;
+  const pts = dashPath(ax, ay, s.len[e.l]);
+  if (pts.length > 1) { const e2 = pts[pts.length - 1]; if (!blocked(e2[0], e2[1], p.r)) { p.x = e2[0]; p.y = e2[1]; p.dash = { pts, t: 0, T: 0.15, col: '#ff9ac8' }; } }
+  p.inv = Math.max(p.inv, 0.16);
+  // 지나간 길을 칼바람이 차례로 베어요(돌진 경로 판정)
+  const done = new Set(), all = pts.concat([[p.x, p.y]]);
+  for (let i = 0; i < n; i++) {
+    const f0 = i / n, sub = all.filter((_, k) => k >= Math.floor(all.length * f0));
+    pathHit(sub, 22, s.dmg[e.l] * e.dm, { src: 'bladedrift', rec, kb: 24, critPlus: 0.08 }, done);
+  }
+  const b = Math.atan2(ay, ax);
+  for (let i = 0; i < n; i++) {
+    const a = b + (i - (n - 1) / 2) * 0.2;
+    G.beams.push({ k: 'fslash', col: i % 2 ? '#ffb3d9' : '#ffffff', neg: 1, core: 1, x0: p.x - Math.cos(a) * 14, y0: p.y - 10 - Math.sin(a) * 10, x1: p.x + Math.cos(a) * 56, y1: p.y - 10 + Math.sin(a) * 46, t: i * 0.03, life: 0.2, w: 2.8, cur: 6, al: 1 });
+  }
+  meleeArc(p.x, p.y - 2, ax, ay, 50, 0.95, s.dmg[e.l] * e.dm * 0.5, { src: 'bladedrift', rec, kb: 28, col: '#ff9ac8', critPlus: 0.1 });
+  if (perfect) {   // 정박: 칼바람이 한 줄기 더 뻗으며 비단 잔상
+    fxFan(p.x, p.y - 8, b, 3, 0.1, 82, 3.2, '#ffd166');
+    meleeArc(p.x, p.y - 2, ax, ay, 84, 0.6, s.dmg[e.l] * e.dm * 1.25, { src: 'bladedrift', rec, kb: 44, col: '#ffd166', critPlus: 0.25, big: 1 });
+    fxSilk(p.x, p.y - 12, p.x + ax * 86, p.y - 12 + ay * 86, '#ffd166', { w: 7, wave: 3 });
+    fxBlossom(p.x + ax * 30, p.y - 14 + ay * 26, 3.4, '#ffd166', b);
+  }
+  fxPetals(p.x, p.y - 10, perfect ? 9 : 5, 80, 30, '#ffb3d9');
+  p.castT = 0.14; sfx('slash');
+  if (G.map.kind === 'dungeon') credit(rec);
+};
+NC.swallowstep = (e, rec) => {
+  const s = SK.swallowstep, p = G.p; let [dx, dy] = moveDir();
+  if (!dx && !dy) { dx = -(p.aimX || 1); dy = -(p.aimY || 0); }
+  const sx = p.x, sy = p.y, R = s.rad[e.l];
+  const pts = dashPath(dx, dy, s.dist[e.l]);
+  if (pts.length > 1) { const e2 = pts[pts.length - 1]; if (!blocked(e2[0], e2[1], p.r)) { p.x = e2[0]; p.y = e2[1]; p.dash = { pts, t: 0, T: 0.28, col: '#7fe0b0' }; p.roll = 0.26; } }
+  p.inv = Math.max(p.inv, 0.4);   // 제비 도약: 0.4초 무적
+  // 착지 자리(출발점)에 칼날과 꽃잎이 솟아요
+  for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.5; thrustFx(sx, sy, Math.cos(a), Math.sin(a), R * 0.9, 2.2, i % 2 ? '#7fe0b0' : '#ffffff', i === 0); }
+  meleeArc(sx, sy - 2, 1, 0, R, 9, s.dmg[e.l] * e.dm, { src: 'swallowstep', rec, kb: 52, col: '#7fe0b0', critPlus: 0.12, big: 1 });
+  fxBlossom(sx, sy - 10, 4.2, '#bfffe0', 0); fxPetals(sx, sy - 8, 8, 96, 62, '#bfffe0');
+  if (p.danceQ === 'perfect') {
+    G.fx.push({ bloom: 1, x: sx, y: sy - 22, z: 18, vx: 0, vy: 0, vz: 0, col: '#ffd166', rot: 0.6, sz: 5.4, t: 0, life: 0.6 });
+    G.beams.push({ x0: sx - 30, y0: sy - 34, x1: p.x - dx * 12, y1: p.y - 34, t: 0, life: 0.24, col: '#ffd166', w: 3 });
+  }
+  p.castT = 0.18; sfx('whoosh');
+  if (G.map.kind === 'dungeon') credit(rec);
+};
+NC.shadecouple = (e, rec) => {
+  const s = SK.shadecouple, p = G.p, { ax, ay } = _aim(150), b = Math.atan2(ay, ax), dmg = s.dmg[e.l] * e.dm;
+  for (let i = 0; i < 3; i++) {
+    const a = b + (i - 1) * 0.3;
+    G.beams.push({ k: 'fslash', col: i % 2 ? '#e6d6ff' : '#ffffff', neg: 1, core: 1, x0: p.x, y0: p.y - 10, x1: p.x + Math.cos(a) * 62, y1: p.y - 10 + Math.sin(a) * 62, t: i * 0.03, life: 0.2, w: 2.6, cur: 5, al: 1 });
+    meleeArc(p.x, p.y - 2, Math.cos(a), Math.sin(a), 62, 0.8, dmg * 0.6, { src: 'shadecouple', rec, kb: 20, col: '#c08ae8', critPlus: 0.1 });
+  }
+  // 반 박자(0.23초) 늦게 그림자 짝이 같은 춤을 70% 위력으로 따라 춰요
+  const sx = p.x + ax * 18, sy = p.y + ay * 14;
+  fxNebula(sx, sy, 26, '#8a5ad8', 8);
+  _warn(sx, sy, 30, 0.23, 0, '#8a5ad8', null, h => {
+    for (let i = 0; i < 3; i++) { const a = b + (i - 1) * 0.34;
+      G.beams.push({ k: 'fslash', col: '#8a5ad8', neg: 1, core: 1, x0: h.x, y0: h.y - 10, x1: h.x + Math.cos(a) * 66, y1: h.y - 10 + Math.sin(a) * 66, t: i * 0.03, life: 0.22, w: 2.4, cur: 5, al: 1 }); }
+    meleeArc(h.x, h.y - 2, Math.cos(b), Math.sin(b), 66, 0.88, dmg * (s.follow[e.l] / 100), { src: 'shadecouple', rec, kb: 26, col: '#8a5ad8', critPlus: 0.15, big: 1 });
+    fxPetals(h.x, h.y - 10, 5, 70, 40, '#c08ae8');
+  });
+  p.castT = 0.16; sfx('blink');
+  if (G.map.kind === 'dungeon') credit(rec);
+};
+NC.moonstep = (e, rec) => {
+  const s = SK.moonstep, p = G.p, { ax, ay, b } = _aim(220);
+  const tg = _nearest(p.x + ax * 70, p.y + ay * 60, 170), sx = p.x, sy = p.y;
+  if (tg) { const dx = tg.x - p.x, dy = tg.y - p.y, d = Math.hypot(dx, dy) || 1; const bx = tg.x + dx / d * 24, by = tg.y + dy / d * 24; if (!blocked(bx, by, p.r)) { p.x = bx; p.y = by; } }
+  else { const pts = dashPath(ax, ay, 74); if (pts.length) { const e2 = pts[pts.length - 1]; p.x = e2[0]; p.y = e2[1]; } }
+  const b2 = tg ? Math.atan2(tg.y - p.y, tg.x - p.x) : b;
+  G.beams.push({ x0: sx, y0: sy - 12, x1: p.x, y1: p.y - 12, t: 0, life: 0.2, col: '#c8d8ff', w: 4 });
+  G.fx.push({ bloom: 1, x: sx, y: sy - 14, z: 12, vx: 0, vy: 0, vz: 0, col: '#dfe8ff', rot: 0, sz: 4.6, t: 0, life: 0.5 });
+  for (let i = 0; i < 3; i++) { const a = b2 + (i - 1) * 0.26;
+    G.beams.push({ k: 'fslash', col: i % 2 ? '#dfe8ff' : '#ffffff', neg: 1, core: 1, x0: p.x, y0: p.y - 10, x1: p.x + Math.cos(a) * 70, y1: p.y - 10 + Math.sin(a) * 70, t: i * 0.04, life: 0.22, w: 3, cur: 6, al: 1 }); }
+  meleeArc(p.x, p.y - 2, Math.cos(b2), Math.sin(b2), 70, 0.9, s.dmg[e.l] * e.dm, { src: 'moonstep', rec, kb: 46, col: '#dfe8ff', critPlus: 1, big: 1 });   // 확정 치명타
+  fxPetals(p.x, p.y - 10, 7, 78, 40, '#dfe8ff');
+  p.inv = Math.max(p.inv, 0.24); p.castT = 0.18; sfx('blink');
+  if (G.map.kind === 'dungeon') credit(rec);
+};
+NC.blackribbon = (e, rec) => {
+  const s = SK.blackribbon, p = G.p, { ax, ay } = _aim(190), dist = s.dist[e.l];
+  fxSilk(p.x, p.y - 12, p.x + ax * dist, p.y - 12 + ay * dist, '#8a5ad8', { w: 12, wave: 6, life: 0.42 });
+  fxSilk(p.x, p.y - 12, p.x + ax * dist, p.y - 12 + ay * dist, '#4a2a7a', { w: 5, wave: 6, life: 0.5 });
+  let n = 0;
+  for (const m of G.mons) {
+    if (m.dead || m.pv) continue;
+    const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
+    if (d > dist + m.r + 8) continue;
+    if (d > 8 && (dx * ax + dy * ay) / d < 0.55) continue;   // 띠가 뻗은 쪽만
+    credit(rec); hurt(m, s.dmg[e.l] * e.dm, { el: 'phys', src: 'blackribbon', kx: ax, ky: ay, kb: 20, col: '#c08ae8', critPlus: 0.1 });
+    if (!m.dead && !m.boss) {   // 90 거리의 적을 끌어와 1초 묶어요
+      const kx = p.x + ax * 30 - m.x, ky = p.y + ay * 24 - m.y;
+      m.x += kx * 0.8; m.y += ky * 0.8; m.stun = Math.max(m.stun || 0, 1); m.bind = Math.max(m.bind || 0, 1);
+    } else if (!m.dead) m.stun = Math.max(m.stun || 0, 0.55);
+    n++;
+  }
+  if (n) { G.hitStop = Math.max(G.hitStop || 0, 0.05); G.shake = Math.max(G.shake || 0, 3); }
+  fxPetals(p.x + ax * 40, p.y - 12 + ay * 34, 6, 60, 26, '#c08ae8');
+  word(p.x, p.y - 40, '검은 띠!', '#c08ae8');
+  p.castT = 0.2; sfx('whip');
+  if (G.map.kind === 'dungeon') credit(rec);
+};
+NC.fanbloom = (e, rec) => {
+  const s = SK.fanbloom, p = G.p, { ax, ay } = _aim(200), b = Math.atan2(ay, ax), n = s.cnt[e.l], perfect = p.danceQ === 'perfect';
+  const layers = perfect ? 2 : 1;   // 정박: 두 겹으로 펴져요
+  for (let L = 0; L < layers; L++) {
+    const spread = layers === 2 ? (L ? 0.16 : -0.16) : 0;
+    fxFan(p.x, p.y - 8, b + spread, n, 0.19, 78 + L * 10, 2.4, perfect ? (L ? '#ffffff' : '#ffd166') : '#ffb3d9');
+    for (let i = 0; i < n; i++) {
+      const a = b + spread + (i - (n - 1) / 2) * 0.19;
+      G.fx.push({ bloom: 1, x: p.x + Math.cos(a) * (52 + L * 8), y: p.y - 10 + Math.sin(a) * (42 + L * 8), z: 10, vx: 0, vy: 0, vz: 0, col: i % 2 ? (perfect ? '#ffd166' : '#ffb3d9') : '#fff2f8', rot: a, sz: 2.4, t: 0, life: s.rad[e.l] / 260 + 0.2 });
+    }
+    meleeArc(p.x, p.y - 2, ax, ay, s.rad[e.l] * 0.62, 1.15, s.dmg[e.l] * e.dm * (layers === 2 ? 0.62 : 1), { src: 'fanbloom', rec, kb: 28, col: perfect ? '#ffd166' : '#ffb3d9', critPlus: perfect ? 0.2 : 0.08 });
+  }
+  fxPetals(p.x, p.y - 10, perfect ? 12 : 7, 96, 48, perfect ? '#ffd166' : '#ffb3d9');
+  p.castT = 0.18; sfx('slash');
+  if (G.map.kind === 'dungeon') credit(rec);
+};
+NC.moonwaltz = (e, rec) => {
+  const s = SK.moonwaltz, p = G.p, hold = s.hold[e.l];
+  const tg = target(230) || _nearest(p.x, p.y, 230);
+  const dmg = s.dmg[e.l] * e.dm;
+  if (!tg) { meleeArc(p.x, p.y - 2, p.aimX || 1, p.aimY || 0, 140, 3.2, dmg, { src: 'moonwaltz', rec, kb: 20, col: '#ffd166' }); p.castT = 0.2; sfx('ui'); credit(rec); return; }
+  credit(rec);
+  hurt(tg, dmg, { el: 'phys', src: 'moonwaltz', kx: 0, ky: 0, kb: 6, stun: hold * (tg.boss ? 0.35 : 1), col: '#ffd166', critPlus: 0.15 });
+  if (!tg.dead) { tg.stun = Math.max(tg.stun || 0, hold * (tg.boss ? 0.35 : 1)); tg.waltz = Math.max(tg.waltz || 0, hold); }
+  // 달그림자 왈츠: 황금 달 3개가 돌며 계속 베어요
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    _warn(tg.x, tg.y - 4, 22, 0.2 + i * (hold / n), dmg * 0.34, '#ffd166', rec, h => {
+      for (const m of G.mons) { if (m.dead || Math.hypot(m.x - h.x, m.y - h.y) > 46 + m.r) continue; credit(rec); hurt(m, dmg * 0.34, { el: 'phys', src: 'moonwaltz', kx: 0, ky: -1, kb: 4, col: '#ffd166' }); }
+      G.fx.push({ bloom: 1, x: h.x + (rnd() - 0.5) * 30, y: h.y - 12, z: 12, vx: 0, vy: 0, vz: 0, col: i % 2 ? '#ffd166' : '#fff2d0', rot: rnd() * 6.28, sz: 2.8, t: 0, life: 0.45 });
+      fxPetals(h.x, h.y - 8, 3, 66, 40, '#ffd166');
+    });
+  }
+  fxNebula(tg.x, tg.y - 6, 34, '#ffd166', 12);
+  word(tg.x, tg.y - 42, '달그림자 왈츠!', '#ffd166');
+  p.castT = 0.24; sfx('ui');
+};
+NC.heavenbloom = (e, rec) => {
+  const s = SK.heavenbloom, p = G.p, sp = spotAt(190), R = s.rad[e.l], layers = s.cnt[e.l];
+  const h = Math.max(0, Math.min(100, p.danceH || 0));
+  p.danceH = 0;   // 쌓은 흥을 전부 꽃잎에 실어요
+  const grow = 0.7 + h / 100 * 0.5;   // 흥이 가득할수록 크고 진하게
+  const dmg = s.dmg[e.l] * e.dm;
+  ultFx('heavenbloom', '#ffd166');
+  for (let L = 0; L < layers; L++) {
+    _warn(sp.x, sp.y, R * (0.5 + L * 0.12) * grow, 0.3 + L * 0.16, dmg, '#ffd166', rec, hh => {
+      j4Wave(hh.x, hh.y, hh.r, dmg, rec, { el: 'phys', kb: 40 + L * 10, col: L % 2 ? '#ffb3d9' : '#ffd166' });
+      const cnt = 10 + L * 2;
+      for (let i = 0; i < cnt; i++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * hh.r * 0.9;
+        G.fx.push({ bloom: 1, x: hh.x + Math.cos(a) * d, y: hh.y + Math.sin(a) * d * 0.62, z: 8 + rnd() * 10, vx: 0, vy: 0, vz: 0, col: i % 3 ? (L % 2 ? '#ffb3d9' : '#ffd166') : '#fff2f8', rot: rnd() * 6.28, sz: 2.6 + rnd() * 2.2, t: 0, life: 0.6 + rnd() * 0.3 }); }
+      fxPetals(hh.x, hh.y - 8, 12, 120, 70, L % 2 ? '#ffb3d9' : '#ffd166');
+      G.shake = Math.max(G.shake || 0, 5);
+    });
+  }
+  // 다섯 겹 벚꽃이 하늘까지 피어올라요
+  for (let i = 0; i < 5; i++) { const a2 = i * 1.2566 - 1.5708; G.fx.push({ bloom: 1, x: sp.x + Math.cos(a2) * 24 * grow, y: sp.y - 26 - Math.sin(a2) * 18, z: 26 + i * 4, vx: Math.cos(a2) * 8, vy: -6, vz: 6, col: i % 2 ? '#ffd166' : '#fff2f8', rot: a2, sz: 7 * grow, t: 0, life: 0.9 }); }
+  fxNebula(sp.x, sp.y - 10, R * 0.5, '#ffd166', 22);
+  word(sp.x, sp.y - 62, h >= 90 ? '대만개!' : '만개!', '#ffd166');
+  p.castT = 0.3; sfx('heal');
+  if (G.map.kind === 'dungeon') credit(rec);
 };
 // ── 크로노 시프 ──
 NC.timeaccel = (e, rec) => {
@@ -23336,7 +23793,7 @@ function drmHudInfo() {
   return { dz, asleep, txt: `💤 졸음 ${'●'.repeat(dz)}${'○'.repeat(Math.max(0, D.DRM_DOZE_MAX - dz))}${asleep ? ` · 잠든 적 ${asleep}` : ''}${extra}`, pct: dz / D.DRM_DOZE_MAX * 100 };
 }
 
-return { runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), isDream: () => isDream(), drmHudInfo, drmAddDoze, drmSleepBurst, drmSleepMon, drmLucidOn, DRM_DOZE_MAX: D.DRM_DOZE_MAX, DRMDBG: { pow: drmPow, rad: drmRad, pas: drmPas, asleep: drmAsleep, doze: drmDozeN, wake: drmWake, tick: drmPlayerTick }, sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
+return { isDancer, danceRank, danceTierCol, danceHint, danceBeatPhase, danceHit, danceChorList: D.DANCE_CHOR, danceTapDbg: () => ({ h: (G.p && G.p.danceH) || 0, fever: (G.p && G.p.danceFeverT) || 0, seq: ((G.p && G.p.danceSeq) || []).map(x => x.s + ':' + x.q), q: (G.p && G.p.danceQ) || '', hint: (danceHint() || {}) .step || '' }), danceChorRun: id => { const c = D.DANCE_CHOR.find(x => x.id === id); if (c) danceChor(c); return !!c; }, runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), isDream: () => isDream(), drmHudInfo, drmAddDoze, drmSleepBurst, drmSleepMon, drmLucidOn, DRM_DOZE_MAX: D.DRM_DOZE_MAX, DRMDBG: { pow: drmPow, rad: drmRad, pas: drmPas, asleep: drmAsleep, doze: drmDozeN, wake: drmWake, tick: drmPlayerTick }, sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul };
 })();
 
 </script>
@@ -24330,6 +24787,22 @@ function drawFrame(G, dt) {
       ctx.beginPath(); ctx.ellipse(X2, Y2, s2, s2 * 0.82, 0, 0, 6.283); ctx.fill();
       ctx.fillStyle = '#f0e6ff'; ctx.fillRect(X2 - s2, Y2 - 0.4, s2 * 2, 0.5);
       ctx.fillStyle = '#5a2a8a'; ctx.fillRect(X2 - 0.5, Y2 - 0.5, 1, 1);
+    }
+    else if (f.bloom) {   // 5엽 벚꽃 만개: 다섯 꽃잎 + 금빛 수술 (정박·피버·만개의 표식)
+      const sz2 = (f.sz || 3) * (0.32 + 0.68 * a), aa = Math.min(1, a * 1.7), X3 = q(f.x - camX), Y3 = q(f.y - f.z - camY);
+      ctx.globalAlpha = aa * 0.28; ctx.fillStyle = f.col;
+      ctx.beginPath(); ctx.arc(X3, Y3, sz2 * 2.1, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = aa; ctx.fillStyle = f.col;
+      ctx.save(); ctx.translate(X3, Y3); ctx.rotate(f.rot || 0);
+      for (let i2 = 0; i2 < 5; i2++) {
+        const a2 = i2 * 1.2566 - 1.5708;
+        ctx.beginPath(); ctx.ellipse(Math.cos(a2) * sz2 * 0.72, Math.sin(a2) * sz2 * 0.72, sz2 * 0.62, sz2 * 0.38, a2, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = aa * 0.85; ctx.fillStyle = '#ffffff';
+      for (let i2 = 0; i2 < 5; i2++) { const a2 = i2 * 1.2566 - 1.5708; ctx.fillRect(Math.cos(a2) * sz2 * 0.5 - 0.3, Math.sin(a2) * sz2 * 0.5 - 0.3, 0.72, 0.72); }
+      ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(0, 0, Math.max(0.7, sz2 * 0.3), 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(-0.4, -0.4, 0.9, 0.9);
+      ctx.restore();
     }
     else if (f.petal) {   // 벚꽃 꽃잎: 둥근 폭에 끝이 살짝 패인 작은 꽃잎(흐르면 꼬리)
       const s2 = f.sz || 1.7, sp2 = Math.hypot(f.vx || 0, f.vy || 0), aa = Math.min(1, a * 1.35), px2 = f.x, py2 = f.y - f.z;
@@ -38761,7 +39234,23 @@ function drawHeatBeam(b) {   // 폭멸열파: 시작점 응축 폭렬 + 3중 직
   }
   ctx.globalAlpha = 1;
 }
+function drawSilk(b) {
+  const k = Math.min(1, b.t / b.life), e = 1 - k;
+  const X0 = q(b.x0 - camX), Y0 = q(b.y0 - camY), X1 = q(b.x1 - camX), Y1 = q(b.y1 - camY);
+  const dx = X1 - X0, dy = Y1 - Y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const w = (b.w || 9) * (0.35 + 0.65 * Math.min(1, k * 3.4)) * (0.55 + 0.45 * e), wv0 = (b.wave || 4) * Math.min(1, L / 60);
+  const seg = 12;
+  const path = mul => { ctx.beginPath(); for (let i = 0; i <= seg; i++) { const t = i / seg, wv = Math.sin(t * 6.4 + (b.ph || 0) - k * 5) * wv0 * mul; const x = X0 + dx * t + nx * wv, y = Y0 + dy * t + ny * wv; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } };
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = e * 0.34; ctx.strokeStyle = b.col; ctx.lineWidth = Math.max(1, w * 2.0); path(1); ctx.stroke();
+  ctx.globalAlpha = e * 0.92; ctx.strokeStyle = b.col; ctx.lineWidth = Math.max(1, w * 0.86); path(1); ctx.stroke();
+  ctx.globalAlpha = e; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.6, w * 0.2); path(1); ctx.stroke();
+  ctx.globalAlpha = e * 0.7; ctx.strokeStyle = b.col2 || '#ffe7f1'; ctx.lineWidth = Math.max(0.5, w * 0.12);
+  for (let i = 1; i < seg; i++) { const t = i / seg + k * 0.12, wv = Math.sin(t * 6.4 + (b.ph || 0) - k * 5) * wv0; const x = X0 + dx * t + nx * wv, y = Y0 + dy * t + ny * wv; ctx.beginPath(); ctx.moveTo(x - nx * w * 0.5, y - ny * w * 0.5); ctx.lineTo(x + nx * w * 0.5, y + ny * w * 0.5); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+}
 function drawBeam(b) {
+  if (b.k === 'silk') return drawSilk(b);
   if (b.k === 'scissor') return drawScissor(b);
   if (b.k === 'hwBeam') return drawHeatBeam(b);
   if (b.k === 'chunji') return drawChunji(b);
@@ -40101,7 +40590,7 @@ const G = GM.G, SK = D.SKILLS, $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 계정 저장: 캐릭터 여러 명 + 함께 쓰는 골드
 const AKEY = 'manaDungeon.acct.v3', KEY = 'manaDungeon.save.v2', OLDKEY = 'manaDungeon.save.v1';
-const SLOT_BASE = 3, SLOT_MAX = 10, SLOT_PRICE = 10000;   // 캐릭터 칸: 3칸에서 시작 · 한 칸에 10,000골드 고정 · 최대 10칸
+const SLOT_BASE = 3, SLOT_UNLIMITED = 999;   // 캐릭터 칸(프리셋)은 이제 제한이 없어요 — 옛 저장 호환용으로만 slots 값을 넉넉히 채워 둡니다
 let acct = null;
 // 서버 자동저장 상태: null = 확인 중, true = 연결됨, false = 서버에 못 보냄(기기 저장은 계속)
 let srvState = null, srvReady = false, srvTimer = null, srvSending = false, srvDirty = false, srvLastPost = 0, srvInitBusy = false;
@@ -40115,27 +40604,16 @@ const store = {
       try { const s2 = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s2 && s2.v === 2) { acct.gold = s2.gold || 0; delete s2.gold; acct.chars.push(s2); } } catch (e) {}
       store.flush();
     }
-    if (!(acct.slots >= SLOT_BASE)) acct.slots = SLOT_BASE;   // 칸 수가 비었거나 망가진 저장은 기본값으로
-    if (acct.slots > SLOT_MAX) acct.slots = SLOT_MAX;         // 상한(10칸)을 넘는 저장은 잘라요
+    if (!(acct.slots >= SLOT_BASE) || acct.slots < SLOT_UNLIMITED) acct.slots = SLOT_UNLIMITED;   // 칸 제한 없음(옛 저장도 그대로 살려요)
     acct.chars.forEach(c => { if (c && 'gold' in c && Object.getOwnPropertyDescriptor(c, 'gold').enumerable) delete c.gold; });
     GM.setAcct(acct);
     return acct;
   },
-  // 캐릭터 칸(프리셋): 한 칸에 10,000골드 고정 · 최대 SLOT_MAX칸
-  slotPrice() { return SLOT_PRICE; },
-  slotMax() { return SLOT_MAX; },
-  slotCheck() {
-    const A = store.acct(), price = SLOT_PRICE;
-    if (A.slots >= SLOT_MAX) return { ok: 0, why: `캐릭터 칸은 최대 ${SLOT_MAX}칸까지예요`, slots: A.slots, max: SLOT_MAX, price };
-    if (A.gold < price) return { ok: 0, why: `🪙 ${(price - A.gold).toLocaleString()}골드가 더 필요해요`, slots: A.slots, max: SLOT_MAX, price, gold: A.gold };
-    return { ok: 1, slots: A.slots, max: SLOT_MAX, price, gold: A.gold };
-  },
-  buySlot() {
-    const c = store.slotCheck(); if (!c.ok) return c;
-    const A = store.acct();
-    A.gold -= SLOT_PRICE; A.slots += 1; store.save();
-    return { ok: 1, slots: A.slots, max: SLOT_MAX, price: SLOT_PRICE, gold: A.gold };
-  },
+  // 캐릭터 칸(프리셋)은 무제한 — 골드·칸 수에 막히지 않고 원하는 만큼 캐릭터를 만들어요
+  slotPrice() { return 0; },
+  slotMax() { return Infinity; },
+  slotCheck() { const A = store.acct(); return { ok: 1, slots: A.slots, max: Infinity, price: 0, gold: A.gold }; },
+  buySlot() { const A = store.acct(); return { ok: 1, slots: A.slots, max: Infinity, price: 0, gold: A.gold }; },
   flush() {
     try { if (acct) acct.updatedAt = Date.now(); } catch (e) {}
     try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) { try { toast('저장 실패: ' + (e && e.message ? e.message : e)); } catch (e2) {} }
@@ -42525,7 +43003,6 @@ function renderShop() {
       h += `</div><div style="margin:0 0 8px"><button class="btn sm" data-tipsel="">화살촉 끼지 않기</button></div>`;
     }
     { const pk = GM.activePet(); if (pk) { const o = GM.petOf(pk), pr = GM.treatPrice(), mx = o.lv >= D.PET_MAX; h += `<div class="pb2"><img src="${petIc(pk)}" alt=""><div><b>펫 간식 <small>🍖</small></b><small>${D.petName(pk, o.evo)} 경험치 +15 · Lv ${o.lv}${mx ? ' (진화 가능)' : ` · ${o.exp}/${D.petNeed(o.lv)}`}</small></div><button class="btn sm" data-treat="1"${mx || s.gold < pr ? ' disabled' : ''}>${mx ? (o.evo < D.PET_EVO_MAX ? '진화' : '만렙') : `🪙 ${pr}`}</button></div>`; } }
-    { const A = store.acct(); if (A.slots < SLOT_MAX) { const pr = SLOT_PRICE; h += `<div class="pb2"><span style="font-size:26px;width:36px;text-align:center">📜</span><div><b>캐릭터 칸 늘리기</b><small>새 캐릭터를 하나 더 만들 수 있어요 · 지금 ${A.slots}칸 / 최대 ${SLOT_MAX}칸 · 한 칸에 🪙 ${pr.toLocaleString()}</small></div><button class="btn sm" data-slotbuy="1"${A.gold < pr ? ' disabled' : ''}>🪙 ${pr.toLocaleString()}</button></div>`; } }
     h += `<div class="lab2">장비 <small>· 던전에 다녀오면 새 물건이 들어와요</small></div>`;    h += sh.items.length ? `<div class="slist">${sh.items.map((it, i) => `<button class="srow${pick2 && pick2.from === 'shop' && pick2.i === i ? ' sel' : ''}" data-buy="${i}" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><small>${IT.RAR[it.r].n} ${IT.SLOT_N[it.s]} · Lv ${it.L} · ${IT.lines(it)[0]}</small></div><em class="${s.gold >= IT.price(it) ? '' : 'no'}">🪙 ${IT.price(it)}</em>${better(it) ? '<i class="bt">▲</i>' : ''}</button>`).join('')}</div>` : '<div class="note">다 팔렸어요! 던전에 다녀오면 새 물건이 들어와요.</div>';
   } else {
     const mx = Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)));
@@ -42567,7 +43044,6 @@ $('#panel').addEventListener('click', e => {
   if (d.equip) { const ref = panel === 'bag' && pick2 && pick2.from === 'bag' && pick2.ref && pick2.ref.id === +d.equip ? pick2.ref : null; const it = ref || findIt(+d.equip), r = GM.equip(+d.equip, ref); if (r.ok) { toast(`🪄 <b style="color:${IT.color(it)}">${esc(IT.name(it))}</b> 장착!`, 1600); pick2 = panel === 'bag' ? { from: 'eq', slot: it.s } : null; } else toast(r.why); store.save(); rer(); return; }
   if (d.uneq) { const r = GM.unequip(d.uneq); if (!r.ok) toast(r.why || '벗을 수 없어요'); store.save(); rer(); return; }
   if (d.sort) { const order = { staff: 0, robe: 1, charm: 2 }; s.bag.sort((a, c) => order[a.s] - order[c.s] || IT.score(c) - IT.score(a)); AU.sfx('ui'); store.save(); rer(); return; }
-  if (d.slotbuy) { const r = store.buySlot(); if (!r.ok) toast(r.why, 2400); else { AU.sfx('coin'); toast(`📜 캐릭터 칸이 ${r.slots}칸이 됐어요! (최대 ${r.max}칸) 처음 화면에서 새 캐릭터를 만들 수 있어요`, 2800); shopLine = r.slots >= r.max ? '한 계정에 이만큼이면 꽤 많은 모험가를 들일 수 있지!' : '새 친구를 데려오면 나한테도 소개해 줘!'; } rer(); return; }
   if (d.treat) { const r = GM.buyTreat(); if (!r.ok) toast(r.why); else { shopLine = ['냠냠! 맛있게 먹네.', '우리 노점 간식은 펫들이 제일 좋아해!', '쑥쑥 크겠는걸?'][Math.floor(Math.random() * 3)]; toast(`🍖 ${D.petName(r.k, GM.petEvo(r.k))} 경험치 +15`, 1200); } store.save(); rer(); return; }
   if (d.eggbuy) { const r = GM.buyEgg(); if (!r.ok) toast(r.why); else shopLine = '어디서 났냐고? 그건 비밀! 잘 품어 줘.'; store.save(); rer(); return; }
   if (d.pot) { const r = GM.buyPot(d.pot); if (!r.ok) toast(r.why); else shopLine = ['고마워! 조심히 다녀와.', '좋은 선택이야!', '한 병 더? 언제든지!'][Math.floor(Math.random() * 3)]; store.save(); rer(); return; }
@@ -42987,7 +43463,7 @@ function loadBackup(raw) {
   try { o = JSON.parse(s); } catch (e) { toast('백업 코드를 읽을 수 없어요 · 코드가 잘리지 않았는지 확인해 주세요', 3200); return; }
   if (!o || typeof o !== 'object' || o.v !== 3 || !Array.isArray(o.chars)) { toast('이 게임의 백업 코드가 아니에요 (v3 계정 저장만 불러올 수 있어요)', 3200); return; }
   const n = o.chars.length;
-  dlg({ who: '📥 저장 불러오기', text: `백업에 캐릭터 <b>${n}명</b>과 골드 <b>🪙 ${o.gold | 0}</b>${o.slots ? ` · 칸 ${o.slots}` : ''}이 들어 있어요.<br><span class="muted">지금 저장은 이 백업으로 바뀝니다. 필요하면 먼저 지금 코드를 복사해 두세요.</span>`, btns: [
+  dlg({ who: '📥 저장 불러오기', text: `백업에 캐릭터 <b>${n}명</b>과 골드 <b>🪙 ${o.gold | 0}</b>이 들어 있어요.<br><span class="muted">지금 저장은 이 백업으로 바뀝니다. 필요하면 먼저 지금 코드를 복사해 두세요.</span>`, btns: [
     { t: '📥 이 백업으로 바꾸기', pri: 1, cb: () => { const r = store.load(o); if (!r.ok) { toast(r.why || '불러오지 못했어요', 3000); return; } toast('📥 저장을 불러왔어요!', 2400); setTimeout(() => toTitle(), 260); } },
     { t: '취소' }] });
 }
@@ -43476,7 +43952,8 @@ function refreshSkills() {
     const id = sl[GM.slotOfBtn(i)], e = id && SK[id] ? SK[id] : null;   // 예전 저장에 남은 이름 없는 기술은 빈칸으로(크래시 방지)
     b.dataset.slot = GM.slotOfBtn(i);
     if (!e) { if (b.innerHTML) b.innerHTML = ''; b.classList.add('empty'); b.setAttribute('aria-label', '빈 슬롯'); b.dataset.cost = ''; return; }
-    b.innerHTML = `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span><span class="stk"></span><span class="chg"><i></i></span>`;
+    const stp = e.step && D.DANCE_STEP[e.step];
+    b.innerHTML = `<img src="${icon(id)}" alt=""><span class="cost"></span><span class="cd"></span><span class="stk"></span><span class="chg"><i></i></span>` + (stp ? `<em class="stepg" title="${stp.n} 스텝">${stp.ic}</em>` : '');
     b.classList.remove('empty'); b.classList.toggle('stack', GM.stkMax(id) > 0); b.setAttribute('aria-label', e.n); b.dataset.cost = '';
   });
   if (typeof pageLabel === 'function') pageLabel();
@@ -43582,10 +44059,21 @@ function refreshSkillHud() {
     }
     const c = String(e.cost); if (b.dataset.cost !== c) { b.dataset.cost = c; const el = b.querySelector('.cost'); if (el) el.textContent = c; }
   });
+  // 💃 무희: 안무 순서를 외우지 않아도 되게, 다음에 누를 스텝 버튼이 금빛으로 반짝여요
+  const dn = GM.isDancer();
+  const hint = dn ? GM.danceHint() : null;
+  const hs = hint && hint.step ? hint.step : '';
+  skBtns.forEach((b, i) => {
+    const id = s.slots[GM.slotOfBtn(i)];
+    const st = id && SK[id] && SK[id].step;
+    const on = !!(st && hs && st === hs);
+    if (b.classList.contains('stepglow') !== on) b.classList.toggle('stepglow', on);
+  });
 }
 function updHUD() {
   if ((mdT -= 1) <= 0) { mdT = 60; const n = GM.achReady() + (GM.dailyState().can ? 1 : 0), md = $('#menuDot'); md.textContent = n || ''; md.hidden = !n; }
   const p = G.p, s = G.save, mhp = GM.maxHP(), mmp = GM.maxMP();
+  hudFoldBadge();
   if (Math.round(p.hp) !== hud.hp || mhp !== hud.mhp) { hud.hp = Math.round(p.hp); hud.mhp = mhp; $('#hHp').style.width = (p.hp / mhp * 100) + '%'; $('#hHpT').textContent = `${hud.hp}/${mhp}`; }
   if (s.cls === 'pri') { const rb = $('#hRageB'); if (rb.hidden) { rb.hidden = false; rb.classList.add('pri'); rb.classList.remove('bow'); }
     const f = s.faith || 0, ft = D.faithTier(f), nx = D.FAITH_T[ft], pv = ft ? D.FAITH_T[ft - 1] : 0, sil = p.silT > 0, G2 = s.god ? D.GODS[s.god] : null;
@@ -43612,6 +44100,14 @@ function updHUD() {
       const tx = rl ? `🏹 재장전 중 ${p.arrT.toFixed(1)}초` : ft ? `🏹 ${GM.focusLabel()} ${Math.ceil(p.focT)}초 · ${GM.bowName()} ${GM.focusFx() === 'xbow' ? '∞' : arr + '/' + mx2}` : `🏹 화살 ${arr}/${mx2} · 집중 ${Math.floor(p.foc || 0)}%`;
       const tk = s.tip && D.TIPS[s.tip] ? ` · ${D.TIPS[s.tip].ic}${GM.tipCount(s.tip)}` : '';
       if (tx + tk !== hud.bow || Math.abs(pct - (hud.bowP || 0)) > 0.5) { hud.bow = tx + tk; hud.bowP = pct; $('#hRage').style.width = Math.min(100, Math.max(0, pct)) + '%'; $('#hRageT').textContent = tx + tk; rb.classList.toggle('on', ft || rl); }
+    }
+    else if (rog && GM.isDancer()) {
+      const hgg = Math.max(0, Math.min(100, p.danceH || 0)), fev = (p.danceFeverT || 0) > 0;
+      const hint2 = GM.danceHint(), st2 = hint2 && hint2.step ? D.DANCE_STEP[hint2.step] : null;
+      const ch = hint2 && hint2.chor ? ` · ${hint2.chor.ic}${hint2.chor.n}` : '';
+      const tx = fev ? `💃 피버 ${Math.ceil(p.danceFeverT)}초 · 흥 ${Math.floor(hgg)}` : `💃 흥 ${Math.floor(hgg)}/100${st2 ? ` · 다음 ${st2.ic} ${st2.n}` : ''}${ch}`;
+      const pct = fev ? (p.danceFeverT / (p.danceFeverMax || 8) * 100) : hgg;
+      if (tx !== hud.dance || Math.abs(pct - (hud.danceP || 0)) > 0.4) { hud.dance = tx; hud.danceP = pct; $('#hRage').style.width = Math.min(100, Math.max(0, pct)) + '%'; $('#hRageT').textContent = tx; rb.classList.toggle('on', fev || hgg >= 100); }
     }
     else if (rog) {
       const mx = GM.cpMax(), cp = Math.max(0, Math.min(mx, p.cp || 0));
@@ -43893,6 +44389,33 @@ const _bBook = $('#bBook'); if (_bBook) _bBook.addEventListener('click', () => {
     if (Date.now() - lastT > 500) flip();
   });
 })();
+// ── 상단 메뉴 접기/펼치기: 접어 두면 토글 버튼 하나만 남고, 안의 알림은 합산 배지로 보여요 ──
+const HUD_FOLD_KEY = 'manaDungeon.hudfold.v1';
+let hudFolded = false;
+function hudFold(v, silent) {
+  hudFolded = !!v;
+  const tr = $('#tr'); if (tr) tr.classList.toggle('folded', hudFolded);
+  const b = $('#bFold');
+  if (b) { b.setAttribute('aria-expanded', hudFolded ? 'false' : 'true'); b.title = hudFolded ? '메뉴 펼치기 (H)' : '메뉴 접기 (H)'; b.setAttribute('aria-label', b.title); }
+  const ic = $('#foldIc'); if (ic) ic.textContent = hudFolded ? '▸' : '◂';
+  const fd = $('#foldDot'); if (fd && !hudFolded) fd.hidden = true;
+  try { localStorage.setItem(HUD_FOLD_KEY, hudFolded ? '1' : '0'); } catch (e) {}
+  if (!silent) AU.sfx('ui');
+}
+function hudFoldToggle() { hudFold(!hudFolded); }
+function hudFoldLoad() { try { hudFold(localStorage.getItem(HUD_FOLD_KEY) === '1', 1); } catch (e) { hudFold(false, 1); } }
+try { hudFoldLoad(); } catch (e) {}
+$('#bFold').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); AU.resume(); hudFoldToggle(); });
+// 접힌 동안 안의 알림(펫·가방·스킬·메뉴)을 토글 버튼 하나에 합쳐요
+function hudFoldBadge() {
+  const fd = $('#foldDot'); if (!fd) return;
+  if (!hudFolded) { if (!fd.hidden) fd.hidden = true; return; }
+  let n = 0;
+  for (const id of ['petDot', 'bagDot', 'spDot', 'menuDot']) { const e2 = $('#' + id); if (e2 && !e2.hidden) n += Math.max(1, +e2.textContent || 0); }
+  const tx = n ? String(n) : '';
+  if (fd.textContent !== tx) fd.textContent = tx;
+  if (fd.hidden !== !n) fd.hidden = !n;
+}
 $('#bPet').addEventListener('click', () => { AU.resume(); if (G.map && !panel && $('#dlg').hidden) openPets(); });
 $('#bMenu').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg').hidden) openMenu(); });
 $('#bMap').addEventListener('click', () => { AU.resume(); if (!panel && $('#dlg').hidden && G.map) openMapOverlay(); });
@@ -43915,6 +44438,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyT') { openTree(false); return; }
   if (e.code === 'KeyB') { openBag(); return; }   // 🎒 가방(룬술사가 아닌 직업)
   if (e.code === 'KeyP' && G.map && !panel && $('#dlg').hidden) { openPets(); return; }
+  if (e.code === 'KeyH' && G.map) { hudFoldToggle(); return; }
   if (e.code === 'KeyF' && G.map && !panel && $('#dlg').hidden) { GM.toggleW(); return; }
   if (e.code === 'KeyQ') { GM.usePot('hp'); return; }
   if (e.code === 'KeyR') { GM.usePot(IT.pot2()); return; }
@@ -43944,12 +44468,10 @@ function toTitle() {
   if (!A.chars.length) { creating = true; creatingAuto = true; createTouched = false; }
   if (creating) return newCharForm();
   const c0 = A.chars[A.cur] || A.chars[0]; pickSave = c0; pick = c0.char; pickV = c0.color || 0; pickG = c0.gender || CH.genderOf(pick); pickCls = c0.cls || 'mage';
-  let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>/${A.slots}</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div><div class="clist">`;
+  let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>명</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div><div class="clist">`;
   A.chars.forEach((c, i) => { const ci = D.CHARS[c.char] || D.CHARS.luna, J = c.job ? D.JOBS[c.job] : null; h += `<div class="card cont cs${i === A.cur ? ' on' : ''}" data-cs="${i}"><img src="${face(c.char, c.color, c.gender, GM.lookOf(c))}" alt=""><div><b>${esc(c.name)}</b><span>${esc(ci.n)} · ${(() => { const jb = RANK.charJobInfo(c); return `${jb.ic} ${jb.n}`; })()}</span><span>Lv <b class="gold">${c.lvl}</b> · ${c.cls === 'pri' ? '신성력' : '그릇'} <b class="mp">${c.vl}</b> · ${c.deepest}층</span></div><button class="btn pri sm" data-play="${i}">▶</button><button class="btn sm del" data-del="${i}" aria-label="지우기">🗑</button></div>`; });
   h += '</div>';
-  if (A.chars.length < A.slots) h += `<button class="btn" id="tNew">✨ 새 캐릭터 만들기</button>`;
-  if (A.slots < SLOT_MAX) { const pr = SLOT_PRICE; h += `<button class="btn" id="tSlot"${A.gold < pr ? ' disabled' : ''}>🔓 캐릭터 칸 늘리기 · 🪙 ${pr.toLocaleString()} <small>(${A.slots}/${SLOT_MAX}칸)</small></button>`; }
-  else h += `<div class="note">📜 캐릭터 칸은 최대 ${SLOT_MAX}칸이에요 · 지금 ${A.slots}칸</div>`;
+  h += `<button class="btn" id="tNew">✨ 새 캐릭터 만들기</button>`;   // 칸 제한 없이 몇 명이든
   h += `<button class="btn" id="tQR">📱 QR 초대</button>`;
   h += `<button class="btn" id="tRank">🏆 랭킹</button>`;
   h += `<button class="btn" id="tBackup">💾 저장 백업/복구</button>`;
@@ -43960,7 +44482,6 @@ function toTitle() {
     if (b.dataset.del != null) { const i = +b.dataset.del, c = A.chars[i]; dlg({ who: '🗑 캐릭터 삭제', text: `<b>${esc(c.name)}</b> 캐릭터를 지울까요?<br><span class="muted">되돌릴 수 없어요. (공유 골드는 그대로 남아요)</span>`, btns: [{ t: '지우기', pri: 1, cb: () => { A.chars.splice(i, 1); A.cur = 0; store.flush(); toTitle(); } }, { t: '취소' }] }); return; }
     if (b.dataset.cs != null) { const i = +b.dataset.cs, cs = A.chars[i]; A.cur = i; pickSave = cs; pick = cs.char; pickV = cs.color || 0; pickG = cs.gender || CH.genderOf(pick); pickCls = cs.cls || 'mage'; tb.querySelectorAll('.cs').forEach(x => x.classList.toggle('on', +x.dataset.cs === i)); AU.sfx('ui'); return; }
     if (b.id === 'tNew') { creating = true; creatingAuto = false; createTouched = false; AU.sfx('ui'); newCharForm(); return; }
-    if (b.id === 'tSlot') { const chk = store.slotCheck(); if (!chk.ok) { toast(chk.why, 2400); return; } const pr = chk.price; dlg({ who: '🔓 캐릭터 칸 늘리기', text: `🪙 <b>${pr.toLocaleString()}골드</b>로 캐릭터 칸을 하나 늘릴까요?<br><span class="muted">지금 ${chk.slots}칸 → ${chk.slots + 1}칸 · 최대 ${chk.max}칸 · 한 칸에 10,000골드</span>`, btns: [{ t: `🪙 ${pr.toLocaleString()} 늘리기`, pri: 1, cb: () => { const r = store.buySlot(); if (!r.ok) toast(r.why, 2400); else { AU.sfx('coin'); toast(`📜 캐릭터 칸이 ${r.slots}칸이 됐어요!`, 2200); } toTitle(); } }, { t: '취소' }] }); return; }
     if (b.id === 'tQR') { openInvite(); return; }
     if (b.id === 'tRank') { openRank(); return; }
     if (b.id === 'tBackup') { openBackup(); return; }
@@ -44001,7 +44522,6 @@ function newCharForm() {
     else if (b.id === 'tQR2') { openInvite(); }
     else if (b.id === 'tStart') {
       const A = store.acct();   // 그사이 클라우드에서 합쳐진 기록도 잃지 않게, 누를 때 최신 계정을 다시 읽어요
-      if (A.chars.length >= A.slots) { toast('캐릭터 칸이 가득 찼어요'); return; }
       const nm = ($('#tName').value || '').trim().slice(0, 8) || D.CHARS[pick].dn, ns = GM.newSave(nm, pick, pickV, pickG, pickCls); delete ns.gold;
       A.chars.push(ns); A.cur = A.chars.length - 1; creating = false; oldName = ''; store.flush(); begin(ns);
     }
@@ -44012,6 +44532,7 @@ function setHudName() { const s = G.save, J = s && s.job ? D.JOBS[s.job] : null,
 function begin(save) {
   AU.resume(); AU.setOpt({ sfx: (save.opt || {}).sound, music: (save.opt || {}).music });
   $('#title').hidden = true; $('#hud').hidden = false; $('#ctl').hidden = false;
+  try { hudFold(hudFolded, 1); } catch (e) {}
   store.bind(save); IT.setCls(save.cls, save.job4 || save.job3 || save.job2 || save.job); GM.start(save); store.save();
   if (typeof NET !== 'undefined' && NET.townStart) setTimeout(() => { try { NET.townStart(); } catch (e) { } }, 900);
   setHudName(); $('#hFace').src = face(save.char, save.color, save.gender, GM.lookOf(save)); hud.lk = GM.lookOf(save);
@@ -44188,7 +44709,7 @@ setInterval(() => {
   if (!G.map || G.map.kind !== 'village' || panel) return;
   if (Date.now() - (GIFT.mailAt || 0) > 60000) gPull(0).then(() => { if (panel === 'gift') renderGift(); });
 }, 20000);
-window.__rpg = { dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
+window.__rpg = { hudFold, hudFoldToggle, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
