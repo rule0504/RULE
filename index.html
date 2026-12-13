@@ -1159,7 +1159,7 @@ const ICONS = {
   magShadow(p) { p.disc(8, 8, 6, '#2a2036'); p.line(2, 2, 8, 8, '#8fdcff'); p.line(14, 2, 8, 8, '#8fdcff'); p.set(6, 7, '#ffffff'); p.set(10, 7, '#ffffff'); p.line(4, 13, 12, 13, '#b9a0f0'); p.outline(OUT); },
   magEscape(p) { p.rect(4, 6, 8, 8, '#ffd166'); p.disc(8, 4, 3, '#ffe9a8'); p.disc(8, 4, 1.6, '#2a2036'); p.set(8, 9, '#fff6d0'); p.line(1, 1, 5, 5, '#ffffff'); p.line(15, 1, 11, 5, '#ffffff'); p.line(1, 15, 4, 11, '#ffe9a8'); p.line(15, 15, 12, 11, '#ffe9a8'); p.outline(OUT); },
 
-  // ── 🌌 중력술사: 특이점·궤도·행성 ──
+  // ── 🌌 그래비터: 특이점·궤도·행성 ──
   gvOrb(p) { p.disc(8, 8, 5.2, '#3a2f6a'); p.disc(8, 8, 3.6, '#a89cff'); p.disc(8, 8, 2, '#14102a'); p.set(6.6, 6.6, '#ffffff'); p.set(9.6, 9.4, '#e8e2ff'); for (let i = 0; i < 12; i++) { const a = i * 0.524; p.set(8 + Math.cos(a) * 6.6, 8 + Math.sin(a) * 2.4, i % 3 ? '#8f7dff' : '#ffffff'); } p.outline(OUT); },
   gvPull(p) { for (let r = 6.4; r > 1.6; r -= 2.2) for (let i = 0; i < 10; i++) { const a = i * 0.628 + r; p.set(8 + Math.cos(a) * r, 8 + Math.sin(a) * r, i % 2 ? '#b9a8ff' : '#8f7dff'); } p.disc(8, 8, 2.2, '#14102a'); p.set(8, 8, '#ffffff'); p.line(2, 8, 5, 8, '#e8e2ff'); p.line(14, 8, 11, 8, '#e8e2ff'); p.set(5, 7, '#ffffff'); p.set(11, 7, '#ffffff'); p.outline(OUT); },
   gvPush(p) { p.disc(8, 8, 2.2, '#14102a'); p.disc(8, 8, 1.2, '#8fdcff'); for (let i = 0; i < 8; i++) { const a = i * 0.785; p.line(8 + Math.cos(a) * 3.4, 8 + Math.sin(a) * 3.4, 8 + Math.cos(a) * 7.2, 8 + Math.sin(a) * 7.2, i % 2 ? '#8fdcff' : '#ffffff'); p.set(8 + Math.cos(a) * 7.6, 8 + Math.sin(a) * 7.6, '#eaf6ff'); } p.set(4, 4, '#ffffff'); p.set(12, 12, '#bfeaff'); p.outline(OUT); },
@@ -3650,7 +3650,7 @@ function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
   const MAG_AC = prop === 'magc' ? '#ff5f7d' : prop === 'magm' ? '#8fdcff' : prop === 'magx' ? '#b9a0f0' : prop === 'grandgala' ? '#8fdcff' : prop === 'greatescape' ? '#c8b8ff' : '#ffd166';
   if (prop === 'magc' || prop === 'magm' || prop === 'magx' || prop === 'granddealer' || prop === 'grandgala' || prop === 'greatescape') prop = 'magwand';   // 🎩 마술사 갈래 코드는 모두 마술 지팡이로
   const GRAV_AC = prop === 'gravbh' ? '#ff9a4a' : prop === 'gravst' ? '#8fdcff' : prop === 'gravce' ? '#ffd166' : prop === 'singlord' ? '#ff9a4a' : prop === 'gravlord' ? '#8fdcff' : prop === 'nebularlord' ? '#ffe9a8' : '#a89cff';
-  if (prop === 'gravw' || prop === 'gravbh' || prop === 'gravst' || prop === 'gravce' || prop === 'singlord' || prop === 'gravlord' || prop === 'nebularlord') prop = 'gravorb';   // 🌌 중력술사 갈래 코드는 모두 중력 오브로
+  if (prop === 'gravw' || prop === 'gravbh' || prop === 'gravst' || prop === 'gravce' || prop === 'singlord' || prop === 'gravlord' || prop === 'nebularlord') prop = 'gravorb';   // 🌌 그래비터 갈래 코드는 모두 중력 오브로
   if (prop === 'changse' || prop === 'jeoldae' || prop === 'taecho') prop = 'runestaff';   // 🔮 룬술사 4차 복장도 룬서를 들어요
   if (prop === 'eternalight' || prop === 'nightlord' || prop === 'lucidlord') prop = 'dreamstaff';   // 💤 드리머 4차 복장도 꿈지팡이를 들어요
   const QC = ['#d6cfe0', '#8fe07a', '#6fb4ff', '#c88cff', '#ffb347'], TQ = (typeof tier === 'number' && tier >= 0 && tier <= 4) ? QC[tier] : null;
@@ -5078,8 +5078,8 @@ function popeCrown(c, kind, hy, G3) {
 }
 // ---------- 한 장 그리기 ----------
 const GAMR = { deagled: '#2fd08a', deagleb: '#3b6cff', deaglet: '#e8324a' };   // 도박사 1~3차 루트 포인트 색(주사위·포커·타짜)
-const GRAVR = { gravimancer: '#a89cff', bhk: '#ff9a4a', wtm: '#8fdcff', cst: '#ffd166', horizon: '#ff9a4a', warpist: '#8fdcff', voyager: '#ffd166', singlord: '#ff9a4a', gravlord: '#8fdcff', nebularlord: '#ffe9a8' };   // 🌌 중력술사 갈래 포인트 색
-// 🌌 중력술사 차수 — 1·2차는 은하수 로브, 3차부터 몸을 도는 공전 고리, 4차는 전용 복장
+const GRAVR = { gravimancer: '#a89cff', bhk: '#ff9a4a', wtm: '#8fdcff', cst: '#ffd166', horizon: '#ff9a4a', warpist: '#8fdcff', voyager: '#ffd166', singlord: '#ff9a4a', gravlord: '#8fdcff', nebularlord: '#ffe9a8' };   // 🌌 그래비터 갈래 포인트 색
+// 🌌 그래비터 차수 — 1·2차는 은하수 로브, 3차부터 몸을 도는 공전 고리, 4차는 전용 복장
 function gravTier(w) { return w === 'horizon' || w === 'warpist' || w === 'voyager' ? 3 : (w === 'singlord' || w === 'gravlord' || w === 'nebularlord') ? 4 : (w && w !== 'gravimancer') ? 2 : 1; }
 // 🌌 머리 위 특이점 고리 — 3차부터 두 겹 궤도가 함께 돈다
 function gravHalo(c, cx, hy, back, tier, ac) {
@@ -8906,7 +8906,7 @@ const CLASSES = {
   dream: { n: '드리머', ic: '💤', d: '양을 세어 잠을 부르는 사람. 큰 버튼으로 꿈 볼트를 쏘아 졸음을 채우고, 5칸이 차면 적이 그대로 잠들어요. 잠든 적이 있으면 마나가 1.5배로 차고, 레벨 10에 드리머, 30에 자장가·악몽·몽유 세 갈래로 전직해요.', start: '견습 드리머' },
   rune: { n: '룬술사', ic: '🔮', d: '고대 룬문자를 세 개 장전해 조합 마법을 터뜨리는 사람. 세 번째 룬을 누르는 순간 발동하고, 끌어서 놓으면 그 자리로 날려요. 레벨 10에 각인·결계·각성 세 갈래로 전직해요.', start: '견습 룬술사' },
   mag: { n: '마술사', ic: '🎩', d: '무대 위에서 관객을 홀리는 사람. 큰 버튼으로 트럼프 카드를 던지고, 스킬이 적중할 때마다 갈채가 차올라요. 갈채 100에서 골든 스포트라이트(피날레)가 점화되어 다음 스킬이 2배로 터져요. 레벨 10에 마술사, 30에 카드·환영·탈출 세 갈래로 전직해요.', start: '견습 마술사' },
-  grav: { n: '중력술사', ic: '🌌', d: '별과 행성을 끌어당기는 사람. 큰 버튼으로 중력구를 쏘고, 인력(+)과 척력(−)을 번갈아 쓰면 그 자리에서 특이점이 붕괴해 크게 터져요. 레벨 10에 중력술사, 30에 블랙홀·시공간·천체 세 갈래로 전직해요.', start: '견습 중력술사' }
+  grav: { n: '그래비터', ic: '🌌', d: '별과 행성을 끌어당기는 사람. 큰 버튼으로 중력구를 쏘고, 인력(+)과 척력(−)을 번갈아 쓰면 그 자리에서 특이점이 붕괴해 크게 터져요. 레벨 10에 그래비터, 30에 블랙홀·시공간·천체 세 갈래로 전직해요.', start: '견습 그래비터' }
 };
 // 전사의 종족 특성(마법사와 달라요)
 const WAR_PERK = {
@@ -9356,8 +9356,8 @@ const MAGSK = {
 Object.assign(SKILLS, MAGSK);
 for (const id in MAGSK) SKILL_ORDER.push(id);
 
-// =================== 🌌 중력술사 · 13번째 독립 직업 (1차 중력술사 + 3루트 × 2·3·4차) ===================
-// 중력술사는 인력(+)과 척력(−) 두 극성을 번갈아 걸어요. 극성이 반대로 뒤집히는 순간 그 자리에서
+// =================== 🌌 그래비터 · 13번째 독립 직업 (1차 그래비터 + 3루트 × 2·3·4차) ===================
+// 그래비터는 인력(+)과 척력(−) 두 극성을 번갈아 걸어요. 극성이 반대로 뒤집히는 순간 그 자리에서
 // '특이점 붕괴'가 터져 추가 피해를 줍니다(충전 25 이상일 때). 평타는 중력구를 쏘아 주변 적을 살짝 끌어당겨요.
 COLS.push(['중력', '#a89cff', '🌌'], ['블랙홀', '#ff9a4a', '🕳️'], ['시공간', '#8fdcff', '🌀'], ['천체', '#ffd166', '🪐']);
 CLS_COLS.grav = [53, 54, 55, 56]; BASE_COL[53] = 1;
@@ -9368,51 +9368,51 @@ const GRAV_CHG_ATK = 10;       // 평타 충전
 const GRAV_CHG_SKILL = 22;     // 스킬 충전
 const GRAV_CHG_MULTI = 32;     // 여러 적을 한 번에 맞히면
 const GRAV_JOBS = {
-  gravimancer: { n: '중력술사', ic: '🌌', col: 53, c: '#a89cff', grav: 1,
+  gravimancer: { n: '그래비터', ic: '🌌', col: 53, c: '#a89cff', grav: 1,
     d: '별과 행성을 끌어당기는 사람. 인력과 척력을 번갈아 걸어 특이점을 붕괴시키고, 중력구로 적을 한데 모아요.',
     perk: '중력 극성(0~100) — 인력(+)·척력(−) 스킬을 번갈아 쓰면 반대 극성으로 뒤집히며 특이점 붕괴(추가 피해) · 평타 적중 +10 · 스킬 +22 · 다수 적중 +32 · 레벨 30에 블랙홀·시공간·천체 세 갈래' },
-  bhk: { n: '블랙홀 술사', ic: '🕳️', col: 54, c: '#ff9a4a', rt: 'bhk', grav: 1, grav2: 1,
-    d: '빛조차 빠져나오지 못하는 구멍을 부르는 갈래. 삼키고 늘이고 찢어요.', perk: '블랙홀 갈래 · 2차 블랙홀 술사에서 열려요' },
-  wtm: { n: '시공간 술사', ic: '🌀', col: 55, c: '#8fdcff', rt: 'wtm', grav: 1, grav2: 1,
-    d: '공간을 접고 시간의 결을 비트는 갈래. 거리와 방향이 내 손안에 있어요.', perk: '시공간 갈래 · 2차 시공간 술사에서 열려요' },
-  cst: { n: '천체 술사', ic: '🪐', col: 56, c: '#ffd166', rt: 'cst', grav: 1, grav2: 1,
-    d: '별과 행성을 통째로 끌어내리는 갈래. 하늘에서 소행성과 달이 떨어져요.', perk: '천체 갈래 · 2차 천체 술사에서 열려요' }
+  bhk: { n: '보이드 그래비터', ic: '🕳️', col: 54, c: '#ff9a4a', rt: 'bhk', grav: 1, grav2: 1,
+    d: '빛조차 빠져나오지 못하는 구멍을 부르는 갈래. 삼키고 늘이고 찢어요.', perk: '블랙홀 갈래 · 2차 보이드 그래비터에서 열려요' },
+  wtm: { n: '워프 그래비터', ic: '🌀', col: 55, c: '#8fdcff', rt: 'wtm', grav: 1, grav2: 1,
+    d: '공간을 접고 시간의 결을 비트는 갈래. 거리와 방향이 내 손안에 있어요.', perk: '시공간 갈래 · 2차 워프 그래비터에서 열려요' },
+  cst: { n: '코스모 그래비터', ic: '🪐', col: 56, c: '#ffd166', rt: 'cst', grav: 1, grav2: 1,
+    d: '별과 행성을 통째로 끌어내리는 갈래. 하늘에서 소행성과 달이 떨어져요.', perk: '천체 갈래 · 2차 코스모 그래비터에서 열려요' }
 };
 for (const k in GRAV_JOBS) { JOBS[k] = GRAV_JOBS[k]; ALL_JOBS.push(k); }
 const GRAV_J2 = {
-  bhk: { n: '블랙홀 술사', ic: '🕳️', c: '#ff9a4a', from: 'gravimancer', who: '중력술사', rt: 'bhk', grav: 1, spell: 'ghorizon',
-    d: '사건의 지평선을 세우는 중력술사. 적을 빨아들여 한 점에 모아요.', perk: '블랙홀 갈래 · 사건의 지평선 · 스파게티화 · 레벨 50에 사건의 지평선으로 3차 전직', elem: { '블랙홀': 0.2 } },
-  wtm: { n: '시공간 술사', ic: '🌀', c: '#8fdcff', from: 'gravimancer', who: '중력술사', rt: 'wtm', grav: 1, spell: 'gsqz',
-    d: '공간을 접는 중력술사. 좁혀진 공간이 적을 눌러 버려요.', perk: '시공간 갈래 · 공간 압축 · 궤도 왜곡 · 레벨 50에 시공간 왜곡자로 3차 전직', elem: { '시공간': 0.2 } },
-  cst: { n: '천체 술사', ic: '🪐', c: '#ffd166', from: 'gravimancer', who: '중력술사', rt: 'cst', grav: 1, spell: 'gaster',
-    d: '하늘에서 돌을 끌어내리는 중력술사. 소행성이 전장에 박혀요.', perk: '천체 갈래 · 소행성 소환 · 유성군 · 레벨 50에 성운 항해자로 3차 전직', elem: { '천체': 0.2 } }
+  bhk: { n: '보이드 그래비터', ic: '🕳️', c: '#ff9a4a', from: 'gravimancer', who: '그래비터', rt: 'bhk', grav: 1, spell: 'ghorizon',
+    d: '사건의 지평선을 세우는 그래비터. 적을 빨아들여 한 점에 모아요.', perk: '블랙홀 갈래 · 사건의 지평선 · 스파게티화 · 레벨 50에 호라이즌 마스터로 3차 전직', elem: { '블랙홀': 0.2 } },
+  wtm: { n: '워프 그래비터', ic: '🌀', c: '#8fdcff', from: 'gravimancer', who: '그래비터', rt: 'wtm', grav: 1, spell: 'gsqz',
+    d: '공간을 접는 그래비터. 좁혀진 공간이 적을 눌러 버려요.', perk: '시공간 갈래 · 공간 압축 · 궤도 왜곡 · 레벨 50에 디멘션 워퍼로 3차 전직', elem: { '시공간': 0.2 } },
+  cst: { n: '코스모 그래비터', ic: '🪐', c: '#ffd166', from: 'gravimancer', who: '그래비터', rt: 'cst', grav: 1, spell: 'gaster',
+    d: '하늘에서 돌을 끌어내리는 그래비터. 소행성이 전장에 박혀요.', perk: '천체 갈래 · 소행성 소환 · 유성군 · 레벨 50에 네뷸라 보이저로 3차 전직', elem: { '천체': 0.2 } }
 };
 const GRAV_J3 = {
-  horizon: { n: '사건의 지평선', ic: '🕳️', c: '#ff8a4a', from: 'bhk', who: '블랙홀 술사', rt: 'bhk', grav: 1, spell: 'glens',
-    d: '지평선 그 자체가 된 경지. 빛이 휘고 중력 렌즈가 적을 태워요.', perk: '블랙홀 갈래 · 중력 렌즈 · 퀘이사 제트 · 레벨 90에 특이점의 주인으로 4차 전직', elem: { '블랙홀': 0.2 } },
-  warpist: { n: '시공간 왜곡자', ic: '🌀', c: '#a8ecff', from: 'wtm', who: '시공간 술사', rt: 'wtm', grav: 1, spell: 'gwave',
-    d: '공간의 결을 비트는 경지. 중력파와 차원 단층이 겹쳐 터져요.', perk: '시공간 갈래 · 중력파 · 차원 단층 · 레벨 90에 시공간 지배자로 4차 전직', elem: { '시공간': 0.2 } },
-  voyager: { n: '성운 항해자', ic: '🪐', c: '#ffe08a', from: 'cst', who: '천체 술사', rt: 'cst', grav: 1, spell: 'gmoon',
-    d: '성운을 항해하는 경지. 달을 떨어뜨리고 토성 고리를 휘둘러요.', perk: '천체 갈래 · 달 낙하 · 토성 고리 · 레벨 90에 성운의 군주로 4차 전직', elem: { '천체': 0.2 } }
+  horizon: { n: '호라이즌 마스터', ic: '🕳️', c: '#ff8a4a', from: 'bhk', who: '보이드 그래비터', rt: 'bhk', grav: 1, spell: 'glens',
+    d: '지평선 그 자체가 된 경지. 빛이 휘고 중력 렌즈가 적을 태워요.', perk: '블랙홀 갈래 · 중력 렌즈 · 퀘이사 제트 · 레벨 90에 싱귤래리티 로드로 4차 전직', elem: { '블랙홀': 0.2 } },
+  warpist: { n: '디멘션 워퍼', ic: '🌀', c: '#a8ecff', from: 'wtm', who: '워프 그래비터', rt: 'wtm', grav: 1, spell: 'gwave',
+    d: '공간의 결을 비트는 경지. 중력파와 차원 단층이 겹쳐 터져요.', perk: '시공간 갈래 · 중력파 · 차원 단층 · 레벨 90에 테서랙트 로드로 4차 전직', elem: { '시공간': 0.2 } },
+  voyager: { n: '네뷸라 보이저', ic: '🪐', c: '#ffe08a', from: 'cst', who: '코스모 그래비터', rt: 'cst', grav: 1, spell: 'gmoon',
+    d: '성운을 항해하는 경지. 달을 떨어뜨리고 토성 고리를 휘둘러요.', perk: '천체 갈래 · 달 낙하 · 토성 고리 · 레벨 90에 아스트랄 엠퍼러로 4차 전직', elem: { '천체': 0.2 } }
 };
 for (const k in GRAV_J2) JOB2[k] = GRAV_J2[k];
 for (const k in GRAV_J3) JOB3[k] = GRAV_J3[k];
 const GRAV_J4 = {
-  singlord: { n: '특이점의 주인', ic: '🕳️', c: '#ff9a4a', cls: 'grav', from: 'horizon', who: '사건의 지평선', w: 'gravorb', robe: 'singlord',
+  singlord: { n: '싱귤래리티 로드', ic: '🕳️', c: '#ff9a4a', cls: 'grav', from: 'horizon', who: '호라이즌 마스터', w: 'gravorb', robe: 'singlord',
     d: '특이점을 손에 쥔 주인. 삼중 도플러 원반이 전장을 통째로 삼켜요.',
     perk: '블랙홀 피해 +30% · 끌어당김 +25% · 극성 충전 +15% · 가르강튀아(장착 패시브) · 우주의 종말',
     elem: { '블랙홀': 0.3 }, pullUp: 0.25, polGain: 0.15 },
-  gravlord: { n: '시공간 지배자', ic: '🌀', c: '#8fdcff', cls: 'grav', from: 'warpist', who: '시공간 왜곡자', w: 'gravorb', robe: 'gravlord',
+  gravlord: { n: '테서랙트 로드', ic: '🌀', c: '#8fdcff', cls: 'grav', from: 'warpist', who: '디멘션 워퍼', w: 'gravorb', robe: 'gravlord',
     d: '공간과 시간의 주인. 아인슈타인 링이 세계를 두르고 차원이 무너져요.',
     perk: '시공간 피해 +30% · 중력 범위 +15% · 회피 +8% · 아인슈타인 링(장착 패시브) · 차원 대붕괴',
     elem: { '시공간': 0.3 }, rangeM: 0.15, dodge: 0.08 },
-  nebularlord: { n: '성운의 군주', ic: '🪐', c: '#ffe9a8', cls: 'grav', from: 'voyager', who: '성운 항해자', w: 'gravorb', robe: 'nebularlord',
+  nebularlord: { n: '아스트랄 엠퍼러', ic: '🪐', c: '#ffe9a8', cls: 'grav', from: 'voyager', who: '네뷸라 보이저', w: 'gravorb', robe: 'nebularlord',
     d: '성운을 다스리는 군주. 초신성이 터질 때마다 별빛이 다시 모여요.',
     perk: '천체 피해 +30% · 치명타 +10% · 별빛 공명(3번째 천체 스킬마다 초신성 파동) · 초신성(장착 패시브) · 초신성 대폭발',
     elem: { '천체': 0.3 }, crit: 0.1, reson: 1 }
 };
 for (const k in GRAV_J4) { JOB4[k] = GRAV_J4[k]; JOB4_ORDER.push(k); }
-// 중력술사 전용 종족 특성 — 6종족이 극성·특이점 붕괴와 맞물려요
+// 그래비터 전용 종족 특성 — 6종족이 극성·특이점 붕괴와 맞물려요
 const GRAV_PERK = {
   luna: { perk: '숙련도가 25% 빨리 올라요 · 특이점 붕괴 피해 +25% · 극성 충전 +15%', profAll: 1.25, polBonus: 0.25, polGain: 0.15 },
   bram: { perk: '최대 체력 +15% · 받는 피해 −5% · 질량 붕괴 기절 +0.8초', hpPct: 0.15, def: 5, gravStun: 0.8 },
@@ -9429,10 +9429,10 @@ const GRAV_RUNE_NOTE = {
   mor: '금서의 룬: 어둠 흡혈 → 블랙홀 피해·흡혈로 치환',
   sol: '별의 룬: 최대 마나 → 천체 피해·초신성 공명으로 치환'
 };
-// ── 중력술사 스킬 24종(기본 6 + 갈래 3×6) ──
+// ── 그래비터 스킬 24종(기본 6 + 갈래 3×6) ──
 // pol: +1 인력, -1 척력, 0 극성 없음. dmg·rad·cost·cd 배열은 스킬 레벨 1~5(4차 필살기는 1~10).
 const GRAVSK = {
-  // ── 1차 중력술사 · 기본 6종 ──
+  // ── 1차 그래비터 · 기본 6종 ──
   gorb: { n: '중력구', el: '중력', ic: 'gvOrb', col: 53, row: 0, grav: 1, max: 5, req: null, vl: 1, pol: 1,
     cost: [0, 0, 0, 0, 0], cd: [0.72, 0.70, 0.68, 0.66, 0.64], dmg: [15, 18, 22, 26, 31], rad: [52, 55, 58, 62, 66],
     d: '특이점을 손바닥 크기로 접어 던져요. 큰 버튼으로 계속 쏠 수 있고, 맞은 적 주변이 살짝 끌려오며 인력(+)이 10 차요.',
@@ -9481,7 +9481,7 @@ const GRAVSK = {
   gend: { n: '우주의 종말', el: '블랙홀', ic: 'gvEnd', col: 54, row: 7, grav: 1, max: 10, req: null, vl: 45, job4: 'singlord', ult: 1, pol: 0,
     cost: [30, 30, 30, 30, 30, 30, 30, 30, 30, 30], cd: [42, 41, 40, 39, 38, 37, 36, 35, 34, 33],
     dmg: [430, 495, 565, 645, 735, 835, 945, 1065, 1195, 1340], rad: [170, 174, 178, 182, 186, 190, 194, 198, 202, 212],
-    d: '모든 것을 한 점으로 삼켜 버려요. 거대한 도플러 원반이 접히고 마지막에 우주가 터져요. (특이점의 주인 전용)',
+    d: '모든 것을 한 점으로 삼켜 버려요. 거대한 도플러 원반이 접히고 마지막에 우주가 터져요. (싱귤래리티 로드 전용)',
     st: (l, e) => [`피해 ${e.d(GRAVSK.gend.dmg[l])}`, `반경 ${GRAVSK.gend.rad[l]}`, '도플러 원반 붕괴'] },
   // ── 🌀 시공간 갈래 ──
   gsqz: { n: '공간 압축', el: '시공간', ic: 'gvSqz', col: 55, row: 5, grav: 1, max: 5, req: null, vl: 30, job2: 'wtm', pol: -1,
@@ -9507,7 +9507,7 @@ const GRAVSK = {
   gdimburst: { n: '차원 대붕괴', el: '시공간', ic: 'gvDim', col: 55, row: 7, grav: 1, max: 10, req: null, vl: 45, job4: 'gravlord', ult: 1, pol: 0,
     cost: [30, 30, 30, 30, 30, 30, 30, 30, 30, 30], cd: [42, 41, 40, 39, 38, 37, 36, 35, 34, 33],
     dmg: [420, 480, 550, 630, 720, 820, 930, 1050, 1180, 1330], rad: [176, 180, 184, 188, 192, 196, 200, 204, 208, 218],
-    d: '공간의 뼈대가 무너져 내려요. 육면체 격자가 산산조각 나며 전장이 찢겨요. (시공간 지배자 전용)',
+    d: '공간의 뼈대가 무너져 내려요. 육면체 격자가 산산조각 나며 전장이 찢겨요. (테서랙트 로드 전용)',
     st: (l, e) => [`피해 ${e.d(GRAVSK.gdimburst.dmg[l])}`, `반경 ${GRAVSK.gdimburst.rad[l]}`, '격자 붕괴'] },
   // ── 🪐 천체 갈래 ──
   gaster: { n: '소행성 소환', el: '천체', ic: 'gvAster', col: 56, row: 5, grav: 1, max: 5, req: null, vl: 30, job2: 'cst', pol: 1,
@@ -9533,7 +9533,7 @@ const GRAVSK = {
   gbigbang: { n: '초신성 대폭발', el: '천체', ic: 'gvBig', col: 56, row: 7, grav: 1, max: 10, req: null, vl: 45, job4: 'nebularlord', ult: 1, pol: 0,
     cost: [30, 30, 30, 30, 30, 30, 30, 30, 30, 30], cd: [42, 41, 40, 39, 38, 37, 36, 35, 34, 33],
     dmg: [440, 505, 575, 655, 745, 845, 955, 1075, 1205, 1360], rad: [178, 182, 186, 190, 194, 198, 202, 206, 210, 220],
-    d: '별 하나가 통째로 터져요. 초신성 잔해가 사방으로 퍼지고 충격파가 두 번 겹쳐요. (성운의 군주 전용)',
+    d: '별 하나가 통째로 터져요. 초신성 잔해가 사방으로 퍼지고 충격파가 두 번 겹쳐요. (아스트랄 엠퍼러 전용)',
     st: (l, e) => [`피해 ${e.d(GRAVSK.gbigbang.dmg[l])}`, `반경 ${GRAVSK.gbigbang.rad[l]}`, '초신성 잔해'] }
 };
 Object.assign(SKILLS, GRAVSK);
@@ -9721,7 +9721,7 @@ Object.assign(MON, {
   grun: { n: '룬의 수호자', d: '룬술사의 길을 지키는 수호자. 고대 룬 석판을 띄워 조합 마법을 흉내 내요', hp: 9300, spd: 29, dmg: 19, bolt: 22, exp: 0, gold: 0, r: 11, ai: 'gmag', boss: 1, trial: 1, noCodex: 1 },
   gdrm: { n: '꿈의 수호자', d: '드리머의 길을 지키는 수호자. 달빛 파동을 띄우고 잠들 듯 흔들려요', hp: 9300, spd: 28, dmg: 19, bolt: 22, exp: 0, gold: 0, r: 11, ai: 'gmag', boss: 1, trial: 1, noCodex: 1 },
   gmagic: { n: '무대의 수호자', d: '마술사의 길을 지키는 수호자. 트럼프 카드를 3D로 돌려 던지고 스포트라이트를 내리꽂아요', hp: 9300, spd: 30, dmg: 19, bolt: 22, exp: 0, gold: 0, r: 11, ai: 'gmag', boss: 1, trial: 1, noCodex: 1 },
-  ggv: { n: '중력의 수호자', d: '중력술사의 길을 지키는 수호자. 중력구를 띄우고 궤도 고리로 적을 끌어당겨요', hp: 9300, spd: 27, dmg: 19, bolt: 22, exp: 0, gold: 0, r: 11, ai: 'gmag', boss: 1, trial: 1, noCodex: 1 },
+  ggv: { n: '중력의 수호자', d: '그래비터의 길을 지키는 수호자. 중력구를 띄우고 궤도 고리로 적을 끌어당겨요', hp: 9300, spd: 27, dmg: 19, bolt: 22, exp: 0, gold: 0, r: 11, ai: 'gmag', boss: 1, trial: 1, noCodex: 1 },
   mastecho: { n: '스승의 환영', d: '스승이 남긴 환영. 모든 길의 기술을 써요', hp: 26000, spd: 40, dmg: 26, bolt: 24, charge: 30, exp: 0, gold: 0, r: 12, ai: 'mastecho', boss: 1, trial: 1, noCodex: 1 }
 });
 // 테마마다 등장 몹을 확실히 갈라 놓아요 — 층이 바뀌면 몹도 통째로 바뀌어요
@@ -11150,7 +11150,7 @@ let villageCache = null;function village() {
   obj(P.torch[0], 28.4, 33.4, 1, []);
   obj(P.torch[0], 35.4, 33.2, 1, []);
   m.magT = { x: 32 * T, y: 37.4 * T };
-  // 🌌 중력 관측대(중력술사 스승 케플) — 동쪽 위 빈 터
+  // 🌌 중력 관측대(그래비터 스승 케플) — 동쪽 위 빈 터
   for (let x = 29; x <= 36; x++) for (let y = 25; y <= 30; y++) reserved.add(x + ',' + y);
   obj(P.gravStand, 31, 26, 3, [], { flat: 1 });
   obj(P.crystal, 30.2, 25.4, 1, []);
@@ -11419,7 +11419,7 @@ let harborCache = null;function harbor() {
   obj(P.crates, 38, 29, 1, [[0, 0]]);
   obj(P.torch[0], 32.6, 28.4, 1, []);
   m.npcs.push({ k: 'j2mag', char: 'trixie', x: 36 * T, y: 31.2 * T, col: '#ff8fa8', bl: 1.3 });
-  // 🌌 중력술사 2차 — 동쪽 관측탑
+  // 🌌 그래비터 2차 — 동쪽 관측탑
   for (let x = 31; x <= 35; x++) for (let y = 17; y <= 21; y++) reserved.add(x + ',' + y);
   obj(P.gravStand, 32, 18, 2, [], { flat: 1 });
   obj(P.crystal, 35, 18, 1, []);
@@ -11512,7 +11512,7 @@ const HALLS = {
   dream: { n: '몽결 전당', ic: '💤', c: '#8fb8ff', face: 'moonspin', who: '달빛 직조공 루나', st: 9, d: '달빛과 잠이 엮인 드리머의 전당', sub: '3차 전직 · 드리머 계열' },
   rune: { n: '룬결 전당', ic: '🔮', c: '#b98cff', face: 'arkha', who: '천벌의 서기관 아르카', st: 8, d: '고대 룬문자가 돌에 새겨진 룬술사의 전당', sub: '3차 전직 · 룬술사 계열' },
   mag: { n: '마술 극장', ic: '🎩', c: '#ff8fa8', face: 'trixie', who: '대마술사 트릭시', st: 10, d: '홍벨벳 커튼과 스포트라이트가 켜진 마술사의 극장', sub: '3차 전직 · 마술사 계열' },
-  grav: { n: '성운 천문대', ic: '🌌', c: '#a89cff', face: 'vega', who: '대천문관 베가', st: 11, d: '돔 지붕 아래 궤도 고리가 도는 중력술사의 천문대', sub: '3차 전직 · 중력술사 계열' }
+  grav: { n: '성운 천문대', ic: '🌌', c: '#a89cff', face: 'vega', who: '대천문관 베가', st: 11, d: '돔 지붕 아래 궤도 고리가 도는 그래비터의 천문대', sub: '3차 전직 · 그래비터 계열' }
 };
 let holyCache = null;function holyCity() {
   if (holyCache) return holyCache;
@@ -11548,7 +11548,7 @@ let holyCache = null;function holyCity() {
   obj(P.crystal, 36.4, 23.2, 1, []);
   m.inter.push({ k: 'hsign3', x: 23.5 * T, y: 15 * T, r: 20, label: '📜 성도 안내판' });
   // ── 7직업 3차 전당(남쪽 대로) ──
-  const HO = [['gam', 7], ['sum', 14], ['war', 21], ['mage', 28], ['bow', 35], ['rogue', 42], ['eng', 49], ['sha', 56]];   // 🌌 중력술사는 동쪽 위 성운 천문대(아래에서 따로)
+  const HO = [['gam', 7], ['sum', 14], ['war', 21], ['mage', 28], ['bow', 35], ['rogue', 42], ['eng', 49], ['sha', 56]];   // 🌌 그래비터는 동쪽 위 성운 천문대(아래에서 따로)
   for (const [k, cx] of HO) {
     const H = HALLS[k], tx = cx - 2, ty = 33;
     obj(P.hallOf(k, H.c, H.st), tx, ty, 5, [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1]]);
@@ -12154,11 +12154,11 @@ function newSave(name, char, color, gender, cls) {
   const war = cls === 'war', pri = cls === 'pri', bow = cls === 'bow', rog = cls === 'rogue', sum = cls === 'sum', eng = cls === 'eng', sha = cls === 'sha', gam = cls === 'gam', rune = cls === 'rune', drm = cls === 'dream', mgc = cls === 'mag';
   return fixSave({ v: 2, cls: war ? 'war' : pri ? 'pri' : bow ? 'bow' : rog ? 'rogue' : sum ? 'sum' : eng ? 'eng' : sha ? 'sha' : gam ? 'gam' : rune ? 'rune' : drm ? 'dream' : mgc ? 'mag' : 'mage', name: name || (war ? '견습 전사' : pri ? '견습 사제' : bow ? '견습 궁수' : rog ? '견습 도적' : sum ? '견습 소환사' : eng ? '견습 공학자' : sha ? '견습 주술사' : gam ? '견습 도박사' : rune ? '견습 룬술사' : drm ? '견습 드리머' : mgc ? '견습 마술사' : '견습 마법사'), char: char || 'luna', color: color || 0, gender, lvl: 1, exp: 0, vl: 1, vlUses: 0, vlKills: 0, uses: 0, kills: 0, prof: {}, skills: war ? { slash: 1, roll: 1 } : pri ? { hbolt: 1, pray: 1 } : bow ? { shot: 1, fanshot: 1, reload: 1 } : rog ? { stab: 1, dodge: 1 } : sum ? { sbolt: 1 } : eng ? { eshot: 1 } : sha ? { shabolt: 1 } : gam ? { deagle: 1, raise: 1 } : rune ? { rbolt: 1, rfire: 1, rice: 1, rthunder: 1, rmem: 1 } : drm ? { dreambolt: 1 } : mgc ? { magcard: 1 } : { mm: 1 }, slots: war ? ['slash', 'roll', null, null, null, null, null, null] : pri ? ['hbolt', 'pray', null, null, null, null, null, null] : bow ? ['shot', 'fanshot', null, null, null, null, null, null] : rog ? ['stab', 'dodge', null, null, null, null, null, null] : sum ? ['sbolt', null, null, null, null, null, null, null] : eng ? ['eshot', null, null, null, null, null, null, null] : sha ? ['shabolt', null, null, null, null, null, null, null] : gam ? ['deagle', 'raise', null, null, null, null, null, null] : rune ? ['rbolt', 'rfire', 'rice', 'rthunder', 'rmem', null, null, null] : drm ? ['dreambolt', null, null, null, null, null, null, null] : mgc ? ['magcard', null, null, null, null, null, null, null] : ['mm', null, null, null, null, null, null, 'null'], deepest: 0, deaths: 0, bosses: 0, play: 0, intro: 0, tips: 0, opt: { sound: 1, music: 1, rng: 1 } });
 }
-// 🌌 중력술사는 기존 newSave 표에 없어서, 만든 뒤 계열·기본 기술·장비를 바로 세워요
+// 🌌 그래비터는 기존 newSave 표에 없어서, 만든 뒤 계열·기본 기술·장비를 바로 세워요
 const _newSaveBase = newSave;
 newSave = function (name, char, color, gender, cls) {
   const sv = _newSaveBase(name, char, color, gender, cls);
-  if (cls === 'grav') { sv.cls = 'grav'; sv.name = name || '견습 중력술사'; sv.skills = { gorb: 1 }; sv.slots = ['gorb', null, null, null, null, null, null, null]; sv.eq = null; fixSave(sv); }
+  if (cls === 'grav') { sv.cls = 'grav'; sv.name = name || '견습 그래비터'; sv.skills = { gorb: 1 }; sv.slots = ['gorb', null, null, null, null, null, null, null]; sv.eq = null; fixSave(sv); }
   return sv;
 };
 // 예전 저장에 없는 칸(골드·가방·장비·물약·상점) 채우기
@@ -12173,7 +12173,7 @@ function lookWeapon(cls, s) {
     const j = s && (s.job3 || s.job2 || s.job);
     return j === 'moonweaver' || j === 'abyss' || j === 'walker' ? 'dreamstaff' : 'dreampillow';
   }
-  if (cls === 'grav') {   // 🌌 중력술사는 늘 중력 오브 — 갈래마다 극성 색을 무기 코드에 실어 보내요
+  if (cls === 'grav') {   // 🌌 그래비터는 늘 중력 오브 — 갈래마다 극성 색을 무기 코드에 실어 보내요
     const j = s && (s.job4 || s.job3 || s.job2 || s.job);
     return j === 'bhk' || j === 'horizon' || j === 'singlord' ? 'gravbh'
       : j === 'wtm' || j === 'warpist' || j === 'gravlord' ? 'gravst'
@@ -12657,7 +12657,7 @@ const isGam = () => !!(G.save && G.save.cls === 'gam');   // 🎲 도박사
 const isRun = () => !!(G.save && G.save.cls === 'rune');  // 🔮 룬술사
 const isDream = () => !!(G.save && G.save.cls === 'dream');  // 💤 드리머
 const isMag = () => !!(G.save && G.save.cls === 'mag');     // 🎩 마술사
-const isGrav = () => !!(G.save && G.save.cls === 'grav');   // 🌌 중력술사
+const isGrav = () => !!(G.save && G.save.cls === 'grav');   // 🌌 그래비터
 const isEng = () => !!(G.save && G.save.cls === 'eng');
 const godK = () => isPri() && G.save.god && D.GODS[G.save.god] ? G.save.god : null;
 const godJ = () => godK() ? D.GODS[godK()] : null;
@@ -12722,7 +12722,7 @@ const job3 = () => { const k = G.save.job3, J3 = D.JOB3[k]; return k && J3 && G.
 // 4차 전직: 왕도의 직업별 4차 전당에서 레벨 90 · 지하 70층 클리어로 3차 직업의 다음 길에 올라요
 const j4Cls = J4 => (J4 && J4.cls) || 'bow';
 const J4_HALL = { bow: 'bow', war: 'war', rogue: 'rogue', mage: 'mage', sum: 'sum', eng: 'eng', sha: 'sha', gam: 'gam', rune: 'rune', dream: 'dream', mag: 'mag', grav: 'grav' };
-const J4_CLSN = { war: '전사', rogue: '도적', bow: '궁수', mage: '마법사', sum: '소환사', eng: '공학자', sha: '주술사', gam: '도박사', rune: '룬술사', dream: '드리머', mag: '마술사', grav: '중력술사' };
+const J4_CLSN = { war: '전사', rogue: '도적', bow: '궁수', mage: '마법사', sum: '소환사', eng: '공학자', sha: '주술사', gam: '도박사', rune: '룬술사', dream: '드리머', mag: '마술사', grav: '그래비터' };
 const J4_WORD = { war: '기술', rogue: '기술', bow: '사격술', mage: '마법', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '기술', rune: '룬 마법', dream: '꿈 기술', mag: '마술', grav: '중력' };
 const j4ClassN = J4 => J4_CLSN[j4Cls(J4)] || '마법사';
 const j4Word = J4 => J4_WORD[j4Cls(J4)] || '기술';
@@ -12867,7 +12867,7 @@ function canLearn(id, atTeacher) {
   if (l >= s.max) return { ok: 0, why: '최고 레벨이에요' };
   // 이미 찍은 기술은 해금된 상태예요 — 전직·서품·교리·선행 기술이 바뀌어도 잠기지 않게 해요
   if (l > 0) { if (spAvail() < 1) return { ok: 0, why: '스킬 포인트가 없어요(레벨업마다 1개)' }; return { ok: 1 }; }
-  const sc = s.war ? 'war' : s.pri ? 'pri' : s.bow ? 'bow' : s.rog ? 'rogue' : s.sum ? 'sum' : s.eng ? 'eng' : s.sha ? 'sha' : s.gam ? 'gam' : s.rune ? 'rune' : s.drm ? 'dream' : s.mag ? 'mag' : s.grav ? 'grav' : 'mage'; if (sc !== (G.save.cls || 'mage')) return { ok: 0, why: sc === 'war' ? '전사만 쓰는 기술이에요' : sc === 'pri' ? '사제만 쓰는 기술이에요' : sc === 'bow' ? '궁수만 쓰는 기술이에요' : sc === 'rogue' ? '도적만 쓰는 기술이에요' : sc === 'sum' ? '소환사만 쓰는 소환술이에요' : sc === 'eng' ? '공학자만 쓰는 기술이에요' : sc === 'sha' ? '주술사만 쓰는 주술이에요' : sc === 'gam' ? '도박사만 쓰는 기술이에요' : sc === 'rune' ? '룬술사만 쓰는 룬이에요' : sc === 'dream' ? '드리머만 부리는 꿈이에요' : sc === 'mag' ? '마술사만 쓰는 마술이에요' : sc === 'grav' ? '중력술사만 쓰는 중력이에요' : '마법사만 쓰는 마법이에요' };
+  const sc = s.war ? 'war' : s.pri ? 'pri' : s.bow ? 'bow' : s.rog ? 'rogue' : s.sum ? 'sum' : s.eng ? 'eng' : s.sha ? 'sha' : s.gam ? 'gam' : s.rune ? 'rune' : s.drm ? 'dream' : s.mag ? 'mag' : s.grav ? 'grav' : 'mage'; if (sc !== (G.save.cls || 'mage')) return { ok: 0, why: sc === 'war' ? '전사만 쓰는 기술이에요' : sc === 'pri' ? '사제만 쓰는 기술이에요' : sc === 'bow' ? '궁수만 쓰는 기술이에요' : sc === 'rogue' ? '도적만 쓰는 기술이에요' : sc === 'sum' ? '소환사만 쓰는 소환술이에요' : sc === 'eng' ? '공학자만 쓰는 기술이에요' : sc === 'sha' ? '주술사만 쓰는 주술이에요' : sc === 'gam' ? '도박사만 쓰는 기술이에요' : sc === 'rune' ? '룬술사만 쓰는 룬이에요' : sc === 'dream' ? '드리머만 부리는 꿈이에요' : sc === 'mag' ? '마술사만 쓰는 마술이에요' : sc === 'grav' ? '그래비터만 쓰는 중력이에요' : '마법사만 쓰는 마법이에요' };
   if (s.god && G.save.god !== s.god) return { ok: 0, why: `${D.GODS[s.god].ic} ${D.GODS[s.god].n}을 모시는 사제만 써요`, job: 1 };
   if (!l && s.prk && prk() < s.prk) return { ok: 0, why: `${D.PRI_RANK[s.prk].n}(${s.prk + 1}차 전직)의 기술이에요 · 신전의 신상 앞에서 서품을 받아요`, job: 1 };
   if (!l && s.ft && fTier() < s.ft) return { ok: 0, why: `신앙 ${s.ft}단계가 필요해요 (지금 ${G.save.faith | 0}/${D.FAITH_T[s.ft - 1]})`, job: 1 };
@@ -12996,7 +12996,7 @@ function setJob(j) {
   const s = G.save; if (!D.JOBS[j]) return { ok: 0 };
   const jc = D.JOBS[j].rog ? 'rogue' : D.JOBS[j].war ? 'war' : D.JOBS[j].bow ? 'bow' : D.JOBS[j].sum ? 'sum' : D.JOBS[j].eng ? 'eng' : D.JOBS[j].sha ? 'sha' : D.JOBS[j].gam ? 'gam' : D.JOBS[j].drm ? 'dream' : D.JOBS[j].mag ? 'mag' : D.JOBS[j].grav ? 'grav' : 'mage';
   const mycl = isWar() ? 'war' : isPri() ? 'pri' : isBow() ? 'bow' : isRogue() ? 'rogue' : isSum() ? 'sum' : isEng() ? 'eng' : isSha() ? 'sha' : isGam() ? 'gam' : isDream() ? 'dream' : isMag() ? 'mag' : isGrav() ? 'grav' : 'mage';
-  if (jc !== mycl) return { ok: 0, why: mycl === 'dream' ? '드리머는 1차에 드리머 하나뿐이에요' : mycl === 'gam' ? '도박사는 주사위·포커·화투 세 갈래로 전직해요' : mycl === 'war' ? '전사는 검사나 대검사로 전직해요' : mycl === 'rogue' ? '도적은 암살자나 닌자로 전직해요' : mycl === 'bow' ? '궁수는 명사수나 석궁사수로 전직해요' : mycl === 'sum' ? '소환사는 정령·야수·영혼 갈래로 전직해요' : mycl === 'eng' ? '공학자는 포탑·폭파·연금 갈래로 전직해요' : mycl === 'sha' ? '주술사는 음양·저주 인형·강령 갈래로 전직해요' : jc === 'bow' ? '궁수만 걷는 길이에요' : jc === 'rogue' ? '도적만 걷는 길이에요' : jc === 'sum' ? '소환사만 걷는 길이에요' : jc === 'eng' ? '공학자만 걷는 길이에요' : jc === 'sha' ? '주술사만 걷는 길이에요' : jc === 'gam' ? '도박사만 걷는 길이에요' : jc === 'mag' ? '마술사만 걷는 길이에요' : jc === 'grav' ? '중력술사만 걷는 길이에요' : '마법사는 마법 계열로 전직해요' };
+  if (jc !== mycl) return { ok: 0, why: mycl === 'dream' ? '드리머는 1차에 드리머 하나뿐이에요' : mycl === 'gam' ? '도박사는 주사위·포커·화투 세 갈래로 전직해요' : mycl === 'war' ? '전사는 검사나 대검사로 전직해요' : mycl === 'rogue' ? '도적은 암살자나 닌자로 전직해요' : mycl === 'bow' ? '궁수는 명사수나 석궁사수로 전직해요' : mycl === 'sum' ? '소환사는 정령·야수·영혼 갈래로 전직해요' : mycl === 'eng' ? '공학자는 포탑·폭파·연금 갈래로 전직해요' : mycl === 'sha' ? '주술사는 음양·저주 인형·강령 갈래로 전직해요' : jc === 'bow' ? '궁수만 걷는 길이에요' : jc === 'rogue' ? '도적만 걷는 길이에요' : jc === 'sum' ? '소환사만 걷는 길이에요' : jc === 'eng' ? '공학자만 걷는 길이에요' : jc === 'sha' ? '주술사만 걷는 길이에요' : jc === 'gam' ? '도박사만 걷는 길이에요' : jc === 'mag' ? '마술사만 걷는 길이에요' : jc === 'grav' ? '그래비터만 걷는 길이에요' : '마법사는 마법 계열로 전직해요' };
   if (s.lvl < D.JOB_LVL) return { ok: 0, why: `레벨 ${D.JOB_LVL}이 되면 전직할 수 있어요` };
   if (s.job === j) return { ok: 0, why: '이미 그 길을 걷고 있어요' };
   let back = 0;
@@ -24719,7 +24719,7 @@ function drmHudInfo() {
   return { dz, asleep, txt: `💤 졸음 ${'●'.repeat(dz)}${'○'.repeat(Math.max(0, D.DRM_DOZE_MAX - dz))}${asleep ? ` · 잠든 적 ${asleep}` : ''}${extra}`, pct: dz / D.DRM_DOZE_MAX * 100 };
 }
 
-// ---------- 🌌 중력술사: 극성(+)·(−)·특이점 붕괴·시전 함수 24종 ----------
+// ---------- 🌌 그래비터: 극성(+)·(−)·특이점 붕괴·시전 함수 24종 ----------
 // 인력(+) 스킬은 적을 모으고, 척력(−) 스킬은 밀어내요. 극성이 반대로 뒤집히는 순간
 // 충전이 25 이상이면 그 자리에서 '특이점 붕괴'가 터져 추가 피해를 줘요.
 const GRAV_COL = {
@@ -24735,9 +24735,9 @@ function gravPas(id, key) {
   const k = SK[id], a = k && k[key]; if (!a) return 0;
   const L = Math.max(1, Math.min(5, s.skills[id])); return a[L - 1] || 0;
 }
-// 극성 충전 배율 — 인간 +15%, 아인슈타인 링, 4차 특이점의 주인
+// 극성 충전 배율 — 인간 +15%, 아인슈타인 링, 4차 싱귤래리티 로드
 function gravPolMul() { return 1 + (info().polGain || 0) + ((j4J() || {}).polGain || 0) + gravPas('gering', 'polGain'); }
-// 끌어당김 세기 — 4차 특이점의 주인, 가르강튀아
+// 끌어당김 세기 — 4차 싱귤래리티 로드, 가르강튀아
 function gravPullMul() { return 1 + (info().pullUp || 0) + ((j4J() || {}).pullUp || 0) + gravPas('ggarg', 'pullUp'); }
 // 갈래별 피해 보정 — 마족 블랙홀 · 별빛 천체 · 가르강튀아/아인슈타인 링/초신성
 function gravBonus(el) {
@@ -24760,7 +24760,7 @@ function gravAim(range, self) {
   if (!tg) { let bd = 1e9; for (const m of G.mons) { if (m.dead || m.pv) continue; const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && d < range) { bd = d; tg = m; } } }
   return tg ? { x: tg.x, y: tg.y } : { x: p.x + (p.face || 1) * range * 0.55, y: p.y };
 }
-// 반경 보정 — 엘프(범위 +20%) · 4차 시공간 지배자 · 아인슈타인 링
+// 반경 보정 — 엘프(범위 +20%) · 4차 테서랙트 로드 · 아인슈타인 링
 function gravRad(id, v) { return Math.round(v * (1 + (info().rangeM || 0) + ((j4J() || {}).rangeM || 0) + gravPas('gering', 'rangeM'))); }
 // 중력 조형 하나 — 피해는 시전 함수가 바로 넣고, 이 조형은 보이기만 해요
 function gravFx(cid, x, y, o) {
@@ -24837,7 +24837,7 @@ function gravCollapse(at, R) {
   sfx('boom');
   return n;
 }
-// 별빛 공명 — 별빛족·성운의 군주·초신성 장착: 천체 스킬 3번째마다 초신성 파동
+// 별빛 공명 — 별빛족·아스트랄 엠퍼러·초신성 장착: 천체 스킬 3번째마다 초신성 파동
 function gravCelestial(x, y, R, dmg) {
   const p = G.p; if (!p) return;
   p.ceN = (p.ceN || 0) + 1;
@@ -39314,7 +39314,7 @@ function magDraw(n) {
   ctx.globalAlpha = 1;
 }
 
-// ---------- 🌌 중력술사 연출(그리기) ----------
+// ---------- 🌌 그래비터 연출(그리기) ----------
 // 은하수 성운 안개 + 미세 별가루 위에 스킬마다 다른 고유 조형을 그려요(똑같은 타원 틀은 쓰지 않아요).
 function gravRing(X, Y, rx, ry, rot, col, a, w) {
   ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w || 1.6;
@@ -40787,7 +40787,7 @@ function drawEntAir(n, t) {
   }
   if (n.k === 'drm') { drmDraw(n); return; }   // 💤 드리머 꿈 기술
   if (n.k === 'mag') { magDraw(n); return; }   // 🎩 마술사 무대 연출
-  if (n.k === 'grav') { gravDraw(n); return; }   // 🌌 중력술사 중력 연출
+  if (n.k === 'grav') { gravDraw(n); return; }   // 🌌 그래비터 중력 연출
   if (n.k === 'runc') { runcDraw(n); return; }   // 🔮 룬술사 조합 마법
   if (n.k === 'gamhand') {   // 도박사 V3: 족보 배너 + 루트별 바닥 조형 + 금빛 폭발
     gamBannerDraw(n);
@@ -43899,7 +43899,7 @@ const isGam = () => !!(G.save && G.save.cls === 'gam');
 const isRun = () => !!(G.save && G.save.cls === 'rune');
 const isDream = () => !!(G.save && G.save.cls === 'dream');
 const isMag = () => !!(G.save && G.save.cls === 'mag');   // 🎩 마술사
-const isGrav = () => !!(G.save && G.save.cls === 'grav');   // 🌌 중력술사
+const isGrav = () => !!(G.save && G.save.cls === 'grav');   // 🌌 그래비터
 const isEng = () => !!(G.save && G.save.cls === 'eng');
 const isPri = () => !!(G.save && G.save.cls === 'pri');
 const isBow = () => !!(G.save && G.save.cls === 'bow');
@@ -44442,11 +44442,11 @@ function talkMagicTeacher() {
 }
 function talkGravTeacher() {
   const s = G.save, f = face('kepl', 0), who = '🌌 관측대의 케플';
-  if (!isGrav()) return dlg({ who, face: f, text: `여긴 별의 무게를 재는 관측대야. ${CLS_N[s.cls || 'mage']}인 너는 다른 스승을 찾아가 봐.<br><span class="muted">중력술사는 마을 동쪽 관측대에서 시작해</span>`, btns: [{ t: '알겠어요' }] });
+  if (!isGrav()) return dlg({ who, face: f, text: `여긴 별의 무게를 재는 관측대야. ${CLS_N[s.cls || 'mage']}인 너는 다른 스승을 찾아가 봐.<br><span class="muted">그래비터는 마을 동쪽 관측대에서 시작해</span>`, btns: [{ t: '알겠어요' }] });
   const btns = [{ t: '📖 중력 배우기', cb: () => openTree(true) }];
   if (!s.job) {
     btns.unshift({ t: `🌌 전직 (레벨 ${D.JOB_LVL})`, pri: 1, cb: () => openJobs() });
-    return dlg({ who, face: f, text: `어서 와, 별을 다루는 사람.<br><br>네 <b class="gold">중력구</b>가 열렸어. 큰 버튼으로 중력구를 던지면 맞은 적 주변이 살짝 끌려오고 <b>인력(+)</b>이 10 차올라. 스킬을 맞히면 22, 여러 적을 한 번에 맞히면 32씩 차. 인력(+)과 척력(−)을 <b>번갈아</b> 쓰면 극성이 뒤집히며 그 자리에서 <b>특이점 붕괴</b>가 터져 — 충전이 25 이상일 때 크게 터져.<br><br>레벨 <b>${D.JOB_LVL}</b>이 되면 <b>중력술사</b>가 되고, 레벨 <b>${D.JOB2_LVL}</b>에 별빛 항구 동쪽 관측탑에서 <b>블랙홀·시공간·천체</b> 세 갈래 중 하나를 골라.`, btns });
+    return dlg({ who, face: f, text: `어서 와, 별을 다루는 사람.<br><br>네 <b class="gold">중력구</b>가 열렸어. 큰 버튼으로 중력구를 던지면 맞은 적 주변이 살짝 끌려오고 <b>인력(+)</b>이 10 차올라. 스킬을 맞히면 22, 여러 적을 한 번에 맞히면 32씩 차. 인력(+)과 척력(−)을 <b>번갈아</b> 쓰면 극성이 뒤집히며 그 자리에서 <b>특이점 붕괴</b>가 터져 — 충전이 25 이상일 때 크게 터져.<br><br>레벨 <b>${D.JOB_LVL}</b>이 되면 <b>그래비터</b>가 되고, 레벨 <b>${D.JOB2_LVL}</b>에 별빛 항구 동쪽 관측탑에서 <b>블랙홀·시공간·천체</b> 세 갈래 중 하나를 골라.`, btns });
   }
   if (!s.job2) {
     btns.unshift({ t: '🎓 전직 안내', cb: () => openJobs() });
@@ -44593,7 +44593,7 @@ const J2M = {
   bow: { who: '🏹 바람의 시린', face: 'sera' },
   rogue: { who: '🎭 그림자 무희 리브', face: 'veil' }
 };
-const CLS_N = { mage: '마법사', war: '전사', bow: '궁수', rogue: '도적', sum: '소환사', eng: '공학자', sha: '주술사', gam: '도박사', rune: '룬술사', dream: '드리머', mag: '마술사', grav: '중력술사' };
+const CLS_N = { mage: '마법사', war: '전사', bow: '궁수', rogue: '도적', sum: '소환사', eng: '공학자', sha: '주술사', gam: '도박사', rune: '룬술사', dream: '드리머', mag: '마술사', grav: '그래비터' };
 const J4_WORD_UI = { war: '기술', rogue: '기술', bow: '사격술', mage: '마법', sum: '소환술', eng: '공학 기술', sha: '주술', gam: '기술', rune: '룬 마법', dream: '꿈 기술', mag: '마술', grav: '중력' };
 function j2Card(J, me) { return `<div class="j2${me ? ' cur' : ' off'}" style="--jc:${J.c}"><b>${J.ic} ${J.n}</b><small>${J.d}</small><small class="pk">${J.perk}</small>${me ? '' : `<small class="muted">${J.who}만 갈 수 있는 길</small>`}</div>`; }
 function talkJ2(k) {
@@ -46342,13 +46342,13 @@ const GUIDE = {
     { r: '3차', lv: 50, at: '성도 아스텔리아 · 마술 극장', who: '대마술사 트릭시', cond: '레벨 50 + 지하 40층 보스 처치(하늘정원·평야는 10층) · 스승의 시련의 방',
       wp: '무대 지팡이', list: '🃏 덱 마스터 · 🪞 거울 대가 · 🔓 탈출왕' }
   ] },
-  grav: { n: '중력술사', ic: '🌌', c: '#a89cff', steps: [
+  grav: { n: '그래비터', ic: '🌌', c: '#a89cff', steps: [
     { r: '1차', lv: 10, at: '시작 마을 · 동쪽 관측대', who: '관측대의 케플', cond: '레벨 10 · 무료',
-      wp: '중력 오브 · 은하수 로브', list: '🌌 중력술사(1차는 한 길)' },
+      wp: '중력 오브 · 은하수 로브', list: '🌌 그래비터(1차는 한 길)' },
     { r: '2차', lv: 30, at: '별빛 항구 · 동쪽 관측탑', who: '관측대의 케플', cond: '레벨 30 · 1차 전직 완료 · 지하 20층 보스 처치(하늘정원·평야는 5층) · 스승의 시련의 방',
-      wp: '중력 오브', list: '🕳️ 블랙홀 술사 · 🌀 시공간 술사 · 🪐 천체 술사' },
+      wp: '중력 오브', list: '🕳️ 보이드 그래비터 · 🌀 워프 그래비터 · 🪐 코스모 그래비터' },
     { r: '3차', lv: 50, at: '성도 아스텔리아 · 성운 천문대', who: '대천문관 베가', cond: '레벨 50 + 지하 40층 보스 처치(하늘정원·평야는 10층) · 스승의 시련의 방',
-      wp: '중력 오브', list: '🕳️ 사건의 지평선 · 🌀 시공간 왜곡자 · 🪐 성운 항해자 → 4차 특이점의 주인 · 시공간 지배자 · 성운의 군주' }
+      wp: '중력 오브', list: '🕳️ 호라이즌 마스터 · 🌀 디멘션 워퍼 · 🪐 네뷸라 보이저 → 4차 싱귤래리티 로드 · 테서랙트 로드 · 아스트랄 엠퍼러' }
   ] }
 };
 // 지금 어디까지 왔는지: 0 = 아직 1차 전, 1·2·3 = 그 단계 완료
