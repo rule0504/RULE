@@ -16615,6 +16615,10 @@ function etCast(e, rec) {
 // ══════════════════════ 🥊 무투가 시전부 ══════════════════════
 //  정면 목표를 향해 기를 모으고, 피해는 모두 게임의 hurt() 가 넣어요(모듈은 연출만).
 const MU_SCH = [];   // 연격처럼 게임 쪽에서 타격 시각을 세는 기술의 예약 목록
+// 🥊 이번 시전의 주인 — 내 화면이면 내 캐릭터(G.p), 남의 화면 재생이면 그 사람 유령(G.runOg).
+//    연출 모듈은 이 객체를 매 프레임 따라가서, 시전한 자리에 이펙트가 굳지 않아요.
+let MU_OWN = null;
+const muOwner = () => (MU_OWN && isFinite(MU_OWN.x)) ? MU_OWN : G.p;
 const muKind = () => {
   const sv = G.save || {};
   if (sv.job4 === 'ultimate' || sv.job3 === 'extreme' || sv.job2 === 'puncher') return 'puncher';
@@ -16676,76 +16680,94 @@ function muTick(dt) {
 }
 const MU_CAST = {
   mufist(e, rec) {
-    const p = G.p, kind = muKind(), R = D.MU_REACH[kind] || 46, s = SK.mufist;
+    const p = G.p, ow = muOwner(), kind = muKind(), R = D.MU_REACH[kind] || 46, s = SK.mufist;
     const o = aimAt(R + 6), ax = o.ax, ay = o.ay;
     p.face = ax >= 0 ? 1 : -1; p.aimX = ax; p.aimY = ay;
     const M = (typeof window !== 'undefined') && window.__mfx;
-    if (M) { M.attach(G); M.cast(kind, p.x + ax * 4, p.y - 13 + ay * 4, Math.atan2(ay, ax), { reach: R, gy: p.y }); }
+    if (M) { M.attach(G); M.cast(kind, p.x + ax * 4, p.y - 13 + ay * 4, Math.atan2(ay, ax), { reach: R, gy: p.y, owner: ow }); }
     const half = kind === 'kicker' ? 1.15 : kind === 'feral' ? 0.9 : 0.62;
-    meleeArc(p.x, p.y - 2, ax, ay, R, half, s.dmg[e.l] * e.dm, { src: 'mufist', rec, kb: kind === 'kicker' ? 46 : 34, big: kind === 'puncher', col: kind === 'feral' ? '#ff5a6a' : kind === 'kicker' ? '#7fe3ff' : kind === 'puncher' ? '#ffb347' : '#bfe8ff' });
+    if (!MU_OWN) meleeArc(p.x, p.y - 2, ax, ay, R, half, s.dmg[e.l] * e.dm, { src: 'mufist', rec, kb: kind === 'kicker' ? 46 : 34, big: kind === 'puncher', col: kind === 'feral' ? '#ff5a6a' : kind === 'kicker' ? '#7fe3ff' : kind === 'puncher' ? '#ffb347' : '#bfe8ff' });
     p.castT = 0.16; sfx('zap');
   },
   mucombo(e, rec) {
-    const p = G.p, s = SK.mucombo, o = aimAt(s.reach[e.l] + 8);
+    const p = G.p, ow = muOwner(), s = SK.mucombo, o = aimAt(s.reach[e.l] + 8);
     const ax = o.ax, ay = o.ay;
     p.face = ax >= 0 ? 1 : -1; p.aimX = ax; p.aimY = ay;
-    const tg = target(s.reach[e.l] + 14);
+    const tg = MU_OWN ? null : target(s.reach[e.l] + 14);
     const M = (typeof window !== 'undefined') && window.__pfx;
-    if (M) { M.attach(G); M.cast(p.x + ax * 4, p.y - 13 + ay * 4, Math.atan2(ay, ax), { reach: s.reach[e.l], gy: p.y, tgt: tg ? [tg.x, tg.y - 6] : null }); }
+    if (M) { M.attach(G); M.cast(p.x + ax * 4, p.y - 13 + ay * 4, Math.atan2(ay, ax), { reach: s.reach[e.l], gy: p.y, tgt: tg ? [tg.x, tg.y - 6] : null, owner: ow }); }
     const n = s.cnt[e.l], dur = s.dur[e.l] || 2;
-    MU_SCH.push({ id: 'mucombo', t: 0, i: 0, n, started: 0.12, gap: (dur * 0.84) / Math.max(1, n - 1), dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], last: 1.7, ax, ay });
+    if (!MU_OWN) MU_SCH.push({ id: 'mucombo', t: 0, i: 0, n, started: 0.12, gap: (dur * 0.84) / Math.max(1, n - 1), dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], last: 1.7, ax, ay });
     credit(rec);
   },
   mucounter(e, rec) {
     const s = SK.mucounter, M = (typeof window !== 'undefined') && window.__pct;
-    if (M) { M.attach(G); M.cast({ lv: e.l, win: s.win[e.l] }); }
+    if (M) { M.attach(G); M.cast({ lv: e.l, win: s.win[e.l], owner: muOwner() }); }
     credit(rec);
   },
   muone(e, rec) {
     const s = SK.muone, M = (typeof window !== 'undefined') && window.__ost;
     if (M) {
-      M.attach(G); M.setHurt((m, d, o) => hurt(m, d, o));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], splash: s.splash[e.l], target: target(s.reach[e.l] + 10) });
+      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], splash: s.splash[e.l], target: MU_OWN ? null : target(s.reach[e.l] + 10), owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   },
   mujimyeol(e, rec) {
     const s = SK.mujimyeol, M = (typeof window !== 'undefined') && window.__jsk;
     if (M) {
-      M.attach(G); M.setHurt((m, d, o) => hurt(m, d, o));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], reach: s.reach[e.l], target: target(s.reach[e.l] * 1.8) });
+      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], reach: s.reach[e.l], target: MU_OWN ? null : target(s.reach[e.l] * 1.8), owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   },
   muunyield(e, rec) {
     const p = G.p, s = SK.muunyield, M = (typeof window !== 'undefined') && window.__usp;
     if (!M || !M.canCast(G)) { word(p.x, p.y - 30, '극복한 뒤에 쓸 수 있어요', '#9dffd2'); return false; }
-    M.attach(G); M.setHurt((m, d, o) => hurt(m, d, o));
-    M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], sweep: s.sweep[e.l], tier: (window.__ocm ? window.__ocm.tierOf(p) : 3), target: target(s.reach[e.l] + 10) });
+    M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
+    M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], sweep: s.sweep[e.l], tier: (window.__ocm ? window.__ocm.tierOf(p) : 3), target: MU_OWN ? null : target(s.reach[e.l] + 10), owner: muOwner() });
     if (G.map.kind === 'dungeon') credit(rec);
   },
   muyeonil(e, rec) {
     const s = SK.muyeonil, M = (typeof window !== 'undefined') && window.__ysb;
     if (M) {
-      M.attach(G); M.setHurt((m, d, o) => hurt(m, d, o));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, dmgEnd: s.climax[e.l] * e.dm, reach: s.reach[e.l], target: target(s.reach[e.l] + 12) });
+      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, dmgEnd: s.climax[e.l] * e.dm, reach: s.reach[e.l], target: MU_OWN ? null : target(s.reach[e.l] + 12), owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   },
   mudomain(e, rec) {
     const s = SK.mudomain, M = (typeof window !== 'undefined') && window.__udm;
-    if (M) { M.attach(G); M.cast({ lv: e.l, dur: s.dur[e.l], r: s.rad[e.l] }); }
+    if (M) { M.attach(G); M.cast({ lv: e.l, dur: s.dur[e.l], r: s.rad[e.l], owner: muOwner() }); }
     credit(rec);
   },
   musamyeol(e, rec) {
     const s = SK.musamyeol, M = (typeof window !== 'undefined') && window.__syk;
     if (M) {
-      M.attach(G); M.setHurt((m, d, o) => hurt(m, d, o));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], target: target(s.reach[e.l] + 12) });
+      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], target: MU_OWN ? null : target(s.reach[e.l] + 12), owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   }
 };
+/* 🥊 남의 화면 재생(투기장·파티·마을·월드보스) — 시전자를 그 사람 유령으로 바꿔 놓고 연출만 펼쳐요.
+   (다른 직업 시전부와 같은 방식 · 내 캐릭터는 끌리지 않고, 내 몹/피해도 건드리지 않아요) */
+(function wrapMuGhost() {
+  for (const k in MU_CAST) {
+    const fn = MU_CAST[k];
+    if (typeof fn !== 'function') continue;
+    MU_CAST[k] = function (e, rec) {
+      const gh = (G.runGhost && G.runOg && isFinite(G.runOg.x)) ? G.runOg : null;
+      if (!gh) return fn.call(this, e, rec);
+      const _p = G.p;
+      G.p = Object.assign({}, _p, { x: gh.x, y: gh.y, face: gh.face || 1, aimX: gh.aimX || 1, aimY: gh.aimY || 0, mp: 1e6, castT: 0 });
+      MU_OWN = gh;
+      try { return fn.call(this, e, rec); }
+      finally { MU_OWN = null; G.p = _p; }
+    };
+  }
+})();
+if (typeof window !== 'undefined') window.__muCast = MU_CAST;   // QA·검증용
 const CAST = {
   prism(e, rec) {
     const s = SK.prism, { ax, ay } = aimAt(160), b = Math.atan2(ay, ax), ELS = [['fire', '#ff8a2a'], ['ice', '#7fd0ff'], ['thunder', '#ffe14a'], ['wind', '#7fe0b0'], ['earth', '#d0a868']];
@@ -22460,7 +22482,7 @@ function arenaCast(peer, d) {
   if (!ctxIn(peer)) return;
   const mo = d.mo && typeof d.mo === 'object' ? { x: num(d.mo.x, -1, 1), y: num(d.mo.y, -1, 1), k: num(d.mo.k, 0, 1) } : null; G.aimOv = mo && mo.x != null && mo.y != null && (mo.x || mo.y) ? mo : null;
   const mySave = G.save; G.save = casterSave(d);   // 시전자의 직업·신·색으로
-  G.runGhost = 1; G.runOx = { x: gh.x, y: gh.y, ax: gh.aimX || 1, ay: gh.aimY || 0 };
+  G.runGhost = 1; G.runOx = { x: gh.x, y: gh.y, ax: gh.aimX || 1, ay: gh.aimY || 0 }; G.runOg = gh;   // 🥊 연출 모듈이 따라갈 그 사람 유령
   try {
     CAST[d.id](e, null);
     const c = (D.COLS.find(q => q[0] === SK[d.id].el) || [0, '#b98cff'])[1];
@@ -22469,7 +22491,7 @@ function arenaCast(peer, d) {
     if (cfg) { const pos = artSpot(cfg); if (pos) { const a2 = artFX(cfg.a, { x: pos.x, y: pos.y, a: pos.a, len: pos.len, life: cfg.life, r: cfg.r, h: cfg.h }); a2.ow = peer; } }
   }
   catch (err) { }
-  finally { G.save = mySave; G.aimOv = null; G.runGhost = 0; G.runOx = null; ctxOut(); }
+  finally { G.save = mySave; G.aimOv = null; G.runGhost = 0; G.runOx = null; G.runOg = null; ctxOut(); }
   gh.castT = 0.22;
 }
 // =================== ⚔️ 보스 러시 (타임어택) ===================
@@ -28798,6 +28820,39 @@ function warSlashDraw(sl, k, cx, cy, sw) {
 
 
 
+/* ═══════ MTK — 무투가 연출 공용: 시전자 추종 ═══════
+   무투가 계열 연출은 시전한 그 자리에 굳지 않고 시전자 몸을 따라가요.
+   시전할 때 e.own = 시전자 객체(G.p 또는 남의 화면의 유령), e.fw = 같이 옮길 [x키, y키] 쌍 목록을 담고,
+   매 프레임 muTrack(e) 이 시전자가 움직인 만큼 그 좌표들을 같이 옮깁니다(모양은 그대로, 위치만 추종). */
+const MU_FW_DEF = [['x', 'y']];
+function muCaster(G_) {                        // 지금 이 순간 시전하고 있는 사람
+  const GG = G_ || null;
+  if (!GG) return null;
+  if (GG.runGhost) return (GG.runOg && isFinite(GG.runOg.x)) ? GG.runOg : null;   // 남의 화면 재생 — 그 사람 유령을 따라가요
+  return GG.p || null;
+}
+function muTrack(e) {
+  const o = e && e.own;
+  if (!o || !isFinite(o.x) || !isFinite(o.y)) return;
+  if (e.bx == null) { e.bx = o.x; e.by = o.y; return; }
+  const dx = o.x - e.bx, dy = o.y - e.by;
+  if (!dx && !dy) return;
+  e.bx = o.x; e.by = o.y;
+  const fw = e.fw || MU_FW_DEF;
+  for (let i = 0; i < fw.length; i++) {
+    const kx = fw[i][0], ky = fw[i][1];
+    if (kx && typeof e[kx] === 'number') e[kx] += dx;
+    if (ky && ky !== kx && typeof e[ky] === 'number') e[ky] += dy;
+  }
+  if (typeof e.trk === 'function') e.trk(dx, dy);     // 모듈별 추가 좌표(배열 등)
+}
+function muShiftArr(a, dx, dy) { if (a && a.length >= 2 && typeof a[0] === 'number' && typeof a[1] === 'number') { a[0] += dx; a[1] += dy; } }
+// 시전 직후 한 번 — 이 순간의 시전자 좌표를 기준으로 잡아 둬요(첫 프레임에 밀린 만큼을 놓치지 않게)
+function muBind(e) {
+  if (e && e.own && isFinite(e.own.x) && isFinite(e.own.y)) { e.bx = e.own.x; e.by = e.own.y; }
+  return e;
+}
+
 /* ═══════ MFX — 무투가 평타 4종 ═══════ */
 /* ══════════════════════════════════════════════════════════════════════════════
    🥊 무투가(拳鬪家) 평타 4종 — 게임 캔버스 이펙트  v5
@@ -29609,16 +29664,18 @@ const MFX = (() => {
     const e = {
       k: kind, x: x, y: y, a: ang == null ? 0 : ang, t: opt.t || 0,
       life: LIFE[kind], reach: opt.reach || 0, seed: (opt.seed == null ? Math.random() * 977 : opt.seed),
-      gy: opt.gy
+      gy: opt.gy, own: opt.owner || muCaster(Gref), fw: [['x', 'y'], ['gy', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if (Gref && SHAKE[kind]) Gref.shake = Math.max(Gref.shake || 0, SHAKE[kind]);
     return e;
   }
   function step(dt) {
     for (let i = list.length - 1; i >= 0; i--) {
-      list[i].t += dt;
-      if (list[i].t > list[i].life + 0.02) list.splice(i, 1);
+      const e = list[i];
+      e.t += dt;
+      muTrack(e);                                   // 🥊 시전자를 따라가요
+      if (e.t > e.life + 0.02) list.splice(i, 1);
     }
   }
   function drawBack() { }
@@ -29635,7 +29692,7 @@ const MFX = (() => {
   // QA·시안용: 현재 카메라/배율(크롭 계산용 — 게임 동작에는 영향 없음)
   function view() { return { camX: camX, camY: camY, R: R, VW: VW, VH: VH }; }
 
-  return { attach, cast, step, drawBack, drawFront, clear, count, LIFE, view };
+  return { attach, cast, step, drawBack, drawFront, clear, count, LIFE, view, list };
 })();
 
 /* ═══════ PFX — 연격 ═══════ */
@@ -30353,16 +30410,19 @@ const PFX = (() => {
     const ty = opt.tgt ? opt.tgt[1] : y + Math.sin(a) * reach * 0.66 - 1;
     const e = {
       x: x, y: y, a: a, t: opt.t || 0, tx: tx, ty: ty, life: LIFE,
-      reach: reach, gy: opt.gy, seed: opt.seed == null ? Math.random() * 977 : opt.seed
+      reach: reach, gy: opt.gy, seed: opt.seed == null ? Math.random() * 977 : opt.seed,
+      own: opt.owner || muCaster(Gref), fw: [['x', 'y'], ['tx', 'ty'], ['gy', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if (Gref) Gref.shake = Math.max(Gref.shake || 0, SHAKE);
     return e;
   }
   function step(dt) {
     for (let i = list.length - 1; i >= 0; i--) {
-      list[i].t += dt;
-      if (list[i].t > list[i].life + 0.04) list.splice(i, 1);
+      const e = list[i];
+      e.t += dt;
+      muTrack(e);                                   // 🥊 주먹·명중점이 시전자를 따라가요
+      if (e.t > e.life + 0.04) list.splice(i, 1);
     }
   }
   function drawBack() { }
@@ -30378,7 +30438,7 @@ const PFX = (() => {
   // QA·시안용: 현재 카메라/배율(크롭 계산용 — 게임 동작에는 영향 없음)
   function view() { return { camX: camX, camY: camY, R: R, VW: VW, VH: VH }; }
 
-  return { attach, cast, step, drawBack, drawFront, clear, count, view, LIFE, SHAKE, SCHED, SKILL, HITS };
+  return { attach, cast, step, drawBack, drawFront, clear, count, view, LIFE, SHAKE, SCHED, SKILL, HITS, list };
 })();
 
 /* ═══════ PCT — 카운터 ═══════ */
@@ -31380,12 +31440,14 @@ const PCT = (() => {
     const e = {
       x: p.x, y: p.y - 13, gy: p.y, t: opt.t || 0, life: win + 0.95, win,
       hitT: -1, dmg: 0, back: 0, tgt: null, tgRef: null,
-      seed: opt.seed == null ? Math.random() * 977 : opt.seed
+      seed: opt.seed == null ? Math.random() * 977 : opt.seed,
+      own: opt.owner || muCaster(G_), fw: [['x', 'y'], ['gy', 'gy']]
     };
+    e.trk = (dx, dy) => muShiftArr(e.tg, dx, dy);     // 시전 시점에 잡은 목표점도 같이 따라가요
     // 연출용 목표 — 시전 시점의 정면 가장 가까운 적(반격이 들어가면 그때 다시 잡아요)
     const near0 = nearestEnemy(p);
     if (near0) e.tg = [near0.x, near0.y - Math.max(5, (near0.r || 6) * 0.55)];
-    list.push(e);
+    list.push(muBind(e));
     if (G_) G_.shake = Math.max(G_.shake || 0, 1.4);
     if (typeof word === 'function') word(p.x, p.y - 34, '카운터', '#ffe0d2');
     return e;
@@ -31430,6 +31492,7 @@ const PCT = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       e.t += dt;
+      muTrack(e);                                   // 🥊 대기 오라가 시전자를 따라가요
       if (e.t > e.life && e.hitT < 0) list.splice(i, 1);
       else if (e.hitT >= 0 && e.t - e.hitT > 1.00) list.splice(i, 1);
     }
@@ -31449,7 +31512,7 @@ const PCT = (() => {
   // 되돌려 줄 때 쓰는 hurt() 옵션 — 확정(sure) 2배
   const HURT_OPTS = { el: 'phys', src: 'counter', kb: 55, stun: 0.5, melee: 1, war: 1, react: 1, pierce: 1, sure: 1, col: '#ffb9a4' };
 
-  return { attach, cast, counter, step, drawBack, drawFront, clear, count, view, LIFE, SKILL, HURT_OPTS };
+  return { attach, cast, counter, step, drawBack, drawFront, clear, count, view, LIFE, SKILL, HURT_OPTS, list };
 })();
 
 /* ═══════ OST — 일격 ═══════ */
@@ -32574,9 +32637,10 @@ const OST = (() => {
       tx: tx, ty: ty, tgRef: tg || null, lv: lv,
       splash: opt.splash || SKILL.splash[lv] || SKILL.splash[0],
       dmg: opt.dmg || SKILL.dmg[lv] || SKILL.dmg[0],
-      struck: false, seed: opt.seed == null ? Math.random() * 977 : opt.seed
+      struck: false, seed: opt.seed == null ? Math.random() * 977 : opt.seed,
+      own: opt.owner || muCaster(G_), fw: [['x', 'y'], ['tx', 'ty'], ['gy', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if ('castT' in p) p.castT = Math.max(p.castT || 0, 0.3);
     if (G_) G_.shake = Math.max(G_.shake || 0, 1.2);
     if (typeof word === 'function') word(p.x, p.y - 36, '일격', '#ffe9a8');
@@ -32621,6 +32685,7 @@ const OST = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       e.t += dt;
+      muTrack(e);                                   // 🥊 기 모으기·발사가 시전자를 따라가요
       if (!e.struck && e.t >= e.charge + HIT_D) { e.struck = true; fire(e); }
       if (e.t > e.life) list.splice(i, 1);
     }
@@ -32640,7 +32705,7 @@ const OST = (() => {
   // 타격 시점(초) — 게임 쪽에서 쿨·연출 동기화에 쓰세요
   const SCHED = { hitDelay: HIT_D };
 
-  return { attach, setHurt, cast, fire, step, drawBack, drawFront, clear, count, view, LIFE: 0, SCHED, SKILL, HIT_D };
+  return { attach, setHurt, cast, fire, step, drawBack, drawFront, clear, count, view, LIFE: 0, SCHED, SKILL, HIT_D, list };
 })();
 
 /* ═══════ JSK — 지멸권 ═══════ */
@@ -34034,9 +34099,11 @@ const JSK = (() => {
       dmg: opt.dmg || SKILL.dmg[lv] || SKILL.dmg[0],
       rad: opt.rad || SKILL.rad[lv] || SKILL.rad[0],   // 이 시전의 판정 반경 — 이펙트가 여기에 1:1
       upHit: false, downHit: false,
-      seed: opt.seed == null ? Math.random() * 977 : opt.seed
+      seed: opt.seed == null ? Math.random() * 977 : opt.seed,
+      own: opt.owner || muCaster(G_), ghost: !!(G_ && G_.runGhost),
+      fw: [['sx', 'sy'], ['landX', 'landY'], ['ix', 'iy'], ['x', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if ('castT' in p) p.castT = Math.max(p.castT || 0, 0.22);
     if (G_) G_.shake = Math.max(G_.shake || 0, 1.6);
     if (typeof word === 'function') word(p.x, p.y - 38, '지멸권', '#9dffd2');
@@ -34103,7 +34170,7 @@ const JSK = (() => {
 
   function applyCaster(e) {
     const G_ = Gref, p = G_ && G_.p;
-    if (!p || e.hold || !G_.map) return;
+    if (!p || e.hold || !G_.map || e.ghost) return;   // 남의 화면 재생: 내 캐릭터를 끌지 않아요
     const pos = casterPos(e);
     const tx = pos[0], ty = pos[2];
     if (typeof move === 'function') move(p, tx - p.x, ty - p.y);
@@ -34118,6 +34185,24 @@ const JSK = (() => {
   function step(dt) {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
+      // 🥊 시전자 추종 — 도약·어퍼컷·내려찍기 전까지는 궤적 전체가 플레이어를 따라가요.
+      //    지난 프레임의 애니메이션 위치와 실제 몸이 다르면(넉백·막힘·직접 이동) 그만큼 돌진·착지점도 같이 옮겨요.
+      //    찍은 뒤(T.slam+0.03)에는 지면 균열만 그 자리에 남아요.
+      if (e.own && e.t <= T.slam + 0.03) {
+        if (e.ghost) muTrack(e);                       // 남의 화면 — 유령이 움직인 만큼
+        else {
+          const w0 = casterPos(e);                     // 같은 t 기준으로 비교해야 한 프레임 지연이 안 생겨요
+          const ddx = e.own.x - w0[0], ddy = e.own.y - w0[2];
+          if (isFinite(ddx) && isFinite(ddy) && (Math.abs(ddx) > 6 || Math.abs(ddy) > 6)) {
+            const fw = e.fw;
+            for (let k = 0; k < fw.length; k++) {
+              const kx = fw[k][0], ky = fw[k][1];
+              if (typeof e[kx] === 'number') e[kx] += ddx;
+              if (typeof e[ky] === 'number') e[ky] += ddy;
+            }
+          }
+        }
+      }
       e.t += dt;
       applyCaster(e);
       if (!e.upHit && e.t >= T.up) { e.upHit = true; fireUp(e); }
@@ -34141,7 +34226,7 @@ const JSK = (() => {
   const SCHED = { up: T.up, slam: T.slam, end: T.slam + 1.55 };
 
   return { attach, setHurt, cast, fireUp, fireSlam, step, drawBack, drawFront, clear, count, view,
-    LIFE: 0, SCHED, SKILL, HIT_UP: T.up, HIT_DOWN: T.slam, T };
+    LIFE: 0, SCHED, SKILL, HIT_UP: T.up, HIT_DOWN: T.slam, T, list };
 })();
 
 /* ═══════ OCM — 극복 ═══════ */
@@ -34806,9 +34891,9 @@ const OCM = (() => {
     const e = {
       x: p.x, y: p.y, gy: p.y, tier: tier, t: opt.t || 0,
       life: 1.55, seed: opt.seed == null ? Math.random() * 977 : opt.seed,
-      heal: heal, mhp: mhp
+      heal: heal, mhp: mhp, own: p, fw: [['x', 'y'], ['gy', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if (e.t >= e.life) list.splice(list.indexOf(e), 1);
 
     if (G_) {
@@ -34826,6 +34911,7 @@ const OCM = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       e.t += dt;
+      muTrack(e);                                   // 🥊 부활 기운이 시전자를 따라가요
       if (e.t > e.life) list.splice(i, 1);
     }
   }
@@ -34865,7 +34951,7 @@ const OCM = (() => {
 
   return {
     attach, revive, step, drawBack, drawFront, clear, count, view, reset,
-    tierOf, canUnyielding, PASSIVE, PAL, LIFE: 1.55
+    tierOf, canUnyielding, PASSIVE, PAL, LIFE: 1.55, list
   };
 })();
 
@@ -35881,9 +35967,10 @@ const USP = (() => {
       sweep: opt.sweep || SKILL.sweep[lv] || SKILL.sweep[0],
       line: opt.line || SKILL.line[lv] || SKILL.line[0],
       dmg: opt.dmg || SKILL.dmg[lv] || SKILL.dmg[0],
-      struck: false, seed: opt.seed == null ? Math.random() * 977 : opt.seed
+      struck: false, seed: opt.seed == null ? Math.random() * 977 : opt.seed,
+      own: opt.owner || muCaster(G_), fw: [['x', 'y'], ['tx', 'ty'], ['gy', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if ('castT' in p) p.castT = Math.max(p.castT || 0, 0.34);
     if (G_) G_.shake = Math.max(G_.shake || 0, 2.2);
     if (typeof word === 'function') word(p.x, p.y - 40, '꺾이지 않는 투지', tier === 4 ? '#f2f4ff' : '#9dffd2');
@@ -35944,6 +36031,7 @@ const USP = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       e.t += dt;
+      muTrack(e);                                   // 🥊 기 모으기·발사가 시전자를 따라가요
       if (!e.struck && e.t >= e.charge + HIT_D) { e.struck = true; fire(e); }
       if (e.t > e.life) list.splice(i, 1);
     }
@@ -35964,7 +36052,7 @@ const USP = (() => {
 
   return {
     attach, setHurt, cast, canCast, fire, step, drawBack, drawFront, clear, count, view,
-    LIFE: 0, SCHED, SKILL, HIT_D, PAL
+    LIFE: 0, SCHED, SKILL, HIT_D, PAL, list
   };
 })();
 
@@ -37391,9 +37479,12 @@ const YSB = (() => {
       dmg: opt.dmg || SKILL.dmg[lv] || SKILL.dmg[0],
       dmgEnd: opt.dmgEnd || SKILL.climax[lv] || SKILL.climax[0],
       fx: [], clx: null, hits: 0, climaxHit: false, hold: !!opt.hold,
-      seed: opt.seed == null ? Math.random() * 977 : opt.seed
+      seed: opt.seed == null ? Math.random() * 977 : opt.seed,
+      own: opt.owner || muCaster(G_), ghost: !!(G_ && G_.runGhost),
+      want: Math.min(reach * 0.16, 5),
+      fw: [['x', 'y'], ['tx', 'ty'], ['gy', 'gy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if ('castT' in p) p.castT = Math.max(p.castT || 0, 2.2);
     if (G_) G_.shake = Math.max(G_.shake || 0, SHAKE);
     if (typeof word === 'function') word(p.x, p.y - 40, '연일단격', C.emeD);
@@ -37497,16 +37588,16 @@ const YSB = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       e.t += dt;
-      // 시전자 — 기합과 함께 반 보 앞으로 파고들어요(벽은 게임 move() 가 피함)
-      if (!e.hold && Gref && Gref.p) {
+      muTrack(e);                                   // 🥊 난타·파동이 시전자를 따라가요
+      // 시전자 — 기합과 함께 반 보 앞으로 파고들어요(벽은 게임 move() 가 피함).
+      //   시전 뒤에 내가 걸어가도 끌려 돌아오지 않도록, 이징 곡선의 '증가분'만큼만 앞으로 밀어요.
+      if (!e.hold && !e.ghost && Gref && Gref.p && e.t < 0.26) {
         const p = Gref.p;
-        const k = cl(e.t / 0.24);
-        const want = Math.min(e.reach * 0.16, 5) * (p.face === -e.face ? 0 : 1);
-        const tx = e.x + e.face * want * ez(k);
-        const dx = tx - p.x;
-        if (Math.abs(dx) > 0.4) {
-          if (typeof move === 'function') move(p, dx * cl(dt * 9), 0);
-          else p.x += dx * cl(dt * 9);
+        const k0 = ez(cl((e.t - dt) / 0.24)), k1 = ez(cl(e.t / 0.24));
+        const dx = e.face * e.want * (k1 - k0);
+        if (Math.abs(dx) > 0.0001) {
+          if (typeof move === 'function') move(p, dx, 0);
+          else p.x += dx;
         }
       }
       // 타격 스케줄 — 프레임이 크게 건너뛰어도 밀린 타격을 한 번에 따라잡아요
@@ -37531,7 +37622,7 @@ const YSB = (() => {
 
   return {
     attach, setHurt, setTone, getTone, cast, fireHit, fireClimax, step, drawBack, drawFront,
-    clear, count, view, LIFE, SHAKE, SCHED, SKILL, T, HITS, COUNT
+    clear, count, view, LIFE, SHAKE, SCHED, SKILL, T, HITS, COUNT, list
   };
 })();
 
@@ -37861,7 +37952,8 @@ const UDM = (() => {
       ox: p.x, oy: p.y - 9,
       seed: opt.seed == null ? Math.random() * 977 : opt.seed,
       hits: 0, lastWord: -9, spin: 0,
-      lv: opt.lv || 0, trail: [], trailT: 0
+      lv: opt.lv || 0, trail: [], trailT: 0,
+      own: opt.owner || muCaster(G_), ghost: !!(G_ && G_.runGhost)
     };
     defs.length = 0;
     if (G_) G_.shake = Math.max(G_.shake || 0, 2.2);
@@ -37874,6 +37966,7 @@ const UDM = (() => {
   /* ── 흘림 — 게임의 플레이어 피격 맨 앞에서 불려요 ──────────────────────── */
   function absorb(dmg, from) {
     if (!dom) return false;
+    if (dom.ghost) return false;                        // 남의 화면에서 편 영역 — 내 피해를 막아 주지 않아요
     const G_ = Gref;
     if (!G_ || !(dmg > 0)) return false;
     if (dom.t < 0.02 || dom.t >= dom.dur) return false;   // 전개 첫 순간·종료 뒤에는 판정 없음
@@ -37913,12 +38006,13 @@ const UDM = (() => {
     dom.t += dt;
     dom.spin += dt * (1.05 + Math.sin(dom.t * 2.6) * 0.18);
     // 시전자를 따라와요 — 살짝만 늦게 붙어 '따라온다'는 느낌
-    const tx = p.x, ty = p.y - 9;
+    const ow = dom.own && isFinite(dom.own.x) ? dom.own : p;   // 남의 화면에서는 그 유령을 따라가요
+    const tx = ow.x, ty = ow.y - 9;
     dom.x += (tx - dom.x) * Math.min(1, dt * 14);
     dom.y += (ty - dom.y) * Math.min(1, dt * 14);
     const dx = dom.x - tx, dy = dom.y - ty, dd = Math.hypot(dx, dy);
     if (dd > 4) { dom.x = tx + dx / dd * 4; dom.y = ty + dy / dd * 4; }
-    dom.gx = p.x; dom.gy = p.y; dom.ox = dom.x; dom.oy = dom.y;
+    dom.gx = ow.x; dom.gy = ow.y; dom.ox = dom.x; dom.oy = dom.y;
 
     // 지나온 자리 궤적 — 구체가 '따라 움직인다'는 걸 보여줘요
     dom.trailT += dt;
@@ -38290,7 +38384,7 @@ const UDM = (() => {
   };
 
   return { attach, setHurt, cast, absorb, step, drawBack, drawFront, clear, count, view, state,
-    SKILL, R_DOM, T: T };
+    SKILL, R_DOM, T: T, dom: () => dom };
 })();
 
 /* ═══════ SYK — 사멸증화권 ═══════ */
@@ -38796,9 +38890,11 @@ const SYK = (() => {
       rad: opt.rad || SKILL.rad[lv] || SKILL.rad[0],
       dmg: opt.dmg || SKILL.dmg[lv] || SKILL.dmg[0],
       seed: opt.seed == null ? Math.random() * 977 : opt.seed,
-      hitDone: false
+      hitDone: false,
+      own: opt.owner || muCaster(G_), ghost: !!(G_ && G_.runGhost),
+      fw: [['x', 'y'], ['gy', 'gy'], ['sx', 'sy'], ['ix', 'iy']]
     };
-    list.push(e);
+    list.push(muBind(e));
     if ('castT' in p) p.castT = Math.max(p.castT || 0, 0.5);
     if (G_) G_.shake = Math.max(G_.shake || 0, 1.8);
     return e;
@@ -38849,8 +38945,10 @@ const SYK = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const e = list[i];
       e.t += dt;
+      // 🥊 기 모으기·일격 중심이 시전자를 따라가요(응축 단계에서만 제자리에 붙잡아 둬요)
+      if (e.t < T.pinch) muTrack(e);
       // 시전 중에는 제자리에 서서 기를 모아요(게임 쪽에서 잠그고 싶으면 hold)
-      if (!e.hold && e.t < T.pinch) {
+      if (!e.hold && !e.ghost && e.t < T.pinch) {
         const G_ = Gref, p = G_ && G_.p;
         if (p) { p.x = e.sx; p.y = e.sy; }
       }
@@ -39242,7 +39340,7 @@ const SYK = (() => {
   };
 
   return { attach, setHurt, cast, step, drawBack, drawFront, clear, count, view, state,
-    SKILL, T, HIT: T.hit };
+    SKILL, T, HIT: T.hit, list };
 })();
 
 
