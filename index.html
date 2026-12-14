@@ -39457,12 +39457,12 @@ const MIFX = (() => {
   function inkBlot(X, Y, r, a, sd) {
     if (a <= 0 || r <= 0.5) return;
     ctx.fillStyle = INK;
-    for (let i = 0; i < 7; i++) {
-      const aa = hs(i, sd) * TAU, d = r * (0.1 + hs(i, sd + 1) * 0.6);
-      ctx.globalAlpha = a * (0.26 + hs(i, sd + 2) * 0.5);
-      ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.72, r * (0.36 + hs(i, sd + 3) * 0.44), 0, TAU); ctx.fill();
+    for (let i = 0; i < 8; i++) {
+      const aa = hs(i, sd) * TAU, d = r * (0.06 + hs(i, sd + 1) * 0.46);
+      ctx.globalAlpha = a * (0.42 + hs(i, sd + 2) * 0.5);
+      ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.72, r * (0.3 + hs(i, sd + 3) * 0.4), 0, TAU); ctx.fill();
     }
-    ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(X, Y, r * 0.46, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(X, Y, r * 0.42, 0, TAU); ctx.fill();
     ctx.globalAlpha = 1;
   }
   // 5장 꽃잎 정밀 조형(매화)
@@ -40168,10 +40168,13 @@ const MIFX = (() => {
         const d = R * (0.82 + i * 0.14);
         FXQ.ring(X, Y + 2, d, d * 0.55, i === 1 ? '#ffffff' : (i ? P.b : P.a), 3.4 - i * 0.8, a * (0.8 - i * 0.18));
       }
-      for (let i = 0; i < 8; i++) {   // 사방으로 뻗는 참격
+      for (let i = 0; i < 8; i++) {   // 고리 밖으로 뻗는 짧고 굵은 참격
         const aa = ang + i * 0.7854 + f * 0.35;
-        inkStroke(X + Math.cos(aa) * R * 0.4, Y + Math.sin(aa) * R * 0.22, X + Math.cos(aa) * R * 1.16, Y + Math.sin(aa) * R * 0.64, 2.6, a * 0.5, 0, INK2, 4);
-        glowAt(X + Math.cos(aa) * R * 1.05, Y + Math.sin(aa) * R * 0.58, 2.6, P.b, a * 0.45);
+        const d0 = R * 0.82, d1 = R * 1.02;
+        const x0 = X + Math.cos(aa) * d0, y0 = Y + 2 + Math.sin(aa) * d0 * 0.55;
+        FXQ.band([[x0, y0], [X + Math.cos(aa) * (d0 + (d1 - d0) * 0.55), Y + 2 + Math.sin(aa) * (d0 + (d1 - d0) * 0.55) * 0.55], [X + Math.cos(aa) * d1, Y + 2 + Math.sin(aa) * d1 * 0.55]],
+          ff => 4.2 * (1 - ff * 0.85), [[1.2, INK, a * 0.45], [0.6, P.a, a * 0.9], [0.18, '#ffffff', a * 0.75]]);
+        glowAt(X + Math.cos(aa) * d1, Y + 2 + Math.sin(aa) * d1 * 0.55, 2.8, P.b, a * 0.5);
       }
     } else if (sh === 'wave') {
       const R = len * (0.3 + 0.72 * f);
