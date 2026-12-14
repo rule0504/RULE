@@ -46953,7 +46953,7 @@ function renderTree() {
     else if (k.pri && k.prk && (n === 0 || SK[col[n - 1]].prk !== k.prk || (k.row === 4 && SK[col[n - 1]].row !== 4))) { const R = D.PRI_RANK[k.prk]; h += `<div class="jobline2 ult"><span>${k.row === 4 ? '👁️ 강림 · 대신관 · 신의 시선이 가득 차면' : `${k.prk === 1 ? '🎓' : '🌟'} ${R.n}(${k.prk + 1}차 · 레벨 ${R.lvl} · 신앙 ${R.ft}단계)의 기술${GM.prk() >= k.prk ? '' : ' · 신전에서 서품'}`}</span></div>`; }
     else if (k.pri) { if (n) h += '<i class="tlink"></i>'; }
     // 🌑⏳ 신규 1차 갈래(암흑·시간) — 단마다 그 단의 직업 이름으로 머리글
-    else if (treeTab === 57 || treeTab === 58) {
+    else if ((treeTab === 57 || treeTab === 58) && k.row >= 2) {
       const _pv = n ? SK[col[n - 1]] : null, _el = treeTab === 57 ? '암흑' : '시간';
       const _grp = k.row === 7 ? 'job4' : k.row === 6 ? 'job3' : k.row === 5 ? 'job2' : 'job1';
       const _same = !!_pv && _pv.row === k.row && (_grp === 'job1' || _pv[_grp] === k[_grp]);
@@ -46962,7 +46962,7 @@ function renderTree() {
         const _J = (k.row === 7 ? D.JOB4[k.job4] : k.row === 6 ? D.JOB3[k.job3] : k.row === 5 ? D.JOB2[k.job2] : D.JOBS[k.job1]) || { ic: '🎓', n: '전직' };
         const _lv = k.row === 7 ? JOB4_LVL : k.row === 6 ? D.JOB3_LVL : k.row === 5 ? D.JOB2_LVL : D.JOB_LVL;
         const _tn = k.row === 7 ? '4차 전직' : k.row === 6 ? '3차 전직' : k.row === 5 ? '2차 전직' : '1차 전직';
-        const _here = k.row === 7 ? GM.job4() === k.job4 : k.row === 6 ? GM.job3() === k.job3 : k.row === 5 ? GM.job2() === k.job2 : GM.job() === k.job1;
+        const _here = k.row === 7 ? s.job4 === k.job4 : k.row === 6 ? s.job3 === k.job3 : k.row === 5 ? s.job2 === k.job2 : s.job === k.job1;
         h += `<div class="jobline2 ult"><span>${k.row === 7 ? '👑' : k.row === 6 ? '🌟' : '🎓'} ${_J.ic} ${_J.n}(${_tn} · 레벨 ${_lv}${k.row === 7 ? ` · 지하 ${JOB4_DEEP}층` : ''})의 ${k.row === 7 ? '최종 ' : ''}${_el} 기술${_here ? '' : ' · 아직 이 길이 아니에요'}</span></div>`;
       }
     }
