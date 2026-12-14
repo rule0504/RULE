@@ -59395,7 +59395,13 @@ function talkKnight() {
   if (isMu()) {
     const sp2 = GM.spAvail(), canJob2 = !s.job && s.lvl >= D.JOB_LVL;
     if (canJob2) { dlg({ who: K_NAME, face: f, text: `주먹 하나로 여기까지 왔군. 이제 <b class="gold">견습 무투가</b>로 길을 정하게. 몸이 곧 무기라네 — 99마리마다 그 몸이 강해져.`, btns: [{ t: '🥊 견습으로 전직', pri: 1, cb: () => openJobs() }, { t: '나중에' }] }); return; }
-    dlg({ who: K_NAME, face: f, text: sp2 > 0 ? `스킬 포인트가 <b class="gold">${sp2}</b> 있군. 격투 기술은 여기서 배우게.` : `무엇이 필요한가? 처음 배우는 격투는 내가 맡지.<br><span class="muted">레벨 ${D.JOB2_LVL}이 되면 별빛 항구에서 펀쳐·킥커·야성 세 갈래가 열려</span>`, btns: [{ t: '📖 기술 배우기', pri: 1, cb: () => { sel = 'mufist'; treeTab = SK.mufist.col; openTree(true); treeTab = SK.mufist.col; renderTree(); } }, { t: '닫기' }] });
+    // 🥊 전직 안내 — 2·3·4차는 각 전당에서 이어져요(전사와 같은 구조). 계보·다음 길을 한눈에 보여 줘요
+    const bts = [{ t: '📖 기술 배우기', pri: 1, cb: () => { sel = 'mufist'; treeTab = SK.mufist.col; openTree(true); treeTab = SK.mufist.col; renderTree(); } }];
+    if (s.job && !s.job4) bts.unshift({ t: '🎓 전직 안내', cb: () => openJobs() });
+    const next = !s.job2 ? `레벨 ${D.JOB2_LVL}이 되면 ${D.promoWho(2, 'mu')}에게서 <b>펀쳐·킥커·야성</b> 세 갈래로 이어져`
+      : !s.job3 ? `레벨 ${D.JOB3_LVL}이 되면 ${D.promoWho(3, 'mu')}에게서 <b>극경(극복의 경지)·스피더·비스트</b> 세 갈래로 이어져`
+      : !s.job4 ? `레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층을 채우면 👑 왕도 격투 전당에서 <b>극경(궁극의 경지)</b>(으)로 이어져` : '';
+    dlg({ who: K_NAME, face: f, text: (sp2 > 0 ? `스킬 포인트가 <b class="gold">${sp2}</b> 있군. 격투 기술은 여기서 배우게.` : `무엇이 필요한가? 처음 배우는 격투는 내가 맡지.`) + (next ? `<br><span class="muted">${next} · 스킬 트리의 「펀쳐」 탭 한 줄에 차례로 쌓여</span>` : ''), btns: bts.concat([{ t: '닫기' }]) });
     return;
   }
   if (isBow()) return dlg({ who: K_NAME, face: f, text: '궁수로구나. 활은 내가 가르칠 수 없네. 광장 오른쪽의 <b>사냥꾼 세라</b>를 찾아가게. 허수아비는 마음껏 써도 좋네.', btns: [{ t: '알겠어요' }] });
