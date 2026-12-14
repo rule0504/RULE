@@ -40120,8 +40120,16 @@ const MIFX = (() => {
       const R = len * (0.45 + 0.58 * f), span = Math.min(2.4, half) * (0.8 + 0.3 * f);
       const wid = (heavy ? 8.5 : 6.2) * (0.65 + 0.55 * f) * (1 + (e.hold || 0) * 0.55 + (e.gang ? 0.3 : 0));
       FXQ.crescent(X, Y + 2, R, span, wid,
-        [[INK, a * 0.5, -1.6, 1.6], [dk(P.a, 0.1), a * 0.42, 0, 1.35], [col || P.b, a * 0.8, 0, 0.62], ['#ffffff', a * 0.9, 0, 0.17]],
+        [[INK, a * 0.5, 1.6, 1.55], [dk(P.a, 0.12), a * 0.55, 0, 1.12], [P.a, a * 0.85, 0, 0.82], [lt(col || P.b, 0.25), a * 0.95, 0, 0.34], ['#ffffff', a * 0.95, 0, 0.12]],
         { flat: 0.62, rot: ang, prof: heavy ? 0.6 : 0.72 });
+      // 궤적 안쪽을 따라 흐르는 가산 발광
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 5; i++) {
+        const aa = ang - span * 0.7 + (span * 1.4) * (i / 4), rr = R * 0.99;
+        ctx.globalAlpha = a * 0.3; ctx.fillStyle = i % 2 ? '#ffffff' : P.b;
+        ctx.beginPath(); ctx.arc(X + Math.cos(aa) * rr, Y + 2 + Math.sin(aa) * rr * 0.62, 2.4 + f * 2, 0, TAU); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       for (let i = 0; i < 3; i++) {   // 궤적을 따라 남는 먹 자국
         const aa = ang + (i - 1) * span * 0.55;
         inkStroke(X + Math.cos(aa) * R * 0.55, Y + Math.sin(aa) * R * 0.35, X + Math.cos(aa) * R * 1.12, Y + Math.sin(aa) * R * 0.7, 2.2 - i * 0.4, a * 0.42, 3, INK2, 5);
@@ -40396,10 +40404,25 @@ const MIFX = (() => {
         ctx.beginPath(); ctx.arc(cx, cy, (3 + 16 * f) * BS, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
         glowAt(cx, cy, (7 + 21 * f) * BS, col, fade * (1 - f * 0.45));
+        // 솟는 빛기둥 (가산)
+        ctx.globalCompositeOperation = 'lighter';
+        const ph2 = (1 - f * 0.4) * fade, pw = (7 + 9 * f) * BS;
+        ctx.globalAlpha = ph2 * 0.22; ctx.fillStyle = P.a;
+        ctx.beginPath(); ctx.moveTo(cx - pw, cy + 6); ctx.lineTo(cx - pw * 0.35, cy - 130 * BS); ctx.lineTo(cx + pw * 0.35, cy - 130 * BS); ctx.lineTo(cx + pw, cy + 6); ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = ph2 * 0.4; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(cx - pw * 0.32, cy + 6); ctx.lineTo(cx - pw * 0.1, cy - 118 * BS); ctx.lineTo(cx + pw * 0.1, cy - 118 * BS); ctx.lineTo(cx + pw * 0.32, cy + 6); ctx.closePath(); ctx.fill();
+        // 방사 스트릭
+        for (let i = 0; i < 12; i++) {
+          const aa = i * 0.5236 + f * 0.5, d0 = (16 + 22 * f) * BS, d1 = d0 + (20 + 34 * f) * BS * (0.6 + hs(i, sd + 11) * 0.7);
+          ctx.globalAlpha = (1 - f) * 0.75 * fade; ctx.strokeStyle = i % 3 ? P.b : '#ffffff'; ctx.lineWidth = 1.6 - f * 0.6;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(aa) * d0, cy + Math.sin(aa) * d0 * 0.6); ctx.lineTo(cx + Math.cos(aa) * d1, cy + Math.sin(aa) * d1 * 0.6); ctx.stroke();
+        }
+        ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
         FXQ.star(cx, cy, (14 + 34 * f) * BS, { n: 8, a: (1 - f) * fade * 0.9, rot: f * 1.6, c1: '#ffffff', c2: P.b });
         for (let i = 0; i < 4; i++) {
           const d = (10 + 48 * f) * (1 + i * 0.26) * BS;
-          FXQ.ring(cx, cy, d, d * 0.56, i === 1 ? '#ffffff' : (i % 2 ? P.b : P.a), 3.4 - i * 0.6, (1 - f) * 0.75 * fade * (1 - i * 0.18));
+          FXQ.ring(cx, cy, d, d * 0.56, i === 1 ? '#ffffff' : (i % 2 ? P.b : P.a), 6 - i * 1.1, (1 - f) * 0.8 * fade * (1 - i * 0.16));
+          FXQ.ring(cx, cy, d * 0.985, d * 0.545, dk(i % 2 ? P.b : P.a, 0.4), 1.4, (1 - f) * 0.5 * fade);
         }
         splat(cx, cy, 18, 18 + 44 * f, 0, TAU, INK, (1 - f) * 0.6 * fade, sd + 3);
         S.burst(cx, cy, len * 0.52 * BS, f, fade, P, e);
@@ -40497,7 +40520,8 @@ const MIFX = (() => {
       // 사선 붓 획 두 개
       inkStroke(x - 62, y + 26, x + 44, y - 34, 5, a * 0.3, -8, INK, 7);
       inkStroke(x - 40, y + 44, x + 56, y - 12, 2.6, a * 0.2, -6, INK2, 7);
-      glyph(c.g, x, y, 54 * sc, '#ffffff', a, -0.06);
+      glyph(c.g, x, y, 48 * sc, '#ffffff', a, -0.06);
+      glyph(c.g, x + 1.2, y + 2, 48 * sc, c.col, a * 0.35, -0.06);
       ctx.globalAlpha = a * 0.75; ctx.fillStyle = c.col;
       for (let i = 0; i < 10; i++) { const an = i * 1.1 + 0.4, r = 40 + (i % 3) * 13; ctx.fillRect(x + Math.cos(an) * r, y + Math.sin(an) * r * 0.85, 2 + (i % 2), 2 + (i % 2)); }
       ctx.globalAlpha = 1;
