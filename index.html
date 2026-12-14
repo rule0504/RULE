@@ -309,15 +309,28 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .bar.mp.full{animation:mfull .9s}
 @keyframes mfull{0%,60%{box-shadow:0 0 0 2px #bfeaff,0 0 12px #7fd0ff}100%{box-shadow:none}}
 /* 🥋 무림인 HUD 토글 */
-#murHud{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(316px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:5}
+#murHud{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(300px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none;z-index:9}
 #murHud[hidden]{display:none}
-#murHud .mrb{pointer-events:auto;width:38px;height:38px;font:inherit;font-size:17px;font-weight:700;color:#cfe0f0;background:radial-gradient(circle at 40% 32%,#2a3340,#141a22);border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #5a6a7a,0 2px 0 rgba(0,0,0,.5);border-radius:10px;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#murHud .mrrow{display:flex;flex-direction:row;gap:5px;align-items:center;pointer-events:none}
+#murHud .mrrow > *{pointer-events:auto}
+#murHud .mrrow > .mrchgw{pointer-events:none}
+/* 세력 게이지 — 정기 스택 · 혈기 % · 천마 낙인 · 구음 한기 */
+#mrFac{display:flex;align-items:center;gap:5px;max-width:150px;padding:2px 7px 2px 5px;border:2px solid #0d0a14;border-radius:8px;background:rgba(14,18,24,.86);box-shadow:inset 0 0 0 1px #46586a;pointer-events:none!important}
+#mrFac[hidden]{display:none}
+#mrFac .fic{font-size:12px;font-weight:700;line-height:1;color:#cfe0f0;text-shadow:0 1px 0 #000}
+#mrFac .fv{font-size:11px;font-weight:700;line-height:1;color:#fff2b0;white-space:nowrap}
+#mrFac .fbar{display:none;width:44px;height:5px;border-radius:3px;background:#20262e;box-shadow:inset 0 0 0 1px #3a4450;overflow:hidden}
+#mrFac .fbar b{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a1020,#ff4a5a,#ff9aa4)}
+#mrFac .fdot{display:none;gap:2px;font-size:9px;line-height:1;font-style:normal;letter-spacing:1px;color:#3a4450}
+#mrFac .fdot b{color:#9fd8ff;text-shadow:0 0 4px rgba(159,216,255,.6)}
+#murHud .mrb{pointer-events:auto;width:34px;height:34px;font:inherit;font-size:16px;font-weight:700;color:#cfe0f0;background:radial-gradient(circle at 40% 32%,#2a3340,#141a22);border:2px solid #0d0a14;box-shadow:inset 0 0 0 1px #5a6a7a,0 2px 0 rgba(0,0,0,.5);border-radius:9px;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #murHud .mrb:active{transform:scale(.94)}
 #murHud .mrb.on{color:#fff2b0;box-shadow:inset 0 0 0 1px #ffd166,0 0 12px rgba(255,209,102,.6);background:radial-gradient(circle at 40% 32%,#5a4a22,#2a2010)}
 #murHud .mrb.lock{opacity:.38}
-#murHud .mrchgw{width:38px;height:5px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:hidden}
+#murHud .mrchgw{width:5px;height:30px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:hidden;display:flex;align-items:flex-end}
 #murHud .mrchgw.show{opacity:1}
-#murHud .mrchgw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe0d0,#ffd166,#fff2b0)}
+#murHud .mrchgw i{display:block;width:100%;height:0;background:linear-gradient(0deg,#7fe0d0,#ffd166,#fff2b0);transition:height .08s linear}
+@media (max-height:640px){#murHud{bottom:calc(262px + env(safe-area-inset-bottom))}#murHud .mrb{width:30px;height:30px;font-size:14px}#mrFac{max-width:120px;padding:1px 5px}}
 body.murim #pots{display:none!important}
 /* 무림인 창 */
 .murim .mrhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 9px;margin:0 0 8px;border:2px solid #0d0a14;border-radius:8px;background:linear-gradient(180deg,rgba(30,40,52,.85),rgba(16,22,30,.9));box-shadow:inset 0 0 0 1px #4a5a6a}
@@ -327,6 +340,15 @@ body.murim #pots{display:none!important}
 .murim .mrhead .mrb2{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#c8d4e0}
 .murim .mrhead .mrb2 b{color:#fff2b0}
 .murim .mrhead .mrb3{font-size:11px;color:#a8d8ff;flex-basis:100%}
+/* ☯ 세력 카드 — 전투·수련 차별점 + 지금 게이지 */
+.murim .mrFac{margin:-2px 0 8px;padding:7px 9px;border:2px solid #0d0a14;border-radius:8px;background:linear-gradient(180deg,rgba(26,22,36,.9),rgba(14,12,20,.92));box-shadow:inset 0 0 0 1px var(--c,#4a5a6a)}
+.murim .mrFac .fc{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.murim .mrFac .fc b{font-size:12px;color:var(--c);letter-spacing:.5px}
+.murim .mrFac .fc span{font-size:11px;color:#e8eef6}
+.murim .mrFac .fc em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#fff2b0;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px var(--c)}
+.murim .mrFac p{margin:3px 0 0;font-size:11px;line-height:1.5;color:#a89cc8}
+.murim .mrFac .tr{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.12)}
+.murim .mrFac .tr b{color:#8fe07a}
 .murim .mral{font-size:10px;color:#8fa0b0;margin:6px 0 3px;letter-spacing:1px}
 .murim .mrsects{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:5px}
 .murim .mrsc{font:inherit;text-align:left;padding:6px 7px;border:2px solid #0d0a14;border-radius:8px;background:rgba(24,30,40,.8);box-shadow:inset 0 0 0 1px #3a4a5a;color:#e6eef8;display:flex;flex-direction:column;gap:1px}
@@ -819,12 +841,16 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
   <div id="dpad"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><b></b></div>
   <div id="skills"><button id="bPage" aria-label="스킬 페이지 1/2" title="스킬 페이지 1/2 전환 (Tab)">1/2</button><button id="bSwap" class="swp" aria-label="카드·레이피어 전환" title="카드 ↔ 레이피어 (F)" hidden>🃏</button><button class="sk s0" aria-label="마법 1"></button><button class="sk s1" aria-label="마법 2"></button><button class="sk s2" aria-label="마법 3"></button><button class="sk s3" aria-label="마법 4"></button><button class="sk s4" aria-label="마법 5"></button><button class="sk s5" aria-label="마법 6"></button><button class="sk s6" aria-label="마법 7"></button><button class="sk s7" aria-label="마법 8"></button></div>
   <div id="murHud" hidden>
+    <div id="mrFac" hidden><span class="fic"></span><b class="fv"></b><i class="fbar"><b></b></i><em class="fdot"></em></div>
+    <div class="mrrow">
+
     <div class="mrchgw"><i id="murChg"></i></div>
     <button class="mrb" data-mhk="ki" aria-label="기(氣) 켜기/끄기" title="기(氣) — 이류 해금">氣</button>
     <button class="mrb" data-mhk="hos" aria-label="호신강기 켜기/끄기" title="호신강기(護身罡氣) — 일류 해금">護</button>
     <button class="mrb" data-mhk="gang" aria-label="강(罡) 켜기/끄기" title="강(罡) — 절정 해금">罡</button>
     <button class="mrb" data-mhk="med" aria-label="운기조식" title="운기조식 — 가부좌로 회복">坐</button>
     <button class="mrb" data-mhk="panel" aria-label="무림인" title="무림인 — 경지·심법·수련">武</button>
+    </div>
   </div>
   <div id="pots"><button class="pot" id="pHp" aria-label="체력 물약"><img alt=""><b>0</b></button><button class="pot" id="pMp" aria-label="마나 물약"><img alt=""><b>0</b></button></div>
   <button id="act" hidden></button>
@@ -10885,7 +10911,7 @@ const MURIM_REALM = [
 ];
 // 경지 돌파 시련: 단전 수련 성공 · 토벌 마릿수 · 보스 처치
 const MURIM_TRIAL = [
-  { breath: 8, kills: 40, boss: 1, to: 1 },
+  { breath: 6, kills: 12, boss: 0, to: 1 },   // 🥋 삼류는 첫 돌파 — 보스 없이 수련·토벌만으로 이류에 올라요
   { breath: 20, kills: 120, boss: 2, to: 2 },
   { breath: 36, kills: 280, boss: 4, to: 3 },
   { breath: 56, kills: 520, boss: 6, to: 4 }
@@ -10909,30 +10935,48 @@ const MURIM_WEAPONS = {
 };
 // ---------- 11 문파 — 세력 · 내공 심법 · 무기 · 한자 ----------
 const MURIM_SECTS = {
-  hwasan:  { n: '화산파', al: '정파', gem: '자하신공', w: ['longsword'], hanja: '梅', col: '#ff7aa8', ic: '🌸',
+  hwasan:  { n: '화산파', al: '정파', fac: 'jeong', gem: '자하신공', w: ['longsword'], hanja: '梅', col: '#ff7aa8', ic: '🌸',
     perk: '매화가 흩날려요 — 무공이 적중하면 25% 확률로 꽃잎이 터져 주변에 추가 피해', burn: 0.25 },
-  mudang:  { n: '무당파', al: '정파', gem: '태극신공', w: ['ironfan'], hanja: '太', col: '#7fe0ff', ic: '☯️',
+  mudang:  { n: '무당파', al: '정파', fac: 'jeong', gem: '태극신공', w: ['ironfan'], hanja: '太', col: '#7fe0ff', ic: '☯️',
     perk: '음양이 돌아요 — 내력 소모 −12%, 호신강기 반사 +20%', costCut: 0.12, reflect: 0.2 },
-  sorim:   { n: '소림사', al: '정파', gem: '금강신공', w: ['gauntlet'], hanja: '佛', col: '#ffd166', ic: '🪷',
+  sorim:   { n: '소림사', al: '정파', fac: 'jeong', gem: '금강신공', w: ['gauntlet'], hanja: '佛', col: '#ffd166', ic: '🪷',
     perk: '금강불괴 — 받는 피해 −10%, 최대 체력 +12%', def: 10, hp: 0.12 },
-  dangga:  { n: '사천당가', al: '정파', gem: '당문기공', w: ['hidden'], hanja: '雨', col: '#9dff9d', ic: '☔',
+  dangga:  { n: '사천당가', al: '정파', fac: 'jeong', gem: '당문기공', w: ['hidden'], hanja: '雨', col: '#9dff9d', ic: '☔',
     perk: '만천화우 — 암기·독 피해 +22%, 적중 시 독을 남겨요', dot: 0.22 },
-  nokrim:  { n: '녹림', al: '사파', gem: '패왕신공', w: ['saber'], hanja: '覇', col: '#c8a060', ic: '🪓',
+  nokrim:  { n: '녹림', al: '사파', fac: 'sa', gem: '패왕신공', w: ['saber'], hanja: '覇', col: '#c8a060', ic: '🪓',
     perk: '패도의 기세 — 넓게 벨수록 강해져요(3명 이상 맞히면 피해 +25%)', wide: 0.25 },
-  mandok:  { n: '만독문', al: '사파', gem: '만독진경', w: ['chainwhip'], hanja: '毒', col: '#b6ff5a', ic: '🐍',
+  mandok:  { n: '만독문', al: '사파', fac: 'sa', gem: '만독진경', w: ['chainwhip'], hanja: '毒', col: '#b6ff5a', ic: '🐍',
     perk: '만독지체 — 모든 무공이 독을 남기고, 독 걸린 적에게 피해 +18%', poison: 1, vsPoison: 0.18 },
-  sura:    { n: '수라문', al: '사파', gem: '수라살공', w: ['twinaxe', 'mahalberd'], hanja: '殺', col: '#ff5a6a', ic: '⚔️',
+  sura:    { n: '수라문', al: '사파', fac: 'sa', gem: '수라살공', w: ['twinaxe', 'mahalberd'], hanja: '殺', col: '#ff5a6a', ic: '⚔️',
     perk: '수라의 갈증 — 적을 쓰러뜨리면 체력 3% 회복, 체력 30% 아래면 피해 +20%', killHeal: 0.03, lowHp: 0.2 },
-  eumpung: { n: '음풍곡', al: '사파', gem: '음풍신공', w: ['divbow'], hanja: '風', col: '#a8c8ff', ic: '🏹',
+  eumpung: { n: '음풍곡', al: '사파', fac: 'sa', gem: '음풍신공', w: ['divbow'], hanja: '風', col: '#a8c8ff', ic: '🏹',
     perk: '음풍의 바람 — 이동 속도 +10%, 원거리 무공 사거리 +15%', speed: 0.1, range: 0.15 },
-  cheonma: { n: '천마신교', al: '마교', gem: '천마신공', w: ['masword', 'mafist'], hanja: '魔', col: '#c58aff', ic: '😈',
+  cheonma: { n: '천마신교', al: '마교', fac: 'cheonma', gem: '천마신공', w: ['masword', 'mafist'], hanja: '魔', col: '#c58aff', ic: '😈',
     perk: '천마의 그늘 — 피해 5% 흡혈, 기를 켜면 내력 소모 −20%', drain: 0.05, kiSave: 0.2 },
-  hyulma:  { n: '혈마당', al: '마교', gem: '혈마심법', w: ['maskythe'], hanja: '血', col: '#ff4a5a', ic: '🩸',
+  hyulma:  { n: '혈마당', al: '혈교', fac: 'hyeol', gem: '혈마심법', w: ['maskythe'], hanja: '血', col: '#ff4a5a', ic: '🩸',
     perk: '혈해의 갈망 — 체력이 낮을수록 피해가 커져요(최대 +30%), 흡혈 3%', lowHp: 0.3, drain: 0.03 },
-  eummagung:{ n: '음마궁', al: '마교', gem: '구음마공', w: ['maqin'], hanja: '音', col: '#8fa0ff', ic: '🎼',
+  eummagung:{ n: '음마궁', al: '마교', fac: 'eumma', gem: '구음마공', w: ['maqin'], hanja: '音', col: '#8fa0ff', ic: '🎼',
     perk: '구음의 울림 — 음공이 적을 느리게 하고, 재사용 대기 −8%', slow: 1, cd: 0.08 }
 };
-// ---------- 14 무기 무공 셋 — 1초식·2초식·3초식 (+ 문파 비기 1) ----------
+// ---------- 세력(정파 · 사파 · 혈교 · 마교) 차별화 — 전투 메커니즘 + 수련 방식 ----------
+const MURIM_FAC = {
+  jeong:  { n: '정파', ic: '正', col: '#9fd8ff', al: '정파',
+    fight: '정기(正氣) 공명', fd: '피격 없이 초식 연계·흘리기에 성공하면 정기 +1(최대 5). 스택당 호신강기 효율 +6%·받는 피해 −3%, 5스택이 차면 다음 무공이 「정화 폭발」로 +35% 피해.',
+    train: '단전 명상 정진', td: '운기조식 회복 +30% · 단전 수련 금빛 성공 구간 +20%' },
+  sa:     { n: '사파', ic: '掠', col: '#c8a060', al: '사파',
+    fight: '약점 간파 & 챙탈', fd: '독·출혈·둔화 걸린 적에게 방어 무시 +20%·치명타 +20%, 적 처치 시 체력 3%·내력 5% 약탈.',
+    train: '실전 약탈 수련', td: '단전 명상 효율 −15% 대신 몹 토벌 시련 +20%·잡몹 내단 드랍 1.4배' },
+  hyeol:  { n: '혈교', ic: '血', col: '#ff4a5a', al: '혈교',
+    fight: '혈제(血祭) & 혈해 흡혈', fd: '무공마다 체력 3%를 태워 혈기 축적(최대 피해 +40%). 적중 시 피해의 8~12% 흡혈, 혈기 100%면 출혈+혈해 흡수.',
+    train: '혈단 수련', td: '보스·강적 내단 흡수 효율 +25%' },
+  cheonma:{ n: '마교', ic: '魔', col: '#c58aff', al: '마교',
+    fight: '천마 마압(魔壓) & 마인 기폭', fd: '피 대신 내력을 과부하해 공격 범위 +30%. 적중마다 「천마 낙인」 각인(최대 5중첩) → 3초식·비기 적중 시 낙인 일제 기폭(방어 무시).',
+    train: '금단 수련', td: '단전 수련 성공 시 내공 +1.35배 (실패하면 내력 역류)' },
+  eumma:  { n: '마교', ic: '寒', col: '#8fa0ff', al: '마교',
+    fight: '구음 한빙 & 쇄혼 음파', fd: '무공 적중마다 「구음 한기」 부여(이속·공속 −35%, 3중첩이면 빙결). 빙결한 적에게는 「쇄혼 파괴」 +45% 추가타, 적이 공격을 시도할수록 무공 쿨타임 단축.',
+    train: '극음 수련', td: '던전 심층(20층+)에서 내공·내력 회복 +25%' }
+};
+
 // shape: arc·pierce·rain·chain·ring·stomp·wave·throw·pull·dash·beam·poison·music·axe
 const MURIM_SETS = {
   longsword: [
@@ -11097,7 +11141,7 @@ const MURIM_JOBS = {
 };
 JOBS.murim = MURIM_JOBS.murim; ALL_JOBS.push('murim'); JOB_ORDER.push('murim');
 
-return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 
 })();
 if (typeof module !== 'undefined') module.exports = D;
@@ -14388,11 +14432,19 @@ function setSlot(i, id) {
 }
 
 // ---------- 성장 ----------
-function credit(rec) { if (!rec || rec.done || G.arena) return; rec.done = 1; addUse(rec.id); }
+function credit(rec) {
+  if (!rec || rec.done || G.arena || G.runGhost) return;
+  rec.done = 1; addUse(rec.id);
+}
+// 🏙 숙련도·마나 그릇은 실제 전투 구역(던전·들판·시련의 방)에서만 자라요 — 마을·광장에서는 제로
+const inTrainZone = () => !!(G.map && G.map.kind === 'dungeon' && !G.arena);
 function addUse(id) {
-  const s = G.save, before = profRank(id);
+  const s = G.save, combat = inTrainZone();
+  qev('cast', { el: SK[id] && SK[id].el }); stat('casts');
+  if (!combat) return;   // 마을·항구·성도·광장에서는 기술을 써도 숙련도·마나 그릇이 오르지 않아요
+  const before = profRank(id);
   s.prof[id] = profN(id) + (info().profAll || 1) * (1 + (eqs().prof || 0) / 100);
-  s.uses++; s.vlUses++; qev('cast', { el: SK[id].el }); stat('casts');
+  s.uses++; s.vlUses++;
   if (s.vlUses >= D.USES_PER_VL) { s.vlUses -= D.USES_PER_VL; vesselUp('use'); }
   const after = profRank(id); if (after > before) { emit('prof', { id, r: after }); sfx('prof'); }
 }
@@ -19893,7 +19945,9 @@ function mrBreak() {
   m.tot = (m.tot || 0) + 1;
   const p = G.p;
   if (p) {
+    mrSafe(p);
     p.hp = maxHP(); p.mp = maxMP();
+    if (!Number.isFinite(p.hp)) p.hp = 1; if (!Number.isFinite(p.mp)) p.mp = 0;
     for (let k = 0; k < 5; k++) G.rings.push({ x: p.x, y: p.y - 4, t: -k * 0.08, life: 0.8 + k * 0.15, rad: 24 + k * 18, col: k % 2 ? '#ffd166' : '#ffffff' });
     burst(p.x, p.y - 8, 10, '#ffd166', 30, 130, 0.9);
     word(p.x, p.y - 56, `${D.MURIM_REALM[to].n} 돌파!`, D.MURIM_REALM[to].col);
@@ -19910,8 +19964,9 @@ function mrBreak() {
 function mrGainNg(v, why) {
   const m = mrS(), k = mrPerk();
   const add = v * (1 + (k.ng || 0));
-  m.ng = Math.round((m.ng + add) * 1000) / 1000;
-  if (G.p && !G.p.dead) { G.p.mp = Math.min(maxMP(), G.p.mp + add * 6); if (why) txt(G.p.x + 8, G.p.y - 26, '+' + (Math.round(add * 100) / 100) + '년', '#7fe0d0'); }
+  if (!Number.isFinite(add)) return 0;   // NaN 방어 — 내공은 절대 깨지지 않게
+  m.ng = Math.round(((Number.isFinite(m.ng) ? m.ng : 0) + add) * 1000) / 1000;
+  if (G.p && !G.p.dead) { if (!Number.isFinite(G.p.mp)) G.p.mp = 0; G.p.mp = Math.min(maxMP(), G.p.mp + add * 6); if (why) txt(G.p.x + 8, G.p.y - 26, '+' + (Math.round(add * 100) / 100) + '년', '#7fe0d0'); }
   return add;
 }
 function murimKill(m) {
@@ -19923,7 +19978,13 @@ function murimKill(m) {
   m2.m[mrW()] += Math.max(1, Math.round(1 * (k.train || 1)));
   m2.kk = (m2.kk | 0) + 1;
   // 경지 시련 카운트 — 무공을 고른 뒤에만 쌓여요(외공 단련기에는 오르지 않음)
-  if (m2.sect && m2.picked) { m2.kills = (m2.kills | 0) + 1; if (m.boss) m2.boss = (m2.boss | 0) + 1; }
+  if (m2.sect && m2.picked) {
+    const fac = mrFacK();
+    // 掠 사파 「실전 약탈 수련」: 몹 토벌 시련 카운트 +20% 가속
+    const add = fac === 'sa' ? 1.2 : 1;
+    m2.kills = Math.round(((m2.kills | 0) + add) * 1000) / 1000;
+    if (m.boss) m2.boss = (m2.boss | 0) + 1;
+  }
   // 외공(신체) 단련: 10마리마다 근력/체력/민첩/방어가 하나씩
   if (m2.picked && m2.m[mrW()] % 25 === 0) mrLevelup();
   if (m2.kk % 10 === 0) {
@@ -19931,8 +19992,8 @@ function murimKill(m) {
     m2.ext[o] = (m2.ext[o] | 0) + 1;
     if (G.p && !G.p.dead) { word(G.p.x, G.p.y - 40, `외공 단련 · ${({ str: '근력', vit: '체력', agi: '민첩', end: '방어' })[o]} +1`, '#ffd166'); G.rings.push({ x: G.p.x, y: G.p.y - 4, t: 0, life: 0.3, rad: 20, col: '#ffd166' }); }
   }
-  // 내공: 처치마다 아주 조금, 보스는 크게
-  mrGainNg(m.boss ? 0.35 : 0.012);
+  // 내공: 처치마다 아주 조금, 보스는 크게 (🩸 혈교는 보스·강적 내단 흡수 +25%)
+  mrGainNg(m.boss ? 0.35 * (mrFacK() === 'hyeol' ? 1.25 : 1) : 0.012);
   // 내단 드랍: 잡몹은 아주 낮은 확률, 보스는 확정
   if (G.curOw || G.arena) return;
   if (m.boss) {
@@ -19940,7 +20001,7 @@ function murimKill(m) {
     const dk = (deep && rnd() < 0.35) ? 'godae' : 'yeongsu';
     m2.pill[dk] = (m2.pill[dk] || 0) + 1;
     word(m.x, m.y - 34, D.MURIM_PILL[dk].n + '!', dk === 'godae' ? '#c9a8ff' : '#ffd166');
-  } else if (rnd() < 0.02) {
+  } else if (rnd() < 0.02 * (mrFacK() === 'sa' ? 1.4 : 1)) {   // 掠 사파: 잡몹 내단 드랍 1.4배
     m2.pill.yosu = (m2.pill.yosu || 0) + 1;
     word(m.x, m.y - 28, '요수 내단!', '#8fe0a0');
   }
@@ -19971,30 +20032,38 @@ function mrPill(k) {
 // ---------- 단전 호흡 수련(타이밍) ----------
 function mrTrainStart() {
   if (!isMurim()) return { ok: 0 };
-  const town = G.map && G.map.kind === 'village';
-  if (!town) return { ok: 0, why: '마을이나 수련장에서만 단전 호흡을 할 수 있어요' };
+  const town = G.map && G.map.kind === 'village' && !G.arena;
+  if (!town) return { ok: 0, why: '단전 호흡은 마을·수련장에서만 할 수 있어요 — 마을로 돌아와 다시 눌러 주세요' };
   if (!mrS().sect) return { ok: 0, why: '먼저 내공 심법을 골라 주세요' };
   if (!mrS().picked) return { ok: 0, why: '무공을 먼저 골라야 경지 수련이 열려요' };
-  G.mrTrain = { bar: 0, dir: 1, round: 0, hit: 0, gold: 0.34 + rnd() * 0.1, speed: 0.85 + mrRealm() * 0.12, t: 0 };
+  const goldW = 0.055 * (mrFacK() === 'jeong' ? 1.2 : 1);   // 正 정진: 금빛 성공 구간 +20%
+  G.mrTrain = { bar: 0, dir: 1, round: 0, hit: 0, gold: 0.34 + rnd() * 0.1, gw: goldW, speed: 0.85 + mrRealm() * 0.12, t: 0 };
   return { ok: 1 };
 }
 function mrTrainTap() {
   const T = G.mrTrain; if (!T) return { ok: 0 };
   T.round++;
   const ix = T.bar, gold = T.gold, d = Math.abs(ix - gold);
+  const gw = T.gw || 0.055, FAC = mrFacK();
   let q = 0;
-  if (d < 0.055) q = 2; else if (d < 0.13) q = 1;
+  if (d < gw) q = 2; else if (d < 0.13 + (gw - 0.055)) q = 1;
   if (q === 2) { T.hit++; txt(G.p.x, G.p.y - 40, '단전 적중!', '#ffd166'); }
   else if (q === 1) txt(G.p.x, G.p.y - 40, '좋아요', '#9fe6ff');
   else word(G.p.x, G.p.y - 40, '어긋났어요', '#8a849e');
   T.gold = 0.24 + rnd() * 0.42; T.speed = 0.85 + mrRealm() * 0.12 + rnd() * 0.12; T.bar = 0; T.dir = 1;
   const m = mrS();
   if (q) {
-    if (m.sect && m.picked) m.breath = (m.breath | 0) + q;   // 수련 성공 = 시련 카운트(무공을 고른 뒤부터)
-    mrGainNg(q * 0.05 * (1 + mrRealm() * 0.2));
+    if (m.sect && m.picked) m.breath = (m.breath | 0) + q;   // 수련 성공 = 시련 카운트
+    // 😈 천마 금단 수련: 성공하면 내공 +1.35배 · 掠 사파는 명상 효율 −15%
+    const ngMul = (FAC === 'cheonma' ? 1.35 : 1) * (FAC === 'sa' ? 0.85 : 1);
+    mrGainNg(q * 0.05 * (1 + mrRealm() * 0.2) * ngMul);
     m.dan = (m.dan | 0) + q;
     if (G.p) { G.p.mp = Math.min(maxMP(), G.p.mp + maxMP() * 0.04 * q); G.p.hp = Math.min(maxHP(), G.p.hp + maxHP() * 0.02 * q); }
     sfx('heal');
+  } else if (FAC === 'cheonma' && G.p) {
+    // 😈 금단 수련 실패 → 내력 역류
+    G.p.mp = Math.max(0, G.p.mp - maxMP() * 0.06);
+    txt(G.p.x, G.p.y - 44, '내력 역류', '#c58aff');
   }
   const done = T.round >= 3;
   emit('save');
@@ -20045,6 +20114,7 @@ function mrGuard(dmg, from) {
 function murimTick(dt) {
   const p = G.p, m = mrS(), s = G.save;
   if (!p) return;
+  mrSafe(p);   // 체력·내력이 어느 경로로도 깨지지 않게(혈제·마압·회복 포함)
   // 연계 창(1.5초)
   if (p.mrCombo && p.mrCombo.t > 0) { p.mrCombo.t -= dt; if (p.mrCombo.t <= 0) p.mrCombo = null; }
   // 기·강 지속 소모
@@ -20077,14 +20147,15 @@ function murimTick(dt) {
     G.fx.push({ star: p.mrChg > 0.8 ? 1 : 0, x: p.x + Math.cos(a) * r, y: p.y - 10 + Math.sin(a) * r * 0.6, z: 8 + rnd() * 10, vx: -Math.cos(a) * 40, vy: -Math.sin(a) * 24, vz: 12, col: p.mrChg > 0.8 ? '#fff2b0' : W.col, t: 0, life: 0.3, sz: 1.4 + p.mrChg });
   }
   if (p.mrMuhyung > 0) { p.mrMuhyung -= dt; if (p.mrMuhyung <= 0) { p.mrMuhyung = 0; } else if (rnd() < 0.35) G.fx.push({ star: 1, x: p.x + (rnd() - 0.5) * 16, y: p.y - 6 - rnd() * 12, z: 6, vx: 0, vy: -10, vz: 10, col: '#ffffff', t: 0, life: 0.5, sz: 1.4 }); }
-  // 운기조식
+  // 운기조식 — 체·내력이 가득 차 있어도 자세는 유지돼요(다시 누르거나 움직이면 해제)
   if (p.mrMed) {
     const moving = !!(G.input && (G.input.mx || G.input.my));
     const danger = G.mons.some(mo => !mo.dead && !mo.pv && Math.hypot(mo.x - p.x, mo.y - p.y) < 90);
-    if (moving || danger || p.mp >= maxMP() && p.hp >= maxHP()) { p.mrMed = 0; if (!moving) { /* 자동 종료 */ } }
+    if (moving || danger) { p.mrMed = 0; }
     else {
-      p.hp = Math.min(maxHP(), p.hp + maxHP() * MR_MED_HP * dt);
-      p.mp = Math.min(maxMP(), p.mp + maxMP() * MR_MED_MP * dt);
+      const medMul = mrMedMul();
+      p.hp = Math.min(maxHP(), p.hp + maxHP() * MR_MED_HP * medMul * dt);
+      p.mp = Math.min(maxMP(), p.mp + maxMP() * MR_MED_MP * medMul * dt);
       if ((p.mrMedFx = (p.mrMedFx || 0) + dt) > 0.18) {
         p.mrMedFx = 0;
         const a = rnd() * 6.283;
@@ -20092,6 +20163,9 @@ function murimTick(dt) {
       }
     }
   }
+  // 세력 상태 정리 — 낙인·한기는 시간이 지나면 풀려요
+  if (p.mrJg > MR_JG_MAX) p.mrJg = MR_JG_MAX;
+  if (mrFacK() === 'hyeol' && p.mrBlood > 0 && !G.mons.some(mo => !mo.dead && Math.hypot(mo.x - p.x, mo.y - p.y) < 220)) p.mrBlood = Math.max(0, p.mrBlood - dt * 0.02);   // 전투에서 벗어나면 혈기가 서서히 가라앉아요
   // 별빛족: 세 번째 타격마다 별빛 검기
   if (mrPerk().star && p.mrStarN == null) p.mrStarN = 0;
 }
@@ -20100,26 +20174,212 @@ function mrChargeTime() {
   return Math.max(0.62, 1.45 - 0.0009 * (mrS().ng || 0) - 0.02 * mrRealm() - 0.003 * mrBody());
 }
 
+// ===================== ☯ 세력 메커니즘 — 정파 · 사파 · 혈교 · 마교 =====================
+// 전투 손맛도, 수련 방식도 세력마다 다릅니다. 상태는 플레이어(G.p)에만 두어 저장을 건드리지 않아요.
+const MR_JG_MAX = 5;
+const mrFacK = () => { const S = mrSect(); return S ? (S.fac || 'jeong') : null; };
+const mrFac = () => { const k = mrFacK(); return k ? ((D.MURIM_FAC || {})[k] || null) : null; };
+const mrDeepDun = () => !!(G.map && G.map.kind === 'dungeon' && Math.max(G.fe || 0, G.floor || 0) >= 20);
+const mrDeepMul = () => (mrFacK() === 'eumma' && mrDeepDun()) ? 1.25 : 1;
+const mrMedMul = () => (mrFacK() === 'jeong' ? 1.3 : 1) * mrDeepMul();
+// 평소 내력 자연 회복 — 아주 느리게(초당 최대치의 1.2%). 빠른 회복은 가부좌 운기조식으로만.
+const MR_REGEN_RATE = 0.012;
+function mrRegenRate() {
+  if (!isMurim()) return 0;
+  return Math.max(0, maxMP() * MR_REGEN_RATE * (1 + (mrPerk().regen || 0)) * mrDeepMul());
+}
+// NaN 방어 — 체력·내력·내공이 어떤 경로로도 깨지지 않게 매 틱 보정해요
+function mrSafe(p) {
+  p = p || G.p; if (!p) return;
+  const MHP = maxHP(), MMP = maxMP();
+  if (!Number.isFinite(p.hp)) p.hp = MHP;
+  if (!Number.isFinite(p.mp)) p.mp = 0;
+  if (Number.isFinite(MHP) && MHP > 0) p.hp = Math.max(0, Math.min(MHP, p.hp));
+  if (Number.isFinite(MMP) && MMP > 0) p.mp = Math.max(0, Math.min(MMP, p.mp));
+  const m = mrS();
+  if (!Number.isFinite(m.ng)) m.ng = 0;
+  if (!Number.isFinite(m.breath)) m.breath = 0;
+  if (m.ext) for (const k of ['str', 'vit', 'agi', 'end']) if (!Number.isFinite(m.ext[k])) m.ext[k] = 0;
+  if (!Number.isFinite(p.mrJg)) p.mrJg = 0;
+  if (!Number.isFinite(p.mrBlood)) p.mrBlood = 0;
+}
+// ---------- 정파: 정기(正氣) 공명 ----------
+const mrJgN = () => (isMurim() && mrFacK() === 'jeong' && G.p ? Math.max(0, Math.min(MR_JG_MAX, G.p.mrJg | 0)) : 0);
+function mrJgAdd(n) {
+  if (!isMurim() || mrFacK() !== 'jeong' || !G.p || G.p.dead) return 0;
+  const p = G.p, before = mrJgN();
+  p.mrJg = Math.max(0, Math.min(MR_JG_MAX, before + (n || 1)));
+  if (p.mrJg > before) {
+    if (p.mrJg >= MR_JG_MAX) { word(p.x, p.y - 54, '정기 완충!', '#fff2b0'); sfx('charge'); G.rings.push({ x: p.x, y: p.y - 4, t: 0, life: 0.4, rad: 34, col: '#9fd8ff' }); }
+    else { txt(p.x + 12, p.y - 34, '正' + p.mrJg, '#9fd8ff'); }
+  }
+  return p.mrJg;
+}
+function mrJgReset() { if (G.p && G.p.mrJg) G.p.mrJg = 0; }
+// 5스택 완충 → 다음 무공이 「정화 폭발」(+35%)로 터지며 스택을 다 써요
+function mrJgBurst() {
+  if (mrJgN() < MR_JG_MAX) return 0;
+  const p = G.p; p.mrJg = 0;
+  word(p.x, p.y - 58, '정화 폭발!', '#e8f6ff');
+  for (let i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y - 4, t: -i * 0.05, life: 0.4 + i * 0.1, rad: 26 + i * 16, col: i % 2 ? '#9fd8ff' : '#ffffff' });
+  burst(p.x, p.y - 8, 10, '#e8f6ff', 26, 110, 0.6); G.shake = Math.max(G.shake, 4); sfx('clang');
+  return 0.35;
+}
+// ---------- 혈교: 혈제(血祭) & 혈해 흡혈 ----------
+const mrBloodN = () => (isMurim() && mrFacK() === 'hyeol' && G.p ? Math.max(0, Math.min(1, G.p.mrBlood || 0)) : 0);
+function mrBloodSacrifice(p) {   // 무공 한 번에 최대 체력 3% → 혈기 (체력이 너무 낮으면 안전 하한선에서 멈춰요)
+  p = p || G.p; if (!p || p.dead) return 0;
+  const MHP = maxHP(); if (!Number.isFinite(MHP) || MHP <= 0 || !Number.isFinite(p.hp)) return 0;
+  const floorHp = MHP * 0.18;
+  if (p.hp <= floorHp + 1) return 0;
+  const cost = Math.min(p.hp - floorHp, MHP * 0.03);
+  p.hp -= cost;
+  p.mrBlood = Math.min(1, (p.mrBlood || 0) + 0.11);
+  txt(p.x - 10, p.y - 30, '血', '#ff5a6a');
+  return cost;
+}
+function mrBloodDrain(m, dmg, p) {   // 적중 시 피해량의 8~12% 흡혈
+  p = p || G.p; if (!p || p.dead || !(dmg > 0)) return 0;
+  const b = mrBloodN(), rate = 0.08 + 0.04 * b + (b >= 0.99 ? 0.04 : 0);
+  const h = Math.max(0, Math.min(maxHP() - p.hp, dmg * rate));
+  if (!(h > 0.5)) return 0;
+  p.hp = Math.min(maxHP(), p.hp + h);
+  if (b >= 0.99 && m && !m.dead) { m.bleed = Math.max(m.bleed || 0, 1.6); m.mrHyeol = 1; }
+  if (rnd() < 0.25) txt(p.x + 8, p.y - 24, '+' + Math.round(h), '#ff8a96');
+  return h;
+}
+// ---------- 마교·천마신교: 천마 마압 & 마인 기폭 ----------
+function mrMaOverload(p) {   // 피 대신 내력을 과부하 → 범위 +30%
+  p = p || G.p; if (!p || p.dead) return 0;
+  const MMP = maxMP(); if (!Number.isFinite(MMP) || MMP <= 0 || !Number.isFinite(p.mp)) return 0;
+  const cost = MMP * 0.06;
+  if (p.mp < cost + 6) return 0;
+  p.mp -= cost;
+  return 1;
+}
+function mrNailAt(m) { if (!m || m.dead) return 0; m.mrNailT = 6; m.mrNail = Math.min(5, (m.mrNail || 0) + 1); return m.mrNail; }
+function mrNailBurst(m, dmg, o) {   // 3초식·비기 적중 → 낙인 일제 기폭(방어 무시)
+  if (!m || m.dead || !(m.mrNail > 0)) return 0;
+  const n = m.mrNail; m.mrNail = 0; m.mrNailT = 0;
+  const ex = Math.max(1, Math.round(dmg * 0.4 * n));
+  word(m.x, m.y - 34, '마인 기폭 ×' + n, '#c58aff');
+  G.rings.push({ x: m.x, y: m.y - 6, t: 0, life: 0.4, rad: 30 + n * 6, col: '#c58aff' });
+  burst(m.x, m.y - 6, 8 + n * 2, '#c58aff', 24, 120, 0.6); G.shake = Math.max(G.shake, 3); sfx('boom');
+  hurt(m, ex, Object.assign({}, o, { pierce: 1, el: '무림', src: 'mrnail', col: '#c58aff' }));
+  return ex;
+}
+const mrNailTot = () => { if (!isMurim() || mrFacK() !== 'cheonma') return 0; let n = 0; for (const m of G.mons) if (!m.dead && !m.pv && m.mrNail > 0) n += m.mrNail; return n; };
+// ---------- 마교·음마궁: 구음 한빙 & 쇄혼 음파 ----------
+function mrChillAt(m) {   // 구음 한기 — 이속·공속 −35%, 3중첩이면 빙결
+  if (!m || m.dead) return 0;
+  const nofrz = !!(D.MON[m.k] || {}).nofreeze;
+  m.mrChillT = 5;
+  m.mrChill = Math.min(3, (m.mrChill || 0) + 1);
+  m.slow = Math.max(m.slow || 0, 0.9);
+  if (m.mrChill >= 3) {
+    m.mrChill = 0;
+    if (!nofrz) {
+      const fz = m.boss ? 0.55 : 1.4;
+      m.frz = Math.max(m.frz || 0, fz); m.mrFrzT = Math.max(m.mrFrzT || 0, fz);
+      word(m.x, m.y - 28, '빙결!', '#bfeaff');
+      G.rings.push({ x: m.x, y: m.y - 4, t: 0, life: 0.4, rad: 26, col: '#bfeaff' });
+      burst(m.x, m.y - 6, 8, '#bfeaff', 16, 90, 0.5); sfx('frost');
+    }
+  } else if (rnd() < 0.3) txt(m.x + 6, m.y - 22, '寒' + m.mrChill, '#8fa0ff');
+  return m.mrChill;
+}
+function mrChillCount() { if (!isMurim() || mrFacK() !== 'eumma') return { chilled: 0, frozen: 0 }; let c = 0, f = 0; for (const m of G.mons) { if (m.dead || m.pv) continue; if ((m.mrChill || 0) > 0 || (m.slow || 0) > 0) c++; if ((m.frz || 0) > 0) f++; } return { chilled: c, frozen: f }; }
+function mrCdCut(sec) {   // 적이 공격을 시도할수록 무공 재사용이 빨리 돌아와요
+  if (!isMurim() || !G.cds) return;
+  const s = G.save; if (!s || !s.slots) return;
+  for (const id of D.MURIM_SK_IDS) if ((G.cds[id] || 0) > 0) G.cds[id] = Math.max(0, G.cds[id] - sec);
+}
+// 세력 HUD 표기용 한 줄 상태
+function mrFacState() {
+  const k = mrFacK(); if (!k) return null;
+  const F = mrFac() || {};
+  const o = { k, n: F.n || '', ic: F.ic || '', col: F.col || '#cfe0f0' };
+  if (k === 'jeong') { o.v = mrJgN(); o.max = MR_JG_MAX; o.txt = '正 ' + o.v + '/' + MR_JG_MAX; o.tip = '정기 스택 — 연계·흘리기로 쌓여요(스택당 피해 −3%·호신강기 +6%)'; }
+  else if (k === 'sa') { o.v = Math.round(mrSaWeakCount()); o.max = 0; o.txt = '掠 ' + o.v; o.tip = '약점 간파 — 독·출혈·둔화 걸린 적 ' + o.v + '마리'; }
+  else if (k === 'hyeol') { o.v = Math.round(mrBloodN() * 100); o.max = 100; o.txt = '血 ' + o.v + '%'; o.tip = '혈기 — 무공마다 체력 3%를 태워 쌓여요(최대 피해 +40%·흡혈)'; }
+  else if (k === 'cheonma') { o.v = mrNailTot(); o.max = 0; o.txt = '魔 ' + o.v; o.tip = '천마 낙인 — 적중마다 각인(3초식·비기로 일제 기폭)'; }
+  else if (k === 'eumma') { const c = mrChillCount(); o.v = c.chilled; o.max = 0; o.frozen = c.frozen; o.txt = '寒 ' + c.chilled + (c.frozen ? ' ❄' + c.frozen : ''); o.tip = '구음 한기 — 3중첩이면 빙결, 빙결한 적은 쇄혼 파괴 +45%'; }
+  return o;
+}
+function mrSaWeakCount() {
+  if (!isMurim() || mrFacK() !== 'sa' || !G.mons) return 0;
+  let n = 0;
+  for (const m of G.mons) if (!m.dead && !m.pv && ((m.poison || 0) > 0 || (m.bleed || 0) > 0 || (m.slow || 0) > 0 || (m.mrChill || 0) > 0)) n++;
+  return n;
+}
+
 // ---------- 무림인 시전 — 셋(3초식)·비기, 무기마다 다른 모양(수묵 4단계 연출은 MIFX가 그려요) ----------
 function mrMons() { return G.mons.filter(m => !m.dead && !m.pv); }
 function mxFx(o) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cast(o); } catch (e) {} }
 function mxCutIn(g, col, dur) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cut(g, col, dur); } catch (e) {} }
 function mrHurt(m, dmg, o) {
   if (G.runGhost) return;   // 남의 화면 재생(파티·마을·투기장): 연출만, 피해는 없음
-  o = o || {};
+  o = Object.assign({}, o || {});
   const s = SK[mrCastId] || {}, S = (s.sect && D.MURIM_SECTS[s.sect]) || {};
-  const p = G.p;
+  const p = G.p, F = mrFacK();
   if (S.lowHp && p && p.hp < maxHP() * 0.3) dmg = Math.round(dmg * (1 + S.lowHp));
   if (S.vsPoison && (m.poison || 0) > 0) dmg = Math.round(dmg * (1 + S.vsPoison));
+  // ☯ 세력 전투 보정 — 맞기 전에 계산해요
+  dmg = mrFacDamage(m, dmg, o);
+  if (F === 'eumma') {   // 음마궁: 빙결한 적에게는 쇄혼 파쇄 +45% 추가타
+    const frozen = (m.frz || 0) > 0 || (m.mrFrzT || 0) > 0;
+    if (frozen && !o.mrShatter) {
+      const ex = Math.max(1, Math.round(dmg * 0.45));
+      hurt(m, ex, { el: '무림', src: 'mrshatter', pierce: 1, col: '#bfeaff', kx: o.kx, ky: o.ky });
+      word(m.x, m.y - 30, '쇄혼 파쇄!', '#bfeaff');
+      burst(m.x, m.y - 6, 8, '#bfeaff', 18, 90, 0.5); sfx('frost');
+      m.frz = 0; m.mrFrzT = 0;
+      if (m.dead) { mrSaSteal(p, m); mrNailClear(m); return; }
+    }
+  }
   hurt(m, Math.max(1, Math.round(dmg)), Object.assign({ el: '무림', war: 1, melee: 1, col: o.col || '#dfe9ff' }, o));
-  if (m.dead || !p) return;
-  if (S.drain) { p.hp = Math.min(maxHP(), p.hp + dmg * S.drain * healIn()); }
-  if (S.poison || (S.dot && rnd() < 0.5)) poison(m, Math.max(1, Math.round(dmg * 0.16)), 4 * (1 + (S.dot || 0)));
+  const dmgR = Math.max(1, Math.round(dmg));
+  if (m.dead) { mrSaSteal(p, m); mrNailClear(m); return; }
+  if (!p) return;
+  if (S.drain) { p.hp = Math.min(maxHP(), p.hp + dmgR * S.drain * healIn()); }
+  if (S.poison || (S.dot && rnd() < 0.5)) poison(m, Math.max(1, Math.round(dmgR * 0.16)), 4 * (1 + (S.dot || 0)));
   if (S.burn && rnd() < S.burn) { G.fx.push({ star: 1, x: m.x, y: m.y - 10, z: 8, vx: (rnd() - 0.5) * 30, vy: -20, vz: 30, col: '#ff9ac8', t: 0, life: 0.5, sz: 1.4 }); }
   if (S.slow || mrSectK() === 'eummagung') m.slow = Math.max(m.slow || 0, 0.8);
+  // ☯ 세력 적중 효과
+  if (F === 'hyeol') mrBloodDrain(m, dmgR, p);
+  if (F === 'cheonma') {
+    const n = mrNailAt(m);
+    if (rnd() < 0.3) txt(m.x + 8, m.y - 24, '魔印' + n, '#c58aff');
+    const tier3 = (s.realm | 0) >= 2 || s.fin;   // 3초식·비기 적중 → 낙인 일제 기폭
+    if (tier3) mrNailBurst(m, dmgR, o);
+  }
+  if (F === 'eumma') mrChillAt(m);
   const k = mrPerk();
   if (k.star && p) { p.mrStarN = (p.mrStarN || 0) + 1; if (p.mrStarN % 3 === 0) { burst(m.x, m.y - 10, 8, '#ffe9a8', 10, 70, 0.4); G.beams.push({ x0: p.x, y0: p.y - 30, x1: m.x, y1: m.y - 10, t: 0, life: 0.14, col: '#ffe9a8', w: 2 }); } }
 }
+// 사파 약탈 — 적을 쓰러뜨리면 체력 3%·내력 5%를 챙겨요
+function mrSaSteal(p, m) {
+  if (mrFacK() !== 'sa') return;
+  p = p || G.p; if (!p || p.dead) return;
+  if (m && m.mrStolen) return; if (m) m.mrStolen = 1;
+  const MHP = maxHP(), MMP = maxMP();
+  if (Number.isFinite(MHP)) p.hp = Math.min(MHP, p.hp + MHP * 0.03);
+  if (Number.isFinite(MMP)) p.mp = Math.min(MMP, p.mp + MMP * 0.05);
+  if (rnd() < 0.35) word(p.x, p.y - 30, '챙겼다!', '#c8a060');
+}
+function mrNailClear(m) { if (m) { m.mrNail = 0; m.mrNailT = 0; } }
+// 세력별 피해 배율 — QA에서 그대로 검사할 수 있게 분리했어요
+function mrFacDamage(m, dmg, o) {
+  const F = mrFacK(); o = o || {};
+  if (F === 'sa') {   // 사파: 약점 간파 — 상태이상 걸린 적에게 방어 무시·치명타
+    const weak = (m.poison || 0) > 0 || (m.bleed || 0) > 0 || (m.slow || 0) > 0 || (m.mrChill || 0) > 0 || (m.weakT || 0) > 0;
+    if (weak) { dmg = Math.round(dmg * 1.2); o.pierce = 1; o.critPlus = (o.critPlus || 0) + 0.2; if (rnd() < 0.12) txt(m.x - 8, m.y - 26, '약점!', '#c8a060'); }
+  }
+  if (F === 'hyeol') dmg = Math.round(dmg * (1 + 0.4 * mrBloodN()));   // 혈교: 혈기만큼 피해 +40%까지
+  if (F === 'cheonma' && G.p && G.p.mrOver) dmg = Math.round(dmg * 1.1);   // 천마: 마압 중엔 화력도 올라요
+  return dmg;
+}
+
 function mrHitCircle(x, y, rad, dmg, o) {
   let n = 0;
   for (const m of mrMons()) { if (Math.hypot(m.x - x, m.y - y) > rad + m.r) continue; n++; mrHurt(m, dmg, Object.assign({}, o, { kx: m.x - x, ky: m.y - y })); }
@@ -20161,15 +20421,24 @@ function murimDoCast(id, e, rec) {
   if (!p) return false;
   const W = D.MURIM_WEAPONS[s.wkey] || mrWDef(), S = D.MURIM_SECTS[s.sect] || {};
   const hold = mrHold(), pre = mrComboPre(id), gang = mrGangOn(), ki = mrKiOn();
-  const aimR = Math.min(400, (s.reach[e.l] || 60) * (gang ? 2 : 1) * (1 + (S.range || 0)) + 40);
+  const FAC = mrFacK();
+  // ☯ 정파: 피격 없이 초식 연계에 성공하면 정기 +1, 5스택이면 「정화 폭발」
+  if (FAC === 'jeong' && pre.ok) mrJgAdd(1);
+  const jgBurst = FAC === 'jeong' ? mrJgBurst() : 0;
+  // 🩸 혈교: 무공마다 체력 3%를 태워 혈기를 쌓아요(안전 하한선 아래로는 안 내려가요)
+  if (FAC === 'hyeol') mrBloodSacrifice(p);
+  // 😈 천마: 피 대신 내력을 과부하 → 공격 범위 +30%
+  p.mrOver = (FAC === 'cheonma' && mrMaOverload(p)) ? 1 : 0;
+  const overR = p.mrOver ? 1.3 : 1;
+  const aimR = Math.min(520, (s.reach[e.l] || 60) * (gang ? 2 : 1) * overR * (1 + (S.range || 0)) + 40);
   const spot = (s.shape === 'rain' || s.shape === 'stomp' || s.shape === 'poison' || s.shape === 'chain');
   const tg = target(aimR);
   let ax = p.aimX || (p.face || 1), ay = p.aimY || 0;
   if (spot && tg) { ax = tg.x - p.x; ay = tg.y - p.y; }
   const LL = Math.hypot(ax, ay) || 1; ax /= LL; ay /= LL;
   if (Math.abs(ax) > 0.04) p.face = ax > 0 ? 1 : -1;
-  let dmg = e.d(s.dmg[e.l]) * (1 + 1.5 * hold) * (pre.third ? 2.5 : 1);
-  const reach = (s.reach[e.l] || 60) * (1 + 0.9 * hold) * (gang ? 2 : 1) * (1 + (S.range || 0)) * (1 + mrMastery() * 0.0012);
+  let dmg = e.d(s.dmg[e.l]) * (1 + 1.5 * hold) * (pre.third ? 2.5 : 1) * (1 + jgBurst);
+  const reach = (s.reach[e.l] || 60) * (1 + 0.9 * hold) * (gang ? 2 : 1) * overR * (1 + (S.range || 0)) * (1 + mrMastery() * 0.0012);
   const half = (s.half || 1.3) * (gang ? 1.15 : 1);
   const dmgR = Math.round(dmg);
   const col = W.col || '#dfe9ff';
@@ -20448,7 +20717,9 @@ function murimEntTick(n, dt) {
   }
 }
 
-window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel, mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
+window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+  mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
+  mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
 
 // =================== 🔮 주술사 연출·시전 (3루트 × 1~3차) ===================
@@ -24697,9 +24968,11 @@ function hurtPlayer(dmg, from) {
       return;
     }
   }
-  if (p.parry > 0) { parryCounter(from); return; }
+  if (p.parry > 0) { if (isMurim() && mrFacK() === 'jeong') mrJgAdd(1); parryCounter(from); return; }
   if (isMurim() && mrGuard(dmg, from)) return;   // 🥋 호신강기: 체력 대신 내력이 먼저 닳아요
   if (isMurim() && p.mrMuhyung > 0) dmg *= 0.75;   // ✹ 무형: 몸이 형체를 잃어 덜 다쳐요
+  if (isMurim() && mrFacK() === 'eumma' && from && from.hp != null) mrCdCut(0.25);   // 🎼 구음: 적이 덜거덕거릴수록 무공이 빨리 돌아와요
+  if (isMurim() && mrJgN() > 0) dmg *= 1 - Math.min(15, 0.03 * mrJgN());   // 正 정기: 스택당 받는 피해 −3%
   if (petFx().evade && rnd() < petFx().evade) { word(p.x, p.y - 26, '회피!', '#d8ffe8'); p.inv = 0.28; burst(p.x, p.y, 6, '#d8ffe8', 6, 40, 0.3); return; }
   { const _dg = (info().dodge || 0) + (j3J().dodge || 0) + (j4J().dodge || 0); if ((isWar() || isRogue()) && _dg && rnd() < _dg) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.25; return; } }
   if (isBow() && info().dodge && rnd() < info().dodge) { word(p.x, p.y - 26, '회피!', '#bff5dc'); p.inv = 0.25; return; }
@@ -24740,6 +25013,7 @@ function hurtPlayer(dmg, from) {
     dmg = Math.ceil((need - p.mp) / p.shieldRate); p.mp = 0; p.shield = 0; emit('toast', { msg: '마나 실드가 깨졌어요!' });
   }
   p.hp -= dmg; p.inv = 0.7; G.shake = Math.max(G.shake, 3); G.hurtT = 0.35;
+  if (isMurim()) { mrJgReset(); if (!Number.isFinite(p.hp)) p.hp = maxHP(); }   // 正 맞으면 정기가 흐트러져요 (+ NaN 방어)
   if (isGrav() && (dmg | 0) > 0) { p.tmHurt = Math.min(maxHP() * 0.6, (p.tmHurt || 0) + dmg); p.tmHurtT = 6; }   // ⏳ 시간 역행이 되돌릴 최근 피해
   txt(p.x, p.y - 22, dmg, '#ff6b6b'); sfx('hurt');
   if (from) { const dx = p.x - from.x, dy = p.y - from.y, l = Math.hypot(dx, dy) || 1; move(p, dx / l * 6, dy / l * 6); }
@@ -25082,6 +25356,11 @@ function updMon(m, dt) {
   if (m.chainT > 0) m.chainT -= dt;
   if (m.poison > 0) { m.poison -= dt; if ((m.poisTk = (m.poisTk || 0) - dt) <= 0) { m.poisTk = 0.5; hurt(m, m.poisonD || 1, { el: null, dot: 1, tick: 1, col: '#8fbf4a', src: 'plague' }); if (m.dead) return; } if (rnd() < 0.2) G.fx.push({ x: m.x + (rnd() - 0.5) * 8, y: m.y, z: 4 + rnd() * 6, vx: 0, vy: 0, vz: 14, col: rnd() < 0.5 ? '#8fbf4a' : '#c8e07a', t: 0, life: 0.5, g: 0 }); }
   if (m.weakT > 0) m.weakT -= dt;
+  // ☯ 무림인 세력 상태 — 구음 한기 · 천마 낙인 · 빙결은 시간이 지나면 풀려요
+  if (m.mrChillT > 0) { m.mrChillT -= dt; if (m.mrChillT <= 0) m.mrChill = 0; }
+  if (m.mrNailT > 0) { m.mrNailT -= dt; if (m.mrNailT <= 0) m.mrNail = 0; }
+  if (m.mrFrzT > 0) m.mrFrzT -= dt;
+  if (m.mrHyeol > 0) m.mrHyeol -= dt;
   if (m.mark > 0) m.mark -= dt;
   if (m.markCd > 0) m.markCd -= dt;
   if (m.callingCard > 0) m.callingCard -= dt;
@@ -25107,7 +25386,7 @@ function updMon(m, dt) {
   if (m.air > 0) m.air -= dt;
   if (m.stun > 0) { m.stun -= dt; m.kx *= Math.pow(0.002, dt); m.ky *= Math.pow(0.002, dt); move(m, m.kx * dt, m.ky * dt, m.ai === 'ghost'); return; }
   const rooted = m.root > 0; if (rooted) m.root -= dt;
-  const sm = m.slow > 0 ? 0.5 : 1;
+  const sm = (m.slow > 0 ? 0.5 : 1) * (m.mrChill > 0 ? 0.65 : 1);   // 🎼 구음 한기: 이속 −35%
   let tgx = p.x, tgy = p.y, tmin = null;
   if (G.decoy && !G.decoy.done && !m.boss && Math.hypot(G.decoy.x - m.x, G.decoy.y - m.y) < 150) {
     tgx = G.decoy.x; tgy = G.decoy.y; m.aggro = 1;
@@ -25240,7 +25519,7 @@ function updMon(m, dt) {
   if (m.ccd <= 0 && !(m.ai === 'king' && m.st === 2) && !m.noTouch) {
     if (tmin && d < m.r + 6) { m.ccd = 0.8; hurtMinion(tmin, m.dmg, m); }   // 소환수가 대신 맞아요
     else if (!p.dead && d < m.r + p.r + 1) {
-      const hp0 = p.hp; hurtPlayer(m.wb ? wbDm(m, 1.0) : m.dmg, m); m.ccd = 0.8;
+      const hp0 = p.hp; if (m.mrChill > 0) m.ccd = 1.08; if (isMurim() && mrFacK() === 'eumma') mrCdCut(0.2);   // 한기 걸린 적이 덮비면 무공이 빨리 돌아와요 hurtPlayer(m.wb ? wbDm(m, 1.0) : m.dmg, m); m.ccd = 0.8;
       const ls = D.MON[m.k].ls;   // 흡혈: 준 피해만큼 스스로 낫는다
       if (ls && !m.dead && p.hp < hp0) { const h = Math.max(1, Math.round((hp0 - p.hp) * ls)); m.hp = Math.min(m.mhp, m.hp + h); txt(m.x, m.y - 18, '+' + h, '#ff6a7a'); burst(m.x, m.y - 6, 6, '#c8283f', 6, 40, 0.45); }
     }
@@ -25458,7 +25737,8 @@ function sumTick(dt) {
       if ((p.dustT -= dt) <= 0 && Math.hypot(p.x - ox, p.y - oy) > 0.2) { p.dustT = 0.24; G.fx.push({ x: p.x - p.aimX * 3 + (rnd() - 0.5) * 3, y: p.y + 1, z: 0, vx: -p.aimX * 6, vy: -1, vz: 6, col: town ? '#e3d3b0' : '#7a7090', t: 0, life: 0.38, g: 0, sz: 2, dust: 1 }); }
     }
     // 도박사의 칩(=마나 그릇)은 저절로 차지 않아요 — 레이즈·전투·스킬로만 모여요
-    const reg = isGam() ? 0 : (town ? 30 : (isMurim() ? regen() * 0.5 : regen()));
+    // 🥋 무림인의 내력은 아주 느리게만 저절로 차요 — 빠르게 채우려면 가부좌 운기조식(坐)
+    const reg = isGam() ? 0 : (isMurim() ? mrRegenRate() : (town ? 30 : regen()));
     p.mp = Math.min(maxMP(), p.mp + reg * dt);
     if (town) p.hp = Math.min(maxHP(), p.hp + 20 * dt);
     if (p.inv > 0) p.inv -= dt; if (p.castT > 0) p.castT -= dt;
@@ -63352,7 +63632,7 @@ function openMenu() {
   $('#panel').innerHTML = `<div class="pn menu"><div class="ph"><b>☰ 내 정보</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>
   ${saveBadgeHTML()}
   <div class="me"><img src="${face(s.char, s.color, s.gender, GM.lookOf(s))}" alt=""><div>${GM.acc().title ? `<i class="ttl">🎖️ ${D.TITLES[GM.acc().title]}</i>` : ''}<b>${esc(s.name)}</b><span>${esc(ci.n)} · ${s.cls === 'pri' ? `<b style="display:inline;font-size:inherit;color:${s.god && D.GODS[s.god] ? D.GODS[s.god].c : '#fff2a8'}">${s.god && D.GODS[s.god] ? D.GODS[s.god].ic + ' ' : '🙏 '}${GM.pTitle()}${GM.doctE() ? ' · ' + GM.doctE().n : ''}</b>${s.god ? '' : ` <span class="muted">(레벨 ${D.JOB_LVL}에 신을 모셔요)</span>`}` : GM.job4() ? `<b style="display:inline;font-size:inherit;color:${D.JOB4[GM.job4()].c}">${D.JOB4[GM.job4()].ic} ${D.JOB4[GM.job4()].n}</b>` : GM.job() ? `<b style="display:inline;font-size:inherit;color:${GM.job().c}">${GM.job().ic} ${GM.job().n}</b>` : `${D.CLASSES[s.cls || 'mage'].start} <span class="muted">(레벨 ${D.JOB_LVL}에 전직)</span>`}</span><small>★ ${esc(ci.perk)}</small>${GM.job() ? `<small>★ ${GM.job().perk}</small>` : ''}</div></div>
-  <div class="kv"><div><span>${mrRealmNameOf(s) ? '경지(무공 수준)' : '레벨'}</span><b class="gold">${mrRealmNameOf(s) ? `${mrRealmNameOf(s)} <small>(내공 ${Math.round((((s.murim || {}).ng) || 0) * 100) / 100}년)</small>` : `${s.lvl} <small>(${Math.floor(s.exp)}/${need})</small>`}</b></div><div><span>${isPri() ? '신성력' : '마나 그릇'}</span><b class="mp">${s.vl}레벨 · 최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}</b></div><div><span>${isPri() ? '던전 신성력 회복' : '던전 마나 회복'}</span><b>초당 ${GM.regen().toFixed(2)}</b></div>
+  <div class="kv"><div><span>${mrRealmNameOf(s) ? '경지(무공 수준)' : '레벨'}</span><b class="gold">${mrRealmNameOf(s) ? `${mrRealmNameOf(s)} <small>(내공 ${Math.round((((s.murim || {}).ng) || 0) * 100) / 100}년)</small>` : `${s.lvl} <small>(${Math.floor(s.exp)}/${need})</small>`}</b></div><div><span>${isPri() ? '신성력' : '마나 그릇'}</span><b class="mp">${s.vl}레벨 · 최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}</b></div><div><span>${mrRealmNameOf(s) ? '평소 내력 회복' : isPri() ? '던전 신성력 회복' : '던전 마나 회복'}</span><b>초당 ${(s.cls === 'murim' ? (window.__mrm ? window.__mrm.mrRegenRate() : 0) : GM.regen()).toFixed(2)}</b></div>
   <div><span>${isPri() ? '다음 신성력 성장' : '다음 그릇 성장'}</span><b>${s.cls === 'war' || s.cls === 'pri' || s.cls === 'rogue' ? '기술' : s.cls === 'bow' ? '사격' : '마법'} ${s.vlUses}/${D.USES_PER_VL} · 사냥 ${s.vlKills}/${GM.kpv()}</b></div>
   <div><span>5레벨 보너스</span><b>최대 마나 +${D.LVL5_MP * GM.lvl5()} · 회복 +${Math.round(D.LVL5_REGEN * 100 * GM.lvl5())}% <small>(다음 ${(GM.lvl5() + 1) * 5}레벨)</small></b></div>
   <div><span>골드 · 물약</span><b class="gold">🪙 ${s.gold} <small>· 체력 ${s.pots.hp} · ${IT.POT[IT.pot2()].n.replace(' 물약', '')} ${s.pots[IT.pot2()] || 0}</small></b></div>
@@ -63898,6 +64178,8 @@ function refreshSkillHud() {
 }
 function updHUD() {
   if (typeof updMurHud === 'function') updMurHud();
+  // 🥋 무림인: 창이 열려 갱신이 멈춘 동안에도 체력·내력이 깨지지 않게 매 프레임 보정
+  if (G.save && G.save.cls === 'murim' && window.__mrm && window.__mrm.mrSafe) { try { window.__mrm.mrSafe(); } catch (e) {} }
   document.body.classList.toggle('murim', !!(G.save && G.save.cls === 'murim'));
   if ((mdT -= 1) <= 0) { mdT = 60; const n = GM.achReady() + (GM.dailyState().can ? 1 : 0), md = $('#menuDot'); md.textContent = n || ''; md.hidden = !n; }
   const p = G.p, s = G.save, mhp = GM.maxHP(), mmp = GM.maxMP();
@@ -64579,18 +64861,24 @@ function mrBarHTML(v, mx, col, label) {
   return `<div class="mrprog"><i style="width:${pct}%;background:${col}"></i><span>${label}</span></div>`;
 }
 // ---------- 무림인 창 ----------
-function openMurim() { if (!isMurimUI()) return; if (panel === 'murim') { closeMurimPanel(); return; } panel = 'murim'; sel = 'murim'; $('#panel').hidden = false; try { MRM().mrTrainEnd(); } catch (e) {} renderMurim(); pause(); AU.sfx('ui'); }
+function openMurim() { if (!isMurimUI()) return; if (panel === 'murim') { closeMurimPanel(); return; } panel = 'murim'; sel = 'murim'; $('#panel').hidden = false; renderMurim(); pause(); AU.sfx('ui'); }
 // 무림인 창 닫기 — 수련 타이머(rAF)를 멈추고 패널을 비워요
-function closeMurimPanel() { try { if (typeof mrRaf !== 'undefined' && mrRaf) { cancelAnimationFrame(mrRaf); mrRaf = null; } } catch (e) {} closePanel(); }
+function closeMurimPanel() { try { if (typeof mrRaf !== 'undefined' && mrRaf) { cancelAnimationFrame(mrRaf); mrRaf = null; } } catch (e) {} try { if (G.mrTrain) MRM().mrTrainEnd(); } catch (e) {} closePanel(); }
 globalThis.__closeMurimPanel = closeMurimPanel;
 function closeMurim() { closeMurimPanel(); }
 function murimTop() {
   const M = MRM(), m = M.mrS(), R = D.MURIM_REALM[M.mrRealm()], S = M.mrSect(), W = D.MURIM_WEAPONS[m.w];
+  const F = (MRM().mrFac ? MRM().mrFac() : null), FS = (MRM().mrFacState ? MRM().mrFacState() : null);
+  const facHtml = F ? `<div class="mrFac" style="--c:${F.col}">
+      <div class="fc"><b>${F.ic} ${F.n}</b><span>${F.fight}</span><em>${FS ? FS.txt : ''}</em></div>
+      <p>${F.fd}</p>
+      <div class="fc tr"><b>⌛ ${F.train}</b><span>${F.td}</span></div>
+    </div>` : '';
   return `<div class="mrhead">
     <div class="mrb1"><b>${R.n}</b><small>${R.yr}년</small></div>
     <div class="mrb2"><span>내공 <b>${(Math.round((m.ng || 0) * 100) / 100)}년</b></span><span>내력 <b>${Math.round(GM.maxMP())}</b></span><span>외공 <b>${M.mrCore ? '' : ''}${(m.ext.str | 0) + (m.ext.vit | 0) + (m.ext.agi | 0) + (m.ext.end | 0)}</b></span></div>
     <div class="mrb3">${S ? `${S.ic} ${S.n} · <b>${S.gem}</b>` : '심법 없음'} ${W ? `· ${W.n} 숙련 ${M.mrMastery()}` : ''}</div>
-  </div>`;
+  </div>` + facHtml;
 }
 function renderMurim() {
   const M = MRM(), m = M.mrS(), R = D.MURIM_REALM[M.mrRealm()], S = M.mrSect();
@@ -64599,7 +64887,7 @@ function renderMurim() {
   // ── 내공 심법(문파) ──
   h += `<div class="lab2">내공 심법 <small>· 문파마다 심법·무기·성향이 달라요</small></div>`;
   if (!S) h += `<div class="note" style="color:#ffd166">먼저 <b>내공 심법</b>을 골라요. 심법을 고르고 그 문파의 <b>무공 셋</b>을 익히면 슬롯이 채워지고, 그때부터 <b>경지</b>가 오릅니다.</div>`;
-  for (const al of ['정파', '사파', '마교']) {
+  for (const al of ['정파', '사파', '혈교', '마교']) {
     h += `<div class="mral">${al}</div><div class="mrsects">`;
     for (const k in D.MURIM_SECTS) {
       const s2 = D.MURIM_SECTS[k]; if (s2.al !== al) continue;
@@ -64667,7 +64955,7 @@ function renderMurim() {
     h += `<div class="lab2">수련 <small>· 마을·수련장에서만</small></div><div class="mrtrain">`;
     if (G.mrTrain) {
       const T = G.mrTrain;
-      h += `<div class="mrbar"><div class="gold" id="mrGold" style="left:${(T.gold - 0.06) * 100}%;width:12%"></div><div class="mark" id="mrMark" style="left:${T.bar * 100}%"></div></div>
+      h += `<div class="mrbar"><div class="gold" id="mrGold" style="left:${(T.gold - (T.gw || 0.055)) * 100}%;width:${(T.gw || 0.055) * 200}%"></div><div class="mark" id="mrMark" style="left:${T.bar * 100}%"></div></div>
         <div class="mrtrow"><span>${T.round}/3 · 적중 ${T.hit}</span><button class="btn pri" data-mur="traintap">지금!</button><button class="btn sm" data-mur="trainend">그만</button></div>`;
     } else h += `<button class="btn" data-mur="train">🧘 단전 호흡 수련 (타이밍)</button>`;
     const medOn = G.p && G.p.mrMed;
@@ -64782,7 +65070,24 @@ function updMurHud() {
   const set = (k, cls) => { const b = el.querySelector('[data-mhk="' + k + '"]'); if (!b) return; b.classList.toggle('on', !!m[k]); b.classList.toggle('lock', R < cls); b.textContent = k === 'ki' ? (m.ki && R >= 1 ? '氣' : '氣') : k === 'hos' ? '護' : k === 'gang' ? '罡' : '坐'; };
   set('ki', 1); set('hos', 2); set('gang', 3);
   const med = el.querySelector('[data-mhk="med"]'); if (med) med.classList.toggle('on', !!(G.p && G.p.mrMed));
-  const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.width = c.toFixed(0) + '%'; chg.parentElement.classList.toggle('show', c > 2); }
+  const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.height = c.toFixed(0) + '%'; chg.style.width = '100%'; chg.parentElement.classList.toggle('show', c > 2); }
+  // ☯ 세력 게이지 — 정기 스택 · 혈기 % · 천마 낙인 · 구음 한기
+  const fe = el.querySelector('#mrFac');
+  if (fe) {
+    const st = (MRM().mrFacState ? MRM().mrFacState() : null);
+    const JGMAX = MRM().MR_JG_MAX || 5;
+    if (!st) { fe.hidden = true; }
+    else {
+      fe.hidden = false;
+      const ic = fe.querySelector('.fic'), fv = fe.querySelector('.fv'), bar = fe.querySelector('.fbar'), dot = fe.querySelector('.fdot');
+      if (ic) { ic.textContent = st.ic; ic.style.color = st.col; }
+      const showBar = st.k === 'hyeol', showDot = st.k === 'jeong';
+      if (bar) { bar.style.display = showBar ? 'block' : 'none'; const bi = bar.querySelector('b'); if (bi) bi.style.width = Math.max(0, Math.min(100, st.v)) + '%'; }
+      if (dot) { dot.style.display = showDot ? 'inline-flex' : 'none'; if (showDot) { let s = ''; for (let i = 0; i < JGMAX; i++) s += (i < st.v ? '<b>●</b>' : '○'); dot.innerHTML = s; } }
+      if (fv) { fv.textContent = showBar ? (st.v + '%') : showDot ? (st.v + '/' + JGMAX) : String(st.v); fv.style.color = st.col; }
+      fe.title = st.tip || '';
+    }
+  }
 }
 (function murHudBind() {
   const el = document.getElementById('murHud'); if (!el) return;
