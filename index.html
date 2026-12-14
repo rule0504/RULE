@@ -20036,21 +20036,21 @@ function mrTrainStart() {
   if (!town) return { ok: 0, why: '단전 호흡은 마을·수련장에서만 할 수 있어요 — 마을로 돌아와 다시 눌러 주세요' };
   if (!mrS().sect) return { ok: 0, why: '먼저 내공 심법을 골라 주세요' };
   if (!mrS().picked) return { ok: 0, why: '무공을 먼저 골라야 경지 수련이 열려요' };
-  const goldW = 0.055 * (mrFacK() === 'jeong' ? 1.2 : 1);   // 正 정진: 금빛 성공 구간 +20%
-  G.mrTrain = { bar: 0, dir: 1, round: 0, hit: 0, gold: 0.34 + rnd() * 0.1, gw: goldW, speed: 0.85 + mrRealm() * 0.12, t: 0 };
+  const goldW = 0.075 * (mrFacK() === 'jeong' ? 1.2 : 1);   // 正 정진: 금빛 성공 구간 +20%
+  G.mrTrain = { bar: 0, dir: 1, round: 0, hit: 0, gold: 0.34 + rnd() * 0.1, gw: goldW, speed: 0.72 + mrRealm() * 0.1, t: 0 };
   return { ok: 1 };
 }
 function mrTrainTap() {
   const T = G.mrTrain; if (!T) return { ok: 0 };
   T.round++;
   const ix = T.bar, gold = T.gold, d = Math.abs(ix - gold);
-  const gw = T.gw || 0.055, FAC = mrFacK();
+  const gw = T.gw || 0.075, FAC = mrFacK();
   let q = 0;
-  if (d < gw) q = 2; else if (d < 0.13 + (gw - 0.055)) q = 1;
+  if (d < gw) q = 2; else if (d < 0.17 + (gw - 0.075)) q = 1;
   if (q === 2) { T.hit++; txt(G.p.x, G.p.y - 40, '단전 적중!', '#ffd166'); }
   else if (q === 1) txt(G.p.x, G.p.y - 40, '좋아요', '#9fe6ff');
   else word(G.p.x, G.p.y - 40, '어긋났어요', '#8a849e');
-  T.gold = 0.24 + rnd() * 0.42; T.speed = 0.85 + mrRealm() * 0.12 + rnd() * 0.12; T.bar = 0; T.dir = 1;
+  T.gold = 0.24 + rnd() * 0.42; T.speed = 0.72 + mrRealm() * 0.1 + rnd() * 0.1; T.bar = 0; T.dir = 1;
   const m = mrS();
   if (q) {
     if (m.sect && m.picked) m.breath = (m.breath | 0) + q;   // 수련 성공 = 시련 카운트
@@ -64955,7 +64955,7 @@ function renderMurim() {
     h += `<div class="lab2">수련 <small>· 마을·수련장에서만</small></div><div class="mrtrain">`;
     if (G.mrTrain) {
       const T = G.mrTrain;
-      h += `<div class="mrbar"><div class="gold" id="mrGold" style="left:${(T.gold - (T.gw || 0.055)) * 100}%;width:${(T.gw || 0.055) * 200}%"></div><div class="mark" id="mrMark" style="left:${T.bar * 100}%"></div></div>
+      h += `<div class="mrbar"><div class="gold" id="mrGold" style="left:${(T.gold - (T.gw || 0.075)) * 100}%;width:${(T.gw || 0.075) * 200}%"></div><div class="mark" id="mrMark" style="left:${T.bar * 100}%"></div></div>
         <div class="mrtrow"><span>${T.round}/3 · 적중 ${T.hit}</span><button class="btn pri" data-mur="traintap">지금!</button><button class="btn sm" data-mur="trainend">그만</button></div>`;
     } else h += `<button class="btn" data-mur="train">🧘 단전 호흡 수련 (타이밍)</button>`;
     const medOn = G.p && G.p.mrMed;
