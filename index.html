@@ -309,13 +309,13 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 .bar.mp.full{animation:mfull .9s}
 @keyframes mfull{0%,60%{box-shadow:0 0 0 2px #bfeaff,0 0 12px #7fd0ff}100%{box-shadow:none}}
 /* 🥋 무림인 HUD 토글 */
-#murHud{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(300px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;align-items:flex-end;pointer-events:none;z-index:9}
+#murHud{position:absolute;left:calc(8px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px;align-items:flex-start;pointer-events:none;z-index:9}
 #murHud[hidden]{display:none}
-#murHud .mrrow{display:flex;flex-direction:row;gap:5px;align-items:center;pointer-events:none}
+#murHud .mrrow{display:flex;flex-direction:column;gap:5px;align-items:flex-start;pointer-events:none}
 #murHud .mrrow > *{pointer-events:auto}
 #murHud .mrrow > .mrchgw{pointer-events:none}
 /* 세력 게이지 — 정기 스택 · 혈기 % · 천마 낙인 · 구음 한기 */
-#mrFac{display:flex;align-items:center;gap:5px;max-width:150px;padding:2px 7px 2px 5px;border:2px solid #0d0a14;border-radius:8px;background:rgba(14,18,24,.86);box-shadow:inset 0 0 0 1px #46586a;pointer-events:none!important}
+#mrFac{display:flex;align-items:center;gap:5px;max-width:132px;padding:2px 7px 2px 5px;border:2px solid #0d0a14;border-radius:8px;background:rgba(14,18,24,.86);box-shadow:inset 0 0 0 1px #46586a;pointer-events:none!important}
 #mrFac[hidden]{display:none}
 #mrFac .fic{font-size:12px;font-weight:700;line-height:1;color:#cfe0f0;text-shadow:0 1px 0 #000}
 #mrFac .fv{font-size:11px;font-weight:700;line-height:1;color:#fff2b0;white-space:nowrap}
@@ -327,10 +327,10 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 #murHud .mrb:active{transform:scale(.94)}
 #murHud .mrb.on{color:#fff2b0;box-shadow:inset 0 0 0 1px #ffd166,0 0 12px rgba(255,209,102,.6);background:radial-gradient(circle at 40% 32%,#5a4a22,#2a2010)}
 #murHud .mrb.lock{opacity:.38}
-#murHud .mrchgw{width:5px;height:30px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:hidden;display:flex;align-items:flex-end}
+#murHud .mrchgw{width:30px;height:5px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:hidden}
 #murHud .mrchgw.show{opacity:1}
-#murHud .mrchgw i{display:block;width:100%;height:0;background:linear-gradient(0deg,#7fe0d0,#ffd166,#fff2b0);transition:height .08s linear}
-@media (max-height:640px){#murHud{bottom:calc(262px + env(safe-area-inset-bottom))}#murHud .mrb{width:30px;height:30px;font-size:14px}#mrFac{max-width:120px;padding:1px 5px}}
+#murHud .mrchgw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe0d0,#ffd166,#fff2b0);transition:width .08s linear}
+@media (max-height:640px){#murHud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(168px + env(safe-area-inset-left));transform:none;flex-direction:row;align-items:center;gap:4px}#murHud .mrrow{flex-direction:row;align-items:center;gap:4px}#murHud .mrchgw{display:none}#murHud .mrb{width:30px;height:30px;font-size:14px}#mrFac{max-width:110px;padding:1px 5px}}
 body.murim #pots{display:none!important}
 /* 무림인 창 */
 .murim .mrhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 9px;margin:0 0 8px;border:2px solid #0d0a14;border-radius:8px;background:linear-gradient(180deg,rgba(30,40,52,.85),rgba(16,22,30,.9));box-shadow:inset 0 0 0 1px #4a5a6a}
@@ -65070,7 +65070,7 @@ function updMurHud() {
   const set = (k, cls) => { const b = el.querySelector('[data-mhk="' + k + '"]'); if (!b) return; b.classList.toggle('on', !!m[k]); b.classList.toggle('lock', R < cls); b.textContent = k === 'ki' ? (m.ki && R >= 1 ? '氣' : '氣') : k === 'hos' ? '護' : k === 'gang' ? '罡' : '坐'; };
   set('ki', 1); set('hos', 2); set('gang', 3);
   const med = el.querySelector('[data-mhk="med"]'); if (med) med.classList.toggle('on', !!(G.p && G.p.mrMed));
-  const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.height = c.toFixed(0) + '%'; chg.style.width = '100%'; chg.parentElement.classList.toggle('show', c > 2); }
+  const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.width = c.toFixed(0) + '%'; chg.style.height = '100%'; chg.parentElement.classList.toggle('show', c > 2); }
   // ☯ 세력 게이지 — 정기 스택 · 혈기 % · 천마 낙인 · 구음 한기
   const fe = el.querySelector('#mrFac');
   if (fe) {
