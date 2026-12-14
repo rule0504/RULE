@@ -1196,6 +1196,37 @@ function mons() {
 
 // ---------- 스킬 아이콘(16×16) ----------
 function iconBase(bg) { const p = new Px(16, 16); return p; }
+// 🥊 펀쳐 전용 아이콘 도우미 — 기운을 두른 주먹 실루엣(마디 4개·가로 주름·엄지·손목띠)
+function muIcPal(tier) {
+  if (tier === 'mint') return { s: '#7ef0c4', h: '#ecfff8', sh: '#2b9a78', d: '#0d4232', band: '#0b3a2b', bandHi: '#4fd3a8' };
+  if (tier === 'gold') return { s: '#f9c04a', h: '#fff5cf', sh: '#b87413', d: '#5e3a06', band: '#462804', bandHi: '#e8a733' };
+  if (tier === 'green') return { s: '#2ee08a', h: '#e8fff4', sh: '#0f9a5c', d: '#05492d', band: '#03301e', bandHi: '#4ddb95' };
+  return { s: '#eff1f8', h: '#ffffff', sh: '#9aa0b4', d: '#2b2a38', band: '#17161f', bandHi: '#c8ccda' };
+}
+function muIcFist(p, P, ox, oy) {
+  ox = ox || 0; oy = oy || 0;
+  const R = (x, y, w, h, c) => p.rect(x + ox, y + oy, w, h, c);
+  const S = (x, y, c) => p.set(x + ox, y + oy, c);
+  // 손등 + 마디 띠
+  p.disc(8.5 + ox, 7.5 + oy, 4.6, P.s);
+  R(3, 7, 11, 4, P.s);
+  R(4, 3, 9, 2, P.s);
+  R(4, 3, 9, 1, P.h);
+  for (const x of [6, 8, 10]) R(x, 3, 1, 2, P.sh);       // 마디 사이 골
+  R(4, 4, 9, 1, P.s);
+  // 가로 주름(접힌 손가락)
+  R(5, 6, 7, 1, P.sh); R(5, 8, 7, 1, P.sh);
+  R(9, 6, 3, 1, P.h); S(6, 6, P.h);
+  // 엄지
+  p.ell(4.4 + ox, 10.2 + oy, 2.0, 1.5, P.sh);
+  S(3.4, 9.6, P.h);
+  // 아래 그늘
+  R(5, 11, 7, 1, P.d);
+  // 손목띠
+  R(5, 12, 7, 2, P.band); R(5, 12, 7, 1, P.bandHi);
+  p.outline(OUT);
+}
+
 const ICONS = {
   // ── 🔮 룬술사: 날카로운 고대 룬문자(벡터 획) ──
   runeF(p) { p.line(8, 1, 3, 8, '#ff8a2a'); p.line(8, 1, 13, 8, '#ffb347'); p.line(3, 8, 8, 4, '#ffd166'); p.line(13, 8, 8, 4, '#ffffff'); p.line(8, 4, 8, 14, '#ff6a2a'); p.set(8, 15, '#ffe0b0'); p.set(2, 9, '#ffd166'); p.set(14, 9, '#ffd166'); p.outline(OUT); },
@@ -2280,6 +2311,111 @@ const ICONS = {
   yosudan(p) { p.disc(8, 9, 4, '#7fe0b0'); p.disc(8, 8, 2.4, '#d8fff0'); p.set(7, 4, '#ffffff'); for (let a = 0; a < 6.283; a += 0.7) p.set(8 + Math.cos(a) * 5.6, 9 + Math.sin(a) * 5.6, '#3f8a6a'); p.outline(OUT); },
   yeongsudan(p) { p.disc(8, 9, 4.6, '#ffb347'); p.disc(8, 8, 3, '#fff2b0'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.45) p.set(8 + Math.cos(a) * 6, 9 + Math.sin(a) * 6, a < 3 ? '#ffd166' : '#ff8a2a'); p.outline(OUT); },
   godaedan(p) { p.disc(8, 9, 5, '#8f5ad8'); p.disc(8, 8, 3.2, '#c9a8ff'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.4) p.set(8 + Math.cos(a) * 6.4, 9 + Math.sin(a) * 6.4, a < 3 ? '#e6d6ff' : '#5a338f'); p.outline(OUT); },
+
+  // ── 🥊 무투가/펀쳐 전용 아이콘 (1차 민트 / 2차 황금·심홍 / 3차 초록 / 4차 흑백) ──
+
+  // 1. 주먹 — 민트 기운, 앞쪽 압축 공기
+  muIcFistIcon(p) {
+    const P = muIcPal('mint');
+    for (const [r, c] of [[2.2, '#0d4232'], [1.2, '#7ef0c4']]) for (let a = -0.9; a < 0.9; a += 0.2) p.set(14.4 + Math.cos(a) * r * 0.5, 8 + Math.sin(a) * r * 1.6, c);
+    p.set(15, 5, '#ecfff8'); p.set(15, 11, '#ecfff8'); p.set(14, 3, '#7ef0c4');
+    muIcFist(p, P);
+  },
+
+  // 2. 연격 — 금빛 주먹 + 연타 궤적(위·아래)
+  muIcCombo(p) {
+    const P = muIcPal('gold');
+    for (const [y, x0, x1, c] of [[1, 6, 13, '#fff5cf'], [14, 3, 11, '#b87413']]) { p.line(x0, y, x1, y, c); p.set(x1 + 1, y, '#d0202e'); }
+    p.line(12, 3, 15, 3, '#ffd166'); p.set(15, 4, '#d0202e');
+    p.set(14, 2, '#d0202e'); p.set(15, 0, '#ff7272');
+    muIcFist(p, P);
+  },
+
+  // 3. 카운터 — 황금 방어 + 되돌려 꽂는 심홍 화살
+  muIcCounter(p) {
+    const P = muIcPal('gold');
+    for (const x of [14, 15]) { p.set(x, 6, '#b87413'); p.set(x, 7, '#fff5cf'); p.set(x, 8, '#b87413'); }
+    p.line(6, 1, 14, 1, '#d0202e'); p.set(5, 0, '#d0202e'); p.set(4, 1, '#d0202e'); p.set(5, 2, '#ff7272');
+    p.set(15, 2, '#ff7272'); p.set(13, 0, '#ff9a9a');
+    muIcFist(p, P);
+    p.line(3, 14, 6, 12, '#d0202e'); p.set(2, 15, '#ff7272');
+  },
+
+  // 4. 일격 — 기를 모아 꽂는 한 방
+  muIcOne(p) {
+    const P = muIcPal('gold');
+    for (const [dx, dy] of [[1, 0], [1, 1], [1, -1]]) p.line(14, 8 + dy * 2, 15, 8 + dy * 3, dy === 0 ? '#ffffff' : '#d0202e');
+    p.set(14, 8, '#ffd166'); p.set(15, 5, '#ff7272'); p.set(15, 11, '#ff7272'); p.set(13, 1, '#ff7272');
+    muIcFist(p, P);
+    p.set(1, 12, '#b87413'); p.set(0, 13, '#5e3a06');
+  },
+
+  // 5. 지멸권 — 초록 어퍼컷 + 지면 균열
+  muIcJimyeol(p) {
+    const P = muIcPal('green');
+    muIcFist(p, P);
+    for (let a = -2.5; a < -0.5; a += 0.1) { p.set(14 + Math.cos(a) * 3.0, 5 + Math.sin(a) * 3.0, '#e8fff4'); p.set(14.6 + Math.cos(a) * 3.0, 5 + Math.sin(a) * 3.0, '#2ee08a'); }
+    p.set(15, 3, '#ffffff'); p.set(12, 1, '#2ee08a');
+    p.line(1, 14, 5, 12, '#2ee08a'); p.line(10, 12, 14, 14, '#2ee08a');
+    p.set(1, 15, '#e8fff4'); p.set(14, 15, '#e8fff4'); p.set(8, 15, '#0f9a5c'); p.set(6, 14, '#0f9a5c'); p.set(10, 14, '#0f9a5c');
+  },
+
+  // 6. 극복 — 부서진 고리에서 일어서는 초록 주먹
+  muIcOvercome(p) {
+    const P = muIcPal('green');
+    for (let a = 0.4; a < 2.75; a += 0.12) if (!(a > 1.45 && a < 1.7)) p.set(8 + Math.cos(a) * 5.6, 15 + Math.sin(a) * 1.6, '#0f9a5c');
+    p.set(1, 0, '#e8fff4'); p.set(0, 1, '#2ee08a'); p.set(2, 1, '#2ee08a'); p.set(1, 2, '#0f9a5c');
+    p.set(13, 0, '#2ee08a'); p.set(14, 1, '#0f9a5c');
+    muIcFist(p, P);
+  },
+
+  // 7. 꺾이지 않는 투지 — 타오르는 초록 기운
+  muIcUnyield(p) {
+    const P = muIcPal('green');
+    muIcFist(p, P);
+    for (const [x, h, c] of [[4, 3, '#2ee08a'], [6, 4, '#4ddb95'], [8, 5, '#e8fff4'], [10, 4, '#4ddb95'], [12, 3, '#2ee08a']]) {
+      p.line(x, 2, x, 2 - h, c);
+      p.set(x - 1, 2, '#0f9a5c'); p.set(x + 1, 2, '#0f9a5c');
+      p.set(x, 1 - h, '#ffffff');
+    }
+  },
+
+  // 8. 연일단격 — 초록 난타 + 절정 관통 파동
+  muIcYeonil(p) {
+    const P = muIcPal('green');
+    muIcFist(p, P);
+    for (const y of [5, 8, 11]) p.line(14, y, 15, y, y === 8 ? '#ffffff' : '#2ee08a');
+    p.set(13, 4, '#0f9a5c'); p.set(13, 12, '#0f9a5c');
+    for (const y of [1, 14]) { p.line(2, y, 9, y, '#0f9a5c'); p.set(10, y, '#2ee08a'); }
+  },
+
+  // 9. 궁극의 영역 — 모든 피해를 흘리는 흑백 영역
+  muIcDomain(p) {
+    p.disc(8, 8, 6.8, '#07060d');
+    for (let a = 0; a < 6.283; a += 0.07) p.set(8 + Math.cos(a) * 6.8, 8 + Math.sin(a) * 6.8, a < 3.14 ? '#ffffff' : '#c8ccda');
+    for (let y = 2; y < 14; y++) for (let x = 2; x < 14; x++) {
+      const d = Math.hypot(x - 8, y - 8);
+      if (d < 4.3) p.set(x, y, (x - 8) + (y - 8) < -0.5 ? '#ffffff' : '#07060d');
+      else if (d < 5.3) p.set(x, y, '#242331');
+    }
+    p.set(7, 6, '#07060d'); p.set(6, 7, '#07060d'); p.set(9, 10, '#ffffff'); p.set(10, 9, '#ffffff');
+    p.set(1, 2, '#7c7e90'); p.set(14, 2, '#5a5c6e'); p.set(0, 10, '#3a3948'); p.set(13, 14, '#3a3948');
+  },
+
+  // 10. 사멸증화권 — 흑백 한 점 응축 + 갈라지는 공간
+  muIcSamyeol(p) {
+    const P = muIcPal('mono');
+    muIcFist(p, P);
+    // 흑백 응축핵(오른쪽)
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const d = Math.hypot(x - 14, y - 6);
+      if (d < 2.6) p.set(x, y, (x - 14) + (y - 6) < 0 ? '#ffffff' : '#07060d');
+      else if (d < 3.2 && d >= 2.6) p.set(x, y, '#5a5c6e');
+    }
+    p.set(0, 0, '#ffffff'); p.set(1, 1, '#8f95aa');
+    p.line(0, 15, 5, 13, '#ffffff'); p.line(10, 13, 15, 15, '#8f95aa');
+  },
+
 };
 let iconS = null;
 function icons() { if (iconS) return iconS; iconS = {}; for (const k in ICONS) { const p = new Px(16, 16); ICONS[k](p); iconS[k] = p.canvas(); } return iconS; }
@@ -10406,52 +10542,52 @@ for (const k in MU_JOBS) { JOBS[k] = MU_JOBS[k]; ALL_JOBS.push(k); }
 for (const k in MU_J2) JOB2[k] = MU_J2[k];
 for (const k in MU_J3) JOB3[k] = MU_J3[k];
 for (const k in MU_J4) { JOB4[k] = MU_J4[k]; JOB4_ORDER.push(k); }
-SKILLS.mufist = { n: '주먹', el: '격투', ic: 'fist', col: 49, row: 0, war: 1, mu: 1, max: 5, req: null, vl: 1,
+SKILLS.mufist = { n: '주먹', el: '격투', ic: 'muIcFistIcon', col: 49, row: 0, war: 1, mu: 1, max: 5, req: null, vl: 1,
   cost: [0, 0, 0, 0, 0], cd: [0.42, 0.41, 0.40, 0.39, 0.38], dmg: [12, 14, 16, 18, 21], reach: [46, 46, 46, 46, 46],
   d: '맨주먹(또는 발·손톱)으로 정면을 때려요. 갈래마다 궤적이 달라요 — 견습은 압축 공기포, 펀쳐는 고압 공기포, 킥커는 초승달 검광, 야성은 사선 손톱.',
   st: (l, e) => { const m = SKILLS.mufist; return [`피해 ${e.d(m.dmg[l])}`, `사거리 ${m.reach[l]}`, '마나를 쓰지 않아요']; } };
-SKILLS.mucombo = { n: '연격', el: '격투', ic: 'rapid', col: 50, row: 2, war: 1, mu: 1, job2: 'puncher', max: 5, req: null, vl: 2,
+SKILLS.mucombo = { n: '연격', el: '격투', ic: 'muIcCombo', col: 50, row: 2, war: 1, mu: 1, job2: 'puncher', max: 5, req: null, vl: 2,
   cost: [10, 11, 12, 13, 15], cd: [4.2, 4.0, 3.8, 3.6, 3.4], dmg: [9, 11, 13, 16, 19], cnt: [17, 17, 17, 17, 17], dur: [2, 2, 2, 2, 2],
   reach: [34, 35, 36, 38, 40], pierce: [1.55, 1.55, 1.55, 1.55, 1.55],
   d: '2초 동안 17번 몰아치는 초고속 난타. 맞을 때마다 주먹이 적을 뚫고 등 뒤로 충격파가 뻗어요. (펀쳐 전용)',
   st: (l, e) => { const s = SKILLS.mucombo; return [`${s.cnt[l]}연타 × ${e.d(s.dmg[l])}`, '타격마다 관통 충격파', `사거리 ${s.reach[l]}`]; } };
-SKILLS.mucounter = { n: '카운터', el: '격투', ic: 'parry', col: 50, row: 2, war: 1, mu: 1, job2: 'puncher', max: 5, req: null, vl: 2,
+SKILLS.mucounter = { n: '카운터', el: '격투', ic: 'muIcCounter', col: 50, row: 2, war: 1, mu: 1, job2: 'puncher', max: 5, req: null, vl: 2,
   cost: [12, 13, 14, 15, 17], cd: [7.0, 6.6, 6.2, 5.8, 5.4], win: [0.62, 0.68, 0.74, 0.80, 0.88], mul: [2, 2, 2, 2, 2],
   d: '잠깐 자세를 낮춰 상대의 공격을 흘려 피해요. 그 공격은 통째로 빗나가고, 그 피해의 두 배를 확정으로 되돌려 꽂아요. (펀쳐 전용)',
   st: (l, e) => { const s = SKILLS.mucounter; return [`피하기 ${s.win[l]}초`, `되돌리기 ×${s.mul[l]}`, '확정(방어·회피 무시)']; } };
-SKILLS.muone = { n: '일격', el: '격투', ic: 'smash', col: 50, row: 2, war: 1, mu: 1, job2: 'puncher', max: 5, req: null, vl: 3,
+SKILLS.muone = { n: '일격', el: '격투', ic: 'muIcOne', col: 50, row: 2, war: 1, mu: 1, job2: 'puncher', max: 5, req: null, vl: 3,
   cost: [24, 26, 28, 30, 33], cd: [9.5, 9.0, 8.5, 8.0, 7.5], charge: [0.90, 0.95, 1.00, 1.06, 1.12],
   dmg: [58, 72, 90, 112, 140], reach: [65, 68, 72, 77, 83], splash: [40, 43, 46, 50, 54],
   kb: [110, 118, 126, 136, 148], stun: [0.8, 0.85, 0.9, 0.95, 1.0],
   d: '한 박자 길게 기를 모은 뒤, 모은 기를 단 한 방에 전방으로 꽂아요. 맞은 적은 크게 밀려나고 주변 적도 함께 휩쓸려요. (펀쳐 전용)',
   st: (l, e) => { const s = SKILLS.muone; return [`기 모으기 ${s.charge[l]}초`, `한 방 ${e.d(s.dmg[l])}`, `주변 ${s.splash[l]}px 휩쓸기`]; } };
-SKILLS.mujimyeol = { n: '지멸권', el: '격투', ic: 'earthrend', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: null, vl: 3,
+SKILLS.mujimyeol = { n: '지멸권', el: '격투', ic: 'muIcJimyeol', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: null, vl: 3,
   cost: [30, 33, 36, 40, 45], cd: [12.0, 11.5, 11.0, 10.5, 10.0], dmg: [98, 120, 148, 182, 224], upMul: [0.34, 0.34, 0.34, 0.34, 0.34],
   rad: [36, 40, 44, 48, 52], kb: [42, 46, 50, 56, 62], stun: [0.9, 0.95, 1.0, 1.05, 1.15], air: [0.7, 0.7, 0.7, 0.7, 0.7],
   reach: [30, 31, 32, 33, 35],
   d: '적에게 파고들어 어퍼컷으로 띄운 뒤, 공중에서 주먹으로 땅에 내려찍어 지면을 부숴요. 찍힌 적은 크게 경직되고 주변 적도 충격파에 휩쓸려요. (극경 전용)',
   st: (l, e) => { const s = SKILLS.mujimyeol; return [`어퍼컷 ${e.d(Math.round(s.dmg[l] * s.upMul[l]))}`, `내려찍기 ${e.d(s.dmg[l])}`, `충격파 ${s.rad[l]}px`]; } };
-SKILLS.muovercome = { n: '극복', el: '격투', ic: 'rebirth', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: null, vl: 3, passive: 1,
+SKILLS.muovercome = { n: '극복', el: '격투', ic: 'muIcOvercome', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: null, vl: 3, passive: 1,
   heal: [0.5, 0.5, 0.5, 0.5, 0.5], invuln: [1.8, 1.8, 1.8, 1.8, 1.8],
   d: '늘 켜져 있어요. 쓰러지는 순간 한 번만 다시 일어나 최대 체력의 50%를 회복하고 잠깐 무적이 돼요. 일어나면 「꺾이지 않는 투지」를 쓸 수 있어요.',
   st: (l) => { const s = SKILLS.muovercome; return [`체력 ${Math.round(s.heal[l] * 100)}% 회복`, '한 번 부활', `무적 ${s.invuln[l]}초`]; } };
-SKILLS.muunyield = { n: '꺾이지 않는 투지', el: '격투', ic: 'bloodgiant', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: ['muovercome', 1], vl: 3,
+SKILLS.muunyield = { n: '꺾이지 않는 투지', el: '격투', ic: 'muIcUnyield', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: ['muovercome', 1], vl: 3,
   cost: [40, 44, 48, 54, 60], cd: [26, 25, 24, 23, 22], charge: [0.95, 1.00, 1.05, 1.10, 1.15],
   dmg: [280, 340, 410, 490, 585], reach: [80, 86, 92, 99, 107], sweep: [125, 133, 141, 151, 162], line: [19, 20, 22, 23, 26],
   kb: [240, 250, 262, 274, 290], stun: [1.3, 1.35, 1.4, 1.45, 1.5],
   d: '「극복」으로 한 번 죽었다 일어난 자만 쓸 수 있어요. 사방의 기운을 끌어모아 단 한 방에 전장을 휩쓸어요. (극경 전용)',
   st: (l, e) => { const s = SKILLS.muunyield; return [`기 모으기 ${s.charge[l]}초`, `한 방 ${e.d(s.dmg[l])}`, `휩쓸기 ${s.sweep[l]}px`, '「극복」 발동 후 사용 가능']; } };
-SKILLS.muyeonil = { n: '연일단격', el: '격투', ic: 'ashura8', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: ['muunyield', 1], vl: 4,
+SKILLS.muyeonil = { n: '연일단격', el: '격투', ic: 'muIcYeonil', col: 51, row: 3, war: 1, mu: 1, job3: 'extreme', max: 5, req: ['muunyield', 1], vl: 4,
   cost: [38, 41, 45, 49, 54], cd: [14.0, 13.5, 13.0, 12.5, 12.0], dmg: [12, 14, 17, 21, 25], climax: [92, 112, 138, 168, 205],
   cnt: [26, 26, 26, 26, 26], dur: [2.45, 2.45, 2.45, 2.45, 2.45], reach: [58, 61, 64, 68, 72],
   kb: [38, 42, 46, 52, 58], stun: [0.10, 0.11, 0.12, 0.13, 0.14], kbEnd: [38, 42, 46, 52, 58], stunEnd: [1.0, 1.05, 1.1, 1.2, 1.3],
   d: '초고속으로 26번 몰아치며, 타격마다 적을 뚫고 등 뒤 멀리까지 초록 충격파가 뿜어져 나와요. 마지막 한 방이 절정이 되어 전장을 꿰뚫는 거대한 관통 파동포가 터져요. (극경 전용)',
   st: (l, e) => { const s = SKILLS.muyeonil; return [`${s.cnt[l]}연타 × ${e.d(s.dmg[l])}`, `절정 관통 ${e.d(s.climax[l])}`, `사거리 ${s.reach[l]}px`]; } };
-SKILLS.mudomain = { n: '궁극의 영역', el: '격투', ic: 'sfield', col: 52, row: 4, war: 1, mu: 1, job4: 'ultimate', max: 5, req: null, vl: 4,
+SKILLS.mudomain = { n: '궁극의 영역', el: '격투', ic: 'muIcDomain', col: 52, row: 4, war: 1, mu: 1, job4: 'ultimate', max: 5, req: null, vl: 4,
   cost: [36, 40, 44, 49, 55], cd: [26.0, 25.0, 24.0, 23.0, 22.0], dur: [3, 3, 3, 3, 3], rad: [22, 22, 22, 22, 22],
   d: '발밑에 작은 흑백 영역을 열어 3초 동안 모든 공격을 흘려보내요. 영역은 내가 움직이는 대로 따라오고, 그동안 받는 피해는 0이에요. (궁극의 경지 전용)',
   st: (l) => { const s = SKILLS.mudomain; return [`지속 ${s.dur[l]}초`, '모든 피해 흘림(피해 0)', `영역 ${s.rad[l]}px 추종`]; } };
-SKILLS.musamyeol = { n: '사멸증화권', el: '격투', ic: 'earthrend', col: 52, row: 6, war: 1, mu: 1, job4: 'ultimate', max: 5, req: ['mudomain', 1], vl: 4,
+SKILLS.musamyeol = { n: '사멸증화권', el: '격투', ic: 'muIcSamyeol', col: 52, row: 6, war: 1, mu: 1, job4: 'ultimate', max: 5, req: ['mudomain', 1], vl: 4,
   cost: [55, 60, 66, 73, 82], cd: [32.0, 31.0, 30.0, 29.0, 28.0], dmg: [560, 690, 850, 1050, 1300],
   rad: [48, 51, 54, 58, 62], kb: [300, 310, 320, 330, 340], stun: [1.5, 1.6, 1.7, 1.8, 1.9], reach: [71, 74, 78, 81, 85],
   d: '온몸의 기를 흑백 한 점에 응축해, 어떤 기술보다 강렬한 일격을 날려요. 주먹이 닿는 순간 공간이 갈라지고 지면이 대균열로 부서져요. (궁극의 경지 전용)',
