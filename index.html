@@ -10172,8 +10172,8 @@ const MU_J2 = {
     perk: '손톱 계열 · 평타가 사선 손톱(사거리 43) · 레벨 50에 비스트' }
 };
 const MU_J3 = {
-  extreme: { n: '극경', ic: '🌿', c: '#2bff9e', from: 'puncher', who: '펀쳐', spell: 'mujimyeol', war: 1, mu: 1,
-    d: '극복의 경지에 선 펀쳐. 초록 기운이 온몸을 감싸고, 죽음 앞에서도 한 번은 다시 일어나요.',
+  extreme: { n: '극경(극복의 경지)', ic: '🌿', c: '#2bff9e', from: 'puncher', who: '펀쳐', spell: 'mujimyeol', war: 1, mu: 1,
+    d: '펀쳐의 2차 전직 — 극복의 경지. 초록 기운이 온몸을 감싸고, 죽음 앞에서도 한 번은 다시 일어나요.',
     perk: '지멸권·꺾이지 않는 투지·연일단격 · 패시브 극복(한 번 부활, 체력 50%) · 초록빛 기운' },
   speeder: { n: '스피더', ic: '💨', c: '#8fe0ff', from: 'kicker', who: '킥커', spell: 'mufist', war: 1, mu: 1,
     d: '발끝이 바람이 된 킥커. 발차기 궤적이 남기 전에 다음 발이 나가요.',
@@ -10183,8 +10183,8 @@ const MU_J3 = {
     perk: '손톱 흉터 · 평타가 사선 손톱(사거리 43)' }
 };
 const MU_J4 = {
-  ultimate: { n: '극경', ic: '⚫', col: 52, c: '#e8eaf2', cls: 'mu', from: 'extreme', who: '극경(극복의 경지)', w: 'fist', robe: '',
-    d: '궁극의 경지. 모든 힘의 색을 합쳐 흑백이 된 무투가 — 순백의 일격과 칠흑의 영역으로 전장을 지워요.',
+  ultimate: { n: '극경(궁극의 경지)', ic: '⚫', col: 52, c: '#e8eaf2', cls: 'mu', from: 'extreme', who: '극경(극복의 경지)', w: 'fist', robe: '',
+    d: '극경의 3차 전직 — 궁극의 경지. 모든 힘의 색을 합쳐 흑백이 된 무투가, 순백의 일격과 칠흑의 영역으로 전장을 지워요.',
     perk: '격투 피해 +30% · 재사용 −10% · 궁극의 영역(모든 피해 흘림) · 사멸증화권',
     elem: { 격투: 0.3 }, cdAll: 0.1 }
 };
@@ -59370,7 +59370,7 @@ function renderJobs() {
   let h = `<div class="ph"><img class="npc" src="${tFace()}" alt=""><b>🎓 ${change ? '전문 바꾸기' : '전직'}</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += `<div class="note">${change ? `다른 계열로 바꾸면 <b>마법을 처음 배운 상태로 되돌리고</b>(상급·최종 마법은 잊고, 나머지는 1레벨로) 찍었던 스킬 포인트를 <b>모두 돌려받아요</b>. 숙련도는 그대로예요. 비용 <b class="gold">🪙 ${cost}</b> (가진 골드 ${s.gold})` : '한 계열을 골라 전문 마법사가 되어요. 그 계열의 <b>상급 마법(3·4단)</b>을 배울 수 있고, 계열 힘을 받아요. 1·2단 마법은 누구나 계속 쓸 수 있어요.'}</div>`;
   if (!change && !s.b5) h += `<div class="note" style="color:#ffb0a0">⚔️ 전직하려면 먼저 <b>지하 5층 보스</b>를 쓰러뜨려 실력을 증명해야 해요. 그다음 스승의 <b>시련의 방</b>에서 1:1로 겨뤄요.</div>`;
-  if (isMu()) h += `<div class="note" style="color:#9dffd2">🥊 <b>1차 전직은 견습 하나예요.</b> 견습이 되면 <b>연격·카운터·일격</b>이 열리고, 레벨 <b>${D.JOB2_LVL}(2차 전직)</b>에서 <b>👊 펀쳐 · 🦵 킥커 · 🐾 야성</b> 세 갈래로 나뉘어요. 레벨 ${D.JOB3_LVL}에는 <b>극경(극복의 경지)·스피더·비스트</b>, 4차에는 <b>극경(궁극의 경지)</b>로 이어져요.</div>`;
+  if (isMu()) h += `<div class="note" style="color:#9dffd2">🥊 <b>계보: 🥊 견습(Lv ${D.JOB_LVL}) → 👊 펀쳐(Lv ${D.JOB2_LVL}) → 🌿 극경(극복의 경지)(Lv ${D.JOB3_LVL}) → ⚫ 극경(궁극의 경지)(Lv ${JOB4_LVL})</b> · 킥커는 💨 스피더, 야성은 🐺 비스트로 이어져요.<br><span class="muted">1차 견습에서 <b>연격·카운터·일격</b>, 2차 극경(극복의 경지)에서 <b>지멸권·극복·꺾이지 않는 투지·연일단격</b>, 3차 극경(궁극의 경지)에서 <b>궁극의 영역·사멸증화권</b>이 열려요.</span></div>`;
   if (isGrav()) h += `<div class="note" style="color:#c8b8ff">🌌 <b>1차 전직은 세 길이에요.</b> <b>🌌 그래비터</b>는 지금처럼 무중력·중력장·질량 붕괴를 열고 레벨 ${D.JOB2_LVL}에 <b>🕳️ 블랙홀 · 🌀 시공간 · 🪐 천체</b> 세 갈래로 나뉘어요. <b>🌑 섀도우 매터</b>는 암흑물질로 방어를 갉고 침식하며 <b>🌊 다크 웨이브 → 🕳️ 보이드 이터 → 🦇 어비스 엠퍼러</b>로, <b>⏳ 타임 밴더</b>는 적의 시간을 멈추고 되감으며 <b>🕰️ 크로노 로드 → ♾️ 패러 독스 → ⌛ 이터니티</b>로 올라가요. 고른 길은 골드로 바꿀 수 있어요.</div>`;
   h += `<div class="jobs">${(isMu() ? D.MU_ORDER : isGrav() ? ['gravimancer', 'shadowmatter', 'timebender'] : isMag() ? ['magician'] : isDream() ? ['dreamer'] : isRun() ? D.RUN_ORDER : isGam() ? D.GAM_ORDER : isWar() ? D.WJOB_ORDER : isBow() ? D.BOW_ORDER : isRogue() ? D.ROGUE_ORDER : isSum() ? D.SUM_ORDER : isEng() ? D.ENG_ORDER : isSha() ? D.SHA_ORDER : D.JOB_ORDER).map(j => { const J = D.JOBS[j], sk = D.SKILL_ORDER.filter(id => D.isAdv(id) && D.jobOfSkill(id) === j); return `<button class="job${jobSel === j ? ' sel' : ''}${cur === j ? ' cur' : ''}" data-job="${j}" style="--jc:${J.c}"><span class="ji">${J.ic}</span><div><b>${J.n}${cur === j ? ' (지금)' : ''}</b><p>${J.d}</p><span class="jp">★ ${J.perk}</span><div class="js">${sk.map(id => `<img src="${icon(id)}" alt="${SK[id].n}" title="${SK[id].n}">`).join('')}<small class="muted" style="align-self:center">${sk.map(id => SK[id].n).join(' · ')}</small></div></div></button>`; }).join('')}</div>`;
   const ok = jobSel && jobSel !== cur && (!change || s.gold >= cost) && (change || !!s.b5);
