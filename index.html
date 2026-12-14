@@ -27086,8 +27086,10 @@ function drawFrame(G, dt) {
     else if (z.k === 'slow') ell(z.x, z.y, z.rad, z.rad * 0.58, `rgba(150,104,225,${a * 0.5})`, `rgba(214,196,255,${a * 1.2})`);
     else if (z.k === 'ice') ell(z.x, z.y, z.rad, z.rad * 0.62, `rgba(70,160,225,${a * 1.1})`, `rgba(180,235,255,${a * 2.1})`);
     else if (z.k === 'dm') ell(z.x, z.y, z.rad, z.rad * 0.7, `rgba(50,12,80,${a * 1.7})`, `rgba(176,106,255,${a * 2.3})`);
+    if (z.k === 'dm') gravZoneMark(z, t, a, 'dm');
     else if (z.k === 'hex') ell(z.x, z.y, z.rad, z.rad * 0.58, `rgba(40,90,150,${a * 1.4})`, `rgba(159,216,255,${a * 2.5})`);
     else if (z.k === 'tm') ell(z.x, z.y, z.rad, z.rad * 0.6, `rgba(140,100,20,${a * 1.4})`, `rgba(255,233,168,${a * 2.3})`);
+    if (z.k === 'tm') gravZoneMark(z, t, a, 'tm');
     else ell(z.x, z.y, z.rad, z.rad * 0.72, `rgba(255,120,40,${a})`, `rgba(255,190,90,${a * 1.8})`); }
   for (const n of G.ents) drawEntGround(n, t);
   for (const h of G.hz) drawHz(h, t);
@@ -40132,6 +40134,1466 @@ function gravTheme(X, Y, R, t, fade, cid) {
 }
 // ---------- 🌌 그래비터 연출(그리기) — V7 EXTREME ----------
 // 3중 성운 가스 + 미세 별빛 + 계열별 배경 오라 위에, 24스킬마다 다른 고유 조형을 V7 디테일로 그려요.
+// ================= 🌌 그래비터 V9 SINGULAR EXTREME — 디테일 도구 =================
+// V7 EXTREME 위에 한 겹 더 얹는 층이에요: 4·8각 성광 · 궤도 입자 · 룬 각인 · 날개 깃 · 톱니 시계판 · 균열 · 잔상.
+// 규칙: 모든 도구는 ctx.save()/ctx.restore()로 감싸 알파·합성·선설정을 밖으로 흘리지 않아요(모바일 프레임 보호).
+function gv9Flare(X, Y, r, al, col, opt) {           // 겉광 → 몸통 → 백색 코어 + 긴/짧은 광선
+  if (!(al > 0) || !(r > 0)) return;
+  opt = opt || {};
+  const n = opt.n || 6, rot = opt.rot || 0, long = opt.long == null ? 1 : opt.long;
+  ctx.save(); gravAdd(true);
+  FXQ.glow(X, Y, r * 3.1, col, al * 0.1);
+  FXQ.glow(X, Y, r * 1.35, FXQ.lt(col, 0.28), al * 0.26);
+  FXQ.glow(X, Y, r * 0.62, '#ffffff', al * 0.3);
+  for (let i = 0; i < n; i++) {
+    const th = rot + i * 6.283 / n, L = r * (i % 2 ? 1.4 : 2.7) * long;
+    ctx.globalAlpha = al * (i % 2 ? 0.3 : 0.55);
+    ctx.strokeStyle = i % 2 ? FXQ.lt(col, 0.65) : '#ffffff'; ctx.lineWidth = i % 2 ? 0.7 : 1.3;
+    ctx.beginPath(); ctx.moveTo(X - Math.cos(th) * L * 0.1, Y - Math.sin(th) * L * 0.1); ctx.lineTo(X + Math.cos(th) * L, Y + Math.sin(th) * L); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = al; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(X, Y, Math.max(0.7, r * 0.2), 0, 6.283); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function gv9Orbit(X, Y, rx, ry, rot, t, al, col, n, opt) {   // 궤도 입자 — 뒤쪽은 옅고 앞쪽은 꼬리를 달고 돌아요
+  if (!(al > 0) || !(n > 0)) return;
+  opt = opt || {};
+  const spd = opt.spd == null ? 1.4 : opt.spd, dir = opt.dir || 1, sz = Math.max(1, opt.sz || 1.5), tail = opt.tail == null ? 1 : opt.tail;
+  ctx.save(); gravAdd(true);
+  for (let i = 0; i < n; i++) {
+    const a2 = rot + i * 6.283 / n + t * spd * dir;
+    const px = X + Math.cos(a2) * rx, py = Y + Math.sin(a2) * ry;
+    const a3 = al * (Math.sin(a2) < 0 ? 0.34 : 1);
+    if (tail) FXQ.spark(px, py, a2 + Math.PI * 0.5 * dir, 4 + sz * 3.4, sz * 0.9, i % 3 ? col : '#ffffff', a3 * 0.7);
+    ctx.globalAlpha = a3; ctx.fillStyle = i % 3 ? '#ffffff' : FXQ.lt(col, 0.7);
+    ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Sigil(X, Y, R, t, al, col, opt) {         // 룬 마법진 — 이중 링 + 24눈금 + 룬 각인 + 4방위 별
+  if (!(al > 0) || !(R > 0)) return;
+  opt = opt || {};
+  const flat = opt.flat == null ? 0.44 : opt.flat, spin = opt.spin == null ? 0.4 : opt.spin;
+  ctx.save();
+  FXQ.ring(X, Y, R, R * flat, col, opt.w || 1.3, al * 0.8);
+  FXQ.ring(X, Y, R * 0.87, R * flat * 0.87, FXQ.lt(col, 0.55), 0.9, al * 0.5);
+  FXQ.ring(X, Y, R * 1.13, R * flat * 1.13, col, 0.8, al * 0.26);
+  FXQ.ticks(X, Y, R * 0.91, R * flat * 0.91, opt.ticks || 24, t * spin * 0.3, Math.max(1.6, R * 0.05), FXQ.lt(col, 0.4), al * 0.5, 0.9);
+  FXQ.runes(X, Y, R * 0.98, R * flat * 0.98, opt.runes || 10, -t * spin * 0.5, 3, FXQ.lt(col, 0.62), al * 0.55);
+  for (let i = 0; i < 4; i++) {
+    const a2 = i * 1.5708 + t * spin;
+    FXQ.star(X + Math.cos(a2) * R, Y + Math.sin(a2) * R * flat, Math.max(3, R * 0.1), { a: al * 0.65, c1: '#ffffff', c2: col, n: 4, rot: a2 });
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Feather(X, Y, ang, sz, al, col) {          // 깃털 — 깃대 + 깃가지 + 백색 결
+  if (!(al > 0) || !(sz > 0)) return;
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(ang);
+  ctx.globalAlpha = al * 0.55; ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(sz * 0.5, -sz * 0.34, sz, -sz * 0.02);
+  ctx.quadraticCurveTo(sz * 0.48, sz * 0.3, 0, 0); ctx.fill();
+  ctx.globalAlpha = al * 0.9; ctx.strokeStyle = FXQ.lt(col, 0.72); ctx.lineWidth = 0.7;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sz * 0.98, -sz * 0.02); ctx.stroke();
+  for (let i = 1; i <= 3; i++) {
+    const f = i / 4, bx = sz * f;
+    ctx.globalAlpha = al * 0.5 * (1 - f * 0.25);
+    ctx.beginPath(); ctx.moveTo(bx, -sz * 0.02); ctx.lineTo(bx + sz * 0.1, -sz * 0.24 * (1 - f)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx, -sz * 0.02); ctx.lineTo(bx + sz * 0.1, sz * 0.2 * (1 - f)); ctx.stroke();
+  }
+  ctx.globalAlpha = al * 0.85; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -sz * 0.05, sz * 0.42, Math.max(0.8, sz * 0.05));
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Clock(X, Y, r, rot, al, col, opt) {        // 시계판 — 12/60눈금 + 두 바늘 + 유리 반사
+  if (!(al > 0) || !(r > 0)) return;
+  opt = opt || {};
+  const flat = opt.flat == null ? 1 : opt.flat, ha = opt.hour == null ? Math.PI * 0.42 : opt.hour, ma = opt.min == null ? Math.PI * 1.7 : opt.min;
+  ctx.save();
+  ctx.globalAlpha = al * 0.26; ctx.fillStyle = opt.face || '#1a1206';
+  ctx.beginPath(); ctx.ellipse(X, Y, r, r * flat, 0, 0, 6.283); ctx.fill();
+  FXQ.ring(X, Y, r, r * flat, col, Math.max(1, r * 0.1), al * 0.9);
+  FXQ.ring(X, Y, r * 0.88, r * flat * 0.88, FXQ.lt(col, 0.55), 0.8, al * 0.45);
+  FXQ.ticks(X, Y, r * 0.97, r * flat * 0.97, 12, rot, Math.max(1.6, r * 0.13), '#fff6d0', al * 0.85, Math.max(0.7, r * 0.06));
+  FXQ.ticks(X, Y, r * 0.84, r * flat * 0.84, 60, rot, Math.max(0.7, r * 0.04), col, al * 0.28, 0.55);
+  for (let i = 0; i < 2; i++) {
+    const l = i ? 0.52 : 0.34, aa = i ? ma : ha;
+    ctx.globalAlpha = al * 0.95; ctx.strokeStyle = i ? '#ffe9a8' : '#ffffff'; ctx.lineWidth = i ? 1.3 : 1.9;
+    ctx.beginPath(); ctx.moveTo(X - Math.cos(aa) * r * 0.14, Y - Math.sin(aa) * r * 0.14 * flat);
+    ctx.lineTo(X + Math.cos(aa) * r * l, Y + Math.sin(aa) * r * l * flat); ctx.stroke();
+  }
+  ctx.globalAlpha = al; ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(X, Y, Math.max(1, r * 0.11), 0, 6.283); ctx.fill();
+  ctx.globalAlpha = al * 0.26; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.7, r * 0.06);
+  ctx.beginPath(); ctx.ellipse(X, Y, r * 0.76, r * flat * 0.76, 0, Math.PI * 1.1, Math.PI * 1.42); ctx.stroke();
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Shock(X, Y, rx, ry, al, col, opt) {        // 다중 충격파 — 바깥 옅은 고리 → 굵은 띠 → 백색 심
+  if (!(al > 0) || !(rx > 0)) return;
+  opt = opt || {};
+  ctx.save();
+  FXQ.ripple(X, Y, 0, rx, col, al * 0.8, ry / rx, opt.c2 || '#ffffff');
+  FXQ.ring(X, Y, rx * 1.16, ry * 1.16, FXQ.lt(col, 0.5), 0.9, al * 0.34);
+  FXQ.ring(X, Y, rx * 1.34, ry * 1.34, col, 0.7, al * 0.2);
+  if (opt.ticks) FXQ.ticks(X, Y, rx * 1.02, ry * 1.02, opt.ticks, opt.rot || 0, Math.max(2, rx * 0.09), '#ffffff', al * 0.5, 1);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Shards(X, Y, R, seed, n, t, al, c1, c2, opt) {   // 유리 파편 다발 — 회전·낙하·반짝임
+  if (!(al > 0) || !(n > 0)) return;
+  opt = opt || {};
+  const spin = opt.spin == null ? 1 : opt.spin, rise = opt.rise == null ? 1 : opt.rise;
+  for (let i = 0; i < n; i++) {
+    const a2 = FXQ.hs(i, seed) * 6.283 + t * 0.3 * spin;
+    const rr = R * (0.28 + FXQ.hs(i + 5, seed) * 0.78);
+    const px = X + Math.cos(a2) * rr, py = Y + Math.sin(a2) * rr * 0.55 - (opt.lift || 0) - Math.abs(Math.sin(t * 2 + i)) * R * 0.1 * rise;
+    const sz = R * (0.05 + FXQ.hs(i + 9, seed) * 0.07);
+    FXQ.shard(px, py, a2 + t * (0.4 + (i % 3) * 0.3) * spin, sz * 2.2, sz * 1.1, i % 2 ? c1 : c2, al * (0.55 + FXQ.hs(i, 3) * 0.4));
+    if (i % 3 === 0) FXQ.spark(px, py, a2 + Math.PI * 0.5, sz * 2.4, 0.6, '#ffffff', al * 0.5);
+  }
+}
+function gv9Motes(X, Y, R, t, al, col, n, opt) {       // 잔불 먼지 — 위로 흐르며 반짝이는 입자(꼬리 포함)
+  if (!(al > 0) || !(n > 0)) return;
+  opt = opt || {};
+  const flat = opt.flat == null ? 0.55 : opt.flat, up = opt.up == null ? 1 : opt.up, spd = opt.spd == null ? 0.5 : opt.spd;
+  ctx.save(); gravAdd(true);
+  for (let i = 0; i < n; i++) {
+    const seed = FXQ.hs(i, opt.seed || 7);
+    const a2 = seed * 6.283 + t * (0.2 + seed * 0.3);
+    const p2 = (t * spd * (0.6 + seed * 0.8) + seed) % 1;
+    const rr = R * (0.25 + FXQ.hs(i + 3, opt.seed || 7) * 0.85) * (1 - p2 * 0.25);
+    const px = X + Math.cos(a2) * rr, py = Y + Math.sin(a2) * rr * flat - p2 * R * 0.9 * up;
+    const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 3 + i * 1.7));
+    const sz = Math.max(1, R * (0.014 + seed * 0.022));
+    ctx.globalAlpha = al * tw * (1 - p2 * 0.65);
+    ctx.fillStyle = i % 3 ? (i % 2 ? col : FXQ.lt(col, 0.55)) : '#ffffff';
+    ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+    if (i % 4 === 0) FXQ.spark(px, py, Math.PI * 1.5 + Math.sin(i) * 0.4, sz * 3.4, sz * 0.7, i % 8 ? col : '#ffffff', al * tw * (1 - p2) * 0.5);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Arms(X, Y, r0, r1, arms, turns, rot, t, al, col, opt) {   // 나선 팔 — 뒤로 갈수록 가늘어지는 리본
+  if (!(al > 0) || !(arms > 0)) return;
+  opt = opt || {};
+  const flat = opt.flat == null ? 0.62 : opt.flat, spin = opt.spin == null ? 1 : opt.spin, w = opt.w || 3;
+  for (let a0 = 0; a0 < arms; a0++) {
+    const base = rot + a0 * 6.283 / arms, pts = [];
+    for (let j = 0; j <= 14; j++) {
+      const f = j / 14, th = base + f * turns * 6.283 + t * spin, r = r0 + (r1 - r0) * f;
+      pts.push([X + Math.cos(th) * r, Y + Math.sin(th) * r * flat]);
+    }
+    FXQ.band(pts, f => w * (1 - f * 0.82) + 0.4, [[2.0, FXQ.dk(col, 0.3), al * 0.12], [1.1, col, al * 0.4], [0.4, FXQ.lt(col, 0.6), al * 0.55], [0.16, '#ffffff', al * 0.45]]);
+  }
+}
+function gv9Constellation(X, Y, R, seed, t, al, col, n, opt) {   // 별자리 — 별들을 잇는 가는 선 + 반짝임
+  if (!(al > 0) || !(n > 1)) return;
+  opt = opt || {};
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a2 = FXQ.hs(i, seed) * 6.283 + t * 0.05, rr = R * (0.35 + FXQ.hs(i + 4, seed) * 0.75);
+    pts.push([X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.52]);
+  }
+  ctx.save(); gravAdd(true);
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[i], p1 = pts[(i + 1) % n];
+    ctx.globalAlpha = al * 0.22; ctx.strokeStyle = col; ctx.lineWidth = 0.7;
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+  }
+  for (let i = 0; i < n; i++) {
+    const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 2.2 + i * 2.1));
+    ctx.globalAlpha = al * tw; ctx.fillStyle = i % 3 ? '#ffffff' : FXQ.lt(col, 0.6);
+    ctx.fillRect(pts[i][0] - 1, pts[i][1] - 1, 2, 2);
+    if (i % 3 === 0) FXQ.star(pts[i][0], pts[i][1], Math.max(3, R * 0.07), { a: al * tw * 0.8, c1: '#ffffff', c2: col, n: 4, rot: t + i });
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Chevrons(X, Y, R, t, al, col, n, dir) {    // 앞으로 흐르는 화살촉(가속 잔상)
+  if (!(al > 0)) return;
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const p2 = ((t * 0.9 + i / n) % 1);
+    const px = X + (p2 - 0.5) * R * 2 * (dir || 1), py = Y - Math.sin(p2 * Math.PI) * R * 0.24;
+    ctx.globalAlpha = al * (0.85 - p2 * 0.6); ctx.strokeStyle = i % 2 ? col : '#ffffff'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(px - 4 * (dir || 1), py - 4); ctx.lineTo(px, py); ctx.lineTo(px - 4 * (dir || 1), py + 4); ctx.stroke();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9Plates(X, Y, R, seed, n, t, al, col, opt) {   // 부서지는 판 — 균열 조각이 벌어지며 흩어져요
+  if (!(al > 0) || !(n > 0)) return;
+  opt = opt || {};
+  const spr = opt.spread == null ? 0.4 : opt.spread;
+  for (let i = 0; i < n; i++) {
+    const a2 = i * 6.283 / n + FXQ.hs(i, seed) * 0.5;
+    const rr = R * (0.3 + FXQ.hs(i + 2, seed) * 0.55) * (1 + spr * (opt.k || 0));
+    const px = X + Math.cos(a2) * rr, py = Y + Math.sin(a2) * rr * 0.52 - (opt.lift || 0);
+    const sz = R * (0.1 + FXQ.hs(i + 6, seed) * 0.08);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a2 + t * 0.4);
+    ctx.globalAlpha = al * 0.7; ctx.fillStyle = i % 2 ? col : FXQ.lt(col, 0.25);
+    ctx.beginPath(); ctx.moveTo(-sz, -sz * 0.7); ctx.lineTo(sz * 0.8, -sz * 0.9); ctx.lineTo(sz, sz * 0.6); ctx.lineTo(-sz * 0.6, sz * 0.8); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = al * 0.85; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function gv9Rays(X, Y, R, n, rot, t, al, col, opt) {   // 방사 빔 — 길이가 다른 광선 다발
+  if (!(al > 0) || !(n > 0)) return;
+  opt = opt || {};
+  const flat = opt.flat == null ? 0.62 : opt.flat, len = opt.len == null ? 1 : opt.len;
+  ctx.save(); gravAdd(true);
+  for (let i = 0; i < n; i++) {
+    const a2 = rot + i * 6.283 / n, L = R * len * (0.55 + Math.abs(Math.sin(t * 1.6 + i * 1.3)) * 0.75);
+    ctx.globalAlpha = al * (i % 2 ? 0.3 : 0.55);
+    ctx.strokeStyle = i % 2 ? FXQ.lt(col, 0.5) : '#ffffff'; ctx.lineWidth = i % 2 ? 0.8 : 1.5;
+    ctx.beginPath(); ctx.moveTo(X + Math.cos(a2) * R * 0.12, Y + Math.sin(a2) * R * 0.12 * flat);
+    ctx.lineTo(X + Math.cos(a2) * L, Y + Math.sin(a2) * L * flat); ctx.stroke();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+function gv9VignetteDark(X, Y, R, al) {               // 스킬 뒤 어둠(공허) — 밝은 배경과 분리해 실루엣을 살려요
+  if (!(al > 0)) return;
+  const g = ctx.createRadialGradient(X, Y, R * 0.1, X, Y, R);
+  g.addColorStop(0, 'rgba(8,4,16,.55)'); g.addColorStop(0.55, 'rgba(10,5,20,.3)'); g.addColorStop(1, 'rgba(6,3,12,0)');
+  ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(X, Y, R, R * 0.72, 0, 0, 6.283); ctx.fill(); ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+// ================= 🌑 암흑 8스킬 V9 — 4단계마다 실루엣이 바뀌는 최고 밀도 연출 =================
+// 공통: k(0~1)로 4단계(시전·전개·절정·여파), fade로 수명 페이드. 기존 gravDraw 몸통 위에 얹혀요.
+
+// ① 암흑 입자 — 손끝 응축 → 부채 펼침 → 8발 폭점 → 잔불
+function gv9Smpart(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const hx = X + Math.cos(ang) * R * 0.34, hy = Y - 10 + Math.sin(ang) * R * 0.34 * 0.72;
+  const c1 = '#8a4ad8', c2 = '#c88aff', c3 = '#e8d6ff';
+  gv9VignetteDark(X + Math.cos(ang) * R * 0.6, Y - 8, R * 1.75, fade * 0.85);
+  if (ph === 1) {                                    // 응축: 손끝에 검보랏빛 구체 + 안으로 빨려드는 가닥
+    gv9Sigil(hx, hy, R * 0.55, t, fade * 0.75, c2, { spins: 1, runes: 6, flat: 0.5, ticks: 16 });
+    for (let i = 0; i < 10; i++) {
+      const a2 = i * 0.628 + t * 1.4, d0 = R * (0.7 + (i % 3) * 0.2), d1 = R * 0.14;
+      FXQ.band([[hx + Math.cos(a2) * d0, hy + Math.sin(a2) * d0 * 0.6], [hx + Math.cos(a2 + 0.25) * (d0 * 0.6 + d1 * 0.4), hy + Math.sin(a2 + 0.25) * (d0 * 0.6 + d1 * 0.4) * 0.6], [hx + Math.cos(a2) * d1, hy + Math.sin(a2) * d1 * 0.6]],
+        f => 1.4 * (1 - f * 0.8), [[1.6, c1, fade * 0.14], [0.7, c2, fade * 0.45], [0.2, '#ffffff', fade * 0.6]]);
+    }
+    gv9Flare(hx, hy, R * 0.22, fade * 0.9, c2, { n: 4, rot: t * 2 });
+  }
+  if (ph === 2) {                                    // 부채: 검은 부채꼴 + 유도 리본 3겹 + 8알갱이 꼬리
+    const fan = ctx.createRadialGradient(X, Y - 10, R * 0.1, X, Y - 10, R * 1.25);
+    fan.addColorStop(0, 'rgba(150,80,235,.34)'); fan.addColorStop(0.5, 'rgba(80,26,140,.22)'); fan.addColorStop(1, 'rgba(24,4,42,0)');
+    ctx.save(); ctx.globalAlpha = fade; ctx.fillStyle = fan;
+    ctx.beginPath(); ctx.moveTo(X, Y - 10); ctx.arc(X, Y - 10, R * 1.25, ang - 0.5, ang + 0.5); ctx.closePath(); ctx.fill(); ctx.restore();
+    for (let i = 0; i < 9; i++) {
+      const a2 = ang + (i - 4) * 0.115, p0 = [X + Math.cos(a2) * R * 0.12, Y - 10 + Math.sin(a2) * R * 0.12 * 0.72];
+      FXQ.band([p0, [X + Math.cos(a2) * R * 0.7, Y - 10 + Math.sin(a2) * R * 0.7 * 0.72], [X + Math.cos(a2) * R * 1.1, Y - 10 + Math.sin(a2) * R * 1.1 * 0.72]],
+        f => 2.1 * (1 - f * 0.75), [[2.0, c1, fade * (i === 4 ? 0.26 : 0.14)], [0.9, c2, fade * (i === 4 ? 0.55 : 0.3)], [0.25, '#ffffff', fade * (i === 4 ? 0.7 : 0.3)]]);
+    }
+  }
+  for (let i = 0; i < 8; i++) {                      // 여덟 알갱이: 단계마다 크기·꼬리·광채가 달라져요
+    const a2 = ang + (i - 3.5) * 0.115 * (ph === 1 ? 0.45 : 1);
+    const rr = ph === 1 ? R * (0.1 + k * 0.45) : ph === 2 ? R * 0.58 : ph === 3 ? R * (0.64 + (i % 4) * 0.15) : R * (0.94 + (i % 4) * 0.17);
+    const px = X + Math.cos(a2) * rr, py = Y - 10 + Math.sin(a2) * rr * 0.72;
+    const sz = Math.max(1.2, R * (ph === 1 ? 0.05 : ph === 2 ? 0.07 : ph === 3 ? 0.1 : 0.06));
+    if (ph >= 2) {
+      const len = R * (ph === 3 ? 0.5 : 0.32) * (1 - (i % 3) * 0.15);
+      FXQ.spark(px, py, a2 + Math.PI, len, sz * 0.9, i % 2 ? c2 : c1, fade * (ph === 4 ? 0.3 : 0.6));
+    }
+    gv9Flare(px, py, sz * 1.9, fade * (ph === 4 ? 0.5 : 0.95), i % 2 ? c2 : c1, { n: 4, rot: t * 3 + i });
+    if (ph === 3) {
+      FXQ.star(px, py, sz * 3.2, { a: fade * 0.9, c1: '#ffffff', c2: c3, n: 8, rot: t * 5 + i });
+      FXQ.ring(px, py, sz * 3.4, sz * 3.4 * 0.6, c3, 0.9, fade * 0.5);
+    }
+  }
+  if (ph === 3) {                                    // 절정: 부채 끝 폭점 + 바닥 파문
+    const mx = X + Math.cos(ang) * R * 0.92, my = Y - 10 + Math.sin(ang) * R * 0.92 * 0.72;
+    gv9Shock(mx, my, R * 0.62, R * 0.4, fade * 0.55, c2, { ticks: 12, rot: ang });
+    gv9Flare(mx, my, R * 0.3, fade * 0.8, c3, { n: 8, rot: ang, long: 1.3 });
+    for (let i = 0; i < 10; i++) {                    // 튀는 파편
+      const a2 = ang + (i - 4.5) * 0.16, d = R * (0.72 + (i % 3) * 0.2);
+      FXQ.shard(X + Math.cos(a2) * d, Y - 10 + Math.sin(a2) * d * 0.72 - Math.sin(t * 6 + i) * 3, a2 + t * 2, R * 0.13, R * 0.06, i % 2 ? c3 : c2, fade * 0.75);
+    }
+  }
+  if (ph === 4) gv9Motes(X + Math.cos(ang) * R * 0.8, Y - 6, R * 0.95, t, fade * 0.7, c2, 16, { seed: 11, spd: 0.7 });
+  gv9Motes(X + Math.cos(ang) * R * 0.5, Y - 10, R * 0.8, t, fade * (ph === 4 ? 0.25 : 0.4), c1, 8, { seed: 5, spd: 0.4 });
+}
+
+// ② 중력 침식 — 갈라진 검은 땅 → 번지는 장판 → 솟는 가시 → 무너지는 잔몽
+function gv9Smcorr(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (0.3 + Math.min(0.82, k * 1.25));
+  const c1 = '#4a1a7a', c2 = '#8a4ad8', c3 = '#c88aff', c4 = '#e8d6ff';
+  gv9VignetteDark(X, Y + 2, R * 1.55, fade * 0.8);
+  // 바닥 판: 3겹 부식 고리 + 안쪽 어둠
+  for (let i = 0; i < 3; i++) {
+    const r2 = rr * (1 - i * 0.18);
+    ctx.save(); ctx.globalAlpha = fade * (ph === 4 ? 0.16 : 0.3 - i * 0.06);
+    ctx.fillStyle = i % 2 ? '#2a0f44' : '#3a1460';
+    ctx.beginPath(); ctx.ellipse(X, Y + 5, r2, r2 * 0.33, 0, 0, 6.283); ctx.fill(); ctx.restore();
+    FXQ.ring(X, Y + 5, r2, r2 * 0.33, i ? c2 : c3, i ? 0.9 : 1.6, fade * (ph === 4 ? 0.3 : 0.6 - i * 0.12));
+  }
+  // 갈라진 틈: 두꺼운 균열 + 심지 빛
+  const cn = ph >= 3 ? 10 : 7;
+  for (let i = 0; i < cn; i++) {
+    const a2 = i * 6.283 / cn + t * 0.12 + FXQ.hs(i, 21) * 0.3;
+    const L = rr * (0.7 + FXQ.hs(i, 4) * 0.6), pts = [];
+    for (let j = 0; j <= 4; j++) {
+      const f = j / 4, jitter = (FXQ.hs(i * 7 + j, 33) - 0.5) * 0.36;
+      pts.push([X + Math.cos(a2 + jitter) * L * f, Y + 5 + Math.sin(a2 + jitter) * L * f * 0.34]);
+    }
+    FXQ.band(pts, f => Math.max(0.7, 2.6 * (1 - f * 0.75)) * (ph === 3 ? 1.35 : 1),
+      [[1.6, '#12041c', fade * 0.5], [0.9, c1, fade * 0.7], [0.32, c3, fade * 0.85], [0.13, '#ffffff', fade * 0.6]]);
+  }
+  if (ph >= 2) for (let i = 0; i < 14; i++) {         // 부식 기포(테두리 있는 방울)
+    const a2 = i * 0.449 + t * 0.35, d = R * (0.2 + FXQ.hs(i, 8) * 0.72), p2 = ((t * 0.5 + i * 0.13) % 1);
+    const px = X + Math.cos(a2) * d, py = Y + 5 + Math.sin(a2) * d * 0.3 - p2 * R * 0.5;
+    const sz = Math.max(1, R * (0.03 + FXQ.hs(i, 6) * 0.04)) * (1 - p2 * 0.4);
+    ctx.save(); ctx.globalAlpha = fade * (1 - p2) * 0.6; ctx.fillStyle = i % 3 ? c2 : c4;
+    ctx.beginPath(); ctx.arc(px, py, sz, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = fade * (1 - p2) * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.arc(px, py, sz, 0, 6.283); ctx.stroke(); ctx.restore();
+  }
+  if (ph >= 3) {                                     // 솟는 암흑 가시: 밝은 능선 + 끝 응축광
+    for (let i = 0; i < 9; i++) {
+      const a2 = i * 0.698 + 0.3, d = rr * (0.55 + (i % 3) * 0.16), hh = R * (0.34 + (i % 3) * 0.16) + Math.sin(t * 5 + i) * R * 0.05;
+      const px = X + Math.cos(a2) * d, py = Y + 5 + Math.sin(a2) * d * 0.32;
+      const al = fade * (ph === 4 ? 0.35 : 0.8);
+      ctx.save(); ctx.globalAlpha = al * 0.85; ctx.fillStyle = i % 2 ? c2 : c1;
+      ctx.beginPath(); ctx.moveTo(px - R * 0.08, py); ctx.lineTo(px, py - hh); ctx.lineTo(px + R * 0.08, py); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = al; ctx.strokeStyle = c4; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(px - R * 0.03, py - R * 0.02); ctx.lineTo(px, py - hh * 0.92); ctx.stroke(); ctx.restore();
+      gv9Flare(px, py - hh, R * 0.07, al * 0.8, c3, { n: 4, rot: t * 3 + i });
+    }
+    gv9Shock(X, Y + 5, rr * 1.05, rr * 0.36, fade * (ph === 4 ? 0.3 : 0.5), c3, { ticks: 16, rot: t * 0.3 });
+  }
+  if (ph === 4) gv9Plates(X, Y + 2, rr, 9, 8, t, fade * 0.5, c2, { k: k, spread: 0.5 });
+  gv9Motes(X, Y - 2, R * 0.9, t, fade * (ph === 4 ? 0.35 : 0.5), c2, 12, { seed: 17, spd: 0.45 });
+}
+
+// ③ 반물질 파동 — 손끝 응축 → 1차 파동 → 3중 파동 → 잔파
+function gv9Smwav(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const tx = Math.cos(ang), ty = Math.sin(ang) * 0.72;
+  const c1 = '#b02a8a', c2 = '#ff6ad8', c3 = '#ffb0ee', c4 = '#ffffff';
+  gv9VignetteDark(X + tx * R * 0.8, Y - 8 + ty * R * 0.8, R * 1.8, fade * 0.8);
+  if (ph === 1) {                                     // 응축: 손끝 분홍 응어리 + 조여드는 고리 3겹
+    const hx = X + tx * R * 0.2, hy = Y - 10 + ty * R * 0.2;
+    for (let i = 0; i < 3; i++) FXQ.ring(hx, hy, R * (0.24 - i * 0.06) + Math.sin(t * 6 + i) * 2, R * (0.1 - i * 0.025), i === 1 ? c3 : c2, 1.5 - i * 0.3, fade * 0.7);
+    for (let i = 0; i < 8; i++) {
+      const a2 = i * 0.785 + t * 1.2, d0 = R * 0.5, d1 = R * 0.1;
+      FXQ.spark(hx + Math.cos(a2) * d0, hy + Math.sin(a2) * d0 * 0.7, a2 + Math.PI, d0 - d1, 1.1, c2, fade * 0.6);
+    }
+    gv9Flare(hx, hy, R * 0.2, fade * 0.95, c3, { n: 6, rot: t * 2 });
+  }
+  for (let w = 0; w < 3; w++) {                       // 파동 3겹: 앞은 흰 심, 뒤는 옅은 잔상
+    if (ph === 1) break;
+    if (ph === 2 && w > 0) continue;
+    const dist = R * (0.36 + w * 0.3) * (ph === 2 ? 0.7 + k * 0.7 : ph === 4 ? 1.05 + (k - 0.78) * 0.6 : 1);
+    const px = X + tx * dist, py = Y - 8 + ty * dist;
+    const sc = (18 + w * 7) * Math.max(0.6, R / 40);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+    for (let i = 0; i < 3; i++) {                     // 테이퍼 아치 3겹
+      ctx.globalAlpha = fade * (ph === 4 ? 0.2 : 0.62 - i * 0.15);
+      ctx.strokeStyle = w === 1 ? c4 : (i ? c3 : c2); ctx.lineWidth = (4.4 - i * 1.1) * Math.max(0.7, R / 44);
+      ctx.beginPath(); ctx.ellipse(0, 0, sc + i * 5, (sc + i * 5) * 0.66, 0, -1.2, 1.2); ctx.stroke();
+    }
+    ctx.globalAlpha = fade * 0.5; ctx.fillStyle = c2;   // 파동 뒤 잔광
+    ctx.beginPath(); ctx.ellipse(0, 0, sc * 0.92, sc * 0.6, 0, -1.2, 1.2); ctx.fill();
+    ctx.restore();
+    for (const sg of [-1, 1]) {                       // 아치 끝 불티
+      const aa = ang + sg * 1.2, ex = px + Math.cos(aa) * sc, ey = py + Math.sin(aa) * sc * 0.66;
+      gv9Flare(ex, ey, R * 0.05, fade * (ph === 4 ? 0.4 : 0.8), c3, { n: 4, rot: aa });
+    }
+    if (ph === 3) {
+      FXQ.star(px, py, sc * 0.7, { a: fade * 0.75, c1: '#ffffff', c2: c2, n: 8, rot: t * 4 + w });
+      gv9Shock(px, py, sc * 1.15, sc * 0.7, fade * 0.4, c3, {});
+    }
+    if (ph === 4) for (let i = 0; i < 6; i++) {
+      const aa = i * 1.047 + t, d = sc * (0.7 + (i % 3) * 0.4);
+      ctx.globalAlpha = fade * 0.34; ctx.fillStyle = i % 2 ? c3 : c4;
+      ctx.fillRect(px + Math.cos(aa) * d, py + Math.sin(aa) * d * 0.7, 2, 2);
+    }
+  }
+  gv9Motes(X + tx * R * 0.7, Y - 8, R * 0.9, t, fade * (ph === 4 ? 0.3 : 0.45), c2, 10, { seed: 23, spd: 0.6 });
+}
+
+// ④ 암흑 빙결장 — 육각 점 → 결계 외곽 → 기둥·결정 → 부서지는 조각
+function gv9Smhex(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (ph === 1 ? 0.16 + k * 0.5 : ph === 2 ? 0.68 : ph === 3 ? 0.98 : 1.06);
+  const c1 = '#2a5a9a', c2 = '#5aa0ff', c3 = '#9fd8ff', c4 = '#eaf6ff';
+  gv9VignetteDark(X, Y + 2, R * 1.6, fade * 0.85);
+  const hex = [];
+  for (let i = 0; i < 6; i++) {
+    const a2 = i * 1.047 + 0.26;
+    hex.push([X + Math.cos(a2) * rr, Y + 4 + Math.sin(a2) * rr * 0.52, Math.cos(a2), Math.sin(a2)]);
+  }
+  if (ph >= 2) {                                      // 결계: 이중 육각 + 안쪽 격자 + 테두리 발광
+    ctx.save();
+    ctx.globalAlpha = fade * (ph === 4 ? 0.2 : 0.2); ctx.fillStyle = 'rgba(70,150,255,.22)';
+    ctx.beginPath(); hex.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade * (ph === 4 ? 0.35 : 0.8); ctx.strokeStyle = c3; ctx.lineWidth = ph === 3 ? 2.6 : 1.8;
+    ctx.beginPath(); hex.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke();
+    ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = c4; ctx.lineWidth = 0.9;
+    ctx.beginPath(); hex.forEach((p, i) => i ? ctx.lineTo(X + (p[0] - X) * 0.86, Y + (p[1] - Y) * 0.86) : ctx.moveTo(X + (p[0] - X) * 0.86, Y + (p[1] - Y) * 0.86)); ctx.closePath(); ctx.stroke();
+    for (let i = 0; i < 6; i++) {                     // 3방향 격자선
+      ctx.globalAlpha = fade * 0.2; ctx.strokeStyle = c3; ctx.lineWidth = 0.7;
+      const a2 = i * 1.047 + 0.26;
+      ctx.beginPath(); ctx.moveTo(X + Math.cos(a2) * rr * 0.2, Y + 4 + Math.sin(a2) * rr * 0.1); ctx.lineTo(X + Math.cos(a2) * rr * 0.86, Y + 4 + Math.sin(a2) * rr * 0.45); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (let i = 0; i < 6; i++) {                       // 꼭짓점 서리 결정 + 기둥
+    const p = hex[i], a2 = i * 1.047 + 0.26;
+    if (ph >= 3) {
+      const hh = R * (0.4 + (i % 2) * 0.18) + Math.sin(t * 2.4 + i) * R * 0.05;
+      const g = ctx.createLinearGradient(p[0], p[1], p[0], p[1] - hh);
+      g.addColorStop(0, 'rgba(90,160,255,.7)'); g.addColorStop(1, 'rgba(234,246,255,.05)');
+      ctx.save(); ctx.globalAlpha = fade * (ph === 4 ? 0.25 : 0.55); ctx.fillStyle = g;
+      ctx.fillRect(p[0] - R * 0.05, p[1] - hh, R * 0.1, hh);
+      ctx.globalAlpha = fade * 0.8; ctx.fillStyle = c4;
+      ctx.fillRect(p[0] - R * 0.02, p[1] - hh, R * 0.04, hh * 0.9); ctx.restore();
+      gv9Flare(p[0], p[1] - hh, R * 0.07, fade * 0.7, c3, { n: 4, rot: t + i });
+    }
+    gv9Shards(p[0], p[1] - (ph >= 3 ? R * 0.1 : 0), R * 0.34, i + 3, 3, t, fade * (ph === 4 ? 0.4 : 0.8), c3, c4, { spin: 0.6 });
+    for (let j = 0; j < 3; j++) {                     // 서리 가시(바깥으로 뻗는 결정)
+      const aa = a2 + (j - 1) * 0.35, L = R * (0.2 + j * 0.05);
+      FXQ.spark(p[0], p[1], aa, L, 1.4, c4, fade * 0.55);
+    }
+  }
+  if (ph === 3) {
+    gv9Shock(X, Y + 4, rr * 1.1, rr * 0.55, fade * 0.6, c3, { ticks: 12, rot: 0.26 });
+    FXQ.star(X, Y + 2, R * 0.55, { a: fade * 0.85, c1: '#ffffff', c2: c3, n: 6, rot: t * 1.6 });
+    gv9Flare(X, Y + 2, R * 0.24, fade * 0.8, c4, { n: 6, rot: t * 1.2 });
+  }
+  if (ph === 4) gv9Shards(X, Y + 2, rr * 1.1, 31, 10, t, fade * 0.55, c2, c4, { spin: 1.4 });
+  gv9Motes(X, Y, R, t, fade * (ph === 4 ? 0.3 : 0.42), c2, 12, { seed: 41, spd: 0.35, flat: 0.5 });
+}
+
+// ⑤ 보이드 포식 — 점 → 열두 줄기 소용돌이 → 검은 코어·광자 고리 → 흩어지는 잔해
+function gv9Smvor(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (0.34 + Math.min(0.95, k * 1.6));
+  const c1 = '#3a0e66', c2 = '#8a4ad8', c3 = '#c58aff', c4 = '#f0e2ff';
+  gv9VignetteDark(X, Y + 2, R * 1.7, fade * 0.95);
+  // 나선 팔 3겹(굵은 것 + 가는 것)
+  gv9Arms(X, Y + 2, rr * 0.12, rr * 1.02, 3, 1.15, t * 0.6, t, fade * (ph === 4 ? 0.3 : 0.8), c2, { flat: 0.6, w: Math.max(2.4, R * 0.09), spin: 1.6 });
+  gv9Arms(X, Y + 2, rr * 0.1, rr * 0.8, 5, -0.85, -t * 0.4, t, fade * (ph === 4 ? 0.2 : 0.5), c3, { flat: 0.6, w: Math.max(1.2, R * 0.04), spin: -1.2 });
+  // 사건의 지평선: 칠흑 구체 + 광자 고리 + 렌즈 아크
+  const cr = Math.max(3, R * (0.14 + Math.min(0.2, k * 0.26)));
+  ctx.save(); ctx.globalAlpha = fade; ctx.fillStyle = '#05030a';
+  ctx.beginPath(); ctx.ellipse(X, Y + 2, cr, cr * 0.94, 0, 0, 6.283); ctx.fill(); ctx.restore();
+  FXQ.ring(X, Y + 2, cr * 1.16, cr * 1.1, c4, Math.max(1, cr * 0.12), fade * 0.95);
+  FXQ.ring(X, Y + 2, cr * 1.42, cr * 1.34, c3, Math.max(0.9, cr * 0.08), fade * 0.55);
+  FXQ.ring(X, Y + 2, cr * 1.75, cr * 1.6, c2, 0.7, fade * 0.3);
+  ctx.save(); gravAdd(true);
+  FXQ.glow(X, Y + 2, cr * 3.4, c2, fade * 0.14);
+  ctx.restore();
+  // 빨려드는 빛 24줄기(꼬리 달린 입자)
+  const cnt = ph >= 3 ? 24 : ph === 2 ? 16 : 8;
+  for (let i = 0; i < cnt; i++) {
+    const a0 = i * 6.283 / cnt, p2 = ((t * 0.9 + i * 0.041) % 1);
+    const rd = rr * (1.15 - p2 * 1.05), a2 = a0 + p2 * 2.2;
+    const px = X + Math.cos(a2) * rd, py = Y + 2 + Math.sin(a2) * rd * 0.62;
+    FXQ.spark(px, py, a2 + Math.PI * 0.5, Math.max(3, R * 0.16), Math.max(0.7, R * 0.03), i % 3 ? c3 : c4, fade * (0.8 - p2 * 0.5));
+    ctx.globalAlpha = fade * (0.85 - p2 * 0.45); ctx.fillStyle = i % 4 ? '#ffffff' : c4;
+    ctx.fillRect(px - 1, py - 1, 2.2, 2.2);
+  }
+  if (ph === 3) {
+    gv9Flare(X, Y + 2, R * 0.4, fade * 0.9, c3, { n: 8, rot: t * 2.5, long: 1.4 });
+    gv9Shock(X, Y + 4, rr * 1.2, rr * 0.7, fade * 0.5, c3, { ticks: 20, rot: t * 0.2 });
+  }
+  if (ph === 4) gv9Motes(X, Y + 2, rr * 1.2, t, fade * 0.55, c3, 18, { seed: 53, spd: 0.5 });
+  gv9Orbit(X, Y + 2, rr * 0.95, rr * 0.58, 0, t, fade * (ph === 3 ? 0.75 : 0.5), c3, 8, { spd: 2.2, sz: Math.max(1.2, R * 0.035) });
+}
+
+// ⑥ 소멸 흡혈선 — 실이 뻗음 → 굵어짐 → 흡수 → 끊긴 잔선
+function gv9Smdrn(X, Y, R, t, k, fade, col, ang, n) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const sx = X, sy = Y - 16;
+  const ex = n && n.tx != null ? q(n.tx - camX) : X + Math.cos(ang) * R * 1.6;
+  const ey = (n && n.ty != null ? q(n.ty - camY) : Y + Math.sin(ang) * R) - 12;
+  const c1 = '#7a0a2a', c2 = '#ff5a8a', c3 = '#ff9ab8', c4 = '#ffe0ea';
+  const f = ph === 1 ? 0.28 + k : ph === 2 ? 0.7 : ph === 4 ? 0.45 : 1;
+  // 두 가닥 꼬임 실(밝은 심 + 어두운 테)
+  for (let s = 0; s < 2; s++) {
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const u = i / 14 * f;
+      const bx = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * ((sx + ex) / 2) + u * u * ex;
+      const by = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * ((sy + ey) / 2 - 18) + u * u * ey;
+      const wob = Math.sin(u * 7 + t * 5 + s * Math.PI) * (2.4 + R * 0.05) * (1 - u * 0.2);
+      pts.push([bx, by + wob]);
+    }
+    FXQ.band(pts, u => Math.max(0.6, (R * 0.075) * (2.4 - u * 1.5) * (ph === 3 ? 1.5 : 1)),
+      [[2.0, c1, fade * 0.22], [1.0, s ? c2 : c3, fade * 0.7], [0.3, '#ffffff', fade * 0.85]]);
+  }
+  // 실 위를 흐르는 맥동 구슬
+  for (let i = 0; i < 7; i++) {
+    const p2 = ((t * 1.1 + i * 0.14) % 1), u = 1 - p2;
+    const bx = (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * ((sx + ex) / 2) + u * u * ex;
+    const by = (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * ((sy + ey) / 2 - 18) + u * u * ey - Math.sin(u * 7 + t * 5) * (2.4 + R * 0.05);
+    const sz = Math.max(1.2, R * 0.035) * (1 + p2 * 0.5);
+    ctx.save(); ctx.globalAlpha = fade * 0.9; ctx.fillStyle = i % 2 ? c3 : '#ffffff';
+    ctx.beginPath(); ctx.arc(bx, by, sz, 0, 6.283); ctx.fill(); ctx.restore();
+    if (i % 2) gv9Flare(bx, by, sz * 1.6, fade * 0.5, c3, { n: 4, rot: t * 3 + i });
+  }
+  gv9Flare(ex, ey, R * (ph === 3 ? 0.22 : 0.13), fade * 0.95, c2, { n: 6, rot: t * 3 });
+  gv9Flare(sx, sy, R * 0.1, fade * 0.8, c4, { n: 4, rot: t * 2 });
+  if (ph >= 3) {                                     // 흡수: 대상 쪽에서 솟는 꽃잎 + 고리
+    for (let i = 0; i < 6; i++) FXQ.petal(ex, ey, i * 1.047 + t * 0.8, R * 0.16, c2, fade * 0.5);
+    for (let i = 0; i < 2; i++) FXQ.ring(ex, ey, R * (0.22 + i * 0.14) + (k - 0.5) * R * 0.5, R * (0.12 + i * 0.07), i ? '#ffffff' : c3, 1.2, fade * 0.5);
+  }
+  if (ph === 4) for (let i = 0; i < 8; i++) {        // 끊긴 실 조각
+    const p2 = (k - 0.78) * 3 + i * 0.12;
+    ctx.globalAlpha = fade * 0.4 * (1 - p2);
+    ctx.fillStyle = i % 2 ? c3 : c2;
+    ctx.fillRect(sx + (ex - sx) * (i / 8) + Math.sin(t * 4 + i) * 6, sy + (ey - sy) * (i / 8) - p2 * 16, 2.4, 2.4);
+  }
+}
+
+// ⑦ 심연의 날개 — 등 뒤 불씨 → 날개 펼침 → 광역 참격 → 떨어지는 깃
+function gv9Smwing(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const open = ph === 1 ? 0.14 + k * 0.7 : ph === 2 ? 0.66 : ph === 3 ? 1 : 0.94;
+  const c1 = '#3a0e5e', c2 = '#8a4ad8', c3 = '#c58aff', c4 = '#f0e2ff';
+  gv9VignetteDark(X, Y - 10, R * 1.7, fade * 0.9);
+  for (const sg of [-1, 1]) {
+    const tipX = X + sg * R * 0.92 * open, tipY = Y - 12 - R * 0.6 * open;
+    // 날개 뼈대: 3갈래 곡선 리본
+    for (let b = 0; b < 3; b++) {
+      const f2 = 0.32 + b * 0.24, bx = X + sg * R * f2 * open, by = Y - 14 - R * 0.18 * open * (1 - f2);
+      FXQ.band([[X + sg * R * 0.04, Y - 14], [(X + bx) / 2, by - R * 0.14 * open], [bx, by]],
+        f => Math.max(1, R * 0.05 * (1 - f * 0.5)),
+        [[1.6, c1, fade * 0.3], [0.9, c2, fade * 0.6], [0.3, c3, fade * 0.7]]);
+    }
+    // 깃털 3줄(길이·각도를 달리해 부채처럼)
+    for (let row = 0; row < 3; row++) {
+      const fr = 0.34 + row * 0.24;
+      for (let i = 0; i < 4; i++) {
+        const f2 = fr + i * 0.06;
+        const px = X + sg * R * f2 * open, py = Y - 12 - R * (0.42 - row * 0.1) * open * (1 - f2 * 0.4);
+        const aa = (sg > 0 ? 0.5 : Math.PI - 0.5) + (i - 1.5) * 0.16 - open * 0.42 * (sg > 0 ? 1 : -1);
+        gv9Feather(px, py, aa, R * (0.26 + (3 - row) * 0.06) * open, fade * (ph === 4 ? 0.3 : 0.72), i % 2 ? c3 : c2);
+      }
+    }
+    // 날개 위 반짝임 + 끝 응축
+    for (let i = 0; i < 4; i++) {
+      const f2 = 0.4 + i * 0.16;
+      FXQ.star(X + sg * R * f2 * open, Y - 14 - R * 0.3 * open * (1 - f2), Math.max(2.4, R * 0.07),
+        { a: fade * 0.6, c1: '#ffffff', c2: c3, n: 4, rot: t * 2 + i });
+    }
+    gv9Flare(tipX, tipY, R * 0.1, fade * (ph === 4 ? 0.4 : 0.85), c3, { n: 4, rot: t * 2 });
+  }
+  if (ph >= 3) {                                     // 광역 참격: 이중 초승달 + 흰 심
+    for (let i = 0; i < 2; i++) {
+      const span = 1.3 - i * 0.2;
+      FXQ.crescent(X, Y - 6, R * (0.92 - i * 0.14), span, R * (0.11 - i * 0.03),
+        [[c1, fade * 0.2, 0, 1.5], [c2, fade * (ph === 4 ? 0.2 : 0.42), 0, 1], [c3, fade * (ph === 4 ? 0.28 : 0.7), 0, 0.45], ['#ffffff', fade * (ph === 4 ? 0.3 : 0.8), 0, 0.15]],
+        { rot: ang + (i ? 0.5 : -0.5), flat: 0.5, prof: 0.8 });
+    }
+    gv9Shock(X, Y - 6, R * 1.0, R * 0.5, fade * (ph === 4 ? 0.25 : 0.5), c3, { ticks: 16, rot: ang });
+  }
+  if (ph === 3) gv9Flare(X, Y - 14, R * 0.3, fade * 0.85, c4, { n: 8, rot: t * 3 });
+  if (ph === 4) for (let i = 0; i < 12; i++) {       // 떨어지는 깃
+    const p2 = ((k - 0.78) * 3.2 + i * 0.09) % 1;
+    const px = X + (FXQ.hs(i, 13) - 0.5) * R * 1.8, py = Y - 20 + p2 * R * 1.1;
+    gv9Feather(px, py, 1.2 + Math.sin(t * 2 + i) * 0.6 + p2 * 1.4, R * 0.2, fade * 0.55 * (1 - p2 * 0.5), i % 2 ? c3 : c2);
+  }
+  gv9Motes(X, Y - 10, R, t, fade * 0.4, c2, 10, { seed: 67, spd: 0.3 });
+}
+
+// ⑧ 우주 암흑 붕괴 — 검은 점 → 강착원반 → 초대형 특이점 → 팽창 잔해
+function gv9Smend(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (ph === 1 ? 0.12 + k * 0.5 : ph === 2 ? 0.56 + (k - 0.24) * 0.8 : ph === 3 ? 1 : 1.1);
+  const c1 = '#2a0a4a', c2 = '#6a2ac0', c3 = '#b06aff', c4 = '#e8d6ff';
+  gv9VignetteDark(X, Y + 2, R * 1.95, fade);
+  // 강착원반: 도플러(왼쪽 밝음) 띠 3겹 + 앞/뒤 분리
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const rw = rr * (1.5 - i * 0.2), rh = rr * (0.5 - i * 0.07), rot = -0.08 + i * 0.03;
+    ctx.globalAlpha = fade * (ph === 4 ? 0.12 : 0.24 - i * 0.06); ctx.strokeStyle = i ? c3 : c2;
+    ctx.lineWidth = Math.max(2, rr * 0.14 - i * 1.2);
+    ctx.beginPath(); ctx.ellipse(X, Y + 4, rw, rh, rot, Math.PI, Math.PI * 2); ctx.stroke();
+  }
+  const dg = ctx.createLinearGradient(X - rr * 1.6, Y, X + rr * 1.6, Y);
+  dg.addColorStop(0, 'rgba(250,235,255,.95)'); dg.addColorStop(0.32, 'rgba(190,130,255,.6)'); dg.addColorStop(0.72, 'rgba(90,30,150,.2)'); dg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = fade * (ph === 4 ? 0.25 : 0.8); ctx.strokeStyle = dg; ctx.lineWidth = Math.max(2, rr * 0.16);
+  ctx.beginPath(); ctx.ellipse(X, Y + 4, rr * 1.45, rr * 0.46, -0.06, Math.PI * 0.94, Math.PI * 2.06); ctx.stroke();
+  ctx.restore();
+  // 빨려드는 빛 24줄기(꼬리 + 밝은 머리)
+  const cnt = ph >= 3 ? 24 : 14;
+  for (let i = 0; i < cnt; i++) {
+    const a0 = i * 6.283 / cnt, p2 = ((t * 0.75 + i * 0.037) % 1), rd = rr * (1.9 - p2 * 1.72), a2 = a0 + p2 * 1.4;
+    const px = X + Math.cos(a2) * rd, py = Y + 4 + Math.sin(a2) * rd * 0.6;
+    FXQ.spark(px, py, a2 + Math.PI * 0.5, Math.max(3, R * 0.14), Math.max(0.7, R * 0.026), i % 3 ? c3 : '#ffffff', fade * (0.75 - p2 * 0.5));
+    ctx.globalAlpha = fade * (0.8 - p2 * 0.45); ctx.fillStyle = i % 4 ? '#ffffff' : c4;
+    ctx.fillRect(px - 1, py - 1, 2, 2);
+  }
+  // 사건의 지평선: 칠흑 + 광자 고리 3겹 + 렌즈 아크
+  const core = Math.max(5, R * (ph === 4 ? 0.5 : 0.26 + k * 0.2));
+  ctx.save(); ctx.globalAlpha = fade; ctx.fillStyle = '#05030a';
+  ctx.beginPath(); ctx.arc(X, Y + 2, core, 0, 6.283); ctx.fill(); ctx.restore();
+  FXQ.ring(X, Y + 2, core * 1.1, core * 1.1, c4, Math.max(1.2, core * 0.1), fade * 0.95);
+  FXQ.ring(X, Y + 2, core * 1.34, core * 1.34, c3, Math.max(0.9, core * 0.07), fade * 0.6);
+  FXQ.ring(X, Y + 2, core * 1.62, core * 1.62, c2, 0.8, fade * 0.35);
+  ctx.save(); ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.8, core * 0.06);
+  ctx.beginPath(); ctx.arc(X, Y + 2, core * 1.42, Math.PI * 1.1, Math.PI * 1.62); ctx.stroke();
+  ctx.beginPath(); ctx.arc(X, Y + 2, core * 1.42, Math.PI * 1.72, Math.PI * 1.95); ctx.stroke(); ctx.restore();
+  if (ph === 3) {
+    gv9Flare(X, Y + 2, R * 0.5, fade * 0.95, c4, { n: 8, rot: t * 2.2, long: 1.5 });
+    FXQ.star(X, Y + 2, R * 0.75, { a: fade * 0.8, c1: '#ffffff', c2: c3, n: 8, rot: t * 1.8 });
+    gv9Shock(X, Y + 4, R * (0.55 + (k - 0.5) * 2.2), R * (0.28 + (k - 0.5) * 1.1), fade * 0.65, c3, { ticks: 24, rot: t * 0.2 });
+  }
+  if (ph === 4) {                                    // 팽창 잔해 껍질
+    const sp = (k - 0.78) / 0.22;
+    for (let i = 0; i < 26; i++) {
+      const a2 = i * 0.2417 + FXQ.hs(i, 9) * 0.3, d = R * (0.4 + sp * 1.9) * (0.75 + FXQ.hs(i, 5) * 0.5);
+      gv9Flare(X + Math.cos(a2) * d, Y + 4 + Math.sin(a2) * d * 0.6, Math.max(1.6, R * 0.04), fade * 0.5 * (1 - sp * 0.6), i % 2 ? c3 : c4, { n: 4, rot: a2 });
+    }
+    gv9Shock(X, Y + 4, R * (0.95 + sp * 2.2), R * (0.5 + sp * 1.15), fade * 0.35, c3, {});
+  }
+  gv9Orbit(X, Y + 4, rr * 1.25, rr * 0.5, 0, t, fade * 0.6, c3, 10, { spd: 2.6, sz: Math.max(1.1, R * 0.03) });
+}
+
+// ================= ⏳ 시간 8스킬 V9 — 4단계마다 실루엣이 바뀌는 최고 밀도 연출 =================
+// 공통: k(0~1)로 4단계(시전·전개·절정·여파), fade로 수명 페이드. 기존 gravDraw 몸통 위에 얹혀요.
+
+// ⑨ 중력 감속탄 — 시계 알갱이 → 2중 잔상 → 3중 시계·감속장 → 눈금 잔향
+function gv9Tmpuls(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const tx = Math.cos(ang), ty = Math.sin(ang) * 0.72;
+  const c1 = '#a87a18', c2 = '#ffd166', c3 = '#ffe9a8', c4 = '#fff6d0';
+  gv9VignetteDark(X + tx * R * 0.9, Y - 10 + ty * R * 0.9, R * 1.7, fade * 0.75);
+  const cnt = ph === 1 ? 1 : ph === 2 ? 2 : 3;
+  for (let w = 0; w < cnt; w++) {
+    const dist = R * (0.34 + w * 0.28) * (ph === 2 ? 0.62 + k * 0.8 : ph === 4 ? 1.05 + (k - 0.78) * 0.5 : 1);
+    const px = X + tx * dist, py = Y - 10 + ty * dist;
+    const r = Math.max(7, R * 0.24) * (1 - w * 0.16);
+    // 뒤 잔상: 반투명 시계판 2겹을 진행 반대쪽에 겹쳐요
+    for (let g2 = 1; g2 <= 2; g2++) {
+      gv9Clock(px - tx * r * 0.7 * g2, py - ty * r * 0.7 * g2, r * (1 - g2 * 0.12), 0, fade * (0.24 / g2), c2,
+        { hour: Math.PI * 0.42 - g2 * 0.2, min: Math.PI * 1.7 - g2 * 0.4 });
+    }
+    gv9Clock(px, py, r, 0, fade * (ph === 4 ? 0.45 : 0.95), c2, { hour: Math.PI * 0.42, min: Math.PI * 1.7 });
+    gv9Flare(px, py, r * 0.5, fade * (ph === 4 ? 0.35 : 0.7), c3, { n: 4, rot: t * 2 + w });
+    if (ph === 3) {
+      FXQ.star(px, py, r * 2.1, { a: fade * 0.8, c1: '#ffffff', c2: c3, n: 8, rot: t * 2.4 });
+      gv9Shock(px, py, r * 2.3, r * 1.5, fade * 0.45, c3, { ticks: 12 });
+    }
+    if (ph === 4) for (let i = 0; i < 4; i++) {
+      const a2 = i * 1.571 + t * 0.6;
+      ctx.globalAlpha = fade * 0.34; ctx.fillStyle = i % 2 ? c3 : c4;
+      ctx.fillRect(px + Math.cos(a2) * r * 1.5, py + Math.sin(a2) * r * 1.1, 1.8, 1.8);
+    }
+  }
+  // 궤적 눈금: 발사 방향으로 흐르는 작은 시계 눈금 + 모래 알갱이
+  for (let i = 0; i < 10; i++) {
+    const p2 = ((t * 0.8 + i * 0.1) % 1), d = R * (0.2 + p2 * 1.3);
+    const px = X + tx * d, py = Y - 10 + ty * d;
+    const al = fade * (1 - p2) * 0.4;
+    ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = i % 2 ? c3 : c2; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(px, py - 2.4); ctx.lineTo(px, py + 2.4); ctx.stroke(); ctx.restore();
+    if (i % 2) { ctx.globalAlpha = al * 1.4; ctx.fillStyle = c4; ctx.fillRect(px + 1.5, py - 0.8, 1.4, 1.4); }
+  }
+  gv9Motes(X + tx * R * 0.5, Y - 10, R * 0.7, t, fade * 0.35, c2, 8, { seed: 71, spd: 0.4 });
+}
+
+// ⑩ 시간 왜곡 링 — 시계 씨앗 → 12눈금 확산 → 이중 파동 → 느린 잔향
+function gv9Tmring(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (0.2 + Math.min(1.05, k * 1.55));
+  const c1 = '#a87a18', c2 = '#ffd166', c3 = '#ffe9a8', c4 = '#fff6d0';
+  gv9VignetteDark(X, Y + 2, R * 1.7, fade * 0.8);
+  // 바닥 시계판: 큰 판 + 12눈금 + 60분눈금 + 룬
+  ctx.save();
+  ctx.globalAlpha = fade * (ph === 4 ? 0.08 : 0.14); ctx.fillStyle = c1;
+  ctx.beginPath(); ctx.ellipse(X, Y + 2, rr * 1.05, rr * 0.44, 0, 0, 6.283); ctx.fill();
+  ctx.restore();
+  for (let i = 0; i < 3; i++) {                        // 3중 고리(바깥으로 퍼지며 옅어짐)
+    const r2 = rr * (0.72 + i * 0.22) * (1 - i * 0.05);
+    FXQ.ring(X, Y + 2, r2, r2 * 0.42, i === 1 ? c4 : c2, i === 1 ? 1.8 : 1.1, fade * (ph === 4 ? 0.28 : 0.8 - i * 0.2));
+  }
+  FXQ.ticks(X, Y + 2, rr * 0.9, rr * 0.38, 12, t * 0.35, Math.max(2.4, rr * 0.09), c3, fade * (ph === 4 ? 0.35 : 0.9), 1.4);
+  FXQ.ticks(X, Y + 2, rr * 1.02, rr * 0.43, 60, -t * 0.2, Math.max(1, rr * 0.035), c2, fade * 0.3, 0.6);
+  FXQ.runes(X, Y + 2, rr * 1.14, rr * 0.48, 12, t * 0.25, 5, c3, fade * 0.4);
+  // 안쪽 회전 시계판(작게) + 두 바늘
+  gv9Clock(X, Y - 2, rr * 0.4, 0, fade * (ph === 3 ? 0.95 : 0.7), c2, { flat: 0.42, hour: t * 0.6, min: -t * 1.8 });
+  // 12방위 시간 입자: 바깥으로 흐르며 느려져요
+  for (let i = 0; i < 12; i++) {
+    const a2 = i * 0.5236 + t * 0.35, p2 = ((t * 0.55 + i * 0.083) % 1), d = rr * (0.25 + p2 * 1.1);
+    const px = X + Math.cos(a2) * d, py = Y + 2 + Math.sin(a2) * d * 0.42;
+    const al = fade * (1 - p2) * 0.65;
+    ctx.globalAlpha = al; ctx.fillStyle = i % 3 ? c3 : '#ffffff';
+    ctx.fillRect(px - 1, py - 1, 2.2, 2.2);
+    if (i % 3 === 0) FXQ.spark(px, py, a2, Math.max(4, rr * 0.18), 0.8, c3, al * 0.7);
+  }
+  if (ph >= 3) {
+    FXQ.star(X, Y + 2, rr * (ph === 4 ? 0.5 : 0.78), { a: fade * 0.75, c1: '#ffffff', c2: c3, n: 8, rot: t * 1.4 });
+    gv9Flare(X, Y + 2, Math.max(6, R * 0.28), fade * 0.85, c3, { n: 8, rot: t });
+    gv9Shock(X, Y + 2, R * (0.4 + (k - 0.24) * 1.5), R * (0.2 + (k - 0.24) * 0.7), fade * (ph === 4 ? 0.25 : 0.5), c3, { ticks: 12, rot: t * 0.3 });
+  }
+  if (ph === 1) gv9Flare(X, Y + 2, Math.max(4, R * 0.14), fade * 0.9, c3, { n: 4, rot: t * 3 });
+  if (ph === 4) gv9Motes(X, Y, R * 0.9, t, fade * 0.4, c3, 10, { seed: 79, spd: 0.25, flat: 0.42 });
+}
+
+// ⑪ 시간 정지 구역 — 모래시계 → 멈춘 시계판 → 굳은 파편 → 금 간 잔향
+function gv9Tmstop(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (0.36 + Math.min(0.72, k * 1.25));
+  const c1 = '#8a6010', c2 = '#ffd166', c3 = '#ffe9a8', c4 = '#fff6d0';
+  gv9VignetteDark(X, Y + 2, R * 1.65, fade * 0.85);
+  // 정지장: 금 간 유리 바닥 + 안쪽 어둠 + 테두리 냉광
+  ctx.save();
+  ctx.globalAlpha = fade * (ph === 4 ? 0.1 : 0.22); ctx.fillStyle = 'rgba(120,90,20,.45)';
+  ctx.beginPath(); ctx.ellipse(X, Y + 4, rr, rr * 0.4, 0, 0, 6.283); ctx.fill(); ctx.restore();
+  FXQ.ring(X, Y + 4, rr, rr * 0.4, c3, 2, fade * (ph === 4 ? 0.35 : 0.85));
+  FXQ.ring(X, Y + 4, rr * 0.96, rr * 0.38, c4, 0.8, fade * 0.5);
+  FXQ.ticks(X, Y + 4, rr * 0.84, rr * 0.34, 12, 0, Math.max(2, rr * 0.06), c4, fade * 0.75, 1.2);
+  for (let i = 0; i < 6; i++) {                        // 금 간 유리 균열
+    const a2 = i * 1.047 + 0.3, L = rr * (0.5 + FXQ.hs(i, 5) * 0.55), pts = [];
+    for (let j = 0; j <= 3; j++) {
+      const f = j / 3, jt = (FXQ.hs(i * 3 + j, 17) - 0.5) * 0.3;
+      pts.push([X + Math.cos(a2 + jt) * L * f, Y + 4 + Math.sin(a2 + jt) * L * f * 0.4]);
+    }
+    FXQ.band(pts, f => Math.max(0.6, 1.9 * (1 - f * 0.6)), [[1.4, '#2a1e04', fade * 0.4], [0.8, c2, fade * 0.55], [0.22, '#ffffff', fade * 0.5]]);
+  }
+  // 공중에 굳은 시계 조각(파편) — 회전 없이 제자리에 떠 있어요
+  if (ph >= 2) for (let i = 0; i < 12; i++) {
+    const a2 = i * 0.5236 + 0.2, d = rr * (0.45 + (i % 3) * 0.22);
+    const px = X + Math.cos(a2) * d, py = Y - 16 + Math.sin(a2) * d * 0.36 - (i % 4) * 4;
+    const sz = Math.max(3, R * 0.08) * (1 + (i % 2) * 0.3);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(a2);
+    ctx.globalAlpha = fade * (ph === 4 ? 0.35 : 0.8); ctx.fillStyle = i % 2 ? c3 : c2;
+    ctx.beginPath(); ctx.moveTo(-sz, 0); ctx.lineTo(0, -sz * 0.7); ctx.lineTo(sz, 0); ctx.lineTo(0, sz * 0.7); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = c4; ctx.lineWidth = 0.8; ctx.stroke();
+    ctx.globalAlpha = fade * 0.7; ctx.fillStyle = '#ffffff'; ctx.fillRect(-sz * 0.15, -sz * 0.15, sz * 0.3, sz * 0.3);
+    ctx.restore();
+    if (i % 3 === 0) FXQ.ticks(px, py, sz * 0.7, sz * 0.7, 6, a2, sz * 0.3, c4, fade * 0.5, 0.6);
+  }
+  // 멈춘 모래시계(가운데) + 두 바늘 시계판
+  const hy = Y - 20;
+  ctx.save();
+  ctx.globalAlpha = fade * 0.9; ctx.strokeStyle = c4; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(X - R * 0.1, hy - R * 0.12); ctx.lineTo(X + R * 0.1, hy - R * 0.12);
+  ctx.lineTo(X, hy); ctx.lineTo(X + R * 0.1, hy + R * 0.12); ctx.lineTo(X - R * 0.1, hy + R * 0.12); ctx.lineTo(X, hy); ctx.closePath(); ctx.stroke();
+  ctx.globalAlpha = fade * 0.5; ctx.fillStyle = c3;
+  ctx.beginPath(); ctx.moveTo(X - R * 0.06, hy + R * 0.1); ctx.lineTo(X + R * 0.06, hy + R * 0.1); ctx.lineTo(X, hy + R * 0.02); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  gv9Flare(X, hy, Math.max(5, R * 0.16), fade * 0.85, c3, { n: 4, rot: 0 });
+  if (ph === 3) {
+    gv9Shock(X, Y + 4, rr * 1.15, rr * 0.46, fade * 0.6, c4, { ticks: 12 });
+    gv9Flare(X, Y - 4, R * 0.3, fade * 0.8, c4, { n: 8, rot: t * 0.5 });
+    for (let i = 0; i < 10; i++) {                     // 얼어붙은 서리 가루(정지)
+      const a2 = i * 0.628, d = rr * (1 + (k - 0.5) * 1.2);
+      ctx.globalAlpha = fade * 0.55; ctx.fillStyle = i % 2 ? c4 : '#ffffff';
+      ctx.fillRect(X + Math.cos(a2) * d, Y + 4 + Math.sin(a2) * d * 0.42, 2, 2);
+    }
+  }
+  if (ph === 4) gv9Motes(X, Y, R * 0.85, t, fade * 0.3, c3, 10, { seed: 83, spd: 0.2 });
+}
+
+// ⑫ 쿨타임 가속진 — 청록 오라 → 세 겹 고리·톱니 → 화살 가속 → 잔꼬리
+function gv9Tmhast(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (0.5 + Math.min(0.5, k * 1.3)) * (1 + Math.sin(t * 3) * 0.045);
+  const c1 = '#2a7a9a', c2 = '#8fe8ff', c3 = '#c8f6ff', c4 = '#ffffff';
+  gv9VignetteDark(X, Y + 4, R * 1.6, fade * 0.75);
+  ctx.save();
+  ctx.globalAlpha = fade * 0.14; ctx.fillStyle = c2;
+  ctx.beginPath(); ctx.ellipse(X, Y + 6, rr * 0.95, rr * 0.36, 0, 0, 6.283); ctx.fill(); ctx.restore();
+  // 세 겹 고리 + 돌아가는 톱니 테
+  for (let i = 0; i < 3; i++) {
+    FXQ.ring(X, Y + 6, rr * (0.55 + i * 0.2), rr * (0.24 + i * 0.08), i === 1 ? c4 : c2, 1.5 - i * 0.25, fade * (ph === 4 ? 0.25 : 0.62 - i * 0.12));
+  }
+  FXQ.gear(X, Y + 6, rr * 0.82, rr * 0.31, 16, t * (ph === 3 ? 3.4 : 1.4), c3, fade * (ph === 4 ? 0.3 : 0.6), Math.max(2, rr * 0.06));
+  FXQ.ticks(X, Y + 6, rr * 0.66, rr * 0.26, 12, -t * 1.2, Math.max(2, rr * 0.05), c4, fade * 0.55, 1);
+  // 앞으로 흐르는 화살촉 + 속도선
+  gv9Chevrons(X, Y - 10, rr * 0.85, t, fade * (ph === 4 ? 0.3 : 0.8), c3, 5, 1);
+  for (let i = 0; i < 8; i++) {
+    const p2 = ((t * 1.6 + i * 0.125) % 1);
+    const y0 = Y - 4 - p2 * rr * 1.1, x0 = X + (FXQ.hs(i, 3) - 0.5) * rr * 1.1;
+    const len = rr * (0.3 + FXQ.hs(i, 5) * 0.35);
+    ctx.globalAlpha = fade * (1 - p2) * 0.55; ctx.strokeStyle = i % 2 ? c3 : c4; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y0 - len); ctx.stroke();
+  }
+  for (let i = 0; i < 10; i++) {                      // 상승하는 시계 알갱이
+    const p2 = ((t * 0.5 + i * 0.1) % 1);
+    ctx.globalAlpha = fade * (1 - p2) * 0.7; ctx.fillStyle = i % 2 ? c2 : c4;
+    ctx.fillRect(X + Math.cos(i * 0.9) * rr * 0.8, Y + 4 - p2 * rr * 1.25, 2, 2.4);
+  }
+  if (ph === 3) {
+    gv9Flare(X, Y - 16, Math.max(6, R * 0.24), fade * 0.85, c3, { n: 6, rot: t * 3 });
+    FXQ.star(X, Y - 16, R * 0.42, { a: fade * 0.7, c1: '#ffffff', c2: c2, n: 4, rot: t * 2 });
+    gv9Shock(X, Y + 6, rr * 1.2, rr * 0.44, fade * 0.45, c3, { ticks: 16, rot: t });
+  }
+  if (ph === 4) gv9Motes(X, Y, R * 0.8, t, fade * 0.32, c2, 10, { seed: 89, spd: 0.55 });
+}
+
+// ⑬ 과거 잔상 2타 — 청록 참격 → 황금 잔상 → 이중 교차 → 잔선
+function gv9Tmpast(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const c1 = '#2a7a9a', c2 = '#8fe8ff', c3 = '#ffd166', c4 = '#ffffff';
+  gv9VignetteDark(X, Y - 8, R * 1.6, fade * 0.8);
+  // 참격 아치: 청록(과거) + 황금(지금), 끝으로 갈수록 가늘어지는 4겹 리본
+  for (let s = 0; s < 2; s++) {
+    if (ph === 1 && s > 0) continue;
+    const cc = s ? c3 : c2, rot = ang + (s ? 0.42 : -0.42);
+    const rr = R * (s ? 0.86 : 0.78) * (ph === 3 ? 1.08 : 1);
+    ctx.save(); ctx.translate(X, Y - 8); ctx.rotate(rot);
+    for (let i = 0; i < 4; i++) {
+      const wdt = (10 - i * 2.2) * Math.max(0.7, R / 46);
+      ctx.globalAlpha = fade * (ph === 4 ? 0.12 : 0.34 - i * 0.07) * (s ? 1 : 0.9);
+      ctx.strokeStyle = i === 3 ? c4 : (i ? cc : FXQ.dk(cc, 0.3)); ctx.lineWidth = wdt;
+      ctx.beginPath(); ctx.ellipse(0, 0, rr + i * 3, rr * 0.42 + i * 1.4, 0, -1.05, 1.05); ctx.stroke();
+    }
+    ctx.restore();
+    // 잔상 3개(시간차)
+    for (let g2 = 1; g2 <= 3; g2++) {
+      if (ph < 3 && g2 > 1) break;
+      ctx.save(); ctx.translate(X, Y - 8); ctx.rotate(rot - (s ? -1 : 1) * g2 * 0.1);
+      ctx.globalAlpha = fade * (0.16 / g2) * (ph === 4 ? 0.5 : 1); ctx.strokeStyle = cc; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(0, 0, rr * (1 - g2 * 0.03), rr * 0.42, 0, -1.0, 1.0); ctx.stroke();
+      ctx.restore();
+    }
+    for (const sg of [-1, 1]) {                       // 칼끝 응축
+      const aa = rot + sg * 1.05, ex = X + Math.cos(aa) * rr, ey = Y - 8 + Math.sin(aa) * rr * 0.42;
+      gv9Flare(ex, ey, Math.max(3, R * 0.08), fade * (ph === 4 ? 0.35 : 0.8), cc, { n: 4, rot: aa });
+    }
+  }
+  if (ph === 3) {
+    gravRing(X, Y - 8, R * 0.98, R * 0.4, 0, '#ffffff', fade * 0.7, 2.2);
+    gravRing(X, Y - 8, R * 0.66, R * 0.27, 0, c3, fade * 0.55, 1.5);
+    FXQ.star(X, Y - 8, R * 0.38, { a: fade * 0.85, c1: '#ffffff', c2: c3, n: 8, rot: t * 3 });
+    gv9Shock(X, Y - 4, R * 0.8, R * 0.34, fade * 0.4, c2, {});
+  }
+  if (ph === 4) for (let i = 0; i < 10; i++) {        // 잔선
+    const a2 = ang + (i - 4.5) * 0.1, d = R * (0.4 + (i % 3) * 0.24);
+    ctx.globalAlpha = fade * 0.3; ctx.strokeStyle = i % 2 ? c3 : c2; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X + Math.cos(a2) * d, Y - 8 + Math.sin(a2) * d * 0.42);
+    ctx.lineTo(X + Math.cos(a2) * (d + R * 0.16), Y - 8 + Math.sin(a2) * (d + R * 0.16) * 0.42); ctx.stroke();
+  }
+  gv9Motes(X, Y - 8, R * 0.85, t, fade * 0.35, c2, 8, { seed: 97, spd: 0.4 });
+}
+
+// ⑭ 시간 역행 — 거꾸로 도는 시계 → 모이는 파문 → 황금 되감기 → 바깥 물결
+function gv9Tmrew(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const sc = 1 - k * 0.4;
+  const c1 = '#a87a18', c2 = '#ffd166', c3 = '#ffe9a8', c4 = '#fff6d0';
+  gv9VignetteDark(X, Y + 2, R * 1.7, fade * 0.85);
+  // 거꾸로 도는 이중 시계판 + 반대로 도는 눈금 고리
+  gv9Clock(X, Y + 2, R * 0.6 * sc, 0, fade * (ph === 4 ? 0.4 : 0.9), c2, { flat: 0.44, hour: -t * 1.4, min: -t * 4 });
+  FXQ.ring(X, Y + 2, R * 0.86 * sc, R * 0.38 * sc, c3, 1.6, fade * 0.75);
+  FXQ.ticks(X, Y + 2, R * 0.74 * sc, R * 0.32 * sc, 12, t * 2.4, Math.max(2.4, R * 0.06), c4, fade * 0.8, 1.2);
+  FXQ.runes(X, Y + 2, R * 0.94 * sc, R * 0.42 * sc, 8, -t * 1.6, 7, c3, fade * 0.4);
+  // 안으로 모이는 파문 3겹(점점 작아져요)
+  for (let i = 0; i < 3; i++) {
+    const p2 = ((k * 1.5 + i * 0.33) % 1), r2 = R * (1 - p2) * 0.95;
+    FXQ.ring(X, Y + 2, r2, r2 * 0.44, i ? c3 : c4, 1.5 - i * 0.3, fade * (1 - p2) * 0.55);
+  }
+  // 되감기는 화살 6개(바깥에서 안으로)
+  for (let i = 0; i < 6; i++) {
+    const a2 = i * 1.047 - t * 1.6, p2 = ((t * 0.7 + i * 0.17) % 1), d = R * (1.05 - p2 * 0.7) * sc;
+    const px = X + Math.cos(a2) * d, py = Y + 2 + Math.sin(a2) * d * 0.44;
+    const al = fade * (ph === 4 ? 0.28 : 0.75);
+    ctx.globalAlpha = al; ctx.strokeStyle = i % 2 ? c2 : c3; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - Math.cos(a2 - 0.8) * 7 * sc, py - Math.sin(a2 - 0.8) * 3.2 * sc); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - Math.cos(a2 + 0.8) * 7 * sc, py - Math.sin(a2 + 0.8) * 3.2 * sc); ctx.stroke();
+  }
+  for (let i = 0; i < 14; i++) {                      // 안으로 빨려드는 입자
+    const a2 = i * 0.449 - t * 1.1, p2 = ((t * 0.85 + i * 0.11) % 1), d = R * (0.95 - p2 * 0.85);
+    ctx.globalAlpha = fade * (0.75 - p2 * 0.45); ctx.fillStyle = i % 3 ? c3 : c4;
+    ctx.fillRect(X + Math.cos(a2) * d, Y + 2 + Math.sin(a2) * d * 0.44, 2, 2);
+  }
+  if (ph >= 3) {
+    gv9Flare(X, Y - 6, Math.max(6, R * 0.3), fade * 0.9, c4, { n: 8, rot: -t * 2 });
+    FXQ.star(X, Y - 6, R * 0.46, { a: fade * 0.8, c1: '#ffffff', c2: c3, n: 8, rot: -t * 2.2 });
+    if (ph === 4) gv9Shock(X, Y + 2, R * (0.6 + (k - 0.78) * 2), R * (0.28 + (k - 0.78) * 0.9), fade * 0.35, c3, { ticks: 12 });
+  }
+  gv9Motes(X, Y, R * 0.9, t, fade * (ph === 4 ? 0.25 : 0.4), c2, 10, { seed: 101, spd: 0.3 });
+}
+
+// ⑮ 영원의 시계탑 — 톱니 점화 → 탑 솟음 → 종과 시계판 → 느려지는 톱니
+function gv9Tmclock(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const spin = ph === 4 ? t * 0.3 : t * (ph === 3 ? 1.5 : 0.8);
+  const c1 = '#5a3a08', c2 = '#ffd166', c3 = '#ffe9a8', c4 = '#fff6d0';
+  gv9VignetteDark(X, Y - 8, R * 1.7, fade * 0.8);
+  // 톱니 기어 열차(4개 맞물림) + 회전 톱니 테
+  const gears = [[-R * 0.52, Y - 2, R * 0.24, 12, 1], [-R * 0.22, Y + 6, R * 0.15, 9, -1.4], [R * 0.34, Y + 2, R * 0.19, 10, -1.1], [R * 0.58, Y - 8, R * 0.12, 8, 1.6]];
+  for (const g of gears) {
+    FXQ.gear(g[0], g[1], g[2], g[2] * 0.9, g[3], spin * g[4], g[4] > 0 ? c2 : c3, fade * (ph === 4 ? 0.3 : 0.68), Math.max(2, g[2] * 0.24));
+    FXQ.ring(g[0], g[1], g[2] * 0.42, g[2] * 0.38, c4, 0.8, fade * 0.5);
+    ctx.globalAlpha = fade * 0.7; ctx.fillStyle = c4;
+    ctx.beginPath(); ctx.arc(g[0], g[1], Math.max(1, g[2] * 0.12), 0, 6.283); ctx.fill();
+  }
+  if (ph >= 2) {                                      // 탑: 기둥 2개 + 발코니 + 종 + 시계판
+    const hgt = R * (0.6 + Math.min(1, (k - 0.24) * 2.4) * 1.15), tw = Math.max(9, R * 0.2);
+    const g = ctx.createLinearGradient(X, Y - hgt, X, Y + 4);
+    g.addColorStop(0, 'rgba(90,58,10,.95)'); g.addColorStop(0.6, 'rgba(58,36,6,.95)'); g.addColorStop(1, 'rgba(30,18,4,.95)');
+    ctx.save(); ctx.globalAlpha = fade * 0.95; ctx.fillStyle = g; ctx.fillRect(X - tw / 2, Y - hgt, tw, hgt + 4);
+    ctx.globalAlpha = fade * 0.7; ctx.fillStyle = c2; ctx.fillRect(X - tw / 2 - 2, Y - hgt - 3, tw + 4, 4); ctx.restore();
+    for (const sx of [-1, 1]) {                       // 좌우 기둥
+      ctx.globalAlpha = fade * 0.55; ctx.fillStyle = c3;
+      ctx.fillRect(X + sx * tw * 0.42 - 1, Y - hgt * 0.94, 2, hgt * 0.9);
+      FXQ.ring(X + sx * tw * 0.42, Y - hgt * 0.94, 2.4, 2.4, c4, 0.7, fade * 0.6);
+    }
+    for (let i = 0; i < 4; i++) {                     // 층별 창
+      ctx.globalAlpha = fade * (0.45 - i * 0.06); ctx.fillStyle = c4;
+      ctx.fillRect(X - tw * 0.34, Y - hgt * (0.2 + i * 0.2), tw * 0.68, 2);
+    }
+    const cy2 = Y - hgt * 0.76;
+    gv9Clock(X, cy2, tw * 0.98, 0, fade, c3, { hour: t * 0.3, min: -t * 1.1 });
+    // 종: 위에 매달린 황금 종 + 흔들림
+    const by = Y - hgt - 6, sw = Math.sin(t * 1.6) * 0.22;
+    ctx.save(); ctx.translate(X, by); ctx.rotate(sw);
+    ctx.globalAlpha = fade * 0.9; ctx.fillStyle = c2;
+    ctx.beginPath(); ctx.moveTo(-tw * 0.4, 0); ctx.quadraticCurveTo(0, -tw * 0.75, tw * 0.4, 0); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade * 1; ctx.strokeStyle = c4; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.globalAlpha = fade * 0.8; ctx.fillStyle = c4; ctx.fillRect(-1, tw * 0.05, 2, tw * 0.24);
+    ctx.restore();
+    // 종 아래 퍼지는 음파 고리
+    if (ph >= 3) for (let i = 0; i < 3; i++) {
+      const p2 = ((k - 0.5) * 2 + i * 0.3) % 1, r2 = R * (0.2 + p2 * 1.1);
+      FXQ.ring(X, by, r2, r2 * 0.5, i ? c3 : c4, 1.3, fade * (1 - p2) * 0.5);
+    }
+  }
+  if (ph >= 3) {
+    for (let i = 0; i < 3; i++)                       // 바닥 시간 파동
+      FXQ.ring(X, Y + 2, R * (0.42 + i * 0.26 + (k - 0.5) * 0.9), R * (0.17 + i * 0.1), i === 1 ? '#ffffff' : c3, 1.5, fade * (ph === 4 ? 0.18 : 0.45 - i * 0.09));
+    FXQ.star(X, Y - R * 0.9, R * 0.34, { a: fade * 0.7, c1: '#ffffff', c2: c3, n: 4, rot: t * 1.4 });
+  }
+  if (ph === 1) gv9Flare(X, Y - 4, Math.max(5, R * 0.2), fade * 0.9, c2, { n: 6, rot: t * 2 });
+  if (ph === 4) gv9Motes(X, Y - 6, R, t, fade * 0.35, c2, 12, { seed: 103, spd: 0.35 });
+}
+
+// ⑯ 이터니티 대붕괴 — 12방위 점 → 황금 균열 → 12방위 폭발 → 부서진 판
+function gv9Tmcol(X, Y, R, t, k, fade, col, ang) {
+  const ph = k < 0.24 ? 1 : k < 0.5 ? 2 : k < 0.78 ? 3 : 4;
+  const rr = R * (0.52 + Math.min(0.5, k * 1.2));
+  const c1 = '#8a6010', c2 = '#ffd166', c3 = '#ffe9a8', c4 = '#fff6d0';
+  gv9VignetteDark(X, Y + 2, R * 1.85, fade * 0.9);
+  ctx.save();
+  ctx.globalAlpha = fade * (ph === 4 ? 0.1 : 0.18); ctx.fillStyle = c2;
+  ctx.beginPath(); ctx.ellipse(X, Y + 2, rr * 1.2, rr * 0.6, 0, 0, 6.283); ctx.fill(); ctx.restore();
+  // 12방위 균열: 황금 심 + 백색 심선 + 갈라진 갈래
+  for (let i = 0; i < 12; i++) {
+    const a2 = i * 0.5236, len = rr * (ph === 1 ? 0.42 : ph === 2 ? 0.88 : 1.22);
+    const pts = [];
+    for (let j = 0; j <= 3; j++) {
+      const f = j / 3, jt = (FXQ.hs(i * 4 + j, 11) - 0.5) * 0.24;
+      pts.push([X + Math.cos(a2 + jt) * len * f, Y + 2 + Math.sin(a2 + jt) * len * f * 0.52]);
+    }
+    FXQ.band(pts, f => Math.max(0.8, 3 * (1 - f * 0.7)) * (ph === 3 ? 1.3 : 1),
+      [[1.8, c1, fade * 0.25], [1.0, c2, fade * 0.6], [0.35, c4, fade * 0.8], [0.14, '#ffffff', fade * 0.7]]);
+    if (ph >= 3) {
+      FXQ.star(X + Math.cos(a2) * len, Y + 2 + Math.sin(a2) * len * 0.52, Math.max(5, R * 0.14), { a: fade * 0.85, c1: '#ffffff', c2: c2, n: 4, rot: a2 });
+      FXQ.shard(X + Math.cos(a2) * len * 0.72, Y + 2 + Math.sin(a2) * len * 0.72 * 0.52, a2 + t, R * 0.16, R * 0.07, i % 2 ? c4 : c3, fade * 0.7);
+    }
+    if (ph === 1) { ctx.globalAlpha = fade * 0.75; ctx.fillStyle = c4; ctx.fillRect(X + Math.cos(a2) * rr * 0.4, Y + 2 + Math.sin(a2) * rr * 0.2, 2, 2); }
+  }
+  // 톱날 링 2겹 + 12홈
+  FXQ.gear(X, Y + 2, rr * 0.86, rr * 0.43, 12, -t * 0.5, c2, fade * (ph === 4 ? 0.25 : 0.55), Math.max(2.4, rr * 0.07));
+  FXQ.ring(X, Y + 2, rr * 1.12, rr * 0.56, c3, 1.2, fade * (ph === 4 ? 0.2 : 0.45));
+  for (let i = 0; i < 2; i++) FXQ.ring(X, Y + 2, rr * (0.8 + i * 0.3), rr * (0.4 + i * 0.16), i ? '#ffffff' : c2, 2, fade * (ph === 4 ? 0.2 : 0.6));
+  if (ph === 3) {
+    gv9Flare(X, Y + 2, Math.max(8, R * 0.4), fade * 0.95, c4, { n: 12, rot: t * 1.4, long: 1.3 });
+    FXQ.star(X, Y + 2, R * 0.8, { a: fade * 0.9, c1: '#ffffff', c2: c2, n: 12, rot: t * 1.4 });
+    gv9Shock(X, Y + 2, rr * 1.3, rr * 0.6, fade * 0.6, c3, { ticks: 24, rot: t * 0.3 });
+  }
+  if (ph === 4) {
+    gv9Plates(X, Y + 2, rr * 1.1, 13, 12, t, fade * 0.55, c3, { k: k, spread: 0.6 });
+    for (let i = 0; i < 22; i++) {
+      const a2 = i * 0.2856, d = rr * (1 + (k - 0.78) * 2.1);
+      ctx.globalAlpha = fade * 0.45; ctx.fillStyle = i % 2 ? c3 : c4;
+      ctx.fillRect(X + Math.cos(a2) * d, Y + 2 + Math.sin(a2) * d * 0.52, 2, 2);
+    }
+  }
+  gv9Motes(X, Y, R, t, fade * (ph === 4 ? 0.3 : 0.42), c2, 12, { seed: 107, spd: 0.35, flat: 0.5 });
+}
+
+// ================= 🌌 기존 24스킬 + 평타 V9 보강 — 계열 실루엣을 해치지 않는 디테일 한 겹 =================
+// 공통 절정(블룸) · 여파(잔불) · 배경(별빛 결)은 아래 gravV9Climax / gravV9After / gravV9Back.
+function gravV9Climax(X, Y, R, t, k, fade, col) {     // k가 절정을 지날 때 한 번 크게 터지는 블룸 + 이중 충격 고리
+  if (k < 0.52 || k > 0.92) return;
+  const u = (k - 0.52) / 0.4;                          // 0 → 1
+  const env = Math.sin(Math.min(1, u) * Math.PI);      // 부드러운 상승·하강
+  if (env <= 0.02) return;
+  const rr = R * (0.35 + u * 1.15);
+  ctx.save(); gravAdd(true);
+  FXQ.glow(X, Y, rr * 2.1, col, fade * env * 0.16);
+  ctx.restore();
+  FXQ.ring(X, Y, rr, rr * 0.52, '#ffffff', 1.8 - u * 0.9, fade * env * 0.5);
+  FXQ.ring(X, Y, rr * 1.28, rr * 0.68, col, 1.2 - u * 0.5, fade * env * 0.32);
+  FXQ.star(X, Y, R * (0.25 + u * 0.55), { a: fade * env * 0.5, c1: '#ffffff', c2: col, n: 8, rot: t * 2 });
+  ctx.globalAlpha = 1;
+}
+function gravV9After(X, Y, R, t, k, fade, col) {      // 끝물: 위로 흩어지는 잔불 + 옅은 잔광 고리
+  if (k < 0.72) return;
+  const u = (k - 0.72) / 0.28;
+  gv9Motes(X, Y, R * 0.95, t, fade * (1 - u) * 0.55, col, 14, { seed: 3, spd: 0.55 });
+  if (u < 0.8) {
+    FXQ.ring(X, Y, R * (0.9 + u * 1.4), R * (0.42 + u * 0.7), col, 1.1, fade * (1 - u) * 0.28);
+    for (let i = 0; i < 8; i++) {                      // 꺼져가는 불씨
+      const a2 = i * 0.785 + t * 0.4, d = R * (0.5 + u * 1.2);
+      ctx.globalAlpha = fade * (1 - u) * 0.4; ctx.fillStyle = i % 2 ? '#ffffff' : col;
+      ctx.fillRect(X + Math.cos(a2) * d, Y + Math.sin(a2) * d * 0.55 - u * R * 0.3, 2, 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function gravV9Back(cid, X, Y, R, t, fade, col) {     // 배경 한 겹: 성긴 별가루 + 은하 필라멘트 + 별자리(뒤에 깔려 깊이를 만들어요)
+  if (!(fade > 0)) return;
+  const c1 = FXQ.lt(col, 0.45), c2 = FXQ.dk(col, 0.35);
+  ctx.save(); gravAdd(true);
+  // 성긴 별가루(반짝임 위주, 12개)
+  for (let i = 0; i < 12; i++) {
+    const a2 = FXQ.hs(i, 31) * 6.283 + t * 0.06, rr = R * (0.55 + FXQ.hs(i + 2, 31) * 0.62);
+    const px = X + Math.cos(a2) * rr, py = Y + Math.sin(a2) * rr * 0.58;
+    const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.8 + i * 2.3));
+    ctx.globalAlpha = fade * tw * 0.4; ctx.fillStyle = i % 4 ? '#ffffff' : c1;
+    ctx.fillRect(px - 0.7, py - 0.7, 1.5, 1.5);
+  }
+  // 은하 필라멘트 2가닥(아주 옅은 곡선)
+  for (let s = 0; s < 2; s++) {
+    const pts = [];
+    for (let j = 0; j <= 8; j++) {
+      const f = j / 8, a2 = s * 3.14 + f * 2.4 + t * 0.05;
+      const rr = R * (0.6 + Math.sin(f * 3.14) * 0.5);
+      pts.push([X + Math.cos(a2) * rr, Y + Math.sin(a2) * rr * 0.55]);
+    }
+    FXQ.band(pts, f => Math.max(0.6, 2.4 * Math.sin(f * 3.14)), [[1.4, c2, fade * 0.16], [0.6, c1, fade * 0.2], [0.2, '#ffffff', fade * 0.16]]);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+  if (R > 40) gv9Constellation(X, Y, R, 17, t, fade * 0.35, c1, 6);
+}
+
+// ── 1차: 중력구 · 인력 · 척력 · 무중력 · 중력장 · 질량 붕괴 ──
+function gv9Attract(X, Y, R, t, k, fade, col, ang) {
+  // 안으로 감기는 나선 가닥 2가닥 + 모여드는 입자 + 바닥 룬 고리
+  gv9Arms(X, Y - 6, R * 0.18, R * 1.05, 2, 0.75, 0, t, fade * 0.5, FXQ.lt(col, 0.2), { flat: 0.6, w: 2.2, spin: 1.8 });
+  for (let i = 0; i < 12; i++) {
+    const p2 = ((t * 0.9 + i * 0.083) % 1), a2 = i * 0.523 + p2 * 2.4, d = R * (1.05 - p2 * 0.95);
+    FXQ.spark(X + Math.cos(a2) * d, Y - 6 + Math.sin(a2) * d * 0.6, a2 + Math.PI * 0.5, Math.max(4, R * 0.16), 0.9, i % 3 ? col : '#ffffff', fade * (0.8 - p2 * 0.5));
+  }
+  gv9Sigil(X, Y + 2, R * 0.8, t, fade * 0.32, col, { flat: 0.4, runes: 8, ticks: 16 });
+}
+function gv9Repel(X, Y, R, t, k, fade, col, ang) {
+  // 밖으로 터지는 결정 파편 + 16방위 광선 + 이중 충격판
+  for (let i = 0; i < 16; i++) {
+    const a2 = i * 0.3927 + t * 0.2, p2 = ((t * 0.8 + i * 0.06) % 1), d = R * (0.3 + p2 * 1.05);
+    FXQ.shard(X + Math.cos(a2) * d, Y + Math.sin(a2) * d * 0.55, a2 + t, R * 0.14 * (1 - p2 * 0.4), R * 0.06, i % 2 ? '#ffffff' : FXQ.lt(col, 0.5), fade * (1 - p2) * 0.7);
+  }
+  gv9Rays(X, Y, R * 1.05, 16, t * 0.4, t, fade * 0.3, col, { flat: 0.55, len: 1.1 });
+  FXQ.ring(X, Y, R * 1.15, R * 0.5, FXQ.lt(col, 0.6), 1.2, fade * 0.4);
+  FXQ.ring(X, Y, R * 0.9, R * 0.4, '#ffffff', 0.9, fade * 0.3);
+}
+function gv9Float(X, Y, R, t, k, fade, col, ang) {
+  // 떠오르는 수정 파편 다발 + 위로 흐르는 빛 알갱이 + 오로라 리본
+  for (let i = 0; i < 7; i++) {
+    const p2 = ((t * 0.55 + i * 0.14) % 1), px = X + Math.sin(i * 2.3 + t * 0.6) * R * 0.5, py = Y + 6 - p2 * R * 1.5;
+    gv9Flare(px, py, Math.max(2.4, R * 0.07), fade * (1 - p2 * 0.7) * 0.8, i % 2 ? '#ffffff' : FXQ.lt(col, 0.4), { n: 4, rot: t * 2 + i });
+  }
+  for (let s = 0; s < 2; s++) {
+    const pts = [];
+    for (let j = 0; j <= 8; j++) {
+      const f = j / 8, a2 = s * Math.PI + f * 2.6 + t * 0.5;
+      pts.push([X + Math.cos(a2) * R * 0.6, Y + 8 - f * R * 1.1]);
+    }
+    FXQ.band(pts, f => Math.max(0.7, 3.4 * Math.sin(f * 3.14)), [[1.6, col, fade * 0.16], [0.7, FXQ.lt(col, 0.6), fade * 0.26], [0.25, '#ffffff', fade * 0.3]]);
+  }
+  gv9Motes(X, Y, R * 0.8, t, fade * 0.5, col, 12, { seed: 13, up: 1.6, spd: 0.6 });
+}
+function gv9Field(X, Y, R, t, k, fade, col, ang) {
+  // 위에서 누르는 압력 고리 + 떨어지는 잔해 + 바닥 균열 빛
+  for (let i = 0; i < 3; i++) {
+    const p2 = ((k * 1.4 + i * 0.3) % 1), yy = Y - R * (1.2 - p2 * 1.1);
+    FXQ.ring(X, yy, R * (0.5 + p2 * 0.5), R * (0.16 + p2 * 0.16), i === 1 ? '#ffffff' : col, 1.2, fade * (1 - p2 * 0.5) * 0.45);
+  }
+  for (let i = 0; i < 8; i++) {
+    const p2 = ((t * 0.7 + i * 0.12) % 1), px = X + (FXQ.hs(i, 7) - 0.5) * R * 1.3;
+    FXQ.shard(px, Y - R * 1.3 + p2 * R * 1.5, 1.2 + t * 2, R * 0.1, R * 0.05, i % 2 ? '#ffffff' : col, fade * (1 - p2) * 0.5);
+  }
+  FXQ.crack(X, Y + 8, R * 0.9, 5, 5, col, fade * 0.5, 0.4);
+}
+function gv9Crush(X, Y, R, t, k, fade, col, ang) {
+  // 코어로 조여드는 빛줄기 + 12갈래 번개 + 압축 후 터지는 백색 심
+  for (let i = 0; i < 12; i++) {
+    const a2 = i * 0.5236 + t * 0.6, d = R * (0.9 - ((t * 0.8 + i * 0.08) % 1) * 0.7);
+    FXQ.spark(X + Math.cos(a2) * d, Y - 6 + Math.sin(a2) * d * 0.6, a2 + Math.PI, Math.max(5, R * 0.2), 1, i % 3 ? col : '#ffffff', fade * 0.6);
+    if (i % 3 === 0) FXQ.bolt(X + Math.cos(a2) * d, Y - 6 + Math.sin(a2) * d * 0.6, X, Y - 6, i + 3, 4, FXQ.lt(col, 0.4), fade * 0.32, 1.1, 6);
+  }
+  gv9Flare(X, Y - 6, Math.max(5, R * 0.3), fade * 0.85, col, { n: 8, rot: t * 3 });
+  FXQ.star(X, Y - 6, R * 0.5, { a: fade * 0.5, c1: '#ffffff', c2: col, n: 4, rot: t * 1.5 });
+}
+
+// ── 블랙홀 계열 ──
+function gv9Horizon(X, Y, R, t, k, fade, col, ang) {
+  // 중력 렌즈 아크 3겹 + 도플러 밝은 점 + 빨려드는 별 꼬리
+  for (let i = 0; i < 3; i++) {
+    ctx.save(); gravAdd(true);
+    ctx.globalAlpha = fade * (0.34 - i * 0.09); ctx.strokeStyle = i === 1 ? '#ffffff' : '#ffb066'; ctx.lineWidth = 2.6 - i * 0.7;
+    ctx.beginPath(); ctx.arc(X, Y + 2, R * (1.05 + i * 0.16), Math.PI * (1.06 + i * 0.02), Math.PI * (1.72 - i * 0.03)); ctx.stroke();
+    ctx.restore();
+  }
+  const ha = t * 1.4;
+  const hx2 = X + Math.cos(ha) * R * 1.02, hy2 = Y + 2 + Math.sin(ha) * R * 0.34;
+  gv9Flare(hx2, hy2, Math.max(3, R * 0.12), fade * 0.8, '#fff2d0', { n: 4, rot: ha });
+  for (let i = 0; i < 10; i++) {
+    const p2 = ((t * 0.6 + i * 0.1) % 1), a2 = i * 0.628 + p2 * 1.6, d = R * (1.5 - p2 * 1.35);
+    FXQ.spark(X + Math.cos(a2) * d, Y + 2 + Math.sin(a2) * d * 0.4, a2 + Math.PI * 0.5, Math.max(6, R * 0.22), 1.1, i % 2 ? '#fff6d0' : '#ffd166', fade * (0.7 - p2 * 0.45));
+  }
+}
+function gv9Spag(X, Y, R, t, k, fade, col, ang) {
+  // 늘어나는 빛줄기 다발 + 찢긴 이음매 불티 + 대각선 잔상
+  for (let i = 0; i < 12; i++) {
+    const a2 = 0.7 + i * 0.075, len = R * (0.6 + FXQ.hs(i, 3) * 0.7);
+    const x0 = X + Math.cos(a2) * R * 0.16, y0 = Y + Math.sin(a2) * R * 0.1;
+    FXQ.band([[x0, y0], [X + Math.cos(a2) * len * 0.6, Y + Math.sin(a2) * len * 0.4], [X + Math.cos(a2) * len, Y + Math.sin(a2) * len * 0.7]],
+      f => Math.max(0.7, (2.6 - i * 0.1) * (1 - f * 0.8)), [[1.6, col, fade * 0.12], [0.8, FXQ.lt(col, 0.5), fade * 0.36], [0.22, '#ffffff', fade * 0.44]]);
+    if (i % 3 === 0) FXQ.star(X + Math.cos(a2) * len, Y + Math.sin(a2) * len * 0.7, Math.max(3, R * 0.09), { a: fade * 0.55, c1: '#ffffff', c2: col, n: 4, rot: a2 });
+  }
+  for (let i = 0; i < 8; i++) {
+    const p2 = ((t * 0.7 + i * 0.13) % 1);
+    ctx.globalAlpha = fade * (1 - p2) * 0.45; ctx.fillStyle = i % 2 ? '#ffffff' : col;
+    ctx.fillRect(X + (FXQ.hs(i, 9) - 0.5) * R * 1.2, Y - p2 * R * 0.9, 2, 2);
+  }
+}
+function gv9Lens(X, Y, R, t, k, fade, col, ang) {
+  // 적·주·청·보 프리즘 분산 아크 + 아인슈타인 링 반짝임
+  const cs = ['#ff6a6a', '#ffb066', '#ffe9a8', '#8fe8ff', '#b48aff'];
+  for (let i = 0; i < 5; i++) {
+    ctx.save(); gravAdd(true);
+    ctx.globalAlpha = fade * (0.3 - i * 0.03); ctx.strokeStyle = cs[i]; ctx.lineWidth = 1.6 - i * 0.15;
+    ctx.beginPath(); ctx.arc(X, Y, R * (0.78 + i * 0.075), -0.3 + i * 0.06, 3.44 + i * 0.06); ctx.stroke();
+    ctx.restore();
+  }
+  for (let i = 0; i < 8; i++) {
+    const a2 = i * 0.785 + t * 0.3;
+    FXQ.star(X + Math.cos(a2) * R * 0.78, Y + Math.sin(a2) * R * 0.78, Math.max(3, R * 0.08), { a: fade * (0.3 + (i % 3) * 0.15), c1: '#ffffff', c2: cs[i % 5], n: 4, rot: a2 });
+  }
+  gv9Orbit(X, Y, R * 0.9, R * 0.9, 0, t, fade * 0.4, col, 6, { spd: 1.2, sz: 1.4 });
+}
+function gv9Jet(X, Y, R, t, k, fade, col, ang) {
+  // 쌍극 자기력선 고리 + 제트 충격 다이아몬드 + 남북 불티
+  for (let s = 0; s < 2; s++) {
+    for (let i = 0; i < 3; i++) {
+      const rr = R * (0.55 + i * 0.28);
+      ctx.save(); gravAdd(true); ctx.globalAlpha = fade * (0.24 - i * 0.05); ctx.strokeStyle = i % 2 ? '#8fe8ff' : FXQ.lt(col, 0.4); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(X, Y, rr, rr * 0.62, 0, s ? 0 : Math.PI, s ? Math.PI : 6.283); ctx.stroke(); ctx.restore();
+    }
+  }
+  for (let s = -1; s <= 1; s += 2) {
+    for (let i = 0; i < 4; i++) {                      // 충격 다이아몬드
+      const yy = Y + s * R * (0.45 + i * 0.3), w = Math.max(1, R * 0.1 * (1 - i * 0.18));
+      ctx.save(); ctx.translate(X, yy);
+      ctx.globalAlpha = fade * (0.7 - i * 0.12); ctx.fillStyle = i % 2 ? '#ffffff' : '#cff6ff';
+      ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(0, -w * 1.6); ctx.lineTo(w, 0); ctx.lineTo(0, w * 1.6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      if (i % 2 === 0) FXQ.spark(X, yy, s > 0 ? 1.559 : -1.583, w * 2.2, 0.8, '#ffffff', fade * 0.5);
+    }
+    for (let i = 0; i < 5; i++) {                      // 제트 불티
+      const p2 = ((t * 1.1 + i * 0.2) % 1);
+      ctx.globalAlpha = fade * (1 - p2) * 0.65; ctx.fillStyle = i % 2 ? '#8fe8ff' : '#ffffff';
+      ctx.fillRect(X + (FXQ.hs(i, 5) - 0.5) * R * 0.22, Y + s * p2 * R * 1.5, 2, 2.4);
+    }
+  }
+}
+function gv9Garg(X, Y, R, t, k, fade, col, ang) {
+  // 원반 위 뜨거운 점(도플러) + 렌즈 아크 + 빨려드는 잔불
+  for (let i = 0; i < 3; i++) {
+    const a2 = t * (1.1 + i * 0.35) + i * 2.1, rr = R * (1.05 - i * 0.12);
+    gv9Flare(X + Math.cos(a2) * rr, Y + 4 + Math.sin(a2) * rr * 0.3, Math.max(2.6, R * 0.09), fade * 0.7, i === 1 ? '#fff6d0' : '#ffb066', { n: 4, rot: a2 });
+  }
+  ctx.save(); gravAdd(true);
+  ctx.globalAlpha = fade * 0.4; ctx.strokeStyle = '#fff2d0'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(X, Y, R * 1.06, Math.PI * 1.08, Math.PI * 1.7); ctx.stroke();
+  ctx.restore();
+  for (let i = 0; i < 12; i++) {
+    const p2 = ((t * 0.7 + i * 0.083) % 1), a2 = i * 0.523 + p2 * 1.2, d = R * (1.45 - p2 * 1.3);
+    FXQ.spark(X + Math.cos(a2) * d, Y + 4 + Math.sin(a2) * d * 0.32, a2 + Math.PI * 0.5, Math.max(5, R * 0.18), 0.9, '#ffd166', fade * (0.65 - p2 * 0.4));
+  }
+}
+function gv9Gend(X, Y, R, t, k, fade, col, ang) {
+  // 18줄기 별빛이 빨려드는 긴 꼬리 + 큰 렌즈 아크 + 광자 고리 반짝임
+  for (let i = 0; i < 18; i++) {
+    const a0 = i * 0.349, p2 = ((t * 0.55 + i * 0.031) % 1), d = R * (2.1 - p2 * 1.95), a2 = a0 + p2 * 1.1;
+    FXQ.band([[X + Math.cos(a2) * d, Y + 2 + Math.sin(a2) * d * 0.5], [X + Math.cos(a2 + 0.05) * d * 0.6, Y + 2 + Math.sin(a2 + 0.05) * d * 0.3], [X + Math.cos(a2) * d * 0.2, Y + 2 + Math.sin(a2) * d * 0.1]],
+      f => Math.max(0.5, 2.2 * (1 - f * 0.7)), [[1.4, '#ff9a4a', fade * 0.1], [0.7, '#fff6d0', fade * (0.5 - p2 * 0.3)], [0.2, '#ffffff', fade * (0.55 - p2 * 0.3)]]);
+  }
+  for (let i = 0; i < 2; i++) FXQ.star(X + Math.cos(t * 0.7 + i * 3.14) * R * 1.1, Y + 2 + Math.sin(t * 0.7 + i * 3.14) * R * 0.4, Math.max(4, R * 0.12), { a: fade * 0.6, c1: '#ffffff', c2: '#ffd166', n: 8, rot: t });
+}
+
+// ── 시공간 계열 ──
+function gv9Sqz(X, Y, R, t, k, fade, col, ang) {
+  // 격자 꼭짓점 반짝임 + 압축되는 이중 사각 테 + 모서리 불티
+  for (let i = 0; i < 2; i++) {
+    const sq = R * (0.6 + i * 0.34) * (1 - 0.12 * Math.sin(k * 3.14));
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(Math.PI * 0.25 + t * 0.2 * (i ? -1 : 1));
+    ctx.globalAlpha = fade * (i ? 0.55 : 0.75); ctx.strokeStyle = i ? '#8fe8ff' : FXQ.lt(col, 0.5); ctx.lineWidth = i ? 1 : 1.6;
+    ctx.strokeRect(-sq, -sq * 0.62, sq * 2, sq * 1.24);
+    ctx.globalAlpha = fade * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7;
+    ctx.strokeRect(-sq * 0.82, -sq * 0.5, sq * 1.64, sq);
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
+      FXQ.star(sx * sq, sy * sq * 0.62, Math.max(3, R * 0.08), { a: fade * 0.7, c1: '#ffffff', c2: '#8fe8ff', n: 4, rot: t * 2 });
+    ctx.restore();
+  }
+  for (let i = 0; i < 6; i++) {
+    const p2 = ((t * 0.8 + i * 0.16) % 1);
+    ctx.globalAlpha = fade * (1 - p2) * 0.4; ctx.fillStyle = i % 2 ? '#ffffff' : '#8fe8ff';
+    ctx.fillRect(X + (FXQ.hs(i, 3) - 0.5) * R * 1.5, Y + (FXQ.hs(i, 7) - 0.5) * R * 0.9, 2, 2);
+  }
+}
+function gv9Orbit2(X, Y, R, t, k, fade, col, ang) {
+  // 행성 궤도 잔상 3겹 + 대기권 림 + 궤도 먼지
+  for (let i = 0; i < 3; i++) {
+    FXQ.ring(X, Y - 4, R * (0.75 + i * 0.16), R * (0.28 + i * 0.07), i === 1 ? '#ffffff' : col, 1.1, fade * (0.45 - i * 0.1));
+  }
+  gv9Orbit(X, Y - 4, R * 0.75, R * 0.28, 0, t, fade * 0.7, col, 6, { spd: 2, sz: Math.max(1.2, R * 0.05) });
+  for (let i = 0; i < 10; i++) {
+    const a2 = i * 0.628 + t * 0.4, d = R * (0.9 + FXQ.hs(i, 5) * 0.3);
+    ctx.globalAlpha = fade * 0.3; ctx.fillStyle = i % 3 ? col : '#ffffff';
+    ctx.fillRect(X + Math.cos(a2) * d, Y - 4 + Math.sin(a2) * d * 0.36, 1.6, 1.6);
+  }
+}
+function gv9Wave2(X, Y, R, t, k, fade, col, ang) {
+  // 겹겹 파동 띠(위상차) + 마루 별빛 + 낫 모양 노치
+  for (let i = 0; i < 4; i++) {
+    const pts = [];
+    for (let j = 0; j <= 12; j++) {
+      const f = j / 12, xx = X - R * 1.1 + R * 2.2 * f, yy = Y + Math.sin(f * 7 + t * 3 + i * 0.7) * R * (0.16 + i * 0.04) - i * R * 0.06;
+      pts.push([xx, yy]);
+    }
+    FXQ.band(pts, f => Math.max(0.7, (2.6 - i * 0.4) * Math.sin(f * 3.14)), [[1.6, col, fade * 0.12], [0.8, FXQ.lt(col, 0.5), fade * 0.3], [0.24, '#ffffff', fade * (0.4 - i * 0.07)]]);
+    if (i % 2 === 0) for (let j = 1; j < 12; j += 4) {
+      const p2 = pts[j];
+      FXQ.star(p2[0], p2[1], Math.max(2.6, R * 0.07), { a: fade * 0.45, c1: '#ffffff', c2: col, n: 4, rot: t + j });
+    }
+  }
+}
+function gv9Fault(X, Y, R, t, k, fade, col, ang) {
+  // 차원 이음매: 별 모양 틈 + 양쪽으로 벌어지는 판 + 이음매 불티
+  const sz = R * (0.6 + 0.2 * Math.sin(t * 2));
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(t * 0.3);
+  for (let i = 0; i < 2; i++) {
+    ctx.globalAlpha = fade * (i ? 0.7 : 0.45); ctx.strokeStyle = i ? '#ffffff' : col; ctx.lineWidth = i ? 1 : 2.4;
+    ctx.beginPath();
+    for (let j = 0; j < 8; j++) {
+      const a2 = j * 0.785, rr = sz * (j % 2 ? 0.55 : 1);
+      const px = Math.cos(a2) * rr, py = Math.sin(a2) * rr * 0.7;
+      j ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke();
+  }
+  ctx.restore();
+  for (let i = 0; i < 10; i++) {
+    const p2 = ((t * 0.9 + i * 0.1) % 1), a2 = i * 0.628 + t * 0.2;
+    ctx.globalAlpha = fade * (1 - p2) * 0.55; ctx.fillStyle = i % 2 ? '#ff8fa8' : '#ffffff';
+    ctx.fillRect(X + Math.cos(a2) * R * (0.4 + p2 * 0.9), Y + Math.sin(a2) * R * (0.3 + p2 * 0.6), 2, 2);
+  }
+}
+function gv9Ering(X, Y, R, t, k, fade, col, ang) {
+  // 색수차 다중 고리 + 방사 스포크 + 앞뒤 가림 반짝임
+  const cs = ['#eaf6ff', '#8fe8ff', '#b48aff', '#ffb066'];
+  for (let i = 0; i < 4; i++) {
+    ctx.save(); gravAdd(true);
+    ctx.globalAlpha = fade * (0.3 - i * 0.05); ctx.strokeStyle = cs[i]; ctx.lineWidth = 2.2 - i * 0.4;
+    ctx.beginPath(); ctx.arc(X, Y - 2, R * (0.92 + i * 0.05), 0, 6.283); ctx.stroke(); ctx.restore();
+  }
+  for (let i = 0; i < 12; i++) {
+    const a2 = i * 0.5236 + t * 0.3, rr = R * 0.92;
+    FXQ.spark(X + Math.cos(a2) * rr, Y - 2 + Math.sin(a2) * rr, a2, Math.max(5, R * 0.16), 0.9, i % 2 ? '#ffffff' : '#8fe8ff', fade * 0.45);
+  }
+  FXQ.star(X, Y - 2, R * 0.4, { a: fade * 0.55, c1: '#ffffff', c2: '#8fe8ff', n: 8, rot: t });
+}
+function gv9Dim(X, Y, R, t, k, fade, col, ang) {
+  // 부서지는 격자 조각 + 청·적 색수차 플래시 + 튀는 유리
+  for (let i = 0; i < 10; i++) {
+    const a2 = i * 0.628 + t * 0.25, p2 = ((t * 0.7 + i * 0.09) % 1), d = R * (0.35 + p2 * 1.0);
+    FXQ.shard(X + Math.cos(a2) * d, Y - 4 + Math.sin(a2) * d * 0.6, a2 + t * 1.5, R * 0.16, R * 0.07, i % 2 ? '#8fe8ff' : '#ff8fa8', fade * (1 - p2 * 0.6) * 0.7);
+  }
+  ctx.save(); gravAdd(true);
+  FXQ.glow(X - R * 0.06, Y - 4, R * 0.5, '#8fe8ff', fade * 0.18);
+  FXQ.glow(X + R * 0.06, Y - 4, R * 0.5, '#ff5ea8', fade * 0.14);
+  ctx.restore();
+  gv9Rays(X, Y - 4, R * 0.9, 12, t * 0.2, t, fade * 0.22, '#8fe8ff', { flat: 0.6, len: 1.05 });
+}
+
+// ── 천체 계열 ──
+function gv9Aster(X, Y, R, t, k, fade, col, ang) {
+  // 소행성 3개 꼬리 + 크레이터 회전 먼지 + 파편 다발
+  for (let i = 0; i < 3; i++) {
+    const a2 = -1.15 + i * 0.3, d = R * (0.5 + i * 0.12);
+    const px = X + Math.cos(a2) * d, py = Y - 6 + Math.sin(a2) * d * 0.7;
+    FXQ.spark(px, py, a2, R * (0.35 + i * 0.1), Math.max(1, R * 0.06), '#ffb066', fade * 0.5);
+    FXQ.spark(px, py, a2, R * (0.22 + i * 0.06), Math.max(0.8, R * 0.04), '#fff2d0', fade * 0.6);
+  }
+  for (let i = 0; i < 12; i++) {
+    const p2 = ((t * 0.6 + i * 0.083) % 1), a2 = i * 0.523 + t * 0.3, d = R * (0.3 + p2 * 0.9);
+    ctx.globalAlpha = fade * (1 - p2) * 0.5; ctx.fillStyle = i % 3 ? '#d0a868' : '#fff0c8';
+    ctx.fillRect(X + Math.cos(a2) * d, Y - 2 + Math.sin(a2) * d * 0.4 - p2 * R * 0.3, 2, 2);
+  }
+  FXQ.crack(X, Y + 8, R * 0.8, 11, 4, '#d0a868', fade * 0.4, 0.35);
+}
+function gv9Meteor(X, Y, R, t, k, fade, col, ang) {
+  // 이온 꼬리(청록) + 먼지 꼬리(화염) + 흩날리는 불티
+  for (let i = 0; i < 8; i++) {
+    const p2 = (i / 8), d = p2 * R * 1.2;
+    const px = X - Math.cos(0.9) * d, py = Y - Math.sin(0.9) * d * 0.7;
+    FXQ.spark(px, py, 0.9, R * 0.3 * (1 - p2 * 0.6), Math.max(1.4, R * 0.07 * (1 - p2)), i % 2 ? '#7fd0ff' : '#ffb066', fade * (0.55 - p2 * 0.3));
+  }
+  gv9Flare(X, Y - 4, Math.max(4, R * 0.16), fade * 0.8, '#fff2d0', { n: 6, rot: t * 3 });
+  for (let i = 0; i < 12; i++) {
+    const p2 = ((t * 1.2 + i * 0.083) % 1), a2 = i * 0.523 + 0.6;
+    ctx.globalAlpha = fade * (1 - p2) * 0.55; ctx.fillStyle = i % 2 ? '#ffd166' : '#ffffff';
+    ctx.fillRect(X + Math.cos(a2) * R * (0.2 + p2 * 0.8), Y - 4 + Math.sin(a2) * R * (0.15 + p2 * 0.5) - p2 * R * 0.2, 2, 2);
+  }
+}
+function gv9Moon(X, Y, R, t, k, fade, col, ang) {
+  // 초승달 림 라이트 + 물보라 해일 + 크레이터 그늘
+  const mr = R * 0.55;
+  ctx.save(); gravAdd(true);
+  ctx.globalAlpha = fade * 0.45; ctx.strokeStyle = '#eaf6ff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(X, Y - R * 0.4, mr, Math.PI * 0.9, Math.PI * 1.7); ctx.stroke();
+  ctx.restore();
+  for (let i = 0; i < 3; i++) {
+    const p2 = ((k * 1.3 + i * 0.33) % 1);
+    FXQ.ring(X, Y + 6, R * (0.4 + p2 * 0.9), R * (0.16 + p2 * 0.36), i === 1 ? '#ffffff' : '#bfeaff', 1.4, fade * (1 - p2) * 0.4);
+  }
+  for (let i = 0; i < 10; i++) {                       // 튀는 물방울
+    const a2 = -2.6 + i * 0.28, d = R * (0.3 + (i % 3) * 0.14);
+    FXQ.shard(X + Math.cos(a2) * d, Y + 4 + Math.sin(a2) * d * 0.5 - Math.abs(Math.sin(t * 3 + i)) * R * 0.2, a2, R * 0.1, R * 0.05, '#eaf6ff', fade * 0.6);
+  }
+}
+function gv9Ring2(X, Y, R, t, k, fade, col, ang) {
+  // 고리 위 얼음 반짝임 + 행성 림 + 고리 사이 틈(카시니)
+  gv9Orbit(X, Y - 2, R * 1.05, R * 0.34, 0, t, fade * 0.55, '#ffd166', 10, { spd: 1.6, sz: Math.max(1.1, R * 0.04) });
+  for (let i = 0; i < 3; i++) {
+    ctx.save(); ctx.globalAlpha = fade * (0.22 - i * 0.06); ctx.strokeStyle = '#05030a'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(X, Y - 2, R * (0.92 + i * 0.09), R * (0.3 + i * 0.03), -0.1, 0, 6.283); ctx.stroke(); ctx.restore();
+  }
+  gv9Flare(X - R * 0.28, Y - R * 0.3, Math.max(3, R * 0.1), fade * 0.6, '#fff6d0', { n: 4, rot: 0.6 });
+}
+function gv9Super(X, Y, R, t, k, fade, col, ang) {
+  // 아기별 3개 광휘 + 성운 기둥 먼지 + 공명 파동
+  for (let i = 0; i < 3; i++) {
+    const a2 = -1.4 + i * 0.9, d = R * (0.5 + i * 0.1);
+    const px = X + Math.cos(a2) * d, py = Y - R * 0.35 + Math.sin(a2) * d * 0.4;
+    gv9Flare(px, py, Math.max(4, R * 0.12), fade * 0.8, '#ffe9a8', { n: 4, rot: t * 2 + i, long: 1.3 });
+  }
+  for (let i = 0; i < 3; i++) {
+    FXQ.ring(X, Y + 2, R * (0.6 + i * 0.24) * (1 + 0.05 * Math.sin(t * 2 + i)), R * (0.28 + i * 0.12), i === 1 ? '#ffffff' : col, 1.2, fade * 0.35);
+  }
+  gv9Motes(X, Y - R * 0.2, R * 0.9, t, fade * 0.45, '#ffe9a8', 10, { seed: 19, spd: 0.35 });
+}
+function gv9Big(X, Y, R, t, k, fade, col, ang) {
+  // 초신성: 성긴 광선 + 유리 파편 고리 + 백색 심 구조(과한 백색을 결로 나눠요)
+  gv9Rays(X, Y, R * 1.5, 20, t * 0.15, t, fade * 0.3, '#ffffff', { flat: 0.7, len: 1.15 });
+  for (let i = 0; i < 16; i++) {
+    const a2 = i * 0.3927 + t * 0.2, p2 = ((t * 0.5 + i * 0.0625) % 1), d = R * (0.5 + p2 * 1.3);
+    FXQ.shard(X + Math.cos(a2) * d, Y + Math.sin(a2) * d * 0.6, a2 + t, R * 0.14, R * 0.06, i % 2 ? '#ffffff' : FXQ.lt(col, 0.4), fade * (1 - p2 * 0.7) * 0.55);
+  }
+  FXQ.ring(X, Y, R * 0.86, R * 0.52, '#ffffff', 1.1, fade * 0.4);
+  FXQ.ring(X, Y, R * 1.06, R * 0.64, col, 0.9, fade * 0.3);
+}
+function gv9Collapse(X, Y, R, t, k, fade, col, ang) {
+  // 특이점으로 감기는 나선 + 광자 고리 + 빨려드는 빛
+  gv9Arms(X, Y, R * 0.15, R * 1.0, 2, 0.9, 0, t, fade * 0.5, FXQ.lt(col, 0.2), { flat: 0.6, w: 2.4, spin: 2.2 });
+  FXQ.ring(X, Y, R * 0.34, R * 0.32, '#ffffff', Math.max(1.2, R * 0.05), fade * 0.85);
+  FXQ.ring(X, Y, R * 0.46, R * 0.43, col, 1, fade * 0.5);
+  for (let i = 0; i < 16; i++) {
+    const p2 = ((t * 1.1 + i * 0.0625) % 1), a2 = i * 0.3927 + p2 * 2.6, d = R * (1.1 - p2 * 1.0);
+    FXQ.spark(X + Math.cos(a2) * d, Y + Math.sin(a2) * d * 0.6, a2 + Math.PI * 0.5, Math.max(4, R * 0.14), 0.8, i % 3 ? col : '#ffffff', fade * (0.7 - p2 * 0.4));
+  }
+}
+function gv9Orb(X, Y, R, t, k, fade, col, ang) {
+  // 중력구 평타: 포획 링 3겹 + 위성 2기 궤도 + 미세 불티
+  for (let i = 0; i < 3; i++) {
+    FXQ.ring(X, Y - 6, R * (0.5 + i * 0.22), R * (0.2 + i * 0.09), i === 1 ? '#ffffff' : col, 1, fade * (0.4 - i * 0.09));
+  }
+  gv9Orbit(X, Y - 6, R * 0.5, R * 0.2, 0, t, fade * 0.7, '#ffd166', 2, { spd: 3, sz: 1.5 });
+  gv9Motes(X, Y - 6, R * 0.55, t, fade * 0.4, col, 6, { seed: 29, spd: 0.9 });
+}
+
+
+// ── dm/tm 지속 장판 바닥 표식(룬 고리·톱니 바퀴) — 캐릭터 아래에 깔려 장판이 '마법진'처럼 보여요 ──
+function gravZoneMark(z, t, a, kind) {
+  const X = q(z.x - camX), Y = q(z.y - camY), R = z.rad;
+  if (!isFinite(X) || !isFinite(Y)) return;
+  ctx.save();
+  if (kind === 'dm') {
+    ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#b06aff'; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(X, Y, R * 0.82, R * 0.58, 0, 0, 6.283); ctx.stroke();
+    FXQ.runes(X, Y, R * 0.86, R * 0.6, 8, t * 0.25, 5, '#d6b8ff', a * 0.55);
+    FXQ.ticks(X, Y, R * 0.72, R * 0.5, 16, -t * 0.3, Math.max(1.4, R * 0.05), '#8a4ad8', a * 0.5, 0.7);
+    for (let i = 0; i < 6; i++) {                       // 검은 잔불이 도는 궤도
+      const a2 = i * 1.047 + t * 0.8;
+      ctx.globalAlpha = a * 0.6; ctx.fillStyle = i % 2 ? '#c88aff' : '#4a1a7a';
+      ctx.fillRect(X + Math.cos(a2) * R * 0.8, Y + Math.sin(a2) * R * 0.56, 1.6, 1.6);
+    }
+  } else {
+    FXQ.gear(X, Y, R * 0.8, R * 0.54, 12, t * 0.5, '#ffd166', a * 0.45, Math.max(1.6, R * 0.06));
+    FXQ.ticks(X, Y, R * 0.64, R * 0.44, 12, t * 0.2, Math.max(1.6, R * 0.05), '#fff6d0', a * 0.5, 0.8);
+    gv9Clock(X, Y, R * 0.34, 0, a * 0.75, '#ffe9a8', { flat: 0.68, hour: t * 0.3, min: -t * 1.2 });
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// ── 배분기: cid 하나로 위 조각들을 불러요 ──
+function gravV9Extra(cid, X, Y, R, t, k, fade, col, ang, n) {
+  switch (cid) {
+    // 암흑 8
+    case 'smpart': gv9Smpart(X, Y, R, t, k, fade, col, ang); return;
+    case 'smcorr': gv9Smcorr(X, Y, R, t, k, fade, col, ang); return;
+    case 'smwav': gv9Smwav(X, Y, R, t, k, fade, col, ang); return;
+    case 'smhex': gv9Smhex(X, Y, R, t, k, fade, col, ang); return;
+    case 'smvor': gv9Smvor(X, Y, R, t, k, fade, col, ang); return;
+    case 'smdrn': gv9Smdrn(X, Y, R, t, k, fade, col, ang, n); return;
+    case 'smwing': gv9Smwing(X, Y, R, t, k, fade, col, ang); return;
+    case 'smend': gv9Smend(X, Y, R, t, k, fade, col, ang); return;
+    // 시간 8
+    case 'tmpuls': gv9Tmpuls(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmring': gv9Tmring(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmstop': gv9Tmstop(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmhast': gv9Tmhast(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmpast': gv9Tmpast(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmrew': gv9Tmrew(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmclock': gv9Tmclock(X, Y, R, t, k, fade, col, ang); return;
+    case 'tmcol': gv9Tmcol(X, Y, R, t, k, fade, col, ang); return;
+    // 1차
+    case 'attract': gv9Attract(X, Y, R, t, k, fade, col, ang); break;
+    case 'repel': gv9Repel(X, Y, R, t, k, fade, col, ang); break;
+    case 'float': gv9Float(X, Y, R, t, k, fade, col, ang); break;
+    case 'field': gv9Field(X, Y, R, t, k, fade, col, ang); break;
+    case 'crush': gv9Crush(X, Y, R, t, k, fade, col, ang); break;
+    // 블랙홀
+    case 'horizon': gv9Horizon(X, Y, R, t, k, fade, col, ang); break;
+    case 'spag': gv9Spag(X, Y, R, t, k, fade, col, ang); break;
+    case 'lens': gv9Lens(X, Y, R, t, k, fade, col, ang); break;
+    case 'jet': gv9Jet(X, Y, R, t, k, fade, col, ang); break;
+    case 'garg': gv9Garg(X, Y, R, t, k, fade, col, ang); break;
+    case 'gend': gv9Gend(X, Y, R, t, k, fade, col, ang); break;
+    // 시공간
+    case 'sqz': gv9Sqz(X, Y, R, t, k, fade, col, ang); break;
+    case 'orbit': gv9Orbit2(X, Y, R, t, k, fade, col, ang); break;
+    case 'wave': gv9Wave2(X, Y, R, t, k, fade, col, ang); break;
+    case 'fault': gv9Fault(X, Y, R, t, k, fade, col, ang); break;
+    case 'ering': gv9Ering(X, Y, R, t, k, fade, col, ang); break;
+    case 'dim': gv9Dim(X, Y, R, t, k, fade, col, ang); break;
+    // 천체
+    case 'aster': gv9Aster(X, Y, R, t, k, fade, col, ang); break;
+    case 'meteor': gv9Meteor(X, Y, R, t, k, fade, col, ang); break;
+    case 'moon': gv9Moon(X, Y, R, t, k, fade, col, ang); break;
+    case 'ring2': gv9Ring2(X, Y, R, t, k, fade, col, ang); break;
+    case 'super': case 'nova': gv9Super(X, Y, R, t, k, fade, col, ang); break;
+    case 'big': gv9Big(X, Y, R, t, k, fade, col, ang); break;
+    case 'collapse': gv9Collapse(X, Y, R, t, k, fade, col, ang); break;
+    case 'orb': gv9Orb(X, Y, R, t, k, fade, col, ang); break;
+    default: break;
+  }
+  // 기존 24스킬·평타: 절정 블룸 + 여파 잔불을 공통으로 한 겹씩
+  gravV9Climax(X, Y - 4, R, t, k, fade, col);
+  gravV9After(X, Y - 4, R, t, k, fade, col);
+}
+
 function gravDraw(n) {
   const t = n.t, T = n.life, cid = n.cid;
   const fade = Math.max(0, Math.min(1, t / 0.12, (T - t) / 0.28));
@@ -40144,6 +41606,7 @@ function gravDraw(n) {
   ctx.save();
   // 공통 바닥: 3중 성운 가스 안개 + 미세 별빛 (플레이어에 붙는 orb·float·garg·ering은 제외)
   if (!/^(orb|float|garg|ering)$/.test(cid)) { const RN = Math.min(182, R * 1.08); gravFog(X, Y, RN, t, fade * 0.95, col); gravDust2(X, Y, RN, t, fade, col, 40); gravTheme(X, Y, RN, t, fade, cid); }
+  if (!/^(orb|float|garg|ering)$/.test(cid)) gravV9Back(cid, X, Y, Math.min(182, R * 1.08), t, fade, col);   // V9: 성긴 별빛 결
 
   if (cid === 'orb') {                   // ① 중력구: 공간 왜곡 빔 + 이중 나선 탄환 + 포획 링 + 공전 위성 2기 + Dark 행성
     const L = R * 2.5, w0 = Math.max(3, R * 0.4);
@@ -41120,6 +42583,8 @@ function gravDraw(n) {
     if (ph === 3) { gravGlow3(X, Y + 2, R * 0.85, '#fff6d0', fade); FXQ.star(X, Y + 2, R * 0.8, { a: fade * 0.9, c1: '#ffffff', c2: '#ffd166', n: 12, rot: t * 1.4 }); }
     if (ph === 4) for (let i = 0; i < 22; i++) { const a2 = i * 0.2856, rd = rr * (1 + (k - 0.78) * 1.8); ctx.globalAlpha = fade * 0.5; ctx.fillStyle = i % 2 ? '#ffe9a8' : '#ffffff'; ctx.fillRect(X + Math.cos(a2) * rd, Y + 2 + Math.sin(a2) * rd * 0.52, 2, 2); }
   }
+  ctx.globalAlpha = 1;
+  gravV9Extra(cid, X, Y, R, t, k, fade, col, ang, n);   // 🌌 V9: 스킬별 4단계 디테일·이펙트 한 겹
   ctx.restore();
   ctx.globalAlpha = 1;
 }
@@ -43560,6 +45025,23 @@ function drawShot(s, t) {
       ctx.beginPath(); ctx.arc(X + rx3, Y + ry3, 1.5, 0, 6.283); ctx.stroke();
     }
     for (let i = 1; i <= 4; i++) { ctx.globalAlpha = 0.4 * (1 - i / 5); ctx.fillStyle = c0; ctx.beginPath(); ctx.arc(X - (s.vx || 1) * 0.012 * i * 4, Y - (s.vy || 0) * 0.012 * i * 4, 2.6 - i * 0.4, 0, 6.283); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    // V9: 탄 주위 렌즈 왜곡 4겹 + 미세 별가루 꼬리 + 도플러 점(왼쪽 밝음) + 4각 성광
+    ctx.save(); gravAdd(true);
+    for (let i = 0; i < 4; i++) {
+      const rr2 = 5.2 + i * 2.2;
+      ctx.globalAlpha = 0.2 - i * 0.035; ctx.strokeStyle = i % 2 ? c1 : c0; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(X, Y, rr2, t * (3 + i) % 6.283, t * (3 + i) % 6.283 + 4.4); ctx.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      const f2 = i / 5, sp3 = Math.hypot(s.vx || 1, s.vy || 0) || 1;
+      ctx.globalAlpha = 0.5 * (1 - f2);
+      ctx.fillStyle = i % 2 ? '#ffffff' : c1;
+      ctx.fillRect(X - ((s.vx || 1) / sp3) * (3 + f2 * 13) + Math.sin(t * 22 + i) * 1.4, Y - ((s.vy || 0) / sp3) * (3 + f2 * 13) + Math.cos(t * 19 + i) * 1.4, 1.1, 1.1);
+    }
+    ctx.restore();
+    FXQ.star(X, Y, 7.2, { a: 0.4, c1: '#ffffff', c2: c1, n: 4, rot: t * 3 });
+    gv9Flare(X - 0.6, Y - 0.6, 1.9, 0.9, c1, { n: 4, rot: t * 4 });
     ctx.globalAlpha = 1;
   }
   else if (s.k === 'solstar') { ctx.globalAlpha = 0.9; fxStar(x, y, 4.4, '#fff6c8', 0.9); ctx.globalAlpha = 1; raw(orbSprite(['#ffe08a', '#fff6d0', '#8ab0ff'], 12), x - 3, y - 3, 6, 6); }
