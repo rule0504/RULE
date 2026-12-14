@@ -46952,13 +46952,26 @@ function renderTree() {
     }
     else if (k.pri && k.prk && (n === 0 || SK[col[n - 1]].prk !== k.prk || (k.row === 4 && SK[col[n - 1]].row !== 4))) { const R = D.PRI_RANK[k.prk]; h += `<div class="jobline2 ult"><span>${k.row === 4 ? '👁️ 강림 · 대신관 · 신의 시선이 가득 차면' : `${k.prk === 1 ? '🎓' : '🌟'} ${R.n}(${k.prk + 1}차 · 레벨 ${R.lvl} · 신앙 ${R.ft}단계)의 기술${GM.prk() >= k.prk ? '' : ' · 신전에서 서품'}`}</span></div>`; }
     else if (k.pri) { if (n) h += '<i class="tlink"></i>'; }
+    // 🌑⏳ 신규 1차 갈래(암흑·시간) — 단마다 그 단의 직업 이름으로 머리글
+    else if (treeTab === 57 || treeTab === 58) {
+      const _pv = n ? SK[col[n - 1]] : null, _el = treeTab === 57 ? '암흑' : '시간';
+      const _grp = k.row === 7 ? 'job4' : k.row === 6 ? 'job3' : k.row === 5 ? 'job2' : 'job1';
+      const _same = !!_pv && _pv.row === k.row && (_grp === 'job1' || _pv[_grp] === k[_grp]);
+      if (_same) h += '<i class="tlink"></i>';
+      else {
+        const _J = (k.row === 7 ? D.JOB4[k.job4] : k.row === 6 ? D.JOB3[k.job3] : k.row === 5 ? D.JOB2[k.job2] : D.JOBS[k.job1]) || { ic: '🎓', n: '전직' };
+        const _lv = k.row === 7 ? JOB4_LVL : k.row === 6 ? D.JOB3_LVL : k.row === 5 ? D.JOB2_LVL : D.JOB_LVL;
+        const _tn = k.row === 7 ? '4차 전직' : k.row === 6 ? '3차 전직' : k.row === 5 ? '2차 전직' : '1차 전직';
+        const _here = k.row === 7 ? GM.job4() === k.job4 : k.row === 6 ? GM.job3() === k.job3 : k.row === 5 ? GM.job2() === k.job2 : GM.job() === k.job1;
+        h += `<div class="jobline2 ult"><span>${k.row === 7 ? '👑' : k.row === 6 ? '🌟' : '🎓'} ${_J.ic} ${_J.n}(${_tn} · 레벨 ${_lv}${k.row === 7 ? ` · 지하 ${JOB4_DEEP}층` : ''})의 ${k.row === 7 ? '최종 ' : ''}${_el} 기술${_here ? '' : ' · 아직 이 길이 아니에요'}</span></div>`;
+      }
+    }
     // 4차 기술 — 도박사는 3차가 4단, 4차가 6·7단이라 6단도 4차예요
     else if (k.row === 7 || (k.row === 6 && k.job4)) { const _p4 = n ? SK[col[n - 1]] : null; const _p4s = !!_p4 && _p4.job4 === k.job4 && (_p4.row === 7 || (_p4.row === 6 && _p4.job4)); if (!_p4s) { const J4 = D.JOB4[k.job4] || { ic: '🌠', n: '4차' }; const HN = CLS_N[J4.cls || 'bow'] || '마법사'; h += `<div class="jobline2 ult"><span>${J4.ic} ${J4.n}(4차 전직 · 레벨 ${JOB4_LVL} · 지하 ${JOB4_DEEP}층)의 ${J4_WORD_UI[J4.cls || 'bow'] || '기술'}${GM.job4() === k.job4 ? '' : ` · 👑 왕도 ${HN} 4차 전당에서`}</span></div>`; } else h += '<i class="tlink"></i>'; }
     else if (k.row === 6) { if (!n || SK[col[n - 1]].row !== 6) { const J3 = D.JOB3[k.job3] || { ic: '🌟', n: '3차' }; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } else h += '<i class="tlink"></i>'; }
     else if (k.row === 5) { const _p5 = n ? SK[col[n - 1]] : null; if (_p5 && _p5.row === 5 && _p5.job2 === k.job2) h += '<i class="tlink"></i>'; else { const J2 = D.JOB2[k.job2] || { ic: '🎓', n: '2차' }; h += `<div class="jobline2 ult"><span>🎓 ${J2.ic} ${J2.n}(2차 전직 · 레벨 ${D.JOB2_LVL})의 ${D.promoWord(s.cls)}${GM.job2() === k.job2 ? '' : ` · ${D.promoWho(2, s.cls)}에게서<br>${D.promoCond(2, s.cls)}`}</span></div>`; } }
     // 도박사는 3차 기술이 4단에 있어요 — 3차 전직 머리글로 보여 줘요
     else if (k.row === 4 && k.job3) { const _p3 = n ? SK[col[n - 1]] : null; if (_p3 && _p3.row === 4 && _p3.job3 === k.job3) h += '<i class="tlink"></i>'; else { const J3 = D.JOB3[k.job3] || { ic: '🌟', n: '3차' }; h += `<div class="jobline2 ult"><span>🌟 ${J3.ic} ${J3.n}(3차 전직 · 레벨 ${D.JOB3_LVL})의 ${D.promoWord(s.cls)}${GM.job3() === k.job3 ? '' : ` · ${D.promoWho(3, s.cls)}에게서<br>${D.promoCond(3, s.cls)}`}</span></div>`; } }
-    else if (treeTab === 57 || treeTab === 58) { const _pv = n ? SK[col[n - 1]] : null; const _el = treeTab === 57 ? '암흑' : '시간'; const _lnk = _pv && _pv.row === k.row && (k.row === 4 || D.isAdv(col[n - 1])); if (_lnk) h += '<i class="tlink"></i>'; else h += `<div class="jobline2${k.row >= 4 ? ' ult' : ''}"><span>${k.row >= 4 ? (s.job4 === j ? `👑 ${JJ.ic} ${JJ.n}의 최종 ${_el} 기술` : `👑 ${JJ.ic} ${JJ.n}만 배우는 최종 ${_el} 기술`) : s.job === j || s.job2 === j || s.job3 === j ? `${JJ.ic} ${JJ.n}의 ${_el} 기술${D.isAdv(id) ? '' : ` · 전직창에서 ${JJ.n}(으)로 길을 골라요`}` : `🎓 ${JJ.ic} ${JJ.n}로 전직하면 배울 수 있어요`}${k.row >= 4 ? ' · 👑 왕도 그래비터 4차 전당에서' : ''}</span></div>`; }
     else if (k.row === 4 || (k.row === 2 && D.isAdv(id))) { const _pv = n ? SK[col[n - 1]] : null; if (_pv && _pv.row === k.row && (k.row === 4 || D.isAdv(col[n - 1]))) h += '<i class="tlink"></i>'; else h += `<div class="jobline2${k.row === 4 ? ' ult' : ''}"><span>${k.row === 4 ? (s.job === j ? `👑 ${JJ.ic} ${JJ.n}의 최종 마법` : `👑 ${JJ.ic} ${JJ.n}만 배우는 최종 마법`) : s.job === j ? `${JJ.ic} ${JJ.n}의 ${s.cls === 'gam' ? '기술' : '상급 마법'}` : `🎓 ${JJ.ic} ${JJ.n}로 전직하면 배울 수 있어요`}</span></div>`; }
     else if (k.row === 2 && treeTab === 0) h += `<div class="jobline2"><span>🔮 비전 마법은 누구나 배워요 · 비전술사면 더 세고 싸요</span></div>`;
     else if (k.row === 2 && treeTab === 8) h += `<div class="jobline2"><span>⚔️ 검술은 전사 누구나 배워요</span></div>`;
