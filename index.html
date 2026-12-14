@@ -13435,6 +13435,11 @@ return { T, GRASS, FLOWER, PATH, PLAZA, WATER, CLIFF, FOOT, FLOOR, WALL, BRICK, 
 })();
 const HALLS = W.HALLS;   // 성도 직업별 3차 전직 전당
 const JOB4_LVL = 90, JOB4_DEEP = 70;   // 4차 전직 공통 조건(레벨 90 · 지하 70층 클리어)
+// 🥋 화면 표기용 — 무림인은 '레벨' 대신 무공 수준(경지)만 보여요. 내부 s.lvl·s.murim.realm 은 그대로 둡니다.
+// (UI·모듈 어디서든 부를 수 있게 전역에 둬요)
+function mrRealmNameOf(sv) { try { if (!sv || sv.cls !== 'murim') return null; const m = sv.murim || {}; const r = Math.max(0, Math.min(4, m.realm | 0)); return (D.MURIM_REALM[r] || D.MURIM_REALM[0]).n; } catch (e) { return null; } }
+function lvLabel(sv, pre) { const rn = mrRealmNameOf(sv); return rn || ((pre == null ? 'Lv ' : pre) + ((sv && sv.lvl) | 0)); }
+globalThis.__lvLabel = lvLabel; globalThis.__mrRealmNameOf = mrRealmNameOf;
 
 </script>
 <script>
@@ -19713,10 +19718,6 @@ function mrS() {
 }
 const mrRealm = () => Math.max(0, Math.min(4, mrS().realm | 0));
 const mrRD = () => D.MURIM_REALM[mrRealm()] || D.MURIM_REALM[0];
-// 🥋 화면 표기용 — 무림인은 '레벨' 대신 무공 수준(경지)만 보여요. 내부 s.lvl·s.murim.realm 은 그대로 둡니다.
-function mrRealmNameOf(sv) { try { if (!sv || sv.cls !== 'murim') return null; const m = sv.murim || {}; const r = Math.max(0, Math.min(4, m.realm | 0)); return (D.MURIM_REALM[r] || D.MURIM_REALM[0]).n; } catch (e) { return null; } }
-function lvLabel(sv, pre) { const rn = mrRealmNameOf(sv); return rn || ((pre == null ? 'Lv ' : pre) + ((sv && sv.lvl) | 0)); }
-globalThis.__lvLabel = lvLabel; globalThis.__mrRealmNameOf = mrRealmNameOf;
 const mrW = () => mrS().w || 'longsword';
 const mrWDef = () => D.MURIM_WEAPONS[mrW()] || D.MURIM_WEAPONS.longsword;
 const mrSectK = () => mrS().sect || null;
@@ -63338,7 +63339,7 @@ function openMenu() {
   $('#panel').innerHTML = `<div class="pn menu"><div class="ph"><b>☰ 내 정보</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>
   ${saveBadgeHTML()}
   <div class="me"><img src="${face(s.char, s.color, s.gender, GM.lookOf(s))}" alt=""><div>${GM.acc().title ? `<i class="ttl">🎖️ ${D.TITLES[GM.acc().title]}</i>` : ''}<b>${esc(s.name)}</b><span>${esc(ci.n)} · ${s.cls === 'pri' ? `<b style="display:inline;font-size:inherit;color:${s.god && D.GODS[s.god] ? D.GODS[s.god].c : '#fff2a8'}">${s.god && D.GODS[s.god] ? D.GODS[s.god].ic + ' ' : '🙏 '}${GM.pTitle()}${GM.doctE() ? ' · ' + GM.doctE().n : ''}</b>${s.god ? '' : ` <span class="muted">(레벨 ${D.JOB_LVL}에 신을 모셔요)</span>`}` : GM.job4() ? `<b style="display:inline;font-size:inherit;color:${D.JOB4[GM.job4()].c}">${D.JOB4[GM.job4()].ic} ${D.JOB4[GM.job4()].n}</b>` : GM.job() ? `<b style="display:inline;font-size:inherit;color:${GM.job().c}">${GM.job().ic} ${GM.job().n}</b>` : `${D.CLASSES[s.cls || 'mage'].start} <span class="muted">(레벨 ${D.JOB_LVL}에 전직)</span>`}</span><small>★ ${esc(ci.perk)}</small>${GM.job() ? `<small>★ ${GM.job().perk}</small>` : ''}</div></div>
-  <div class="kv"><div><span>${isMurim() ? '경지(무공 수준)' : '레벨'}</span><b class="gold">${isMurim() ? `${(D.MURIM_REALM[mrRealm()] || D.MURIM_REALM[0]).n} <small>(내공 ${Math.round((mrS().ng || 0) * 100) / 100}년)</small>` : `${s.lvl} <small>(${Math.floor(s.exp)}/${need})</small>`}</b></div><div><span>${isPri() ? '신성력' : '마나 그릇'}</span><b class="mp">${s.vl}레벨 · 최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}</b></div><div><span>${isPri() ? '던전 신성력 회복' : '던전 마나 회복'}</span><b>초당 ${GM.regen().toFixed(2)}</b></div>
+  <div class="kv"><div><span>${mrRealmNameOf(s) ? '경지(무공 수준)' : '레벨'}</span><b class="gold">${mrRealmNameOf(s) ? `${mrRealmNameOf(s)} <small>(내공 ${Math.round((((s.murim || {}).ng) || 0) * 100) / 100}년)</small>` : `${s.lvl} <small>(${Math.floor(s.exp)}/${need})</small>`}</b></div><div><span>${isPri() ? '신성력' : '마나 그릇'}</span><b class="mp">${s.vl}레벨 · 최대 ${isPri() ? '신성력' : '마나'} ${GM.maxMP()}</b></div><div><span>${isPri() ? '던전 신성력 회복' : '던전 마나 회복'}</span><b>초당 ${GM.regen().toFixed(2)}</b></div>
   <div><span>${isPri() ? '다음 신성력 성장' : '다음 그릇 성장'}</span><b>${s.cls === 'war' || s.cls === 'pri' || s.cls === 'rogue' ? '기술' : s.cls === 'bow' ? '사격' : '마법'} ${s.vlUses}/${D.USES_PER_VL} · 사냥 ${s.vlKills}/${GM.kpv()}</b></div>
   <div><span>5레벨 보너스</span><b>최대 마나 +${D.LVL5_MP * GM.lvl5()} · 회복 +${Math.round(D.LVL5_REGEN * 100 * GM.lvl5())}% <small>(다음 ${(GM.lvl5() + 1) * 5}레벨)</small></b></div>
   <div><span>골드 · 물약</span><b class="gold">🪙 ${s.gold} <small>· 체력 ${s.pots.hp} · ${IT.POT[IT.pot2()].n.replace(' 물약', '')} ${s.pots[IT.pot2()] || 0}</small></b></div>
@@ -63939,7 +63940,7 @@ function updHUD() {
     } }
   const mpBar = $('#hMp').parentElement; if (mpBar.classList.contains('pri') !== (s.cls === 'pri')) mpBar.classList.toggle('pri', s.cls === 'pri');
   if (Math.floor(p.mp) !== hud.mp || mmp !== hud.mmp || hud.gamMp !== (s.cls === 'gam')) { hud.mp = Math.floor(p.mp); hud.mmp = mmp; hud.gamMp = s.cls === 'gam'; $('#hMp').style.width = (p.mp / mmp * 100) + '%'; $('#hMpT').textContent = s.cls === 'gam' ? `🎰 칩 ${hud.mp}/${mmp}` : s.cls === 'murim' ? `🌀 내력 ${hud.mp}/${mmp}` : `${hud.mp}/${mmp}`; }
-  { const lvTxt = isMurim() ? ((D.MURIM_REALM[mrRealm()] || D.MURIM_REALM[0]).n) : ('Lv ' + s.lvl); if (hud.lvTxt !== lvTxt) { hud.lvTxt = lvTxt; $('#hLv').textContent = lvTxt; } hud.lv = s.lvl; }
+  { const lvTxt = mrRealmNameOf(s) || ('Lv ' + s.lvl); if (hud.lvTxt !== lvTxt) { hud.lvTxt = lvTxt; $('#hLv').textContent = lvTxt; } hud.lv = s.lvl; }
   { const lk = s.gender + GM.lookOf(s); if (lk !== hud.lk) { hud.lk = lk; $('#hFace').src = face(s.char, s.color, s.gender, GM.lookOf(s)); } }
   if (Math.floor(s.exp) !== hud.exp) { hud.exp = Math.floor(s.exp); $('#hXp').style.width = (s.exp / D.needExp(s.lvl) * 100) + '%'; }
   if (s.vl !== hud.vl) { hud.vl = s.vl; const v = $('#hVL'); v.textContent = s.vl; v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump'); }
