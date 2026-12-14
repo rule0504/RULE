@@ -51721,8 +51721,8 @@ function gv9Tmpast(X, Y, R, t, k, fade, col, ang) {
         pts.push([px, py]);
       }
       const al = fade * (g2 === 0 ? (ph === 4 ? 0.3 : 0.8) : 0.2 / g2) * (ph === 4 ? 0.6 : 1);
-      FXQ.band(pts, f => Math.max(0.45, R * 0.075 * Math.pow(Math.sin(f * Math.PI), 0.6) * (ph === 3 ? 1.4 : 1)),
-        [[2.0, FXQ.dk(cc, 0.5), al * 0.3], [1.1, cc, al * 0.75], [0.4, g2 === 0 ? '#ffffff' : cc, al * 0.9]]);
+      FXQ.band(pts, f => Math.max(0.6, R * 0.11 * Math.pow(Math.sin(f * Math.PI), 0.6) * (ph === 3 ? 1.45 : 1)),
+        [[2.1, FXQ.dk(cc, 0.55), al * 0.34], [1.2, cc, al * 0.8], [0.5, '#ffffff', al * 0.95], [0.16, '#ffffff', al]]);
       if (g2 === 0) for (const e of [0, 1]) {       // 칼끝 응축 + 파편
         const p = pts[e ? 14 : 0];
         gv9Flare(p[0], p[1], Math.max(2.5, R * 0.07), al * 0.9, cc, { n: 4, rot: a0 });
@@ -51737,10 +51737,12 @@ function gv9Tmpast(X, Y, R, t, k, fade, col, ang) {
     ctx.fillRect(px, py, 2, 2);
   }
   if (ph === 3) {
-    gravRing(X, Y - 8, R * 0.98, R * 0.4, 0, '#ffffff', fade * 0.6, 2);
-    gravRing(X, Y - 8, R * 0.66, R * 0.27, 0, c3, fade * 0.45, 1.4);
-    FXQ.star(X, Y - 8, R * 0.3, { a: fade * 0.7, c1: '#ffffff', c2: c3, n: 8, rot: t * 3 });
-    gv9Shock(X, Y - 4, R * 0.7, R * 0.3, fade * 0.35, c2, {});
+    gv9Flare(X, Y - 8, Math.max(6, R * 0.26), fade * 0.85, c4, { n: 8, rot: ang, long: 1.5 });
+    FXQ.star(X, Y - 8, R * 0.42, { a: fade * 0.8, c1: '#ffffff', c2: c3, n: 6, rot: ang });
+    for (let i = 0; i < 6; i++) {                      // 참격이 지나간 자리의 짧은 잔선
+      const aa = ang + (i - 2.5) * 0.24, d = R * 0.5;
+      FXQ.spark(X + Math.cos(aa) * d * 0.2, Y - 8 + Math.sin(aa) * d * 0.2, aa, R * 0.7, 1.2, i % 2 ? c3 : c4, fade * 0.45);
+    }
   }
   gv9Motes(X, Y - 8, R * 0.85, t, fade * 0.32, c2, 8, { seed: 97, spd: 0.4 });
 }
