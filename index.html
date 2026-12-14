@@ -39425,6 +39425,11 @@ const MIFX = (() => {
     ctx.translate(X, Y); ctx.rotate(rot || 0);
     ctx.font = 'bold ' + Math.max(6, Math.round(size)) + 'px ' + FONT;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // 먹 테두리(네 방향 오프셋)
+    ctx.globalAlpha = a * 0.7; ctx.fillStyle = INK;
+    const ow = Math.max(1, size * 0.045);
+    ctx.fillText(g, ow, 0); ctx.fillText(g, -ow, 0); ctx.fillText(g, 0, ow); ctx.fillText(g, 0, -ow);
+    ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = a * 0.3; ctx.fillStyle = col;
     ctx.fillText(g, 0, size * 0.05);
@@ -40398,8 +40403,17 @@ const MIFX = (() => {
         const BS = (e.fin ? 1.32 : 1) * (1 + (e.gang ? 0.18 : 0));
         // 먹 번짐 → 종이 여백 → 색 발광 → 성광 (수묵화 대비)
         inkBlot(cx, cy, (9 + 42 * f) * BS, (1 - f) * 0.62 * fade, sd + 3);
-        ctx.globalAlpha = (1 - f * 0.75) * 0.92 * fade; ctx.fillStyle = PAPER;
-        ctx.beginPath(); ctx.arc(cx, cy, (3 + 16 * f) * BS, 0, TAU); ctx.fill();
+        // 종이 여백 테(수묵화의 흰 테두리) + 작은 심
+        FXQ.ring(cx, cy, (5 + 15 * f) * BS, (5 + 15 * f) * BS * 0.86, PAPER, 3.4 - f * 1.6, (1 - f * 0.5) * 0.9 * fade);
+        ctx.globalAlpha = (1 - f) * 0.95 * fade; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, cy, (2 + 5 * f) * BS, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        // 공통 파편 고리 — 어느 문파든 밀도가 살아나요
+        for (let i = 0; i < 14; i++) {
+          const aa = i * 0.4488 + hs(i, sd + 5) * 0.35, d = (16 + 48 * f) * BS * (0.5 + hs(i, sd + 7) * 0.75);
+          ctx.globalAlpha = (1 - f) * 0.9 * fade; ctx.fillStyle = i % 3 ? P.b : '#ffffff';
+          ctx.fillRect(cx + Math.cos(aa) * d - 1.1, cy + Math.sin(aa) * d * 0.58 - f * 6 - 1.1, 2.4, 2.4);
+        }
         ctx.globalAlpha = 1;
         glowAt(cx, cy, (7 + 21 * f) * BS, col, fade * (1 - f * 0.45));
         // 솟는 빛기둥 (가산)
