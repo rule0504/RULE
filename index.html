@@ -40462,8 +40462,10 @@ const MIFX = (() => {
       splat(tx, ty, 6, 16, ang, 1.1, INK, a * 0.5, sd);
     } else if (sh === 'beam') {
       const L2 = len * f, tx = X + ax * L2, ty = Y + ay * L2 * 0.7;
-      FXQ.band(FXQ.seg(X, Y - 4, tx, ty - 4, 10), ff => (6 + Math.sin(ff * 9 - f * 8) * 1.8) * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (0.6 + f * 0.5),
-        [[2.2, INK, a * 0.35], [1.1, dk(P.a, 0.2), a * 0.55], [0.5, col || P.b, a * 0.9], [0.16, '#ffffff', a * 0.95]]);
+      FXQ.band(FXQ.seg(X, Y - 4, tx, ty - 4, 10), ff => (10 + Math.sin(ff * 9 - f * 8) * 2.6) * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (0.65 + f * 0.5),
+        [[3.2, INK, a * 0.38], [1.7, dk(P.a, 0.2), a * 0.6], [0.75, col || P.b, a * 0.9], [0.26, '#ffffff', a * 0.95]]);
+      FXQ.band(FXQ.seg(X, Y - 4, tx, ty - 4, 10), ff => 3.2 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (0.6 + f * 0.5),
+        [[0.7, '#ffffff', a * 0.8]]);
       for (let i = 0; i < 4; i++) {
         const ff = ((i / 4) + f * 0.4) % 1, d = L2 * ff;
         FXQ.ring(X + ax * d, Y - 4 + ay * d * 0.7, 6 + ff * 5, (6 + ff * 5) * 0.55, i % 2 ? P.b : col || P.a, 1.2, a * 0.4 * (1 - ff * 0.6));
@@ -40606,6 +40608,17 @@ const MIFX = (() => {
       ctx.beginPath(); ctx.moveTo(X - 28 * f, Y + 16); ctx.lineTo(X - 11, Y - 160 * f); ctx.lineTo(X + 11, Y - 160 * f); ctx.lineTo(X + 28 * f, Y + 16); ctx.closePath(); ctx.fill();
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       glyph(P.g2, X, Y - 36 - 22 * f, 26 + 24 * f, P.a, a * 0.72, 0.04);
+    }
+    // ⚔️ 수라문 — 폭발에 묻히지 않도록 검붉은 X자 살기 참격을 맨 위에 또렷하게
+    if (e.sect === 'sura') {
+      const R2 = len * (0.55 + f * 0.9);
+      for (const sg of [1, -1]) {
+        FXQ.band([[X - ax * R2 * 0.6 - ay * R2 * 0.5 * sg, Y - ay * R2 * 0.4 + ax * R2 * 0.5 * sg],
+                  [X, Y + 2],
+                  [X + ax * R2 * 0.9 + ay * R2 * 0.6 * sg, Y + ay * R2 * 0.55 - ax * R2 * 0.6 * sg]],
+          ff => (7 - Math.abs(ff - 0.5) * 8) * (0.7 + f * 0.5), [[1.4, '#251016', a * 0.6], [0.8, '#ff5a6a', a * 0.95], [0.3, '#ffffff', a * 0.9]]);
+      }
+      glowAt(X, Y + 2, 6 + 8 * f, '#ff5a6a', a * 0.85);
     }
   }
   // 같은 초식이라도 무기가 다르면 다른 자국을 남겨요(차별점)
