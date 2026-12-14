@@ -1196,33 +1196,29 @@ function mons() {
 
 // ---------- 스킬 아이콘(16×16) ----------
 function iconBase(bg) { const p = new Px(16, 16); return p; }
-// 🥊 펀쳐 전용 아이콘 도우미 — 기운을 두른 주먹 실루엣(마디 4개·가로 주름·엄지·손목띠)
+// 🥊 펀쳐 전용 아이콘 — 기운을 두른 주먹 실루엣(마디 4개·가로 주름·엄지·손목띠)
+const MU_IC_GOLD_D = '#b87413', MU_IC_CRIM = '#d0202e', MU_IC_CRIM_H = '#ff7272';
 function muIcPal(tier) {
-  if (tier === 'mint') return { s: '#7ef0c4', h: '#ecfff8', sh: '#2b9a78', d: '#0d4232', band: '#0b3a2b', bandHi: '#4fd3a8' };
-  if (tier === 'gold') return { s: '#f9c04a', h: '#fff5cf', sh: '#b87413', d: '#5e3a06', band: '#462804', bandHi: '#e8a733' };
-  if (tier === 'green') return { s: '#2ee08a', h: '#e8fff4', sh: '#0f9a5c', d: '#05492d', band: '#03301e', bandHi: '#4ddb95' };
+  if (tier === 'mint') return { s: '#7ef0c4', h: '#eefffa', sh: '#2b9a78', d: '#0d4232', band: '#0b3a2b', bandHi: '#4fd3a8' };
+  if (tier === 'gold') return { s: '#f9c04a', h: '#fff7d6', sh: '#b87413', d: '#5e3a06', band: '#462804', bandHi: '#e8a733' };
+  if (tier === 'green') return { s: '#2ee08a', h: '#eafff5', sh: '#0f9a5c', d: '#05492d', band: '#03301e', bandHi: '#4ddb95' };
   return { s: '#eff1f8', h: '#ffffff', sh: '#9aa0b4', d: '#2b2a38', band: '#17161f', bandHi: '#c8ccda' };
 }
 function muIcFist(p, P, ox, oy) {
   ox = ox || 0; oy = oy || 0;
   const R = (x, y, w, h, c) => p.rect(x + ox, y + oy, w, h, c);
   const S = (x, y, c) => p.set(x + ox, y + oy, c);
-  // 손등 + 마디 띠
   p.disc(8.5 + ox, 7.5 + oy, 4.6, P.s);
   R(3, 7, 11, 4, P.s);
   R(4, 3, 9, 2, P.s);
   R(4, 3, 9, 1, P.h);
-  for (const x of [6, 8, 10]) R(x, 3, 1, 2, P.sh);       // 마디 사이 골
+  for (const x of [6, 8, 10]) R(x, 3, 1, 2, P.sh);
   R(4, 4, 9, 1, P.s);
-  // 가로 주름(접힌 손가락)
   R(5, 6, 7, 1, P.sh); R(5, 8, 7, 1, P.sh);
   R(9, 6, 3, 1, P.h); S(6, 6, P.h);
-  // 엄지
   p.ell(4.4 + ox, 10.2 + oy, 2.0, 1.5, P.sh);
   S(3.4, 9.6, P.h);
-  // 아래 그늘
   R(5, 11, 7, 1, P.d);
-  // 손목띠
   R(5, 12, 7, 2, P.band); R(5, 12, 7, 1, P.bandHi);
   p.outline(OUT);
 }
@@ -2312,87 +2308,113 @@ const ICONS = {
   yeongsudan(p) { p.disc(8, 9, 4.6, '#ffb347'); p.disc(8, 8, 3, '#fff2b0'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.45) p.set(8 + Math.cos(a) * 6, 9 + Math.sin(a) * 6, a < 3 ? '#ffd166' : '#ff8a2a'); p.outline(OUT); },
   godaedan(p) { p.disc(8, 9, 5, '#8f5ad8'); p.disc(8, 8, 3.2, '#c9a8ff'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.4) p.set(8 + Math.cos(a) * 6.4, 9 + Math.sin(a) * 6.4, a < 3 ? '#e6d6ff' : '#5a338f'); p.outline(OUT); },
 
+
   // ── 🥊 무투가/펀쳐 전용 아이콘 (1차 민트 / 2차 황금·심홍 / 3차 초록 / 4차 흑백) ──
 
-  // 1. 주먹 — 민트 기운, 앞쪽 압축 공기
+  // 1. 주먹 — 민트 기운을 두른 기본 주먹 (압축 공기)
   muIcFistIcon(p) {
     const P = muIcPal('mint');
     for (const [r, c] of [[2.2, '#0d4232'], [1.2, '#7ef0c4']]) for (let a = -0.9; a < 0.9; a += 0.2) p.set(14.4 + Math.cos(a) * r * 0.5, 8 + Math.sin(a) * r * 1.6, c);
-    p.set(15, 5, '#ecfff8'); p.set(15, 11, '#ecfff8'); p.set(14, 3, '#7ef0c4');
+    p.set(15, 5, '#eefffa'); p.set(15, 11, '#eefffa'); p.set(14, 3, '#7ef0c4');
     muIcFist(p, P);
   },
 
-  // 2. 연격 — 금빛 주먹 + 연타 궤적(위·아래)
+  // 2. 연격 — 금빛 관통 난타 3연 (굵은 사선 3줄기)
   muIcCombo(p) {
-    const P = muIcPal('gold');
-    for (const [y, x0, x1, c] of [[1, 6, 13, '#fff5cf'], [14, 3, 11, '#b87413']]) { p.line(x0, y, x1, y, c); p.set(x1 + 1, y, '#d0202e'); }
-    p.line(12, 3, 15, 3, '#ffd166'); p.set(15, 4, '#d0202e');
-    p.set(14, 2, '#d0202e'); p.set(15, 0, '#ff7272');
-    muIcFist(p, P);
+    for (const [y, x0, x1] of [[3, 1, 12], [8, 3, 15], [13, 1, 11]]) {
+      p.rect(x0, y, x1 - x0, 2, '#f9c04a');
+      p.rect(x0, y, x1 - x0, 1, '#fff7d6');
+      p.rect(x0, y + 1, x1 - x0, 1, MU_IC_GOLD_D);
+      p.set(x1, y, '#ffffff'); p.set(x1 + 1, y, MU_IC_CRIM); p.set(x1 + 1, y + 1, MU_IC_CRIM_H);
+    }
+    p.set(0, 2, MU_IC_GOLD_D); p.set(0, 14, MU_IC_GOLD_D); p.set(13, 13, MU_IC_CRIM);
+    p.outline(OUT);
   },
 
-  // 3. 카운터 — 황금 방어 + 되돌려 꽂는 심홍 화살
+  // 3. 카운터 — 막아 세우고 되돌려 꽂는 화살
   muIcCounter(p) {
-    const P = muIcPal('gold');
-    for (const x of [14, 15]) { p.set(x, 6, '#b87413'); p.set(x, 7, '#fff5cf'); p.set(x, 8, '#b87413'); }
-    p.line(6, 1, 14, 1, '#d0202e'); p.set(5, 0, '#d0202e'); p.set(4, 1, '#d0202e'); p.set(5, 2, '#ff7272');
-    p.set(15, 2, '#ff7272'); p.set(13, 0, '#ff9a9a');
-    muIcFist(p, P);
-    p.line(3, 14, 6, 12, '#d0202e'); p.set(2, 15, '#ff7272');
+    // 황금 방어 호
+    for (let a = -1.15; a < 1.15; a += 0.09) {
+      p.set(9 + Math.cos(a) * 5.6, 8 + Math.sin(a) * 5.6, '#f9c04a');
+      p.set(9 + Math.cos(a) * 4.8, 8 + Math.sin(a) * 4.8, '#fff7d6');
+      p.set(9.5 + Math.cos(a) * 4.4, 8 + Math.sin(a) * 4.4, MU_IC_GOLD_D);
+    }
+    // 되돌려 꽂는 심홍 화살(왼쪽 위로)
+    p.line(14, 2, 5, 2, MU_IC_CRIM); p.line(14, 3, 6, 3, MU_IC_CRIM_H);
+    p.set(4, 1, MU_IC_CRIM); p.set(3, 2, MU_IC_CRIM); p.set(4, 3, MU_IC_CRIM); p.set(3, 1, MU_IC_CRIM_H);
+    p.set(15, 1, MU_IC_CRIM_H); p.set(15, 4, MU_IC_CRIM_H);
+    // 튕겨나간 회색 날
+    p.set(1, 12, '#c8ccda'); p.set(2, 13, '#6a6c7e'); p.set(0, 14, '#4a4e60');
+    p.outline(OUT);
   },
 
-  // 4. 일격 — 기를 모아 꽂는 한 방
+  // 4. 일격 — 기를 모아 꽂는 단 한 방(폭발 별)
   muIcOne(p) {
-    const P = muIcPal('gold');
-    for (const [dx, dy] of [[1, 0], [1, 1], [1, -1]]) p.line(14, 8 + dy * 2, 15, 8 + dy * 3, dy === 0 ? '#ffffff' : '#d0202e');
-    p.set(14, 8, '#ffd166'); p.set(15, 5, '#ff7272'); p.set(15, 11, '#ff7272'); p.set(13, 1, '#ff7272');
-    muIcFist(p, P);
-    p.set(1, 12, '#b87413'); p.set(0, 13, '#5e3a06');
+    p.disc(8, 8, 3.6, '#f9c04a'); p.disc(8, 8, 2.4, '#fff7d6'); p.disc(8, 8, 1.2, '#ffffff');
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) p.rect(dx > 0 ? 11 : dx < 0 ? 1 : 7.5, dy > 0 ? 11 : dy < 0 ? 1 : 7.5, dx ? 3 : 2, dy ? 3 : 2, '#f9c04a');
+    for (const [dx, dy] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) p.line(8 + dx * 4, 8 + dy * 4, 8 + dx * 6, 8 + dy * 6, MU_IC_CRIM);
+    p.set(15, 8, '#ffffff'); p.set(0, 8, '#ffffff'); p.set(8, 15, MU_IC_CRIM_H); p.set(8, 0, MU_IC_CRIM_H);
+    p.outline(OUT);
   },
 
-  // 5. 지멸권 — 초록 어퍼컷 + 지면 균열
+  // 5. 지멸권 — 어퍼컷으로 띄운 뒤 내려찍어 지면이 갈라짐
   muIcJimyeol(p) {
     const P = muIcPal('green');
-    muIcFist(p, P);
-    for (let a = -2.5; a < -0.5; a += 0.1) { p.set(14 + Math.cos(a) * 3.0, 5 + Math.sin(a) * 3.0, '#e8fff4'); p.set(14.6 + Math.cos(a) * 3.0, 5 + Math.sin(a) * 3.0, '#2ee08a'); }
-    p.set(15, 3, '#ffffff'); p.set(12, 1, '#2ee08a');
-    p.line(1, 14, 5, 12, '#2ee08a'); p.line(10, 12, 14, 14, '#2ee08a');
-    p.set(1, 15, '#e8fff4'); p.set(14, 15, '#e8fff4'); p.set(8, 15, '#0f9a5c'); p.set(6, 14, '#0f9a5c'); p.set(10, 14, '#0f9a5c');
+    // 갈라진 지면
+    p.rect(0, 14, 16, 2, '#1d2a22');
+    p.line(1, 13, 5, 15, '#2ee08a'); p.line(15, 13, 10, 15, '#2ee08a'); p.line(8, 13, 8, 15, '#eafff5');
+    p.set(3, 12, '#4ddb95'); p.set(13, 12, '#4ddb95');
+    // 솟아오르는 초록 기운
+    for (let a = -2.5; a < -0.45; a += 0.1) p.set(12.5 + Math.cos(a) * 4.4, 6 + Math.sin(a) * 4.4, '#2ee08a');
+    // 주먹(위로 내려찍는 자세)
+    muIcFist(p, P, 0, -2);
   },
 
-  // 6. 극복 — 부서진 고리에서 일어서는 초록 주먹
+  // 6. 극복 — 부서진 고리에서 다시 일어섬
   muIcOvercome(p) {
     const P = muIcPal('green');
-    for (let a = 0.4; a < 2.75; a += 0.12) if (!(a > 1.45 && a < 1.7)) p.set(8 + Math.cos(a) * 5.6, 15 + Math.sin(a) * 1.6, '#0f9a5c');
-    p.set(1, 0, '#e8fff4'); p.set(0, 1, '#2ee08a'); p.set(2, 1, '#2ee08a'); p.set(1, 2, '#0f9a5c');
-    p.set(13, 0, '#2ee08a'); p.set(14, 1, '#0f9a5c');
-    muIcFist(p, P);
+    // 어두운 부서진 고리
+    for (let a = 0.35; a < 2.8; a += 0.1) if (!(a > 1.4 && a < 1.75)) { p.set(8 + Math.cos(a) * 6.6, 13 + Math.sin(a) * 2.4, '#0a3a24'); }
+    for (let a = 0.35; a < 2.8; a += 0.1) if (!(a > 1.4 && a < 1.75)) { p.set(8 + Math.cos(a) * 6.6, 12 + Math.sin(a) * 2.0, '#4ddb95'); }
+    // 일어서는 초록 기운(세로 불꽃)
+    p.rect(6, 4, 4, 7, '#2ee08a'); p.rect(6, 4, 1, 7, '#4ddb95');
+    p.rect(7, 1, 2, 4, '#eafff5'); p.set(8, 0, '#ffffff'); p.set(7, 0, '#4ddb95'); p.set(9, 0, '#4ddb95');
+    p.set(4, 6, '#2ee08a'); p.set(11, 6, '#2ee08a'); p.set(5, 4, '#4ddb95'); p.set(10, 4, '#4ddb95');
+    p.outline(OUT);
   },
 
-  // 7. 꺾이지 않는 투지 — 타오르는 초록 기운
+  // 7. 꺾이지 않는 투지 — 꺾이지 않고 타오르는 초록 기운
   muIcUnyield(p) {
     const P = muIcPal('green');
-    muIcFist(p, P);
-    for (const [x, h, c] of [[4, 3, '#2ee08a'], [6, 4, '#4ddb95'], [8, 5, '#e8fff4'], [10, 4, '#4ddb95'], [12, 3, '#2ee08a']]) {
-      p.line(x, 2, x, 2 - h, c);
-      p.set(x - 1, 2, '#0f9a5c'); p.set(x + 1, 2, '#0f9a5c');
-      p.set(x, 1 - h, '#ffffff');
+    muIcFist(p, P, 0, 2);
+    // 위로 타오르는 불꽃 세 갈래
+    for (const [x, h] of [[3, 3], [6, 5], [9, 4], [12, 2]]) {
+      p.rect(x, 3 - h, 2, h, '#2ee08a');
+      p.rect(x + 1, 3 - h, 1, h, '#4ddb95');
+      p.set(x + 1, 2 - h, '#eafff5');
+      p.set(x, 5 - h, null);
     }
+    p.set(1, 1, '#4ddb95'); p.set(15, 1, '#4ddb95'); p.set(8, 0, '#ffffff');
+    p.outline(OUT);
   },
 
   // 8. 연일단격 — 초록 난타 + 절정 관통 파동
   muIcYeonil(p) {
-    const P = muIcPal('green');
-    muIcFist(p, P);
-    for (const y of [5, 8, 11]) p.line(14, y, 15, y, y === 8 ? '#ffffff' : '#2ee08a');
-    p.set(13, 4, '#0f9a5c'); p.set(13, 12, '#0f9a5c');
-    for (const y of [1, 14]) { p.line(2, y, 9, y, '#0f9a5c'); p.set(10, y, '#2ee08a'); }
+    for (const [y, x0, x1] of [[2, 1, 8], [13, 1, 7]]) { p.rect(x0, y, x1 - x0, 1, '#0f9a5c'); p.set(x1, y, '#4ddb95'); }
+    // 관통 파동포
+    p.rect(6, 6, 9, 4, '#2ee08a');
+    p.rect(6, 7, 9, 2, '#eafff5'); p.rect(10, 7, 5, 2, '#ffffff');
+    p.set(15, 6, '#ffffff'); p.set(15, 9, '#ffffff'); p.set(5, 6, '#4ddb95'); p.set(5, 9, '#4ddb95');
+    // 앞쪽 마디(주먹)
+    p.rect(1, 5, 4, 6, '#0f9a5c'); p.rect(1, 5, 4, 1, '#4ddb95');
+    for (const y of [7, 9]) p.rect(1, y, 4, 1, '#05492d');
+    p.outline(OUT);
   },
 
   // 9. 궁극의 영역 — 모든 피해를 흘리는 흑백 영역
   muIcDomain(p) {
     p.disc(8, 8, 6.8, '#07060d');
-    for (let a = 0; a < 6.283; a += 0.07) p.set(8 + Math.cos(a) * 6.8, 8 + Math.sin(a) * 6.8, a < 3.14 ? '#ffffff' : '#c8ccda');
+    for (let a = 0; a < 6.283; a += 0.06) p.set(8 + Math.cos(a) * 6.8, 8 + Math.sin(a) * 6.8, a < 3.14 ? '#ffffff' : '#c8ccda');
     for (let y = 2; y < 14; y++) for (let x = 2; x < 14; x++) {
       const d = Math.hypot(x - 8, y - 8);
       if (d < 4.3) p.set(x, y, (x - 8) + (y - 8) < -0.5 ? '#ffffff' : '#07060d');
@@ -2402,20 +2424,20 @@ const ICONS = {
     p.set(1, 2, '#7c7e90'); p.set(14, 2, '#5a5c6e'); p.set(0, 10, '#3a3948'); p.set(13, 14, '#3a3948');
   },
 
-  // 10. 사멸증화권 — 흑백 한 점 응축 + 갈라지는 공간
+  // 10. 사멸증화권 — 흑백 한 점으로 응축해 공간을 가름
   muIcSamyeol(p) {
-    const P = muIcPal('mono');
-    muIcFist(p, P);
-    // 흑백 응축핵(오른쪽)
+    // 흑백 반반 마름모(밝은 테두리로 어두운 배경에서도 보이게)
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-      const d = Math.hypot(x - 14, y - 6);
-      if (d < 2.6) p.set(x, y, (x - 14) + (y - 6) < 0 ? '#ffffff' : '#07060d');
-      else if (d < 3.2 && d >= 2.6) p.set(x, y, '#5a5c6e');
+      const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5), d = dx + dy;
+      if (d < 4.2) p.set(x, y, d < 2.6 ? (x < 8 ? '#ffffff' : '#0b0a12') : (x < 8 ? '#d8dce8' : '#2a2938'));
+      else if (d < 5.2) p.set(x, y, d < 4.7 ? '#8f95aa' : '#4a4e60');
     }
-    p.set(0, 0, '#ffffff'); p.set(1, 1, '#8f95aa');
-    p.line(0, 15, 5, 13, '#ffffff'); p.line(10, 13, 15, 15, '#8f95aa');
+    // 공간을 가르는 흰 선
+    p.line(0, 15, 15, 0, '#ffffff');
+    p.line(1, 14, 14, 1, '#c8ccda');
+    p.set(8, 7, '#0b0a12'); p.set(7, 8, '#ffffff');
+    p.outline(OUT);
   },
-
 };
 let iconS = null;
 function icons() { if (iconS) return iconS; iconS = {}; for (const k in ICONS) { const p = new Px(16, 16); ICONS[k](p); iconS[k] = p.canvas(); } return iconS; }
