@@ -39448,6 +39448,18 @@ const MIFX = (() => {
     ctx.beginPath(); ctx.arc(X, Y, r * 0.4, 0, TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
+  // 유기적인 먹 번짐 — 겹친 원으로 번진 자국
+  function inkBlot(X, Y, r, a, sd) {
+    if (a <= 0 || r <= 0.5) return;
+    ctx.fillStyle = INK;
+    for (let i = 0; i < 7; i++) {
+      const aa = hs(i, sd) * TAU, d = r * (0.1 + hs(i, sd + 1) * 0.6);
+      ctx.globalAlpha = a * (0.26 + hs(i, sd + 2) * 0.5);
+      ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.72, r * (0.36 + hs(i, sd + 3) * 0.44), 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(X, Y, r * 0.46, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   // 5장 꽃잎 정밀 조형(매화)
   function plum(X, Y, r, rot, col, a, col2) {
     if (a <= 0 || r <= 0.4) return;
@@ -39595,21 +39607,21 @@ const MIFX = (() => {
         for (let i = 0; i < 10; i++) {
           const ff = cl(f - i * 0.035), aa = ang + (hs(i, sd + 3) - 0.5) * 1.7, d = len * (0.2 + 0.78 * ff);
           FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62 - 5 - hs(i, sd + 7) * 10, aa + HALF + (hs(i, sd + 11) - 0.5) * 1.6,
-            2.3 + hs(i, sd + 5) * 2.3, i % 3 ? P.a : P.b, a * 0.9 * (0.45 + 0.55 * Math.sin(Math.PI * cl(ff))));
+            3.4 + hs(i, sd + 5) * 3.2, i % 3 ? P.a : P.b, a * 0.9 * (0.45 + 0.55 * Math.sin(Math.PI * cl(ff))));
         }
       },
       burst(X, Y, r, f, a, P, e) {
         blossom(X, Y, r * (0.4 + 1.0 * f), f * 2.4, a, P);
-        for (let i = 0; i < 16; i++) {
-          const aa = i * 0.3927 + hs(i, 2) * 0.28, d = r * (0.3 + 1.25 * f) * (0.55 + hs(i, 4) * 0.7);
-          FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62, aa + f * 2.6, 2.2 + hs(i, 6) * 2.4, i % 2 ? P.a : lt(P.a, 0.45), a * (1 - f) * 0.95);
+        for (let i = 0; i < 22; i++) {
+          const aa = i * 0.2856 + hs(i, 2) * 0.3, d = r * (0.28 + 1.3 * f) * (0.5 + hs(i, 4) * 0.75);
+          FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62, aa + f * 2.6, 3.2 + hs(i, 6) * 3.6, i % 2 ? P.a : lt(P.a, 0.45), a * (1 - f) * 0.95);
         }
       },
       drift(X, Y, r, f, a, P, sd) {
-        for (let i = 0; i < 8; i++) {
-          const ph = (f * 1.25 + hs(i, sd + 21)) % 1, aa = hs(i, sd + 22) * TAU;
+        for (let i = 0; i < 11; i++) {
+          const ph = (f * 1.2 + hs(i, sd + 21)) % 1, aa = hs(i, sd + 22) * TAU;
           FXQ.petal(X + Math.cos(aa) * r * (0.35 + hs(i, sd + 23) * 0.85) + Math.sin(f * 6 + i) * 3.2,
-            Y + Math.sin(aa) * r * 0.44 - 16 + ph * 30, aa + ph * 3.4, 1.9 + hs(i, sd + 24) * 1.7, i % 2 ? P.a : P.b, a * (1 - ph) * 0.85);
+            Y + Math.sin(aa) * r * 0.44 - 16 + ph * 30, aa + ph * 3.4, 2.8 + hs(i, sd + 24) * 2.2, i % 2 ? P.a : P.b, a * (1 - ph) * 0.9);
         }
       }
     },
@@ -39632,7 +39644,7 @@ const MIFX = (() => {
         }
         for (let i = 0; i < 4; i++) {
           const aa = ang + (i - 1.5) * 0.28, d = len * 0.75 * f;
-          taeguk(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62 - 6, 3.4 + i * 0.5, f * 6 + i, a * 0.55, INK, PAPER);
+          taeguk(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62 - 6, 4.6 + i * 0.6, f * 6 + i, a * 0.6, INK, PAPER);
         }
       },
       burst(X, Y, r, f, a, P, e) {
@@ -39684,13 +39696,13 @@ const MIFX = (() => {
         }
         for (let i = 0; i < 10; i++) {
           const aa = i * 0.628 + f, d = rr * (0.7 + f * 0.8);
-          FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58, aa + HALF, 3 + hs(i, 9) * 2, i % 2 ? P.a : P.b, a * (1 - f) * 0.9);
+          FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58, aa + HALF, 4.2 + hs(i, 9) * 2.6, i % 2 ? P.a : P.b, a * (1 - f) * 0.9);
         }
       },
       drift(X, Y, r, f, a, P, sd) {
-        for (let i = 0; i < 7; i++) {
+        for (let i = 0; i < 9; i++) {
           const ph = (f * 1.2 + hs(i, sd + 41)) % 1, aa = hs(i, sd + 42) * TAU;
-          FXQ.petal(X + Math.cos(aa) * r * 0.6, Y + Math.sin(aa) * r * 0.36 - 14 + ph * 26, aa + ph * 2, 2.2 + hs(i, sd + 43) * 1.4, i % 2 ? P.a : P.b, a * (1 - ph) * 0.7);
+          FXQ.petal(X + Math.cos(aa) * r * 0.6, Y + Math.sin(aa) * r * 0.36 - 14 + ph * 26, aa + ph * 2, 3 + hs(i, sd + 43) * 2, i % 2 ? P.a : P.b, a * (1 - ph) * 0.75);
         }
       }
     },
@@ -39714,8 +39726,8 @@ const MIFX = (() => {
           const ff = cl(f - i * 0.05), side = (hs(i, sd + 6) - 0.5) * len * 0.55 * ff;
           const d = len * (0.3 + 0.7 * ff);
           const px = X + Math.cos(ang) * d - Math.sin(ang) * side, py = Y + Math.sin(ang) * d * 0.62 + Math.cos(ang) * side * 0.62 - 6;
-          needle(px, py, ang + (hs(i, sd + 7) - 0.5) * 0.5, 7 + hs(i, sd + 8) * 4, i % 2 ? P.b : P.a, a * 0.9);
-          if (i % 3 === 0) plum(px, py + 3, 2.4, ff * 4, lt(P.a, 0.3), a * 0.55, P.b);
+          needle(px, py, ang + (hs(i, sd + 7) - 0.5) * 0.5, 9 + hs(i, sd + 8) * 5, i % 2 ? P.b : P.a, a * 0.95);
+          if (i % 3 === 0) plum(px, py + 3, 3.2, ff * 4, lt(P.a, 0.3), a * 0.6, P.b);
         }
       },
       burst(X, Y, r, f, a, P, e) {
@@ -39725,11 +39737,11 @@ const MIFX = (() => {
         ctx.globalAlpha = 1;
         for (let i = 0; i < 14; i++) {   // 사방으로 튀는 비수
           const aa = i * 0.448 + hs(i, 3) * 0.4, d = rr * (0.35 + f * 1.3);
-          needle(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6, aa, 9 + hs(i, 5) * 5, i % 2 ? P.b : LT_GREEN(P), a * (1 - f) * 0.95);
+          needle(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6, aa, 12 + hs(i, 5) * 6, i % 2 ? P.b : LT_GREEN(P), a * (1 - f) * 0.95);
         }
-        for (let i = 0; i < 8; i++) {
-          const aa = i * 0.785 + 0.4 + f, d = rr * (0.5 + f * 0.8);
-          plum(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58, 3.4 + hs(i, 7) * 1.6, aa, lt(P.a, 0.35), a * (1 - f) * 0.8, P.b);
+        for (let i = 0; i < 10; i++) {
+          const aa = i * 0.628 + 0.4 + f, d = rr * (0.5 + f * 0.8);
+          plum(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58, 4.4 + hs(i, 7) * 2.2, aa, lt(P.a, 0.35), a * (1 - f) * 0.85, P.b);
         }
       },
       drift(X, Y, r, f, a, P, sd) {
@@ -39756,7 +39768,7 @@ const MIFX = (() => {
           [[INK, a * 0.6, -1.5, 1.5], [dk(P.a, 0.15), a * 0.7, 0, 1.2], [P.b, a * 0.8, 0, 0.45], ['#ffffff', a * 0.8, 0, 0.14]], { flat: 0.6, rot: ang, prof: 0.6 });
         for (let i = 0; i < 6; i++) {
           const aa = ang + (hs(i, sd + 4) - 0.5) * 1.5, d = len * (0.4 + hs(i, sd + 5) * 0.7) * f;
-          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 + 4, aa + f * 5, 5 + hs(i, sd + 6) * 3.5, 3, i % 2 ? P.a : dk(P.a, 0.3), a * 0.85);
+          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 + 4, aa + f * 5, 6.5 + hs(i, sd + 6) * 4, 4, i % 2 ? P.a : dk(P.a, 0.3), a * 0.9);
         }
         splat(X + Math.cos(ang) * len * 0.8 * f, Y + Math.sin(ang) * len * 0.5 * f + 6, 6, 22 * f, ang, 1.2, INK, a * 0.5, sd);
       },
@@ -39766,7 +39778,7 @@ const MIFX = (() => {
         for (let i = 0; i < 4; i++) FXQ.ring(X, Y, rr * (0.85 + i * 0.3), rr * (0.85 + i * 0.3) * 0.55, i % 2 ? P.a : P.b, 2.8 - i * 0.5, a * (0.8 - i * 0.16));
         for (let i = 0; i < 12; i++) {
           const aa = i * 0.524 + hs(i, 8), d = rr * (0.3 + f * 1.4);
-          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 16 * (1 - hs(i, 9)), aa + f * 8, 6 + hs(i, 10) * 5, 3.6, i % 3 ? P.a : INK2, a * (1 - f) * 0.95);
+          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 16 * (1 - hs(i, 9)), aa + f * 8, 8 + hs(i, 10) * 6, 4.6, i % 3 ? P.a : INK2, a * (1 - f) * 0.95);
         }
         ctx.globalAlpha = a * (1 - f) * 0.3; ctx.fillStyle = dk(P.a, 0.4);
         ctx.beginPath(); ctx.ellipse(X, Y + 2, rr * 1.3, rr * 0.72, 0, 0, TAU); ctx.fill();
@@ -39811,7 +39823,7 @@ const MIFX = (() => {
           const ff = cl(f - i * 0.04), d = len * (0.2 + hs(i, sd + 7) * 0.8) * ff;
           const px = X + Math.cos(ang) * d, py = Y + Math.sin(ang) * d * 0.6 - 6 - hs(i, sd + 8) * 14;
           ctx.globalAlpha = a * 0.55; ctx.fillStyle = i % 2 ? P.a : lt(P.a, 0.5); ctx.strokeStyle = P.a; ctx.lineWidth = 0.6;
-          ctx.beginPath(); ctx.arc(px, py, 2 + hs(i, sd + 9) * 2.8, 0, TAU); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px, py, 2.8 + hs(i, sd + 9) * 3.4, 0, TAU); ctx.fill(); ctx.stroke();
         }
         ctx.globalAlpha = 1;
       },
@@ -39823,7 +39835,7 @@ const MIFX = (() => {
         FXQ.ring(X, Y, rr * 1.2, rr * 0.66, P.b, 1.6, a * 0.7);
         for (let i = 0; i < 16; i++) {   // 터지는 독 거품
           const aa = i * 0.3927 + hs(i, 11) * 0.5, d = rr * (0.3 + f * 1.2) * (0.6 + hs(i, 12) * 0.6);
-          const rad = (2 + hs(i, 13) * 3.4) * (0.7 + f * 0.6);
+          const rad = (3 + hs(i, 13) * 4.2) * (0.7 + f * 0.6);
           ctx.globalAlpha = a * (1 - f) * 0.7; ctx.fillStyle = i % 3 ? lt(P.a, 0.55) : dk(P.a, 0.1);
           ctx.strokeStyle = P.b; ctx.lineWidth = 0.6;
           ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 8, rad, 0, TAU); ctx.fill(); ctx.stroke();
@@ -39915,7 +39927,7 @@ const MIFX = (() => {
         }
         for (let i = 0; i < 6; i++) {
           const ff = cl(f - i * 0.05), aa = ang + (hs(i, sd + 8) - 0.5) * 1.5, d = len * (0.3 + hs(i, sd + 9) * 0.6) * ff;
-          feather(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 8 - hs(i, sd + 10) * 8, aa + ff * 3, 5.5 + hs(i, sd + 11) * 3, i % 2 ? P.b : P.a, a * 0.8);
+          feather(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 8 - hs(i, sd + 10) * 8, aa + ff * 3, 7 + hs(i, sd + 11) * 4, i % 2 ? P.b : P.a, a * 0.85);
         }
       },
       burst(X, Y, r, f, a, P, e) {
@@ -39924,7 +39936,7 @@ const MIFX = (() => {
         for (let i = 0; i < 3; i++) FXQ.ring(X, Y, rr * (0.8 + i * 0.26), rr * (0.8 + i * 0.26) * 0.55, P.b, 1.8 - i * 0.3, a * (0.65 - i * 0.13));
         for (let i = 0; i < 12; i++) {   // 깃털·낙엽 비산
           const aa = i * 0.524 + f * 2.4, d = rr * (0.4 + f * 1.1);
-          feather(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 6, aa + 1.2 + f * 4, 5 + hs(i, 12) * 4, i % 2 ? P.a : P.b, a * (1 - f) * 0.85);
+          feather(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 6, aa + 1.2 + f * 4, 6.5 + hs(i, 12) * 5, i % 2 ? P.a : P.b, a * (1 - f) * 0.85);
         }
       },
       drift(X, Y, r, f, a, P, sd) {
@@ -40021,7 +40033,7 @@ const MIFX = (() => {
         for (let i = 0; i < 4; i++) FXQ.ring(X, Y, rr * (0.8 + i * 0.3), rr * (0.8 + i * 0.3) * 0.55, i % 2 ? P.b : P.a, 2.2 - i * 0.4, a * (0.75 - i * 0.16) * (1 - f * 0.3));
         for (let i = 0; i < 12; i++) {   // 혈정 파편
           const aa = i * 0.524 + hs(i, 15), d = rr * (0.3 + f * 1.35);
-          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 12, aa + f * 6, 5 + hs(i, 16) * 4, 2.8, i % 3 ? P.a : '#ffd0d6', a * (1 - f) * 0.95);
+          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 12, aa + f * 6, 6.5 + hs(i, 16) * 5, 3.6, i % 3 ? P.a : '#ffd0d6', a * (1 - f) * 0.95);
         }
         ctx.globalAlpha = a * (1 - f) * 0.24; ctx.fillStyle = P.a;
         ctx.beginPath(); ctx.ellipse(X, Y + 3, rr * 1.25, rr * 0.66, 0, 0, TAU); ctx.fill();
@@ -40054,7 +40066,7 @@ const MIFX = (() => {
           [[1.2, INK, a * 0.4], [0.55, P.a, a * 0.7], [0.18, '#ffffff', a * 0.45]]);
         for (let i = 0; i < 6; i++) {
           const ff = cl(f - i * 0.05), d = len * (0.2 + hs(i, sd + 7) * 0.75) * ff;
-          iceHex(X + Math.cos(ang) * d + (hs(i, sd + 8) - 0.5) * 14, Y + Math.sin(ang) * d * 0.6 - 8 - hs(i, sd + 9) * 10, 3 + hs(i, sd + 10) * 2.6, ff * 4 + i, i % 2 ? P.b : P.a, a * 0.8);
+          iceHex(X + Math.cos(ang) * d + (hs(i, sd + 8) - 0.5) * 14, Y + Math.sin(ang) * d * 0.6 - 8 - hs(i, sd + 9) * 10, 4 + hs(i, sd + 10) * 3.2, ff * 4 + i, i % 2 ? P.b : P.a, a * 0.85);
         }
         for (let i = 0; i < 3; i++) {   // 음파
           const d = len * (0.35 + i * 0.2) * f;
@@ -40066,7 +40078,7 @@ const MIFX = (() => {
         glowAt(X, Y, rr * 0.34, P.a, a * 0.85);
         for (let i = 0; i < 14; i++) {   // 빙결 극한 폭발
           const aa = i * 0.448 + hs(i, 17) * 0.4, d = rr * (0.25 + f * 1.4);
-          iceHex(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 10, (3.4 + hs(i, 18) * 3.4) * (1 - f * 0.25), aa + f * 3, i % 3 ? P.b : P.a, a * (1 - f) * 0.95);
+          iceHex(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 10, (4.4 + hs(i, 18) * 4) * (1 - f * 0.25), aa + f * 3, i % 3 ? P.b : P.a, a * (1 - f) * 0.95);
         }
         for (let i = 0; i < 4; i++) FXQ.ring(X, Y, rr * (0.7 + i * 0.3), rr * (0.7 + i * 0.3) * 0.55, i % 2 ? '#ffffff' : P.a, 2 - i * 0.35, a * (0.7 - i * 0.15) * (1 - f * 0.3));
         for (let i = 0; i < 5; i++) {   // 백골 균열
@@ -40114,9 +40126,12 @@ const MIFX = (() => {
         const aa = ang + (i - 1) * span * 0.55;
         inkStroke(X + Math.cos(aa) * R * 0.55, Y + Math.sin(aa) * R * 0.35, X + Math.cos(aa) * R * 1.12, Y + Math.sin(aa) * R * 0.7, 2.2 - i * 0.4, a * 0.42, 3, INK2, 5);
       }
+      // 궤적 바깥의 굵은 먹 테두리(붓으로 쓸어내린 느낌)
+      FXQ.crescent(X, Y + 2, R, span * 1.05, wid * 0.55, [[INK, a * 0.5, 0, 1.9]], { flat: 0.62, rot: ang, prof: 0.5 });
       const tipx = X + Math.cos(ang + span * 0.9) * R, tipy = Y + Math.sin(ang + span * 0.9) * R * 0.62;
-      splat(tipx, tipy, 7, R * 0.3, ang + span * 0.9, 1.4, INK, a * 0.55, sd);
-      glowAt(X + Math.cos(ang) * R * 0.92, Y + Math.sin(ang) * R * 0.6, 5 + f * 3, col || P.b, a * 0.5);
+      splat(tipx, tipy, 9, R * 0.32, ang + span * 0.9, 1.4, INK, a * 0.6, sd);
+      glowAt(X + Math.cos(ang) * R * 0.92, Y + Math.sin(ang) * R * 0.6, 6 + f * 4, col || P.b, a * 0.65);
+      glowAt(tipx, tipy, 5 + f * 3, '#ffffff', a * 0.5);
     } else if (sh === 'pierce') {
       const L2 = len * f, tx = X + ax * L2, ty = Y + ay * L2 * 0.7;
       FXQ.band(FXQ.seg(X, Y, tx, ty, 8), ff => 6.4 * Math.sin(Math.PI * Math.pow(ff, 0.7)) * (0.5 + f * 0.6),
@@ -40175,14 +40190,16 @@ const MIFX = (() => {
       }
     } else if (sh === 'rain') {
       const rad = len * 0.62;
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 15; i++) {
         const aa = hs(i, sd + 2) * TAU, rr = Math.sqrt(hs(i, sd + 3)) * rad;
         const px = X + ax * len * 0.7 + Math.cos(aa) * rr, py = Y + ay * len * 0.5 + Math.sin(aa) * rr * 0.55;
-        const fall = cl(f * 1.5 - hs(i, sd + 4) * 0.5), top = py - 46 * (1 - fall);
-        inkStroke(px + 3, top, px, py, 1.6, a * 0.42, 0, INK2, 4);
-        ctx.globalAlpha = a * 0.85; ctx.strokeStyle = i % 2 ? P.b : (col || P.a); ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(px + 3, top); ctx.lineTo(px, py); ctx.stroke();
-        if (fall > 0.9) glowAt(px, py, 3.4, P.b, a * 0.55);
+        const fall = cl(f * 1.5 - hs(i, sd + 4) * 0.5), top = py - 52 * (1 - fall);
+        inkStroke(px + 4, top, px, py, 2.2, a * 0.5, 0, INK2, 4);
+        ctx.globalAlpha = a * 0.9; ctx.strokeStyle = i % 2 ? P.b : (col || P.a); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(px + 4, top); ctx.lineTo(px, py); ctx.stroke();
+        ctx.globalAlpha = a * 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.moveTo(px + 3.2, top + 8); ctx.lineTo(px, py); ctx.stroke();
+        if (fall > 0.7) glowAt(px, py, 4.2, P.b, a * 0.6);
         ctx.globalAlpha = 1;
       }
     } else if (sh === 'stomp') {
@@ -40292,10 +40309,10 @@ const MIFX = (() => {
       ctx.globalAlpha = pr * 0.14; ctx.fillStyle = P.a;
       ctx.beginPath(); ctx.ellipse(X, Y + 2, 30, 13, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = pr * 0.5; ctx.strokeStyle = P.b; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(X, Y + 2, 26, 11.4, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(X, Y + 2, 31, 13.4, 0, 0, TAU); ctx.stroke();
       ctx.globalAlpha = 1;
-      SEC[key || 'hwasan'].sig(X, Y + 2, 26, rot, pr * 0.42, P, {});
-      FXQ.ticks(X, Y + 2, 26, 11.4, 12, rot, 3.4, P.a, pr * 0.5, 0.8);
+      SEC[key || 'hwasan'].sig(X, Y + 2, 31, rot, pr * 0.5, P, {});
+      FXQ.ticks(X, Y + 2, 31, 13.4, 14, rot, 4, P.a, pr * 0.6, 0.9);
     }
     // 축기(차오를수록 커지는 먹 고리)
     const c = p.mrChg || 0;
@@ -40372,23 +40389,24 @@ const MIFX = (() => {
       const cx = X + ax * len * spotK, cy = Y + ay * len * spotK * 0.62;
       if (tt < 0.66) {
         const f = ez((tt - 0.42) / 0.24);
-        // 백색 섬광 + 충격 고리
-        glowAt(cx, cy, (6 + 16 * f) * (e.fin ? 1.5 : 1), col, fade * (1 - f * 0.55) * 0.95);
-        ctx.globalAlpha = (1 - f) * 0.5 * fade; ctx.fillStyle = INK;
-        ctx.beginPath(); ctx.arc(cx, cy, 8 + 40 * f * (e.fin ? 1.35 : 1), 0, TAU); ctx.fill();
-        ctx.globalAlpha = (1 - f) * 0.95 * fade; ctx.fillStyle = PAPER;
-        ctx.beginPath(); ctx.arc(cx, cy, 3 + 13 * f, 0, TAU); ctx.fill();
+        const BS = (e.fin ? 1.32 : 1) * (1 + (e.gang ? 0.18 : 0));
+        // 먹 번짐 → 종이 여백 → 색 발광 → 성광 (수묵화 대비)
+        inkBlot(cx, cy, (9 + 42 * f) * BS, (1 - f) * 0.62 * fade, sd + 3);
+        ctx.globalAlpha = (1 - f * 0.75) * 0.92 * fade; ctx.fillStyle = PAPER;
+        ctx.beginPath(); ctx.arc(cx, cy, (3 + 16 * f) * BS, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
-        for (let i = 0; i < 3; i++) {
-          const d = (10 + 44 * f) * (1 + i * 0.3) * (e.fin ? 1.2 : 1);
-          FXQ.ring(cx, cy, d, d * 0.56, i === 1 ? '#ffffff' : (i ? P.b : P.a), 3 - i * 0.7, (1 - f) * 0.7 * fade * (1 - i * 0.2));
+        glowAt(cx, cy, (7 + 21 * f) * BS, col, fade * (1 - f * 0.45));
+        FXQ.star(cx, cy, (14 + 34 * f) * BS, { n: 8, a: (1 - f) * fade * 0.9, rot: f * 1.6, c1: '#ffffff', c2: P.b });
+        for (let i = 0; i < 4; i++) {
+          const d = (10 + 48 * f) * (1 + i * 0.26) * BS;
+          FXQ.ring(cx, cy, d, d * 0.56, i === 1 ? '#ffffff' : (i % 2 ? P.b : P.a), 3.4 - i * 0.6, (1 - f) * 0.75 * fade * (1 - i * 0.18));
         }
-        splat(cx, cy, 14, 16 + 36 * f, 0, TAU, INK, (1 - f) * 0.55 * fade, sd + 3);
-        S.burst(cx, cy, len * 0.5 * (e.fin ? 1.3 : 1), f, fade, P, e);
+        splat(cx, cy, 18, 18 + 44 * f, 0, TAU, INK, (1 - f) * 0.6 * fade, sd + 3);
+        S.burst(cx, cy, len * 0.52 * BS, f, fade, P, e);
         // 한자 컷인(스킬 글자) + 문파 글자
         const g1 = e.hanja || P.g1;
-        glyph(g1, cx, cy - 2, (14 + 12 * f + (e.fin ? 10 : 0)) * (1 + (e.hold || 0) * 0.25), P.b, (1 - f * 0.55) * fade, (e.ang || 0) * 0.05);
-        if (e.fin || (e.hold || 0) >= 0.7) glyph(P.g2, cx + 20, cy - 16, 13 + 8 * f, P.a, (1 - f * 0.5) * fade * 0.9, 0.12);
+        glyph(g1, cx, cy - 2, (18 + 16 * f + (e.fin ? 12 : 0)) * (1 + (e.hold || 0) * 0.25), P.b, (1 - f * 0.5) * fade, (e.ang || 0) * 0.05);
+        if (e.fin || (e.hold || 0) >= 0.7) glyph(P.g2, cx + 26, cy - 20, 16 + 10 * f, P.a, (1 - f * 0.5) * fade * 0.95, 0.12);
         ctx.globalAlpha = 1;
         continue;
       }
@@ -40397,7 +40415,7 @@ const MIFX = (() => {
       ctx.globalAlpha = (1 - f4) * 0.35 * fade; ctx.fillStyle = INK;
       for (let i = 0; i < 9; i++) {
         const aa = (i * 2.1) % TAU, rr = len * 0.45 * (0.3 + hs(i, sd + 6) * 0.8) * (0.5 + f4);
-        ctx.fillRect(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr * 0.45 + f4 * 14, 1.5 + (i % 3) * 0.7, 1.5 + (i % 3) * 0.7);
+        ctx.fillRect(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr * 0.45 + f4 * 14, 1.9 + (i % 3) * 0.9, 1.9 + (i % 3) * 0.9);
       }
       ctx.globalAlpha = (1 - f4) * 0.16 * fade; ctx.fillStyle = P.a;
       ctx.beginPath(); ctx.ellipse(cx, cy + 8, len * 0.4 * (1 - f4 * 0.5), len * 0.16 * (1 - f4 * 0.5), 0, 0, TAU); ctx.fill();
@@ -40424,8 +40442,8 @@ const MIFX = (() => {
     const P = pal(key || 'hwasan'), col = (W && W.col) || P.b;
     const X = sx(p.x), Y = sy(p.y);
     if (ki) {   // 기 — 무기 빛 입자가 몸을 돌아요
-      for (let i = 0; i < 5; i++) {
-        const aa = t * 2.2 + i * 1.2566, rr = 11 + Math.sin(t * 3 + i) * 2;
+      for (let i = 0; i < 6; i++) {
+        const aa = t * 2.2 + i * 1.0455, rr = 13 + Math.sin(t * 3 + i) * 2.4;
         const px = X + Math.cos(aa) * rr, py = Y - 8 + Math.sin(aa) * rr * 0.5;
         ctx.globalAlpha = 0.5 + Math.sin(t * 4 + i) * 0.2; ctx.fillStyle = i % 2 ? col : lt(col, 0.6);
         ctx.fillRect(px - 0.8, py - 0.8, 1.6, 1.6);
@@ -40436,14 +40454,14 @@ const MIFX = (() => {
     if (hos) {   // 호신강기 — 몸을 감싸는 금빛 반투명 아치
       const pr = 0.28 + Math.sin(t * 3.2) * 0.05;
       ctx.globalAlpha = pr; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(X, Y - 6, 13, 15, 0, -2.5, -0.65); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(X, Y - 6, 13, 15, 0, -0.65 + 3.1416, -2.5 + 3.1416); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(X, Y - 6, 15, 17, 0, -2.5, -0.65); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(X, Y - 6, 15, 17, 0, -0.65 + 3.1416, -2.5 + 3.1416); ctx.stroke();
       ctx.globalAlpha = pr * 0.8; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 0.6;
-      ctx.beginPath(); ctx.ellipse(X, Y - 6, 14.6, 16.4, 0, -2.4, -0.7); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(X, Y - 6, 16.8, 18.6, 0, -2.4, -0.7); ctx.stroke();
       for (let i = 0; i < 3; i++) {
         const aa = -t * 1.6 + i * 2.094;
         ctx.globalAlpha = pr * 1.5; ctx.fillStyle = '#fff3c4';
-        ctx.fillRect(X + Math.cos(aa) * 12, Y - 6 + Math.sin(aa) * 13, 1.4, 1.4);
+        ctx.fillRect(X + Math.cos(aa) * 14, Y - 6 + Math.sin(aa) * 15, 1.8, 1.8);
       }
       ctx.globalAlpha = 1;
     }
@@ -40455,7 +40473,7 @@ const MIFX = (() => {
         ctx.fillRect(X + Math.cos(i * 2.1 + t) * rr - 0.7, Y + 8 - ph * 34, 1.4, 2.6);
       }
       ctx.globalAlpha = pr * 0.4; ctx.strokeStyle = P.b; ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.ellipse(X, Y - 10, 15, 17, 0, -2.6, -0.55); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(X, Y - 10, 17, 19, 0, -2.6, -0.55); ctx.stroke();
       ctx.globalAlpha = 1;
     }
   }
