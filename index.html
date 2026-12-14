@@ -40388,7 +40388,7 @@ const MIFX = (() => {
       if (!isFinite(X) || !isFinite(Y)) continue;
       if (X < -180 || Y < -180 || X > VW + 180 || Y > VH + 180) continue;
       const k = e.life / 0.95, tt = e.t / k;
-      const fade = Math.min(1, e.t / 0.05, (e.life - e.t) / 0.22);
+      const fade = Math.min(1, e.t / 0.05, (e.life - e.t) / 0.3);
       if (fade <= 0) continue;
       const key = sectOf(e), P = pal(key), sd = Math.abs((e.x * 0.37 + e.y * 0.53) | 0) % 97;
       // 문파 장식이 없는 예전 효과도 그려지도록 안전하게
@@ -40474,15 +40474,20 @@ const MIFX = (() => {
       }
       // ── ④ 여파: 먹물·꽃잎이 흩어져 내려앉아요 ──
       const f4 = cl((tt - 0.66) / 0.29);
-      ctx.globalAlpha = (1 - f4) * 0.35 * fade; ctx.fillStyle = INK;
-      for (let i = 0; i < 9; i++) {
-        const aa = (i * 2.1) % TAU, rr = len * 0.45 * (0.3 + hs(i, sd + 6) * 0.8) * (0.5 + f4);
-        ctx.fillRect(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr * 0.45 + f4 * 14, 1.9 + (i % 3) * 0.9, 1.9 + (i % 3) * 0.9);
+      // 바닥에 번진 먹 얼룩이 남아요
+      ctx.globalAlpha = (1 - f4 * 0.6) * 0.22 * fade; ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.ellipse(cx, cy + 10, len * 0.42 * (1 - f4 * 0.35), len * 0.17 * (1 - f4 * 0.35), 0, 0, TAU); ctx.fill();
+      // 먹물 방울이 흩어져 내려앉아요
+      for (let i = 0; i < 12; i++) {
+        const aa = (i * 2.1) % TAU, rr = len * 0.5 * (0.3 + hs(i, sd + 6) * 0.8) * (0.45 + f4 * 0.8);
+        const px4 = cx + Math.cos(aa) * rr, py4 = cy + Math.sin(aa) * rr * 0.45 + f4 * 18;
+        ctx.globalAlpha = (1 - f4) * 0.55 * fade; ctx.fillStyle = i % 4 ? INK : P.b;
+        ctx.fillRect(px4, py4, 2.2 + (i % 3) * 1.1, 2.2 + (i % 3) * 1.1);
       }
-      ctx.globalAlpha = (1 - f4) * 0.16 * fade; ctx.fillStyle = P.a;
-      ctx.beginPath(); ctx.ellipse(cx, cy + 8, len * 0.4 * (1 - f4 * 0.5), len * 0.16 * (1 - f4 * 0.5), 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = (1 - f4) * 0.24 * fade; ctx.fillStyle = P.a;
+      ctx.beginPath(); ctx.ellipse(cx, cy + 8, len * 0.42 * (1 - f4 * 0.45), len * 0.17 * (1 - f4 * 0.45), 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
-      S.drift(cx, cy, len * 0.55, f4, (1 - f4) * fade, P, sd);
+      S.drift(cx, cy, len * 0.6, f4, (1 - f4 * 0.8) * fade * 1.15, P, sd);
       ctx.globalAlpha = 1;
     }
     // ── 오라 앞면: 도는 빛 입자·보호막 아치 ──
