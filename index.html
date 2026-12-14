@@ -39579,6 +39579,29 @@ const MIFX = (() => {
     }
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  // 금강 손바닥 — 손바닥 + 다섯 손가락(굵은 붓선)
+  function palm(X, Y, r, rot, col, a) {
+    if (a <= 0 || r <= 1) return;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(rot || 0);
+    ctx.globalAlpha = a * 0.55; ctx.fillStyle = dk(col, 0.15);
+    ctx.beginPath(); ctx.ellipse(0, r * 0.16, r * 0.42, r * 0.4, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.9; ctx.strokeStyle = col; ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const aa = -0.62 + i * 0.41, L = r * (0.62 + (i === 1 || i === 2 ? 0.16 : 0));
+      ctx.lineWidth = r * 0.15;
+      ctx.beginPath(); ctx.moveTo(Math.cos(aa) * r * 0.24, r * 0.1 + Math.sin(aa) * r * 0.12);
+      ctx.lineTo(Math.cos(aa) * L, r * 0.05 + Math.sin(aa) * L); ctx.stroke();
+    }
+    ctx.lineWidth = r * 0.15;
+    ctx.beginPath(); ctx.moveTo(-r * 0.34, r * 0.22); ctx.lineTo(-r * 0.72, r * 0.34); ctx.stroke();
+    ctx.globalAlpha = a * 0.95; ctx.strokeStyle = lt(col, 0.5); ctx.lineWidth = r * 0.05;
+    for (let i = 0; i < 4; i++) {
+      const aa = -0.62 + i * 0.41, L = r * (0.58 + (i === 1 || i === 2 ? 0.14 : 0));
+      ctx.beginPath(); ctx.moveTo(Math.cos(aa) * r * 0.26, r * 0.1 + Math.sin(aa) * r * 0.12);
+      ctx.lineTo(Math.cos(aa) * L, r * 0.05 + Math.sin(aa) * L); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+  }
   // 한빙 결정
   function iceHex(X, Y, r, rot, col, a) {
     if (a <= 0 || r <= 0.7) return;
@@ -39693,8 +39716,9 @@ const MIFX = (() => {
       burst(X, Y, r, f, a, P, e) {
         const rr = r * (0.35 + 1.0 * f);
         glowAt(X, Y, rr * 0.5, P.a, a * 0.9);
-        lotus(X, Y, rr, f * 1.6, 12, P.a, a * (1 - f * 0.45), P.b);
-        swastika(X, Y, rr * 0.52, -f * 3, '#ffffff', a * (1 - f) * 0.9);
+        lotus(X, Y, rr * 1.15, f * 1.5, 14, P.a, a * (1 - f * 0.4), P.b);
+        swastika(X, Y, rr * 0.62, -f * 3, '#ffffff', a * (1 - f) * 0.95);
+        palm(X, Y + 2, rr * 0.95, -1.2, P.b, a * (1 - f * 0.5) * 0.85);
         for (let i = 0; i < 4; i++) {   // 범종 음파
           const d = rr * (0.8 + i * 0.32);
           FXQ.ring(X, Y, d, d * 0.55, i % 2 ? P.b : P.a, 2.4 - i * 0.4, a * (0.7 - i * 0.14) * (1 - f * 0.3));
@@ -40219,7 +40243,7 @@ const MIFX = (() => {
     } else if (sh === 'stomp') {
       const R = len * (0.45 + 0.55 * f);
       for (let i = 0; i < 3; i++) FXQ.ring(X, Y + 2, R * (0.7 + i * 0.2), R * (0.7 + i * 0.2) * 0.55, i === 1 ? '#ffffff' : P.a, 2.8 - i * 0.6, a * (0.75 - i * 0.16));
-      FXQ.crack(X, Y + 2, R * 1.1, sd, 8, P.a, a * 0.65, 0.55);
+      FXQ.crack(X, Y + 2, Math.min(64, R * 0.8), sd, 7, P.a, a * 0.45, 0.5);
       for (let i = 0; i < 7; i++) {   // 솟는 기둥
         const aa = i * 0.9 + 0.2, d = R * (0.3 + hs(i, sd + 5) * 0.7);
         const px = X + Math.cos(aa) * d, py = Y + Math.sin(aa) * d * 0.55;
