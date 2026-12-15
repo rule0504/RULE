@@ -30008,22 +30008,22 @@ function mrBasicDraw(sl, k, cx, cy) {
     }
     ctx.globalAlpha = 1; return;
   }
-  if (mk === 'fan') {   // ④ 철선 — 부채 살이 펼쳐지는 부채꼴 바람(살 5줄 + 깃 + 끝 테)
-    const span = Math.min(0.86, Math.min(1.5, half)) * (0.72 + 0.36 * grow), L = R0 * (0.52 + 0.5 * grow);
-    ctx.globalAlpha = fade * 0.16; ctx.fillStyle = col;   // 부채꼴 전체 옅은 바람 장(場)
+  if (mk === 'fan') {   // ④ 철선 — 부채 살이 펼쳐지는 부채꼴 바람(살 5줄 + 깃 + 둥근 끝 테)
+    const span = Math.min(1.0, Math.min(1.5, half)) * (0.82 + 0.28 * grow), L = R0 * (0.42 + 0.42 * grow);
+    ctx.globalAlpha = fade * 0.22; ctx.fillStyle = col;   // 부채꼴 전체 옅은 바람 장(場)
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.ellipse(cx, cy, L, L * 0.7, 0, sl.a - span, sl.a + span); ctx.closePath(); ctx.fill();
     for (let i = 0; i < 5; i++) {
-      const a2 = sl.a - span + (span * 2) * (i / 4), rib = 1 - Math.abs(i - 2) * 0.14;
+      const a2 = sl.a - span + (span * 2) * (i / 4), rib = 1 - Math.abs(i - 2) * 0.13;
       const ex2 = cx + Math.cos(a2) * L, ey2 = cy + Math.sin(a2) * L * 0.7;
-      ctx.globalAlpha = fade * (0.5 + rib * 0.3); ctx.strokeStyle = '#241a26'; ctx.lineWidth = 5 * rib;
+      ctx.globalAlpha = fade * (0.55 + rib * 0.3); ctx.strokeStyle = '#241a26'; ctx.lineWidth = 6 * rib;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex2, ey2); ctx.stroke();
-      ctx.globalAlpha = fade * (0.66 + rib * 0.32); ctx.strokeStyle = i % 2 ? '#ffffff' : col; ctx.lineWidth = 2.6 * rib;
+      ctx.globalAlpha = fade * (0.7 + rib * 0.3); ctx.strokeStyle = i % 2 ? '#ffffff' : col; ctx.lineWidth = 3.2 * rib;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex2, ey2); ctx.stroke();
-      ctx.globalAlpha = fade * 0.92; ctx.fillStyle = i % 2 ? '#ffffff' : ltLike(col);   // 살 끝 깃
-      ctx.beginPath(); ctx.ellipse(ex2, ey2, 2.4 * rib + 1.2, 1.5 * rib, a2, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = fade * 0.95; ctx.fillStyle = i % 2 ? '#ffffff' : ltLike(col);   // 살 끝 깃
+      ctx.beginPath(); ctx.ellipse(ex2, ey2, 2.6 * rib + 1.4, 1.7 * rib, a2, 0, 6.283); ctx.fill();
     }
-    arcLine(L * 0.97, sl.a - span, sl.a + span, 2.2, '#ffffff', fade * 0.7);   // 부채 끝 테 2겹
-    arcLine(L * 0.9, sl.a - span, sl.a + span, 1.4, col, fade * 0.85);
+    arcLine(L * 0.99, sl.a - span, sl.a + span, 3.0, '#ffffff', fade * 0.8);   // 부채 끝 테 2겹
+    arcLine(L * 0.9, sl.a - span, sl.a + span, 1.8, col, fade * 0.9);
     ctx.globalAlpha = 1; return;
   }
   if (mk === 'whip') {   // ⑤ 연편 — S자로 휘감기며 뻗는 유연한 채찍 궤적 + 끝점 채찍 폭음
