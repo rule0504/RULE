@@ -20530,13 +20530,19 @@ function mrHitLine(x, y, ax, ay, len, w, dmg, o) {
   }
   return n;
 }
+// 🥊 주먹 계열 판정 — 권갑(gauntlet)·마권(mafist)은 반달 참격(arc/slash/blade)을 절대 안 써요(#14074)
+const MR_FISTW = { gauntlet: 1, mafist: 1 };
+const mrFistW = k => !!MR_FISTW[k === undefined ? mrW() : k];
+const fistShape = sh => sh === 'fist' || sh === 'fistwave';
 // 氣 — 공격에 휘감기는 문파 검기. 날아가지 않고 그 참격을 감싼 채 커졌다가 터져요(#13972)
 function mrKiWrap(p, ax, ay, reach, half, shape, col, gang, life, basic) {
   if (!p) return null;
   if (G.ents.length > 120) return null;
+  // 🥊 권갑·마권은 참격(반달)이 아니라 '주먹 권압·충격파'만 — 기(氣)도 주먹 형태로만 그려요(#14074)
+  const fst = (fistShape(shape) || mrFistW()) ? 1 : 0;
   const n = { k: 'mr', art: 'kiSlash', sect: mrSectK() || 'hwasan', x: p.x, y: p.y - 8, ax: ax || 1, ay: ay || 0,
     len: Math.min(320, Math.max(40, reach + 20)), half: half || 1.3, w: Math.max(10, (half || 1.3) * 15),
-    shape: shape || 'arc', col: col || '#dfe9ff', gang: gang ? 1 : 0, basic: basic || 0, hit: {}, t: 0, life: life || 0.3 };
+    shape: shape || 'arc', fist: fst, col: col || '#dfe9ff', gang: gang ? 1 : 0, basic: basic || 0, hit: {}, t: 0, life: life || 0.3 };
   G.ents.push(n);
   // 손끝에서 기가 모이는 점광
   if (G.fx && G.fx.length < 500) G.fx.push({ star: 1, x: p.x + (ax || 1) * 12, y: p.y - 10 + (ay || 0) * 8, z: 10, vx: 0, vy: 0, vz: 26, col: n.col, t: 0, life: 0.24, sz: 2.2 });
@@ -20579,15 +20585,29 @@ function murimDoCast(id, e, rec) {
   const half = (s.half || 1.3) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1);
   const dmgR = Math.round(dmg);
   const col = W.col || '#dfe9ff';
+  // 🥊 권갑·마권 — 어떤 초식이든 베기(반달 참격) 대신 주먹 연타·권압 파동으로만 그려요(#14074)
+  const fistW = mrFistW();
+  const shp = fistW ? ((s.shape === 'arc' || s.shape === 'axe' || s.shape === 'fan' || s.shape === 'wide') ? 'fist'
+    : s.shape === 'wave' ? 'fistwave' : s.shape) : s.shape;
   const hitOpt = { col, kb: 40 + (gang ? 80 : 0) + hold * 60, stun: 0.12 + hold * 0.2, pierce: gang ? 1 : 0, critPlus: ki ? MR_KI_CRIT : 0, src: id, rec };
-  mxFx({ shape: s.shape, x: p.x, y: p.y, ang: Math.atan2(ay, ax), len: reach, half, hold, col, hanja: s.hanja, gang, ki, weapon: s.wkey, fin: s.fin, sect: s.sect, tier: s.fin ? 4 : (s.realm | 0) });
+  mxFx({ shape: shp, x: p.x, y: p.y, ang: Math.atan2(ay, ax), len: reach, half, hold, col, hanja: s.hanja, gang, ki, weapon: s.wkey, fin: s.fin, sect: s.sect, tier: s.fin ? 4 : (s.realm | 0) });
   // 자세 — 지금 펼친 초식에 맞춰 도트 팔·몸이 달라지게(1초식 한 점·2초식 횡베기·3초식 도약·비기는 극의)
   p.mrPoseT = 0.34 + hold * 0.22 + (s.fin ? 0.2 : 0); p.mrTier = s.fin ? 4 : (s.realm | 0); p.mrShape = s.shape; p.mrWKey = s.wkey || p.mrWKey;
   // 기(氣) — 날아가는 투사체 대신, 무공 그 자체에 문파 검기가 휘감겨요(#13972)
-  if (ki) mrKiWrap(p, ax, ay, reach, half, s.shape, col, gang, 0.34 + hold * 0.12);
+  if (ki) mrKiWrap(p, ax, ay, reach, half, shp, col, gang, 0.34 + hold * 0.12);
   let hits = 0;
   switch (s.shape) {
     case 'arc': {
+      if (fistW) {   // 🥊 마권·권갑 — 반달 참격 대신 연속 두 주먹 + 타격점 권압 충격파(#14074)
+        mrBasicSlash(p, ax, ay, Math.atan2(ay, ax), reach, half, 'fist', W, gang || hold > 0.6);
+        hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, Math.round(dmgR * 0.55), hitOpt);
+        hits += mrHitCone(p.x, p.y - 2, ax, ay, reach * 1.04, half, Math.round(dmgR * 0.45), Object.assign({}, hitOpt, { kb: (hitOpt.kb || 40) * 0.6 }));
+        const tx = p.x + ax * reach * 0.9, ty = p.y - 9 + ay * reach * 0.56;
+        G.rings.push({ x: tx, y: ty, t: 0, life: 0.3, rad: 12 + reach * 0.2, col });
+        G.rings.push({ x: tx, y: ty, t: 0.06, life: 0.24, rad: 8 + reach * 0.12, col: '#ffffff' });
+        G.hitStop = Math.max(G.hitStop || 0, 0.04 + hold * 0.04);
+        break;
+      }
       swing(p.x, p.y, ax, ay, reach, half, gang || hold > 0.6, col, W.ic);
       hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, dmgR, hitOpt);
       G.hitStop = Math.max(G.hitStop || 0, 0.04 + hold * 0.04);
@@ -20618,7 +20638,7 @@ function murimDoCast(id, e, rec) {
       break;
     }
     case 'wave': {
-      G.ents.push({ k: 'mr', art: 'wave', x: p.x, y: p.y - 8, ax, ay, len: reach, w: 22 + hold * 20 + (gang ? 16 : 0), dmg: dmgR, speed: 260 + hold * 120, rec, id, col, hit: {}, opt: hitOpt, t: 0, life: Math.max(0.3, reach / 260) + 0.1, gang });
+      G.ents.push({ k: 'mr', art: 'wave', x: p.x, y: p.y - 8, ax, ay, len: reach, w: 22 + hold * 20 + (gang ? 16 : 0), dmg: dmgR, speed: 260 + hold * 120, rec, id, col, hit: {}, opt: hitOpt, t: 0, life: Math.max(0.3, reach / 260) + 0.1, gang, fist: fistW ? 1 : 0 });
       G.shake = Math.max(G.shake, 3);
       break;
     }
@@ -40633,6 +40653,10 @@ const MIFX = (() => {
   const INK = '#131019', INK2 = '#2a2135', PAPER = '#f3edde';
   const FONT = '"Songti SC","Noto Serif KR","Batang","Nanum Myeongjo",serif';
   const lt = (c, f) => FXQ.lt(c, f), dk = (c, f) => FXQ.dk(c, f), hs = (i, s) => FXQ.hs(i, s);
+  // 🔎 QA 계측: 어떤 도형(참격/주먹/관통…)이 실제로 그려졌는지 세요 — 마권 참격 ０ 검증용(#14074)
+  function seeSh(sh) { try { const W = window, X = (W.__fxSh = W.__fxSh || {}); X[sh] = (X[sh] || 0) + 1; } catch (e) {} }
+  // 🥊 주먹 계열(권갑·마권)이면 반달 참격 계열 장식을 쓰지 않아요(#14074)
+  const fistCast = e => !!(e && (e.fist || e.shape === 'fist' || e.shape === 'fistwave' || e.weapon === 'mafist' || e.weapon === 'gauntlet'));
 
   // ── 문파 팔레트: a 본색 · b 밝은색 · c 어두운색 · ink 먹빛 · g1/g2 붓글씨 ──
   const SP = {
@@ -40973,8 +40997,13 @@ const MIFX = (() => {
         for (let i = 0; i < 3; i++) FXQ.ring(X, Y, r * (0.9 + i * 0.16), r * (0.9 + i * 0.16) * 0.56, P.a, 0.8, a * (0.32 - i * 0.07));
       },
       mid(X, Y, ang, len, f, a, P, e, sd) {
-        for (let i = 0; i < 3; i++) {   // 황금 장풍 파동
+        for (let i = 0; i < 3; i++) {   // 황금 장풍 파동 — 주먹(권갑)이면 반달 대신 장풍 타원 고리(#14074)
           const d = len * (0.25 + i * 0.28) * f;
+          if (fistCast(e)) {
+            const px = X + Math.cos(ang) * d, py = Y + Math.sin(ang) * d * 0.55;
+            FXQ.ring(px, py, 10 + i * 6 + f * 4, (10 + i * 6 + f * 4) * 0.72, i === 1 ? '#ffffff' : P.a, 2.6 - i * 0.6, a * (0.8 - i * 0.18));
+            continue;
+          }
           FXQ.crescent(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.55, 12 + i * 5, 1.15, 4.2 - i * 0.7,
             [[INK, a * 0.34, 1.4, 1.28], [P.a, a * 0.95, 0, 1], ['#ffffff', a * 0.85, 0, 0.3]], { flat: 0.62, rot: ang });
         }
@@ -41258,6 +41287,19 @@ const MIFX = (() => {
         FXQ.ring(X, Y, r * 0.95, r * 0.54, P.a, 0.9, a * 0.4);
       },
       mid(X, Y, ang, len, f, a, P, e, sd) {
+        if (fistCast(e)) {   // 🥊 마권은 마기 참격 대신 마압 고리·흑염 덩어리(#14074)
+          for (let i = 0; i < 3; i++) {
+            const d = len * (0.22 + i * 0.24) * f;
+            FXQ.ring(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 - 3, 12 + i * 7 + f * 6, (12 + i * 7 + f * 6) * 0.72, i === 1 ? '#ffffff' : P.a, 2.8 - i * 0.6, a * (0.8 - i * 0.17));
+          }
+          for (let i = 0; i < 5; i++) {
+            const aa = ang + (hs(i, sd + 4) - 0.5) * 1.5, d = len * (0.3 + hs(i, sd + 5) * 0.7) * f;
+            ctx.globalAlpha = a * 0.4; ctx.fillStyle = i % 2 ? dk(P.a, 0.6) : P.a;
+            ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 6, 3.8 + hs(i, sd + 6) * 4, 0, TAU); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          return;
+        }
         FXQ.crescent(X, Y, len * (0.52 + 0.55 * f), 1.1, 6.8,
           [[INK, a * 0.6, 1.8, 1.45], [dk(P.a, 0.2), a * 0.85, 0, 1.1], [P.a, a, 0, 0.55], ['#f0e0ff', a * 0.9, 0, 0.13]], { flat: 0.6, rot: ang });
         for (let i = 0; i < 6; i++) {   // 마기 흑연
@@ -41411,9 +41453,389 @@ const MIFX = (() => {
     }
   }
 
+  // ═══════════════════ 🖌 V3 조형 도우미 — 예리한 날 · 잔영 · 각인 · 연무 ═══════════════════(#14089)
+  // 날카로운 날선: 가는 백색 심 + 문파색 촉점 — 모든 문파가 같은 모양이 되지 않게 길이·휨을 바꿔 써요
+  function sharp(X, Y, ang, len, half, a, P, col, bend) {
+    if (a <= 0) return;
+    const N = 10, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, d = len * (0.16 + 0.86 * f), o = Math.sin(f * 3.1) * (bend || 0) * (1 - f * 0.4);
+      pts.push([X + Math.cos(ang) * d - Math.sin(ang) * o, Y + Math.sin(ang) * d * 0.62 + Math.cos(ang) * o * 0.62]);
+    }
+    FXQ.band(pts, f => Math.max(0.4, 1.1 * Math.sin(Math.PI * Math.pow(f, 0.62)) * (0.6 + (half || 1) * 0.3)),
+      [[0.9, dk(P.a, 0.55), a * 0.45], [0.34, col || P.b, a * 0.9], [0.1, '#ffffff', a]]);
+    const tx = X + Math.cos(ang) * len, ty = Y + Math.sin(ang) * len * 0.62;
+    glowAt(tx, ty, 3.4, col || P.b, a * 0.8);
+  }
+  // 잔영: 바로 전 순간의 궤적을 오프셋해 한 겹 더 — 4단계 모션 대비를 만드는 핵심
+  function ghost(e, X, Y, ang, len, half, f, a, P, col, sd) {
+    if (a <= 0.02) return;
+    const ox = -Math.cos(ang) * len * 0.16, oy = -Math.sin(ang) * len * 0.1;
+    ctx.save(); ctx.globalAlpha = 1;
+    try { shape2(e, X + ox, Y + oy, ang - 0.07, len * 0.9, half * 0.92, Math.max(0, f - 0.22), a * 0.3, P, col, sd + 7); } catch (err) {}
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // 각인: 문파 상징을 바닥에 도장처럼 남기는 링(단계마다 크기·투명도만 달라져요)
+  function sigil(X, Y, r, a, col, n, rot) {
+    if (a <= 0) return;
+    FXQ.ticks(X, Y, r, r * 0.56, n || 12, rot || 0, Math.max(1, r * 0.05), col, a * 0.7, 0.8);
+    FXQ.ring(X, Y, r * 0.94, r * 0.54, col, 1.2, a * 0.55);
+  }
+  // 연무: 문파 색 안개(작은 사각 입자가 떠오르며 사라져요)
+  function mist(X, Y, r, a, col, n, sd, up) {
+    if (a <= 0) return;
+    for (let i = 0; i < (n || 8); i++) {
+      const aa = hs(i, (sd || 0) + 3) * TAU, d = r * (0.15 + hs(i, (sd || 0) + 5) * 0.9);
+      const px = X + Math.cos(aa) * d, py = Y + Math.sin(aa) * d * 0.45 - (up || 0) * hs(i, (sd || 0) + 9);
+      ctx.globalAlpha = a * (0.3 + hs(i, (sd || 0) + 7) * 0.6); ctx.fillStyle = i % 3 ? col : '#ffffff';
+      const s2 = 1.2 + hs(i, (sd || 0) + 11) * 1.8;
+      ctx.fillRect(px, py, s2, s2);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ═══════ V3 문파별 4단계 디테일 강화(#14089) — pre(조짐) · mid(전개) · hit(절정) · aft(여파) ═══════
+  const V3 = {
+    // 🌸 화산 — 매화 가지·꽃봉오리·자하 노을
+    hwasan: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 3; i++) {   // 붓으로 그은 매화 가지
+          const aa = -1.9 + i * 1.15 + Math.sin(f * 2 + i) * 0.12;
+          inkStroke(X, Y + 2, X + Math.cos(aa) * r * 1.9, Y + Math.sin(aa) * r * 0.85, 1.9 - i * 0.3, a * 0.7, 2.4, '#2b1620', 6);
+        }
+        for (let i = 0; i < 4; i++) {   // 맺히는 꽃봉오리
+          const aa = -2.2 + i * 1.35, d = r * (1.1 + ((i * 7) % 5) * 0.16);
+          plum(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.5, 2.2 + f * 2.6, aa + f * 1.6, P.a, a * (0.5 + f * 0.5), P.b);
+        }
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * 0.22; ctx.fillStyle = '#7d2246';
+        ctx.beginPath(); ctx.ellipse(X, Y + 2, r * 1.7, r * 0.7, -0.2, 0, TAU); ctx.fill();
+        ctx.restore();
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 7; i++) {   // 궤적을 타고 흐르는 매화 꽃잎(날카로운 자하빛)
+          const ff = cl(f - i * 0.06), aa = ang + (hs(i, sd + 13) - 0.5) * 1.9, d = len * (0.18 + 0.86 * ff);
+          FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62 - 4 - hs(i, sd + 17) * 8, aa + 1.57 + (hs(i, sd + 19) - 0.5) * 1.4, 3 + hs(i, sd + 23) * 3, i % 3 ? P.a : P.b, a * 0.9);
+        }
+        sharp(X, Y, ang, len * 0.98, 1.4, a * 0.55, P, '#ffd3e4', 6);   // 자하 날선
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        blossom(X, Y, r * (0.5 + 0.9 * f), f * 2.2, a * 0.85, P);
+        for (let i = 0; i < 16; i++) { const aa = i * 0.393 + hs(i, 5) * 0.4, d = r * (0.4 + f * 1.5) * (0.5 + hs(i, 9) * 0.7); FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6, aa + f * 3, 3 + hs(i, 11) * 3, i % 2 ? P.a : '#ffe0ec', a * (1 - f) * 0.95); }
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 8; i++) { const ph = (f * 1.1 + hs(i, sd + 31)) % 1, aa = hs(i, sd + 33) * TAU; FXQ.petal(X + Math.cos(aa) * r * (0.4 + ph * 0.5), Y + Math.sin(aa) * r * 0.3 - 4 + ph * 20, aa + ph * 3, 2.6, i % 2 ? P.a : P.b, a * (1 - ph) * 0.8); }
+        mist(X, Y, r * 0.8, a * 0.5, '#ff7aa8', 6, sd + 41, 8);
+      }
+    },
+    // ☯ 무당 — 태극 음양진·팔괘
+    mudang: {
+      pre(X, Y, r, f, a, P, sd) {
+        bagua(X, Y, r * (1.5 - f * 0.25), f * 2.4, P.b, a * 0.7);
+        for (let sg = -1; sg <= 1; sg += 2) {   // 흑·백 두 점이 안으로 모여요
+          const d = r * (2.1 - f * 1.2);
+          taeguk(X + sg * d, Y + 1, 2.4 + f * 2, f * 5 * sg, a * 0.8, INK, PAPER);
+        }
+        FXQ.ring(X, Y + 1, r * (1.1 + f * 0.5), r * (1.1 + f * 0.5) * 0.55, P.a, 0.9, a * 0.4);
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 3; i++) {   // 태극 팔괘잔영이 궤적을 따라
+          const d = len * (0.3 + i * 0.28) * f;
+          taeguk(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.58 - 4, 4 + i * 1.4, ang + f * 4 + i, a * 0.7, INK, P.b);
+        }
+        sharp(X, Y, ang, len, 1.6, a * 0.5, P, P.b, 0);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        taeguk(X, Y, r * (0.7 + 0.8 * f), f * 3, a * (1 - f * 0.4), INK, lt(P.b, 0.15));
+        bagua(X, Y, r * (1.5 + f * 0.5), -f * 2.2, P.b, a * (1 - f) * 0.9);
+        for (let i = 0; i < 8; i++) { const aa = i * 0.785 + f, d = r * (1.2 + f); ctx.globalAlpha = a * (1 - f) * 0.8; ctx.fillStyle = i % 2 ? P.b : INK; ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.56, 1.8, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        taeguk(X, Y, r * 0.5, -f * 2.6, a * (1 - f) * 0.5, INK, PAPER);
+        bagua(X, Y, r * 0.95, f * 1.6, P.a, a * (1 - f) * 0.5);
+        mist(X, Y, r * 0.7, a * 0.4, P.a, 5, sd + 51, 6);
+      }
+    },
+    // 🪷 소림 — 금강불괴·범자·연화 (권갑이면 장풍 손바닥)
+    sorim: {
+      pre(X, Y, r, f, a, P, sd, e) {
+        for (let i = 0; i < 3; i++) swastika(X + (i - 1) * r * 0.5, Y - f * (10 + i * 6), r * (0.16 + i * 0.04), f * 3 + i, P.b, a * 0.7);
+        lotus(X, Y + 2, r * (0.5 + f * 0.3), f * 1.2, 8, P.a, a * 0.55, P.b);
+        if (fistCast(e)) palm(X + r * 0.2, Y - 2, r * 0.42, -1.4 + f * 0.2, P.b, a * 0.7);
+      },
+      mid(X, Y, ang, len, f, a, P, sd, e) {
+        for (let i = 0; i < 4; i++) {   // 범자 · 연화가 궤적을 따라
+          const d = len * (0.25 + i * 0.22) * f, aa = ang;
+          swastika(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 6 - (i % 2) * 4, 2.8 + i * 0.6, aa + f * 3, P.b, a * 0.55);
+        }
+        if (fistCast(e)) { for (let i = 0; i < 3; i++) { const d = len * (0.35 + i * 0.24) * f; FXQ.ring(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 - 2, 9 + i * 5 + f * 4, (9 + i * 5 + f * 4) * 0.7, i === 1 ? '#ffffff' : P.a, 1.8, a * 0.6); } }
+        else sharp(X, Y, ang, len, 2, a * 0.5, P, '#fff3c4', 4);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 4; i++) { const d = r * (0.8 + i * 0.4); FXQ.ring(X, Y, d, d * 0.55, i % 2 ? '#ffffff' : P.a, 2.4 - i * 0.4, a * (0.7 - i * 0.13) * (1 - f * 0.25)); }
+        lotus(X, Y, r * (0.8 + 0.7 * f), -f * 1.4, 14, P.a, a * (1 - f * 0.35), P.b);
+        palm(X, Y + 2, r * (0.6 + 0.3 * f), -1.2, P.b, a * (1 - f * 0.4) * 0.9);
+        swastika(X, Y, r * 0.42, -f * 2.6, '#ffffff', a * (1 - f) * 0.9);
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 8; i++) { const ph = (f + hs(i, sd + 61)) % 1, aa = hs(i, sd + 63) * TAU; FXQ.petal(X + Math.cos(aa) * r * 0.6, Y + Math.sin(aa) * r * 0.34 - 6 + ph * 18, aa + ph * 2, 3, i % 2 ? P.a : P.b, a * (1 - ph) * 0.75); }
+        swastika(X, Y, r * 0.3, f * 1.2, P.a, a * (1 - f) * 0.45);
+        mist(X, Y, r * 0.7, a * 0.4, P.a, 5, sd + 65, 6);
+      }
+    },
+    // ☔ 사천당가 — 비취 독침·만천화우
+    dangga: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 6; i++) {   // 부채처럼 펴지는 침
+          const aa = -1.4 + i * 0.56 + Math.sin(f * 3) * 0.05, d = r * (0.4 + f * 0.9);
+          needle(X + Math.cos(aa) * d * 0.5, Y + Math.sin(aa) * d * 0.28, aa, 6 + f * 5, i % 2 ? P.b : P.a, a * 0.9);
+        }
+        FXQ.ring(X, Y + 2, r * (0.9 + f * 0.3), r * 0.5, P.a, 0.8, a * 0.4);
+        mist(X, Y, r * 0.6, a * 0.5, '#9dff9d', 6, sd + 71, 5);
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 8; i++) {   // 사출되는 침 다발 + 꽃비
+          const ff = cl(f - i * 0.04), side = (i - 3.5) * 3.4, d = len * (0.24 + 0.74 * ff);
+          const px = X + Math.cos(ang) * d - Math.sin(ang) * side, py = Y + Math.sin(ang) * d * 0.62 + Math.cos(ang) * side * 0.62 - 5;
+          needle(px, py, ang + (i - 3.5) * 0.05, 8 + (i % 3) * 3, i % 2 ? P.b : P.a, a * 0.95);
+          if (i % 3 === 0) plum(px, py + 4, 3, ff * 5, lt(P.a, 0.3), a * 0.55, P.b);
+        }
+        sharp(X, Y, ang, len * 0.96, 0.8, a * 0.4, P, P.b, 2);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 18; i++) { const aa = i * 0.349 + hs(i, 3) * 0.35, d = r * (0.3 + f * 1.5); needle(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6, aa, 9 + hs(i, 7) * 7, i % 2 ? P.b : LT_GREEN(P), a * (1 - f) * 0.95); }
+        for (let i = 0; i < 12; i++) { const aa = i * 0.523 + 0.4 + f, d = r * (0.5 + f * 0.9); plum(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58, 4 + hs(i, 9) * 2, aa, lt(P.a, 0.35), a * (1 - f) * 0.85, P.b); }
+        ctx.globalAlpha = a * (1 - f) * 0.3; ctx.fillStyle = P.a; ctx.beginPath(); ctx.ellipse(X, Y, r * 1.1, r * 0.55, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 9; i++) { const ph = (f * 1.3 + hs(i, sd + 81)) % 1, aa = hs(i, sd + 83) * TAU; needle(X + Math.cos(aa) * r * 0.7, Y + Math.sin(aa) * r * 0.36 - 8 + ph * 22, HALF + (hs(i, sd + 85) - 0.5) * 0.6, 5.4, i % 2 ? P.a : P.b, a * (1 - ph) * 0.7); }
+        mist(X, Y, r * 0.8, a * 0.55, '#9dff9d', 8, sd + 87, 9);
+      }
+    },
+    // 🪓 녹림 — 거도 쇄도·산악 균열
+    nokrim: {
+      pre(X, Y, r, f, a, P, sd) {
+        FXQ.crack(X, Y + 4, r * (0.8 + f * 0.6), 5, 8, P.a, a * 0.75, 0.55);
+        for (let i = 0; i < 6; i++) {   // 부서져 올라오는 암편
+          const aa = -2.4 + i * 0.9, d = r * (0.5 + f * 1.1);
+          FXQ.shard(X + Math.cos(aa) * d, Y + 4 - f * (8 + (i % 3) * 6), aa + f * 3, 5.4, 3.4, i % 2 ? P.a : dk(P.a, 0.3), a * 0.9);
+        }
+        ctx.globalAlpha = a * 0.4; ctx.fillStyle = '#c8b89a'; ctx.beginPath(); ctx.ellipse(X, Y + 6, r * 0.9, r * 0.36, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 5; i++) { const aa = ang + (i - 2) * 0.3, d = len * (0.4 + hs(i, sd + 91) * 0.6) * f; FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 + 4 - f * 8, aa + f * 6, 7 + hs(i, sd + 93) * 5, 4.2, i % 2 ? P.a : dk(P.a, 0.35), a * 0.9); }
+        sharp(X, Y, ang, len, 2.6, a * 0.5, P, '#f4dfb4', 8);
+        splat(X + Math.cos(ang) * len * 0.8 * f, Y + Math.sin(ang) * len * 0.5 * f + 6, 6, 24 * f, ang, 1.2, INK, a * 0.5, sd);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        FXQ.crack(X, Y + 4, r * (1.2 + f * 0.8), 3, 12, P.a, a * (1 - f * 0.35), 0.6);
+        for (let i = 0; i < 16; i++) { const aa = i * 0.393 + hs(i, 5), d = r * (0.35 + f * 1.5); FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 18 * (1 - hs(i, 7)), aa + f * 9, 8 + hs(i, 9) * 6, 4.8, i % 3 ? P.a : INK2, a * (1 - f) * 0.95); }
+        ctx.globalAlpha = a * (1 - f) * 0.35; ctx.fillStyle = dk(P.a, 0.4); ctx.beginPath(); ctx.ellipse(X, Y + 4, r * 1.3, r * 0.6, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        ctx.globalAlpha = a * 0.22 * (1 - f); ctx.fillStyle = '#c8b89a'; ctx.beginPath(); ctx.ellipse(X, Y + 6, r * (1 + f * 0.3), r * (0.42 + f * 0.1), 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        for (let i = 0; i < 7; i++) { const ph = (f + hs(i, sd + 101)) % 1, aa = hs(i, sd + 103) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.5; ctx.fillStyle = i % 2 ? P.a : '#8a7452'; ctx.fillRect(X + Math.cos(aa) * r * (0.5 + ph * 0.5), Y + 6 + Math.sin(aa) * r * 0.3 + ph * 6, 2, 2); }
+        ctx.globalAlpha = 1;
+      }
+    },
+    // 🐍 만독문 — 독무·독구슬 파열·독사 편타
+    mandok: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 5; i++) {   // 맺히는 독구슬
+          const aa = i * 1.256 + f * 2, d = r * (0.6 + i * 0.16);
+          ctx.globalAlpha = a * (0.5 + f * 0.5); ctx.fillStyle = i % 2 ? lt(P.a, 0.35) : dk(P.a, 0.15); ctx.strokeStyle = P.b; ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.5 - f * 6, 2.4 + f * 2.4, 0, TAU); ctx.fill(); ctx.stroke();
+        }
+        ctx.globalAlpha = 1; FXQ.ring(X, Y + 2, r * 0.9, r * 0.5, P.a, 0.9, a * 0.45);
+        mist(X, Y, r * 0.7, a * 0.5, '#b6ff5a', 6, sd + 111, 6);
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 3; i++) {   // 독사 똬리 편타
+          const pts = [];
+          for (let j = 0; j <= 9; j++) { const ff = j / 9, d = len * ff * f, wob = Math.sin(ff * 8 - f * 7 + i * 2) * len * 0.08 * ff; pts.push([X + Math.cos(ang) * d - Math.sin(ang) * wob, Y + Math.sin(ang) * d * 0.62 + Math.cos(ang) * wob * 0.62]); }
+          FXQ.band(pts, ff => 3.6 * Math.sin(Math.PI * Math.min(1, ff * 1.1)) * (0.5 + f * 0.6), [[1.1, INK, a * 0.4], [0.5, P.a, a * 0.8], [0.16, '#ffffff', a * 0.45]]);
+        }
+        for (let i = 0; i < 6; i++) { const ff = cl(f - i * 0.05), d = len * (0.3 + hs(i, sd + 113) * 0.7) * ff; ctx.globalAlpha = a * 0.6; ctx.fillStyle = i % 2 ? P.a : lt(P.a, 0.5); ctx.beginPath(); ctx.arc(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 - 8 - hs(i, sd + 115) * 10, 2.2 + hs(i, sd + 117) * 2.6, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 16; i++) { const aa = i * 0.393 + hs(i, 7) * 0.5, d = r * (0.35 + f * 1.3); const rad = (3 + hs(i, 11) * 4) * (0.7 + f * 0.6); ctx.globalAlpha = a * (1 - f) * 0.7; ctx.fillStyle = i % 3 ? lt(P.a, 0.5) : dk(P.a, 0.1); ctx.strokeStyle = P.b; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 6, rad, 0, TAU); ctx.fill(); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < 4; i++) { const aa = i * 1.57 + f * 2, d = r * (0.6 + f * 0.9); FXQ.ring(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.5, 6 + f * 5, (6 + f * 5) * 0.6, P.a, 1.4, a * (1 - f) * 0.6); }
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 8; i++) { const ph = (f * 1.4 + hs(i, sd + 121)) % 1, aa = hs(i, sd + 123) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.55; ctx.fillStyle = i % 2 ? P.a : lt(P.a, 0.5); ctx.strokeStyle = P.b; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(X + Math.cos(aa) * r * 0.6, Y + Math.sin(aa) * r * 0.34 - 6 - ph * 20, 1.6 + (i % 3), 0, TAU); ctx.fill(); ctx.stroke(); }
+        ctx.globalAlpha = 1; mist(X, Y, r * 0.9, a * 0.6, '#b6ff5a', 9, sd + 125, 12);
+      }
+    },
+    // ⚔ 수라문 — 아수라 팔·혈안·X자 살기
+    sura: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 8; i++) {   // 여덟 팔이 뻗는 살기 획
+          const aa = i * 0.785 + f * 0.5, d = r * (0.7 + f * 0.9);
+          inkStroke(X + Math.cos(aa) * r * 0.3, Y + Math.sin(aa) * r * 0.16, X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.55, 1.6, a * (0.35 + f * 0.4), 0, '#251016', 5);
+        }
+        ctx.globalAlpha = a * 0.7; ctx.fillStyle = '#8a0d18';   // 혈안
+        ctx.beginPath(); ctx.ellipse(X, Y - 4, r * 0.22 * (0.6 + f * 0.6), r * 0.1 * (0.6 + f * 0.6), 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.95; ctx.fillStyle = '#ff5a6a'; ctx.beginPath(); ctx.arc(X, Y - 4, 1.6 + f, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 4; i++) {   // 아수라 네 갈래 칼날(엇갈린 굵은 획)
+          const aa = ang + (i - 1.5) * 0.44, d = len * (0.5 + 0.5 * f);
+          FXQ.band([[X, Y], [X + Math.cos(aa) * d * 0.5, Y + Math.sin(aa) * d * 0.32], [X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62]], ff => 6 * Math.sin(Math.PI * ff) * (0.6 + f * 0.6), [[1.2, '#251016', a * 0.5], [0.55, P.a, a * 0.9], [0.18, '#ffffff', a * 0.85]]);
+        }
+        sharp(X, Y, ang + 0.42, len * 0.95, 1.4, a * 0.5, P, '#ffe0e2', 0);
+        sharp(X, Y, ang - 0.42, len * 0.95, 1.4, a * 0.5, P, '#ffe0e2', 0);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (const sg of [1, -1]) {
+          const aa = sg * 0.78 + f * 0.12;
+          FXQ.crescent(X, Y, r * (0.7 + f * 0.3), 0.95, 10 * (1 - f * 0.3), [[INK, a * 0.55, 2, 1.4], [P.a, a, 0, 1.15], ['#ffe0e2', a * 0.95, 0, 0.42], ['#ffffff', a, 0, 0.13]], { flat: 0.62, rot: aa, prof: 0.55 });
+        }
+        for (let i = 0; i < 14; i++) { const aa = i * 0.449 + f * 2, d = r * (0.35 + f * 1.2); splat(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58, 3, 11, aa, 1.2, i % 3 ? P.a : '#8a0d18', a * (1 - f) * 0.85, sd2(i)); }
+        ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#8a0d18'; ctx.beginPath(); ctx.ellipse(X, Y, r * 0.28 * (1 - f * 0.3), r * 0.12, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 12; i++) { const ph = (f * 1.5 + hs(i, sd + 131)) % 1, aa = hs(i, sd + 133) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.7; ctx.fillStyle = i % 2 ? P.a : '#8a0d18'; ctx.fillRect(X + Math.cos(aa) * r * 0.75, Y + Math.sin(aa) * r * 0.4 + ph * 14, 1.8, 2.8); }
+        ctx.globalAlpha = 1; mist(X, Y, r * 0.8, a * 0.5, '#ff5a6a', 7, sd + 135, 8);
+      }
+    },
+    // 🏹 음풍곡 — 흑풍 회오리·바람 실·눈보라
+    eumpung: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 4; i++) FXQ.spiral(X, Y, r * (0.12 + i * 0.05), r * (0.7 + f * 0.7), 1.8, f * 4 + i * 1.6, i === 1 ? P.b : P.a, a * (0.4 + f * 0.3), 1.1);
+        for (let i = 0; i < 4; i++) feather(X + Math.cos(f * 3 + i * 1.57) * r * 0.8, Y + Math.sin(f * 3 + i * 1.57) * r * 0.4 - 4, f * 3 + i * 1.57 + 0.7, 6, P.b, a * 0.75);
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 3; i++) {   // 바람 실 다발(가느고 길게)
+          const o = (i - 1) * len * 0.09, pts = [];
+          for (let j = 0; j <= 10; j++) { const ff = j / 10, d = len * ff * f, wob = Math.sin(ff * 11 - f * 10 + i) * len * 0.05; pts.push([X + Math.cos(ang) * d - Math.sin(ang) * (o + wob), Y + Math.sin(ang) * d * 0.62 + Math.cos(ang) * (o + wob) * 0.62]); }
+          FXQ.band(pts, ff => 1.8 * Math.sin(Math.PI * ff) * (0.6 + f * 0.5), [[0.9, INK, a * 0.25], [0.4, P.a, a * 0.8], [0.14, '#ffffff', a * 0.5]]);
+        }
+        sharp(X, Y, ang, len * 0.97, 1.2, a * 0.45, P, P.b, 5);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 4; i++) FXQ.spiral(X, Y, r * 0.18, r * (0.85 + i * 0.18), 2.4 - i * 0.3, -f * 6 + i * 1.6, i === 1 ? '#ffffff' : P.a, a * (0.8 - i * 0.15) * (1 - f * 0.3), 1.3);
+        for (let i = 0; i < 14; i++) { const aa = i * 0.449 + f * 2.6, d = r * (0.4 + f * 1.2); feather(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 6, aa + 1.2 + f * 5, 6 + hs(i, 13) * 5, i % 2 ? P.a : P.b, a * (1 - f) * 0.85); }
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 9; i++) { const ph = (f * 1.2 + hs(i, sd + 141)) % 1, aa = hs(i, sd + 143) * TAU; feather(X + Math.cos(aa) * r * (0.4 + ph * 0.7) + ph * 12, Y + Math.sin(aa) * r * 0.34 - 8 + ph * 20, aa + ph * 5, 4 + hs(i, sd + 145) * 2.4, i % 2 ? P.a : P.b, a * (1 - ph) * 0.7); }
+        mist(X, Y, r * 0.75, a * 0.45, P.a, 6, sd + 147, 10);
+      }
+    },
+    // 😈 천마신교 — 천마강림·마안·흑염
+    cheonma: {
+      pre(X, Y, r, f, a, P, sd, e) {
+        for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - 2, r * (0.5 + f * 0.5), -0.15 + f * 0.1, sg, a * 0.85, P.a);
+        ctx.globalAlpha = a * 0.8; ctx.fillStyle = '#1a1024';   // 마안
+        ctx.beginPath(); ctx.ellipse(X, Y - 4, r * 0.26 * (0.7 + f * 0.5), r * 0.11 * (0.7 + f * 0.5), 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a; ctx.fillStyle = '#ecd8ff'; ctx.beginPath(); ctx.arc(X, Y - 4, 1.5 + f * 0.8, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        if (fistCast(e)) for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 4, r * (0.5 + i * 0.3) * (0.7 + f * 0.6), r * (0.5 + i * 0.3) * (0.7 + f * 0.6) * 0.7, i === 1 ? '#ffffff' : P.a, 1.4, a * 0.5);
+      },
+      mid(X, Y, ang, len, f, a, P, sd, e) {
+        for (let i = 0; i < 5; i++) {   // 흑염 기둥(참격 아님) — 마기가 타오르는 짧은 기둥
+          const d = len * (0.22 + i * 0.18) * f, px = X + Math.cos(ang) * d - Math.sin(ang) * (i - 2) * 5, py = Y + Math.sin(ang) * d * 0.6;
+          FXQ.band([[px, py + 3], [px + 1.6 * Math.sin(f * 8 + i), py - 7 - f * 5], [px + (i % 2 ? 3 : -3), py - 15 - f * 9]], ff => 3 * (1 - ff * 0.85) * (0.6 + f * 0.5), [[1.3, '#0d0716', a * 0.55], [0.6, '#4c1a7d', a * 0.8], [0.2, '#c58aff', a * 0.85]]);
+        }
+        if (fistCast(e)) sharp(X, Y, ang, len * 0.9, 1, a * 0.3, P, P.b, 0);
+        else sharp(X, Y, ang, len, 2.2, a * 0.5, P, '#f0e0ff', 6);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - f * 10, r * (0.9 + f * 0.3), -0.1, sg, a * (1 - f * 0.4), P.a);
+        ctx.globalAlpha = a * (1 - f * 0.5) * 0.6; ctx.fillStyle = '#0b0614'; ctx.beginPath(); ctx.arc(X, Y, r * 0.34 * (1 + f * 0.3), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        for (let i = 0; i < 12; i++) { const aa = i * 0.524 + f * 1.4, d = r * (0.5 + f * 1.1); FXQ.band([[X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.55 + 3], [X + Math.cos(aa) * d * 1.06, Y + Math.sin(aa) * d * 0.55 - 6 - f * 8]], ff => 2.6 * (1 - ff * 0.6), [[1.1, '#0d0716', a * (1 - f) * 0.6], [0.5, P.a, a * (1 - f) * 0.85], [0.16, '#ecd8ff', a * (1 - f) * 0.7]]); }
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 9; i++) { const ph = (f * 1.3 + hs(i, sd + 151)) % 1, aa = hs(i, sd + 153) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.5; ctx.fillStyle = i % 2 ? dk(P.a, 0.5) : P.a; ctx.beginPath(); ctx.arc(X + Math.cos(aa) * r * (0.4 + ph * 0.6), Y + Math.sin(aa) * r * 0.34 - 6 - ph * 12, 1.8 + hs(i, sd + 155) * 2, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1; mist(X, Y, r * 0.85, a * 0.5, '#c58aff', 7, sd + 157, 11);
+      }
+    },
+    // 🩸 혈마당 — 혈해·흡혈 파동
+    hyulma: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 3; i++) FXQ.ring(X, Y + 2, r * (0.6 + i * 0.28) * (0.7 + f * 0.5), r * (0.6 + i * 0.28) * (0.7 + f * 0.5) * 0.55, i === 1 ? '#ffc0c8' : P.a, 1.6 - i * 0.3, a * (0.6 - i * 0.13));
+        for (let i = 0; i < 7; i++) {   // 흡혈 — 밖에서 안으로 빨려드는 핏방울
+          const ph = (f + i / 7) % 1, aa = i * 0.897, d = r * 1.6 * (1 - ph);
+          ctx.globalAlpha = a * (0.4 + ph * 0.6); ctx.fillStyle = i % 2 ? '#ff4a5a' : '#ffc0c8';
+          ctx.beginPath(); ctx.ellipse(X + Math.cos(aa) * d, Y + 2 + Math.sin(aa) * d * 0.4, 1.6, 2.4, aa, 0, TAU); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 3; i++) {   // 혈해 파도(겹파동)
+          const aa = ang + (i - 1) * 0.22, d = len * (0.45 + i * 0.15) * f;
+          FXQ.band([[X, Y], [X + Math.cos(aa) * d * 0.5, Y + Math.sin(aa) * d * 0.3 - 3], [X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.62]], ff => 5.6 * Math.sin(Math.PI * ff) * (0.5 + f * 0.6), [[1.2, '#4a0610', a * 0.5], [0.55, P.a, a * 0.85], [0.18, '#ffc0c8', a * 0.8]]);
+        }
+        for (let i = 0; i < 6; i++) { const ff = cl(f - i * 0.05), d = len * (0.3 + hs(i, sd + 161) * 0.7) * ff; ctx.globalAlpha = a * 0.7; ctx.fillStyle = i % 2 ? P.a : '#ffc0c8'; ctx.beginPath(); ctx.ellipse(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 - 6, 1.6, 2.4, ang, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        ctx.globalAlpha = a * (1 - f) * 0.4; ctx.fillStyle = '#6d0a1a'; ctx.beginPath(); ctx.ellipse(X, Y, r * (1.2 + f), r * (0.6 + f * 0.4), 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        for (let i = 0; i < 22; i++) { const aa = i * 0.286 + hs(i, 5) * 0.4, d = r * (0.35 + f * 1.4); ctx.globalAlpha = a * (1 - f) * 0.85; ctx.fillStyle = i % 3 ? P.a : '#ffc0c8'; ctx.beginPath(); ctx.ellipse(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 8, 1.6, 2.6, aa, 0, TAU); ctx.fill(); }
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < 3; i++) FXQ.ring(X, Y, r * (0.8 + i * 0.3) * (1 + f * 0.4), r * (0.8 + i * 0.3) * (1 + f * 0.4) * 0.55, i === 1 ? '#ffffff' : P.a, 2 - i * 0.4, a * (1 - f) * (0.7 - i * 0.15));
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 10; i++) { const ph = (f * 1.2 + hs(i, sd + 171)) % 1, aa = hs(i, sd + 173) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.7; ctx.fillStyle = i % 2 ? P.a : '#8a0d18'; ctx.fillRect(X + Math.cos(aa) * r * 0.7, Y + Math.sin(aa) * r * 0.36 + ph * 12, 1.8, 2.6); }
+        ctx.globalAlpha = 1; mist(X, Y, r * 0.8, a * 0.45, '#ff4a5a', 6, sd + 175, 8);
+      }
+    },
+    // ❄ 음마궁 — 구음 한빙·쇄혼 음파
+    eummagung: {
+      pre(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 4; i++) { const aa = i * 1.57 + f * 2; iceHex(X + Math.cos(aa) * r * (0.7 + f * 0.5), Y + Math.sin(aa) * r * 0.36 - 2, 4 + f * 3, aa + f * 2, i % 3 ? P.b : P.a, a * 0.85); }
+        for (let i = 0; i < 3; i++) FXQ.ring(X, Y + 2, r * (0.5 + i * 0.24), r * (0.5 + i * 0.24) * 0.55, i === 1 ? '#ffffff' : P.a, 1.2, a * (0.5 - i * 0.12));
+      },
+      mid(X, Y, ang, len, f, a, P, sd) {
+        for (let i = 0; i < 7; i++) {   // 청백 결정 파편이 궤적을 따라
+          const ff = cl(f - i * 0.05), aa = ang + (hs(i, sd + 181) - 0.5) * 1.3, d = len * (0.25 + 0.7 * ff);
+          iceHex(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 5, 3.4 + hs(i, sd + 183) * 2.6, aa + ff * 4, i % 3 ? P.b : '#ffffff', a * 0.9);
+        }
+        sharp(X, Y, ang, len, 1.2, a * 0.45, P, '#dadfff', 3);
+      },
+      hit(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 14; i++) { const aa = i * 0.449 + f * 2, d = r * (0.4 + f * 1.3); iceHex(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 6, 4 + hs(i, 7) * 3, aa + f * 5, i % 3 ? P.b : P.a, a * (1 - f) * 0.9); }
+        for (let i = 0; i < 4; i++) { const d = r * (0.7 + i * 0.35) * (1 + f * 0.4); FXQ.ring(X, Y, d, d * 0.55, i === 1 ? '#ffffff' : P.a, 2.4 - i * 0.4, a * (1 - f) * (0.7 - i * 0.14)); }
+        for (let i = 0; i < 5; i++) { const aa = i * 1.2566 + 0.3; FXQ.bolt(X, Y, X + Math.cos(aa) * r * 1.3, Y + Math.sin(aa) * r * 0.66, i + 3, 4, P.b, a * (1 - f) * 0.55, 1.2, 9); }
+      },
+      aft(X, Y, r, f, a, P, sd) {
+        for (let i = 0; i < 9; i++) { const ph = (f * 1.3 + hs(i, sd + 191)) % 1, aa = hs(i, sd + 193) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.6; ctx.fillStyle = i % 2 ? P.b : '#ffffff'; ctx.fillRect(X + Math.cos(aa) * r * 0.8, Y + Math.sin(aa) * r * 0.4 - 8 + ph * 22, 1.5, 1.5); }
+        ctx.globalAlpha = 1; mist(X, Y, r * 0.8, a * 0.4, '#8fa0ff', 6, sd + 195, 9);
+      }
+    }
+  };
+
   // ═══════════════════ 무기 궤적(2단계) ═══════════════════
   function shape2(e, X, Y, ang, len, half, f, a, P, col, sd) {
     const ax = Math.cos(ang), ay = Math.sin(ang), sh = e.shape;
+    seeSh(sh);
+    if (sh === 'fistwave') {   // 🥊 마권·권갑의 장풍 계열 — 참격 대신 권압 파동 3중(완전한 타원 고리) + 주먹 파열
+      const ax2 = Math.cos(ang), ay2 = Math.sin(ang), L2 = len * (0.18 + 0.78 * f);
+      const hx2 = X + ax2 * L2, hy2 = Y + ay2 * L2 * 0.62 - 3;
+      for (let i = 0; i < 3; i++) {
+        const rr = (14 + len * 0.16) * (0.45 + f * (1.05 + i * 0.26));
+        FXQ.ring(hx2, hy2, rr, rr * 0.78, i === 1 ? '#ffffff' : (i ? P.b : (col || P.a)), 3.6 - i * 0.9, a * (0.85 - i * 0.2));
+        FXQ.ring(hx2, hy2, rr * 0.97, rr * 0.75, dk(P.a, 0.4), 1.1, a * (0.5 - i * 0.12));
+      }
+      for (let i = 0; i < 2; i++) {   // 내지르는 두 주먹(권압 기둥)
+        const ff = cl((f - i * 0.16) / 0.84), d = len * (0.16 + 0.66 * ff);
+        const px = X + ax2 * d - ay2 * (i ? 3 : -2.6), py = Y + ay2 * d * 0.62 + ax2 * (i ? 2.2 : -2) - 3;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glowAt(px, py, (5.6 + ff * 3) * 1.9, P.a, a * 0.4);
+        ctx.restore();
+        ctx.globalAlpha = a * (0.9 - i * 0.22); ctx.fillStyle = i ? dk(P.a, 0.2) : (col || P.a);
+        ctx.beginPath(); ctx.ellipse(px, py, 5.4 + ff, (5.4 + ff) * 0.84, ang, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.95; ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(px + ax2 * 2.2, py + ay2 * 1.6, 2.2, 1.7, ang, 0, TAU); ctx.fill();
+      }
+      for (let i = 0; i < 9; i++) FXQ.spark(hx2, hy2, ang + (i - 4) * 0.42, 10 + f * 12, 1.8, i % 2 ? '#ffffff' : P.b, a * 0.8);
+      inkStroke(X + ax2 * 4, Y - 4, hx2 - ax2 * 6, hy2 + 2, 2.2, a * 0.34, 2, INK2, 5);
+      splat(hx2, hy2, 5, 12, ang, 1.1, INK, a * 0.4, sd);
+      return;
+    }
     if (sh === 'arc' || sh === 'axe') {
       const heavy = sh === 'axe';
       const R = len * (0.45 + 0.58 * f), span = Math.min(2.4, half) * (0.8 + 0.3 * f);
@@ -41499,6 +41921,28 @@ const MIFX = (() => {
       for (let i = 0; i < 8; i++) FXQ.spark(tipx, tipy, ang + (i - 3.5) * 0.5, 10 + f * 10, 1.9, i % 2 ? '#ffffff' : (col || P.a), a * 0.8);
       splat(tipx, tipy, 6, 14, ang, 1.2, INK, a * 0.45, sd);
       glowAt(tipx, tipy, 8 + f * 6, col || P.b, a * 0.7);
+      // ── 권질 강화(#14089): 너클 잔상 3개 · 속도선 3줄 · 2차 압축 고리 · 권압 콘 ──
+      for (let i = 0; i < 3; i++) {   // 주먹 지나간 자리에 남는 너클 잔상
+        const d = len * (0.3 + i * 0.17) * (0.7 + f * 0.5), fx3 = X + ax * d - ay * (i % 2 ? 2.2 : -2), fy3 = Y - 4 + ay * d * 0.7;
+        ctx.globalAlpha = a * (0.3 - i * 0.07) * (1 - f * 0.3); ctx.fillStyle = col || P.a;
+        ctx.beginPath(); ctx.arc(fx3, fy3, 3.6 + i * 0.6, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * (0.5 - i * 0.12) * (1 - f * 0.3); ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(fx3 + ax * 1.4, fy3 + ay * 1, 1.1, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 3; i++) {   // 주먹 뒤로 곧게 빿는 속도선
+        const o = (i - 1) * 2.4, d0 = len * 0.12, d1 = len * (0.62 + (i % 2) * 0.12);
+        inkStroke(X + ax * d0 - ay * o, Y - 4 + ay * d0 * 0.7 + ax * o, X + ax * d1 - ay * o * 0.5, Y - 4 + ay * d1 * 0.7 + ax * o * 0.5, 0.9, a * (0.4 - i * 0.08), 0, INK2, 4);
+      }
+      if (f > 0.55) {   // 타격 뒤 한 박자 늦게 터지는 2차 압축 고리
+        const k2 = (f - 0.55) / 0.45, rr2 = (13 + len * 0.2) * (0.7 + k2 * 0.9);
+        FXQ.ring(tipx, tipy, rr2 * 1.2, rr2 * 0.86, '#ffffff', 2.4, a * (1 - k2) * 0.8);
+        FXQ.ring(tipx, tipy, rr2 * 1.5, rr2 * 1.06, col || P.a, 1.4, a * (1 - k2) * 0.55);
+      }
+      for (let i = 0; i < 5; i++) {   // 권압 콘 — 앞으로 파인 부채형 충격면(직선 3줄)
+        const aa = ang + (i - 2) * 0.17, d1 = len * (0.55 + 0.4 * f) * (1 - Math.abs(i - 2) * 0.06);
+        FXQ.band([[X + ax * len * 0.2, Y - 4 + ay * len * 0.2 * 0.7], [X + Math.cos(aa) * d1 * 0.7, Y - 4 + Math.sin(aa) * d1 * 0.7 * 0.7], [X + Math.cos(aa) * d1, Y - 4 + Math.sin(aa) * d1 * 0.7]], ff => 1.5 * (1 - ff * 0.2) * (0.4 + f * 0.6), [[0.8, dk(P.a, 0.5), a * 0.2], [0.3, col || P.b, a * 0.5]]);
+      }
     } else if (sh === 'fanw') {   // 철선 — 부채 살이 펼쳐지는 부채꼴 바람 5줄
       const span = Math.min(0.9, Math.min(2.2, half)) * (0.78 + 0.28 * f), L = len * (0.52 + 0.55 * f);
       for (let i = 0; i < 5; i++) {
@@ -41608,6 +42052,17 @@ const MIFX = (() => {
       return;
     }
     if (tier === 1) {   // 2초식 — 돌아가며 겹치는 연환 궤적
+      if (fistCast(e)) {   // 🥊 권갑·마권은 초승달 대신 돌려 내지르는 권압 고리(#14074)
+        for (let i = 1; i <= 3; i++) {
+          const d = len * (0.3 + i * 0.14) * (0.6 + f * 0.5);
+          FXQ.ring(X + ax * d, Y + ay * d * 0.62 - 2, 9 + i * 6 + f * 5, (9 + i * 6 + f * 5) * 0.72, i === 2 ? '#ffffff' : P.a, 2.4 - i * 0.4, a * 0.6);
+        }
+        for (let i = 0; i < 8; i++) {
+          const a2 = ang + i * 0.785 + f * 4.4, rr = len * 0.34 * (0.7 + f * 0.55);
+          FXQ.spark(X + Math.cos(a2) * rr, Y + 2 + Math.sin(a2) * rr * 0.58, a2, 7 + f * 3, 1.4, i % 2 ? P.b : col, a * 0.8);
+        }
+        return;
+      }
       for (let i = 1; i <= 3; i++) {
         const a2 = ang + i * 0.52 * (1 - f * 0.35);
         FXQ.crescent(X, Y + 2, len * (0.46 + i * 0.1) * (0.55 + f * 0.65), 0.92, 4.4,
@@ -41801,7 +42256,18 @@ const MIFX = (() => {
     const C = (typeof col === 'string' && col.charAt(0) === '#') ? col : P.b;
     const bright = lt(C, 0.55), hotA = P.a;
     // ① 겹호선 후광 — 참격 둘레를 따라 2~3중으로 감기는 문파 색 검기
-    if (sh === 'fist') {   // 기(氣) — 주먹 충격파에 문파 검기가 휘감기고, 주먹 자체가 기로 커져요
+    seeSh(sh);
+    if (sh === 'fistwave') {   // 🥊 장풍 계열 기(氣) — 권압 물결 여러 겹(호선 ０)
+      const tipx = X + ax * len * (0.5 + 0.42 * f), tipy = Y + ay * len * (0.3 + 0.26 * f) - 1;
+      for (let i = 0; i < 4; i++) {
+        const rr = (10 + len * 0.13) * (0.45 + f * (1.0 + i * 0.26));
+        FXQ.ring(tipx, tipy, rr, rr * 0.74, i === 1 ? '#ffffff' : (i ? P.b : P.a), 3 - i * 0.6, a * (0.8 - i * 0.16));
+      }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      glowAt(tipx, tipy, 14 + f * 16, C, a * 0.55);
+      ctx.restore();
+      for (let i = 0; i < 12; i++) FXQ.spark(tipx, tipy, ang + (i - 5.5) * 0.36, 10 + f * 13, 1.7, i % 3 ? P.a : '#ffffff', a * 0.8);
+    } else if (sh === 'fist') {   // 기(氣) — 주먹 충격파에 문파 검기가 휘감기고, 주먹 자체가 기로 커져요
       const tipx = X + ax * len * (0.7 + 0.24 * f), tipy = Y + ay * len * (0.42 + 0.14 * f) - 3;
       for (let i = 0; i < 2; i++) {   // 문파 색 기를 두른 두 주먹
         const ff = cl((f - i * 0.14) / 0.86), d = len * (0.2 + 0.68 * ff) * (1 + i * 0.1);
@@ -41810,7 +42276,10 @@ const MIFX = (() => {
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         glowAt(px, py, rr * 2.1, P.a, a * 0.4);
         ctx.restore();
-        FXQ.crescent(px, py, rr * 1.3, 1.4, 3.4, [[1.2, dk(P.a, 0.4), a * 0.5], [0.6, P.a, a * 0.85], [0.22, '#ffffff', a * 0.9]], { flat: 0.7, rot: ang });
+        ctx.globalAlpha = a * (0.9 - i * 0.24); ctx.fillStyle = i ? dk(P.a, 0.2) : P.a;
+        ctx.beginPath(); ctx.ellipse(px, py, rr * 1.02, rr * 0.84, ang, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * (0.9 - i * 0.24); ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(px + ax * rr * 0.3, py + ay * rr * 0.24, rr * 0.44, rr * 0.34, ang, 0, TAU); ctx.fill();
       }
       for (let i = 0; i < 3; i++) {   // 기가 휩싸인 충격파 고리
         const rr = (10 + len * 0.14) * (0.45 + f * (1.1 + i * 0.3));
@@ -41917,6 +42386,7 @@ const MIFX = (() => {
         splat(X, Y + 12, 8, 9 + 20 * f, 0, TAU, INK, 0.5 * fade, sd);
         inkStroke(X - ax * (10 + len * 0.18), Y + 10 - ay * 5, X + ax * 12, Y + 10 + ay * 5, 2.6 + 1.8 * f, 0.5 * fade, 2.6, INK2, 7);
         S.sig(X, Y + 10 - f * 8, (10 + 17 * f) * (1 + (e.hold || 0) * 0.3), t * 0.9, 0.55 * fade * (0.4 + f * 0.6), P, e);
+        if (V3[key]) V3[key].pre(X, Y + 8 - f * 10, (12 + 20 * f) * (1 + (e.hold || 0) * 0.3), f, 0.72 * fade * (0.35 + f * 0.65), P, sd + 1, e);
         for (let i = 0; i < 4; i++) {   // 기운이 모이는 선
           const aa = t * 1.2 + i * 1.5708;
           inkStroke(X + Math.cos(aa) * (24 - f * 8), Y + 4 + Math.sin(aa) * (11 - f * 4), X + Math.cos(aa) * 7, Y + 6 + Math.sin(aa) * 3, 0.9, 0.34 * fade, 1.5, P.a, 4);
@@ -41927,10 +42397,13 @@ const MIFX = (() => {
       // ── ② 전개: 무기 궤적 + 문파 장식 ──
       if (tt < 0.42) {
         const f = ez((tt - 0.15) / 0.27);
+        if (!basic && f > 0.18) ghost(e, X, Y, ang, len, half, f, fade * 0.9, P, col, sd);   // 잔영 — 모션 대비(#14089)
         shape2(e, X, Y, ang, len, half, f, fade * (basic ? 0.85 : 1), P, col, sd);
         if (e.ki) kiWrapFx(e, X, Y, ang, len, half, f, fade * (basic ? 0.8 : 1), P, col, sd);
         S.mid(X, Y, ang, len, f, fade, P, e, sd);
+        if (V3[key]) V3[key].mid(X, Y, ang, len, f, fade * (basic ? 0.85 : 1), P, sd + 2, e);
         if (!basic) { tierArt(e, X, Y, ang, len, half, f, fade * 0.85, P, col, sd); wkAccent(e, X, Y, ang, len, f, fade * 0.8, P, col, sd); }
+        if (!fistCast(e)) sharp(X, Y, ang, len * (0.6 + 0.4 * f), half, fade * 0.42, P, col, 2);   // 날카로운 날선 한 겹(주먹은 제외)
         ctx.globalAlpha = 1;
         continue;
       }
@@ -41978,6 +42451,14 @@ const MIFX = (() => {
         }
         splat(cx, cy, 18, 18 + 44 * f, 0, TAU, INK, (1 - f) * 0.6 * fade, sd + 3);
         S.burst(cx, cy, len * 0.4 * BS, f, fade, P, e);
+        if (V3[key]) V3[key].hit(cx, cy, len * 0.46 * BS, f, fade, P, sd + 3);
+        if (f < 0.22) {   // 절정 첫 순간의 하드 화이트 플래시 링 — 단계 경계를 눈에 띄게(#14089)
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = (1 - f / 0.22) * 0.9;
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.2 - f * 8;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 16 + 130 * f, (16 + 130 * f) * 0.6, 0, 0, TAU); ctx.stroke();
+          ctx.restore();
+        }
         if (e.ki) {   // 氣 — 폭발도 한 겹 더 크고 밝게(#13972)
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           glowAt(cx, cy, (12 + 30 * f) * BS, col || P.b, (1 - f) * fade * 0.8);
@@ -42018,6 +42499,8 @@ const MIFX = (() => {
       ctx.beginPath(); ctx.ellipse(cx, cy + 8, len * 0.42 * (1 - f4 * 0.45), len * 0.17 * (1 - f4 * 0.45), 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
       S.drift(cx, cy, len * 0.6, f4, (1 - f4 * 0.8) * fade * 1.15, P, sd);
+      if (V3[key]) V3[key].aft(cx, cy, len * 0.55, f4, (1 - f4 * 0.85) * fade, P, sd + 4);
+      sigil(cx, cy + 4, len * (0.3 + f4 * 0.22), (1 - f4) * fade * 0.3, P.a, 12, f4 * 1.2);
       ctx.globalAlpha = 1;
     }
     // ── 오라 앞면: 도는 빛 입자·보호막 아치 ──
@@ -42039,15 +42522,25 @@ const MIFX = (() => {
       // 몸 안팎으로 은은하게 번지는 성광
       ctx.save(); glowAt(X, Y - 8, 20 + Math.sin(t * 3) * 2.4, col, 0.24); ctx.restore();
       ctx.globalCompositeOperation = 'source-over';
-      // 몸을 한 바퀴 도는 검기 초승달(1개)
+      // 몸을 한 바퀴 도는 기운 — 주먹(권갑·마권)이면 초승달 대신 도는 권기 구슬·권압 고리(#14074)
       {
         const aa = t * 2.6, rr = 16 + Math.sin(t * 5) * 2.2;
         const bx = X + Math.cos(aa) * rr, by = Y - 8 + Math.sin(aa) * rr * 0.5;
-        const sl = Math.sin(t * 6) * 0.6;
-        ctx.globalAlpha = prk * 0.7; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.arc(bx, by, 5, -0.9 + sl, 0.9 + sl); ctx.stroke();
-        ctx.globalAlpha = prk * 0.22; ctx.strokeStyle = lt(col, 0.7); ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(bx, by, 6, -0.9 + sl, 0.9 + sl); ctx.stroke();
+        const fw = !!(W && (W.ic === 'mafist' || W.ic === 'gauntlet'));
+        if (fw) {
+          ctx.globalAlpha = prk * 0.55; ctx.strokeStyle = col; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.ellipse(bx, by, 6.4, 4.6, 0, 0, TAU); ctx.stroke();
+          ctx.globalAlpha = prk * 0.75; ctx.fillStyle = lt(col, 0.35);
+          ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, TAU); ctx.fill();
+          ctx.globalAlpha = prk * 0.9; ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(bx + 0.8, by - 0.6, 0.9, 0, TAU); ctx.fill();
+        } else {
+          const sl = Math.sin(t * 6) * 0.6;
+          ctx.globalAlpha = prk * 0.7; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(bx, by, 5, -0.9 + sl, 0.9 + sl); ctx.stroke();
+          ctx.globalAlpha = prk * 0.22; ctx.strokeStyle = lt(col, 0.7); ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(bx, by, 6, -0.9 + sl, 0.9 + sl); ctx.stroke();
+        }
       }
       // 기운 파편(문파 색 + 흰 심) — 수를 줄여 몸이 또렸하게 보이게
       for (let i = 0; i < 8; i++) {
@@ -46784,10 +47277,78 @@ ART.mirageStorm = { raw: 1, d(n, t, fd) {   // 미라지 템페스트: 다중 �
 
 // ═══════ 🥋 기(氣) — 11문파별 이형 기운(검기 대신 문파 고유의 결) ═══════
 // n.sect 로 문파를 고르고, 진행 방향(n.ax,n.ay)을 따라 짧게 퍼지는 기운을 그려요.
+// ═══════ 🥊 주먹 계열 전용 氣 — 권압(拳壓) 파동·충격 고리·주먹 기운만! 반달 참격(호선) ０개(#14074) ═══════
+function drawFistQi(n, t, X, Y, R, col, fade, T, k, ax, ay, ang, s) {
+  const C = col || '#ffd166', hot = FXQ.lt(C, 0.55), dkC = FXQ.dk(C, 0.45);
+  const al = fade * (1 - k * 0.28), L = R * (0.62 + k * 0.95);
+  const tipX = X + ax * L, tipY = Y + ay * L * 0.62 - 3;
+  try { if (typeof window !== 'undefined') window.__kiFist = (window.__kiFist || 0) + 1; } catch (e) {}
+  ctx.save();
+  // ① 후광 — 주먹 궤적 전체를 감싸는 부드러운 기운(가산)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  FXQ.glow(X + ax * L * 0.5, Y + ay * L * 0.32 - 3, Math.max(11, L * 0.72), C, al * 0.42);
+  ctx.restore();
+  // ② 권압 꼬리 — 주먹 뒤로 흐르는 굵은 기운 줄기(테이퍼 밴드, 호선 아님)
+  for (let i = 0; i < 2; i++) {
+    const o = (i ? 3.4 : -3.2), pts = [];
+    for (let j = 0; j <= 8; j++) {
+      const f = j / 8, d = -L * 0.16 + L * 0.98 * f, w = Math.sin(f * 5.2 - T * 14) * (1 - f) * R * 0.16;
+      pts.push([X + ax * d - ay * (o + w), Y + ay * d * 0.62 + ax * (o + w) * 0.62 - 3]);
+    }
+    FXQ.band(pts, f => Math.max(0.5, R * 0.085 * (0.25 + f * 1.5)), [[1.6, dkC, al * 0.2], [0.7, C, al * 0.42], [0.2, '#ffffff', al * 0.62]]);
+  }
+  // ③ 두 주먹 — 기를 두르고 내질러지는 너클 덩어리 두 개(시차)
+  for (let i = 0; i < 2; i++) {
+    const f = Math.max(0, Math.min(1, (k - i * 0.13) / 0.87)), d = L * (0.3 + 0.58 * f) * (1 + i * 0.1);
+    const px = X + ax * d - ay * (i ? 3 : -2.4), py = Y + ay * d * 0.62 + ax * (i ? 2.4 : -2) - 3;
+    const rr = (R * 0.2 + 3.4) * (i ? 0.9 : 1) * (1 + f * 0.25);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    FXQ.glow(px, py, rr * 2.2, C, al * 0.5);
+    ctx.restore();
+    ctx.globalAlpha = al * (0.95 - i * 0.22); ctx.fillStyle = i ? dkC : C;
+    ctx.beginPath(); ctx.ellipse(px, py, rr, rr * 0.84, ang, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = al * (0.9 - i * 0.2); ctx.fillStyle = hot;
+    ctx.beginPath(); ctx.ellipse(px + ax * rr * 0.24, py + ay * rr * 0.2, rr * 0.58, rr * 0.44, ang, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = al; ctx.fillStyle = '#ffffff';   // 너클 마디 광 4개
+    for (let j = 0; j < 4; j++) {
+      const o2 = (j - 1.5) * rr * 0.4;
+      ctx.beginPath(); ctx.arc(px + ax * rr * 0.66 - ay * o2, py + ay * rr * 0.5 + ax * o2 * 0.72, Math.max(0.7, rr * 0.16), 0, 6.283); ctx.fill();
+    }
+  }
+  // ④ 권압 고리 — 타격점에서 터지는 타원 충격파 3중(반달 아님, 완전한 폐곡선)
+  for (let i = 0; i < 3; i++) {
+    const rr = (9 + R * 0.3) * (0.4 + k * (1.15 + i * 0.3));
+    FXQ.ring(tipX, tipY, rr, rr * 0.72, i === 1 ? '#ffffff' : (i ? hot : C), 3.2 - i * 0.8, al * (0.85 - i * 0.2));
+  }
+  // ⑤ 파압(波壓) 성광 — 앞으로 밀려가는 부채 형태의 빛살(직선 스파크, 호선 X)
+  for (let i = 0; i < 9; i++) FXQ.spark(tipX, tipY, ang + (i - 4) * 0.42, 9 + k * 12, 1.8, i % 2 ? '#ffffff' : C, al * 0.8);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  FXQ.star(tipX, tipY, 5 + k * 12, { a: al * 0.7, c1: '#ffffff', c2: hot, n: 6, rot: ang + T * 6 });
+  ctx.restore();
+  // ⑥ 사방으로 튀는 권기 파편(짧은 선분 — 문파 색 + 흰 심)
+  for (let i = 0; i < 10; i++) {
+    const ph = ((T * 1.9 + i / 10) % 1), a2 = ang + (i - 4.5) * 0.36, d = R * (0.35 + ph * 1.1);
+    FXQ.shard(tipX * 0.35 + X * 0.65 + Math.cos(a2) * d, Y + Math.sin(a2) * d * 0.6 - 3, a2, 6 - ph * 2, 1.7, i % 3 ? C : '#ffffff', al * (1 - ph) * 0.85);
+  }
+  // ⑦ 문파 고유 기운(참격 아님) — 천마는 흑염 기둥, 소림은 금강 발광 테
+  if (s === 'cheonma') {
+    for (let i = 0; i < 4; i++) {
+      const px = X + ax * L * (0.3 + i * 0.22) - ay * (i % 2 ? 4 : -4), py = Y + ay * L * 0.2 - 3;
+      FXQ.band([[px, py + 4], [px + 1.4, py - 6 - k * 5], [px + (i % 2 ? 2.4 : -2.4), py - 14 - k * 9]], f2 => 2.6 * (1 - f2 * 0.8), [[1.1, '#0d0716', al * 0.5], [0.5, '#4c1a7d', al * 0.75], [0.16, '#ecd8ff', al * 0.8]]);
+    }
+  } else if (s === 'sorim') {
+    for (let i = 0; i < 3; i++) FXQ.ring(tipX, tipY, R * (0.3 + i * 0.2) * (0.6 + k), R * (0.3 + i * 0.2) * (0.6 + k) * 0.7, i === 1 ? '#ffffff' : '#ffd166', 1.6, al * (0.6 - i * 0.14));
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// 🥊 주먹 계열 도형 판정(렌더 블록 전용) — 권갑·마권은 참격 호선을 안 써요(#14074)
+const MR_FIST_SH = { fist: 1, fistwave: 1 };
+function fistShape(sh) { return !!MR_FIST_SH[sh]; }
 function drawKiQi(n, t, X, Y, R, col, fade, T) {
   const k = Math.min(1, (T || 0) / Math.max(0.08, (n.life || 0.26)));
   const ax = n.ax || 1, ay = n.ay || 0, ang = Math.atan2(ay, ax);
   const s = n.sect || 'hwasan';
+  if (n.fist || fistShape(n.shape)) { drawFistQi(n, t, X, Y, R, col, fade, T, k, ax, ay, ang, s); return; }
   const L = R * (0.5 + k * 0.7), al = fade * (1 - k * 0.35);
   const perp = (d, o) => [X + ax * d - ay * o, Y + ay * d + ax * o];   // 방향 기준 좌표
   ctx.save();
@@ -46933,8 +47494,95 @@ function mrEntDraw(n, t) {
     drawKiQi(n, t, X, Y, RR, n.col, fade, n.t);
     ctx.globalAlpha = 1; return;
   }
-  if (n.art === 'kiBurst') { drawKiBurst(n, X, Y); ctx.globalAlpha = 1; }
-  if (n.art === 'shot') { mrShotDraw(n, t, X, Y); ctx.globalAlpha = 1; }
+  if (n.art === 'kiBurst') { drawKiBurst(n, X, Y); ctx.globalAlpha = 1; return; }
+  if (n.art === 'shot') { mrShotDraw(n, t, X, Y); ctx.globalAlpha = 1; return; }
+  // 🌊 무공이 남기는 실체 연출(파동·우천·연쇄·독운·음파) — 지금까지 안 그려지던 것들(#14089)
+  if (n.art === 'wave') { mrWaveDraw(n, X, Y); return; }
+  if (n.art === 'rain') { mrRainDraw(n, X, Y); return; }
+  if (n.art === 'chain') { mrChainDraw(n, X, Y); return; }
+  if (n.art === 'cloud') { mrCloudDraw(n, X, Y); return; }
+  if (n.art === 'music') { mrMusicDraw(n, X, Y); return; }
+}
+// 문파 색 보조 팔레트(엔티티 연출용)
+const MR_SECCOL = { hwasan: '#ff7aa8', mudang: '#7fe0ff', sorim: '#ffd166', dangga: '#9dff9d', nokrim: '#c8a060', mandok: '#b6ff5a', sura: '#ff5a6a', eumpung: '#a8c8ff', cheonma: '#c58aff', hyulma: '#ff4a5a', eummagung: '#8fa0ff' };
+// 🌊 파동(장풍) — 검기 대신 밀려가는 충격면. 주먹이면 권압 타원 고리만(#14074)
+function mrWaveDraw(n, X, Y) {
+  const fade = Math.min(1, (n.t || 0) / 0.05, ((n.life || 0.4) - (n.t || 0)) / 0.18) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const col = n.col || '#dfe9ff', sc = MR_SECCOL[n.sect] || col, ax = n.ax || 1, ay = n.ay || 0, ang = Math.atan2(ay, ax);
+  const w = Math.max(10, n.w || 22), fist = !!n.fist;
+  ctx.save();
+  if (fist) {   // 🥊 마권 장풍 — 참격 ０, 권압 파동 3중 + 앞머리 주먹 파열
+    for (let i = 0; i < 3; i++) {
+      FXQ.ring(X, Y - 2, w * (0.8 + i * 0.36), w * (0.8 + i * 0.36) * 0.82, i === 1 ? '#ffffff' : (i ? col : sc), 3.4 - i * 0.8, fade * (0.85 - i * 0.18));
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; FXQ.glow(X, Y - 2, w * 0.9, col, fade * 0.5); ctx.restore();
+    FXQ.star(X + ax * w * 0.7, Y - 2 + ay * w * 0.5, w * 0.5, { a: fade * 0.7, c1: '#ffffff', c2: sc, n: 6, rot: ang });
+    for (let i = 0; i < 7; i++) FXQ.spark(X + ax * w * 0.5, Y - 2 + ay * w * 0.4, ang + i * 0.9, w * 0.8, 1.7, i % 2 ? '#ffffff' : sc, fade * 0.7);
+  } else {   // 검·도·창 — 밀려가는 호선 참격면
+    for (let i = 2; i >= 0; i--) {
+      FXQ.crescent(X - ax * i * 6, Y - 2, w * (1.0 + i * 0.16), 1.15, (7.4 - i * 1.6) * (1 - i * 0.12),
+        [[1.8, '#131019', fade * 0.34], [0.9, i === 1 ? '#ffffff' : sc, fade * 0.8], [0.3, '#ffffff', fade * 0.85]], { flat: 0.72, rot: ang });
+    }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; FXQ.glow(X + ax * w * 0.4, Y - 2 + ay * w * 0.3, w * 0.7, col, fade * 0.45); ctx.restore();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// ☔ 우천형 — 하늘에서 쏟아지는 빗줄기/창봉/암기
+function mrRainDraw(n, X, Y) {
+  const fade = Math.min(1, (n.t || 0) / 0.06, ((n.life || 1) - (n.t || 0)) / 0.2) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const col = n.col || '#dfe9ff', sc = MR_SECCOL[n.sect] || col, rad = Math.max(20, n.rad || 70);
+  ctx.save();
+  FXQ.ring(X, Y, rad, rad * 0.5, sc, 1.6, fade * 0.5);
+  for (let i = 0; i < 10; i++) {
+    const ph = ((n.t || 0) * 2.1 + i / 10) % 1, aa = i * 0.628 + (n.t || 0) * 0.6, rr = rad * (0.25 + (i % 4) * 0.22) * (0.6 + ph * 0.5);
+    const px = X + Math.cos(aa) * rr, py = Y + Math.sin(aa) * rr * 0.5 - 90 * (1 - ph);
+    FXQ.band([[px, py - 18], [px + 2, py]], f => 2.6 * (1 - f * 0.5), [[1.1, '#131019', fade * 0.4], [0.5, sc, fade * 0.85], [0.16, '#ffffff', fade * 0.9]]);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// ⛓ 연쇄형 — 맞은 적끼리 이어지는 기운 사슬
+function mrChainDraw(n, X, Y) {
+  const fade = Math.min(1, (n.t || 0) / 0.05, ((n.life || 0.9) - (n.t || 0)) / 0.25) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const col = n.col || '#dfe9ff', sc = MR_SECCOL[n.sect] || col, p = (typeof window !== 'undefined' && window.__rpg && window.__rpg.G) ? window.__rpg.G.p : null;
+  ctx.save();
+  if (p && n.last) {
+    const LX = q(n.last.x - camX), LY = q(n.last.y - 8 - camY);
+    for (let i = 0; i < 2; i++) FXQ.band(FXQ.seg(X, Y - 6, LX, LY, 7), f => (3.4 - i * 1.2) * Math.sin(Math.PI * f) * (0.7 + 0.3 * Math.sin((n.t || 0) * 18 - f * 6)), [[1.3, '#131019', fade * 0.4], [0.6, sc, fade * 0.85], [0.2, '#ffffff', fade * 0.9]]);
+    FXQ.ring(LX, LY, 10 + ((n.t || 0) * 26) % 10, (10 + ((n.t || 0) * 26) % 10) * 0.7, '#ffffff', 1.6, fade * 0.8);
+    for (let i = 0; i < 4; i++) FXQ.spark(LX, LY, i * 1.57 + (n.t || 0) * 6, 12, 1.4, i % 2 ? sc : '#ffffff', fade * 0.75);
+  }
+  for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 4, 8 + i * 7 + ((n.t || 0) * 30) % 8, (8 + i * 7) * 0.66, i === 1 ? '#ffffff' : col, 1.6 - i * 0.3, fade * (0.6 - i * 0.14));
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// ☁ 독운형 — 뭉게지는 독안개
+function mrCloudDraw(n, X, Y) {
+  const fade = Math.min(1, (n.t || 0) / 0.18, ((n.life || 1.6) - (n.t || 0)) / 0.3) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const col = n.col || '#b6ff5a', sc = MR_SECCOL[n.sect] || col, rad = Math.max(20, n.rad || 70), tt = n.t || 0;
+  ctx.save();
+  for (let i = 0; i < 9; i++) {
+    const aa = i * 0.698 + tt * 0.5, d = rad * (0.18 + (i % 4) * 0.2), rr = rad * 0.2 * (0.7 + 0.3 * Math.sin(tt * 2.2 + i));
+    ctx.globalAlpha = fade * (0.2 + (i % 3) * 0.07); ctx.fillStyle = i % 3 ? sc : col;
+    ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.5 - 6 - (i % 3) * 4, rr, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.ellipse(X, Y, rad * 0.9, rad * 0.45, 0, 0, 6.283); ctx.stroke();
+  for (let i = 0; i < 6; i++) { const ph = (tt * 0.7 + i / 6) % 1; ctx.globalAlpha = fade * (1 - ph) * 0.7; ctx.fillStyle = i % 2 ? col : '#ffffff'; ctx.fillRect(X + Math.cos(i * 1.05 + tt) * rad * 0.5, Y - 4 - ph * 30, 1.8, 1.8); }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+// 🎵 음파형 — 겹겹이 퍼지는 음파 고리
+function mrMusicDraw(n, X, Y) {
+  const fade = Math.min(1, (n.t || 0) / 0.05, ((n.life || 0.9) - (n.t || 0)) / 0.25) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const col = n.col || '#8fa0ff', sc = MR_SECCOL[n.sect] || col, tt = n.t || 0, i2 = n.i || 0;
+  ctx.save();
+  for (let i = Math.max(0, i2 - 2); i <= i2; i++) {
+    const rr = 20 + i * ((n.rad || 100) / 5);
+    FXQ.ring(X, Y + 6, rr, rr * 0.62, i === i2 ? '#ffffff' : (i % 2 ? col : sc), 2.4 - (i2 - i) * 0.6, fade * (0.7 - (i2 - i) * 0.18));
+  }
+  for (let i = 0; i < 5; i++) {
+    const aa = i * 1.256 + tt * 2.2, d = 18 + i * 9;
+    FXQ.spark(X + Math.cos(aa) * d, Y + 6 + Math.sin(aa) * d * 0.5, aa, 8, 1.5, i % 2 ? '#ffffff' : sc, fade * 0.7);
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 // 🏹 원거리 무기 평타 투사체 — 화살·비도·음파 고리가 각각 다른 모양으로 날아가요(#14012)
 function mrShotDraw(n, t, X, Y) {
