@@ -425,6 +425,8 @@ body.murim #pots{display:none!important}
 .murim .mrpill small{font-size:10px;color:#ffd166}
 .murim .mrpill em{font-style:normal;font-size:9.5px;color:#9fb0c0;line-height:1.3}
 .murim .mrpill.off{opacity:.45}
+.murim .mrpill.demon{border-color:#2a0f1c;box-shadow:inset 0 0 0 1px #5a2440;background:rgba(30,14,28,.85)}
+.murim .mrpill.demon b{color:#f0c6ff}
 #pots{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(246px + env(safe-area-inset-bottom));display:flex;flex-direction:row-reverse;gap:8px;pointer-events:none}
 .pot{position:relative;pointer-events:auto;width:46px;height:46px;border-radius:12px;border:3px solid #0d0a14;background:rgba(42,33,64,.9);box-shadow:inset 0 0 0 2px #5a4a8a,0 3px 0 rgba(0,0,0,.4);padding:0;display:flex;align-items:center;justify-content:center;touch-action:none}
 .pot img{width:32px;height:32px;pointer-events:none}
@@ -2361,6 +2363,39 @@ const ICONS = {
   hasuo(p) { for (let i = 0; i < 7; i++) p.set(4 + i, 12 - i, i % 2 ? '#c8a040' : '#8a5a2a'); for (const [x, y] of [[3, 4], [5, 3], [11, 5], [12, 8], [4, 8]]) p.set(x, y, '#8fe07a'); p.set(9, 4, '#ffd166'); p.outline(OUT); },
   yosudan(p) { p.disc(8, 9, 4, '#7fe0b0'); p.disc(8, 8, 2.4, '#d8fff0'); p.set(7, 4, '#ffffff'); for (let a = 0; a < 6.283; a += 0.7) p.set(8 + Math.cos(a) * 5.6, 9 + Math.sin(a) * 5.6, '#3f8a6a'); p.outline(OUT); },
   yeongsudan(p) { p.disc(8, 9, 4.6, '#ffb347'); p.disc(8, 8, 3, '#fff2b0'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.45) p.set(8 + Math.cos(a) * 6, 9 + Math.sin(a) * 6, a < 3 ? '#ffd166' : '#ff8a2a'); p.outline(OUT); },
+  // ── 😈 마교 전용 영약 3종(#14376) — 혈마단 · 구음한옥수 · 천마극원단 ──
+  hyeoldan(p) {   // 검붉은 혈기가 맴도는 단약 — 보랏빛 마혈 결정이 박혀 있어요
+    p.disc(8, 9, 5.4, '#780f23');
+    p.disc(8, 9, 4.4, '#b4192d');
+    p.disc(7.2, 8.2, 2.9, '#f53750');
+    p.disc(6.6, 7.4, 1.4, '#ffd2dc');
+    p.rect(6, 10, 5, 1, '#780f23'); p.set(8, 11, '#780f23'); p.set(9, 12, '#780f23');
+    p.set(3, 6, '#a541d2'); p.set(13, 6, '#a541d2'); p.set(4, 12, '#a541d2'); p.set(12, 12, '#a541d2');
+    p.set(8, 2, '#f53750'); p.set(2, 8, '#f53750'); p.set(14, 9, '#f53750');
+    p.outline(OUT);
+  },
+  hanoksu(p) {    // 극음 옥병 — 창백한 빙옥에 서리 결정
+    p.rect(7, 1, 2, 1, '#e8f8ff');
+    p.rect(6, 2, 4, 2, '#235f9b');
+    p.rect(5, 4, 6, 2, '#235f9b');
+    p.disc(8, 9, 4.6, '#235f9b');
+    p.disc(8, 9, 3.4, '#5ac3f5');
+    p.disc(7.4, 8.2, 1.8, '#96ebff');
+    p.set(6, 7, '#f0ffff'); p.set(7, 7, '#f0ffff');
+    p.rect(4, 10, 2, 2, '#5ac3f5'); p.rect(10, 10, 2, 2, '#5ac3f5');
+    p.set(3, 5, '#96ebff'); p.set(13, 6, '#96ebff'); p.set(11, 14, '#96ebff'); p.set(4, 13, '#96ebff');
+    p.outline(OUT);
+  },
+  cheonmadan(p) { // 천마극원단 — 자줏빛 마기 구슬, 안쪽에 응축된 어둠
+    p.disc(8, 8, 5.8, '#460f6e');
+    p.disc(8, 8, 4.8, '#7323af');
+    p.disc(8, 8, 3.5, '#c35fff');
+    p.disc(7.2, 7.2, 1.6, '#ffdcff');
+    p.disc(9, 9, 1.4, '#460f6e');
+    for (const [x, y] of [[8, 3], [3, 8], [13, 8], [8, 13], [4, 4], [12, 4], [4, 12], [12, 12]]) p.set(x, y, '#460f6e');
+    p.set(1, 3, '#c35fff'); p.set(14, 12, '#c35fff');
+    p.outline(OUT);
+  },
   godaedan(p) { p.disc(8, 9, 5, '#8f5ad8'); p.disc(8, 8, 3.2, '#c9a8ff'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.4) p.set(8 + Math.cos(a) * 6.4, 9 + Math.sin(a) * 6.4, a < 3 ? '#e6d6ff' : '#5a338f'); p.outline(OUT); },
 
 
@@ -11184,10 +11219,22 @@ const MURIM_PERK = {
 const MURIM_PILL = {
   hwan:  { n: '대환단', ic: 'hwan', price: 15000, ng: 4.5, hp: 1, mp: 1, d: '무림의 영약. 내공이 4.5년치 크게 늘고 체력·내력이 가득 차요.' },
   hasuo: { n: '천년하수오', ic: 'hasuo', price: 15000, ng: 3.0, hpPct: 0.06, mp: 1, d: '천 년 묵은 하수오. 내공 3년치와 함께 최대 체력이 6% 늘어요.' },
+  // 😈 마교 전용 영약 3종 — 천마신교·혈마당·음마궁은 대환단·천년하수오 대신 이걸 사요(#14376)
+  hyeoldan:   { n: '혈마단', ic: 'hyeoldan', price: 15000, ng: 4.5, hp: 1, mp: 1, demon: 1, dmgBuf: 0.12, blood: 0.35,
+    d: '검붉은 혈기가 맴도는 마교 비전 단약. 내공 +4.5년 + 체력·내력 가득 회복, 30초간 무공 피해 +12%. 혈마당은 혈기 +35% 즉시 충전.' },
+  hanoksu:    { n: '구음한옥수', ic: 'hanoksu', price: 15000, ng: 3.2, mpPct: 0.06, mp: 1, demon: 1, costBuf: 0.15, chill: 1,
+    d: '천년 설산 음맥에서 모은 극음 영수. 내공 +3.2년 + 최대 내력 +6% 영구 증가, 30초간 내력 소모 -15%. 음마궁은 적중 시 한기가 2배로 쌓여요.' },
+  cheonmadan: { n: '천마극원단', ic: 'cheonmadan', price: 18000, ng: 5.5, extUp: 1, hpCost: 0.1, demon: 1, nail: 3,
+    d: '백년 마기를 응축해 빚은 금단의 보약. 내공 +5.5년 + 외공 신체 스탯 +1, 대가로 복용 순간 HP 10% 소모. 천마신교는 마압 스택(천마 낙인) 3중첩 즉시 충전.' },
   yosu:  { n: '요수 내단', ic: 'yosudan', price: 0, ng: 0.25, d: '잡몹이 아주 드물게 떨구는 작은 내단. 내공 0.25년.' },
   yeongsu:{ n: '영수 내단', ic: 'yeongsudan', price: 0, ng: 1.6, d: '보스가 떨구는 영수(靈獸)의 내단. 내공 1.6년.' },
   godae: { n: '고대 내단', ic: 'godaedan', price: 0, ng: 3.2, d: '깊은 층 보스가 드물게 떨구는 고대 내단. 내공 3.2년.' }
 };
+// 상점에 진열되는 영약 — 세력에 따라 목록이 갈려요(정파·사파 = 기존 2종 / 마교 = 마교 영약 3종)
+const MURIM_BASE_PILL_KEYS = ['hwan', 'hasuo'];
+const MURIM_DEMON_PILL_KEYS = ['hyeoldan', 'hanoksu', 'cheonmadan'];
+// 마교 계열 세력 — 천마신교(cheonma)·혈마당(hyeol)·음마궁(eumma). 사파(음풍곡 등)는 여기 들어오지 않아요
+const MURIM_DEMON_FAC = { cheonma: 1, hyeol: 1, eumma: 1 };
 // 무림인 기본 직업 — 계보 없이 경지로만 자라요(레벨 30·50·90 전직 없음)
 const MURIM_JOBS = {
   murim: { n: '무림 입문자', ic: '🥋', col: MUR_COL.base, c: '#c9d8e6', murim: 1, cls: 'murim',
@@ -11196,7 +11243,7 @@ const MURIM_JOBS = {
 };
 JOBS.murim = MURIM_JOBS.murim; ALL_JOBS.push('murim'); JOB_ORDER.push('murim');
 
-return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 
 })();
 if (typeof module !== 'undefined') module.exports = D;
@@ -19821,6 +19868,7 @@ function mrS() {
   if (m.dan == null) m.dan = 0;
   if (m.picked == null) m.picked = 0;
   if (m.tot == null) m.tot = 0;
+  if (!Number.isFinite(m.mpPct)) m.mpPct = 0;   // 😈 구음한옥수 — 최대 내력 영구 증가분(#14376)
   return m;
 }
 const mrRealm = () => Math.max(0, Math.min(4, mrS().realm | 0));
@@ -19873,7 +19921,7 @@ const mrSetIds = () => { const ids = (D.MURIM_BY_W[mrW()] || []).slice(); const 
 function mrMaxMP() {
   const m = mrS(), e = m.ext, k = mrPerk();
   const base = 58 + 9 * ((G.save.vl || 1) - 1) + 14 * (m.ng || 0) + 26 * mrRealm() + 3 * (e.str | 0) + 4 * (e.end | 0);
-  return Math.round(base * (1 + (k.mp || 0)) * (1 + ((mrSect() || {}).mpMul || 0)));
+  return Math.round(base * (1 + (k.mp || 0) + (m.mpPct || 0)) * (1 + ((mrSect() || {}).mpMul || 0)));   // 😈 구음한옥수: 최대 내력 영구 +%
 }
 function mrPow() {
   const m = mrS(), e = m.ext || {};
@@ -19902,7 +19950,7 @@ function mrCostMulFor(id) {
   if (!SK[id] || !SK[id].shape) return 1;
   const pre = mrComboPre(id);
   const hold = pre.ok ? 1 : (0.2 + 0.8 * mrHold());
-  return MR_SK_COST * (pre.ok ? (pre.third ? 0 : 0.5) : 1) * hold;
+  return MR_SK_COST * (pre.ok ? (pre.third ? 0 : 0.5) : 1) * hold * mrPillCutMul();   // 😈 구음한옥수 — 30초 내력 소모 감소
 }
 function mrComboPost(id) {
   const i = mrComboIdx(id), p = G.p; if (i < 0 || !p) return;
@@ -20103,24 +20151,67 @@ function murimKill(m) {
 // 영약·내단 복용
 function mrPill(k) {
   const P = D.MURIM_PILL[k], m = mrS(); if (!P) return { ok: 0 };
-  if (k === 'hwan' || k === 'hasuo') {   // 상점 영약: 산 뒤 바로 복용(소지 x)
+  const shop = mrIsShopPill(k);   // 상점 영약: 산 뒤 바로 복용(소지 x) — 대환단·천년하수오 / 마교 3종
+  if (shop) {
+    // 😈 진열되지 않은 영약은 살 수 없어요 — 마교는 마교 영약만, 정파·사파는 기존 영약만(#14376)
+    if (mrShopPillKeys().indexOf(k) < 0) {
+      return { ok: 0, why: P.demon ? '😈 마교 문파(천마신교·혈마당·음마궁)만 사는 영약이에요' : '😈 마교 문파는 대환단·천년하수오 대신 마교 영약을 써요' };
+    }
     if ((G.save.gold || 0) < P.price) return { ok: 0, why: `🪙 골드가 ${(P.price - G.save.gold).toLocaleString()} 모자라요` };
     G.save.gold -= P.price;
   } else {
     if (!(m.pill[k] > 0)) return { ok: 0, why: `${P.n}이 없어요` };
     m.pill[k]--;
   }
+  const p = G.p;
   mrGainNg(P.ng);
-  if (P.hp) { G.p.hp = maxHP(); G.p.mp = maxMP(); }
-  if (P.mp && !P.hp) G.p.mp = maxMP();
+  if (P.hp) { if (p) { p.hp = maxHP(); p.mp = maxMP(); } }
+  if (P.mp && !P.hp) { if (p) p.mp = maxMP(); }
   if (P.hpPct) { /* 최대 체력 보너스는 ext.vit로 */ m.ext.vit = (m.ext.vit | 0) + 2; }
-  if (G.p) {
-    for (let i = 0; i < 4; i++) G.rings.push({ x: G.p.x, y: G.p.y - 4, t: -i * 0.07, life: 0.6 + i * 0.12, rad: 18 + i * 14, col: i % 2 ? '#ffd166' : '#7fe0d0' });
-    burst(G.p.x, G.p.y - 8, 10, '#fff2b0', 22, 90, 0.8);
-    word(G.p.x, G.p.y - 50, `${P.n} · 내공 +${P.ng}년`, '#ffd166');
+  // 😈 구음한옥수 — 최대 내력 +6% 영구(내력통이 그대로 커져요)
+  if (P.mpPct) m.mpPct = Math.min(0.6, (Number.isFinite(m.mpPct) ? m.mpPct : 0) + P.mpPct);
+  // 😈 천마극원단 — 외공 신체 스탯 +1(가장 덜 단련한 축부터)
+  if (P.extUp) {
+    const order = ['str', 'vit', 'agi', 'end'];
+    let pick = order[0];
+    for (const o of order) if ((m.ext[o] | 0) < (m.ext[pick] | 0)) pick = o;
+    m.ext[pick] = (m.ext[pick] | 0) + (P.extUp | 0);
+    if (p && !p.dead) word(p.x, p.y - 62, `외공 · ${({ str: '근력', vit: '체력', agi: '민첩', end: '방어' })[pick]} +${P.extUp}`, '#ffd166');
   }
-  sfx('heal'); emit('toast', { msg: `${P.ic ? '' : ''}💊 <b>${P.n}</b>을(를) 복용했어요 · 내공 +${P.ng}년`, ms: 2600 });
-  emit('save'); return { ok: 1, ng: P.ng };
+  // 😈 대가(반동) — 복용 순간 최대 체력의 10%를 태워요(죽지는 않아요)
+  if (P.hpCost && p && !p.dead) { const MHP = Math.max(1, maxHP()); p.hp = Math.max(1, Math.min(MHP, Number.isFinite(p.hp) ? p.hp : MHP) - MHP * P.hpCost); }
+  // 복용 버프(마교 공통) + 문파 전용 추가 효과
+  const sectK = mrSectK();
+  if (p) {
+    if (P.dmgBuf) { p.mrPillPow = P.dmgBuf; p.mrPillPowT = 30; }
+    if (P.costBuf) { p.mrPillCut = P.costBuf; p.mrPillCutT = 30; }
+    if (P.chill) p.mrPillChillT = 60;
+    if (P.blood && sectK === 'hyulma') { p.mrBlood = Math.min(1, (Number.isFinite(p.mrBlood) ? p.mrBlood : 0) + P.blood); word(p.x, p.y - 76, `혈기 +${Math.round(P.blood * 100)}%`, '#ff5a6a'); }
+    if (P.nail && sectK === 'cheonma') {   // 천마신교 — 주변 적의 천마 낙인 3중첩 충전
+      let hit = 0;
+      for (const mo of mrMons()) { if (Math.hypot(mo.x - p.x, mo.y - p.y) > 220) continue; for (let i = 0; i < (P.nail | 0); i++) mrNailAt(mo); hit++; }
+      if (hit) word(p.x, p.y - 76, `마압 ${P.nail}중첩!`, '#c58aff');
+    }
+  }
+  if (p) {
+    for (let i = 0; i < 4; i++) G.rings.push({ x: p.x, y: p.y - 4, t: -i * 0.07, life: 0.6 + i * 0.12, rad: 18 + i * 14, col: i % 2 ? (P.demon ? '#c58aff' : '#ffd166') : '#7fe0d0' });
+    burst(p.x, p.y - 8, 10, P.demon ? '#e6b8ff' : '#fff2b0', 22, 90, 0.8);
+    word(p.x, p.y - 50, `${P.n} · 내공 +${P.ng}년`, P.demon ? '#c58aff' : '#ffd166');
+  }
+  // 토스트 한 줄에 실제로 적용된 효과를 그대로 적어요
+  const fx = [];
+  if (P.hp) fx.push('체력·내력 회복'); else if (P.mp) fx.push('내력 회복');
+  if (P.mpPct) fx.push(`최대 내력 +${Math.round(P.mpPct * 100)}%`);
+  if (P.extUp) fx.push('외공 +1');
+  if (P.hpCost) fx.push(`HP ${Math.round(P.hpCost * 100)}% 소모`);
+  if (P.dmgBuf) fx.push(`30초 무공 피해 +${Math.round(P.dmgBuf * 100)}%`);
+  if (P.costBuf) fx.push(`30초 내력 소모 −${Math.round(P.costBuf * 100)}%`);
+  if (P.blood && sectK === 'hyulma') fx.push(`혈기 +${Math.round(P.blood * 100)}%`);
+  if (P.chill && sectK === 'eummagung') fx.push('한기 2배');
+  if (P.nail && sectK === 'cheonma') fx.push(`마압 ${P.nail}중첩`);
+  sfx('heal');
+  emit('toast', { msg: `${P.demon ? '😈' : ''}💊 <b>${P.n}</b> 복용 · 내공 +${P.ng}년${fx.length ? ' · ' + fx.join(' · ') : ''}`, ms: 3000 });
+  emit('save'); return { ok: 1, ng: P.ng, demon: P.demon ? 1 : 0 };
 }
 // ---------- 단전 호흡 수련(타이밍) ----------
 function mrTrainStart() {
@@ -20214,6 +20305,10 @@ function murimTick(dt) {
   mrSafe(p);   // 체력·내력이 어느 경로로도 깨지지 않게(혈제·마압·회복 포함)
   // 연계 창(1.5초)
   if (p.mrCombo && p.mrCombo.t > 0) { p.mrCombo.t -= dt; if (p.mrCombo.t <= 0) p.mrCombo = null; }
+  // 😈 마교 영약 복용 버프 — 30초(한기는 60초) 뒤에 스스로 풀려요(#14376)
+  if (p.mrPillPowT > 0) { p.mrPillPowT -= dt; if (p.mrPillPowT <= 0) { p.mrPillPowT = 0; p.mrPillPow = 0; } }
+  if (p.mrPillCutT > 0) { p.mrPillCutT -= dt; if (p.mrPillCutT <= 0) { p.mrPillCutT = 0; p.mrPillCut = 0; } }
+  if (p.mrPillChillT > 0) { p.mrPillChillT -= dt; if (p.mrPillChillT < 0) p.mrPillChillT = 0; }
   // 기·호신강기·강 지속 소모 — 켜져 있는 동안 매초 내력이 줄고, 0이 되면 자동으로 풀려요
   const auraD = mrAuraDrain();
   if (auraD > 0) {
@@ -20294,6 +20389,14 @@ function mrChargePop(p, pct) {
 const MR_JG_MAX = 5;
 const mrFacK = () => { const S = mrSect(); return S ? (S.fac || 'jeong') : null; };
 const mrFac = () => { const k = mrFacK(); return k ? ((D.MURIM_FAC || {})[k] || null) : null; };
+// 😈 마교 전용 영약(#14376) — 마교 세력(천마신교·혈마당·음마궁)만 대환단·천년하수오 대신 마교 영약 3종을 봐요
+const mrDemonShop = () => !!(isMurim() && D.MURIM_DEMON_FAC && D.MURIM_DEMON_FAC[mrFacK()]);
+const mrShopPillKeys = () => (mrDemonShop() ? D.MURIM_DEMON_PILL_KEYS : D.MURIM_BASE_PILL_KEYS).slice();
+const mrIsShopPill = k => (D.MURIM_BASE_PILL_KEYS.indexOf(k) >= 0) || (D.MURIM_DEMON_PILL_KEYS.indexOf(k) >= 0);
+// 복용 버프 남은 시간 · 배율(전투·시전이 같은 값을 써요)
+const mrPillDmgMul = () => (isMurim() && G.p && G.p.mrPillPowT > 0 && G.p.mrPillPow > 0) ? (1 + G.p.mrPillPow) : 1;
+const mrPillCutMul = () => (isMurim() && G.p && G.p.mrPillCutT > 0 && G.p.mrPillCut > 0) ? (1 - Math.min(0.6, G.p.mrPillCut)) : 1;
+const mrPillChillOn = () => !!(isMurim() && G.p && G.p.mrPillChillT > 0);
 const mrDeepDun = () => !!(G.map && G.map.kind === 'dungeon' && Math.max(G.fe || 0, G.floor || 0) >= 20);
 const mrDeepMul = () => (mrFacK() === 'eumma' && mrDeepDun()) ? 1.25 : 1;
 const mrMedMul = () => (mrFacK() === 'jeong' ? 1.3 : 1) * mrDeepMul() * (1 + (petFx().mrMed || 0));   // 🐾 펫: 운기조식 회복
@@ -20314,6 +20417,7 @@ function mrSafe(p) {
   const m = mrS();
   if (!Number.isFinite(m.ng)) m.ng = 0;
   if (!Number.isFinite(m.breath)) m.breath = 0;
+  if (!Number.isFinite(m.mpPct)) m.mpPct = 0;
   if (m.ext) for (const k of ['str', 'vit', 'agi', 'end']) if (!Number.isFinite(m.ext[k])) m.ext[k] = 0;
   if (!Number.isFinite(p.mrJg)) p.mrJg = 0;
   if (!Number.isFinite(p.mrBlood)) p.mrBlood = 0;
@@ -20389,7 +20493,7 @@ function mrChillAt(m) {   // 구음 한기 — 이속·공속 −35%, 3중첩이
   if (!m || m.dead) return 0;
   const nofrz = !!(D.MON[m.k] || {}).nofreeze;
   m.mrChillT = 5;
-  m.mrChill = Math.min(3, (m.mrChill || 0) + 1);
+  m.mrChill = Math.min(3, (m.mrChill || 0) + 1 + (mrPillChillOn() ? 1 : 0));   // 😈 구음한옥수: 한기 2배 축적
   m.slow = Math.max(m.slow || 0, 0.9);
   if (m.mrChill >= 3) {
     m.mrChill = 0;
@@ -20441,6 +20545,8 @@ function mrHurt(m, dmg, o) {
   if (S.vsPoison && (m.poison || 0) > 0) dmg = Math.round(dmg * (1 + S.vsPoison));
   // ☯ 세력 전투 보정 — 맞기 전에 계산해요
   dmg = mrFacDamage(m, dmg, o);
+  const pillDmg = mrPillDmgMul();
+  if (pillDmg > 1) dmg = Math.round(dmg * pillDmg);   // 😈 혈마단 — 30초 무공 피해 +12%
   if (F === 'eumma') {   // 음마궁: 빙결한 적에게는 쇄혼 파쇄 +45% 추가타
     const frozen = (m.frz || 0) > 0 || (m.mrFrzT || 0) > 0;
     if (frozen && !o.mrShatter) {
@@ -21241,7 +21347,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -66736,10 +66842,11 @@ function renderMurim() {
     h += `</div>`;
     // ── 영약·내단 ──
     h += `<div class="lab2">영약 · 내단 <small>· 물약 대신 이걸로 내공을 쌓아요</small></div><div class="mrpills">`;
-    for (const k of ['hwan', 'hasuo', 'yosu', 'yeongsu', 'godae']) {
-      const P = D.MURIM_PILL[k], cnt = (m.pill && m.pill[k]) || 0, shop = k === 'hwan' || k === 'hasuo';
+    const shopKeys = (M.mrShopPillKeys ? M.mrShopPillKeys() : ['hwan', 'hasuo']);
+    for (const k of shopKeys.concat(['yosu', 'yeongsu', 'godae'])) {
+      const P = D.MURIM_PILL[k], cnt = (m.pill && m.pill[k]) || 0, shop = shopKeys.indexOf(k) >= 0;
       const can = shop ? G.save.gold >= P.price : cnt > 0;
-      h += `<button class="mrpill${can ? '' : ' off'}" data-mur="pill" data-k="${k}">
+      h += `<button class="mrpill${can ? '' : ' off'}${P.demon ? ' demon' : ''}" data-mur="pill" data-k="${k}" title="${P.d}">
         <img src="${SP.dataURL(HD.of(SP.icons()[P.ic]), 2)}" alt=""><b>${P.n}</b>
         <small>${shop ? '🪙 ' + P.price.toLocaleString() : '×' + cnt}</small><em>${P.d}</em></button>`;
     }
@@ -66804,7 +66911,8 @@ function murimAct(act, k) {
   if (act === 'pill') {
     const r = M.mrPill(k);
     if (!r.ok) { toast(r.why || '지금은 쓸 수 없어요'); return; }
-    renderMurim(); return;
+    if (panel === 'shop') renderShop(); else renderMurim();
+    return;
   }
 }
 window.__murimAct = murimAct;
@@ -66874,11 +66982,15 @@ function updMurHud() {
 })();
 // ---------- 무림인 전용 상점(영약) ----------
 function murimShopHTML() {
-  const s = G.save;
-  let h = `<div class="lab2">영약 <small>· 무림인은 물약 대신 영약으로 내공을 쌓아요</small></div><div class="mrpills shop">`;
-  for (const k of ['hwan', 'hasuo']) {
+  const s = G.save, MM = MRM();
+  const demon = MM.mrDemonShop ? MM.mrDemonShop() : false;
+  const keys = (MM.mrShopPillKeys ? MM.mrShopPillKeys() : ['hwan', 'hasuo']);
+  const sub = demon ? '😈 마교 전용 — 천마신교·혈마당·음마궁은 대환단·천년하수오 대신 이걸 써요'
+                    : '무림인은 물약 대신 영약으로 내공을 쌓아요';
+  let h = `<div class="lab2">영약 <small>· ${sub}</small></div><div class="mrpills shop">`;
+  for (const k of keys) {
     const P = D.MURIM_PILL[k], poor = s.gold < P.price;
-    h += `<button class="mrpill${poor ? ' off' : ''}" data-mur="pill" data-k="${k}">
+    h += `<button class="mrpill${poor ? ' off' : ''}${P.demon ? ' demon' : ''}" data-mur="pill" data-k="${k}" title="${P.d}">
       <img src="${SP.dataURL(HD.of(SP.icons()[P.ic]), 2)}" alt=""><b>${P.n}</b>
       <small>🪙 ${P.price.toLocaleString()}</small><em>${P.d}</em></button>`;
   }
