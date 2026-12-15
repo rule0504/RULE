@@ -344,6 +344,15 @@ body.murim #hud .bar.mp em#hMpSig{position:absolute;left:4px;top:50%;transform:t
 #murHud .mrb:active{transform:scale(.94)}
 #murHud .mrb.on{color:#fff2b0;box-shadow:inset 0 0 0 1px #ffd166,0 0 12px rgba(255,209,102,.6);background:radial-gradient(circle at 40% 32%,#5a4a22,#2a2010)}
 #murHud .mrb.lock{opacity:.38}
+#murHud .mrb.magi{color:#e6d4ff}
+#murHud .mrb.magi.on{color:#fff}
+.mrrealms span.hi{box-shadow:inset 0 0 0 1px var(--c,#c58aff)}
+.mrbuffs{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 2px}
+.mrbuffs .mrbf{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(24,18,34,.7);box-shadow:inset 0 0 0 1px #3a3350;color:#b9b2cc}
+.mrbuffs .mrbf.on{color:#fff;box-shadow:inset 0 0 0 1px var(--c,#fff2b0),0 0 7px rgba(255,255,255,.12)}
+.mrpill.reson{box-shadow:inset 0 0 0 1px #ffd166,0 0 9px rgba(255,209,102,.28)}
+.mrpill.reson::after{content:'共鳴';position:absolute;right:4px;top:2px;font-size:8px;color:#ffd166}
+.mrrealms span.on{border-color:var(--c,#ffd166)}
 #murHud .mrchgw{width:30px;height:5px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:visible;position:relative}
 #murHud .mrchgw.show{opacity:1}
 #murHud .mrchgw i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#7fe0d0,#ffd166,#fff2b0);transition:width .08s linear}
@@ -2374,7 +2383,29 @@ const ICONS = {
     p.set(8, 2, '#f53750'); p.set(2, 8, '#f53750'); p.set(14, 9, '#f53750');
     p.outline(OUT);
   },
-  hanoksu(p) {    // 극음 옥병 — 창백한 빙옥에 서리 결정
+  manhyeol(p) {   // 🩸 만혈단 — 진홍빛 혈옥 단약 + 금테
+    p.disc(8, 8, 6, '#4a0610');
+    p.disc(8, 8, 5.2, '#8a0f20');
+    p.disc(8, 8, 4, '#d81c34');
+    p.disc(7.2, 7.2, 2.4, '#ff6a7a');
+    p.disc(6.6, 6.6, 1.2, '#ffd8de');
+    for (let a = 0; a < 6.283; a += 0.7) p.set(8 + Math.cos(a) * 5.8, 8 + Math.sin(a) * 5.8, '#ffd166');
+    p.set(8, 2, '#ffd166'); p.set(2, 8, '#ffd166'); p.set(14, 8, '#ffd166');
+    p.rect(6, 12, 4, 1, '#6d0a1a'); p.set(7, 13, '#6d0a1a');
+    p.outline(OUT);
+  },
+  cheonmajin(p) { // 😈 천마진단 — 흑자 단약에 금빛 마기 띠
+    p.disc(8, 8, 6, '#12081c');
+    p.disc(8, 8, 5.1, '#2a0f42');
+    p.disc(8, 8, 3.9, '#6b1fa8');
+    p.disc(7.3, 7.2, 2.2, '#a862e8');
+    p.disc(6.7, 6.6, 1.1, '#e6c8ff');
+    for (let a = -0.6; a < 3.8; a += 0.42) p.set(8 + Math.cos(a) * 5.4, 8 + Math.sin(a) * 5.4, '#ffd166');
+    p.set(8, 1, '#ffd166'); p.set(14, 13, '#ffd166'); p.set(2, 3, '#c58aff');
+    p.rect(6, 12, 4, 1, '#ffd166'); p.set(7, 13, '#2a0f42');
+    p.outline(OUT);
+  },
+  hanoksu(p) {    // 극음 빙옥 — 창백한 빙옥에 서리 결정
     p.rect(7, 1, 2, 1, '#e8f8ff');
     p.rect(6, 2, 4, 2, '#235f9b');
     p.rect(5, 4, 6, 2, '#235f9b');
@@ -3994,7 +4025,7 @@ const WPROF = {
 WPROF.deagle = { n: '황금 데저트 이글', aspd: -0.12, dmg: 1.22, reach: 1.3, half: 1.0, stun: 0, crit: 0.04, desc: '묵직한 금빛 권총 · 느리지만 강하게' };
 WPROF.magwand = { n: '마술 지팡이', aspd: 0.02, dmg: 1.09, reach: 1.08, half: 1.0, stun: 0, crit: 0.03, desc: '별이 달린 마술 지팡이 · 카드보다 조금 강하게' };
 WPROF.gravorb = { n: '중력 오브', aspd: 0.0, dmg: 1.1, reach: 1.12, half: 1.0, stun: 0, crit: 0.02, desc: '손바닥 위에서 도는 작은 특이점 · 묵직한 중력구' };
-Object.assign(WEAPON, { murim: 'longsword', longsword: 'longsword', saber: 'saber', gauntlet: 'gauntlet', murspear: 'murspear', ironfan: 'ironfan', divbow: 'divbow', hidden: 'hidden', chainwhip: 'chainwhip', twinaxe: 'twinaxe', masword: 'masword', maskythe: 'maskythe', mafist: 'mafist', maqin: 'maqin', mahalberd: 'mahalberd', murrobe: '' });
+Object.assign(WEAPON, { murim: 'longsword', longsword: 'longsword', saber: 'saber', gauntlet: 'gauntlet', murspear: 'murspear', ironfan: 'ironfan', divbow: 'divbow', hidden: 'hidden', chainwhip: 'chainwhip', twinaxe: 'twinaxe', masword: 'masword', maskythe: 'maskythe', mafist: 'mafist', maqin: 'maqin', mahalberd: 'mahalberd', icesword: 'icesword', murrobe: '' });
 Object.assign(WEAPON, { dreamer: 'dreampillow', melody: 'dreampillow', nightdream: 'dreampillow', luciddream: 'dreampillow', moonweaver: 'dreamstaff', abyss: 'dreamstaff', walker: 'dreamstaff', eternalight: 'dreamstaff', nightlord: 'dreamstaff', lucidlord: 'dreamstaff' });
 Object.assign(WEAPON, { magician: 'magwand', deck: 'magwand', glass: 'magwand', escape: 'magwand', deckmaster: 'magwand', mirrormaster: 'magwand', escapeking: 'magwand', granddealer: 'magwand', grandgala: 'magwand', greatescape: 'magwand', magw: 'magwand', magc: 'magwand', magm: 'magwand', magx: 'magwand', magwand: 'magwand', magcoat: 'magwand' });
 Object.assign(WEAPON, { gravimancer: 'gravorb', bhk: 'gravorb', wtm: 'gravorb', cst: 'gravorb', horizon: 'gravorb', warpist: 'gravorb', voyager: 'gravorb', singlord: 'gravorb', gravlord: 'gravorb', nebularlord: 'gravorb', shadowmatter: 'gravorb', darkwave: 'gravorb', voideater: 'gravorb', abyssemperor: 'gravorb', timebender: 'gravorb', chronolord: 'gravorb', paradox: 'gravorb', eternity: 'gravorb', gravw: 'gravorb', gravbh: 'gravorb', gravst: 'gravorb', gravce: 'gravorb', gravsh: 'gravorb', gravdk: 'gravorb', gravvd: 'gravorb', gravtb: 'gravorb', gravtc: 'gravorb', gravtx: 'gravorb', gravorb: 'gravorb', gravrobe: 'gravorb' });
@@ -4013,6 +4044,7 @@ WPROF.maskythe = { n: '마도', aspd: -0.04, dmg: 1.16, reach: 1.22, half: 1.45,
 WPROF.mafist = { n: '마권', aspd: 0.14, dmg: 1.04, reach: 0.9, half: 1.18, stun: 0.04, desc: '마기를 두른 주먹 · 연격' };
 WPROF.maqin = { n: '마금', aspd: 0.06, dmg: 1.02, reach: 1.35, half: 1.0, stun: 0, desc: '마음을 울리는 금 · 울림의 음파' };
 WPROF.mahalberd = { n: '마극', aspd: 0.0, dmg: 1.1, reach: 1.30, half: 0.8, stun: 0.08, desc: '창과 도끼가 합쳐진 마극 · 길고 무겁게' };
+WPROF.icesword = { n: '빙검', aspd: 0.02, dmg: 1.07, reach: 1.16, half: 1.30, stun: 0.03, crit: 0.03, desc: '서리로 벼린 빙검 · 청백빛 참격과 빙정' };
 function wProfFor(s) {
   if (!s) return WPROF.tsword;
   if (s.cls === 'rogue' && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return WPROF[s.wm === 'rapier' ? 'rapier' : 'card'];
@@ -4352,7 +4384,7 @@ function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
     return;
   }
   // 🥋 무림인 무기 — 손에 쥔 모습(무기마다 실루엣이 달라요)
-  if (prop === 'longsword' || prop === 'saber' || prop === 'gauntlet' || prop === 'murspear' || prop === 'ironfan' || prop === 'divbow' || prop === 'hidden' || prop === 'chainwhip' || prop === 'twinaxe' || prop === 'masword' || prop === 'maskythe' || prop === 'mafist' || prop === 'maqin' || prop === 'mahalberd') {
+  if (prop === 'longsword' || prop === 'saber' || prop === 'gauntlet' || prop === 'murspear' || prop === 'ironfan' || prop === 'divbow' || prop === 'hidden' || prop === 'chainwhip' || prop === 'twinaxe' || prop === 'masword' || prop === 'maskythe' || prop === 'mafist' || prop === 'maqin' || prop === 'mahalberd' || prop === 'icesword') {
     const hy2 = cast ? sh0 - 3 : sh0 + 8.6, gy = hy2 - 1.6, tipY = cast ? top - 8 : top - 4;
     const MA = prop === 'masword' || prop === 'maskythe' || prop === 'mafist' || prop === 'maqin' || prop === 'mahalberd';
     const AC = prop === 'maskythe' ? '#ff4a5a' : prop === 'maqin' ? '#8fa0ff' : MA ? '#c58aff' : prop === 'gauntlet' || prop === 'mafist' ? '#ffd166' : '#dfe9ff';
@@ -4409,6 +4441,17 @@ function paintProp(c, prop, glow, cast, top, sh0, bob, tier) {
       }
       set(c, 21.5, hy2 + 4.4, '#c8a040');
       if (cast) { set(c, 18.4, tipY + 2, '#ffffff'); set(c, 24.6, tipY + 2, AC); }
+      return;
+    }
+    if (prop === 'icesword') {   // ❄ 빙검: 서리로 벼린 곧은 날 + 얼음 가시
+      const tipI = cast ? tipY - 1 : tipY;
+      for (let y = tipI + 1; y < gy - 0.5; y++) { set(c, 21.5, y, '#f0fbff'); set(c, 22.1, y, '#bfeaff'); set(c, 20.9, y, '#8fc8e8'); }
+      fillPoly(c, [[20.8, gy], [22.2, gy], [21.8, tipI + 2.2], [21.5, tipI], [21.2, tipI + 2.2]], mat('#e6f8ff'), { noHi: 1 });
+      for (let x = 19.2; x < 24; x++) set(c, x, gy + 0.5, '#9fd8ff');
+      for (let y = gy + 1; y < gy + 4.6; y++) set(c, 21.5, y, '#3a5a7a');
+      set(c, 21.5, gy + 5.4, '#bfeaff');
+      for (let i = 0; i < 3; i++) { set(c, 22.6, gy - 3 - i * 2, '#e8f8ff'); set(c, 23.2, gy - 4 - i * 2, '#bfeaff'); }
+      if (cast) { set(c, 21.5, tipI - 3, '#ffffff'); set(c, 24.4, tipI + 3, '#bfeaff'); set(c, 18.6, tipI + 5, '#bfeaff'); }
       return;
     }
     if (prop === 'maqin') {   // 마금: 안고 있는 금
@@ -10991,22 +11034,67 @@ const MUR_COL = { base: MUR_C0, w2: MUR_C0 + 1, w3: MUR_C0 + 2, w4: MUR_C0 + 3, 
 CLS_COLS.murim = [MUR_COL.base, MUR_COL.w2, MUR_COL.w3, MUR_COL.w4];
 BASE_COL[MUR_COL.base] = 1; CLS_BASE.murim = 'mstrike';
 CLASSES.murim = { n: '무림인', ic: '🥋', d: '내공을 쌓아 경지에 오르는 무인. 물약 대신 운기조식과 내단으로 버티고, 무기를 바꾸면 그 무기의 무공 셋이 통째로 바뀌어요. 경지는 삼류 → 이류 → 일류 → 절정 → 화경.', start: '무림 입문자' };
-// 경지 — 0 삼류 · 1 이류(10년) · 2 일류(30년) · 3 절정(60년) · 4 화경(100년)
+// 경지 — 0 삼류 · 1 이류(10년) · 2 일류(30년) · 3 절정(60년) · 4 화경급(100년) · 5 현경급(150년)
+// 4·5단계는 세력마다 이름이 달라요 — 정파·사파·음마궁 '화경 → 현경' / 천마신교 '극마 → 탈마' / 혈마당 '혈인 → 혈존'
 const MURIM_REALM = [
-  { n: '삼류', yr: 0, ki: 0, hos: 0, gang: 0, col: '#bcae9a', d: '입문 · 가부좌 운기조식만 열려요. 기·호신강기·강은 아직 못 써요.' },
-  { n: '이류', yr: 10, ki: 1, hos: 0, gang: 0, col: '#9fd8ff', d: '무기에 기(氣)를 실을 수 있어요. 기를 켜면 평타·무공의 위력·사거리·치명타가 오르고, 참격이 문파 색 검기로 크게 휘감겨요.' },
-  { n: '일류', yr: 30, ki: 1, hos: 1, gang: 0, col: '#ffd166', d: '호신강기(護身罡氣)가 열려요. 맞으면 체력 대신 내력이 먼저 닳고, 근접한 적은 되받아쳐요.' },
-  { n: '절정', yr: 60, ki: 1, hos: 1, gang: 1, col: '#ff8a5a', d: '무기별 강(罡)이 열리고 문파의 4초식 비기를 쓸 수 있어요. 강은 범위가 2배가 되고 방어를 무시해요.' },
-  { n: '화경', yr: 100, ki: 1, hos: 1, gang: 1, col: '#ffffff', d: '무형(無形)의 극의 — 내력을 100%까지 끌어올려 축기 상한이 풀려요.' }
+  { n: '삼류', yr: 0, ki: 0, hos: 0, gang: 0, col: '#bcae9a', hanja: '流', d: '입문 · 가부좌 운기조식만 열려요. 기·호신강기·강은 아직 못 써요.' },
+  { n: '이류', yr: 10, ki: 1, hos: 0, gang: 0, col: '#9fd8ff', hanja: '二', d: '무기에 기(氣)를 실을 수 있어요. 기를 켜면 평타·무공의 위력·사거리·치명타가 오르고, 참격이 문파 색 검기로 크게 휘감겨요.' },
+  { n: '일류', yr: 30, ki: 1, hos: 1, gang: 0, col: '#ffd166', hanja: '一', d: '호신강기(護身罡氣)가 열려요. 맞으면 체력 대신 내력이 먼저 닳고, 근접한 적은 되받아쳐요.' },
+  { n: '절정', yr: 60, ki: 1, hos: 1, gang: 1, col: '#ff8a5a', hanja: '絕', d: '무기별 강(罡)이 열리고 문파의 4초식 비기를 쓸 수 있어요. 강은 범위가 2배가 되고 방어를 무시해요.' },
+  { n: '화경', yr: 100, ki: 1, hos: 1, gang: 1, col: '#ffffff', hanja: '化', d: '무형(無形)의 극의 — 내력을 100%까지 끌어올려 축기 상한이 풀려요.' },
+  { n: '현경', yr: 150, ki: 1, hos: 1, gang: 1, col: '#e8f8ff', hanja: '玄', d: '현경(玄境) — 150년. 무형기(無形氣)가 몸 밖에 늘 떠돌고(기 외화), 평타·무공 사거리 +15% · 내력 소모 −10%.' }
 ];
+// 세력별 4·5단계 이름 — 천마신교(극마·탈마) · 혈마당(혈인·혈존). 음마궁은 정파·사파와 같은 화경→현경을 그대로 써요.
+const MURIM_REALM_FAC = {
+  cheonma: {
+    4: { n: '극마', hanja: '極', col: '#c58aff', d: '극마(極魔) — 마기가 몸 밖으로 터져 나오는 경지. 마기(魔)·호신마기(護)·마강(罡) 셋이 모두 열려요.' },
+    5: { n: '탈마', hanja: '脫', col: '#d29bff', d: '탈마(脫魔) — 150년. 마(魔)를 벗어나 자주빛 마기가 늘 몸을 감싸요(마기 외화). 평타·무공 사거리 +15% · 내력 소모 −10%.' }
+  },
+  hyeol: {
+    4: { n: '혈인', hanja: '血', col: '#ff4a5a', d: '혈인(血人) — 피가 곧 무공이 되는 경지. 혈기(血)·호신혈기(護)·혈강(罡) 셋이 모두 열려요.' },
+    5: { n: '혈존', hanja: '尊', col: '#ff2a44', d: '혈존(血尊) — 150년. 핏빛 기운이 늘 몸을 감싸요(혈기 외화). 평타·무공 사거리 +15% · 내력 소모 −10%.' }
+  }
+};
+// 경지 하나를 세력에 맞춰 풀어 줘요 — 화면·전투·시련이 모두 이 함수를 써요
+function mrRealmDef(r, sectKey) {
+  r = Math.max(0, Math.min(5, r | 0));
+  const b = MURIM_REALM[r] || MURIM_REALM[0];
+  let fac = 'jeong';
+  try { const S = sectKey ? MURIM_SECTS[sectKey] : null; if (S && S.fac) fac = S.fac; } catch (e) {}
+  const o = (MURIM_REALM_FAC[fac] || {})[r];
+  return { n: (o && o.n) || b.n, hanja: (o && o.hanja) || b.hanja, col: (o && o.col) || b.col,
+    d: (o && o.d) || b.d, yr: b.yr, ki: b.ki, hos: b.hos, gang: b.gang, fac, base: b.n };
+}
+function mrRealmName(r, sectKey) { return mrRealmDef(r, sectKey).n; }
 // 경지 돌파 시련: 단전 수련 성공 · 토벌 마릿수 · 보스 처치
 const MURIM_TRIAL = [
   { breath: 6, kills: 35, boss: 0, to: 1 },   // 🥋 삼류는 첫 돌파 — 보스 없이 수련·토벌만으로 이류에 올라요
   { breath: 20, kills: 240, boss: 2, to: 2 },
   { breath: 36, kills: 550, boss: 4, to: 3 },
-  { breath: 56, kills: 1000, boss: 6, to: 4 }
+  { breath: 56, kills: 1000, boss: 6, to: 4 },
+  { breath: 78, kills: 1500, boss: 9, to: 5 }   // 5→6단계(현경·탈마·혈존) — 배분은 세력마다 달라요
 ];
-// ---------- 무기 14종 — 착용 도트·아이콘·숙련도·기/강 이름 ----------
+// 5→6단계 시련만 세력별로 배분이 달라져요 —
+// 정파·사파·음마궁은 단전 수련 비중이 높고, 천마신교·혈마당은 실전 토벌·보스 처치 비중이 높아요(#14596)
+const MURIM_TRIAL_FAC = {
+  jeong:   { breath: 1.35, kills: 0.80, boss: 0.80, d: '단전 수련 위주' },
+  sa:      { breath: 1.30, kills: 0.85, boss: 0.85, d: '단전 수련 위주' },
+  eumma:   { breath: 1.25, kills: 0.85, boss: 0.85, d: '단전 수련 위주' },
+  cheonma: { breath: 0.60, kills: 1.50, boss: 1.50, d: '실전 토벌·보스 위주' },
+  hyeol:   { breath: 0.55, kills: 1.60, boss: 1.60, d: '실전 토벌·보스 위주' }
+};
+function murimTrialAt(r, sectKey) {
+  const b = MURIM_TRIAL[r];
+  if (!b) return null;
+  if ((b.to | 0) < 5) return b;   // 1~4단계 돌파는 전 문파 공통
+  let fac = 'jeong';
+  try { const S = sectKey ? MURIM_SECTS[sectKey] : null; if (S && S.fac) fac = S.fac; } catch (e) {}
+  const f = MURIM_TRIAL_FAC[fac] || MURIM_TRIAL_FAC.jeong;
+  return { breath: Math.max(1, Math.round(b.breath * f.breath)), kills: Math.max(1, Math.round(b.kills * f.kills)),
+    boss: Math.max(0, Math.round(b.boss * f.boss)), to: b.to, fac, fd: f.d, fweight: f };
+}
+
+// ---------- 무기 15종 — 착용 도트·아이콘·숙련도·기/강 이름 ----------
 const MURIM_WEAPONS = {
   longsword: { n: '장검', ic: 'longsword', reach: 50, half: 1.35, aspd: 0.10, dmg: 1.02, ki: '검기', gang: '검강', hanja: '劍', col: '#dfe9ff' },
   saber:     { n: '대도', ic: 'saber', reach: 54, half: 1.7, aspd: -0.06, dmg: 1.14, ki: '도기', gang: '도강', hanja: '刀', col: '#ffb37a' },
@@ -11021,7 +11109,8 @@ const MURIM_WEAPONS = {
   maskythe:  { n: '마도', ic: 'maskythe', reach: 56, half: 1.75, aspd: -0.04, dmg: 1.16, ki: '마도기', gang: '마도강', hanja: '血', col: '#ff5a6a' },
   mafist:    { n: '마권', ic: 'mafist', reach: 44, half: 1.3, aspd: 0.14, dmg: 1.04, ki: '마권기', gang: '마권강', hanja: '羅', col: '#b08aff' },
   maqin:     { n: '마금', ic: 'maqin', reach: 140, half: 1.1, aspd: 0.06, dmg: 1.02, ki: '음기', gang: '음강', hanja: '音', col: '#8fa0ff' },
-  mahalberd: { n: '마극', ic: 'mahalberd', reach: 62, half: 0.8, aspd: 0.0, dmg: 1.1, ki: '마극기', gang: '마극강', hanja: '戟', col: '#ff9a5a' }
+  mahalberd: { n: '마극', ic: 'mahalberd', reach: 62, half: 0.8, aspd: 0.0, dmg: 1.1, ki: '마극기', gang: '마극강', hanja: '戟', col: '#ff9a5a' },
+  icesword:  { n: '빙검', ic: 'icesword', reach: 56, half: 1.42, aspd: 0.02, dmg: 1.07, ki: '빙검기', gang: '빙검강', hanja: '氷', col: '#bfeaff' }   // ❄ 음마궁 두 번째 무기 — 얼음
 };
 // ---------- 11 문파 — 세력 · 내공 심법 · 무기 · 한자 ----------
 const MURIM_SECTS = {
@@ -11045,7 +11134,7 @@ const MURIM_SECTS = {
     perk: '천마의 그늘 — 피해 5% 흡혈, 기를 켜면 내력 소모 −20%', drain: 0.05, kiSave: 0.2 },
   hyulma:  { n: '혈마당', al: '혈교', fac: 'hyeol', gem: '혈마심법', w: ['maskythe'], hanja: '血', col: '#ff4a5a', ic: '🩸',
     perk: '혈해의 갈망 — 체력이 낮을수록 피해가 커져요(최대 +30%), 흡혈 3%', lowHp: 0.3, drain: 0.03 },
-  eummagung:{ n: '음마궁', al: '마교', fac: 'eumma', gem: '구음마공', w: ['maqin'], hanja: '音', col: '#8fa0ff', ic: '🎼',
+  eummagung:{ n: '음마궁', al: '마교', fac: 'eumma', gem: '구음마공', w: ['maqin', 'icesword'], hanja: '音', col: '#8fa0ff', ic: '🎼',
     perk: '구음의 울림 — 음공이 적을 느리게 하고, 재사용 대기 −8%', slow: 1, cd: 0.08 }
 };
 // ---------- 세력(정파 · 사파 · 혈교 · 마교) 차별화 — 전투 메커니즘 + 수련 방식 ----------
@@ -11134,6 +11223,11 @@ const MURIM_SETS = {
     { n: '마극참', shape: 'axe', hanja: '斬', dmg: 62, cost: 15, cd: 6.6, reach: 84, half: 1.5, d: '마극을 크게 내리쳐 지면을 갈라요. 앞의 적이 띄워져요.' },
     { n: '파천극', shape: 'wave', hanja: '破', dmg: 100, cost: 23, cd: 11.6, reach: 150, d: '하늘을 가르는 극기가 앞으로 밀려가요. 길게 쓸어 버려요.' }
   ],
+  icesword: [
+    { n: '빙설참', shape: 'arc', hanja: '氷', dmg: 42, cost: 8, cd: 3.4, reach: 74, half: 1.5, d: '서리 검기가 반달로 얼어붙어 베어 넘겨요. 맞은 자리에 얼음 결정이 달라붙어요.' },
+    { n: '만년한빙', shape: 'pierce', hanja: '寒', dmg: 60, cost: 14, cd: 6.6, reach: 96, d: '만년 한빙을 한 줄기 창날로 꿰뚫어요. 뚫린 자리에서 빙정이 터져 나와요.' },
+    { n: '구음빙천', shape: 'rain', hanja: '雪', dmg: 96, cost: 22, cd: 11.5, reach: 122, d: '구음의 하늘이 얼어붙어 눈보라가 쏟아져요. 사방이 눈꽃과 빙정으로 뒤덮여요.' }
+  ],
   maqin: [
     { n: '구음금', shape: 'music', hanja: '音', dmg: 38, cost: 8, cd: 3.4, reach: 130, d: '한 줄을 튕겨 음파가 부채꼴로 퍼져요. 적이 느려져요.' },
     { n: '마음파', shape: 'ring', hanja: '波', dmg: 56, cost: 14, cd: 6.4, reach: 120, d: '온몸으로 마음을 울려 사방의 적 정신을 흔들어요.' },
@@ -11197,7 +11291,7 @@ for (const wk in MURIM_SETS) {
 // 평타(장착 무기로 휘두름) — 무기를 바꿔도 이 한 칸이 모양을 바꿔요
 SKILLS.mstrike = { n: '평타', el: '무림', ic: 'murslash', col: MUR_COL.base, row: 0, war: 1, murim: 1, max: 5, req: null, vl: 0,
   cost: [0, 0, 0, 0, 0], cd: [0.46, 0.45, 0.44, 0.43, 0.42], dmg: [14, 16, 19, 22, 26], reach: [50, 50, 50, 50, 50], half: 1.3,
-  d: '장착한 무기로 정면을 베어요. 무기마다 궤적과 사거리가 달라요(장검· 대도· 권갑· 창봉· 철선· 신궁· 암기· 연편· 쌍부· 마검· 마도· 마권· 마금· 마극).',
+  d: '장착한 무기로 정면을 베어요. 무기마다 궤적과 사거리가 달라요(장검· 대도· 권갑· 창봉· 철선· 신궁· 암기· 연편· 쌍부· 마검· 마도· 마권· 마금· 마극· 빙검).',
   st: (l, e) => [`피해 ${e.d(SKILLS.mstrike.dmg[l])}`, '내력을 쓰지 않아요'] };
 SKILL_ORDER.push('mstrike');
 // 경공(답설무흔) — 구르기 대신 잔상을 남기는 도약. 짧은 순간 흘리기(패링)도 겸해요.
@@ -11226,13 +11320,39 @@ const MURIM_PILL = {
     d: '천년 설산 음맥에서 모은 극음 영수. 내공 +3.2년 + 최대 내력 +6% 영구 증가, 30초간 내력 소모 -15%. 음마궁은 적중 시 한기가 2배로 쌓여요.' },
   cheonmadan: { n: '천마극원단', ic: 'cheonmadan', price: 18000, ng: 5.5, extUp: 1, hpCost: 0.1, demon: 1, nail: 3,
     d: '백년 마기를 응축해 빚은 금단의 보약. 내공 +5.5년 + 외공 신체 스탯 +1, 대가로 복용 순간 HP 10% 소모. 천마신교는 마압 스택(천마 낙인) 3중첩 즉시 충전.' },
+  // 🩸 만혈단 · 😈 천마진단 — 마교·혈교 특화 신영약(#14663)
+  manhyeol:   { n: '만혈단', ic: 'manhyeol', price: 16500, ng: 4.8, demon: 1, blood: 0.4, refBuf: 0.25, critBuf: 0.08,
+    d: '만 가지 피를 응축한 진홍 혈옥 단약. 내공 +4.8년, 30초간 혈기 반사·흡혈량 +25% · 치명타 +8%. 혈마당이 복용하면 藥氣共鳴으로 혈기가 폭주해요.' },
+  cheonmajin: { n: '천마진단', ic: 'cheonmajin', price: 16500, ng: 4.8, demon: 1, nail: 3, magiBuf: 0.2, rangeBuf: 0.12,
+    d: '흑자빛 마기를 금빛으로 눌러 빚은 단약. 내공 +4.8년, 30초간 마기 유지비 −20% · 무공 사거리 +12%. 천마신교가 복용하면 藥氣共鳴으로 마압이 크게 올라요.' },
   yosu:  { n: '요수 내단', ic: 'yosudan', price: 0, ng: 0.25, d: '잡몹이 아주 드물게 떨구는 작은 내단. 내공 0.25년.' },
   yeongsu:{ n: '영수 내단', ic: 'yeongsudan', price: 0, ng: 1.6, d: '보스가 떨구는 영수(靈獸)의 내단. 내공 1.6년.' },
   godae: { n: '고대 내단', ic: 'godaedan', price: 0, ng: 3.2, d: '깊은 층 보스가 드물게 떨구는 고대 내단. 내공 3.2년.' }
 };
-// 상점에 진열되는 영약 — 세력에 따라 목록이 갈려요(정파·사파 = 기존 2종 / 마교 = 마교 영약 3종)
+// 상점에 진열되는 영약 — 세력마다 목록이 달라요(#14640 · #14663)
+//  정파·사파   = 대환단 · 천년하수오
+//  음마궁      = 대환단 · 천년하수오 · 구음한옥수   (음마궁은 정파식 기 체계라 기존 영약을 그대로 써요)
+//  천마신교    = 혈마단 · 천마극원단 · 만혈단 · 천마진단
+//  혈마당      = 혈마단 · 천마극원단 · 만혈단 · 천마진단
 const MURIM_BASE_PILL_KEYS = ['hwan', 'hasuo'];
-const MURIM_DEMON_PILL_KEYS = ['hyeoldan', 'hanoksu', 'cheonmadan'];
+const MURIM_DEMON_PILL_KEYS = ['hyeoldan', 'cheonmadan', 'manhyeol', 'cheonmajin', 'hanoksu'];
+const MURIM_SHOP_BY_FAC = {
+  jeong: ['hwan', 'hasuo'],
+  sa: ['hwan', 'hasuo'],
+  eumma: ['hwan', 'hasuo', 'hanoksu'],
+  cheonma: ['hyeoldan', 'cheonmadan', 'manhyeol', 'cheonmajin'],
+  hyeol: ['hyeoldan', 'cheonmadan', 'manhyeol', 'cheonmajin']
+};
+// 상점에서 파는 영약 전체(소지 없이 바로 복용)
+const MURIM_SHOP_KEYS = ['hwan', 'hasuo', 'hyeoldan', 'hanoksu', 'cheonmadan', 'manhyeol', 'cheonmajin'];
+// 세력 상성 — 자기 세력에 맞는 영약을 복용하면 藥氣共鳴이 터져요(#14640 3안)
+const MURIM_PILL_RESON = {
+  jeong: ['hwan', 'hasuo'],
+  sa: ['hwan', 'hasuo'],
+  eumma: ['hanoksu', 'hwan', 'hasuo'],
+  cheonma: ['cheonmadan', 'cheonmajin'],
+  hyeol: ['hyeoldan', 'manhyeol']
+};
 // 마교 계열 세력 — 천마신교(cheonma)·혈마당(hyeol)·음마궁(eumma). 사파(음풍곡 등)는 여기 들어오지 않아요
 const MURIM_DEMON_FAC = { cheonma: 1, hyeol: 1, eumma: 1 };
 // 무림인 기본 직업 — 계보 없이 경지로만 자라요(레벨 30·50·90 전직 없음)
@@ -11243,7 +11363,7 @@ const MURIM_JOBS = {
 };
 JOBS.murim = MURIM_JOBS.murim; ALL_JOBS.push('murim'); JOB_ORDER.push('murim');
 
-return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { MURIM_REALM, MURIM_TRIAL, MURIM_REALM_FAC, MURIM_TRIAL_FAC, mrRealmDef, mrRealmName, murimTrialAt, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_SHOP_BY_FAC, MURIM_SHOP_KEYS, MURIM_PILL_RESON, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 
 })();
 if (typeof module !== 'undefined') module.exports = D;
@@ -11256,15 +11376,15 @@ const IT = (() => {
 const OUT = '#1b1424';
 const SLOTS = ['staff', 'robe', 'charm'];
 // 1.5.1: 마법사 장비(지팡이·로브)와 전사 장비(도검·대검·갑옷)를 아예 나눠요. 장신구·룬은 함께 써요
-const KINDS = ['longsword','saber','gauntlet','murspear','ironfan','divbow','hidden','chainwhip','twinaxe','masword','maskythe','mafist','maqin','mahalberd', 'murrobe', 'dreampillow', 'dreamrobe', 'runestaff', 'runerobe', 'deagle', 'gamcoat', 'magwand', 'magcoat', 'gravorb', 'gravrobe', 'ofudafan', 'eumbell', 'dollstaff', 'needlerod', 'altarbell', 'honlantern', 'sharobe', 'staff', 'robe', 'sword', 'gsword', 'armor', 'charm', 'rune', 'relic', 'vest', 'bow', 'xbow', 'cloak', 'katana', 'dagger', 'shuriken', 'rapier', 'light', 'holy', 'twinbow', 'railbow', 'hookbow', 'magsword', 'spear', 'twinsaber', 'chronodagger', 'wand_r', 'rod', 'bate', 'soul_lantern', 'srobe', 'wrench', 'arifle', 'flamec', 'alch_flask', 'ecoat', 'fist'];
-const SLOT_OF = { longsword: 'staff', saber: 'staff', gauntlet: 'staff', murspear: 'staff', ironfan: 'staff', divbow: 'staff', hidden: 'staff', chainwhip: 'staff', twinaxe: 'staff', masword: 'staff', maskythe: 'staff', mafist: 'staff', maqin: 'staff', mahalberd: 'staff', murrobe: 'robe', fist: 'staff', dreampillow: 'staff', dreamrobe: 'robe', runestaff: 'staff', runerobe: 'robe', deagle: 'staff', gamcoat: 'robe', magwand: 'staff', magcoat: 'robe', gravorb: 'staff', gravrobe: 'robe', staff: 'staff', sword: 'staff', gsword: 'staff', relic: 'staff', bow: 'staff', xbow: 'staff', katana: 'staff', dagger: 'staff', shuriken: 'staff', rapier: 'staff', twinbow: 'staff', railbow: 'staff', hookbow: 'staff', magsword: 'staff', spear: 'staff', twinsaber: 'staff', chronodagger: 'staff', ofudafan: 'staff', eumbell: 'staff', dollstaff: 'staff', needlerod: 'staff', altarbell: 'staff', honlantern: 'staff', wand_r: 'staff', rod: 'staff', bate: 'staff', soul_lantern: 'staff', wrench: 'staff', arifle: 'staff', flamec: 'staff', alch_flask: 'staff', sharobe: 'robe', robe: 'robe', armor: 'robe', vest: 'robe', cloak: 'robe', light: 'robe', srobe: 'robe', ecoat: 'robe', charm: 'charm', rune: 'rune', holy: 'holy' };
-const CLS_OF = { longsword: 'murim', saber: 'murim', gauntlet: 'murim', murspear: 'murim', ironfan: 'murim', divbow: 'murim', hidden: 'murim', chainwhip: 'murim', twinaxe: 'murim', masword: 'murim', maskythe: 'murim', mafist: 'murim', maqin: 'murim', mahalberd: 'murim', murrobe: 'murim', fist: 'mu', dreampillow: 'dream', dreamrobe: 'dream', runestaff: 'rune', runerobe: 'rune', deagle: 'gam', gamcoat: 'gam', magwand: 'mag', magcoat: 'mag', gravorb: 'grav', gravrobe: 'grav', staff: 'mage', robe: 'mage', sword: 'war', gsword: 'war', armor: 'war', katana: 'war', relic: 'pri', vest: 'pri', bow: 'bow', xbow: 'bow', cloak: 'bow', dagger: 'rogue', shuriken: 'rogue', rapier: 'rogue', light: 'rogue', holy: 'pri', twinbow: 'bow', railbow: 'bow', hookbow: 'bow', magsword: 'war', spear: 'war', twinsaber: 'rogue', chronodagger: 'rogue', wand_r: 'sum', rod: 'sum', bate: 'sum', soul_lantern: 'sum', srobe: 'sum', wrench: 'eng', arifle: 'eng', flamec: 'eng', alch_flask: 'eng', ecoat: 'eng', ofudafan: 'sha', eumbell: 'sha', dollstaff: 'sha', needlerod: 'sha', altarbell: 'sha', honlantern: 'sha', sharobe: 'sha' };
+const KINDS = ['longsword','saber','gauntlet','murspear','ironfan','divbow','hidden','chainwhip','twinaxe','masword','maskythe','mafist','maqin','mahalberd','icesword', 'murrobe', 'dreampillow', 'dreamrobe', 'runestaff', 'runerobe', 'deagle', 'gamcoat', 'magwand', 'magcoat', 'gravorb', 'gravrobe', 'ofudafan', 'eumbell', 'dollstaff', 'needlerod', 'altarbell', 'honlantern', 'sharobe', 'staff', 'robe', 'sword', 'gsword', 'armor', 'charm', 'rune', 'relic', 'vest', 'bow', 'xbow', 'cloak', 'katana', 'dagger', 'shuriken', 'rapier', 'light', 'holy', 'twinbow', 'railbow', 'hookbow', 'magsword', 'spear', 'twinsaber', 'chronodagger', 'wand_r', 'rod', 'bate', 'soul_lantern', 'srobe', 'wrench', 'arifle', 'flamec', 'alch_flask', 'ecoat', 'fist'];
+const SLOT_OF = { longsword: 'staff', saber: 'staff', gauntlet: 'staff', murspear: 'staff', ironfan: 'staff', divbow: 'staff', hidden: 'staff', chainwhip: 'staff', twinaxe: 'staff', masword: 'staff', maskythe: 'staff', mafist: 'staff', maqin: 'staff', mahalberd: 'staff', icesword: 'staff', murrobe: 'robe', fist: 'staff', dreampillow: 'staff', dreamrobe: 'robe', runestaff: 'staff', runerobe: 'robe', deagle: 'staff', gamcoat: 'robe', magwand: 'staff', magcoat: 'robe', gravorb: 'staff', gravrobe: 'robe', staff: 'staff', sword: 'staff', gsword: 'staff', relic: 'staff', bow: 'staff', xbow: 'staff', katana: 'staff', dagger: 'staff', shuriken: 'staff', rapier: 'staff', twinbow: 'staff', railbow: 'staff', hookbow: 'staff', magsword: 'staff', spear: 'staff', twinsaber: 'staff', chronodagger: 'staff', ofudafan: 'staff', eumbell: 'staff', dollstaff: 'staff', needlerod: 'staff', altarbell: 'staff', honlantern: 'staff', wand_r: 'staff', rod: 'staff', bate: 'staff', soul_lantern: 'staff', wrench: 'staff', arifle: 'staff', flamec: 'staff', alch_flask: 'staff', sharobe: 'robe', robe: 'robe', armor: 'robe', vest: 'robe', cloak: 'robe', light: 'robe', srobe: 'robe', ecoat: 'robe', charm: 'charm', rune: 'rune', holy: 'holy' };
+const CLS_OF = { longsword: 'murim', saber: 'murim', gauntlet: 'murim', murspear: 'murim', ironfan: 'murim', divbow: 'murim', hidden: 'murim', chainwhip: 'murim', twinaxe: 'murim', masword: 'murim', maskythe: 'murim', mafist: 'murim', maqin: 'murim', mahalberd: 'murim', icesword: 'murim', murrobe: 'murim', fist: 'mu', dreampillow: 'dream', dreamrobe: 'dream', runestaff: 'rune', runerobe: 'rune', deagle: 'gam', gamcoat: 'gam', magwand: 'mag', magcoat: 'mag', gravorb: 'grav', gravrobe: 'grav', staff: 'mage', robe: 'mage', sword: 'war', gsword: 'war', armor: 'war', katana: 'war', relic: 'pri', vest: 'pri', bow: 'bow', xbow: 'bow', cloak: 'bow', dagger: 'rogue', shuriken: 'rogue', rapier: 'rogue', light: 'rogue', holy: 'pri', twinbow: 'bow', railbow: 'bow', hookbow: 'bow', magsword: 'war', spear: 'war', twinsaber: 'rogue', chronodagger: 'rogue', wand_r: 'sum', rod: 'sum', bate: 'sum', soul_lantern: 'sum', srobe: 'sum', wrench: 'eng', arifle: 'eng', flamec: 'eng', alch_flask: 'eng', ecoat: 'eng', ofudafan: 'sha', eumbell: 'sha', dollstaff: 'sha', needlerod: 'sha', altarbell: 'sha', honlantern: 'sha', sharobe: 'sha' };
 const FIXED = { relic: 1, vest: 1, fist: 1 };   // 사제 성물·사제복 · 무투가 「신체」: 빼거나 팔거나 거래할 수 없어요
 const slotOf = it => SLOT_OF[it.s] || it.s, clsOf = it => { const c = CLS_OF[it.s] || null; if (CLS === 'mu' && (it.s === 'armor' || it.s === 'fist')) return 'mu'; return c; };
 const EQ_SLOTS = ['staff', 'robe', 'charm', 'rune'];   // 룬 칸은 종족 전용(상자·상점에서 무작위로는 안 나와요)
 const eqSlots = () => ['staff', 'robe', CLS === 'pri' ? 'holy' : 'charm', 'rune'];   // 사제는 장신구 칸 대신 성유물 칸
-const SLOT_N = { longsword: '무기', saber: '무기', gauntlet: '무기', murspear: '무기', ironfan: '무기', divbow: '무기', hidden: '무기', chainwhip: '무기', twinaxe: '무기', masword: '무기', maskythe: '무기', mafist: '무기', maqin: '무기', mahalberd: '무기', murrobe: '무복', fist: '신체', dreampillow: '구름 베개', dreamrobe: '꿈잠옷', runestaff: '룬서', runerobe: '룬 로브', deagle: '권총', gamcoat: '도박사 코트', magwand: '마술 지팡이', magcoat: '연미복', gravorb: '중력 오브', gravrobe: '은하수 로브', staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거', wand_r: '지휘봉', rod: '삼원소 로드', bate: '백호 팽 토템', soul_lantern: '심령 랜턴', srobe: '소환사 로브', wrench: '황동 기어 스패너', arifle: '아크 라이프', flamec: '중화기 화염포', alch_flask: '황금 연금 플라스크', ecoat: '공학 코트', ofudafan: '부적 부채', eumbell: '음양 금방울', dollstaff: '짚인형 지팡이', needlerod: '저주 바늘 로드', altarbell: '제단 방울', honlantern: '혼불 랜턴', sharobe: '무복' };
-const SLOT_IC = { longsword: '🗡️', saber: '🗡️', gauntlet: '🗡️', murspear: '🗡️', ironfan: '🗡️', divbow: '🗡️', hidden: '🗡️', chainwhip: '🗡️', twinaxe: '🗡️', masword: '🗡️', maskythe: '🗡️', mafist: '🗡️', maqin: '🗡️', mahalberd: '🗡️', murrobe: '🥋', fist: '🥊', dreampillow: '💤', dreamrobe: '🌙', runestaff: '🔮', runerobe: '🧥', deagle: '🔫', gamcoat: '🥼', magwand: '🪄', magcoat: '🎩', gravorb: '🌌', gravrobe: '🪐', staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳', wand_r: '🪄', rod: '🌊', bate: '🐯', soul_lantern: '🏮', srobe: '🥻', wrench: '🔧', arifle: '🔫', flamec: '🔥', alch_flask: '🧪', ecoat: '🥼', ofudafan: '🔮', eumbell: '🔔', dollstaff: '🪡', needlerod: '🪡', altarbell: '⛩️', honlantern: '🏮', sharobe: '👘' };
+const SLOT_N = { longsword: '무기', saber: '무기', gauntlet: '무기', murspear: '무기', ironfan: '무기', divbow: '무기', hidden: '무기', chainwhip: '무기', twinaxe: '무기', masword: '무기', maskythe: '무기', mafist: '무기', maqin: '무기', mahalberd: '무기', icesword: '무기', murrobe: '무복', fist: '신체', dreampillow: '구름 베개', dreamrobe: '꿈잠옷', runestaff: '룬서', runerobe: '룬 로브', deagle: '권총', gamcoat: '도박사 코트', magwand: '마술 지팡이', magcoat: '연미복', gravorb: '중력 오브', gravrobe: '은하수 로브', staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거', wand_r: '지휘봉', rod: '삼원소 로드', bate: '백호 팽 토템', soul_lantern: '심령 랜턴', srobe: '소환사 로브', wrench: '황동 기어 스패너', arifle: '아크 라이프', flamec: '중화기 화염포', alch_flask: '황금 연금 플라스크', ecoat: '공학 코트', ofudafan: '부적 부채', eumbell: '음양 금방울', dollstaff: '짚인형 지팡이', needlerod: '저주 바늘 로드', altarbell: '제단 방울', honlantern: '혼불 랜턴', sharobe: '무복' };
+const SLOT_IC = { longsword: '🗡️', saber: '🗡️', gauntlet: '🗡️', murspear: '🗡️', ironfan: '🗡️', divbow: '🗡️', hidden: '🗡️', chainwhip: '🗡️', twinaxe: '🗡️', masword: '🗡️', maskythe: '🗡️', mafist: '🗡️', maqin: '🗡️', mahalberd: '🗡️', icesword: '❄️', murrobe: '🥋', fist: '🥊', dreampillow: '💤', dreamrobe: '🌙', runestaff: '🔮', runerobe: '🧥', deagle: '🔫', gamcoat: '🥼', magwand: '🪄', magcoat: '🎩', gravorb: '🌌', gravrobe: '🪐', staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳', wand_r: '🪄', rod: '🌊', bate: '🐯', soul_lantern: '🏮', srobe: '🥻', wrench: '🔧', arifle: '🔫', flamec: '🔥', alch_flask: '🧪', ecoat: '🥼', ofudafan: '🔮', eumbell: '🔔', dollstaff: '🪡', needlerod: '🪡', altarbell: '⛩️', honlantern: '🏮', sharobe: '👘' };
 // 등급: 이름·색·능력치 배수·덧붙는 능력 수·값 배수
 const RAR = [
   { n: '일반', c: '#d6cfe0', mul: 1, aff: 0, pr: 1 },
@@ -11289,6 +11409,7 @@ const BASES = {
   mafist: [[1, '가죽 마권'], [4, '철 마권'], [8, '마혼권'], [12, '천마권'], [17, '마신권'], [23, '고대의 천마권']],
   maqin: [[1, '나무 금'], [4, '오동금'], [8, '구음금'], [12, '마음금'], [17, '뇌음금'], [23, '고대의 구음금']],
   mahalberd: [[1, '철극'], [4, '수라극'], [8, '마극'], [12, '파천극'], [17, '혈극'], [23, '고대의 수라극']],
+  icesword: [[1, '서리검'], [4, '빙정검'], [8, '한빙검'], [12, '만년빙검'], [17, '구음빙검'], [23, '고대의 빙천검']],
   murrobe: [[1, '수습 무복'], [4, '청건 무복'], [8, '문파 무복'], [12, '정예 무복'], [17, '절정 무복'], [23, '고대의 무복']],
   fist: [[1, '신체'], [4, '신체'], [8, '신체'], [12, '신체'], [17, '신체'], [23, '신체']],
   dreampillow: [[1, '낡은 구름 베개'], [4, '솜구름 베개'], [8, '별빛 구름 베개'], [12, '달빛 베개'], [17, '꿈결 베개'], [23, '태초의 꿈 베개']],
@@ -11342,9 +11463,9 @@ const BASES = {
   sharobe: [[1, '수습 무복'], [4, '부적 도복'], [8, '저주 망토'], [12, '무녀의 소복'], [17, '별빛 신령복'], [23, '고대의 천지 무복']]
 };
 const MAIN = { fist: 'atk', dreampillow: 'dmg', dreamrobe: 'hp', runestaff: 'dmg', runerobe: 'hp', gravorb: 'dmg', gravrobe: 'hp', deagle: 'atk', gamcoat: 'hp', magwand: 'dmg', magcoat: 'hp', staff: 'dmg', robe: 'hp', charm: 'mp', sword: 'atk', gsword: 'atk', armor: 'hp', relic: 'pdmg', vest: 'hp', bow: 'atk', xbow: 'atk', cloak: 'hp', katana: 'atk', dagger: 'atk', shuriken: 'atk', rapier: 'atk', light: 'hp', holy: 'pdmg', twinbow: 'atk', railbow: 'atk', hookbow: 'atk', magsword: 'atk', spear: 'atk', twinsaber: 'atk', chronodagger: 'atk', wand_r: 'dmg', rod: 'dmg', bate: 'dmg', soul_lantern: 'dmg', srobe: 'hp', wrench: 'atk', arifle: 'atk', flamec: 'atk', alch_flask: 'atk', ecoat: 'hp', ofudafan: 'dmg', eumbell: 'dmg', dollstaff: 'dmg', needlerod: 'dmg', altarbell: 'dmg', honlantern: 'dmg', sharobe: 'hp' };
-Object.assign(MAIN, { longsword: 'atk', saber: 'atk', gauntlet: 'atk', murspear: 'atk', ironfan: 'atk', divbow: 'atk', hidden: 'atk', chainwhip: 'atk', twinaxe: 'atk', masword: 'atk', maskythe: 'atk', mafist: 'atk', maqin: 'atk', mahalberd: 'atk', murrobe: 'hp' });
+Object.assign(MAIN, { longsword: 'atk', saber: 'atk', gauntlet: 'atk', murspear: 'atk', ironfan: 'atk', divbow: 'atk', hidden: 'atk', chainwhip: 'atk', twinaxe: 'atk', masword: 'atk', maskythe: 'atk', mafist: 'atk', maqin: 'atk', mahalberd: 'atk', icesword: 'atk', murrobe: 'hp' });
 const MAIN_MUL = { fist: 1.36, dreampillow: 1.10, dreamrobe: 1.05, runestaff: 1.12, runerobe: 1.05, gravorb: 1.12, gravrobe: 1.05, deagle: 1.18, magwand: 1.11, magcoat: 1.05, gsword: 1.2, armor: 1.2, xbow: 1.25, cloak: 1.1, katana: 1.16, dagger: 1.08, shuriken: 1.04, rapier: 1.07, light: 1.05, twinbow: 1.02, railbow: 1.3, hookbow: 1.06, magsword: 1.14, spear: 1.18, twinsaber: 1.05, chronodagger: 1.06, arifle: 1.18, flamec: 1.22, alch_flask: 1.06, ofudafan: 1.02, eumbell: 1.14, dollstaff: 1.1, needlerod: 1.08, altarbell: 1.04, honlantern: 1.12 };   // 대검·석궁은 공격력이, 갑옷·망토는 체력이 더 높아요
-Object.assign(MAIN_MUL, { longsword: 1.14, saber: 1.20, gauntlet: 1.06, murspear: 1.18, ironfan: 1.08, divbow: 1.12, hidden: 1.04, chainwhip: 1.12, twinaxe: 1.20, masword: 1.16, maskythe: 1.22, mafist: 1.08, maqin: 1.08, mahalberd: 1.20, murrobe: 1.10 });
+Object.assign(MAIN_MUL, { longsword: 1.14, saber: 1.20, gauntlet: 1.06, murspear: 1.18, ironfan: 1.08, divbow: 1.12, hidden: 1.04, chainwhip: 1.12, twinaxe: 1.20, masword: 1.16, maskythe: 1.22, mafist: 1.08, maqin: 1.08, mahalberd: 1.20, icesword: 1.16, murrobe: 1.10 });
 let CLS = 'mage', WKIND = 'sword';
 // 지금 캐릭터의 직업: 상자·상점에서 그 직업 장비가 나와요(검사는 도검, 대검사는 대검이 더 자주)
 function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls === 'bow' || cls === 'rogue' || cls === 'sum' || cls === 'eng' || cls === 'sha' || cls === 'gam' || cls === 'rune' || cls === 'dream' || cls === 'mag' || cls === 'grav' || cls === 'mu' || cls === 'murim'; CLS = CLS2 ? cls : 'mage';
@@ -11705,7 +11826,7 @@ function fistIcon(t) {
   if (t >= 4) { p.set(13, 3, '#ffffff'); p.set(2, 2, '#ffe9a8'); p.set(14, 12, '#ffd166'); }
   return p;
 }
-// 🥋 무림인 무기 14종 아이콘 — 무기마다 다른 실루엣, 등급(t)마다 다른 빛
+// 🥋 무림인 무기 15종 아이콘 — 무기마다 다른 실루엣, 등급(t)마다 다른 빛
 function murimWeaponIcon(w, t, u) {
   const p = new Px(16, 16);
   const B = ['#a8b0c4', '#c8d4e8', '#9fd8ff', '#d8c8ff', '#ffe08a', '#fff2b0'][t] || '#c8d4e8';
@@ -11725,6 +11846,14 @@ function murimWeaponIcon(w, t, u) {
   else if (w === 'maskythe') { for (let i = 0; i < 8; i++) { p.rect(3 + i, 10 - i, 2, 3, i % 2 ? B : A); p.set(3 + i, 12 - i, D); } p.rect(2, 12, 5, 2, H); p.set(13, 2, '#ffffff'); }
   else if (w === 'mafist') { p.rect(4, 7, 8, 5, B); for (let i = 0; i < 4; i++) p.rect(4 + i * 2, 4, 2, 4, i % 2 ? B : A); p.rect(3, 12, 10, 2, D); p.set(8, 8, A); }
   else if (w === 'maqin') { p.line(2, 12, 13, 12, H); p.line(2, 13, 13, 13, D); for (let i = 0; i < 4; i++) p.line(3 + i * 3, 12, 3 + i * 3, 7 - (i % 2) * 2, B); for (let a = 0; a < 6.283; a += 0.5) p.set(8 + Math.cos(a) * 3, 6 + Math.sin(a) * 3, A); }
+  else if (w === 'icesword') {   // ❄ 빙검 — 청백 날 + 얼음 가시 + 서리 파편
+    for (let i = 0; i < 10; i++) { p.set(4 + i, 11 - i, i % 3 ? '#eafaff' : '#bfeaff'); p.set(5 + i, 11 - i, i % 2 ? '#8fc8e8' : '#5a8fc0'); }
+    p.rect(2, 11, 6, 2, '#9fd8ff'); p.rect(2, 11, 6, 1, '#e8f8ff');
+    p.line(2, 15, 4, 13, '#3a5a7a'); p.line(3, 15, 5, 13, '#3a5a7a');
+    p.set(12, 3, '#ffffff'); p.set(13, 2, '#e8f8ff'); p.set(11, 4, '#bfeaff');
+    for (const [x, y] of [[9, 4], [11, 6], [7, 7], [13, 8], [3, 6]]) p.set(x, y, '#bfeaff');
+    p.set(15, 1, '#ffffff'); p.set(1, 9, '#9fd8ff');
+  }
   else if (w === 'mahalberd') { for (let i = 0; i < 10; i++) p.set(3 + i, 13 - i, H); for (let i = 0; i < 4; i++) { p.set(11 + i, 5 - i, B); p.set(12 + i, 5 - i, D); } for (let a = -0.9; a <= 0.5; a += 0.16) p.set(11 + Math.cos(a) * 3.4, 5 + Math.sin(a) * 3.4, A); p.set(14, 1, '#ffffff'); }
   else { for (let i = 0; i < 9; i++) { p.set(4 + i, 11 - i, B); p.set(5 + i, 11 - i, D); } p.rect(2, 11, 5, 2, A); }
   p.outline(OUT); return p;
@@ -13583,7 +13712,7 @@ const HALLS = W.HALLS;   // 성도 직업별 3차 전직 전당
 const JOB4_LVL = 90, JOB4_DEEP = 70;   // 4차 전직 공통 조건(레벨 90 · 지하 70층 클리어)
 // 🥋 화면 표기용 — 무림인은 '레벨' 대신 무공 수준(경지)만 보여요. 내부 s.lvl·s.murim.realm 은 그대로 둡니다.
 // (UI·모듈 어디서든 부를 수 있게 전역에 둬요)
-function mrRealmNameOf(sv) { try { if (!sv || sv.cls !== 'murim') return null; const m = sv.murim || {}; const r = Math.max(0, Math.min(4, m.realm | 0)); return (D.MURIM_REALM[r] || D.MURIM_REALM[0]).n; } catch (e) { return null; } }
+function mrRealmNameOf(sv) { try { if (!sv || sv.cls !== 'murim') return null; const m = sv.murim || {}; const r = Math.max(0, Math.min(5, m.realm | 0)); return D.mrRealmName(r, m.sect); } catch (e) { return null; } }
 function lvLabel(sv, pre) { const rn = mrRealmNameOf(sv); return rn || ((pre == null ? 'Lv ' : pre) + ((sv && sv.lvl) | 0)); }
 globalThis.__lvLabel = lvLabel; globalThis.__mrRealmNameOf = mrRealmNameOf;
 
@@ -19871,8 +20000,13 @@ function mrS() {
   if (!Number.isFinite(m.mpPct)) m.mpPct = 0;   // 😈 구음한옥수 — 최대 내력 영구 증가분(#14376)
   return m;
 }
-const mrRealm = () => Math.max(0, Math.min(4, mrS().realm | 0));
-const mrRD = () => D.MURIM_REALM[mrRealm()] || D.MURIM_REALM[0];
+const mrRealm = () => Math.max(0, Math.min(5, mrS().realm | 0));
+// 지금 경지를 세력에 맞춰 — 이름·한자·색·설명이 함께 나와요(천마 극마/탈마 · 혈마 혈인/혈존)
+const mrRD = () => D.mrRealmDef(mrRealm(), mrSectK());
+const mrRDFac = r => D.mrRealmDef(r, mrSectK());
+// ✹ 6단계(현경·탈마·혈존) 해금 패시브 — 무형기·마기 외화
+const MR_SIX_RANGE = 1.15, MR_SIX_COST = 0.9;
+const mrSixOn = () => isMurim() && mrRealm() >= 5;
 const mrW = () => mrS().w || 'longsword';
 const mrWDef = () => D.MURIM_WEAPONS[mrW()] || D.MURIM_WEAPONS.longsword;
 const mrSectK = () => mrS().sect || null;
@@ -19886,6 +20020,18 @@ const mrGangOn = () => isMurim() && mrRealm() >= 3 && !!mrS().gang;
 // 기·호신강기·강 오라 — 켜져 있는 동안 매초 내력이 줄어요(여러 개면 합산 · 무당파 등 내력 소모 감소 반영)
 // 氣 공격 강화(#13972) — 투사체 대신 평타·무공 '그 자체'가 강해져요
 const MR_KI_POW = 1.3, MR_KI_RANGE = 1.18, MR_KI_CRIT = 0.1;
+// 😈 세력별 기(氣) 체계 — 정파·사파·음마궁은 기(氣)·호신강기(護)·강(罡) 그대로,
+// 천마신교는 마기(魔)·호신마기(護)·마강(罡), 혈마당은 혈기(血)·호신혈기(護)·혈강(罡)으로 이름·색·오라가 바뀌어요(#14596)
+const MR_QI = {
+  jeong:  { fac: 'jeong',  ki: '氣', hos: '護', gang: '罡', kiN: '기',       hosN: '호신강기', gangN: '강',   col: '#9fd8ff', deep: '#2a5a80', ink: '#101a24', bright: '#e8f8ff', magi: 0 },
+  sa:     { fac: 'sa',     ki: '氣', hos: '護', gang: '罡', kiN: '기',       hosN: '호신강기', gangN: '강',   col: '#c8a060', deep: '#6a4a18', ink: '#211a10', bright: '#ffe9b0', magi: 0 },
+  eumma:  { fac: 'eumma',  ki: '氣', hos: '護', gang: '罡', kiN: '기',       hosN: '호신강기', gangN: '강',   col: '#8fa0ff', deep: '#2a3080', ink: '#101428', bright: '#e8ecff', magi: 0 },
+  cheonma:{ fac: 'cheonma',ki: '魔', hos: '護', gang: '罡', kiN: '마기',     hosN: '호신마기', gangN: '마강', col: '#c58aff', deep: '#4c1a7d', ink: '#12081c', bright: '#f0dcff', magi: 1 },
+  hyeol:  { fac: 'hyeol',  ki: '血', hos: '護', gang: '罡', kiN: '혈기',     hosN: '호신혈기', gangN: '혈강', col: '#ff4a5a', deep: '#6d0a1a', ink: '#1c080c', bright: '#ffd0d6', magi: 1 }
+};
+const mrQi = () => MR_QI[mrFacK() || 'jeong'] || MR_QI.jeong;
+const mrQiFor = k => MR_QI[k || 'jeong'] || MR_QI.jeong;
+const mrQiName = k => { const q = mrQi(); return k === 'ki' ? q.kiN : k === 'hos' ? q.hosN : k === 'gang' ? q.gangN : q.kiN; };
 const MR_AURA_MP_MIN = 5;
 const MR_AURA_DRAIN = { ki: [0.045, 3], hos: [0.028, 3], gang: [0.040, 5] };
 // 🥋 무공 초식 시전 내력 배율 — 오라 유지비는 무거워진 대신 초식 자체는 가볍게(#13806)
@@ -19893,7 +20039,7 @@ const MR_SK_COST = 0.72;
 function mrAuraRate(k) {
   const D2 = MR_AURA_DRAIN[k]; if (!D2) return 0;
   const MMP = Math.max(1, maxMP());
-  const cut = 1 - Math.min(0.6, mrCostCut() * 0.6);   // 문파·내공·숙련이 오를수록 유지비가 줄어요
+  const cut = (1 - Math.min(0.6, mrCostCut() * 0.6)) * (mrSixOn() ? MR_SIX_COST : 1) * mrPillAuraMul();   // 문파·내공·숙련(6단계·천마진단)이 오를수록 유지비가 줄어요
   return (MMP * D2[0] + D2[1]) * cut;
 }
 // 🐾 함께 다니는 펫의 무림인 전용 버프(없으면 null) — 화면과 전투가 같은 값을 써요
@@ -19950,7 +20096,7 @@ function mrCostMulFor(id) {
   if (!SK[id] || !SK[id].shape) return 1;
   const pre = mrComboPre(id);
   const hold = pre.ok ? 1 : (0.2 + 0.8 * mrHold());
-  return MR_SK_COST * (pre.ok ? (pre.third ? 0 : 0.5) : 1) * hold * mrPillCutMul();   // 😈 구음한옥수 — 30초 내력 소모 감소
+  return MR_SK_COST * (pre.ok ? (pre.third ? 0 : 0.5) : 1) * hold * mrPillCutMul() * (mrSixOn() ? MR_SIX_COST : 1);   // 😈 구음한옥수 — 30초 내력 소모 감소
 }
 function mrComboPost(id) {
   const i = mrComboIdx(id), p = G.p; if (i < 0 || !p) return;
@@ -20061,7 +20207,7 @@ function mrApplySet(quiet) {
 }
 // ---------- 경지 돌파 ----------
 function mrTrialNeed() {
-  const r = mrRealm(); return r >= 4 ? null : D.MURIM_TRIAL[r];
+  const r = mrRealm(); return r >= 5 ? null : D.murimTrialAt(r, mrSectK());
 }
 function mrTrialNow() {
   const m = mrS();
@@ -20076,12 +20222,13 @@ function mrBreak() {
   const m = mrS(), n = mrTrialNeed();
   if (!m.sect) return { ok: 0, why: '먼저 내공 심법과 무공을 골라야 경지가 열려요' };
   if (!m.picked) return { ok: 0, why: '먼저 심법에 맞는 <b>무공 셋</b>을 골라야 경지가 열려요' };
-  if (!n) return { ok: 0, why: '이미 화경이에요' };
+  if (!n) return { ok: 0, why: '이미 최고 경지(' + mrRD().n + ')예요' };
   if (!mrTrialReady()) return { ok: 0, why: '시련이 아직 모자라요' };
   const from = mrRealm(), to = n.to;
   m.realm = to;
   m.kills = 0; m.boss = 0; m.breath = 0;
-  m.ng = Math.max(m.ng, D.MURIM_REALM[to].yr);
+  const RD = mrRDFac(to);   // 세력별 이름 — 천마 극마/탈마 · 혈마 혈인/혈존
+  m.ng = Math.max(m.ng, RD.yr);
   m.ext.str += 2; m.ext.vit += 2; m.ext.agi += 1; m.ext.end += 2;
   m.tot = (m.tot || 0) + 1;
   const p = G.p;
@@ -20091,11 +20238,14 @@ function mrBreak() {
     if (!Number.isFinite(p.hp)) p.hp = 1; if (!Number.isFinite(p.mp)) p.mp = 0;
     for (let k = 0; k < 5; k++) G.rings.push({ x: p.x, y: p.y - 4, t: -k * 0.08, life: 0.8 + k * 0.15, rad: 24 + k * 18, col: k % 2 ? '#ffd166' : '#ffffff' });
     burst(p.x, p.y - 8, 10, '#ffd166', 30, 130, 0.9);
-    word(p.x, p.y - 56, `${D.MURIM_REALM[to].n} 돌파!`, D.MURIM_REALM[to].col);
+    word(p.x, p.y - 56, `${RD.n} 돌파!`, RD.col);
     G.shake = Math.max(G.shake, 8); G.hitStop = Math.max(G.hitStop || 0, 0.08);
+    // ⛩️ 돌파 컷인 — 화면 중앙에 수묵 번짐 + 대형 붓글씨(세력 색)
+    if (G.fx && G.fx.length < 520) for (let k = 0; k < 18; k++) { const a2 = k * 0.349 + to; G.fx.push({ star: k % 3 ? 0 : 1, x: p.x + Math.cos(a2) * 10, y: p.y - 10 + Math.sin(a2) * 8, z: 8, vx: Math.cos(a2) * 46, vy: Math.sin(a2) * 30, vz: 30 + (k % 4) * 14, col: k % 2 ? RD.col : '#ffffff', t: 0, life: 0.8, sz: 1.8 }); }
   }
-  if (mxCutIn) mxCutIn(to >= 4 ? '極' : '境', D.MURIM_REALM[to].col, 1.2);
-  sfx('level'); emit('toast', { msg: `⛩️ 무공 수준 <b>${D.MURIM_REALM[to].n}</b> 돌파! ${D.MURIM_REALM[to].d}`, ms: 3400 });
+  // ⛩️ 돌파 붓글씨 컷인 — 경지 한자(化·極·血·玄·脫·尊)를 화면 중앙에 크게
+  if (mxCutIn) mxCutIn(RD.hanja || '境', RD.col, 1.7, { big: 1, name: RD.n, base: RD.base, fac: RD.fac });
+  sfx('level'); emit('toast', { msg: `⛩️ 무공 수준 <b>${RD.n}</b> 돌파! ${RD.d}`, ms: 3400 });
   if (typeof emit === 'function') emit('murimBreak', { realm: to, from });
   mrApplySet(1); mrLevelup(); mrLevelup();
   emit('save');
@@ -20104,7 +20254,7 @@ function mrBreak() {
 // ---------- 외공·숙련·내공 성장 ----------
 function mrGainNg(v, why) {
   const m = mrS(), k = mrPerk();
-  const add = v * (1 + (k.ng || 0)) * (1 + (petFx().mrNg || 0));   // 🐾 펫의 무림 버프(내공 수련)
+  const add = v * (1 + (k.ng || 0)) * (1 + (petFx().mrNg || 0)) * mrRxMul();   // 🐾 펫 버프 + 🧪 약력 공명 +25%
   if (!Number.isFinite(add)) return 0;   // NaN 방어 — 내공은 절대 깨지지 않게
   m.ng = Math.round(((Number.isFinite(m.ng) ? m.ng : 0) + add) * 1000) / 1000;
   if (G.p && !G.p.dead) { if (!Number.isFinite(G.p.mp)) G.p.mp = 0; G.p.mp = Math.min(maxMP(), G.p.mp + add * 6); if (why) txt(G.p.x + 8, G.p.y - 26, '+' + (Math.round(add * 100) / 100) + '년', '#7fe0d0'); }
@@ -20148,14 +20298,61 @@ function murimKill(m) {
   }
   if (m2.sect && mrTrialReady() && (G.lowT || 0) <= 0) { G.lowT = 6; emit('toast', { msg: `⛩️ 경지 돌파 시련을 모두 채웠어요 — 무림인 창에서 <b>돌파</b>해요`, ms: 3200 }); }
 }
+// ☯ 藥氣共鳴 — 자기 세력에 맞는 영약이면 스택이 크게 차고 붓글씨 토스트가 떠요
+function mrPillResonance(k, P) {
+  if (!isMurim() || !G.p) return 0;
+  if (!mrPillResK(k)) return 0;
+  const fac = mrFacK(), p = G.p, Q = mrQi();
+  let what = '';
+  if (fac === 'jeong') { mrJgAdd(2); what = '정기 +2'; }
+  else if (fac === 'sa') { p.mp = Math.min(maxMP(), p.mp + maxMP() * 0.08); what = '약탈 기세 · 내력 +8%'; }
+  else if (fac === 'eumma') {
+    let c = 0;
+    for (const mo of mrMons()) { if (Math.hypot(mo.x - p.x, mo.y - p.y) > 220) continue; mrChillAt(mo); mrChillAt(mo); c++; }
+    what = c ? `구음 한기 2중첩 · ${c}마리` : '구음 한기 응축';
+  } else if (fac === 'cheonma') {
+    let c = 0;
+    for (const mo of mrMons()) { if (Math.hypot(mo.x - p.x, mo.y - p.y) > 220) continue; for (let i = 0; i < 3; i++) mrNailAt(mo); c++; }
+    what = c ? `마압 3중첩 · ${c}마리` : '마압 응축';
+  } else if (fac === 'hyeol') { p.mrBlood = Math.min(1, (Number.isFinite(p.mrBlood) ? p.mrBlood : 0) + 0.35); what = '혈기 +35%'; }
+  // 붓글씨 강조 — 머리 위 藥氣共鳴 + 세력 색 컷인 + 링
+  word(p.x, p.y - 80, '藥氣共鳴', Q.col, 13);
+  try { mxCutIn('藥', Q.col, 0.8); } catch (e) {}
+  for (let i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y - 6, t: -i * 0.05, life: 0.42 + i * 0.12, rad: 24 + i * 16, col: i === 1 ? '#ffffff' : Q.col });
+  burst(p.x, p.y - 8, 12, Q.col, 22, 110, 0.6);
+  if (G.fx && G.fx.length < 520) for (let i = 0; i < 8; i++) { const a2 = i * 0.785 + 0.3; G.fx.push({ star: i % 2, x: p.x + Math.cos(a2) * 9, y: p.y - 10 + Math.sin(a2) * 7, z: 8, vx: Math.cos(a2) * 34, vy: Math.sin(a2) * 22, vz: 26, col: i % 2 ? Q.col : '#ffffff', t: 0, life: 0.6, sz: 1.8 }); }
+  sfx('charge');
+  emit('toast', { msg: `<b style="color:${Q.col}">藥氣共鳴</b> · ${what}`, ms: 2800 });
+  return 1;
+}
+// 🧪 藥力共鳴 — 영약 3회 복용마다 60초 단전 수련·내공 획득 +25%
+function mrRxCount(P) {
+  const m = mrS(), p = G.p;
+  m.rx = (m.rx | 0) + 1;
+  if (m.rx < 3) {
+    if (p && !p.dead) word(p.x, p.y - 92, `약력 ${m.rx}/3`, '#cfe0ff', 11);
+    return m.rx;
+  }
+  m.rx = 0;
+  if (p) {
+    p.mrRxT = 60;
+    word(p.x, p.y - 96, '藥力共鳴!', '#fff2b0', 13);
+    for (let i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y - 4, t: -i * 0.06, life: 0.6 + i * 0.14, rad: 20 + i * 18, col: i % 2 ? '#fff2b0' : '#7fe0d0' });
+    burst(p.x, p.y - 8, 14, '#fff2b0', 24, 120, 0.7);
+    sfx('level');
+    emit('toast', { msg: `🧪 <b style="color:#fff2b0">藥力共鳴</b> · 60초간 단전 수련·내공 획득 <b>+25%</b>`, ms: 3200 });
+  }
+  return 3;
+}
 // 영약·내단 복용
 function mrPill(k) {
   const P = D.MURIM_PILL[k], m = mrS(); if (!P) return { ok: 0 };
   const shop = mrIsShopPill(k);   // 상점 영약: 산 뒤 바로 복용(소지 x) — 대환단·천년하수오 / 마교 3종
   if (shop) {
-    // 😈 진열되지 않은 영약은 살 수 없어요 — 마교는 마교 영약만, 정파·사파는 기존 영약만(#14376)
+    // 🏷 진열되지 않은 영약은 살 수 없어요 — 세력마다 진열이 달라요(#14640 · #14663)
     if (mrShopPillKeys().indexOf(k) < 0) {
-      return { ok: 0, why: P.demon ? '😈 마교 문파(천마신교·혈마당·음마궁)만 사는 영약이에요' : '😈 마교 문파는 대환단·천년하수오 대신 마교 영약을 써요' };
+      const fac = mrFacK(), nm = ({ jeong: '정파', sa: '사파', eumma: '음마궁', cheonma: '천마신교', hyeol: '혈마당' })[fac] || '이 문파';
+      return { ok: 0, why: `🏷 ${nm} 상점에는 진열되지 않은 영약이에요 (지금 진열: ${mrShopPillKeys().map(x => D.MURIM_PILL[x].n).join('·')})` };
     }
     if ((G.save.gold || 0) < P.price) return { ok: 0, why: `🪙 골드가 ${(P.price - G.save.gold).toLocaleString()} 모자라요` };
     G.save.gold -= P.price;
@@ -20187,6 +20384,10 @@ function mrPill(k) {
     if (P.costBuf) { p.mrPillCut = P.costBuf; p.mrPillCutT = 30; }
     if (P.chill) p.mrPillChillT = 60;
     if (P.blood && sectK === 'hyulma') { p.mrBlood = Math.min(1, (Number.isFinite(p.mrBlood) ? p.mrBlood : 0) + P.blood); word(p.x, p.y - 76, `혈기 +${Math.round(P.blood * 100)}%`, '#ff5a6a'); }
+    // 🩸 만혈단 — 30초간 혈기 반사·흡혈 +25% · 치명타 +8%
+    if (P.refBuf) { p.mrRefT = 30; p.mrRefP = P.refBuf; p.mrCritBuf = P.critBuf || 0; }
+    // 😈 천마진단 — 30초간 마기 유지비 −20% · 무공 사거리 +12%
+    if (P.magiBuf) { p.mrMagiT = 30; p.mrMagiP = P.magiBuf; p.mrMagiR = P.rangeBuf || 0; }
     if (P.nail && sectK === 'cheonma') {   // 천마신교 — 주변 적의 천마 낙인 3중첩 충전
       let hit = 0;
       for (const mo of mrMons()) { if (Math.hypot(mo.x - p.x, mo.y - p.y) > 220) continue; for (let i = 0; i < (P.nail | 0); i++) mrNailAt(mo); hit++; }
@@ -20207,11 +20408,17 @@ function mrPill(k) {
   if (P.dmgBuf) fx.push(`30초 무공 피해 +${Math.round(P.dmgBuf * 100)}%`);
   if (P.costBuf) fx.push(`30초 내력 소모 −${Math.round(P.costBuf * 100)}%`);
   if (P.blood && sectK === 'hyulma') fx.push(`혈기 +${Math.round(P.blood * 100)}%`);
+  if (P.refBuf) fx.push(`30초 반사·흡혈 +${Math.round(P.refBuf * 100)}% · 치명타 +${Math.round((P.critBuf || 0) * 100)}%`);
+  if (P.magiBuf) fx.push(`30초 마기 유지비 −${Math.round(P.magiBuf * 100)}% · 사거리 +${Math.round((P.rangeBuf || 0) * 100)}%`);
   if (P.chill && sectK === 'eummagung') fx.push('한기 2배');
   if (P.nail && sectK === 'cheonma') fx.push(`마압 ${P.nail}중첩`);
   sfx('heal');
   emit('toast', { msg: `${P.demon ? '😈' : ''}💊 <b>${P.n}</b> 복용 · 내공 +${P.ng}년${fx.length ? ' · ' + fx.join(' · ') : ''}`, ms: 3000 });
-  emit('save'); return { ok: 1, ng: P.ng, demon: P.demon ? 1 : 0 };
+  // ☯ 세력 상성 — 제 세력에 맞는 영약이면 藥氣共鳴(#14640 3안)
+  const reson = mrPillResonance(k, P);
+  // 🧪 약력 공명 — 영약 3회마다 60초 수련·내공 +25%(#14640 4안)
+  const rx = mrRxCount(P);
+  emit('save'); return { ok: 1, ng: P.ng, demon: P.demon ? 1 : 0, reson, rx };
 }
 // ---------- 단전 호흡 수련(타이밍) ----------
 function mrTrainStart() {
@@ -20240,7 +20447,7 @@ function mrTrainTap() {
   if (q) {
     if (m.sect && m.picked) m.breath = (m.breath | 0) + q;   // 수련 성공 = 시련 카운트
     // 😈 천마 금단 수련: 성공하면 내공 +1.35배 · 掠 사파는 명상 효율 −15%
-    const ngMul = (FAC === 'cheonma' ? 1.35 : 1) * (FAC === 'sa' ? 0.85 : 1);
+    const ngMul = (FAC === 'cheonma' ? 1.35 : 1) * (FAC === 'sa' ? 0.85 : 1) * mrRxMul();   // 🧪 약력 공명
     mrGainNg(q * 0.05 * (1 + mrRealm() * 0.2) * ngMul);
     m.dan = (m.dan | 0) + q;
     if (G.p) { G.p.mp = Math.min(maxMP(), G.p.mp + maxMP() * 0.04 * q); G.p.hp = Math.min(maxHP(), G.p.hp + maxHP() * 0.02 * q); }
@@ -20270,9 +20477,10 @@ function mrToggle(which) {
   // 오라는 내력이 어느 정도 있어야 켤 수 있어요(0에 가까우면 켜자마자 풀리니 막아둡니다)
   if ((which === 'ki' || which === 'hos' || which === 'gang') && !m[which] && (!G.p || G.p.mp < MR_AURA_MP_MIN))
     return { ok: 0, why: `🌀 내력이 ${MR_AURA_MP_MIN} 이상일 때 켤 수 있어요(지금 ${Math.floor((G.p && G.p.mp) || 0)})` };
-  if (which === 'ki') { if (mrRealm() < 1) return { ok: 0, why: '이류(10년)부터 기를 쓸 수 있어요' }; m.ki = m.ki ? 0 : 1; if (m.ki) { word(G.p.x, G.p.y - 40, mrWDef().ki + ' ON', mrWDef().col); sfx('ui'); } return { ok: 1, on: m.ki }; }
-  if (which === 'hos') { if (mrRealm() < 2) return { ok: 0, why: '일류(30년)부터 호신강기를 쓸 수 있어요' }; m.hos = m.hos ? 0 : 1; if (m.hos) { word(G.p.x, G.p.y - 40, '호신강기 ON', '#ffd166'); sfx('shield'); } return { ok: 1, on: m.hos }; }
-  if (which === 'gang') { if (mrRealm() < 3) return { ok: 0, why: '절정(60년)부터 강을 쓸 수 있어요' }; m.gang = m.gang ? 0 : 1; if (m.gang) { word(G.p.x, G.p.y - 40, mrWDef().gang + ' ON', '#ff8a5a'); sfx('clang'); } return { ok: 1, on: m.gang }; }
+  const Q = mrQi();
+  if (which === 'ki') { if (mrRealm() < 1) return { ok: 0, why: `이류(10년)부터 ${Q.kiN}을 쓸 수 있어요` }; m.ki = m.ki ? 0 : 1; if (m.ki) { word(G.p.x, G.p.y - 40, Q.magi ? Q.kiN + ' ON' : mrWDef().ki + ' ON', Q.magi ? Q.col : mrWDef().col); sfx(Q.magi ? 'clang' : 'ui'); } return { ok: 1, on: m.ki }; }
+  if (which === 'hos') { if (mrRealm() < 2) return { ok: 0, why: `일류(30년)부터 ${Q.hosN}을 쓸 수 있어요` }; m.hos = m.hos ? 0 : 1; if (m.hos) { word(G.p.x, G.p.y - 40, Q.hosN + ' ON', Q.col); sfx('shield'); } return { ok: 1, on: m.hos }; }
+  if (which === 'gang') { if (mrRealm() < 3) return { ok: 0, why: `절정(60년)부터 ${Q.gangN}을 쓸 수 있어요` }; m.gang = m.gang ? 0 : 1; if (m.gang) { word(G.p.x, G.p.y - 40, (Q.magi ? Q.gangN : mrWDef().gang) + ' ON', Q.magi ? Q.col : '#ff8a5a'); sfx('clang'); } return { ok: 1, on: m.gang }; }
   return { ok: 0 };
 }
 // 호신강기 — 피격 시 HP 대신 내력이 먼저 닳고, 근접한 적을 되받아쳐요
@@ -20284,14 +20492,17 @@ function mrGuard(dmg, from) {
   if (take <= 0.5) return 0;
   p.mp -= take;
   const left = Math.max(0, dmg - take);
-  const S = mrSect() || {};
-  const ref = (0.22 + (S.reflect || 0) + (mrPerk().reflect || 0)) * (take / Math.max(1, dmg));
-  if (from && from.hp != null && !from.dead) hurt(from, Math.max(1, Math.round(take * ref)), { el: '무림', src: 'murhos', react: 1, kx: from.x - p.x, ky: from.y - p.y, kb: 60, col: '#ffd166', pierce: 1 });
+  const S = mrSect() || {}, Q = mrQi();
+  const ref = (0.22 + (S.reflect || 0) + (mrPerk().reflect || 0)) * (take / Math.max(1, dmg)) * mrRefBufMul();
+  const hcol = Q.magi ? Q.col : '#ffd166';
+  if (from && from.hp != null && !from.dead) hurt(from, Math.max(1, Math.round(take * ref)), { el: '무림', src: 'murhos', react: 1, kx: from.x - p.x, ky: from.y - p.y, kb: 60, col: hcol, pierce: 1 });
   p.inv = Math.max(p.inv, 0.28);
-  G.rings.push({ x: p.x, y: p.y - 4, t: 0, life: 0.28, rad: 30, col: '#ffd166' });
-  burst(p.x, p.y - 8, 6, '#ffd166', 10, 70, 0.3);
-  txt(p.x, p.y - 26, '강기 −' + Math.round(take), '#ffd166');
+  G.rings.push({ x: p.x, y: p.y - 4, t: 0, life: 0.28, rad: 30, col: hcol });
+  burst(p.x, p.y - 8, 6, hcol, 10, 70, 0.3);
+  txt(p.x, p.y - 26, (Q.magi ? Q.hosN : '강기') + ' −' + Math.round(take), hcol);
   sfx('block');
+  // 😈 호신마기 · 호신혈기 — 근접이든 원거리든 사거리 안의 적을 파동으로 되받아쳐요(아이디어 B)
+  if (Q.magi) { try { mrHosWave(p, take, Q.fac); } catch (e) {} }
   if (left <= 0) return 1;
   // 남은 피해는 그대로 받아요
   G.p.hp -= Math.round(left); p.inv = 0.6;
@@ -20309,6 +20520,10 @@ function murimTick(dt) {
   if (p.mrPillPowT > 0) { p.mrPillPowT -= dt; if (p.mrPillPowT <= 0) { p.mrPillPowT = 0; p.mrPillPow = 0; } }
   if (p.mrPillCutT > 0) { p.mrPillCutT -= dt; if (p.mrPillCutT <= 0) { p.mrPillCutT = 0; p.mrPillCut = 0; } }
   if (p.mrPillChillT > 0) { p.mrPillChillT -= dt; if (p.mrPillChillT < 0) p.mrPillChillT = 0; }
+  // 🩸 만혈단(반사·흡혈·치명타) · 😈 천마진단(마기 유지비·사거리) · 🧪 약력 공명(수련·내공) 타이머
+  if (p.mrRefT > 0) { p.mrRefT -= dt; if (p.mrRefT <= 0) { p.mrRefT = 0; p.mrRefP = 0; p.mrCritBuf = 0; } }
+  if (p.mrMagiT > 0) { p.mrMagiT -= dt; if (p.mrMagiT <= 0) { p.mrMagiT = 0; p.mrMagiP = 0; p.mrMagiR = 0; } }
+  if (p.mrRxT > 0) p.mrRxT = Math.max(0, p.mrRxT - dt);
   // 기·호신강기·강 지속 소모 — 켜져 있는 동안 매초 내력이 줄고, 0이 되면 자동으로 풀려요
   const auraD = mrAuraDrain();
   if (auraD > 0) {
@@ -20391,8 +20606,18 @@ const mrFacK = () => { const S = mrSect(); return S ? (S.fac || 'jeong') : null;
 const mrFac = () => { const k = mrFacK(); return k ? ((D.MURIM_FAC || {})[k] || null) : null; };
 // 😈 마교 전용 영약(#14376) — 마교 세력(천마신교·혈마당·음마궁)만 대환단·천년하수오 대신 마교 영약 3종을 봐요
 const mrDemonShop = () => !!(isMurim() && D.MURIM_DEMON_FAC && D.MURIM_DEMON_FAC[mrFacK()]);
-const mrShopPillKeys = () => (mrDemonShop() ? D.MURIM_DEMON_PILL_KEYS : D.MURIM_BASE_PILL_KEYS).slice();
-const mrIsShopPill = k => (D.MURIM_BASE_PILL_KEYS.indexOf(k) >= 0) || (D.MURIM_DEMON_PILL_KEYS.indexOf(k) >= 0);
+const mrShopPillKeys = () => ((D.MURIM_SHOP_BY_FAC || {})[mrFacK()] || D.MURIM_BASE_PILL_KEYS).slice();
+const mrShopPillsAll = () => (D.MURIM_SHOP_KEYS || []).slice();
+const mrIsShopPill = k => mrShopPillsAll().indexOf(k) >= 0;
+const mrPillResK = k => ((D.MURIM_PILL_RESON || {})[mrFacK()] || []).indexOf(k) >= 0;
+// 🧪 복용 버프 배율 — 반사·흡혈 +25% / 치명타 +8% / 마기 유지비 −20% / 무공 사거리 +12%
+const mrRefBufMul = () => (isMurim() && G.p && G.p.mrRefT > 0) ? (1 + (G.p.mrRefP || 0.25)) : 1;
+const mrPillCritPlus = () => (isMurim() && G.p && G.p.mrRefT > 0) ? (0.08) : 0;
+const mrPillAuraMul = () => (isMurim() && G.p && G.p.mrMagiT > 0) ? (1 - (G.p.mrMagiP || 0.2)) : 1;
+const mrPillRangeMul = () => (isMurim() && G.p && G.p.mrMagiT > 0) ? (1 + (G.p.mrMagiR || 0.12)) : 1;
+// 藥力共鳴 — 영약 3회마다 60초, 단전 수련·내공 획득 +25%
+const mrRxOn = () => !!(isMurim() && G.p && G.p.mrRxT > 0);
+const mrRxMul = () => mrRxOn() ? 1.25 : 1;
 // 복용 버프 남은 시간 · 배율(전투·시전이 같은 값을 써요)
 const mrPillDmgMul = () => (isMurim() && G.p && G.p.mrPillPowT > 0 && G.p.mrPillPow > 0) ? (1 + G.p.mrPillPow) : 1;
 const mrPillCutMul = () => (isMurim() && G.p && G.p.mrPillCutT > 0 && G.p.mrPillCut > 0) ? (1 - Math.min(0.6, G.p.mrPillCut)) : 1;
@@ -20459,7 +20684,7 @@ function mrBloodSacrifice(p) {   // 무공 한 번에 최대 체력 3% → 혈�
 }
 function mrBloodDrain(m, dmg, p) {   // 적중 시 피해량의 8~12% 흡혈
   p = p || G.p; if (!p || p.dead || !(dmg > 0)) return 0;
-  const b = mrBloodN(), rate = 0.08 + 0.04 * b + (b >= 0.99 ? 0.04 : 0);
+  const b = mrBloodN(), rate = (0.08 + 0.04 * b + (b >= 0.99 ? 0.04 : 0)) * mrRefBufMul();   // 🩸 만혈단 — 흡혈 +25%
   const h = Math.max(0, Math.min(maxHP() - p.hp, dmg * rate));
   if (!(h > 0.5)) return 0;
   p.hp = Math.min(maxHP(), p.hp + h);
@@ -20486,6 +20711,49 @@ function mrNailBurst(m, dmg, o) {   // 3초식·비기 적중 → 낙인 일제 
   burst(m.x, m.y - 6, 8 + n * 2, '#c58aff', 24, 120, 0.6); G.shake = Math.max(G.shake, 3); sfx('boom');
   hurt(m, ex, Object.assign({}, o, { pierce: 1, el: '무림', src: 'mrnail', col: '#c58aff' }));
   return ex;
+}
+// 魔 마기(魔氣) — 적의 방어를 10% 깎아 둬요(마기 켜짐). 깎인 적은 3.2초 동안 더 아파해요
+function mrDefCut(m) { if (!m || m.dead) return 0; m.mrDefCutT = Math.max(m.mrDefCutT || 0, 3.2); return m.mrDefCutT; }
+// 血 혈기(血氣) — 베인 자리에서 피가 계속 새요(출혈) + 튀는 핏방울
+function mrBleedAt(m, o) {
+  if (!m || m.dead) return 0;
+  m.bleed = Math.max(m.bleed || 0, 2.5);
+  if (G.fx && G.fx.length < 520) for (let i = 0; i < 3; i++) G.fx.push({ x: m.x + (rnd() - 0.5) * 9, y: m.y - 9 + (rnd() - 0.5) * 8, z: 6, vx: (rnd() - 0.5) * 44, vy: -22 - rnd() * 24, vz: 22, col: i % 2 ? '#ff4a5a' : '#ffc0c8', t: 0, life: 0.45, sz: 1.6 });
+  return m.bleed;
+}
+// 罡 마강 — 세 타마다 마압 3중첩을 얹고 그 자리에서 simultane 기폭해요
+function mrGangBurst(m, dmgR, o) {
+  if (!m || m.dead) return 0;
+  for (let i = 0; i < 3; i++) mrNailAt(m);
+  word(m.x, m.y - 40, '마강 · 마압 폭발!', '#d29bff');
+  try { if (window.__mifx && window.__mifx.pulse) window.__mifx.pulse({ x: m.x, y: m.y - 8, col: '#c58aff', deep: '#4c1a7d', bright: '#f0dcff', ink: '#12081c', rad: 52, kind: 'gang', life: 0.5 }); } catch (e) {}
+  return mrNailBurst(m, Math.max(1, Math.round((dmgR || 1) * 0.55)), o);
+}
+// 護 호신마기 · 호신혈기 — 맞은 순간 사거리 안의 모든 적(원거리 몹도)에게 파동을 되돌려 꽂아요
+function mrHosWave(p, take, fac) {
+  if (!p) return 0;
+  const Q = mrQiFor(fac), cheon = fac === 'cheonma';
+  const rad = 168 + 12 * mrRealm();
+  let hit = 0;
+  for (const mo of mrMons()) {
+    const dx = mo.x - p.x, dy = mo.y - p.y, d = Math.hypot(dx, dy);
+    if (d > rad) continue;
+    const dmg = Math.max(1, Math.round((take || 1) * (0.26 + 0.05 * mrRealm())));
+    hurt(mo, dmg, { el: '무림', src: cheon ? 'mrhosma' : 'mrhoshyeol', react: 1, kx: dx, ky: dy, kb: cheon ? 92 : 64, col: Q.col, pierce: 1 });
+    if (cheon) { mrNailAt(mo); mrNailAt(mo); if (rnd() < 0.5) txt(mo.x + 6, mo.y - 22, '魔印', Q.col); }
+    else { mrBleedAt(mo); if (rnd() < 0.5) txt(mo.x + 6, mo.y - 22, '出血', Q.col); }
+    hit++;
+  }
+  if (!cheon && hit) {   // 血 호신혈기 — 되받아친 피해만큼 흡혈
+    const h = Math.min(Math.max(0, maxHP() - p.hp), (take || 0) * 0.16 * mrRefBufMul());
+    if (h > 0.5) { p.hp = Math.min(maxHP(), p.hp + h); txt(p.x + 6, p.y - 30, '+' + Math.round(h), '#ff8a96'); }
+  }
+  try { if (window.__mifx && window.__mifx.pulse) window.__mifx.pulse({ x: p.x, y: p.y - 8, col: Q.col, deep: Q.deep, bright: Q.bright, ink: Q.ink, rad, kind: cheon ? 'magi' : 'blood', life: 0.72 }); } catch (e) {}
+  G.rings.push({ x: p.x, y: p.y - 4, t: 0, life: 0.42, rad, col: Q.col });
+  G.rings.push({ x: p.x, y: p.y - 4, t: 0.06, life: 0.34, rad: rad * 0.62, col: Q.bright });
+  burst(p.x, p.y - 8, 12, Q.col, 20, 120, 0.5);
+  G.shake = Math.max(G.shake, 3); sfx('clang');
+  return hit;
 }
 const mrNailTot = () => { if (!isMurim() || mrFacK() !== 'cheonma') return 0; let n = 0; for (const m of G.mons) if (!m.dead && !m.pv && m.mrNail > 0) n += m.mrNail; return n; };
 // ---------- 마교·음마궁: 구음 한빙 & 쇄혼 음파 ----------
@@ -20535,7 +20803,7 @@ function mrSaWeakCount() {
 // ---------- 무림인 시전 — 셋(3초식)·비기, 무기마다 다른 모양(수묵 4단계 연출은 MIFX가 그려요) ----------
 function mrMons() { return G.mons.filter(m => !m.dead && !m.pv); }
 function mxFx(o) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cast(o); } catch (e) {} }
-function mxCutIn(g, col, dur) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cut(g, col, dur); } catch (e) {} }
+function mxCutIn(g, col, dur, o) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cut(g, col, dur, o); } catch (e) {} }
 function mrHurt(m, dmg, o) {
   if (G.runGhost) return;   // 남의 화면 재생(파티·마을·투기장): 연출만, 피해는 없음
   o = Object.assign({}, o || {});
@@ -20543,6 +20811,11 @@ function mrHurt(m, dmg, o) {
   const p = G.p, F = mrFacK();
   if (S.lowHp && p && p.hp < maxHP() * 0.3) dmg = Math.round(dmg * (1 + S.lowHp));
   if (S.vsPoison && (m.poison || 0) > 0) dmg = Math.round(dmg * (1 + S.vsPoison));
+  // 😈 마기(魔) — 방어가 깎인 적(방어 −10%)에게는 그만큼 더 박혀요
+  if ((m.mrDefCutT || 0) > 0) dmg = Math.round(dmg * 1.1);
+  if (p) { const cp = mrPillCritPlus(); if (cp) o.critPlus = (o.critPlus || 0) + cp; }   // 🩸 만혈단 — 치명타 +8%
+  // 🩸 혈강(罡) — 혈기가 50% 이상이면 치명타 +18% · 피해 +18%
+  if (F === 'hyeol' && mrGangOn() && mrBloodN() >= 0.5) { dmg = Math.round(dmg * 1.18); o.critPlus = (o.critPlus || 0) + 0.18; }
   // ☯ 세력 전투 보정 — 맞기 전에 계산해요
   dmg = mrFacDamage(m, dmg, o);
   const pillDmg = mrPillDmgMul();
@@ -20558,6 +20831,8 @@ function mrHurt(m, dmg, o) {
       if (m.dead) { mrSaSteal(p, m); mrNailClear(m); return; }
     }
   }
+  // 🔎 QA 계측 — 이번 무림인 타격의 세력 보정값(치명타 가산·방어 감소·세력)을 남겨요
+  try { window.__mrLastHit = { fac: F, critPlus: o.critPlus || 0, defCut: (m.mrDefCutT || 0) > 0, dmg: Math.round(dmg), nail: m.mrNail | 0, bleed: m.bleed || 0 }; } catch (e) {}
   hurt(m, Math.max(1, Math.round(dmg)), Object.assign({ el: '무림', war: 1, melee: 1, col: o.col || '#dfe9ff' }, o));
   // 氣 — 맞은 자리에서 문파 검기가 강하게 파열해요(#13972)
   if (mrKiOn() && !o.dot && !o.kiB && G.ents.length < 110) {
@@ -20575,12 +20850,18 @@ function mrHurt(m, dmg, o) {
   if (S.burn && rnd() < S.burn) { G.fx.push({ star: 1, x: m.x, y: m.y - 10, z: 8, vx: (rnd() - 0.5) * 30, vy: -20, vz: 30, col: '#ff9ac8', t: 0, life: 0.5, sz: 1.4 }); }
   if (S.slow || mrSectK() === 'eummagung') m.slow = Math.max(m.slow || 0, 0.8);
   // ☯ 세력 적중 효과
-  if (F === 'hyeol') mrBloodDrain(m, dmgR, p);
+  if (F === 'hyeol') {
+    if (mrKiOn()) mrBleedAt(m);   // 血 혈기 — 적 출혈(지속 피해)
+    mrBloodDrain(m, dmgR, p);     // 피해의 8~12% 흡혈(혈기가 차면 더 많이)
+  }
   if (F === 'cheonma') {
+    if (mrKiOn()) { mrDefCut(m); mrNailAt(m); }   // 魔 마기 — 방어 −10% · 마압 +1 추가
     const n = mrNailAt(m);
     if (rnd() < 0.3) txt(m.x + 8, m.y - 24, '魔印' + n, '#c58aff');
     const tier3 = (s.realm | 0) >= 2 || s.fin;   // 3초식·비기 적중 → 낙인 일제 기폭
     if (tier3) mrNailBurst(m, dmgR, o);
+    // 罡 마강 — 세 타마다 마압 3중첩을 얹어 그 자리에서 기폭해요
+    if (mrGangOn() && p) { p.mrGangN = (p.mrGangN || 0) + 1; if (p.mrGangN >= 3) { p.mrGangN = 0; mrGangBurst(m, dmgR, o); } }
   }
   if (F === 'eumma') mrChillAt(m);
   const k = mrPerk();
@@ -20687,7 +20968,7 @@ function murimDoCast(id, e, rec) {
   const LL = Math.hypot(ax, ay) || 1; ax /= LL; ay /= LL;
   if (Math.abs(ax) > 0.04) p.face = ax > 0 ? 1 : -1;
   let dmg = e.d(s.dmg[e.l]) * (1 + 1.5 * hold) * (pre.third ? 2.5 : 1) * (1 + jgBurst);
-  const reach = (s.reach[e.l] || 60) * (1 + 0.9 * hold) * (gang ? 2 : 1) * overR * (1 + (S.range || 0)) * (1 + mrMastery() * 0.0012) * kiR;
+  const reach = (s.reach[e.l] || 60) * (1 + 0.9 * hold) * (gang ? 2 : 1) * overR * (1 + (S.range || 0)) * (1 + mrMastery() * 0.0012) * kiR * (mrSixOn() ? MR_SIX_RANGE : 1) * mrPillRangeMul();
   const half = (s.half || 1.3) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1);
   const dmgR = Math.round(dmg);
   const col = W.col || '#dfe9ff';
@@ -20862,11 +21143,12 @@ const MR_BASIC = {
   divbow:    { k: 'arrow',  nm: '화살',        cd: 1.02, reach: 1.00, half: 0.50, dmg: 1.00 },
   hidden:    { k: 'dart',   nm: '비도 연사',   cd: 0.84, reach: 0.86, half: 0.70, dmg: 0.46, shots: 3 },
   chainwhip: { k: 'whip',   nm: '편격 호선',   cd: 1.05, reach: 1.32, half: 0.90, dmg: 1.04 },
-  maqin:     { k: 'zither', nm: '현음 파동',   cd: 1.10, reach: 1.00, half: 1.00, dmg: 1.00 }
+  maqin:     { k: 'zither', nm: '현음 파동',   cd: 1.10, reach: 1.00, half: 1.00, dmg: 1.00 },
+  icesword:  { k: 'ice',    nm: '서리베기',     cd: 1.04, reach: 1.08, half: 1.30, dmg: 1.04 }
 };
 const mrBasicP = () => MR_BASIC[mrW()] || MR_BASIC.longsword;
 // 🥊 무기군별 평타 실루엣(#14012) — 권갑·대도·창봉·철선·연편·검이 같은 반달 호선을 쓰지 않아요
-const MR_BKIND = { slash: 'slash', wide: 'blade', fist: 'fist', thrust: 'thrust', fan: 'fan', whip: 'whip' };
+const MR_BKIND = { slash: 'slash', wide: 'blade', fist: 'fist', thrust: 'thrust', fan: 'fan', whip: 'whip', ice: 'ice' };
 function mrBasicKind(kind) { return MR_BKIND[kind] || 'slash'; }
 function mrBasicShape(mk, kind) {
   if (kind === 'arrow' || kind === 'dart') return 'throw';
@@ -20911,6 +21193,22 @@ function mrBasicSlash(p, ax, ay, ang, reach, half, mk, W, gang) {
     }
     return;
   }
+  if (mk === 'ice') {   // ❄ 빙검 — 청백 3단 참격 + 서리 파편 + 바닥 서리
+    put(0, reach, half, 1);
+    put(-0.045, reach * 0.93, half * 0.9, 0.9);
+    put(-0.09, reach * 0.84, half * 0.78, 0.8);
+    ring(tipx, tipy, 0.02, 0.26, 9 + reach * 0.1, '#e8f8ff');
+    ring(tipx, tipy, 0.06, 0.22, 6 + reach * 0.07, '#ffffff');
+    for (let i = 0; i < 9; i++) {   // 날을 타고 흩어지는 빙정
+      const a2 = ang - half * 0.7 + (half * 1.4) * (i / 8), d = reach * (0.55 + 0.3 * (i % 3));
+      fx({ x: p.x + Math.cos(a2) * d, y: p.y - 9 + Math.sin(a2) * d * 0.62, z: 7 + (i % 3) * 3, vx: Math.cos(a2) * 46, vy: Math.sin(a2) * 26, vz: 10, col: i % 3 ? '#bfeaff' : '#ffffff', t: -0.008 * i, life: 0.24, sz: 1.7 });
+    }
+    for (let i = 0; i < 4; i++) {   // 발밑에 번지는 서리
+      const a2 = ang - 1.1 + i * 0.72;
+      fx({ x: p.x + Math.cos(a2) * reach * 0.5, y: p.y + 2 + Math.sin(a2) * reach * 0.2, z: 1, vx: Math.cos(a2) * 20, vy: 0, vz: -4, col: i % 2 ? '#8fa0ff' : '#e8f8ff', t: 0, life: 0.4, sz: 2 });
+    }
+    return;
+  }
   if (mk === 'fan') {   // 철선 — 살 다섯이 부채꼴로 펼쳐지는 바람
     put(0, reach, half, 1);
     for (let i = 0; i < 3; i++) ring(p.x + ax * reach * (0.4 + i * 0.24), p.y - 9 + ay * reach * (0.4 + i * 0.24) * 0.6, -i * 0.03, 0.26, 10 + i * 6, i % 2 ? '#ffffff' : W.col);
@@ -20951,7 +21249,7 @@ function mrStrikeCast(e, rec) {
   const p = G.p, s = SK.mstrike, W = mrWDef(), B = mrBasicP(), gang = mrGangOn(), ki = mrKiOn(), hold = 0;
   const { ax, ay } = aimAt(60);
   const ang = Math.atan2(ay, ax);
-  const reach = s.reach[e.l] * (W.reach / 50) * (B.reach || 1) * (gang ? 1.6 : 1) * (1 + mrMastery() * 0.0015) * (ki ? MR_KI_RANGE : 1);
+  const reach = s.reach[e.l] * (W.reach / 50) * (B.reach || 1) * (gang ? 1.6 : 1) * (1 + mrMastery() * 0.0015) * (ki ? MR_KI_RANGE : 1) * (mrSixOn() ? MR_SIX_RANGE : 1) * mrPillRangeMul();
   const dmg = Math.round(e.d(s.dmg[e.l]) * (B.dmg || 1));
   const half = (W.half || 1.3) * (B.half || 1) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1);
   const kind = B.k || 'slash', sect = mrSectK() || 'hwasan';
@@ -21347,8 +21645,8 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
-  mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
+window.__mrm = { isMurim, mrS, mrSectK, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+  mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
 
@@ -25996,6 +26294,7 @@ function updMon(m, dt) {
   // ☯ 무림인 세력 상태 — 구음 한기 · 천마 낙인 · 빙결은 시간이 지나면 풀려요
   if (m.mrChillT > 0) { m.mrChillT -= dt; if (m.mrChillT <= 0) m.mrChill = 0; }
   if (m.mrNailT > 0) { m.mrNailT -= dt; if (m.mrNailT <= 0) m.mrNail = 0; }
+  if (m.mrDefCutT > 0) m.mrDefCutT -= dt;   // 魔 마기 — 방어 감소는 3.2초면 풀려요
   if (m.mrFrzT > 0) m.mrFrzT -= dt;
   if (m.mrHyeol > 0) m.mrHyeol -= dt;
   if (m.mark > 0) m.mark -= dt;
@@ -40750,6 +41049,7 @@ window.__udm = UDM; window.__syk = SYK;
 const MIFX = (() => {
   const L = [];        // 진행 중인 연출
   const CUT = [];      // 화면 한자 컷인
+  const PULSE = [];    // 😈 호신마기·호신혈기 반사 파동(사거리 반격)
   let Gref = null;
   const TAU = 6.28318, HALF = 1.5708;
   const cl = f => (f < 0 ? 0 : f > 1 ? 1 : f);
@@ -41413,6 +41713,13 @@ const MIFX = (() => {
           ctx.globalAlpha = a * 0.34; ctx.fillStyle = i % 2 ? dk(P.a, 0.6) : P.a;
           ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 6, 3.4 + hs(i, sd + 6) * 4, 0, TAU); ctx.fill();
         }
+        // 궤적 위로 타오르는 마기 화염 + 마안 반짝임(문파 차별점)
+        for (let i = 0; i < 4; i++) {
+          const ff = cl(f - i * 0.07), d = len * (0.34 + i * 0.2) * ff;
+          magiFlame(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 + 1, 9 + i * 2.4, 3, a * 0.85, i % 2 ? P.b : P.a, dk(P.a, 0.5), sd + i);
+        }
+        magiEye(X + Math.cos(ang) * len * 0.92, Y + Math.sin(ang) * len * 0.55 - 4, 6.4, ang, a * 0.75, P.b, dk(P.a, 0.45));
+        splat(X, Y, 8, len * 0.5 * f, ang, 1.4, '#12081c', a * 0.4, sd + 209);
         ctx.globalAlpha = 1;
       },
       burst(X, Y, r, f, a, P, e) {
@@ -41557,6 +41864,249 @@ const MIFX = (() => {
       const aa = rot + i * 1.047;
       inkStroke(X + Math.cos(aa) * r * 0.3, Y + Math.sin(aa) * r * 0.18, X + Math.cos(aa) * r * 1.5, Y + Math.sin(aa) * r * 0.85, 1.2, a * 0.35, 3, INK2, 5);
     }
+  }
+
+
+  // ═══════════ V2 조형 — 세력 차이를 한눈에(#14615) ═══════════
+  // 魔 마안(魔眼) — 천마신교 각인: 눈매 + 세로 동공 + 세 겹 테
+  function magiEye(X, Y, r, rot, a, col, deep) {
+    if (a <= 0 || r < 1) return;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(rot || 0);
+    ctx.globalAlpha = a * 0.8; ctx.strokeStyle = deep || dk(col, 0.45); ctx.lineWidth = Math.max(1, r * 0.11);
+    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.quadraticCurveTo(0, -r * 0.95, r, 0); ctx.quadraticCurveTo(0, r * 0.95, -r, 0); ctx.stroke();
+    ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.6, r * 0.06);
+    ctx.beginPath(); ctx.moveTo(-r * 0.82, 0); ctx.quadraticCurveTo(0, -r * 0.76, r * 0.82, 0); ctx.quadraticCurveTo(0, r * 0.76, -r * 0.82, 0); ctx.stroke();
+    ctx.globalAlpha = a; ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 0.15, r * 0.62, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.ellipse(0, -r * 0.14, r * 0.06, r * 0.28, 0, 0, TAU); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // 魔 마기 화염 — 끝이 갈라진 자주빛 불꽃 혀
+  function magiFlame(X, Y, h, w, a, col, deep, sd) {
+    if (a <= 0 || h < 1) return;
+    const N = 3;
+    for (let i = 0; i < N; i++) {
+      const off = (hs(i, sd + 11) - 0.5) * w * 1.5, hh = h * (0.55 + hs(i, sd + 13) * 0.65);
+      ctx.globalAlpha = a * (0.5 - i * 0.08); ctx.fillStyle = deep || dk(col, 0.5);
+      ctx.beginPath(); ctx.moveTo(X + off - w * 0.55, Y);
+      ctx.quadraticCurveTo(X + off - w * 0.2, Y - hh * 0.6, X + off - w * 0.1, Y - hh);
+      ctx.quadraticCurveTo(X + off + w * 0.12, Y - hh * 0.62, X + off + w * 0.5, Y);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = a * (0.85 - i * 0.12); ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(X + off - w * 0.3, Y);
+      ctx.quadraticCurveTo(X + off - w * 0.1, Y - hh * 0.5, X + off, Y - hh * 0.72);
+      ctx.quadraticCurveTo(X + off + w * 0.1, Y - hh * 0.46, X + off + w * 0.28, Y);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#ffffff';
+      ctx.fillRect(X + off - 0.5, Y - hh * 0.34, 1, Math.max(1, hh * 0.22));
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 血 핏빛 안개 — 낮게 깔리는 혈무(작은 물방울이 떠다녀요)
+  function bloodMist(X, Y, r, a, col, n2, sd) {
+    if (a <= 0) return;
+    for (let i = 0; i < (n2 || 9); i++) {
+      const aa = hs(i, sd + 21) * TAU, d = r * (0.2 + hs(i, sd + 23) * 0.9);
+      const px = X + Math.cos(aa) * d, py = Y + Math.sin(aa) * d * 0.42 - 2 - hs(i, sd + 25) * 8;
+      ctx.globalAlpha = a * (0.16 + hs(i, sd + 27) * 0.24);
+      ctx.fillStyle = i % 3 ? col : dk(col, 0.45);
+      ctx.beginPath(); ctx.ellipse(px, py, 3.4 + hs(i, sd + 29) * 3.6, 2.2 + hs(i, sd + 31) * 2.4, aa, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 血 혈가시 — 바닥에서 솟는 방사형 가시(끝에 백색 심)
+  function bloodSpikes(X, Y, r, f, a, col, cnt, sd) {
+    if (a <= 0) return;
+    const N = cnt || 10;
+    for (let i = 0; i < N; i++) {
+      const th = i * (TAU / N) + (sd % 7) * 0.2;
+      const L0 = r * (0.2 + 0.5 * f) * (0.7 + hs(i, sd + 41) * 0.6);
+      const w0 = Math.max(1.4, r * 0.055 * (0.7 + hs(i, sd + 43) * 0.6));
+      const bx = X + Math.cos(th) * r * 0.12, by = Y + Math.sin(th) * r * 0.07;
+      const tx = X + Math.cos(th) * (r * 0.18 + L0), ty = Y + Math.sin(th) * (r * 0.1 + L0 * 0.55);
+      ctx.globalAlpha = a * 0.85; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(bx - Math.sin(th) * w0, by + Math.cos(th) * w0 * 0.6);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(bx + Math.sin(th) * w0, by - Math.cos(th) * w0 * 0.6);
+      ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = a * 0.9; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.7;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // ❄ 눈꽃 — 여섯 갈래 가지 + 잔가지
+  function snowflake(X, Y, r, rot, a, col, bright) {
+    if (a <= 0 || r < 1) return;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(rot || 0);
+    for (let i = 0; i < 6; i++) {
+      const th = i * 1.0472;
+      const c2 = Math.cos(th), s2 = Math.sin(th);
+      ctx.globalAlpha = a * 0.55; ctx.strokeStyle = dk(col, 0.35); ctx.lineWidth = Math.max(1.2, r * 0.14);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(c2 * r, s2 * r); ctx.stroke();
+      ctx.globalAlpha = a; ctx.strokeStyle = bright || '#ffffff'; ctx.lineWidth = Math.max(0.5, r * 0.06);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(c2 * r, s2 * r); ctx.stroke();
+      for (const k of [0.52, 0.8]) {
+        const bx = c2 * r * k, by = s2 * r * k, bw = r * (k > 0.7 ? 0.16 : 0.22);
+        ctx.globalAlpha = a * 0.85; ctx.strokeStyle = bright || '#ffffff'; ctx.lineWidth = Math.max(0.4, r * 0.05);
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(th + 0.9) * bw, by + Math.sin(th + 0.9) * bw); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(th - 0.9) * bw, by + Math.sin(th - 0.9) * bw); ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = a; ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(0.8, r * 0.1), 0, TAU); ctx.fill();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // ❄ 빙진(氷陣) 8각 진법 — 8꼭짓점 + 연결선 + 눈꽃
+  function frostArray(X, Y, r, rot, a, col, bright, sd) {
+    if (a <= 0) return;
+    const P8 = [];
+    for (let i = 0; i < 8; i++) { const th = rot + i * 0.7854; P8.push([X + Math.cos(th) * r, Y + Math.sin(th) * r * 0.58]); }
+    ctx.globalAlpha = a * 0.4; ctx.strokeStyle = col; ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) { const A = P8[i], B = P8[(i + 2) % 8]; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
+    ctx.globalAlpha = a * 0.5; ctx.strokeStyle = bright || '#ffffff'; ctx.lineWidth = 0.6;
+    for (let i = 0; i < 8; i++) { const A = P8[i], B = P8[(i + 3) % 8]; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
+    for (let i = 0; i < 8; i++) {
+      snowflake(P8[i][0], P8[i][1], Math.max(2.2, r * 0.11), rot * 1.6 + i * 0.5, a * (0.7 + hs(i, sd + 61) * 0.3), col, bright || '#ffffff');
+      FXQ.shard(P8[i][0], P8[i][1] + 1, i * 0.785, Math.max(3, r * 0.16), Math.max(1.2, r * 0.05), i % 2 ? bright || '#e8f8ff' : col, a * 0.8);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // ═══════════ 세력 문양 V2 — 3단 명암(먹 테 + 문파색 발광 + 백색 심선) ═══════════
+  function sigil2(key, X, Y, r, rot, a, P, sd) {
+    if (a <= 0 || r < 2) return;
+    P = P || pal(key || 'hwasan');
+    const ink = P.ink || INK;
+    FXQ.ring(X, Y, r, r * 0.56, ink, 3.2, a * 0.5);
+    FXQ.ring(X, Y, r * 0.995, r * 0.557, P.a, 1.7, a * 0.85);
+    FXQ.ring(X, Y, r * 0.955, r * 0.535, '#ffffff', 0.8, a * 0.65);
+    FXQ.ticks(X, Y, r * 1.02, r * 0.571, 16, rot, Math.max(2, r * 0.09), ink, a * 0.45, 1.4);
+    FXQ.ticks(X, Y, r * 1.02, r * 0.571, 16, rot, Math.max(1.4, r * 0.06), P.b, a * 0.75, 1);
+    if (key === 'cheonma') {          // 魔 마안 + 마기 화염 + 별빛 파편
+      magiEye(X, Y - r * 0.02, r * 0.42, Math.sin((sd || 0) * 0.7) * 0.12, a * 0.95, P.a, P.c);
+      FXQ.ring(X, Y, r * 0.62, r * 0.35, P.b, 0.9, a * 0.5);
+      for (let i = 0; i < 8; i++) {
+        const th = rot * 1.2 + i * 0.7854, d = r * 1.06;
+        magiFlame(X + Math.cos(th) * d, Y + Math.sin(th) * d * 0.56 + 2, Math.max(4, r * 0.3) * (0.7 + hs(i, sd + 71) * 0.7), Math.max(2.4, r * 0.09), a * 0.8, i % 2 ? P.b : P.a, P.c, sd + i);
+      }
+      for (let i = 0; i < 10; i++) {
+        const th = i * 0.628 - rot, d = r * (0.3 + hs(i, sd + 73) * 0.9);
+        FXQ.shard(X + Math.cos(th) * d, Y + Math.sin(th) * d * 0.56 - hs(i, sd + 75) * 6, th + rot, Math.max(3, r * 0.14), Math.max(1.2, r * 0.05), i % 3 ? P.a : '#ffffff', a * 0.8);
+      }
+    } else if (key === 'hyulma') {    // 血 혈해 + 혈가시 + 핏방울
+      for (let i = 0; i < 3; i++) FXQ.ring(X, Y, r * (0.34 + i * 0.22), r * (0.34 + i * 0.22) * 0.56, i === 1 ? P.b : P.a, 1.5, a * (0.6 - i * 0.12));
+      bloodSpikes(X, Y, r * 1.02, 0.8, a * 0.9, P.a, 12, sd || 3);
+      bloodMist(X, Y, r * 1.1, a * 0.8, P.a, 9, sd || 5);
+      for (let i = 0; i < 12; i++) {
+        const th = i * 0.5236 + rot, d = r * (0.2 + hs(i, sd + 81) * 0.9);
+        ctx.globalAlpha = a * (0.7 + hs(i, sd + 83) * 0.3); ctx.fillStyle = i % 3 ? P.a : '#ffc0c8';
+        ctx.beginPath(); ctx.ellipse(X + Math.cos(th) * d, Y + Math.sin(th) * d * 0.56 - hs(i, sd + 85) * 5, Math.max(0.9, r * 0.04), Math.max(1.4, r * 0.06), th, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (key === 'eummagung') { // ❄ 빙진 8각 + 눈꽃 + 빙정
+      frostArray(X, Y, r * 0.92, rot, a * 0.95, P.a, P.b, sd || 7);
+      for (let i = 0; i < 3; i++) FXQ.ring(X, Y, r * (0.44 + i * 0.2), r * (0.44 + i * 0.2) * 0.56, i === 1 ? '#ffffff' : P.b, 1.1, a * (0.5 - i * 0.1));
+    } else if (key === 'hwasan') {    // 🌸 매화 다섯 송이 + 가지
+      for (let i = 0; i < 5; i++) {
+        const th = rot + i * 1.2566, d = r * 0.78;
+        const px = X + Math.cos(th) * d, py = Y + Math.sin(th) * d * 0.58;
+        for (let k = 0; k < 5; k++) FXQ.petal(px + Math.cos(k * 1.2566) * r * 0.07, py + Math.sin(k * 1.2566) * r * 0.05, k * 1.2566, Math.max(1.8, r * 0.085), k % 2 ? P.a : P.b, a * 0.9);
+        ctx.globalAlpha = a * 0.9; ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.arc(px, py, Math.max(0.8, r * 0.035), 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      inkStroke(X - r * 0.9, Y + r * 0.3, X + r * 0.85, Y - r * 0.26, Math.max(1.2, r * 0.05), a * 0.4, r * 0.12, P.ink || INK, 7);
+    } else if (key === 'mudang') {    // ☯ 팔괘 + 태극
+      bagua(X, Y, r * 0.86, rot, P.b, a * 0.85);
+      taeguk(X, Y, r * 0.42, rot * 0.8, a * 0.9, INK, P.b);
+    } else {                          // 나머지 문파 — 눈금 + 룬 + 파편
+      FXQ.runes(X, Y, r * 0.9, r * 0.5, 10, rot, (sd || 0) + 17, P.b, a * 0.7);
+      for (let i = 0; i < 9; i++) {
+        const th = rot + i * 0.698, d = r * (0.4 + hs(i, sd + 91) * 0.6);
+        FXQ.shard(X + Math.cos(th) * d, Y + Math.sin(th) * d * 0.58, th, Math.max(3, r * 0.13), Math.max(1, r * 0.045), i % 2 ? P.b : P.a, a * 0.75);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  // ✹ 6단계 — 무형기·마기 외화: 몸을 도는 기운 6개(먹 테 + 세력색 + 백색 심 + 꼬리 잔상)
+  function sixOrbit(X, Y, t, Q) {
+    const col = (Q && Q.col) || '#e8f8ff', bright = (Q && Q.bright) || '#ffffff', deep = (Q && Q.deep) || '#2a5a80', ink = (Q && Q.ink) || INK;
+    const eye = Q && Q.fac === 'cheonma';
+    const frost = Q && Q.fac === 'eumma';
+    const blood = Q && Q.fac === 'hyeol';
+    ctx.save();
+    ctx.globalAlpha = 0.18; ctx.strokeStyle = col; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(X, Y + 2, 24, 9.6, 0, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.1; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.ellipse(X, Y + 2, 24, 9.6, 0, 0, TAU); ctx.fill();
+    for (let i = 0; i < 6; i++) {
+      const ph = t * 0.85 + i * 1.0472;
+      const rr = 17 + Math.sin(t * 1.7 + i) * 2.8;
+      const bob = Math.sin(t * 2.2 + i * 1.7) * 3.4;
+      const px = X + Math.cos(ph) * rr, py = Y - 9 + Math.sin(ph) * rr * 0.46 - bob;
+      const depth = 0.5 + 0.5 * (Math.sin(ph) * 0.5 + 0.5);
+      for (let k = 3; k >= 1; k--) {   // 꼬리 잔상
+        const ph2 = ph - k * 0.16, px2 = X + Math.cos(ph2) * rr, py2 = Y - 9 + Math.sin(ph2) * rr * 0.46 - Math.sin(t * 2.2 + i * 1.7 - k * 0.32) * 3.4;
+        ctx.globalAlpha = 0.1 * depth * (4 - k); ctx.fillStyle = k === 1 ? bright : col;
+        const sz2 = Math.max(1, 2.4 - k * 0.5);
+        ctx.fillRect(px2 - sz2 / 2, py2 - sz2 / 2, sz2, sz2);
+      }
+      ctx.globalAlpha = 0.55 * depth; ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.arc(px + 0.7, py + 0.7, Math.max(1.4, 2.1 * depth), 0, TAU); ctx.fill();
+      ctx.globalAlpha = 0.95 * depth; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(px, py, Math.max(1.2, 1.8 * depth), 0, TAU); ctx.fill();
+      ctx.globalAlpha = depth; ctx.fillStyle = '#ffffff';
+      ctx.fillRect(px - 0.5, py - 0.5, 1, 1);
+      if (i % 2 === 0) {   // 반짝임
+        ctx.globalAlpha = 0.55 * depth; ctx.strokeStyle = bright; ctx.lineWidth = 0.5;
+        ctx.beginPath(); ctx.moveTo(px - 2.6, py); ctx.lineTo(px + 2.6, py); ctx.moveTo(px, py - 2.6); ctx.lineTo(px, py + 2.6); ctx.stroke();
+      }
+      if (eye && i === 0) magiEye(px, py, 4.6, Math.sin(t * 0.9) * 0.3, 0.85 * depth, col, deep);
+      if (blood && i === 3) { ctx.globalAlpha = 0.8 * depth; ctx.fillStyle = '#ffc0c8'; ctx.beginPath(); ctx.ellipse(px, py + 1.6, 1.1, 2, 0.3, 0, TAU); ctx.fill(); }
+      if (frost && i === 2) snowflake(px, py, 4.6, t * 0.8, 0.8 * depth, col, bright);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // 😈 반사 파동 — 3단 명암 링 + 세력 문양 + 파편/가시/핏방울
+  function drawPulse() {
+    if (!PULSE.length) return;
+    ctx.save();
+    for (const u of PULSE) {
+      const f = cl(u.t / u.life), a = Math.min(1, u.t / 0.05, (u.life - u.t) / 0.18);
+      if (a <= 0) continue;
+      const X = sx(u.x), Y = sy(u.y), R = Math.max(6, (u.rad || 120) * (0.18 + 0.82 * ez(f)));
+      const col = u.col || '#c58aff', deep = u.deep || dk(col, 0.5), bright = u.bright || lt(col, 0.6), ink = u.ink || INK;
+      const P = { a: col, b: bright, c: deep, ink };
+      const key = u.kind === 'blood' ? 'hyulma' : u.kind === 'magi' ? 'cheonma' : null;
+      const sd = Math.abs(((u.x * 0.37) | 0) + ((u.y * 0.53) | 0)) % 97;
+      // ① 바닥 먹 번짐
+      ctx.globalAlpha = a * 0.22 * (1 - f * 0.4); ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.ellipse(X, Y + 6, R * 0.96, R * 0.4, 0, 0, TAU); ctx.fill();
+      // ② 3단 명암 파동 링
+      FXQ.ring(X, Y + 2, R, R * 0.52, ink, 3.6, a * 0.55 * (1 - f * 0.3));
+      FXQ.ring(X, Y + 2, R * 0.985, R * 0.512, col, 2.2, a * 0.95);
+      FXQ.ring(X, Y + 2, R * 0.94, R * 0.49, bright, 1.1, a * 0.9);
+      FXQ.ring(X, Y + 2, R * 0.72, R * 0.375, '#ffffff', 0.7, a * 0.55 * (1 - f));
+      // ③ 사방으로 뻗는 기운 — 마기: 별빛 파편 / 혈기: 혈가시
+      const N = 16;
+      for (let i = 0; i < N; i++) {
+        const th = i * (TAU / N) + (sd % 5) * 0.12, d0 = R * 0.86, d1 = R * (1.02 + hs(i, sd + 93) * 0.34);
+        ctx.globalAlpha = a * (1 - f) * 0.85;
+        if (key === 'cheonma') { FXQ.shard(X + Math.cos(th) * d0, Y + 2 + Math.sin(th) * d0 * 0.52, th, Math.max(4, R * 0.1), Math.max(1.4, R * 0.03), i % 3 ? col : bright, a * (1 - f) * 0.85); }
+        else if (key === 'hyulma') { FXQ.shard(X + Math.cos(th) * d0, Y + 2 + Math.sin(th) * d0 * 0.52, th, Math.max(3.6, R * 0.09), Math.max(1.4, R * 0.035), i % 3 ? col : '#ffc0c8', a * (1 - f) * 0.85); }
+        else { ctx.strokeStyle = i % 2 ? col : bright; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X + Math.cos(th) * d0, Y + 2 + Math.sin(th) * d0 * 0.52); ctx.lineTo(X + Math.cos(th) * d1, Y + 2 + Math.sin(th) * d1 * 0.52); ctx.stroke(); }
+      }
+      // ④ 세력별 문양 — 마안 / 혈해 / 진법
+      if (key) sigil2(key, X, Y + 2, R * 0.5, f * 2.2 + sd * 0.1, a * 0.85, P, sd);
+      else FXQ.ticks(X, Y + 2, R * 0.56, R * 0.29, 12, f * 1.6, Math.max(2, R * 0.06), bright, a * 0.7, 1.2);
+      // ⑤ 미세 입자 — 파동에도 sectDust를 띄워 밀도를 올려요
+      if (key) sectDust(key, X, Y + 2, R * 0.9, 0.35 + f * 0.6, a * 0.85, P, sd + 9);
+      if (key === 'hyulma') bloodMist(X, Y + 4, R * 0.9, a * 0.7 * (1 - f), col, 8, sd + 13);
+      if (key === 'cheonma') for (let i = 0; i < 5; i++) { const th = i * 1.2566 + f * 2; magiFlame(X + Math.cos(th) * R * 0.6, Y + 6 + Math.sin(th) * R * 0.32, Math.max(5, R * 0.2) * (1 - f * 0.4), Math.max(2.4, R * 0.05), a * (1 - f) * 0.9, col, deep, sd + i); }
+      glowAt(X, Y, R * 0.3, col, a * (1 - f) * 0.8);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
   }
 
   // ═══════════════════ 🖌 V3 조형 도우미 — 예리한 날 · 잔영 · 각인 · 연무 ═══════════════════(#14089)
@@ -41891,7 +42441,20 @@ const MIFX = (() => {
       },
       hit(X, Y, r, f, a, P, sd) {
         for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - f * 10, r * (0.9 + f * 0.3), -0.1, sg, a * (1 - f * 0.4), P.a);
+        // ① 먹 번짐 바탕 — 자주 마기가 먼저 화면에 번져요
+        inkBlot(X, Y + 2, r * (0.7 + f * 0.5), a * 0.35, sd + 201);
+        splat(X, Y, 16, r * (0.7 + f * 0.9), 0, TAU, '#12081c', a * (1 - f) * 0.55, sd + 203);
         ctx.globalAlpha = a * (1 - f * 0.5) * 0.6; ctx.fillStyle = '#0b0614'; ctx.beginPath(); ctx.arc(X, Y, r * 0.34 * (1 + f * 0.3), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        // ② 마안 각인 — 사방에 천마의 눈이 떠요(3겹 테 + 세로 동공)
+        for (let i = 0; i < 3; i++) {
+          const aa = i * 2.094 + f * 0.9, d = r * (0.52 + i * 0.14);
+          magiEye(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.56 - 2, r * (0.16 + hs(i, sd + 205) * 0.07), aa + f * 0.6, a * (1 - f) * 0.9, P.b, dk(P.a, 0.45));
+        }
+        // ③ 자주빛 마기 화염 — 링을 따라 타오르는 불꽃 혀
+        for (let i = 0; i < 10; i++) {
+          const aa = i * 0.628 + f * 1.4, d = r * (0.5 + f * 0.6);
+          magiFlame(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.55 + 2, r * 0.2 * (1 - f * 0.35) * (0.7 + hs(i, sd + 207) * 0.6), r * 0.045, a * (1 - f) * 0.95, i % 3 ? P.a : P.b, dk(P.a, 0.5), sd + i);
+        }
         for (let i = 0; i < 12; i++) {   // 별빛 파편 — 마기 결정이 사방으로 부서져요(줄기 아님)
           const aa = i * 0.524 + f * 1.2, d = r * (0.5 + f * 1.1);
           FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.55 - 2, aa + f * 2.4, 6 + (i % 3) * 2.4, 2.1, i % 3 ? P.a : P.b, a * (1 - f) * 0.9);
@@ -41928,7 +42491,22 @@ const MIFX = (() => {
         ctx.globalAlpha = 1;
       },
       hit(X, Y, r, f, a, P, sd) {
+        inkBlot(X, Y + 2, r * (0.66 + f * 0.5), a * 0.32, sd + 211);
         ctx.globalAlpha = a * (1 - f) * 0.4; ctx.fillStyle = '#6d0a1a'; ctx.beginPath(); ctx.ellipse(X, Y, r * (1.2 + f), r * (0.6 + f * 0.4), 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        // ① 혈가시 파열 — 바닥에서 솟는 가시 다발(끝에 백색 심)
+        bloodSpikes(X, Y + 6, r * (0.8 + f * 0.5), 0.9, a * (1 - f * 0.5), P.a, 14, sd + 213);
+        // ② 핏빛 안개 — 낮게 깔리는 혈무
+        bloodMist(X, Y + 4, r * (0.9 + f * 0.4), a * (1 - f * 0.6), P.a, 11, sd + 215);
+        // ③ 튀는 핏방울 — 3단 명암(진홍 → 연홍 → 백색 심)
+        for (let i = 0; i < 10; i++) {
+          const aa = i * 0.628 + hs(i, sd + 217), d = r * (0.3 + f * 1.5);
+          const px = X + Math.cos(aa) * d, py = Y + Math.sin(aa) * d * 0.58 - f * 10;
+          ctx.globalAlpha = a * (1 - f) * 0.95; ctx.fillStyle = i % 3 ? P.a : '#ffc0c8';
+          ctx.beginPath(); ctx.ellipse(px, py, 1.7, 2.7, aa, 0, TAU); ctx.fill();
+          ctx.globalAlpha = a * (1 - f) * 0.7; ctx.fillStyle = '#ffffff';
+          ctx.fillRect(px - 0.4, py - 0.9, 0.8, 0.9);
+        }
+        ctx.globalAlpha = 1;
         for (let i = 0; i < 22; i++) { const aa = i * 0.286 + hs(i, 5) * 0.4, d = r * (0.35 + f * 1.4); ctx.globalAlpha = a * (1 - f) * 0.85; ctx.fillStyle = i % 3 ? P.a : '#ffc0c8'; ctx.beginPath(); ctx.ellipse(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - f * 8, 1.6, 2.6, aa, 0, TAU); ctx.fill(); }
         ctx.globalAlpha = 1;
         for (let i = 0; i < 3; i++) FXQ.ring(X, Y, r * (0.8 + i * 0.3) * (1 + f * 0.4), r * (0.8 + i * 0.3) * (1 + f * 0.4) * 0.55, i === 1 ? '#ffffff' : P.a, 2 - i * 0.4, a * (1 - f) * (0.7 - i * 0.15));
@@ -41936,6 +42514,10 @@ const MIFX = (() => {
       aft(X, Y, r, f, a, P, sd) {
         for (let i = 0; i < 10; i++) { const ph = (f * 1.2 + hs(i, sd + 171)) % 1, aa = hs(i, sd + 173) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.7; ctx.fillStyle = i % 2 ? P.a : '#8a0d18'; ctx.fillRect(X + Math.cos(aa) * r * 0.7, Y + Math.sin(aa) * r * 0.36 + ph * 12, 1.8, 2.6); }
         ctx.globalAlpha = 1; mist(X, Y, r * 0.8, a * 0.45, '#ff4a5a', 6, sd + 175, 8);
+        bloodMist(X, Y + 6, r * 0.85, a * 0.55, P.a, 8, sd + 219);
+        ctx.globalAlpha = a * (1 - f) * 0.3; ctx.fillStyle = '#6d0a1a';
+        ctx.beginPath(); ctx.ellipse(X, Y + 8, r * 0.7 * (1 + f * 0.3), r * 0.26 * (1 + f * 0.3), 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
       }
     },
     // ❄ 음마궁 — 구음 한빙·쇄혼 음파
@@ -41949,9 +42531,22 @@ const MIFX = (() => {
           const ff = cl(f - i * 0.05), aa = ang + (hs(i, sd + 181) - 0.5) * 1.3, d = len * (0.25 + 0.7 * ff);
           iceHex(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 5, 3.4 + hs(i, sd + 183) * 2.6, aa + ff * 4, i % 3 ? P.b : '#ffffff', a * 0.9);
         }
+        // 궤적을 타고 피어나는 눈꽃 — 빙검·음공 모두 청백빛 결정이 남아요
+        for (let i = 0; i < 4; i++) {
+          const ff = cl(f - i * 0.07), d = len * (0.3 + i * 0.19) * ff;
+          snowflake(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 - 5, 6 + i * 1.6, ang + ff * 3 + i, a * 0.85, P.a, '#ffffff');
+        }
         sharp(X, Y, ang, len, 1.2, a * 0.45, P, '#dadfff', 3);
+        splat(X, Y + 2, 7, len * 0.45 * f, ang, 1.2, '#141626', a * 0.3, sd + 227);
       },
       hit(X, Y, r, f, a, P, sd) {
+        // ❄ 빙진 8각 진법 — 눈꽃 여덟 송이가 꼭짓점에 피고, 연결선이 3단 명암으로 겹쳐요
+        frostArray(X, Y, r * (0.8 + f * 0.35), f * 1.2, a * (1 - f * 0.35), P.a, '#e8f8ff', sd + 221);
+        inkBlot(X, Y + 2, r * (0.6 + f * 0.4), a * 0.26, sd + 223);
+        for (let i = 0; i < 8; i++) {
+          const aa = i * 0.785 + f * 1.8, d = r * (0.55 + f * 1.1);
+          snowflake(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.56 - f * 4, r * 0.14 * (1 + hs(i, sd + 225) * 0.5), aa + f * 2, a * (1 - f) * 0.9, P.a, '#ffffff');
+        }
         for (let i = 0; i < 14; i++) { const aa = i * 0.449 + f * 2, d = r * (0.4 + f * 1.3); iceHex(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.58 - f * 6, 4 + hs(i, 7) * 3, aa + f * 5, i % 3 ? P.b : P.a, a * (1 - f) * 0.9); }
         for (let i = 0; i < 4; i++) { const d = r * (0.7 + i * 0.35) * (1 + f * 0.4); FXQ.ring(X, Y, d, d * 0.55, i === 1 ? '#ffffff' : P.a, 2.4 - i * 0.4, a * (1 - f) * (0.7 - i * 0.14)); }
         for (let i = 0; i < 5; i++) { const aa = i * 1.2566 + 0.3; FXQ.bolt(X, Y, X + Math.cos(aa) * r * 1.3, Y + Math.sin(aa) * r * 0.66, i + 3, 4, P.b, a * (1 - f) * 0.55, 1.2, 9); }
@@ -42278,6 +42873,15 @@ const MIFX = (() => {
       for (let i = 0; i < 4; i++) FXQ.ring(X + ax * len * 0.3, Y + ay * len * 0.2, len * (0.2 + i * 0.12), len * (0.2 + i * 0.12) * 0.6, i % 2 ? '#ffffff' : P.a, 1.2, a * 0.3);
     } else if (w === 'chainwhip') {   // 연편 — 사슬 꿰임
       for (let i = 0; i < 5; i++) { const d = len * (0.2 + i * 0.16) * f, o = Math.sin(d * 0.5 + f * 8) * 6; FXQ.ring(X + ax * d - ay * o, Y + ay * d * 0.6 + ax * o * 0.6, 3.4, 2.6, i % 2 ? '#c8c0d0' : P.b, 1, a * 0.5); }
+    } else if (w === 'icesword') {   // ❄ 빙검 — 궤적을 따라 눈꽃과 빙정, 서리 가시
+      for (let i = 0; i < 4; i++) {
+        const d = len * (0.26 + i * 0.2) * f, px = X + ax * d, py = Y + ay * d * 0.6 - 4;
+        snowflake(px, py, 4 + i * 1.2, ang + f * 2 + i, a * 0.85, '#8fa0ff', '#ffffff');
+      }
+      for (let i = 0; i < 7; i++) {
+        const d = len * (0.18 + i * 0.11) * f, o = (hs(i, sd + 7) - 0.5) * 10;
+        FXQ.shard(X + ax * d - ay * o, Y + ay * d * 0.6 + ax * o * 0.6 - 4, ang + 1.2, 5 + hs(i, sd + 9) * 4, 1.8, i % 2 ? '#eafaff' : '#bfeaff', a * 0.8);
+      }
     } else if (w === 'maqin') {   // 마금 — 음파 겹침
       for (let i = 0; i < 4; i++) { const d = len * (0.25 + i * 0.2) * f; FXQ.ring(X + ax * d, Y + ay * d * 0.6 - 4, 10 + i * 6, (10 + i * 6) * 0.55, i % 2 ? '#dadfff' : P.a, 1.4, a * (0.4 - i * 0.08)); }
     } else {   // 검 — 먹 검흔 세 갈래
@@ -42295,16 +42899,25 @@ const MIFX = (() => {
     L.push(Object.assign({}, o, { t: 0, life: (o.basic ? 0.62 : 0.95) + hold * 0.3 + (fin ? 0.4 : 0), hold, fin }));
     if (L.length > 26) L.shift();
   }
-  function cut(g, col, dur) {
+  function cut(g, col, dur, o) {
     if (!g) return;
-    CUT.push({ g, col: col || '#f3edde', t: 0, life: dur || 0.9 });
+    o = o || {};
+    CUT.push({ g, col: col || '#f3edde', t: 0, life: dur || 0.9, big: o.big ? 1 : 0, name: o.name || '', base: o.base || '', fac: o.fac || '' });
     if (CUT.length > 3) CUT.shift();
+  }
+  // 😈 호신마기·호신혈기 반사 파동 — 전투 판정은 GM이 하고, 그림은 여기서 그려요
+  function pulse(o) {
+    if (!o) return;
+    PULSE.push(Object.assign({ t: 0, life: 0.72 }, o));
+    if (PULSE.length > 8) PULSE.shift();
   }
   function step(dt) {
     for (const e of L) e.t += dt;
     for (let i = L.length - 1; i >= 0; i--) if (L[i].t >= L[i].life) L.splice(i, 1);
     for (const c of CUT) c.t += dt;
     for (let i = CUT.length - 1; i >= 0; i--) if (CUT[i].t >= CUT[i].life) CUT.splice(i, 1);
+    for (const u of PULSE) u.t += dt;
+    for (let i = PULSE.length - 1; i >= 0; i--) if (PULSE[i].t >= PULSE[i].life) PULSE.splice(i, 1);
   }
 
   // 오라: 바닥(캐릭터 뒤) — 문파 문양 고리 · 호신강기 보호진 · 강의 큰 고리
@@ -42353,7 +42966,7 @@ const MIFX = (() => {
       ctx.globalAlpha = pr * 0.5; ctx.strokeStyle = P.b; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.ellipse(X, Y + 2, 31, 13.4, 0, 0, TAU); ctx.stroke();
       ctx.globalAlpha = 1;
-      SEC[key || 'hwasan'].sig(X, Y + 2, 31, rot, pr * 0.5, P, {});
+      sigil2(key || 'hwasan', X, Y + 2, 31, rot, pr * 0.62, P, 5);   // 세력 문양 V2 — 3단 명암 + 고유 문양
       FXQ.ticks(X, Y + 2, 31, 13.4, 14, rot, 4, P.a, pr * 0.6, 0.9);
     }
     // 축기(차오를수록 커지는 먹 고리)
@@ -42667,11 +43280,14 @@ const MIFX = (() => {
       ctx.globalAlpha = (1 - f4) * 0.24 * fade; ctx.fillStyle = P.a;
       ctx.beginPath(); ctx.ellipse(cx, cy + 8, len * 0.42 * (1 - f4 * 0.45), len * 0.17 * (1 - f4 * 0.45), 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
+      if (!e.basic && (key === 'cheonma' || key === 'hyulma' || key === 'eummagung')) sigil2(key, cx, cy, len * 0.52, f4 * 1.4, (1 - f4) * fade * 0.5, P, sd + 11);
       S.drift(cx, cy, len * 0.6, f4, (1 - f4 * 0.8) * fade * 1.15, P, sd);
       if (V3[key]) V3[key].aft(cx, cy, len * 0.55, f4, (1 - f4 * 0.85) * fade, P, sd + 4);
       sigil(cx, cy + 4, len * (0.3 + f4 * 0.22), (1 - f4) * fade * 0.3, P.a, 12, f4 * 1.2);
       ctx.globalAlpha = 1;
     }
+    // ── 😈 호신마기·호신혈기 반사 파동 → 오라 앞면 ──
+    drawPulse();
     // ── 오라 앞면: 도는 빛 입자·보호막 아치 ──
     auraFront(t);
     ctx.restore();
@@ -42685,11 +43301,23 @@ const MIFX = (() => {
     const ki = !!mrCall('mrKiOn', false), hos = !!mrCall('mrHosOn', false), gang = !!mrCall('mrGangOn', false);
     const key = mrCall('mrSectK', null), W = mrCall('mrWDef', null);
     const P = pal(key || 'hwasan'), col = (W && W.col) || P.b;
+    const Q = mrCall('mrQi', null) || { col: col, bright: '#ffffff', deep: '#2a5a80', ink: INK, magi: 0, fac: 'jeong' };
+    const qc = Q.magi ? Q.col : col;   // 😈 마기·혈기는 무기색 대신 세력 색으로
     const X = sx(p.x), Y = sy(p.y);
     if (ki) {   // 氣 — 몸을 감싸 도는 기운은 가볍게(수수하게), 빛은 검기 공격 쪽에 몰아줘요(#13803)
       const prk = 0.4 + Math.sin(t * 4.2) * 0.12;
       // 몸 안팎으로 은은하게 번지는 성광
-      ctx.save(); glowAt(X, Y - 8, 20 + Math.sin(t * 3) * 2.4, col, 0.24); ctx.restore();
+      ctx.save(); glowAt(X, Y - 8, 20 + Math.sin(t * 3) * 2.4, qc, Q.magi ? 0.3 : 0.24); ctx.restore();
+      // 😈 마기·혈기는 여기에 한 겹 더 — 자주 마기 화염 / 핏빛 물방울
+      if (Q.magi) {
+        for (let i = 0; i < 4; i++) {
+          const aa = t * 1.1 + i * 1.5708, d = 11 + Math.sin(t * 2.6 + i) * 2;
+          const fx2 = X + Math.cos(aa) * d, fy2 = Y - 2 + Math.sin(aa) * d * 0.4;
+          if (Q.fac === 'cheonma') magiFlame(fx2, fy2, 7 + Math.sin(t * 5 + i) * 2.4, 2.6, 0.75, Q.col, Q.deep, i * 7);
+          else { ctx.globalAlpha = 0.7; ctx.fillStyle = i % 2 ? '#ff4a5a' : '#ffc0c8'; ctx.beginPath(); ctx.ellipse(fx2, fy2 - 2 - Math.sin(t * 3 + i) * 1.6, 1.2, 2, aa, 0, TAU); ctx.fill(); }
+        }
+        ctx.globalAlpha = 1;
+      }
       ctx.globalCompositeOperation = 'source-over';
       // 몸을 한 바퀴 도는 기운 — 주먹(권갑·마권)이면 초승달 대신 도는 권기 구슬·권압 고리(#14074)
       {
@@ -42697,17 +43325,17 @@ const MIFX = (() => {
         const bx = X + Math.cos(aa) * rr, by = Y - 8 + Math.sin(aa) * rr * 0.5;
         const fw = !!(W && (W.ic === 'mafist' || W.ic === 'gauntlet'));
         if (fw) {
-          ctx.globalAlpha = prk * 0.55; ctx.strokeStyle = col; ctx.lineWidth = 1.1;
+          ctx.globalAlpha = prk * 0.55; ctx.strokeStyle = qc; ctx.lineWidth = 1.1;
           ctx.beginPath(); ctx.ellipse(bx, by, 6.4, 4.6, 0, 0, TAU); ctx.stroke();
-          ctx.globalAlpha = prk * 0.75; ctx.fillStyle = lt(col, 0.35);
+          ctx.globalAlpha = prk * 0.75; ctx.fillStyle = lt(qc, 0.35);
           ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, TAU); ctx.fill();
           ctx.globalAlpha = prk * 0.9; ctx.fillStyle = '#ffffff';
           ctx.beginPath(); ctx.arc(bx + 0.8, by - 0.6, 0.9, 0, TAU); ctx.fill();
         } else {
           const sl = Math.sin(t * 6) * 0.6;
-          ctx.globalAlpha = prk * 0.7; ctx.strokeStyle = col; ctx.lineWidth = 1.4;
+          ctx.globalAlpha = prk * 0.7; ctx.strokeStyle = qc; ctx.lineWidth = 1.4;
           ctx.beginPath(); ctx.arc(bx, by, 5, -0.9 + sl, 0.9 + sl); ctx.stroke();
-          ctx.globalAlpha = prk * 0.22; ctx.strokeStyle = lt(col, 0.7); ctx.lineWidth = 2.2;
+          ctx.globalAlpha = prk * 0.22; ctx.strokeStyle = lt(qc, 0.7); ctx.lineWidth = 2.2;
           ctx.beginPath(); ctx.arc(bx, by, 6, -0.9 + sl, 0.9 + sl); ctx.stroke();
         }
       }
@@ -42716,40 +43344,124 @@ const MIFX = (() => {
         const aa = t * 2.2 + i * 0.7854, rr = 12 + Math.sin(t * 3 + i) * 2.6 + (i % 3) * 1.2;
         const px = X + Math.cos(aa) * rr, py = Y - 8 + Math.sin(aa) * rr * 0.5;
         const sz = 1.3 + (i % 3) * 0.3;
-        ctx.globalAlpha = 0.45 + Math.sin(t * 4 + i * 1.7) * 0.2; ctx.fillStyle = i % 3 ? col : lt(col, 0.6);
+        ctx.globalAlpha = 0.45 + Math.sin(t * 4 + i * 1.7) * 0.2; ctx.fillStyle = i % 3 ? qc : lt(qc, 0.6);
         ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
         if (i % 4 === 0) { ctx.globalAlpha *= 0.8; ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 0.5, py - 0.5, 1, 1); }
       }
       ctx.globalAlpha = 1;
     }
-    if (hos) {   // 호신강기 — 몸을 감싸는 금빛 반투명 아치
+    if (hos) {   // 호신강기 · 호신마기 · 호신혈기 — 몸을 감싸는 아치(세력 색)
       const pr = 0.28 + Math.sin(t * 3.2) * 0.05;
-      ctx.globalAlpha = pr; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1;
+      const hc = Q.magi ? Q.col : '#ffd166', hb = Q.magi ? Q.bright : '#fff3c4';
+      ctx.globalAlpha = pr * (Q.magi ? 1.2 : 1); ctx.strokeStyle = hc; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.ellipse(X, Y - 6, 15, 17, 0, -2.5, -0.65); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(X, Y - 6, 15, 17, 0, -0.65 + 3.1416, -2.5 + 3.1416); ctx.stroke();
-      ctx.globalAlpha = pr * 0.8; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 0.6;
+      ctx.globalAlpha = pr * 0.8; ctx.strokeStyle = hb; ctx.lineWidth = 0.6;
       ctx.beginPath(); ctx.ellipse(X, Y - 6, 16.8, 18.6, 0, -2.4, -0.7); ctx.stroke();
       for (let i = 0; i < 3; i++) {
         const aa = -t * 1.6 + i * 2.094;
-        ctx.globalAlpha = pr * 1.5; ctx.fillStyle = '#fff3c4';
+        ctx.globalAlpha = pr * 1.5; ctx.fillStyle = hb;
         ctx.fillRect(X + Math.cos(aa) * 14, Y - 6 + Math.sin(aa) * 15, 1.8, 1.8);
       }
+      // 😈 마기·혈기는 아치 둘레에 마안/혈가시를 하나 더 — 한눈에 다르게
+      if (Q.magi) {
+        for (let i = 0; i < 6; i++) {
+          const aa = t * 0.9 + i * 1.047;
+          const px2 = X + Math.cos(aa) * 15.6, py2 = Y - 6 + Math.sin(aa) * 17.4;
+          if (Q.fac === 'cheonma') { ctx.globalAlpha = 0.55 + Math.sin(t * 4 + i) * 0.2; ctx.fillStyle = i % 2 ? hb : hc; ctx.fillRect(px2 - 0.9, py2 - 0.9, 1.8, 1.8); }
+          else { ctx.globalAlpha = 0.7; ctx.fillStyle = '#ffc0c8'; ctx.beginPath(); ctx.ellipse(px2, py2 + 1, 1, 1.8, aa, 0, TAU); ctx.fill(); }
+        }
+        if (Q.fac === 'cheonma') magiEye(X, Y - 6, 6.4, Math.sin(t * 0.8) * 0.2, 0.5 + Math.sin(t * 2.4) * 0.16, hc, Q.deep);
+      }
       ctx.globalAlpha = 1;
     }
-    if (gang) {   // 강 — 문파 색 기둥과 상승 파편
+    if (gang) {   // 강 · 마강 · 혈강 — 세력 색 기둥과 상승 파편
       const pr = 0.4 + Math.sin(t * 2.4) * 0.1;
+      const g1 = Q.magi ? Q.col : P.b, g2 = Q.magi ? Q.bright : P.a;
       for (let i = 0; i < 7; i++) {
         const ph = ((t * 0.8 + i / 7) % 1), rr = 9 + i % 3 * 3;
-        ctx.globalAlpha = (1 - ph) * pr * 0.6; ctx.fillStyle = i % 2 ? P.b : P.a;
+        ctx.globalAlpha = (1 - ph) * pr * 0.6; ctx.fillStyle = i % 2 ? g1 : g2;
         ctx.fillRect(X + Math.cos(i * 2.1 + t) * rr - 0.7, Y + 8 - ph * 34, 1.4, 2.6);
       }
-      ctx.globalAlpha = pr * 0.4; ctx.strokeStyle = P.b; ctx.lineWidth = 0.8;
+      ctx.globalAlpha = pr * 0.4; ctx.strokeStyle = g1; ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.ellipse(X, Y - 10, 17, 19, 0, -2.6, -0.55); ctx.stroke();
+      if (Q.magi) {   // 魔 자주 / 血 혈홍 — 발밑에 큰 문양이 돌아요
+        sigil2(Q.fac === 'hyeol' ? 'hyulma' : 'cheonma', X, Y + 2, 26, t * 0.7, pr * 0.55, { a: Q.col, b: Q.bright, c: Q.deep, ink: Q.ink }, 3);
+      }
       ctx.globalAlpha = 1;
     }
+    // ✹ 6단계(현경·탈마·혈존) — 무형기·마기 외화: 몸을 도는 기운 6개(꼬리 잔상 + 반짝임)
+    if (mrCall('mrSixOn', false)) sixOrbit(X, Y, t, Q);
     // 🥋 축기 게이지 바는 없앴어요 — 60%·100% 순간에만 팝업(#13803), 진행도는 HUD 좌하단 미니 바가 보여줘요
   }
 
+  // ⛩️ 경지 돌파 컷인 — 화면 중앙에 먹 번짐 + 대형 붓글씨(세력 색)
+  function bigCut(c, f, a) {
+    const X = VW * 0.5, Y = VH * 0.43;
+    const pop = 1 + 0.3 * Math.max(0, 1 - f * 4.4);
+    const S = Math.min(VW, VH) * 0.5 * pop;
+    const col = c.col || '#ffffff', deep = dk(col, 0.45), bright = lt(col, 0.6);
+    // ① 먹 번짐 배경 — 크게 번진 두 덩이 + 튄 먹
+    ctx.globalAlpha = a * 0.52; ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.ellipse(X, Y, S * 0.94, S * 0.62, -0.07, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.3;
+    ctx.beginPath(); ctx.ellipse(X - S * 0.2, Y + S * 0.12, S * 0.66, S * 0.42, 0.13, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.2;
+    ctx.beginPath(); ctx.ellipse(X + S * 0.26, Y - S * 0.16, S * 0.42, S * 0.3, -0.2, 0, TAU); ctx.fill();
+    splat(X, Y, 28, S * 0.9, 0, TAU, INK, a * 0.55, 7);
+    // ② 붓 획 — 가로로 크게 쓸어내린 두 자루
+    inkStroke(X - S * 0.98, Y + S * 0.28, X + S * 0.94, Y - S * 0.3, S * 0.055, a * 0.5, -S * 0.1, INK, 9);
+    inkStroke(X - S * 0.72, Y + S * 0.52, X + S * 0.86, Y + S * 0.08, S * 0.03, a * 0.34, -S * 0.07, INK2, 8);
+    // ③ 세력 색 발광 테 + 백색 심선(3단 명암)
+    ctx.globalAlpha = a * 0.55; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.6, S * 0.013);
+    ctx.beginPath(); ctx.ellipse(X, Y, S * 0.88, S * 0.58, -0.07, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = a * 0.75; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(0.7, S * 0.005);
+    ctx.beginPath(); ctx.ellipse(X, Y, S * 0.81, S * 0.53, -0.07, 0, TAU); ctx.stroke();
+    // ④ 방사 먹선 + 파편
+    for (let i = 0; i < 20; i++) {
+      const th = i * 0.314 + 0.2, r0 = S * (0.32 + hs(i, 3) * 0.22), r1 = r0 + S * (0.16 + hs(i, 5) * 0.48);
+      ctx.globalAlpha = a * (1 - f) * 0.6; ctx.strokeStyle = i % 3 ? col : '#ffffff'; ctx.lineWidth = 1.8 - f * 1.2;
+      ctx.beginPath(); ctx.moveTo(X + Math.cos(th) * r0, Y + Math.sin(th) * r0 * 0.62); ctx.lineTo(X + Math.cos(th) * r1, Y + Math.sin(th) * r1 * 0.62); ctx.stroke();
+    }
+    // ⑤ 세력별 장식 — 마안 / 혈가시 / 빙진
+    if (c.fac === 'cheonma') {
+      for (let sg = -1; sg <= 1; sg += 2) magiEye(X + sg * S * 0.72, Y - S * 0.1, S * 0.2, sg * 0.16, a * 0.8, col, deep);
+      for (let i = 0; i < 8; i++) { const th = i * 0.7854; magiFlame(X + Math.cos(th) * S * 0.6, Y + S * 0.5 + Math.sin(th) * 6, S * 0.16 * (0.7 + hs(i, 9) * 0.6), S * 0.03, a * (1 - f) * 0.9, i % 2 ? bright : col, deep, i); }
+    } else if (c.fac === 'hyeol') {
+      bloodSpikes(X, Y + S * 0.42, S * 0.95, 1, a * 0.85, col, 14, 11);
+      bloodMist(X, Y + S * 0.4, S * 0.95, a * 0.75, col, 10, 13);
+    } else if (c.fac === 'eumma') {
+      frostArray(X, Y + S * 0.02, S * 0.86, f * 1.1, a * 0.7, '#8fa0ff', '#e8ecff', 9);
+    } else {
+      FXQ.ticks(X, Y, S * 0.9, S * 0.55, 20, f * 1.2, S * 0.09, bright, a * 0.6, 1.4);
+    }
+    // ⑥ 대형 한자 — 먹 테 + 세력색 + 백색 심
+    glyph(c.g, X, Y, S * 0.94, col, a, -0.035);
+    ctx.globalCompositeOperation = 'lighter';
+    glowAt(X, Y, S * 0.5, col, a * 0.35);
+    ctx.globalCompositeOperation = 'source-over';
+    // ⑦ 경지 이름(아래) + 기본 경지
+    if (c.name) {
+      const ny = Y + S * 0.66, fs2 = Math.max(11, Math.round(S * 0.17));
+      ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold ' + fs2 + 'px Galmuri11, system-ui, sans-serif';
+      ctx.lineWidth = Math.max(2, fs2 * 0.28); ctx.strokeStyle = '#0d0714';
+      ctx.strokeText(c.name, X, ny);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(c.name, X, ny);
+      ctx.globalAlpha = a * 0.55; ctx.fillStyle = col; ctx.fillText(c.name, X, ny + 1);
+      if (c.base && c.base !== c.name) {
+        ctx.globalAlpha = a * 0.8; ctx.font = 'bold ' + Math.max(9, Math.round(fs2 * 0.6)) + 'px Galmuri11, system-ui, sans-serif';
+        ctx.strokeText(c.base + ' · 경지 돌파', X, ny + fs2 * 0.95);
+        ctx.fillStyle = bright; ctx.fillText(c.base + ' · 경지 돌파', X, ny + fs2 * 0.95);
+      } else {
+        ctx.globalAlpha = a * 0.8; ctx.font = 'bold ' + Math.max(9, Math.round(fs2 * 0.6)) + 'px Galmuri11, system-ui, sans-serif';
+        ctx.strokeText('경지 돌파', X, ny + fs2 * 0.95);
+        ctx.fillStyle = bright; ctx.fillText('경지 돌파', X, ny + fs2 * 0.95);
+      }
+      ctx.globalAlpha = 1; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    }
+    ctx.globalAlpha = 1;
+  }
   // 화면 컷인(붓글씨) — 캐릭터 앞 연출 뒤에 그려요
   function overlay() {
     if (!CUT.length) return;
@@ -42757,6 +43469,7 @@ const MIFX = (() => {
     for (const c of CUT) {
       const f = c.t / c.life, a = Math.min(1, c.t / 0.07, (1 - f) * 1.7);
       if (a <= 0) continue;
+      if (c.big) { bigCut(c, f, a); continue; }
       const x = VW * 0.73, y = VH * 0.3 + Math.sin(c.t * 8.5) * 1.4;
       const sc = 1 + 0.2 * (1 - Math.min(1, c.t / 0.18));
       // 먹 붓 자국(가로 획) — 글자 뒤 배경
@@ -42778,7 +43491,7 @@ const MIFX = (() => {
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  return { attach, cast, cut, step, drawFront, drawBack, overlay, auraFront, list: L, cuts: CUT };
+  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE };
 })();
 window.__mifx = MIFX;
 const MU_MODS = [MFX, PFX, PCT, OST, JSK, OCM, USP, YSB, UDM, SYK, MIFX];
@@ -61822,7 +62535,7 @@ function charJobInfo(c) {
   }
   const J = (c.job4 && D.JOB4 && D.JOB4[c.job4]) || (c.job3 && D.JOB3[c.job3]) || (c.job2 && D.JOB2[c.job2]) || (c.job && D.JOBS[c.job]);
   if (cls === 'murim') {   // 🥋 무림인은 직업 이름 옆에 경지(무공 수준)를 붙여요
-    const rn = (() => { try { return (D.MURIM_REALM[Math.max(0, Math.min(4, ((c.murim || {}).realm | 0)))] || D.MURIM_REALM[0]).n; } catch (e) { return ''; } })();
+    const rn = (() => { try { const mm = c.murim || {}; return D.mrRealmName(Math.max(0, Math.min(5, mm.realm | 0)), mm.sect); } catch (e) { return ''; } })();
     return { cls, n: `${J ? J.n : '무림인'}${rn ? ' · ' + rn : ''}`, ic: J ? J.ic : C.ic };
   }
   return { cls, n: J ? J.n : C.start, ic: J ? J.ic : C.ic };
@@ -63950,7 +64663,7 @@ function renderBrRank() {
       el.innerHTML = `<div class="dhint">${BRR.ok === false ? (BRR.why === 'nosql' ? '☁️ 랭킹 표가 아직 없어요 — 내 기기 기록만 보여요' : '지금은 랭킹을 불러올 수 없어요') : '아직 기록이 없어요. 첫 번째가 되어 보세요!'}</div>`;
       return;
     }
-    el.innerHTML = list.map((v, i) => `<div class="rr${v.n === G.save.name ? ' me' : ''}"><span class="rn">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</span><div><b>${esc(v.n)}</b><small>${v.mode === 'party' && v.part.length ? esc(v.part.map(m => m.n).join(' · ')) : (v.cls === 'murim' && v.realm != null ? `${(D.MURIM_REALM[Math.max(0, Math.min(4, v.realm | 0))] || D.MURIM_REALM[0]).n}` : `Lv ${v.lv}`)}</small></div><em>${brFmt(v.secs)}</em></div>`).join('');
+    el.innerHTML = list.map((v, i) => `<div class="rr${v.n === G.save.name ? ' me' : ''}"><span class="rn">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</span><div><b>${esc(v.n)}</b><small>${v.mode === 'party' && v.part.length ? esc(v.part.map(m => m.n).join(' · ')) : (v.cls === 'murim' && v.realm != null ? `${D.mrRealmName(Math.max(0, Math.min(5, v.realm | 0)), v.sect)}` : `Lv ${v.lv}`)}</small></div><em>${brFmt(v.secs)}</em></div>`).join('');
   };
   if (BRR.cache.length && BRR.col === tab) done(BRR.cache);
   else brRankFetch(1).then(done);
@@ -66060,7 +66773,9 @@ function updHUD() {
     } else if (!_sig.hidden) { _sig.hidden = true; }
   }
   if (Math.floor(p.mp) !== hud.mp || mmp !== hud.mmp || hud.gamMp !== (s.cls === 'gam')) { hud.mp = Math.floor(p.mp); hud.mmp = mmp; hud.gamMp = s.cls === 'gam'; $('#hMp').style.width = (p.mp / mmp * 100) + '%'; $('#hMpT').textContent = s.cls === 'gam' ? `🎰 칩 ${hud.mp}/${mmp}` : s.cls === 'murim' ? `🌀 내력 ${hud.mp}/${mmp}` : `${hud.mp}/${mmp}`; }
-  { const lvTxt = mrRealmNameOf(s) || ('Lv ' + s.lvl); if (hud.lvTxt !== lvTxt) { hud.lvTxt = lvTxt; $('#hLv').textContent = lvTxt; } hud.lv = s.lvl; }
+  { const lvTxt = mrRealmNameOf(s) || ('Lv ' + s.lvl); if (hud.lvTxt !== lvTxt) { hud.lvTxt = lvTxt; $('#hLv').textContent = lvTxt; } hud.lv = s.lvl;
+    // 🥋 경지 글자 색 — 정파(청금)·천마(자주)·혈교(혈홍)로 자동 전환(#14596)
+    if (s.cls === 'murim') { try { const rd = D.mrRealmDef(((s.murim || {}).realm | 0), (s.murim || {}).sect); if (hud.lvCol !== rd.col) { hud.lvCol = rd.col; const el = $('#hLv'); if (el) el.style.color = rd.col; } } catch (e) {} } }
   if (s.cls === 'murim') { const vk = (s.murim && s.murim.sect) || 'none'; if (hud.vk !== vk || hud.vv !== s.vl) { hud.vk = vk; hud.vv = s.vl; try { hudVessel(s); } catch (e) {} } }
   { const lk = s.gender + GM.lookOf(s); if (lk !== hud.lk) { hud.lk = lk; $('#hFace').src = face(s.char, s.color, s.gender, GM.lookOf(s)); } }
   if (Math.floor(s.exp) !== hud.exp) { hud.exp = Math.floor(s.exp); $('#hXp').style.width = (s.exp / D.needExp(s.lvl) * 100) + '%'; }
@@ -66726,17 +67441,25 @@ function closeMurimPanel() { try { if (typeof mrRaf !== 'undefined' && mrRaf) { 
 globalThis.__closeMurimPanel = closeMurimPanel;
 function closeMurim() { closeMurimPanel(); }
 function murimTop() {
-  const M = MRM(), m = M.mrS(), R = D.MURIM_REALM[M.mrRealm()], S = M.mrSect(), W = D.MURIM_WEAPONS[m.w];
+  const M = MRM(), m = M.mrS(), R = (M.mrRD ? M.mrRD() : D.MURIM_REALM[M.mrRealm()]), S = M.mrSect(), W = D.MURIM_WEAPONS[m.w];
   const F = (MRM().mrFac ? MRM().mrFac() : null), FS = (MRM().mrFacState ? MRM().mrFacState() : null);
   const facHtml = F ? `<div class="mrFac" style="--c:${F.col}">
       <div class="fc"><b>${F.ic} ${F.n}</b><span>${F.fight}</span><em>${FS ? FS.txt : ''}</em></div>
       <p>${F.fd}</p>
       <div class="fc tr"><b>⌛ ${F.train}</b><span>${F.td}</span></div>
     </div>` : '';
+  const G0 = GM.G, _pp = G0 && G0.p;
+  const buffs = [];
+  if (_pp && _pp.mrRxT > 0) buffs.push(`<span class="mrbf on" style="--c:#fff2b0">🧪 藥力共鳴 ${Math.ceil(_pp.mrRxT)}초 · 수련·내공 +25%</span>`);
+  if (_pp && _pp.mrRefT > 0) buffs.push(`<span class="mrbf on" style="--c:#ff4a5a">🩸 만혈단 ${Math.ceil(_pp.mrRefT)}초 · 반사·흡혈 +25% · 치명타 +8%</span>`);
+  if (_pp && _pp.mrMagiT > 0) buffs.push(`<span class="mrbf on" style="--c:#c58aff">😈 천마진단 ${Math.ceil(_pp.mrMagiT)}초 · 마기 유지비 −20% · 사거리 +12%</span>`);
+  const rxN = (m.rx | 0);
+  if (!(_pp && _pp.mrRxT > 0)) buffs.push(`<span class="mrbf">🧪 약력 ${rxN}/3 — 3회 복용하면 藥力共鳴(60초 수련·내공 +25%)</span>`);
   return `<div class="mrhead">
-    <div class="mrb1"><b>${R.n}</b><small>${R.yr}년</small></div>
+    <div class="mrb1" style="--c:${R.col}"><b style="color:${R.col}">${R.n}</b><small>${R.yr}년${R.base !== R.n ? ' · ' + R.base : ''}</small></div>
     <div class="mrb2"><span>내공 <b>${(Math.round((m.ng || 0) * 100) / 100)}년</b></span><span>내력 <b>${Math.round(GM.maxMP())}</b></span><span>외공 <b>${M.mrCore ? '' : ''}${(m.ext.str | 0) + (m.ext.vit | 0) + (m.ext.agi | 0) + (m.ext.end | 0)}</b></span></div>
     <div class="mrb3">${S ? `${S.ic} ${S.n} · <b>${S.gem}</b>` : '심법 없음'} ${W ? `· ${W.n} 숙련 ${M.mrMastery()}` : ''}</div>
+    ${buffs.length ? `<div class="mrbuffs">${buffs.join('')}</div>` : ''}
   </div>` + facHtml + auraHtml() + petBuffHtml();
 }
 // 🐾 함께 다니는 펫의 무림 버프
@@ -66752,15 +67475,15 @@ function petBuffHtml() {
 function auraHtml() {
   const M = MRM(), m = M.mrS(), R = M.mrRealm(); if (R < 1) return '';
   const rate = k => { try { const v = M.mrAuraRate(k); return (Math.round(v * 10) / 10); } catch (e) { return 0; } };
-  const list = [];
-  if (R >= 1) list.push(`<span class="${m.ki ? 'on' : ''}">氣 ${rate('ki')}/초</span>`);
-  if (R >= 2) list.push(`<span class="${m.hos ? 'on' : ''}">護 ${rate('hos')}/초</span>`);
-  if (R >= 3) list.push(`<span class="${m.gang ? 'on' : ''}">罡 ${rate('gang')}/초</span>`);
+  const list = [], Q = (M.mrQi ? M.mrQi() : { ki: '氣', hos: '護', gang: '罡', kiN: '기', hosN: '호신강기', gangN: '강', col: '#9fd8ff' });
+  if (R >= 1) list.push(`<span class="${m.ki ? 'on' : ''}" style="--c:${Q.col}">${Q.ki} ${Q.kiN} ${rate('ki')}/초</span>`);
+  if (R >= 2) list.push(`<span class="${m.hos ? 'on' : ''}" style="--c:${Q.col}">${Q.hos} ${Q.hosN} ${rate('hos')}/초</span>`);
+  if (R >= 3) list.push(`<span class="${m.gang ? 'on' : ''}" style="--c:${Q.col}">${Q.gang} ${Q.gangN} ${rate('gang')}/초</span>`);
   const tot = M.mrAuraDrain ? Math.round(M.mrAuraDrain() * 10) / 10 : 0;
   return `<div class="mraura"><b>🌀 오라 유지비</b>${list.join('')}<em style="color:${tot > 0 ? '#ffd166' : '#6b7285'}">합계 ${tot}/초 · 내력이 0이 되면 자동으로 풀려요</em></div>`;
 }
 function renderMurim() {
-  const M = MRM(), m = M.mrS(), R = D.MURIM_REALM[M.mrRealm()], S = M.mrSect();
+  const M = MRM(), m = M.mrS(), R = (M.mrRD ? M.mrRD() : D.MURIM_REALM[M.mrRealm()]), S = M.mrSect();
   let h = `<div class="ph"><b>🥋 무림인</b><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += murimTop();
   // ── 내공 심법(문파) ──
@@ -66818,7 +67541,10 @@ function renderMurim() {
     // ── 경지 ──
     const n = M.mrTrialNeed(), now = M.mrTrialNow ? M.mrTrialNow() : { breath: 0, kills: 0, boss: 0 };
     h += `<div class="lab2">경지 <small>· 레벨이 아니라 수련·토벌·보스 시련으로 돌파해요</small></div><div class="mrrealms">`;
-    D.MURIM_REALM.forEach((r, i) => { h += `<span class="${i < M.mrRealm() ? 'done' : i === M.mrRealm() ? 'on' : ''}">${r.n}<small>${r.yr}년</small></span>`; });
+    D.MURIM_REALM.forEach((r, i) => {
+      const rr = (M.mrRDFac ? M.mrRDFac(i) : r);
+      h += `<span class="${i < M.mrRealm() ? 'done' : i === M.mrRealm() ? 'on' : ''}${i >= 4 ? ' hi' : ''}" style="${i >= 4 ? '--c:' + rr.col : ''}">${rr.n}<small>${rr.yr}년${rr.base !== rr.n ? ' · ' + rr.base : ''}</small></span>`;
+    });
     h += `</div>`;
     h += `<div class="note" style="color:${R.col}">${R.d}</div>`;
     if (n) {
@@ -66828,8 +67554,9 @@ function renderMurim() {
         <div><span>토벌</span>${mrBarHTML(Math.min(now.kills, n.kills), n.kills, '#ff9a6a', `${Math.min(now.kills, n.kills)}/${n.kills}`)}</div>
         <div><span>보스</span>${mrBarHTML(Math.min(now.boss, n.boss), n.boss, '#ffd166', `${Math.min(now.boss, n.boss)}/${n.boss}`)}</div>
       </div>
-      <button class="btn pri mrbreak" data-mur="break"${tr ? '' : ' disabled'}>${tr ? `⛩️ ${D.MURIM_REALM[n.to].n} 돌파!` : '시련이 모자라요'}</button>`;
-    } else h += `<div class="note" style="color:#fff2b0">✹ 이미 <b>화경</b>이에요 — 무형(無形)의 극의, 내력을 100%까지 끌어올릴 수 있어요.</div>`;
+      ${n.to === 5 ? `<div class="note" style="color:#ffb3c0">⛩️ 5→6단계는 세력마다 배분이 달라요 — ${n.fd} (지금 문파: 단전 ${n.breath} · 토벌 ${n.kills} · 보스 ${n.boss})</div>` : ''}
+      <button class="btn pri mrbreak" data-mur="break"${tr ? '' : ' disabled'}>${tr ? `⛩️ ${(M.mrRDFac ? M.mrRDFac(n.to) : D.MURIM_REALM[n.to]).n} 돌파!` : '시련이 모자라요'}</button>`;
+    } else h += `<div class="note" style="color:#fff2b0">✹ 이미 <b>${R.n}</b>이에요 — 6단계 극의, ${M.mrSixOn ? '무형기·마기 외화가 늘 몸을 감싸요(사거리 +15% · 내력 −10%)' : ''}.</div>`;
     // ── 수련 ──
     h += `<div class="lab2">수련 <small>· 마을·수련장에서만</small></div><div class="mrtrain">`;
     if (G.mrTrain) {
@@ -66846,7 +67573,7 @@ function renderMurim() {
     for (const k of shopKeys.concat(['yosu', 'yeongsu', 'godae'])) {
       const P = D.MURIM_PILL[k], cnt = (m.pill && m.pill[k]) || 0, shop = shopKeys.indexOf(k) >= 0;
       const can = shop ? G.save.gold >= P.price : cnt > 0;
-      h += `<button class="mrpill${can ? '' : ' off'}${P.demon ? ' demon' : ''}" data-mur="pill" data-k="${k}" title="${P.d}">
+      h += `<button class="mrpill${can ? '' : ' off'}${P.demon ? ' demon' : ''}${(M.mrPillResK && M.mrPillResK(k)) ? ' reson' : ''}" data-mur="pill" data-k="${k}" title="${P.d}">
         <img src="${SP.dataURL(HD.of(SP.icons()[P.ic]), 2)}" alt=""><b>${P.n}</b>
         <small>${shop ? '🪙 ' + P.price.toLocaleString() : '×' + cnt}</small><em>${P.d}</em></button>`;
     }
@@ -66895,7 +67622,7 @@ function murimAct(act, k) {
   }
   if (act === 'break') {
     const r = M.mrBreak();
-    if (!r.ok) toast(r.why); else { banner(`⛩️ ${D.MURIM_REALM[r.realm].n} 돌파!`, D.MURIM_REALM[r.realm].d, 3200); }
+    if (!r.ok) toast(r.why); else { const RD = (M.mrRDFac ? M.mrRDFac(r.realm) : D.MURIM_REALM[r.realm]); banner(`⛩️ ${RD.n} 돌파!`, RD.d, 3200); }
     renderMurim(); return;
   }
   if (act === 'med') { const r = M.mrMedToggle(); if (!r.ok) toast('무림인만 쓸 수 있어요'); renderMurim(); return; }
@@ -66948,8 +67675,28 @@ function updMurHud() {
   el.hidden = !on;
   if (!on) return;
   const M = MRM(), m = M.mrS(), R = M.mrRealm();
-  const set = (k, cls) => { const b = el.querySelector('[data-mhk="' + k + '"]'); if (!b) return; b.classList.toggle('on', !!m[k]); b.classList.toggle('lock', R < cls); b.textContent = k === 'ki' ? (m.ki && R >= 1 ? '氣' : '氣') : k === 'hos' ? '護' : k === 'gang' ? '罡' : '坐'; };
+  const Q = (M.mrQi ? M.mrQi() : { ki: '氣', hos: '護', gang: '罡', kiN: '기', hosN: '호신강기', gangN: '강', col: '#9fd8ff', bright: '#fff2b0', magi: 0 });
+  const set = (k, cls) => {
+    const b = el.querySelector('[data-mhk="' + k + '"]'); if (!b) return;
+    const on = !!m[k];
+    b.classList.toggle('on', on); b.classList.toggle('lock', R < cls); b.classList.toggle('magi', !!Q.magi);
+    b.textContent = k === 'ki' ? Q.ki : k === 'hos' ? Q.hos : k === 'gang' ? Q.gang : '坐';
+    // 세력 색 연동 — 정파 청금 · 천마 자주 · 혈교 혈홍
+    b.style.color = on ? (Q.magi ? Q.bright : '') : (Q.magi ? Q.col : '');
+    b.style.boxShadow = on ? ('inset 0 0 0 1px ' + Q.col + ',0 0 13px ' + Q.col + 'aa') : '';
+    b.style.background = on && Q.magi ? ('radial-gradient(circle at 40% 32%,' + Q.deep + ',' + Q.ink + ')') : '';
+    const nm = k === 'ki' ? Q.kiN : k === 'hos' ? Q.hosN : Q.gangN;
+    const mp = k === 'ki' ? '4.5%+3' : k === 'hos' ? '2.8%+3' : '4%+5';
+    const desc = k === 'ki'
+      ? (Q.magi === 1 ? Q.kiN + '(魔) — 적 방어 −10% · 마압 +1 추가' : Q.kiN + '(氣) — 위력·사거리·치명타 상승')
+      : k === 'hos' ? (Q.magi ? Q.hosN + '(護) — 피격 시 파동 사거리 반격' + (Q.fac === 'cheonma' ? '·마압' : '·흡혈') : '호신강기(護身罡氣) — 체력 대신 내력이 먼저 닳아요')
+      : (Q.magi ? (Q.fac === 'cheonma' ? '마강(罡) — 3타마다 마압 3중첩 기폭' : '혈강(罡) — 혈기 50%↑ 치명타·피해 +18%') : '강(罡) — 범위 2배·방어 무시');
+    b.title = nm + ' — 유지하면 초당 최대 내력 ' + mp + ' 소모 · ' + desc;
+    b.setAttribute('aria-label', nm + ' 켜기/끄기');
+  };
   set('ki', 1); set('hos', 2); set('gang', 3);
+  // 🌀 내력 바 — 魔/血 세력은 게이지 이름도 바뀌어요
+  { const sig = document.getElementById('hMpSig'); if (sig && sig.textContent && Q.magi) { const t2 = Q.ki + '力'; if (sig.textContent !== t2) sig.textContent = t2; } }
   const med = el.querySelector('[data-mhk="med"]'); if (med) med.classList.toggle('on', !!(G.p && G.p.mrMed));
   const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.width = c.toFixed(0) + '%'; chg.style.height = '100%'; chg.parentElement.classList.toggle('show', c > 2);
     const t60 = el.querySelector('#murChgT'); if (t60) { const tx = c > 2 ? Math.round(c) + '%' : ''; if (t60.textContent !== tx) t60.textContent = tx; }
@@ -66983,14 +67730,16 @@ function updMurHud() {
 // ---------- 무림인 전용 상점(영약) ----------
 function murimShopHTML() {
   const s = G.save, MM = MRM();
-  const demon = MM.mrDemonShop ? MM.mrDemonShop() : false;
+  const facK = (MM.mrFacK ? MM.mrFacK() : null);
   const keys = (MM.mrShopPillKeys ? MM.mrShopPillKeys() : ['hwan', 'hasuo']);
-  const sub = demon ? '😈 마교 전용 — 천마신교·혈마당·음마궁은 대환단·천년하수오 대신 이걸 써요'
-                    : '무림인은 물약 대신 영약으로 내공을 쌓아요';
+  const sub = facK === 'cheonma' ? '😈 천마신교 전용 — 혈마단·천마극원단·만혈단·천마진단'
+    : facK === 'hyeol' ? '🩸 혈마당 전용 — 혈마단·천마극원단·만혈단·천마진단'
+    : facK === 'eumma' ? '❄ 음마궁 — 대환단·천년하수오·구음한옥수'
+    : '무림인은 물약 대신 영약으로 내공을 쌓아요';
   let h = `<div class="lab2">영약 <small>· ${sub}</small></div><div class="mrpills shop">`;
   for (const k of keys) {
     const P = D.MURIM_PILL[k], poor = s.gold < P.price;
-    h += `<button class="mrpill${poor ? ' off' : ''}${P.demon ? ' demon' : ''}" data-mur="pill" data-k="${k}" title="${P.d}">
+    h += `<button class="mrpill${poor ? ' off' : ''}${P.demon ? ' demon' : ''}${(MM.mrPillResK && MM.mrPillResK(k)) ? ' reson' : ''}" data-mur="pill" data-k="${k}" title="${P.d}">
       <img src="${SP.dataURL(HD.of(SP.icons()[P.ic]), 2)}" alt=""><b>${P.n}</b>
       <small>🪙 ${P.price.toLocaleString()}</small><em>${P.d}</em></button>`;
   }
