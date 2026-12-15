@@ -29962,10 +29962,10 @@ function mrBasicDraw(sl, k, cx, cy) {
     ctx.globalAlpha = 1; return;
   }
   if (mk === 'blade') {   // ② 대도·마도·쌍부 — 훨씬 두껍고 묵직한 대호 + 지면 파쇄 균열
-    const span = Math.min(1.5, half) * (0.72 + 0.4 * grow), rr = R0 * (0.68 + 0.34 * grow);
+    const span = Math.min(1.45, half) * (0.72 + 0.4 * grow), rr = R0 * (0.62 + 0.32 * grow);
     const heavy = sl.big ? 1.22 : 1;
-    arcLine(rr, sl.a - span, sl.a + span, 12 * heavy * (1 - k * 0.3), dkLike(col), fade * 0.5);
-    arcLine(rr, sl.a - span, sl.a + span, 8.5 * heavy * (1 - k * 0.28), col, fade * 0.98);
+    arcLine(rr, sl.a - span, sl.a + span, 10.5 * heavy * (1 - k * 0.3), dkLike(col), fade * 0.5);
+    arcLine(rr, sl.a - span, sl.a + span, 7.6 * heavy * (1 - k * 0.28), col, fade * 0.98);
     arcLine(rr, sl.a - span * 0.97, sl.a + span * 0.97, 4.2 * (1 - k * 0.24), ltLike(col), fade * 0.95);
     arcLine(rr, sl.a - span * 0.9, sl.a + span * 0.9, 1.7, '#ffffff', fade);
     arcLine(rr * 1.05, sl.a - span * 0.78, sl.a + span * 0.78, 1.1, ltLike(col), fade * 0.5);   // 바깥 불티 테
@@ -30009,7 +30009,7 @@ function mrBasicDraw(sl, k, cx, cy) {
     ctx.globalAlpha = 1; return;
   }
   if (mk === 'fan') {   // ④ 철선 — 부채 살이 펼쳐지는 부채꼴 바람(살 5줄 + 깃 + 끝 테)
-    const span = Math.min(1.5, half) * (0.62 + 0.45 * grow), L = R0 * (0.55 + 0.5 * grow);
+    const span = Math.min(0.86, Math.min(1.5, half)) * (0.72 + 0.36 * grow), L = R0 * (0.52 + 0.5 * grow);
     ctx.globalAlpha = fade * 0.16; ctx.fillStyle = col;   // 부채꼴 전체 옅은 바람 장(場)
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.ellipse(cx, cy, L, L * 0.7, 0, sl.a - span, sl.a + span); ctx.closePath(); ctx.fill();
     for (let i = 0; i < 5; i++) {
@@ -41500,7 +41500,7 @@ const MIFX = (() => {
       splat(tipx, tipy, 6, 14, ang, 1.2, INK, a * 0.45, sd);
       glowAt(tipx, tipy, 8 + f * 6, col || P.b, a * 0.7);
     } else if (sh === 'fanw') {   // 철선 — 부채 살이 펼쳐지는 부채꼴 바람 5줄
-      const span = Math.min(2.2, half) * (0.75 + 0.3 * f), L = len * (0.5 + 0.55 * f);
+      const span = Math.min(0.9, Math.min(2.2, half)) * (0.78 + 0.28 * f), L = len * (0.52 + 0.55 * f);
       for (let i = 0; i < 5; i++) {
         const aa = ang - span + (span * 2) * (i / 4);
         inkStroke(X, Y - 2, X + Math.cos(aa) * L, Y - 2 + Math.sin(aa) * L * 0.66, 2.4 - Math.abs(i - 2) * 0.3, a * 0.55, 3.5 * (i % 2 ? 1 : -1), i % 2 ? '#ffffff' : (col || P.a), 5);
@@ -41831,7 +41831,7 @@ const MIFX = (() => {
       FXQ.ring(tp[0], tp[1], 9 + f * 9, (9 + f * 9) * 0.7, P.a, 2, a * 0.85);
       for (let i = 0; i < 7; i++) FXQ.spark(tp[0], tp[1], ang + (i - 3) * 0.5, 9 + f * 8, 1.6, i % 2 ? '#ffffff' : P.b, a * 0.8);
     } else if (sh === 'fanw') {   // 기(氣) — 부채꼴 바람에 문파 검기가 겹겹이 서려요
-      const span = Math.min(2.2, half) * (0.78 + 0.28 * f), L = len * (0.55 + 0.5 * f);
+      const span = Math.min(0.92, Math.min(2.2, half)) * (0.8 + 0.26 * f), L = len * (0.56 + 0.5 * f);
       for (let i = 0; i < 3; i++) {
         FXQ.crescent(X, Y - 2, L * (0.9 + i * 0.1), span, 4.6 - i * 1.2, [[1.4, dk(P.a, 0.4), a * 0.34], [0.7, P.a, a * 0.8], [0.24, '#ffffff', a * 0.88]], { flat: 0.62, rot: ang, prof: 0.5 });
       }
