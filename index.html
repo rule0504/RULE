@@ -41088,32 +41088,32 @@ const MIFX = (() => {
       for (let i = 0; i < 6; i++) { const aa = t * 0.8 + i * 1.047, rr = 30 - c * 12; ctx.beginPath(); ctx.moveTo(X + Math.cos(aa) * rr, Y + 2 + Math.sin(aa) * rr * 0.45 - 6); ctx.lineTo(X + Math.cos(aa) * 9, Y + 2 + Math.sin(aa) * 4 - 6); ctx.stroke(); }
       // 축기 게이지 — 캐릭터 위에 진행률(축기 XX%)+내력 주입 배율을 실시간으로, 바에는 60% 눈금(#13771)
       ctx.save();
-      const BW = 46, BX = X - BW / 2, BY = Y - 42, pctv = Math.max(0, Math.min(100, Math.round(c * 100)));
+      const BW = 52, BX = X - BW / 2, BY = Y - 44, pctv = Math.max(0, Math.min(100, Math.round(c * 100)));
       const TX = BX + BW * 0.6;
       // 바 바닥
       ctx.globalAlpha = 0.92;
-      ctx.fillStyle = 'rgba(8,6,12,.75)'; ctx.fillRect(BX - 0.8, BY - 0.8, BW + 1.6, 5.6);
-      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(BX, BY, BW, 4);
+      ctx.fillStyle = 'rgba(8,6,12,.75)'; ctx.fillRect(BX - 0.8, BY - 0.8, BW + 1.6, 6.6);
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(BX, BY, BW, 5);
       // 채움 — 60%부터 금빛으로 물들어요
       ctx.fillStyle = c >= 0.98 ? '#fff2b0' : c >= 0.6 ? '#ffd166' : col;
-      ctx.fillRect(BX, BY, BW * c, 4);
-      if (c >= 0.6) { ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fillRect(BX, BY, BW * c, 1.3); }
+      ctx.fillRect(BX, BY, BW * c, 5);
+      if (c >= 0.6) { ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fillRect(BX, BY, BW * c, 1.6); }
       // 60% 눈금 — 건너면 색이 바뀌고 눈금도 금빛으로 밝아져요
       ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(8,6,12,.9)'; ctx.fillRect(TX - 1.4, BY - 2.4, 2.8, 8.8);
-      ctx.fillStyle = c >= 0.6 ? '#fff2b0' : '#cfe0ff'; ctx.fillRect(TX - 0.6, BY - 2, 1.2, 8);
+      ctx.fillStyle = 'rgba(8,6,12,.9)'; ctx.fillRect(TX - 1.5, BY - 2.6, 3, 10.4);
+      ctx.fillStyle = c >= 0.6 ? '#fff2b0' : '#cfe0ff'; ctx.fillRect(TX - 0.7, BY - 2.2, 1.4, 9.6);
       // 글자
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.font = 'bold 3.8px Galmuri11, monospace';
-      ctx.fillStyle = 'rgba(8,6,12,.8)'; ctx.fillText(`내력 주입 ${pctv}% · ×${(1 + 1.5 * c).toFixed(1)}`, X + 0.35, BY - 8.4);
+      ctx.font = 'bold 5px Galmuri11, monospace';
+      ctx.fillStyle = 'rgba(8,6,12,.85)'; ctx.fillText(`내력 주입 ${pctv}% · ×${(1 + 1.5 * c).toFixed(1)}`, X + 0.4, BY - 12.6);
       ctx.fillStyle = c >= 0.6 ? '#ffd166' : '#cfe0ff';
-      ctx.fillText(`내력 주입 ${pctv}% · ×${(1 + 1.5 * c).toFixed(1)}`, X, BY - 8.7);
-      ctx.font = 'bold ' + (4.8 + c * 1.2).toFixed(1) + 'px Galmuri11, monospace';
-      ctx.fillStyle = 'rgba(8,6,12,.8)'; ctx.fillText(`축기 ${pctv}%`, X + 0.35, BY - 3.1);
+      ctx.fillText(`내력 주입 ${pctv}% · ×${(1 + 1.5 * c).toFixed(1)}`, X, BY - 13);
+      ctx.font = 'bold ' + (6.6 + c * 1.2).toFixed(1) + 'px Galmuri11, monospace';
+      ctx.fillStyle = 'rgba(8,6,12,.85)'; ctx.fillText(`축기 ${pctv}%`, X + 0.4, BY - 5);
       ctx.fillStyle = c >= 0.98 ? '#fff2b0' : c >= 0.6 ? '#ffd166' : '#e8f4ff';
-      ctx.fillText(`축기 ${pctv}%`, X, BY - 3.4);
-      ctx.font = 'bold 3px Galmuri11, monospace';
-      ctx.fillStyle = c >= 0.6 ? '#fff2b0' : '#9fb0c8'; ctx.fillText('60', TX, BY + 5.4);
+      ctx.fillText(`축기 ${pctv}%`, X, BY - 5.4);
+      ctx.font = 'bold 4.6px Galmuri11, monospace';
+      ctx.fillStyle = c >= 0.6 ? '#fff2b0' : '#9fb0c8'; ctx.fillText('60', TX, BY + 8.4);
       ctx.restore();
       ctx.globalAlpha = 1;
     }
@@ -41283,14 +41283,14 @@ const MIFX = (() => {
     if (ki) {   // 氣 — 몸을 감싸 도는 검기·기운 파편과 성광(강화)
       const prk = 0.5 + Math.sin(t * 4.2) * 0.16;
       // 몸 안팎으로 번지는 성광
-      ctx.save(); glowAt(X, Y - 8, 22 + Math.sin(t * 3) * 2.5, col, 0.3); ctx.restore();
+      ctx.save(); glowAt(X, Y - 8, 24 + Math.sin(t * 3) * 3, col, 0.42); ctx.restore();
       ctx.globalCompositeOperation = 'source-over';
       // 몸을 크게 한 바퀴 도는 검기 초승달(2개)
       for (let k2 = 0; k2 < 2; k2++) {
         const aa = t * 2.6 + k2 * 3.1416, rr = 16 + Math.sin(t * 5 + k2) * 2.4;
         const bx = X + Math.cos(aa) * rr, by = Y - 8 + Math.sin(aa) * rr * 0.5;
         const sl = Math.sin(t * 6 + k2) * 0.6;
-        ctx.globalAlpha = prk * 0.85; ctx.strokeStyle = k2 ? '#ffffff' : col; ctx.lineWidth = 1.5;
+        ctx.globalAlpha = prk * 0.95; ctx.strokeStyle = k2 ? '#ffffff' : col; ctx.lineWidth = 1.7;
         ctx.beginPath(); ctx.arc(bx, by, 5.5, -0.95 + sl, 0.95 + sl); ctx.stroke();
         ctx.globalAlpha = prk * 0.3; ctx.strokeStyle = lt(col, 0.7); ctx.lineWidth = 2.8;
         ctx.beginPath(); ctx.arc(bx, by, 6.6, -0.95 + sl, 0.95 + sl); ctx.stroke();
@@ -41300,7 +41300,7 @@ const MIFX = (() => {
         const aa = t * 2.2 + i * 0.4488, rr = 12 + Math.sin(t * 3 + i) * 3 + (i % 3) * 1.5;
         const px = X + Math.cos(aa) * rr, py = Y - 8 + Math.sin(aa) * rr * 0.5;
         const sz = 1.5 + (i % 4) * 0.4;
-        ctx.globalAlpha = 0.5 + Math.sin(t * 4 + i * 1.7) * 0.26; ctx.fillStyle = i % 3 ? col : lt(col, 0.6);
+        ctx.globalAlpha = 0.62 + Math.sin(t * 4 + i * 1.7) * 0.28; ctx.fillStyle = i % 3 ? col : lt(col, 0.6);
         ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
         if (i % 3 === 0) { ctx.globalAlpha *= 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 0.5, py - 0.5, 1, 1); }
       }
