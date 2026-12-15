@@ -20793,7 +20793,7 @@ function murimEntTick(n, dt) {
   }
 }
 
-window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -40025,7 +40025,7 @@ const MIFX = (() => {
       if (e && e.weapon && typeof D !== 'undefined' && D.MURIM_SECTS) {
         for (let i = 0; i < SECT_KEYS.length; i++) { const S = D.MURIM_SECTS[SECT_KEYS[i]]; if (S && S.w && S.w.indexOf(e.weapon) >= 0) return SECT_KEYS[i]; }
       }
-      if (typeof mrSectK === 'function') { const k = mrSectK(); if (k && SP[k]) return k; }
+      if (typeof window !== 'undefined' && window.__mrm && typeof window.__mrm.mrSectK === 'function') { const k = window.__mrm.mrSectK(); if (k && SP[k]) return k; }
     } catch (err) {}
     return 'hwasan';
   }
@@ -41004,6 +41004,8 @@ const MIFX = (() => {
 
   // ═══════════════════ 본체 ═══════════════════
   function attach(g) { Gref = g || null; }
+  // 🥋 무림인 상태는 GM IIFE 안에 있어요 — 바깥 스크립트에서는 window.__mrm으로 읽어요
+  const mrCall = (n, d) => { try { const M = (typeof window !== 'undefined') ? window.__mrm : null; return (M && typeof M[n] === 'function') ? M[n]() : d; } catch (e) { return d; } };
   function cast(o) {
     if (!o) return;
     const fin = !!o.fin, hold = o.hold || 0;
@@ -41027,13 +41029,9 @@ const MIFX = (() => {
     if (!Gref) return;
     const p = Gref.p;
     if (!p || p.dead) return;
-    let mur = false;
-    try { mur = (typeof isMurim === 'function') && isMurim(); } catch (err) {}
-    if (!mur) return;
-    let ki = false, hos = false, gang = false, realm = 0, W = null, key = null;
-    try { ki = !!mrKiOn(); hos = !!mrHosOn(); gang = !!mrGangOn(); realm = mrRealm(); } catch (err) {}
-    try { W = mrWDef(); } catch (err) {}
-    try { key = mrSectK(); } catch (err) {}
+    if (!mrCall('isMurim', false)) return;
+    const ki = !!mrCall('mrKiOn', false), hos = !!mrCall('mrHosOn', false), gang = !!mrCall('mrGangOn', false), realm = mrCall('mrRealm', 0);
+    const W = mrCall('mrWDef', null), key = mrCall('mrSectK', null);
     const P = pal(key || 'hwasan'), col = (W && W.col) || P.b, t = (Gref.time || 0);
     const X = sx(p.x), Y = sy(p.y);
     ctx.save();
@@ -41277,13 +41275,9 @@ const MIFX = (() => {
   function auraFront(t) {
     const p = Gref && Gref.p;
     if (!p || p.dead) return;
-    let mur = false;
-    try { mur = (typeof isMurim === 'function') && isMurim(); } catch (err) {}
-    if (!mur) return;
-    let ki = false, hos = false, gang = false, key = null, W = null;
-    try { ki = !!mrKiOn(); hos = !!mrHosOn(); gang = !!mrGangOn(); } catch (err) {}
-    try { key = mrSectK(); } catch (err) {}
-    try { W = mrWDef(); } catch (err) {}
+    if (!mrCall('isMurim', false)) return;
+    const ki = !!mrCall('mrKiOn', false), hos = !!mrCall('mrHosOn', false), gang = !!mrCall('mrGangOn', false);
+    const key = mrCall('mrSectK', null), W = mrCall('mrWDef', null);
     const P = pal(key || 'hwasan'), col = (W && W.col) || P.b;
     const X = sx(p.x), Y = sy(p.y);
     if (ki) {   // 氣 — 몸을 감싸 도는 검기·기운 파편과 성광(강화)
