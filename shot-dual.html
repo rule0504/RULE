@@ -68186,10 +68186,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     setTimeout(function () {
       try {
         var R = window.__rpg, GM = R.GM, G = R.G, D = R.D, M = window.__mrm;
+        var ttl = document.getElementById('title'); if (ttl) ttl.hidden = true;
         var S = GM.newSave('무협', 'luna', 0, 'f', 'murim');
         S.cls = 'murim'; S.lvl = 40; S.gold = 90000;
         try { R.store.acct().chars.push(S); R.store.acct().cur = R.store.acct().chars.length - 1; } catch (e) {}
-        GM.fixSave(S); GM.start(S);
+        GM.fixSave(S); R.begin(S);   // begin = 타이틀 감추고 HUD 켜기
         M.mrPickSect('cheonma'); M.mrChooseArts('masword');
         var m = M.mrS(); m.realm = 4; m.ng = 130;
         m.m['masword'] = 400; m.m['mablade'] = 400; m.m['mafist'] = 300;
@@ -68220,6 +68221,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   window.__shot = function (k) {
     var o = api(), R = o.R, G = o.G, GM = o.GM, D = o.D, M = o.M;
     try {
+      if (!G.save || G.save.cls !== 'murim') {   // 타이틀에서 다른 캐릭터가 열렸으면 무림인으로 다시 세워요
+        var S2 = GM.newSave('무협', 'luna', 0, 'f', 'murim'); S2.cls = 'murim'; S2.lvl = 40; S2.gold = 90000;
+        GM.fixSave(S2); R.begin(S2);
+        M.mrPickSect('cheonma'); M.mrChooseArts('masword');
+        var m2 = M.mrS(); m2.realm = 4; m2.ng = 130; m2.m.masword = 400; m2.m.mablade = 400;
+        M.mrApplySet(1); M.mrLevelup(); M.mrLevelup();
+      }
       if (k === 'dual-on') {
         M.mrPickWeapon('masword'); M.mrS().m.masword = 400; M.mrS().m.mablade = 400;
         if (!M.mrS().dual) M.mrDualToggle();
