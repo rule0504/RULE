@@ -327,9 +327,12 @@ b.mp,.mp{color:#7fd0ff}b.gold,.gold{color:#ffd166}.muted{color:#a89cc8}
 #murHud .mrb:active{transform:scale(.94)}
 #murHud .mrb.on{color:#fff2b0;box-shadow:inset 0 0 0 1px #ffd166,0 0 12px rgba(255,209,102,.6);background:radial-gradient(circle at 40% 32%,#5a4a22,#2a2010)}
 #murHud .mrb.lock{opacity:.38}
-#murHud .mrchgw{width:30px;height:5px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:hidden}
+#murHud .mrchgw{width:30px;height:5px;border-radius:3px;background:rgba(10,8,16,.7);box-shadow:inset 0 0 0 1px #3a4450;opacity:0;transition:opacity .15s;overflow:visible;position:relative}
 #murHud .mrchgw.show{opacity:1}
-#murHud .mrchgw i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fe0d0,#ffd166,#fff2b0);transition:width .08s linear}
+#murHud .mrchgw i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#7fe0d0,#ffd166,#fff2b0);transition:width .08s linear}
+#murHud .mrchgw u.t60{position:absolute;left:60%;top:-2px;width:1px;height:9px;background:#cfe0ff;opacity:.9;pointer-events:none;box-shadow:0 0 2px rgba(0,0,0,.8)}
+#murHud .mrchgw u.t60.on{background:#fff2b0;box-shadow:0 0 3px #ffd166}
+#murHud .mrchgw span#murChgT{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:1px;font:700 9px/1 Galmuri11,sans-serif;color:#ffd166;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap}
 @media (max-height:640px){#murHud{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(168px + env(safe-area-inset-left));transform:none;flex-direction:row;align-items:center;gap:4px}#murHud .mrrow{flex-direction:row;align-items:center;gap:4px}#murHud .mrchgw{display:none}#murHud .mrb{width:30px;height:30px;font-size:14px}#mrFac{max-width:110px;padding:1px 5px}}
 body.murim #pots{display:none!important}
 /* 무림인 창 */
@@ -352,6 +355,10 @@ body.murim #pots{display:none!important}
 .murim .mraura span{padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px #2c3444;color:#8fa0b8}
 .murim .mraura span.on{color:#ffd166;box-shadow:inset 0 0 0 1px #ffd166}
 .murim .mraura em{font-style:normal;margin-left:auto}
+.pets .pdet .mrbuff{margin:4px 0 0;font-size:11.5px;color:#ffd166}
+.pets .pdet .mrbuff b{color:#fff2b0}
+.murim .mrpaw{display:flex;align-items:center;gap:5px;margin:2px 0 8px;padding:3px 7px;border-radius:6px;font-size:11.5px;color:#ffe6a8;background:rgba(255,209,102,.08);box-shadow:inset 0 0 0 1px rgba(255,209,102,.3)}
+.murim .mrpaw b{color:#fff2b0}
 .murim .mrFac .tr{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.12)}
 .murim .mrFac .tr b{color:#8fe07a}
 .murim .mral{font-size:10px;color:#8fa0b0;margin:6px 0 3px;letter-spacing:1px}
@@ -849,8 +856,8 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div id="mrFac" hidden><span class="fic"></span><b class="fv"></b><i class="fbar"><b></b></i><em class="fdot"></em></div>
     <div class="mrrow">
 
-    <div class="mrchgw"><i id="murChg"></i></div>
-    <button class="mrb" data-mhk="ki" aria-label="기(氣) 켜기/끄기" title="기(氣) — 이류 해금 · 유지하면 초당 최대 내력 1.5%+2 소모">氣</button>
+    <div class="mrchgw"><i id="murChg"></i><u class="t60"></u><span id="murChgT"></span></div>
+    <button class="mrb" data-mhk="ki" aria-label="기(氣) 켜기/끄기" title="기(氣) — 이류 해금 · 유지하면 초당 최대 내력 3%+2 소모">氣</button>
     <button class="mrb" data-mhk="hos" aria-label="호신강기 켜기/끄기" title="호신강기(護身罡氣) — 일류 해금 · 유지하면 초당 최대 내력 2%+3 소모">護</button>
     <button class="mrb" data-mhk="gang" aria-label="강(罡) 켜기/끄기" title="강(罡) — 절정 해금 · 유지하면 초당 최대 내력 3%+5 소모">罡</button>
     <button class="mrb" data-mhk="med" aria-label="운기조식" title="운기조식 — 가부좌로 회복">坐</button>
@@ -10611,7 +10618,30 @@ const PETS = {
     { n: '나이트메어 팬서', ic: '👁️', d: '악몽을 타고 오는 팬서. 세 줄 발톱과 흡혈로 싸우는 내내 체력을 되찾아요' }] }
 };
 // 함께 다니는 펫의 패시브(단계·레벨·별로 스케일) — 화면과 전투가 같은 숫자를 써요
-const PET_FX0 = { gold: 0, drop: 0, mag: 1, cdr: 0, regen: 0, allDmg: 0, aspd: 0, crit: 0, critD: 0, spd: 0, evade: 0, def: 0, hpPct: 0, heal: 0, lifesteal: 0, killHp: 0, killMp: 0, burn: 0, slow: 0, freeze: 0, wave: 0 };
+const PET_FX0 = { gold: 0, drop: 0, mag: 1, cdr: 0, regen: 0, allDmg: 0, aspd: 0, crit: 0, critD: 0, spd: 0, evade: 0, def: 0, hpPct: 0, heal: 0, lifesteal: 0, killHp: 0, killMp: 0, burn: 0, slow: 0, freeze: 0, wave: 0, mrNg: 0, mrMed: 0, mrPow: 0, mrChg: 0, mrCost: 0 };
+// 🥋 무림인 전용 펫 버프 — 함께 다니는 펫마다 문파 수련을 돕는 한 가지가 붙어요(레벨·별·단계로 커져요)
+//   ng=내공(년) 획득 · med=운기조식 회복 · pow=무공 위력 · chg=축기(내력 주입) 속도 · cost=내력 소모 감소
+const PET_MR = {
+  slime: { ng: 0.10, t: '내공 수련' },
+  moth: { med: 0.15, t: '운기조식 회복' },
+  sala: { pow: 0.08, t: '무공 위력' },
+  bunny: { chg: 0.12, t: '축기 속도' },
+  cloud: { pow: 0.06, t: '무공 위력' },
+  bird: { cost: 0.08, t: '내력 소모 감소' },
+  turtle: { med: 0.10, t: '운기조식 회복' },
+  fox: { med: 0.12, t: '운기조식 회복' },
+  cat: { ng: 0.08, t: '내공 수련' }
+};
+const petMrScale = (lv, star, evo) => (0.7 + 0.05 * Math.max(1, lv | 0)) * (1 + 0.35 * Math.max(0, star | 0)) * (1 + 0.5 * Math.max(0, evo | 0));
+function petMrBuff(k, lv, star, evo) {
+  const B = PET_MR[k]; if (!B) return null;
+  const s = petMrScale(lv, star, evo);
+  const o = { key: k, label: B.t, ng: 0, med: 0, pow: 0, chg: 0, cost: 0 };
+  if (B.ng) o.ng = B.ng * s; if (B.med) o.med = B.med * s; if (B.pow) o.pow = B.pow * s;
+  if (B.chg) o.chg = B.chg * s; if (B.cost) o.cost = Math.min(0.25, B.cost * s);
+  o.pct = o.ng || o.med || o.pow || o.chg || o.cost;
+  return o;
+}
 function petPassive(k, lv, star, evo) {
   const o = Object.assign({}, PET_FX0), F = 1 + 0.45 * (evo | 0);
   lv = Math.max(1, lv | 0); star = Math.max(0, star | 0);
@@ -10645,6 +10675,9 @@ function petPassive(k, lv, star, evo) {
     o.killHp = Math.min(0.03, (0.004 + 0.0008 * lv + 0.0012 * star) * F);
     o.killMp = Math.min(0.04, (0.0055 + 0.0011 * lv + 0.0016 * star) * F);
   }
+  // 🥋 무림인 전용 — 펫마다 문파 수련을 돕는 한 가지(내공·조식·위력·축기·내력 소모)
+  const MB = petMrBuff(k, lv, star, evo);
+  if (MB) { o.mrNg = MB.ng; o.mrMed = MB.med; o.mrPow = MB.pow; o.mrChg = MB.chg; o.mrCost = MB.cost; }
   return o;
 }
 const PET_ORDER = ['slime', 'moth', 'sala', 'bunny', 'cloud', 'bird', 'turtle', 'fox', 'cat'];
@@ -11146,7 +11179,7 @@ const MURIM_JOBS = {
 };
 JOBS.murim = MURIM_JOBS.murim; ALL_JOBS.push('murim'); JOB_ORDER.push('murim');
 
-return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { MURIM_REALM, MURIM_TRIAL, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_PERK, MURIM_PILL, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 
 })();
 if (typeof module !== 'undefined') module.exports = D;
@@ -19787,12 +19820,22 @@ const mrHosOn = () => isMurim() && mrRealm() >= 2 && !!mrS().hos;
 const mrGangOn = () => isMurim() && mrRealm() >= 3 && !!mrS().gang;
 // 기·호신강기·강 오라 — 켜져 있는 동안 매초 내력이 줄어요(여러 개면 합산 · 무당파 등 내력 소모 감소 반영)
 const MR_AURA_MP_MIN = 5;
-const MR_AURA_DRAIN = { ki: [0.015, 2], hos: [0.020, 3], gang: [0.030, 5] };
+const MR_AURA_DRAIN = { ki: [0.030, 2], hos: [0.020, 3], gang: [0.030, 5] };
 function mrAuraRate(k) {
   const D2 = MR_AURA_DRAIN[k]; if (!D2) return 0;
   const MMP = Math.max(1, maxMP());
   const cut = 1 - Math.min(0.6, mrCostCut() * 0.6);   // 문파·내공·숙련이 오를수록 유지비가 줄어요
   return (MMP * D2[0] + D2[1]) * cut;
+}
+// 🐾 함께 다니는 펫의 무림인 전용 버프(없으면 null) — 화면과 전투가 같은 값을 써요
+function mrPetBuff() {
+  try {
+    const k = (typeof activePet === 'function') ? activePet() : null; if (!k) return null;
+    const o = petOf(k) || {};
+    const mb = D.petMrBuff ? D.petMrBuff(k, o.lv || 1, o.star || 0, o.evo || 0) : null;
+    if (!mb || !mb.pct) return null;
+    return { key: k, petKey: k, petName: (D.petName ? D.petName(k, o.evo || 0) : k), label: mb.label, pct: mb.pct, ng: mb.ng, med: mb.med, pow: mb.pow, chg: mb.chg, cost: mb.cost, lv: o.lv || 1, star: o.star || 0, evo: o.evo || 0 };
+  } catch (e) { return null; }
 }
 function mrAuraDrain() {
   if (!isMurim() || !G.p) return 0;
@@ -19813,13 +19856,13 @@ function mrMaxMP() {
 }
 function mrPow() {
   const m = mrS(), e = m.ext || {};
-  return 1 + 0.013 * (e.str | 0) + 0.0035 * mrMastery() + 0.0012 * (m.ng || 0) + 0.05 * mrRealm();
+  return (1 + 0.013 * (e.str | 0) + 0.0035 * mrMastery() + 0.0012 * (m.ng || 0) + 0.05 * mrRealm()) * (1 + (petFx().mrPow || 0));   // 🐾 펫: 무공 위력
 }
 function mrDefV() { const e = mrS().ext || {}, S = mrSect() || {}; return 0.8 * (e.end | 0) + (S.def || 0) + 4 * mrRealm() + (mrPerk().def || 0); }
 function mrSpeedV() { const e = mrS().ext || {}, S = mrSect() || {}; return 0.004 * (e.agi | 0) + (S.speed || 0) + (mrPerk().speed || 0) + (mrKiOn() ? 0.06 : 0); }
 function mrCostCut() {
   const S = mrSect() || {};
-  return Math.min(0.45, 0.0012 * (mrS().ng || 0) + 0.0025 * mrMastery() + (S.costCut || 0) + 0.01 * mrRealm() + (mrKiOn() && S.kiSave ? S.kiSave : 0));
+  return Math.min(0.45, 0.0012 * (mrS().ng || 0) + 0.0025 * mrMastery() + (S.costCut || 0) + 0.01 * mrRealm() + (mrKiOn() && S.kiSave ? S.kiSave : 0) + (petFx().mrCost || 0));   // 🐾 펫: 내력 소모 감소
 }
 // 축기(홀드)·연계에 따른 이번 시전 내력 배율
 function mrComboIdx(id) {
@@ -19985,7 +20028,7 @@ function mrBreak() {
 // ---------- 외공·숙련·내공 성장 ----------
 function mrGainNg(v, why) {
   const m = mrS(), k = mrPerk();
-  const add = v * (1 + (k.ng || 0));
+  const add = v * (1 + (k.ng || 0)) * (1 + (petFx().mrNg || 0));   // 🐾 펫의 무림 버프(내공 수련)
   if (!Number.isFinite(add)) return 0;   // NaN 방어 — 내공은 절대 깨지지 않게
   m.ng = Math.round(((Number.isFinite(m.ng) ? m.ng : 0) + add) * 1000) / 1000;
   if (G.p && !G.p.dead) { if (!Number.isFinite(G.p.mp)) G.p.mp = 0; G.p.mp = Math.min(maxMP(), G.p.mp + add * 6); if (why) txt(G.p.x + 8, G.p.y - 26, '+' + (Math.round(add * 100) / 100) + '년', '#7fe0d0'); }
@@ -20202,8 +20245,8 @@ function murimTick(dt) {
   if (mrPerk().star && p.mrStarN == null) p.mrStarN = 0;
 }
 function mrChargeTime() {
-  // 내공이 오를수록 축기가 빨리 차요
-  return Math.max(0.62, 1.45 - 0.0009 * (mrS().ng || 0) - 0.02 * mrRealm() - 0.003 * mrBody());
+  // 내공이 오를수록 축기가 빨리 차요(🐾 펫의 축기 속도 버프도 반영)
+  return Math.max(0.45, (1.45 - 0.0009 * (mrS().ng || 0) - 0.02 * mrRealm() - 0.003 * mrBody()) / (1 + (petFx().mrChg || 0)));
 }
 
 // ===================== ☯ 세력 메커니즘 — 정파 · 사파 · 혈교 · 마교 =====================
@@ -20213,9 +20256,9 @@ const mrFacK = () => { const S = mrSect(); return S ? (S.fac || 'jeong') : null;
 const mrFac = () => { const k = mrFacK(); return k ? ((D.MURIM_FAC || {})[k] || null) : null; };
 const mrDeepDun = () => !!(G.map && G.map.kind === 'dungeon' && Math.max(G.fe || 0, G.floor || 0) >= 20);
 const mrDeepMul = () => (mrFacK() === 'eumma' && mrDeepDun()) ? 1.25 : 1;
-const mrMedMul = () => (mrFacK() === 'jeong' ? 1.3 : 1) * mrDeepMul();
-// 평소 내력 자연 회복 — 아주 느리게(초당 최대치의 1.2%). 빠른 회복은 가부좌 운기조식으로만.
-const MR_REGEN_RATE = 0.012;
+const mrMedMul = () => (mrFacK() === 'jeong' ? 1.3 : 1) * mrDeepMul() * (1 + (petFx().mrMed || 0));   // 🐾 펫: 운기조식 회복
+// 평소 내력 자연 회복 — 아주 느리게(초당 최대치의 0.3%). 빠른 회복은 가부좌 운기조식으로만.
+const MR_REGEN_RATE = 0.003;
 function mrRegenRate() {
   if (!isMurim()) return 0;
   return Math.max(0, maxMP() * MR_REGEN_RATE * (1 + (mrPerk().regen || 0)) * mrDeepMul());
@@ -20750,7 +20793,7 @@ function murimEntTick(n, dt) {
   }
 }
 
-window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -41045,13 +41088,34 @@ const MIFX = (() => {
       // 기운이 모이는 선
       ctx.globalAlpha = c * 0.4; ctx.strokeStyle = lt(col, 0.5); ctx.lineWidth = 0.7;
       for (let i = 0; i < 6; i++) { const aa = t * 0.8 + i * 1.047, rr = 30 - c * 12; ctx.beginPath(); ctx.moveTo(X + Math.cos(aa) * rr, Y + 2 + Math.sin(aa) * rr * 0.45 - 6); ctx.lineTo(X + Math.cos(aa) * 9, Y + 2 + Math.sin(aa) * 4 - 6); ctx.stroke(); }
-      // 내력 주입 % · 위력 배율 — 홀드하는 동안 실시간으로 떠 있어요
+      // 축기 게이지 — 캐릭터 위에 진행률(축기 XX%)+내력 주입 배율을 실시간으로, 바에는 60% 눈금(#13771)
       ctx.save();
-      ctx.globalAlpha = 0.55 + c * 0.45; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-      ctx.font = 'bold ' + (4.6 + c * 1.4).toFixed(1) + 'px Galmuri11, monospace';
-      ctx.fillStyle = 'rgba(8,6,12,.72)'; ctx.fillText(`내력 ${Math.round(c * 100)}% ×${(1 + 1.5 * c).toFixed(1)}`, X + 0.5, Y - 29.5);
-      ctx.fillStyle = c >= 0.98 ? '#fff2b0' : c > 0.8 ? '#ffd166' : '#e8f4ff';
-      ctx.fillText(`내력 ${Math.round(c * 100)}% ×${(1 + 1.5 * c).toFixed(1)}`, X, Y - 30);
+      const BW = 46, BX = X - BW / 2, BY = Y - 42, pctv = Math.max(0, Math.min(100, Math.round(c * 100)));
+      const TX = BX + BW * 0.6;
+      // 바 바닥
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = 'rgba(8,6,12,.75)'; ctx.fillRect(BX - 0.8, BY - 0.8, BW + 1.6, 5.6);
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(BX, BY, BW, 4);
+      // 채움 — 60%부터 금빛으로 물들어요
+      ctx.fillStyle = c >= 0.98 ? '#fff2b0' : c >= 0.6 ? '#ffd166' : col;
+      ctx.fillRect(BX, BY, BW * c, 4);
+      if (c >= 0.6) { ctx.globalAlpha = 0.55; ctx.fillStyle = '#ffffff'; ctx.fillRect(BX, BY, BW * c, 1.3); }
+      // 60% 눈금 — 건너면 색이 바뀌고 눈금도 금빛으로 밝아져요
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = 'rgba(8,6,12,.9)'; ctx.fillRect(TX - 1.4, BY - 2.4, 2.8, 8.8);
+      ctx.fillStyle = c >= 0.6 ? '#fff2b0' : '#cfe0ff'; ctx.fillRect(TX - 0.6, BY - 2, 1.2, 8);
+      // 글자
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = 'bold 3.8px Galmuri11, monospace';
+      ctx.fillStyle = 'rgba(8,6,12,.8)'; ctx.fillText(`내력 주입 ${pctv}% · ×${(1 + 1.5 * c).toFixed(1)}`, X + 0.35, BY - 8.4);
+      ctx.fillStyle = c >= 0.6 ? '#ffd166' : '#cfe0ff';
+      ctx.fillText(`내력 주입 ${pctv}% · ×${(1 + 1.5 * c).toFixed(1)}`, X, BY - 8.7);
+      ctx.font = 'bold ' + (4.8 + c * 1.2).toFixed(1) + 'px Galmuri11, monospace';
+      ctx.fillStyle = 'rgba(8,6,12,.8)'; ctx.fillText(`축기 ${pctv}%`, X + 0.35, BY - 3.1);
+      ctx.fillStyle = c >= 0.98 ? '#fff2b0' : c >= 0.6 ? '#ffd166' : '#e8f4ff';
+      ctx.fillText(`축기 ${pctv}%`, X, BY - 3.4);
+      ctx.font = 'bold 3px Galmuri11, monospace';
+      ctx.fillStyle = c >= 0.6 ? '#fff2b0' : '#9fb0c8'; ctx.fillText('60', TX, BY + 5.4);
       ctx.restore();
       ctx.globalAlpha = 1;
     }
@@ -41222,13 +41286,36 @@ const MIFX = (() => {
     try { W = mrWDef(); } catch (err) {}
     const P = pal(key || 'hwasan'), col = (W && W.col) || P.b;
     const X = sx(p.x), Y = sy(p.y);
-    if (ki) {   // 기 — 무기 빛 입자가 몸을 돌아요
-      for (let i = 0; i < 6; i++) {
-        const aa = t * 2.2 + i * 1.0455, rr = 13 + Math.sin(t * 3 + i) * 2.4;
+    if (ki) {   // 氣 — 몸을 감싸 도는 검기·기운 파편과 성광(강화)
+      const prk = 0.5 + Math.sin(t * 4.2) * 0.16;
+      // 몸 안팎으로 번지는 성광
+      ctx.save(); glowAt(X, Y - 8, 22 + Math.sin(t * 3) * 2.5, col, 0.3); ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+      // 몸을 크게 한 바퀴 도는 검기 초승달(2개)
+      for (let k2 = 0; k2 < 2; k2++) {
+        const aa = t * 2.6 + k2 * 3.1416, rr = 16 + Math.sin(t * 5 + k2) * 2.4;
+        const bx = X + Math.cos(aa) * rr, by = Y - 8 + Math.sin(aa) * rr * 0.5;
+        const sl = Math.sin(t * 6 + k2) * 0.6;
+        ctx.globalAlpha = prk * 0.85; ctx.strokeStyle = k2 ? '#ffffff' : col; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(bx, by, 5.5, -0.95 + sl, 0.95 + sl); ctx.stroke();
+        ctx.globalAlpha = prk * 0.3; ctx.strokeStyle = lt(col, 0.7); ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(bx, by, 6.6, -0.95 + sl, 0.95 + sl); ctx.stroke();
+      }
+      // 기운 파편(문파 색 + 흰 심)
+      for (let i = 0; i < 14; i++) {
+        const aa = t * 2.2 + i * 0.4488, rr = 12 + Math.sin(t * 3 + i) * 3 + (i % 3) * 1.5;
         const px = X + Math.cos(aa) * rr, py = Y - 8 + Math.sin(aa) * rr * 0.5;
-        ctx.globalAlpha = 0.5 + Math.sin(t * 4 + i) * 0.2; ctx.fillStyle = i % 2 ? col : lt(col, 0.6);
-        ctx.fillRect(px - 0.8, py - 0.8, 1.6, 1.6);
-        if (i % 2 === 0) { ctx.globalAlpha *= 0.4; ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 0.4, py - 0.4, 0.8, 0.8); }
+        const sz = 1.5 + (i % 4) * 0.4;
+        ctx.globalAlpha = 0.5 + Math.sin(t * 4 + i * 1.7) * 0.26; ctx.fillStyle = i % 3 ? col : lt(col, 0.6);
+        ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+        if (i % 3 === 0) { ctx.globalAlpha *= 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 0.5, py - 0.5, 1, 1); }
+      }
+      // 위로 피어오르는 가느다란 검기 줄기
+      for (let i = 0; i < 5; i++) {
+        const ph = ((t * 0.75 + i / 5) % 1), bx2 = X + Math.sin(t * 1.6 + i * 1.7) * 9;
+        const y0 = Y + 8 - ph * 34;
+        ctx.globalAlpha = (1 - ph) * 0.55; ctx.strokeStyle = i % 2 ? col : '#ffffff'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(bx2, y0); ctx.lineTo(bx2 + Math.sin(t * 3 + i) * 1.8, y0 - 7); ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }
@@ -63370,7 +63457,7 @@ function renderPets() {
   const k = petSel, o = pt.own[k], P = D.PETS[k];
   if (o) {
     const ev = o.evo || 0, need = D.petNeed(o.lv), mx = o.lv >= D.PET_MAX, canEvo = mx && ev < D.PET_EVO_MAX, last = ev >= D.PET_EVO_MAX;
-    h += `<div class="pdet"><img src="${petIc(k, 0, act === k ? 2 : 0, ev)}" alt=""><div><b>${D.petName(k, ev)} <small>Lv ${o.lv}</small></b><span class="evoN">${D.PET_EVO_N[ev]}</span>${elChip(P.el)} <span class="stars">${'★'.repeat(o.star)}${'☆'.repeat(D.STAR_MAX - o.star)}</span><p>${D.petStage(k, ev).d}</p><p class="ab">${petAbility(k, o)}</p>
+    h += `<div class="pdet"><img src="${petIc(k, 0, act === k ? 2 : 0, ev)}" alt=""><div><b>${D.petName(k, ev)} <small>Lv ${o.lv}</small></b><span class="evoN">${D.PET_EVO_N[ev]}</span>${elChip(P.el)} <span class="stars">${'★'.repeat(o.star)}${'☆'.repeat(D.STAR_MAX - o.star)}</span><p>${D.petStage(k, ev).d}</p><p class="ab">${petAbility(k, o)}</p>${(() => { const mb = D.petMrBuff ? D.petMrBuff(k, o.lv, o.star || 0, ev) : null; if (!mb || !mb.pct) return ''; const p2 = (Math.round(mb.pct * 1000) / 10).toString(); return `<p class="mrbuff">🥋 <b>무림인 전용</b> · ${mb.label} ${mb.key === 'bird' ? '−' : '+'}${p2}%</p>`; })()}
       <div class="qbar"><i style="width:${mx ? 100 : o.exp / need * 100}%"></i><span>${mx ? (last ? '최종 단계 최고 레벨' : `Lv.${D.PET_MAX} · 진화할 수 있어요!`) : `함께 잡은 몬스터 ${o.exp} / ${need}`}</span></div></div></div>`;
     h += `<div class="dbtns">${canEvo ? `<button class="btn evo" data-petevo="${k}">🌟 진화하기 · ${D.petName(k, ev + 1)}</button>` : ''}${act === k ? '<button class="btn" data-petoff="1">💤 쉬게 하기</button>' : `<button class="btn pri" data-peton="${k}">🐾 같이 다니기</button>`}</div>`;
     if (!last) h += `<div class="note">🌟 <b>${D.petName(k, ev + 1)}</b>(으)로 진화하면 레벨이 <b>Lv.1</b>로 돌아가 다시 자라요 — 대신 단계 값이 붙어 훨씬 세지고, 공격과 패시브가 한 단계 올라가요.</div>`;
@@ -64935,7 +65022,16 @@ function murimTop() {
     <div class="mrb1"><b>${R.n}</b><small>${R.yr}년</small></div>
     <div class="mrb2"><span>내공 <b>${(Math.round((m.ng || 0) * 100) / 100)}년</b></span><span>내력 <b>${Math.round(GM.maxMP())}</b></span><span>외공 <b>${M.mrCore ? '' : ''}${(m.ext.str | 0) + (m.ext.vit | 0) + (m.ext.agi | 0) + (m.ext.end | 0)}</b></span></div>
     <div class="mrb3">${S ? `${S.ic} ${S.n} · <b>${S.gem}</b>` : '심법 없음'} ${W ? `· ${W.n} 숙련 ${M.mrMastery()}` : ''}</div>
-  </div>` + facHtml + auraHtml();
+  </div>` + facHtml + auraHtml() + petBuffHtml();
+}
+// 🐾 함께 다니는 펫의 무림 버프
+function petBuffHtml() {
+  try {
+    const M = MRM(); const mb = M.mrPetBuff ? M.mrPetBuff() : null;
+    if (!mb || !mb.pct) return '';
+    const p2 = (Math.round(mb.pct * 1000) / 10).toString();
+    return `<div class="mrpaw">🐾 <b>${mb.petName}</b> 무림 버프 · ${mb.label} ${mb.key === 'bird' ? '−' : '+'}${p2}%</div>`;
+  } catch (e) { return ''; }
 }
 // 오라 유지비 안내 — 氣·護·罡은 켜져 있는 동안 매초 내력이 줄어요
 function auraHtml() {
@@ -65138,7 +65234,9 @@ function updMurHud() {
   const set = (k, cls) => { const b = el.querySelector('[data-mhk="' + k + '"]'); if (!b) return; b.classList.toggle('on', !!m[k]); b.classList.toggle('lock', R < cls); b.textContent = k === 'ki' ? (m.ki && R >= 1 ? '氣' : '氣') : k === 'hos' ? '護' : k === 'gang' ? '罡' : '坐'; };
   set('ki', 1); set('hos', 2); set('gang', 3);
   const med = el.querySelector('[data-mhk="med"]'); if (med) med.classList.toggle('on', !!(G.p && G.p.mrMed));
-  const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.width = c.toFixed(0) + '%'; chg.style.height = '100%'; chg.parentElement.classList.toggle('show', c > 2); }
+  const chg = el.querySelector('#murChg'); if (chg) { const c = (G.p.mrChg || 0) * 100; chg.style.width = c.toFixed(0) + '%'; chg.style.height = '100%'; chg.parentElement.classList.toggle('show', c > 2);
+    const t60 = el.querySelector('#murChgT'); if (t60) { const tx = c > 2 ? Math.round(c) + '%' : ''; if (t60.textContent !== tx) t60.textContent = tx; }
+    const tk = el.querySelector('.mrchgw .t60'); if (tk) tk.classList.toggle('on', c >= 60); }
   // ☯ 세력 게이지 — 정기 스택 · 혈기 % · 천마 낙인 · 구음 한기
   const fe = el.querySelector('#mrFac');
   if (fe) {
