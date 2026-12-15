@@ -11090,9 +11090,9 @@ const MURIM_SETS = {
     { n: '광혈난무', shape: 'dash', hanja: '狂', dmg: 106, cost: 24, cd: 12.4, reach: 110, d: '피에 취해 미친 듯 파고들어 연속으로 베어요.' }
   ],
   mafist: [
-    { n: '마라권', shape: 'arc', hanja: '羅', dmg: 40, cost: 8, cd: 3.3, reach: 54, half: 1.35, d: '마기가 서린 주먹이 꽂혀요.' },
+    { n: '마혼권', shape: 'arc', hanja: '魂', dmg: 40, cost: 8, cd: 3.3, reach: 54, half: 1.35, d: '넋을 부수는 마기가 서린 주먹이 꽂혀요.' },
     { n: '천마권', shape: 'chain', hanja: '魔', dmg: 60, cost: 14, cd: 6.2, reach: 84, d: '적을 짚고 연달아 주먹을 날려요.' },
-    { n: '마라진신', shape: 'stomp', hanja: '震', dmg: 98, cost: 22, cd: 11.2, reach: 80, d: '지면을 울려 마기가 사방으로 터져요.' }
+    { n: '천마진신', shape: 'stomp', hanja: '震', dmg: 98, cost: 22, cd: 11.2, reach: 80, d: '지면을 울려 천마의 마기를 사방으로 터뜨려요.' }
   ],
   mahalberd: [
     { n: '수라극', shape: 'pierce', hanja: '戟', dmg: 46, cost: 9, cd: 3.7, reach: 104, d: '수라의 극이 일직선으로 꿰뚫어요. 창과 도끼가 한 몸이 되어 길게 뻗어요.' },
@@ -11239,7 +11239,7 @@ const BASES = {
   twinaxe: [[1, '손도끼'], [4, '쌍철부'], [8, '수라부'], [12, '혈랑부'], [17, '파천부'], [23, '고대의 수라쌍부']],
   masword: [[1, '녹슨 마검'], [4, '마염검'], [8, '혈마검'], [12, '천마검'], [17, '마룡검'], [23, '고대의 천마검']],
   maskythe: [[1, '녹슨 마도'], [4, '혈조도'], [8, '혈마도'], [12, '광혈도'], [17, '혈해도'], [23, '고대의 혈해도']],
-  mafist: [[1, '가죽 마권'], [4, '철 마권'], [8, '마라권'], [12, '천마권'], [17, '마신권'], [23, '고대의 천마권']],
+  mafist: [[1, '가죽 마권'], [4, '철 마권'], [8, '마혼권'], [12, '천마권'], [17, '마신권'], [23, '고대의 천마권']],
   maqin: [[1, '나무 금'], [4, '오동금'], [8, '구음금'], [12, '마음금'], [17, '뇌음금'], [23, '고대의 구음금']],
   mahalberd: [[1, '철극'], [4, '수라극'], [8, '마극'], [12, '파천극'], [17, '혈극'], [23, '고대의 수라극']],
   murrobe: [[1, '수습 무복'], [4, '청건 무복'], [8, '문파 무복'], [12, '정예 무복'], [17, '절정 무복'], [23, '고대의 무복']],
@@ -40753,10 +40753,10 @@ const MIFX = (() => {
     ctx.fillStyle = INK;
     for (let i = 0; i < 8; i++) {
       const aa = hs(i, sd) * TAU, d = r * (0.06 + hs(i, sd + 1) * 0.46);
-      ctx.globalAlpha = a * (0.42 + hs(i, sd + 2) * 0.5);
+      ctx.globalAlpha = a * (0.22 + hs(i, sd + 2) * 0.32);   // 수묵 번짐을 옅게 — 덩어리 대신 물감 자국(#14278)
       ctx.beginPath(); ctx.arc(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.72, r * (0.3 + hs(i, sd + 3) * 0.4), 0, TAU); ctx.fill();
     }
-    ctx.globalAlpha = a * 0.95; ctx.beginPath(); ctx.arc(X, Y, r * 0.42, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.55; ctx.beginPath(); ctx.arc(X, Y, r * 0.42, 0, TAU); ctx.fill();
     ctx.globalAlpha = 1;
   }
   // 5장 꽃잎 정밀 조형(매화)
@@ -41494,6 +41494,31 @@ const MIFX = (() => {
     ctx.globalAlpha = 1;
   }
 
+  // 미세 입자(#14278) — 문파마다 다른 결(꽃잎·부적·금빛 불티·독침·낙엽·독방울·핏방울·바람실·별빛 파편·빙정)을 한 겹 더 뿌려 디테일을 올려요
+  function sectDust(key, X, Y, r, f, a, P, sd) {
+    if (a <= 0) return;
+    const N = 11;
+    for (let i = 0; i < N; i++) {
+      const h1 = hs(i, sd + 41), h2 = hs(i, sd + 43), h3 = hs(i, sd + 47);
+      const aa = h1 * TAU + f * 1.5, d = r * (0.32 + h2 * 1.15) * (0.45 + f * 0.75);
+      const px = X + Math.cos(aa) * d, py = Y + Math.sin(aa) * d * 0.6 - 4 - f * 9 * h3;
+      const al = a * (1 - f) * (0.4 + h3 * 0.6);
+      if (al <= 0.02) continue;
+      if (key === 'hwasan') FXQ.petal(px, py, aa + f * 3, 2.4 + h3 * 2.2, i % 2 ? P.b : P.a, al);
+      else if (key === 'mudang') FXQ.shard(px, py, aa + f * 2.4, 4.2 + h3 * 1.8, 2, i % 2 ? P.b : '#ffffff', al);   // 부적 종이
+      else if (key === 'sorim') FXQ.glow(px, py, 2 + h3 * 1.6, i % 2 ? '#ffd166' : '#fff3c4', al * 0.9);          // 금빛 불티
+      else if (key === 'dangga') FXQ.dart(X + Math.cos(aa) * d * 0.45, Y + Math.sin(aa) * d * 0.28, px, py, 1, i % 2 ? '#9dff9d' : '#e4ffe4', al, '#ffffff');
+      else if (key === 'nokrim') FXQ.shard(px, py, aa + 1.1 + f * 2, 4.8 + h3 * 2, 2.3, i % 2 ? '#c8a060' : '#f4dfb4', al);
+      else if (key === 'mandok') { ctx.globalAlpha = al; ctx.fillStyle = i % 2 ? '#b6ff5a' : '#eaffc6'; ctx.beginPath(); ctx.arc(px, py, 1.3 + h3 * 1.4, 0, TAU); ctx.fill(); }
+      else if (key === 'sura') FXQ.shard(px, py, aa - 0.8 + f * 2, 5 + h3 * 2, 2.1, i % 2 ? '#ff5a6a' : '#ffc8cc', al);
+      else if (key === 'eumpung') FXQ.dart(X + Math.cos(aa) * d * 0.35, Y + Math.sin(aa) * d * 0.2, px, py, 0.9, i % 2 ? '#a8c8ff' : '#e6f0ff', al, '#ffffff');
+      else if (key === 'cheonma') FXQ.shard(px, py, aa + f * 2.2, 4.2 + h3 * 2.4, 1.7, i % 2 ? P.a : P.b, al);     // 별빛 파편
+      else if (key === 'hyulma') { ctx.globalAlpha = al; ctx.fillStyle = i % 2 ? '#ff4a5a' : '#ffc0c8'; ctx.beginPath(); ctx.ellipse(px, py, 1.3, 2.1, aa, 0, TAU); ctx.fill(); }
+      else FXQ.shard(px, py, aa + f * 2, 3.8 + h3 * 2, 1.7, i % 2 ? P.b : '#ffffff', al);                        // 음마궁 등 — 빙정
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // ═══════ V3 문파별 4단계 디테일 강화(#14089) — pre(조짐) · mid(전개) · hit(절정) · aft(여파) ═══════
   const V3 = {
     // 🌸 화산 — 매화 가지·꽃봉오리·자하 노을
@@ -41736,17 +41761,41 @@ const MIFX = (() => {
         if (fistCast(e)) for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 4, r * (0.5 + i * 0.3) * (0.7 + f * 0.6), r * (0.5 + i * 0.3) * (0.7 + f * 0.6) * 0.7, i === 1 ? '#ffffff' : P.a, 1.4, a * 0.5);
       },
       mid(X, Y, ang, len, f, a, P, sd, e) {
-        for (let i = 0; i < 5; i++) {   // 흑염 기둥(참격 아님) — 마기가 타오르는 짧은 기둥
-          const d = len * (0.22 + i * 0.18) * f, px = X + Math.cos(ang) * d - Math.sin(ang) * (i - 2) * 5, py = Y + Math.sin(ang) * d * 0.6;
-          FXQ.band([[px, py + 3], [px + 1.6 * Math.sin(f * 8 + i), py - 7 - f * 5], [px + (i % 2 ? 3 : -3), py - 15 - f * 9]], ff => 3 * (1 - ff * 0.85) * (0.6 + f * 0.5), [[1.3, '#0d0716', a * 0.55], [0.6, '#4c1a7d', a * 0.8], [0.2, '#c58aff', a * 0.85]]);
+        // 😈 묵직한 천마 마기 — 위로 뻗는 줄기 없이, 궤적을 감싸는 자주 마기 링 + 별빛 파편 + 타오르는 마기 입자(#14230)
+        for (let i = 0; i < 4; i++) {   // 궤적을 따라 번지는 마기 링(가로로 누운 폐곡선)
+          const d = len * (0.2 + i * 0.22) * f, cx2 = X + Math.cos(ang) * d, cy2 = Y + Math.sin(ang) * d * 0.6 - 4;
+          const rr = (10 + i * 3.6) * (0.62 + f * 0.62);
+          FXQ.ring(cx2, cy2, rr, rr * 0.54, i === 1 ? '#ecd8ff' : (i % 2 ? P.a : dk(P.a, 0.4)), 2.8 - i * 0.45, a * (0.8 - i * 0.14));
         }
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glowAt(X + Math.cos(ang) * len * 0.46 * f, Y + Math.sin(ang) * len * 0.28 * f - 4, len * 0.34, P.a, a * 0.4);
+        ctx.restore();
+        for (let i = 0; i < 10; i++) {   // 별빛 파편 — 마기 결정이 부서져 흩어져요
+          const aa = ang + (hs(i, sd + 7) - 0.5) * 1.5, d = len * (0.24 + hs(i, sd + 9) * 0.62) * f;
+          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6 - 4 - hs(i, sd + 11) * 6, aa + f * 2.4, 4.8 + hs(i, sd + 13) * 3.6, 1.9, i % 3 ? P.b : P.a, a * (0.9 - hs(i, sd + 15) * 0.3));
+        }
+        for (let i = 0; i < 9; i++) {   // 타오르는 마기 입자 — 점으로만 살짝 떠올라요
+          const ph = (f * 1.6 + i / 9) % 1, d = len * (0.18 + (i % 4) * 0.2) * f;
+          ctx.globalAlpha = a * (1 - ph) * 0.85; ctx.fillStyle = i % 3 ? P.a : P.b;
+          ctx.beginPath(); ctx.arc(X + Math.cos(ang) * d + Math.sin(f * 7 + i) * 3, Y + Math.sin(ang) * d * 0.6 - 3 - ph * 10, 1.4 + (1 - ph) * 1.7, 0, TAU); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
         if (fistCast(e)) sharp(X, Y, ang, len * 0.9, 1, a * 0.3, P, P.b, 0);
         else sharp(X, Y, ang, len, 2.2, a * 0.5, P, '#f0e0ff', 6);
       },
       hit(X, Y, r, f, a, P, sd) {
         for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - f * 10, r * (0.9 + f * 0.3), -0.1, sg, a * (1 - f * 0.4), P.a);
         ctx.globalAlpha = a * (1 - f * 0.5) * 0.6; ctx.fillStyle = '#0b0614'; ctx.beginPath(); ctx.arc(X, Y, r * 0.34 * (1 + f * 0.3), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
-        for (let i = 0; i < 12; i++) { const aa = i * 0.524 + f * 1.4, d = r * (0.5 + f * 1.1); FXQ.band([[X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.55 + 3], [X + Math.cos(aa) * d * 1.06, Y + Math.sin(aa) * d * 0.55 - 6 - f * 8]], ff => 2.6 * (1 - ff * 0.6), [[1.1, '#0d0716', a * (1 - f) * 0.6], [0.5, P.a, a * (1 - f) * 0.85], [0.16, '#ecd8ff', a * (1 - f) * 0.7]]); }
+        for (let i = 0; i < 12; i++) {   // 별빛 파편 — 마기 결정이 사방으로 부서져요(줄기 아님)
+          const aa = i * 0.524 + f * 1.2, d = r * (0.5 + f * 1.1);
+          FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.55 - 2, aa + f * 2.4, 6 + (i % 3) * 2.4, 2.1, i % 3 ? P.a : P.b, a * (1 - f) * 0.9);
+        }
+        for (let i = 0; i < 10; i++) {   // 타오르는 마기 입자
+          const ph = (f * 1.4 + i / 10) % 1, aa = i * 0.628 + f * 0.8;
+          ctx.globalAlpha = a * (1 - f) * (1 - ph) * 0.9; ctx.fillStyle = i % 3 ? P.a : '#ecd8ff';
+          ctx.beginPath(); ctx.arc(X + Math.cos(aa) * r * (0.4 + ph * 0.7), Y + Math.sin(aa) * r * 0.34 - 4 - ph * 12, 1.6 + (1 - ph) * 1.6, 0, TAU); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       },
       aft(X, Y, r, f, a, P, sd) {
         for (let i = 0; i < 9; i++) { const ph = (f * 1.3 + hs(i, sd + 151)) % 1, aa = hs(i, sd + 153) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.5; ctx.fillStyle = i % 2 ? dk(P.a, 0.5) : P.a; ctx.beginPath(); ctx.arc(X + Math.cos(aa) * r * (0.4 + ph * 0.6), Y + Math.sin(aa) * r * 0.34 - 6 - ph * 12, 1.8 + hs(i, sd + 155) * 2, 0, TAU); ctx.fill(); }
@@ -41841,7 +41890,7 @@ const MIFX = (() => {
       const R = len * (0.45 + 0.58 * f), span = Math.min(2.4, half) * (0.8 + 0.3 * f);
       const wid = (heavy ? 9.5 : 7.4) * (0.65 + 0.55 * f) * (1 + (e.hold || 0) * 0.55 + (e.gang ? 0.3 : 0));
       FXQ.crescent(X, Y + 2, R, span, wid,
-        [[INK, a * 0.44, 2.4, 1.45], [lt(P.a, 0.3), a * 0.9, 0, 1.02], [P.a, a, 0, 0.68], [lt(col || P.b, 0.45), a * 0.95, 0, 0.3], ['#ffffff', a, 0, 0.1]],
+        [[INK, a * 0.5, 1.7, 1.06], [lt(P.a, 0.3), a * 0.9, 0, 1.0], [P.a, a, 0, 0.64], [lt(col || P.b, 0.45), a * 0.95, 0, 0.28], ['#ffffff', a, 0, 0.12]],
         { flat: 0.62, rot: ang, prof: heavy ? 0.6 : 0.72 });
       // 궤적 안쪽을 따라 흐르는 가산 발광
       ctx.globalCompositeOperation = 'lighter';
@@ -42326,6 +42375,11 @@ const MIFX = (() => {
       FXQ.crescent(X, Y + 2, len * (0.8 + 0.56 * f), Math.min(2.4, half) * 1.02, 6 * (0.5 + f * 0.8),
         [[1.2, P.a, a * 0.3], [0.4, lt(P.a, 0.6), a * 0.38]], { flat: 0.62, rot: ang, prof: 0.5 });
       ctx.restore();
+      // ③ 삼단 명암 한 단계 더(#14278) — 바깥 먹 테·안쪽 백색 심선을 또렷하게 한 겹씩
+      FXQ.crescent(X, Y + 2, len * (0.62 + 0.58 * f) * 1.06, Math.min(2.4, half) * (1.02 + 0.3 * f), 3.2 * (0.55 + f * 0.7),
+        [[2.4, INK, a * 0.5]], { flat: 0.62, rot: ang + 0.12, prof: 0.5 });
+      FXQ.crescent(X, Y + 2, len * (0.78 + 0.6 * f), Math.min(2.4, half) * (0.99 + 0.3 * f), 1.1 * (0.6 + f * 0.6),
+        [[0.8, '#ffffff', a * 0.62]], { flat: 0.62, rot: ang, prof: 0.38 });
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       glowAt(X + ax * len * (0.45 + 0.5 * f), Y + ay * len * (0.45 + 0.5 * f) * 0.62, 12 + f * 12, P.a, a * 0.5);
       ctx.restore();
@@ -42403,6 +42457,7 @@ const MIFX = (() => {
         S.mid(X, Y, ang, len, f, fade, P, e, sd);
         if (V3[key]) V3[key].mid(X, Y, ang, len, f, fade * (basic ? 0.85 : 1), P, sd + 2, e);
         if (!basic) { tierArt(e, X, Y, ang, len, half, f, fade * 0.85, P, col, sd); wkAccent(e, X, Y, ang, len, f, fade * 0.8, P, col, sd); }
+        sectDust(key, X + ax * len * 0.4, Y + ay * len * 0.26, len * 0.42, f, fade * 0.55, P, sd + 4);   // 문파 미세 입자(#14278)
         if (!fistCast(e)) sharp(X, Y, ang, len * (0.6 + 0.4 * f), half, fade * 0.42, P, col, 2);   // 날카로운 날선 한 겹(주먹은 제외)
         ctx.globalAlpha = 1;
         continue;
@@ -42452,6 +42507,10 @@ const MIFX = (() => {
         splat(cx, cy, 18, 18 + 44 * f, 0, TAU, INK, (1 - f) * 0.6 * fade, sd + 3);
         S.burst(cx, cy, len * 0.4 * BS, f, fade, P, e);
         if (V3[key]) V3[key].hit(cx, cy, len * 0.46 * BS, f, fade, P, sd + 3);
+        sectDust(key, cx - ax * 6, cy, len * 0.52 * BS, f, fade * 0.7, P, sd + 6);   // 절정 미세 입자 강화(#14278)
+        // 삼단 명암 강화(#14278) — 바깥 먹 테 → 중간 문파색 → 안쪽 백색 심선이 한 단계 더 또렷하게
+        FXQ.ring(cx, cy, (7 + 26 * f) * BS, (7 + 26 * f) * BS * 0.6, INK, 3.4 - f * 1.4, (1 - f) * 0.5 * fade);
+        FXQ.ring(cx, cy, (5 + 19 * f) * BS, (5 + 19 * f) * BS * 0.58, '#ffffff', 1.5, (1 - f) * 0.9 * fade);
         if (f < 0.22) {   // 절정 첫 순간의 하드 화이트 플래시 링 — 단계 경계를 눈에 띄게(#14089)
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = (1 - f / 0.22) * 0.9;
@@ -42472,6 +42531,9 @@ const MIFX = (() => {
           }
         }
         if (!basic) { tierArt(e, cx, cy, ang, len * 0.95, half, f, fade * (1 - f * 0.25), P, col, sd + 3); wkAccent(e, cx, cy, ang, len * 0.8, f, fade * (1 - f * 0.3), P, col, sd + 5); }
+        if (basic) {   // 14무기 평타 타격감(#14278) — 짧고 단단한 파열 스파크 한 살 더
+          for (let i = 0; i < 10; i++) FXQ.spark(cx, cy, i * 0.628 + f * 1.2, 7 + f * 11, 1.4, i % 2 ? '#ffffff' : P.b, (1 - f) * fade * 0.8);
+        }
         // 한자 컷인(스킬 글자) + 문파 글자
         const g1 = e.hanja || P.g1;
         glyph(g1, cx, cy - 2, (18 + 16 * f + (e.fin ? 12 : 0)) * (1 + (e.hold || 0) * 0.25), P.b, (1 - f * 0.5) * fade, (e.ang || 0) * 0.05);
@@ -42489,6 +42551,7 @@ const MIFX = (() => {
         inkStroke(X + Math.cos(ang) * d * 0.4, Y + Math.sin(ang) * d * 0.3, X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.62, 1.6, (1 - f4) * 0.4 * fade, 2, INK2, 5);
       }
       // 먹물 방울이 흩어져 내려앉아요
+      sectDust(key, cx, cy + 6, len * 0.44, 0.55 + f4 * 0.45, fade * 0.5, P, sd + 8);   // 여파 미세 입자(#14278)
       for (let i = 0; i < 16; i++) {
         const aa = (i * 2.1) % TAU, rr = len * 0.5 * (0.3 + hs(i, sd + 6) * 0.8) * (0.45 + f4 * 0.8);
         const px4 = cx + Math.cos(aa) * rr, py4 = cy + Math.sin(aa) * rr * 0.45 + f4 * 18;
@@ -47330,12 +47393,27 @@ function drawFistQi(n, t, X, Y, R, col, fade, T, k, ax, ay, ang, s) {
     const ph = ((T * 1.9 + i / 10) % 1), a2 = ang + (i - 4.5) * 0.36, d = R * (0.35 + ph * 1.1);
     FXQ.shard(tipX * 0.35 + X * 0.65 + Math.cos(a2) * d, Y + Math.sin(a2) * d * 0.6 - 3, a2, 6 - ph * 2, 1.7, i % 3 ? C : '#ffffff', al * (1 - ph) * 0.85);
   }
-  // ⑦ 문파 고유 기운(참격 아님) — 천마는 흑염 기둥, 소림은 금강 발광 테
+  // ⑦ 문파 고유 기운(참격 아님) — 천마는 자주 마기 링·별빛 파편·타오르는 마기 입자(위로 뻗는 줄기 금지), 소림은 금강 발광 테
   if (s === 'cheonma') {
-    for (let i = 0; i < 4; i++) {
-      const px = X + ax * L * (0.3 + i * 0.22) - ay * (i % 2 ? 4 : -4), py = Y + ay * L * 0.2 - 3;
-      FXQ.band([[px, py + 4], [px + 1.4, py - 6 - k * 5], [px + (i % 2 ? 2.4 : -2.4), py - 14 - k * 9]], f2 => 2.6 * (1 - f2 * 0.8), [[1.1, '#0d0716', al * 0.5], [0.5, '#4c1a7d', al * 0.75], [0.16, '#ecd8ff', al * 0.8]]);
+    const cx0 = X + ax * L * 0.44, cy0 = Y + ay * L * 0.28 - 3;
+    for (let i = 0; i < 3; i++) {   // 권압을 감싸는 묵직한 마기 링
+      const rr = Math.max(7, R * (0.4 + i * 0.22)) * (0.72 + k * 0.45);
+      FXQ.ring(cx0, cy0, rr, rr * 0.6, i === 1 ? '#ecd8ff' : (i ? '#4c1a7d' : C), 2.8 - i * 0.5, al * (0.7 - i * 0.15));
     }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    FXQ.glow(cx0, cy0, Math.max(10, R * 0.7), C, al * 0.45);
+    ctx.restore();
+    FXQ.star(cx0, cy0, Math.max(6, R * 0.34) * (0.6 + k * 0.4), { a: al * 0.6, c1: '#ffffff', c2: hot, n: 6, rot: ang + T * 5 });
+    for (let i = 0; i < 9; i++) {   // 별빛 파편(마기 결정)
+      const aa = ang + (i - 4) * 0.42, d = R * (0.34 + ((i * 7) % 5) * 0.11);
+      FXQ.shard(cx0 + Math.cos(aa) * d, cy0 + Math.sin(aa) * d * 0.62, aa, 5 + (i % 3) * 2, 1.9, i % 2 ? '#ecd8ff' : C, al * (0.8 - (i % 3) * 0.1));
+    }
+    for (let i = 0; i < 8; i++) {   // 타오르는 마기 입자 — 점으로만 살짝 떠올라요
+      const ph = (T * 1.7 + i / 8) % 1;
+      ctx.globalAlpha = al * (1 - ph) * 0.8; ctx.fillStyle = i % 3 ? C : '#ecd8ff';
+      ctx.beginPath(); ctx.arc(cx0 + (i - 3.5) * R * 0.1 + Math.sin(ph * 6 + i) * 1.6, cy0 + 3 - ph * 9, 1.5 + (1 - ph) * 1.3, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   } else if (s === 'sorim') {
     for (let i = 0; i < 3; i++) FXQ.ring(tipX, tipY, R * (0.3 + i * 0.2) * (0.6 + k), R * (0.3 + i * 0.2) * (0.6 + k) * 0.7, i === 1 ? '#ffffff' : '#ffd166', 1.6, al * (0.6 - i * 0.14));
   }
@@ -47367,6 +47445,9 @@ function drawKiQi(n, t, X, Y, R, col, fade, T) {
       [[0.55, inkC, al * 0.3], [0.24, i === 1 ? hot : (col || '#dfe9ff'), al * (0.6 + i * 0.12)], [0.08, '#ffffff', al * 0.85]],
       { flat: 0.55, rot: ang + (i - 1) * 0.13, prof: 0.62 });
   }
+  // ②-1 삼단 명암 강화(#14278) — 바깥 먹 테와 안쪽 백색 심선을 한 겹씩 더 또렷하게
+  FXQ.crescent(X + ax * L * 0.42, Y + ay * L * 0.26, R * 0.86, 1.05, R * 0.26, [[1.6, inkC, al * 0.42]], { flat: 0.55, rot: ang + 0.1, prof: 0.55 });
+  FXQ.crescent(X + ax * L * 0.4, Y + ay * L * 0.25, R * 0.6, 1.0, R * 0.08 * (0.7 + k * 0.8), [[0.7, '#ffffff', al * 0.9]], { flat: 0.55, rot: ang, prof: 0.44 });
   // ③ 기운 꼬리 — 뒤로 길게 풀리며 흔들리는 기둥
   const tail = [];
   for (let i = 0; i <= 7; i++) {
