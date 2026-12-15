@@ -29909,51 +29909,56 @@ function mrBasicDraw(sl, k, cx, cy) {
     ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 2, y + Math.sin(a) * 1.2); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L * 0.62); ctx.stroke();
   };
   if (mk === 'fist') {
-    // ① 두 주먹이 연달아 내질러요 — 주먹 잔상 + 뒤로 흐르는 바람 + 타격점 원형 충격파
-    const d1 = R0 * (0.35 + 0.58 * grow), s1 = (sl.big ? 5.4 : 4.4) * (1 + (sl.sc || 1) * 0.06);
-    const fistAt = (d, s, al, sp) => {
-      const fx2 = cx + ax * d - ay * sp, fy2 = cy + ay * d * 0.62 + ax * sp - 1;
-      // 뒤로 흐르는 바람 꼬리
-      ctx.globalAlpha = al * 0.4;
-      for (let i = 1; i <= 3; i++) {
-        const dd = d - i * (4.5 - i * 0.6), ww = s * (1.15 - i * 0.22);
-        ctx.fillStyle = i === 1 ? col : '#ffffff';
-        ctx.beginPath(); ctx.ellipse(cx + ax * dd - ay * sp, cy + ay * dd * 0.62 + ax * sp - 1, ww * 0.62, ww * 0.4, sl.a, 0, 6.283); ctx.fill();
+    // ① 권갑·마권 — 연속 두 주먹(권영)이 전방으로 내질러지고, 타격점에서 원형 충격파가 터져요
+    const grow2 = Math.min(1, k * 2.6), fade2 = fade;
+    const s1 = (sl.big ? 7.6 : 6.3) * (0.86 + grow2 * 0.3);
+    const fistAt = (d, s, al, sp, lit) => {
+      const fx2 = cx + ax * d - ay * sp, fy2 = cy + ay * d * 0.62 + ax * sp - 2;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';   // 주먹을 감싼 기운 후광
+      ctx.globalAlpha = al * 0.5; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 1.9, s * 1.5, sl.a, 0, 6.283); ctx.fill();
+      ctx.restore();
+      for (let i = 1; i <= 4; i++) {   // 뒤로 흐르는 바람 꼬리(테이퍼)
+        const dd = d - i * (5.4 - i * 0.55), ww = s * (1.25 - i * 0.19);
+        ctx.globalAlpha = al * (0.34 - i * 0.05);
+        ctx.fillStyle = i < 2 ? '#ffffff' : col;
+        ctx.beginPath(); ctx.ellipse(cx + ax * dd - ay * sp, cy + ay * dd * 0.62 + ax * sp - 2, ww * 0.7, ww * 0.44, sl.a, 0, 6.283); ctx.fill();
       }
-      // 손목 → 주먹(둥근 사각) + 너클 마디
-      ctx.globalAlpha = al;
-      ctx.fillStyle = '#241a26'; ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 1.2, s * 0.98, sl.a, 0, 6.283); ctx.fill();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 0.94, s * 0.74, sl.a, 0, 6.283); ctx.fill();
-      ctx.globalAlpha = al * 0.95;
-      for (let i = 0; i < 3; i++) {
-        const o = (i - 1) * s * 0.42, nx2 = fx2 + Math.cos(sl.a) * s * 0.52 - Math.sin(sl.a) * o, ny2 = fy2 + Math.sin(sl.a) * s * 0.52 * 0.7 + Math.cos(sl.a) * o * 0.7;
-        ctx.fillStyle = i === 1 ? '#ffffff' : col;
-        ctx.beginPath(); ctx.arc(nx2, ny2, s * 0.19, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = al; ctx.fillStyle = '#241a26';   // 손등 테두리
+      ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 1.16, s * 0.94, sl.a, 0, 6.283); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 0.95, s * 0.74, sl.a, 0, 6.283); ctx.fill();
+      ctx.fillStyle = ltLike(col); ctx.beginPath(); ctx.ellipse(fx2 + Math.cos(sl.a) * s * 0.18, fy2 + Math.sin(sl.a) * s * 0.18, s * 0.58, s * 0.4, sl.a, 0, 6.283); ctx.fill();
+      for (let i = 0; i < 4; i++) {   // 너클 마디 4개
+        const o = (i - 1.5) * s * 0.36;
+        const nx2 = fx2 + Math.cos(sl.a) * s * 0.64 - Math.sin(sl.a) * o * 0.9, ny2 = fy2 + Math.sin(sl.a) * s * 0.64 * 0.72 + Math.cos(sl.a) * o * 0.72;
+        ctx.globalAlpha = al * 0.95; ctx.fillStyle = (i === 1 || i === 2) ? '#ffffff' : ltLike(col);
+        ctx.beginPath(); ctx.arc(nx2, ny2, s * 0.17, 0, 6.283); ctx.fill();
       }
-      ctx.globalAlpha = al * 0.8; PX(fx2 - s * 1.5, fy2 - s * 0.3, s * 0.8, s * 0.6, '#3a2a40');
+      ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#3a2a40';
+      ctx.fillRect(fx2 - s * 1.6, fy2 - s * 0.34, s * 0.85, s * 0.68);   // 손목
+      if (lit) { ctx.globalAlpha = al; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx2 + Math.cos(sl.a) * s * 0.72, fy2 + Math.sin(sl.a) * s * 0.5, s * 0.2, 0, 6.283); ctx.fill(); }
       ctx.globalAlpha = 1;
     };
-    fistAt(d1, s1, fade * 0.95, 0);
-    if (sl.sc > 0.95) {   // 두 번째 주먹은 살짝 위로 솟구치며 꽂혀요
-      fistAt(d1 * 1.12, s1 * 0.92, fade * 0.8, -3.2);
+    fistAt(R0 * (0.34 + 0.5 * grow), s1, fade2 * (sl.sc > 0.95 ? 0.92 : 1), 0, sl.sc > 0.95);
+    if (sl.sc > 0.95) fistAt(R0 * (0.64 + 0.42 * grow), s1 * 0.86, fade2 * 0.72, -3.6, false);   // 두 번째 주먹
+    for (let i = 0; i < 4; i++) {   // 주먹 뒤로 길게 그어지는 바람 궤적
+      const o = (i - 1.5) * 4.6, a0 = R0 * 0.12, a1 = R0 * (0.78 + (i % 2) * 0.16);
+      ctx.globalAlpha = fade * (0.55 - i * 0.09); ctx.strokeStyle = (i === 1 || i === 2) ? '#ffffff' : col; ctx.lineWidth = 1.2 - i * 0.2;
+      ctx.beginPath(); ctx.moveTo(cx + ax * a0 - ay * o, cy + ay * a0 * 0.62 + ax * o); ctx.lineTo(cx + ax * a1 - ay * o * 0.6, cy + ay * a1 * 0.62 + ax * o * 0.6); ctx.stroke();
     }
-    // 바람 궤적(주먹을 따라 짧게 그어지는 선 3줄)
-    for (let i = 0; i < 3; i++) {
-      const o = (i - 1) * 4.2, a0 = d1 * 0.3, a1 = d1 * (0.95 + i * 0.05);
-      ctx.globalAlpha = fade * 0.5 * (1 - i * 0.2); ctx.strokeStyle = i === 1 ? '#ffffff' : col; ctx.lineWidth = 1 - i * 0.2;
-      ctx.beginPath(); ctx.moveTo(cx + ax * a0 - ay * o, cy + ay * a0 * 0.62 + ax * o); ctx.lineTo(cx + ax * a1 - ay * o * 0.7, cy + ay * a1 * 0.62 + ax * o * 0.7); ctx.stroke();
-    }
-    // 타격점 원형 충격파/파열 링
-    const hx = cx + ax * R0 * 0.9, hy = cy + ay * R0 * 0.56;
-    if (k < 0.75) {
-      const rr = (6 + R0 * 0.1) * (0.4 + k * 1.5), al = fade * fade;
-      ctx.globalAlpha = al * 0.85; ctx.strokeStyle = col; ctx.lineWidth = 2.6 - k * 1.8;
-      ctx.beginPath(); ctx.ellipse(hx, hy, rr, rr * 0.68, 0, 0, 6.283); ctx.stroke();
-      ctx.globalAlpha = al; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.ellipse(hx, hy, rr * 0.66, rr * 0.45, 0, 0, 6.283); ctx.stroke();
-      for (let i = 0; i < 8; i++) spike(hx, hy, i * 0.785 + sl.a * 0.2, rr * (0.9 + (i % 3) * 0.2), 1.1, i % 2 ? '#ffffff' : col, al * 0.9);
-      ctx.globalAlpha = al * 0.28; ctx.fillStyle = col;
-      ctx.beginPath(); ctx.ellipse(hx, hy, rr * 0.9, rr * 0.6, 0, 0, 6.283); ctx.fill();
+    const hx = cx + ax * R0 * 0.86, hy = cy + ay * R0 * 0.54;   // 타격점 원형 충격파
+    if (k < 0.8) {
+      const al = Math.min(1, fade * 1.6), rr0 = 9 + R0 * 0.14;
+      for (let i = 0; i < 3; i++) {
+        const rr = rr0 * (0.5 + k * (1.2 + i * 0.35));
+        ctx.globalAlpha = al * (0.8 - i * 0.2) * fade; ctx.strokeStyle = i === 1 ? '#ffffff' : col; ctx.lineWidth = 2.8 - i * 0.7 - k * 1.2;
+        ctx.beginPath(); ctx.ellipse(hx, hy, rr, rr * 0.7, 0, 0, 6.283); ctx.stroke();
+      }
+      for (let i = 0; i < 10; i++) spike(hx, hy, sl.a + (i - 4.5) * 0.42 + (i % 2) * 0.18, rr0 * (1.1 + (i % 3) * 0.35), 1.4, i % 2 ? '#ffffff' : col, al * fade * 0.95);
+      ctx.globalAlpha = Math.max(0, fade * (1 - k * 2)) * 0.9; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(hx, hy, rr0 * 0.5, rr0 * 0.35, 0, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = fade * 0.3; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(hx, hy, rr0 * 1.1, rr0 * 0.75, 0, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1; return;
   }
@@ -30005,43 +30010,51 @@ function mrBasicDraw(sl, k, cx, cy) {
     }
     ctx.globalAlpha = 1; return;
   }
-  if (mk === 'fan') {   // ④ 철선 — 부채 살이 펼쳐지는 부채꼴 바람 5줄
-    const span = Math.min(1.45, half) * (0.65 + 0.42 * grow), L = R0 * (0.5 + 0.5 * grow);
+  if (mk === 'fan') {   // ④ 철선 — 부채 살이 펼쳐지는 부채꼴 바람(살 5줄 + 깃 + 끝 테)
+    const span = Math.min(1.5, half) * (0.62 + 0.45 * grow), L = R0 * (0.55 + 0.5 * grow);
+    ctx.globalAlpha = fade * 0.16; ctx.fillStyle = col;   // 부채꼴 전체 옅은 바람 장(場)
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.ellipse(cx, cy, L, L * 0.7, 0, sl.a - span, sl.a + span); ctx.closePath(); ctx.fill();
     for (let i = 0; i < 5; i++) {
-      const a2 = sl.a - span + (span * 2) * (i / 4), rib = 1 - Math.abs(i - 2) * 0.16;
-      const al = fade * (0.55 + rib * 0.4);
-      ctx.globalAlpha = al * 0.5; ctx.strokeStyle = '#241a26'; ctx.lineWidth = 3.6 * rib;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * L, cy + Math.sin(a2) * L * 0.66); ctx.stroke();
-      ctx.globalAlpha = al; ctx.strokeStyle = i % 2 ? '#ffffff' : col; ctx.lineWidth = 1.9 * rib;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * L, cy + Math.sin(a2) * L * 0.66); ctx.stroke();
-      PX(cx + Math.cos(a2) * L - 1, cy + Math.sin(a2) * L * 0.66 - 1, 2, 2, '#ffffff');   // 살 끝 깃
+      const a2 = sl.a - span + (span * 2) * (i / 4), rib = 1 - Math.abs(i - 2) * 0.14;
+      const ex2 = cx + Math.cos(a2) * L, ey2 = cy + Math.sin(a2) * L * 0.7;
+      ctx.globalAlpha = fade * (0.5 + rib * 0.3); ctx.strokeStyle = '#241a26'; ctx.lineWidth = 5 * rib;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex2, ey2); ctx.stroke();
+      ctx.globalAlpha = fade * (0.66 + rib * 0.32); ctx.strokeStyle = i % 2 ? '#ffffff' : col; ctx.lineWidth = 2.6 * rib;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex2, ey2); ctx.stroke();
+      ctx.globalAlpha = fade * 0.92; ctx.fillStyle = i % 2 ? '#ffffff' : ltLike(col);   // 살 끝 깃
+      ctx.beginPath(); ctx.ellipse(ex2, ey2, 2.4 * rib + 1.2, 1.5 * rib, a2, 0, 6.283); ctx.fill();
     }
-    // 부채 끝을 잇는 둥근 테 2겹
-    arcLine(L * 0.94, sl.a - span, sl.a + span, 1.6, col, fade * 0.75);
-    arcLine(L * 0.78, sl.a - span * 0.9, sl.a + span * 0.9, 1, '#ffffff', fade * 0.5);
+    arcLine(L * 0.97, sl.a - span, sl.a + span, 2.2, '#ffffff', fade * 0.7);   // 부채 끝 테 2겹
+    arcLine(L * 0.9, sl.a - span, sl.a + span, 1.4, col, fade * 0.85);
     ctx.globalAlpha = 1; return;
   }
-  if (mk === 'whip') {   // ⑤ 연편 — S자로 휘감기며 뻗는 유연한 채찍 궤적 + 끝점 폭음
-    const L = R0 * (0.42 + 0.6 * grow), N = 12, pts = [];
+  if (mk === 'whip') {   // ⑤ 연편 — S자로 휘감기며 뻗는 유연한 채찍 궤적 + 끝점 채찍 폭음
+    const L = R0 * (0.48 + 0.6 * grow), N = 14, pts = [], pts2 = [];
     for (let i = 0; i <= N; i++) {
-      const f = i / N, d = L * f, o = Math.sin(f * 3.2 - 0.4) * 13 * (1 - f * 0.25);
-      pts.push([cx + ax * d - ay * o, cy + ay * d * 0.66 + ax * o * 0.8]);
+      const f = i / N, d = L * f, o = Math.sin(f * 3.6 - 0.5) * 17 * (1 - f * 0.2);
+      pts.push([cx + ax * d - ay * o, cy + ay * d * 0.68 + ax * o * 0.8]);
+      const o2 = Math.sin(f * 3.6 - 1.0) * 12 * (1 - f * 0.2);
+      pts2.push([cx + ax * d * 0.9 - ay * o2, cy + ay * d * 0.6 + ax * o2 * 0.8]);
     }
-    const band = (wd, c2, al) => {
+    const band = (P2, wd, c2, al) => {
       ctx.globalAlpha = al; ctx.strokeStyle = c2; ctx.lineCap = 'round';
       for (let i = 0; i < N; i++) {
-        ctx.lineWidth = Math.max(0.4, wd * (1 - i / N * 0.78));
-        ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+        ctx.lineWidth = Math.max(0.4, wd * (1 - i / N * 0.74));
+        ctx.beginPath(); ctx.moveTo(P2[i][0], P2[i][1]); ctx.lineTo(P2[i + 1][0], P2[i + 1][1]); ctx.stroke();
       }
     };
-    band(5.4, '#241a26', fade * 0.55); band(3.2, col, fade * 0.95); band(1.2, '#ffffff', fade);
-    // 끝점 채찍 폭음(별 모양 파열 + 원형 링)
+    band(pts2, 4.6, col, fade * 0.3);          // 휘감긴 잔상
+    band(pts, 7.6, '#241a26', fade * 0.5);
+    band(pts, 5.0, col, fade * 0.95);
+    band(pts, 1.8, '#ffffff', fade);
     const tp = pts[N];
-    if (k > 0.2) {
-      const al = Math.min(1, (k - 0.2) * 5) * fade, rr = 4 + k * 7;
-      for (let i = 0; i < 7; i++) spike(tp[0], tp[1], i * 0.897 + sl.a, rr * 1.5, 1.2, i % 2 ? '#ffffff' : col, al);
-      ctx.globalAlpha = al * 0.9; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(tp[0], tp[1], rr, rr * 0.66, 0, 0, 6.283); ctx.stroke();
+    if (k > 0.16) {   // 끝점 채찍 폭음 — 별 모양 파열 + 원형 링
+      const al = Math.min(1, (k - 0.16) * 4) * fade, rr = 5 + k * 9;
+      for (let i = 0; i < 8; i++) spike(tp[0], tp[1], sl.a + (i - 3.5) * 0.5, rr * (1.4 + (i % 2) * 0.5), 1.5, i % 2 ? '#ffffff' : col, al);
+      ctx.globalAlpha = al * 0.9; ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(tp[0], tp[1], rr, rr * 0.68, 0, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = al * 0.7; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(tp[0], tp[1], rr * 0.6, rr * 0.4, 0, 0, 6.283); ctx.stroke();
     }
     ctx.globalAlpha = 1; return;
   }
@@ -41466,7 +41479,7 @@ const MIFX = (() => {
       for (let i = 0; i < 2; i++) {   // 두 주먹이 시차를 두고 꽂혀요
         const ff = cl((f - i * 0.16) / 0.84), d = len * (0.18 + 0.7 * ff);
         const fx2 = X + ax * d - ay * (i ? 2.8 : -2.4), fy2 = Y - 4 + ay * d * 0.7 + ax * (i ? 2 : -1.8);
-        const s = 3.2 + ff * 1.1;
+        const s = 4.6 + ff * 1.6;
         ctx.globalAlpha = a * (0.92 - i * 0.26);
         ctx.fillStyle = dk(P.a, 0.35); ctx.beginPath(); ctx.arc(fx2, fy2, s * 1.55, 0, TAU); ctx.fill();
         ctx.fillStyle = col || P.a; ctx.beginPath(); ctx.arc(fx2, fy2, s * 1.12, 0, TAU); ctx.fill();
@@ -41475,10 +41488,10 @@ const MIFX = (() => {
         inkStroke(X + ax * (d - len * 0.26), Y - 4 + ay * (d - len * 0.26) * 0.7, fx2, fy2, 2.6 - i * 0.6, a * (0.42 - i * 0.1), 2, INK2, 5);
       }
       for (let i = 0; i < 3; i++) {   // 타격점 원형 충격파·파열 링
-        const rr = (8 + len * 0.13) * (0.4 + f * (1.05 + i * 0.28));
-        FXQ.ring(tipx, tipy, rr, rr * 0.72, i === 1 ? '#ffffff' : (col || P.b), 2.6 - i * 0.7, a * (0.85 - i * 0.2));
+        const rr = (11 + len * 0.16) * (0.4 + f * (1.05 + i * 0.28));
+        FXQ.ring(tipx, tipy, rr, rr * 0.72, i === 1 ? '#ffffff' : (col || P.b), 3 - i * 0.8, a * (0.85 - i * 0.2));
       }
-      for (let i = 0; i < 8; i++) FXQ.spark(tipx, tipy, ang + (i - 3.5) * 0.5, 8 + f * 8, 1.6, i % 2 ? '#ffffff' : (col || P.a), a * 0.75);
+      for (let i = 0; i < 8; i++) FXQ.spark(tipx, tipy, ang + (i - 3.5) * 0.5, 10 + f * 10, 1.9, i % 2 ? '#ffffff' : (col || P.a), a * 0.8);
       splat(tipx, tipy, 6, 14, ang, 1.2, INK, a * 0.45, sd);
       glowAt(tipx, tipy, 8 + f * 6, col || P.b, a * 0.7);
     } else if (sh === 'fanw') {   // 철선 — 부채 살이 펼쳐지는 부채꼴 바람 5줄
