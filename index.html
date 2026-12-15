@@ -347,6 +347,11 @@ body.murim #pots{display:none!important}
 .murim .mrFac .fc span{font-size:11px;color:#e8eef6}
 .murim .mrFac .fc em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#fff2b0;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px var(--c)}
 .murim .mrFac p{margin:3px 0 0;font-size:11px;line-height:1.5;color:#a89cc8}
+.murim .mraura{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px;font-size:11.5px;color:#9fb0c8}
+.murim .mraura b{color:#7fe0d0;font-size:11.5px}
+.murim .mraura span{padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1px #2c3444;color:#8fa0b8}
+.murim .mraura span.on{color:#ffd166;box-shadow:inset 0 0 0 1px #ffd166}
+.murim .mraura em{font-style:normal;margin-left:auto}
 .murim .mrFac .tr{margin-top:5px;padding-top:5px;border-top:1px dashed rgba(255,255,255,.12)}
 .murim .mrFac .tr b{color:#8fe07a}
 .murim .mral{font-size:10px;color:#8fa0b0;margin:6px 0 3px;letter-spacing:1px}
@@ -845,9 +850,9 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
     <div class="mrrow">
 
     <div class="mrchgw"><i id="murChg"></i></div>
-    <button class="mrb" data-mhk="ki" aria-label="기(氣) 켜기/끄기" title="기(氣) — 이류 해금">氣</button>
-    <button class="mrb" data-mhk="hos" aria-label="호신강기 켜기/끄기" title="호신강기(護身罡氣) — 일류 해금">護</button>
-    <button class="mrb" data-mhk="gang" aria-label="강(罡) 켜기/끄기" title="강(罡) — 절정 해금">罡</button>
+    <button class="mrb" data-mhk="ki" aria-label="기(氣) 켜기/끄기" title="기(氣) — 이류 해금 · 유지하면 초당 최대 내력 1.5%+2 소모">氣</button>
+    <button class="mrb" data-mhk="hos" aria-label="호신강기 켜기/끄기" title="호신강기(護身罡氣) — 일류 해금 · 유지하면 초당 최대 내력 2%+3 소모">護</button>
+    <button class="mrb" data-mhk="gang" aria-label="강(罡) 켜기/끄기" title="강(罡) — 절정 해금 · 유지하면 초당 최대 내력 3%+5 소모">罡</button>
     <button class="mrb" data-mhk="med" aria-label="운기조식" title="운기조식 — 가부좌로 회복">坐</button>
     <button class="mrb" data-mhk="panel" aria-label="무림인" title="무림인 — 경지·심법·수련">武</button>
     </div>
@@ -19780,6 +19785,23 @@ const mrBody = () => { const e = mrS().ext; return (e.str | 0) + (e.vit | 0) + (
 const mrKiOn = () => isMurim() && mrRealm() >= 1 && !!mrS().ki;
 const mrHosOn = () => isMurim() && mrRealm() >= 2 && !!mrS().hos;
 const mrGangOn = () => isMurim() && mrRealm() >= 3 && !!mrS().gang;
+// 기·호신강기·강 오라 — 켜져 있는 동안 매초 내력이 줄어요(여러 개면 합산 · 무당파 등 내력 소모 감소 반영)
+const MR_AURA_MP_MIN = 5;
+const MR_AURA_DRAIN = { ki: [0.015, 2], hos: [0.020, 3], gang: [0.030, 5] };
+function mrAuraRate(k) {
+  const D2 = MR_AURA_DRAIN[k]; if (!D2) return 0;
+  const MMP = Math.max(1, maxMP());
+  const cut = 1 - Math.min(0.6, mrCostCut() * 0.6);   // 문파·내공·숙련이 오를수록 유지비가 줄어요
+  return (MMP * D2[0] + D2[1]) * cut;
+}
+function mrAuraDrain() {
+  if (!isMurim() || !G.p) return 0;
+  let d = 0;
+  if (mrKiOn()) d += mrAuraRate('ki');
+  if (mrHosOn()) d += mrAuraRate('hos');
+  if (mrGangOn()) d += mrAuraRate('gang');
+  return Number.isFinite(d) && d > 0 ? d : 0;
+}
 const mrHold = () => { const p = G.p; return p && p.mrRelease ? Math.max(0, Math.min(1, p.mrRelease)) : 0; };
 // 지금 무공 set(무기별 3초식 + 문파 비기)
 const mrSetIds = () => { const ids = (D.MURIM_BY_W[mrW()] || []).slice(); const f = D.MURIM_FIN_ID[mrSectK()]; if (f) ids.push(f); return ids; };
@@ -20035,7 +20057,8 @@ function mrTrainStart() {
   const town = G.map && G.map.kind === 'village' && !G.arena;
   if (!town) return { ok: 0, why: '단전 호흡은 마을·수련장에서만 할 수 있어요 — 마을로 돌아와 다시 눌러 주세요' };
   if (!mrS().sect) return { ok: 0, why: '먼저 내공 심법을 골라 주세요' };
-  if (!mrS().picked) return { ok: 0, why: '무공을 먼저 골라야 경지 수련이 열려요' };
+  // 심법만 고른 외공 단련기(!picked)에도 단전 호흡 수련은 열려 있어요 — 내력·내공은 지금도 쌓이고,
+  // 경지 시련 카운트(breath)만 무공을 고른 뒤에 오릅니다.
   const goldW = 0.075 * (mrFacK() === 'jeong' ? 1.2 : 1);   // 正 정진: 금빛 성공 구간 +20%
   G.mrTrain = { bar: 0, dir: 1, round: 0, hit: 0, gold: 0.34 + rnd() * 0.1, gw: goldW, speed: 0.72 + mrRealm() * 0.1, t: 0 };
   return { ok: 1 };
@@ -20082,6 +20105,9 @@ function mrMedToggle() {
 // ---------- 기·호신강기·강 토글 ----------
 function mrToggle(which) {
   const m = mrS();
+  // 오라는 내력이 어느 정도 있어야 켤 수 있어요(0에 가까우면 켜자마자 풀리니 막아둡니다)
+  if ((which === 'ki' || which === 'hos' || which === 'gang') && !m[which] && (!G.p || G.p.mp < MR_AURA_MP_MIN))
+    return { ok: 0, why: `🌀 내력이 ${MR_AURA_MP_MIN} 이상일 때 켤 수 있어요(지금 ${Math.floor((G.p && G.p.mp) || 0)})` };
   if (which === 'ki') { if (mrRealm() < 1) return { ok: 0, why: '이류(10년)부터 기를 쓸 수 있어요' }; m.ki = m.ki ? 0 : 1; if (m.ki) { word(G.p.x, G.p.y - 40, mrWDef().ki + ' ON', mrWDef().col); sfx('ui'); } return { ok: 1, on: m.ki }; }
   if (which === 'hos') { if (mrRealm() < 2) return { ok: 0, why: '일류(30년)부터 호신강기를 쓸 수 있어요' }; m.hos = m.hos ? 0 : 1; if (m.hos) { word(G.p.x, G.p.y - 40, '호신강기 ON', '#ffd166'); sfx('shield'); } return { ok: 1, on: m.hos }; }
   if (which === 'gang') { if (mrRealm() < 3) return { ok: 0, why: '절정(60년)부터 강을 쓸 수 있어요' }; m.gang = m.gang ? 0 : 1; if (m.gang) { word(G.p.x, G.p.y - 40, mrWDef().gang + ' ON', '#ff8a5a'); sfx('clang'); } return { ok: 1, on: m.gang }; }
@@ -20117,11 +20143,17 @@ function murimTick(dt) {
   mrSafe(p);   // 체력·내력이 어느 경로로도 깨지지 않게(혈제·마압·회복 포함)
   // 연계 창(1.5초)
   if (p.mrCombo && p.mrCombo.t > 0) { p.mrCombo.t -= dt; if (p.mrCombo.t <= 0) p.mrCombo = null; }
-  // 기·강 지속 소모
-  let drain = 0;
-  if (mrKiOn()) drain += 1.4 * (1 - Math.min(0.6, mrCostCut() * 0.6));
-  if (mrGangOn()) drain += 2.2;
-  if (drain > 0) { p.mp = Math.max(0, p.mp - drain * dt); if (p.mp <= 0) { if (m.ki) m.ki = 0; if (m.gang) m.gang = 0; if ((G.lowT || 0) <= 0) { G.lowT = 2; emit('toast', { msg: '🌀 내력이 바닥나 기·강이 풀렸어요' }); } } }
+  // 기·호신강기·강 지속 소모 — 켜져 있는 동안 매초 내력이 줄고, 0이 되면 자동으로 풀려요
+  const auraD = mrAuraDrain();
+  if (auraD > 0) {
+    p.mp = Math.max(0, p.mp - auraD * dt);
+    if (p.mp <= 0) {
+      const was = [m.ki ? '氣' : '', m.hos ? '護' : '', m.gang ? '罡' : ''].filter(Boolean).join('·') || '기·호신강기·강';
+      m.ki = 0; m.hos = 0; m.gang = 0;
+      mrSafe(p);
+      if ((G.lowT || 0) <= 0) { G.lowT = 2; emit('toast', { msg: `🌀 내력이 바닥나 <b>${was}</b> 오라가 풀렸어요 — 운기조식(坐)으로 회복해요`, ms: 2400 }); }
+    }
+  }
   // 축기(꾹 누르기)
   let held = -1;
   if (!G.paused && G.input) {
@@ -20421,6 +20453,7 @@ function murimDoCast(id, e, rec) {
   if (!p) return false;
   const W = D.MURIM_WEAPONS[s.wkey] || mrWDef(), S = D.MURIM_SECTS[s.sect] || {};
   const hold = mrHold(), pre = mrComboPre(id), gang = mrGangOn(), ki = mrKiOn();
+  G.mrCostMul = mrCostMulFor(id);   // 이번 시전 내력 배율 — 떼는 순간의 주입량으로 확정(시전 뒤에 내력이 깎이므로 미리 저장)
   const FAC = mrFacK();
   // ☯ 정파: 피격 없이 초식 연계에 성공하면 정기 +1, 5스택이면 「정화 폭발」
   if (FAC === 'jeong' && pre.ok) mrJgAdd(1);
@@ -20717,7 +20750,7 @@ function murimEntTick(n, dt) {
   }
 }
 
-window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -24640,7 +24673,7 @@ function doCast(id, e, aim, slot) {
   if (s.pri && !G.curOw) priCastTrack(id);
   if (!s.war && !s.bow && !s.rog) { const p = G.p, c = s.pri ? (godJ() ? godJ().c : '#fff2a8') : (D.COLS.find(x => x[0] === s.el) || [0, '#b98cff'])[1]; burst(p.x + (p.face || 1) * 7, p.y - 12, 6, c, 5, 40, 0.3); if (G.rings.length < 50) G.rings.push({ x: p.x, y: p.y, t: 0, life: 0.22, rad: 14, col: c }); }
   if (gamAll) { if (G.p.mp > 0.5) word(G.p.x, G.p.y - 52, '올인!', '#ffd166'); G.p.mp = 0; }   // 올인의 미학: 칩 완전 소모
-  else G.p.mp -= (isGam() && s.gam && s.cost) ? Math.round(s.cost[e.l]) * (s.ult ? 1 : (G.p.gamN || 1)) : (s.murim && s.shape ? Math.round(e.cost * mrCostMulFor(id) * 10) / 10 : e.cost); G.p.castT = 0.22;
+  else G.p.mp -= (isGam() && s.gam && s.cost) ? Math.round(s.cost[e.l]) * (s.ult ? 1 : (G.p.gamN || 1)) : (s.murim && s.shape ? Math.round(e.cost * (G.mrCostMul != null ? G.mrCostMul : mrCostMulFor(id)) * 10) / 10 : e.cost); G.mrCostMul = null; G.p.castT = 0.22;
   if (isGam() && s.gam && s.gc) { G.save.gold = Math.max(0, (G.save.gold || 0) - gamGC(id, e.l)); }
   if (stkMax(id)) { const m = stkMax(id); stkOf(id); G.stk[id] = Math.max(0, G.stk[id] - 1); if (!(G.cds[id] > 0)) { G.cds[id] = e.cd; G.stkCd[id] = e.cd; } }
   else G.cds[id] = e.cd;
@@ -25749,7 +25782,7 @@ function sumTick(dt) {
     if (p.shieldCd > 0 && p.shield <= 0) { G.cds.shield = Math.max(G.cds.shield || 0, p.shieldCd); p.shieldCd = 0; }   // 보호막이 깨지거나 끝난 뒤부터 재사용 대기
     chanTick(dt);
     if (locked) { for (let i = 0; i < 8; i++) { inp.tap[i] = 0; if (inp.tapAim) inp.tapAim[i] = null; } }
-    else for (let i = 0; i < 8; i++) { const _sid = G.save.slots[slotOfBtn(i)], _isRune = !!(_sid && SK[_sid] && SK[_sid].rune && SK[_sid].rune !== 1); if (inp.tap[i] || (!_isRune && inp.hold[i] && !(inp.rzB && inp.rzB[i]))) { tryCast(slotOfBtn(i), (inp.tapAim && inp.tapAim[i]) || (inp.aimSlot === i && inp.aim) || null); inp.tap[i] = 0; if (inp.tapAim) inp.tapAim[i] = null; } }
+    else for (let i = 0; i < 8; i++) { const _sid = G.save.slots[slotOfBtn(i)], _isRune = !!(_sid && SK[_sid] && SK[_sid].rune && SK[_sid].rune !== 1), _isMrChg = !!(_sid && SK[_sid] && SK[_sid].murim && SK[_sid].shape); if (inp.tap[i] || (!_isRune && !_isMrChg && inp.hold[i] && !(inp.rzB && inp.rzB[i]))) { tryCast(slotOfBtn(i), (inp.tapAim && inp.tapAim[i]) || (inp.aimSlot === i && inp.aim) || null); inp.tap[i] = 0; if (inp.tapAim) inp.tapAim[i] = null; } }
     if (town && G.map.teacher) { const t = G.map.teacher, dx = p.x - t.x, dy = p.y - t.y, d = Math.hypot(dx, dy); if (d < 9) { const k = (9 - d) / (d || 1); move(p, dx * k, dy * k); } }
   }
   if (!hold) for (const m of G.mons) if (!m.dead && !m.pv) updMon(m, dt);   // 시간 정지: 몹의 이동·공격·쿨다운·패턴이 전부 멈춰요
@@ -41012,6 +41045,14 @@ const MIFX = (() => {
       // 기운이 모이는 선
       ctx.globalAlpha = c * 0.4; ctx.strokeStyle = lt(col, 0.5); ctx.lineWidth = 0.7;
       for (let i = 0; i < 6; i++) { const aa = t * 0.8 + i * 1.047, rr = 30 - c * 12; ctx.beginPath(); ctx.moveTo(X + Math.cos(aa) * rr, Y + 2 + Math.sin(aa) * rr * 0.45 - 6); ctx.lineTo(X + Math.cos(aa) * 9, Y + 2 + Math.sin(aa) * 4 - 6); ctx.stroke(); }
+      // 내력 주입 % · 위력 배율 — 홀드하는 동안 실시간으로 떠 있어요
+      ctx.save();
+      ctx.globalAlpha = 0.55 + c * 0.45; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.font = 'bold ' + (4.6 + c * 1.4).toFixed(1) + 'px Galmuri11, monospace';
+      ctx.fillStyle = 'rgba(8,6,12,.72)'; ctx.fillText(`내력 ${Math.round(c * 100)}% ×${(1 + 1.5 * c).toFixed(1)}`, X + 0.5, Y - 29.5);
+      ctx.fillStyle = c >= 0.98 ? '#fff2b0' : c > 0.8 ? '#ffd166' : '#e8f4ff';
+      ctx.fillText(`내력 ${Math.round(c * 100)}% ×${(1 + 1.5 * c).toFixed(1)}`, X, Y - 30);
+      ctx.restore();
       ctx.globalAlpha = 1;
     }
     // 운기조식: 가부좌 주변 문파 색 연화·호흡 고리·단전 기운(맥동하며 감도는 빛)
@@ -41863,6 +41904,7 @@ function drawPlayer(G, t) {
     if (p.mrMed) mf = 20;
     else if ((p.mrDashT || 0) > 0) mf = 21;
     else if ((p.mrPoseT || 0) > 0) { const tr = p.mrTier | 0; mf = tr >= 4 ? 25 : tr === 3 ? 24 : tr === 2 ? 24 : tr === 1 ? 23 : 22; }
+    else if ((p.mrChg || 0) > 0.05) mf = 26;   // 🥋 축기 중 — 손을 모아 기를 빨아들이는 자세
     else if ((p.mrRelease || 0) > 0.05 || (p.mrRelT || 0) > 0.01) mf = 26;
     if (mf != null && fr.r[mf]) { i = mf; bob = 0; }
   }
@@ -64433,12 +64475,26 @@ const rzBegin = i => {
 };
 // 손을 떼는 순간: 레이즈를 즉시 끝내고(패시브라 쿨 없음) 그 기술이 바로 나가게
 const rzRelease = i => { if (!G.input.rzB[i]) return; G.input.rzB[i] = 0; GM.raiseEnd(); };
+// 🥋 무공 홀드 축기 — 이 버튼의 기술이 홀드로 내력을 주입하는 무공인가(짧게 누르면 그냥 바로 발동)
+const mrChargeOf = i => {
+  const id = G.save && G.save.slots ? G.save.slots[GM.slotOfBtn(i)] : null;
+  const k = id && SK[id];
+  return (k && k.murim && k.shape) ? id : null;
+};
+// 떼는 순간 — 차오른 내력 주입량을 이번 시전에 그대로 넘겨요(짧은 탭은 주입 0)
+const mrArmRelease = i => {
+  const p = G.p; if (!p || !mrChargeOf(i)) return;
+  const c = p.mrChg || 0;
+  if (c > 0.02) { p.mrRelease = c; p.mrRelT = 0.5; } else if (!(p.mrRelT > 0.01)) { p.mrRelease = 0; }
+  p.mrChg = 0; p.mrChgSlot = 0; p.mrFullFx = 0;
+};
 skBtns.forEach((b, i) => {
   let pid = null, ox = 0, oy = 0, aiming = false;
   b.addEventListener('pointerdown', e => {
     AU.resume(); e.preventDefault(); e.stopPropagation(); if (G.paused) return;
     pid = e.pointerId; ox = e.clientX; oy = e.clientY; aiming = false; b.classList.add('down');
     if (i === 0) { G.input.hold[0] = 1; G.input.tap[0] = 1; }
+    else if (mrChargeOf(i)) G.input.hold[i] = 1;   // 🥋 무공: 누르고 있는 동안 내력이 차오르고, 떼는 순간 주입만큼 강하게 발동
     else rzBegin(i);   // 🎲 도박 공격 기술: 꾹 누르고 있으면 골드를 걸어 칩이 차올라요
     try { b.setPointerCapture(e.pointerId); } catch (er) {}
   });
@@ -64455,12 +64511,13 @@ skBtns.forEach((b, i) => {
     if (pid == null) return; pid = null; b.classList.remove('down', 'aim');
     rzRelease(i);   // 🎲 손을 떼면 레이즈는 그 자리에서 끝나고
     if (i === 0) G.input.hold[0] = 0;
-    else if (!G.paused) { G.input.tap[i] = 1; G.input.tapAim[i] = aiming && G.input.aimSlot === i ? G.input.aim : null; }   // 그 기술이 바로 나가요
+    else if (!G.paused) { mrArmRelease(i); G.input.hold[i] = 0; G.input.tap[i] = 1; G.input.tapAim[i] = aiming && G.input.aimSlot === i ? G.input.aim : null; }   // 그 기술이 바로 나가요(홀드했다면 주입한 만큼 강하게)
+    else G.input.hold[i] = 0;
     if (G.input.aimSlot === i) { G.input.aim = null; G.input.aimSlot = null; }
     aiming = false;
   };
   b.addEventListener('pointerup', up);
-  b.addEventListener('pointercancel', e => { if (e.pointerId === pid) { pid = null; aiming = false; b.classList.remove('down', 'aim'); rzRelease(i); if (i === 0) G.input.hold[0] = 0; else if (!G.paused) G.input.tap[i] = 1; if (G.input.aimSlot === i) { G.input.aim = null; G.input.aimSlot = null; } } });
+  b.addEventListener('pointercancel', e => { if (e.pointerId === pid) { pid = null; aiming = false; b.classList.remove('down', 'aim'); rzRelease(i); if (i === 0) G.input.hold[0] = 0; else if (!G.paused) { mrArmRelease(i); G.input.hold[i] = 0; G.input.tap[i] = 1; } else G.input.hold[i] = 0; if (G.input.aimSlot === i) { G.input.aim = null; G.input.aimSlot = null; } } });
 });
 // 스킬 페이지 전환(1/2 ↔ 2/2) — 누르면 1페이지(1~7번)·2페이지(8~14번) 슬롯이 바뀌어요
 (() => {
@@ -64568,10 +64625,10 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyQ') { GM.usePot('hp'); return; }
   if (e.code === 'KeyR') { GM.usePot(IT.pot2()); return; }
   if (e.code === 'KeyE' || e.code === 'Enter') { doInteract(); return; }
-  if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (!G.input.hold[i]) { if (i > 0 && rzSkillOf(i)) rzBegin(i); else G.input.tap[i] = 1; } G.input.hold[i] = 1; e.preventDefault(); return; }
+  if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (!G.input.hold[i]) { if (i > 0 && rzSkillOf(i)) rzBegin(i); else if (i > 0 && mrChargeOf(i)) { /* 🥋 단축키 홀드 축기 — 뗄 때 발동 */ } else G.input.tap[i] = 1; } G.input.hold[i] = 1; e.preventDefault(); return; }
   keys.add(e.code); keyMove(); if (e.code.startsWith('Arrow')) e.preventDefault();
 });
-window.addEventListener('keyup', e => { if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (G.input.rzB[i]) { rzRelease(i); G.input.tap[i] = 1; } G.input.hold[i] = 0; } keys.delete(e.code); keyMove(); });
+window.addEventListener('keyup', e => { if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (G.input.rzB[i]) { rzRelease(i); G.input.tap[i] = 1; } else if (i > 0 && mrChargeOf(i)) { mrArmRelease(i); if (!G.paused) G.input.tap[i] = 1; } G.input.hold[i] = 0; } keys.delete(e.code); keyMove(); });
 window.addEventListener('blur', () => { keys.clear(); keyMove(); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) GM.raiseCash(); if (G.input.rzB) for (let i = 0; i < 8; i++) G.input.rzB[i] = 0; resetStick(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.p && G.p.gamRz) GM.raiseCash(); store.save(); } else syncNow(); });
 window.addEventListener('focus', () => { try { syncNow(); } catch (e) {} });
@@ -64878,7 +64935,18 @@ function murimTop() {
     <div class="mrb1"><b>${R.n}</b><small>${R.yr}년</small></div>
     <div class="mrb2"><span>내공 <b>${(Math.round((m.ng || 0) * 100) / 100)}년</b></span><span>내력 <b>${Math.round(GM.maxMP())}</b></span><span>외공 <b>${M.mrCore ? '' : ''}${(m.ext.str | 0) + (m.ext.vit | 0) + (m.ext.agi | 0) + (m.ext.end | 0)}</b></span></div>
     <div class="mrb3">${S ? `${S.ic} ${S.n} · <b>${S.gem}</b>` : '심법 없음'} ${W ? `· ${W.n} 숙련 ${M.mrMastery()}` : ''}</div>
-  </div>` + facHtml;
+  </div>` + facHtml + auraHtml();
+}
+// 오라 유지비 안내 — 氣·護·罡은 켜져 있는 동안 매초 내력이 줄어요
+function auraHtml() {
+  const M = MRM(), m = M.mrS(), R = M.mrRealm(); if (R < 1) return '';
+  const rate = k => { try { const v = M.mrAuraRate(k); return (Math.round(v * 10) / 10); } catch (e) { return 0; } };
+  const list = [];
+  if (R >= 1) list.push(`<span class="${m.ki ? 'on' : ''}">氣 ${rate('ki')}/초</span>`);
+  if (R >= 2) list.push(`<span class="${m.hos ? 'on' : ''}">護 ${rate('hos')}/초</span>`);
+  if (R >= 3) list.push(`<span class="${m.gang ? 'on' : ''}">罡 ${rate('gang')}/초</span>`);
+  const tot = M.mrAuraDrain ? Math.round(M.mrAuraDrain() * 10) / 10 : 0;
+  return `<div class="mraura"><b>🌀 오라 유지비</b>${list.join('')}<em style="color:${tot > 0 ? '#ffd166' : '#6b7285'}">합계 ${tot}/초 · 내력이 0이 되면 자동으로 풀려요</em></div>`;
 }
 function renderMurim() {
   const M = MRM(), m = M.mrS(), R = D.MURIM_REALM[M.mrRealm()], S = M.mrSect();
@@ -64904,7 +64972,7 @@ function renderMurim() {
     // ── 무기·무공 (1단계: 무공 고르기 / 2단계: 무공 변환) ──
     if (!m.picked) {
       h += `<div class="lab2">무공 고르기 <small>· ${S.n}의 심법에 맞는 무기를 골라 무공 셋을 익혀요</small></div>`;
-      h += `<div class="note" style="color:#ffd166">아직 <b>외공 단련기</b>예요 — 지금은 신체·무기 숙련·내력만 쌓이고 <b>경지는 오르지 않아요</b>. 무공을 고르면 그때부터 수련·토벌로 경지가 열려요.</div>`;
+      h += `<div class="note" style="color:#ffd166">아직 <b>외공 단련기</b>예요 — <b>경지</b>는 오르지 않지만, 아래 <b>🧘 단전 호흡 수련</b>으로 내력·내공(년수)은 지금도 쌓을 수 있어요. 무공을 고르면 그때부터 수련·토벌·보스 시련으로 경지가 열려요.</div>`;
       h += `<div class="mrws">`;
       for (const w of S.w) {
         const W = D.MURIM_WEAPONS[w], cur = m.w === w;
