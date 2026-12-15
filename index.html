@@ -20772,8 +20772,7 @@ function mrBasicSlash(p, ax, ay, ang, reach, half, mk, W, gang) {
   }
   if (mk === 'blade') {   // 대도·마도·쌍부 — 세 겹으로 겹치는 묵직한 대호 + 지면 파쇄 + 불꽃 궤적
     put(0, reach, half, 1);
-    put(-0.05, reach * 0.93, half * 0.93, 1);
-    put(-0.1, reach * 0.85, half * 0.84, 0.9);
+    put(-0.06, reach * 0.92, half * 0.92, 1);
     const gx = p.x + ax * reach * 0.7, gy = p.y + ay * reach * 0.38 + 2;
     ring(gx, gy + 6, 0, 0.34, 16, W.col); ring(gx, gy + 6, 0.05, 0.28, 10, '#ffffff');
     for (let i = 0; i < 8; i++) {   // 튀는 돌조각
@@ -29964,28 +29963,27 @@ function mrBasicDraw(sl, k, cx, cy) {
   }
   if (mk === 'blade') {   // ② 대도·마도·쌍부 — 훨씬 두껍고 묵직한 대호 + 지면 파쇄 균열
     const span = Math.min(1.5, half) * (0.72 + 0.4 * grow), rr = R0 * (0.68 + 0.34 * grow);
-    const heavy = sl.big ? 1.3 : 1;
-    arcLine(rr, sl.a - span, sl.a + span, 17 * heavy * (1 - k * 0.3), '#241a26', fade * 0.55);
-    arcLine(rr, sl.a - span, sl.a + span, 11.5 * heavy * (1 - k * 0.28), col, fade * 0.98);
-    arcLine(rr, sl.a - span * 0.97, sl.a + span * 0.97, 5 * (1 - k * 0.24), ltLike(col), fade * 0.95);
-    arcLine(rr, sl.a - span * 0.9, sl.a + span * 0.9, 1.8, '#ffffff', fade);
-    arcLine(rr * 1.06, sl.a - span * 0.8, sl.a + span * 0.8, 1.1, col, fade * 0.45);
-    // 호선 끝에서 갈라지는 지면 균열
-    const gx = cx + ax * R0 * 0.86, gy = cy + ay * R0 * 0.5 + 4;
+    const heavy = sl.big ? 1.22 : 1;
+    arcLine(rr, sl.a - span, sl.a + span, 12 * heavy * (1 - k * 0.3), dkLike(col), fade * 0.5);
+    arcLine(rr, sl.a - span, sl.a + span, 8.5 * heavy * (1 - k * 0.28), col, fade * 0.98);
+    arcLine(rr, sl.a - span * 0.97, sl.a + span * 0.97, 4.2 * (1 - k * 0.24), ltLike(col), fade * 0.95);
+    arcLine(rr, sl.a - span * 0.9, sl.a + span * 0.9, 1.7, '#ffffff', fade);
+    arcLine(rr * 1.05, sl.a - span * 0.78, sl.a + span * 0.78, 1.1, ltLike(col), fade * 0.5);   // 바깥 불티 테
+    const gx = cx + ax * R0 * 0.86, gy = cy + ay * R0 * 0.5 + 4;   // 지면 파쇄 균열
     for (let i = 0; i < 5; i++) {
       const a2 = sl.a + (i - 2) * 0.42, L = (7 + (i % 3) * 4) * (0.5 + k * 0.9);
-      ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = i % 2 ? '#241a26' : col; ctx.lineWidth = 1.4 - i * 0.15;
+      ctx.globalAlpha = fade * 0.65; ctx.strokeStyle = i % 2 ? dkLike(col) : col; ctx.lineWidth = 1.5 - i * 0.16;
       ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(a2) * L, gy + Math.sin(a2) * L * 0.42); ctx.stroke();
     }
-    for (let i = 0; i < 5; i++) {
-      const a2 = sl.a - span * 0.7 + span * 1.4 * (i / 4), d = rr * (0.96 + (i % 2) * 0.06);
-      PX(cx + Math.cos(a2) * d - 0.8, cy + Math.sin(a2) * d * 0.66 - 0.8, 1.8, 1.8, i % 2 ? '#ffffff' : col);
+    for (let i = 0; i < 6; i++) {
+      const a2 = sl.a - span * 0.7 + span * 1.4 * (i / 5), d = rr * (0.94 + (i % 2) * 0.07);
+      PX(cx + Math.cos(a2) * d - 0.8, cy + Math.sin(a2) * d * 0.66 - 0.8, 2, 2, i % 2 ? '#ffffff' : ltLike(col));
     }
     ctx.globalAlpha = 1; return;
   }
   if (mk === 'thrust') {   // ③ 창봉·마극 — 앞으로 길게 뻗는 날카로운 직선 관통선 + 끝점 파열
     const L = R0 * (0.3 + 0.72 * grow), tipx = cx + ax * L, tipy = cy + ay * L * 0.62;
-    const w0 = (sl.big ? 4.4 : 3.2) * (0.55 + grow * 0.6);
+    const w0 = (sl.big ? 5.6 : 4.2) * (0.55 + grow * 0.6);
     // 창대(가늘게 시작해 끝으로 갈수록 뾰족)
     ctx.globalAlpha = fade * 0.5; ctx.fillStyle = '#241a26';
     ctx.beginPath(); ctx.moveTo(cx - ax * 6, cy - ay * 3 - w0 * 1.5);
@@ -30004,7 +30002,7 @@ function mrBasicDraw(sl, k, cx, cy) {
     // 끝점 파열 — 창끝에서 터지는 별 모양 파편
     if (k > 0.12) {
       const al = Math.min(1, (k - 0.12) * 6) * fade;
-      for (let i = 0; i < 6; i++) spike(tipx, tipy, sl.a + (i - 2.5) * 0.42, 6 + (i % 3) * 2.4, 1.2, i % 2 ? '#ffffff' : col, al);
+      for (let i = 0; i < 8; i++) spike(tipx, tipy, sl.a + (i - 3.5) * 0.4, 8 + (i % 3) * 3, 1.5, i % 2 ? '#ffffff' : col, al);
       ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#ffffff';
       ctx.beginPath(); ctx.arc(tipx, tipy, 1.7, 0, 6.283); ctx.fill();
     }
@@ -30074,6 +30072,13 @@ function mrBasicDraw(sl, k, cx, cy) {
     PX(cx + Math.cos(a2) * d - 0.7, cy + Math.sin(a2) * d * 0.66 - 0.7, 1.5, 1.5, i === 1 ? '#ffffff' : col);
   }
   ctx.globalAlpha = 1;
+}
+// 색을 조금 어둡게(무기 궤적 테두리용)
+function dkLike(c) {
+  try {
+    if (typeof FXQ !== 'undefined' && FXQ && FXQ.dk) return FXQ.dk(c, 0.45);
+  } catch (e) {}
+  return '#241a26';
 }
 // 색을 조금 밝게(문파 검기 테·심선용)
 function ltLike(c) {
