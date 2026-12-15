@@ -20739,6 +20739,89 @@ const MR_BASIC = {
   maqin:     { k: 'zither', nm: '현음 파동',   cd: 1.10, reach: 1.00, half: 1.00, dmg: 1.00 }
 };
 const mrBasicP = () => MR_BASIC[mrW()] || MR_BASIC.longsword;
+// 🥊 무기군별 평타 실루엣(#14012) — 권갑·대도·창봉·철선·연편·검이 같은 반달 호선을 쓰지 않아요
+const MR_BKIND = { slash: 'slash', wide: 'blade', fist: 'fist', thrust: 'thrust', fan: 'fan', whip: 'whip' };
+function mrBasicKind(kind) { return MR_BKIND[kind] || 'slash'; }
+function mrBasicShape(mk, kind) {
+  if (kind === 'arrow' || kind === 'dart') return 'throw';
+  if (kind === 'zither') return 'music';
+  return mk === 'blade' ? 'axe' : mk === 'thrust' ? 'pierce' : mk === 'fist' ? 'fist' : mk === 'fan' ? 'fanw' : mk === 'whip' ? 'whip' : 'arc';
+}
+// 평타 궤적 엔티티 만들기 — 실제 그리기는 mrBasicDraw가 맡아요
+function mrBasicSlash(p, ax, ay, ang, reach, half, mk, W, gang) {
+  if (!G.slashes) return;
+  const sec = mrSectK() || '';
+  const life = mk === 'blade' ? 0.26 : mk === 'whip' ? 0.24 : mk === 'fist' ? 0.2 : 0.19;
+  const put = (t, r, h, sc) => {
+    if (G.slashes.length >= 90) return;
+    G.slashes.push({ mk, x: p.x, y: p.y - 8, a: ang, r: Math.max(10, r), half: h, t, life, big: gang, col: W.col, ic: W.ic, sec, sc: sc || 1 });
+  };
+  const fx = o => { if (G.fx && G.fx.length < 540) G.fx.push(o); };
+  const ring = (x, y, t, l, rad, col) => { if (G.rings.length < 50) G.rings.push({ x, y, t: t + 0.02, life: l, rad, col }); };
+  const tipx = p.x + ax * reach * 0.96, tipy = p.y - 9 + ay * reach * 0.62;
+  if (mk === 'fist') {   // 권갑·마권 — 연속 두 주먹 + 타격점 충격파 링 + 바람 궤적
+    put(0, reach * 0.9, half * 0.92, 0.92);      // 첫 번째 주먹
+    put(-0.06, reach * 1.04, half, 1);           // 두 번째 주먹 — 조금 늦게, 더 멀리
+    ring(p.x + ax * reach * 0.66, p.y - 9 + ay * reach * 0.46, 0, 0.26, 9 + reach * 0.16, W.col);
+    ring(tipx, tipy, 0.07, 0.22, 7 + reach * 0.12, '#ffffff');
+    for (let i = 0; i < 7; i++) {   // 주먹 뒤로 흐르는 바람 궤적
+      const off = (i - 3) * 2.6, sp = 150 + (i % 3) * 40;
+      fx({ x: p.x + ax * reach * 0.2 - ay * off, y: p.y - 9 + ay * reach * 0.2 + ax * off, z: 5 + (i % 2) * 4, vx: ax * sp, vy: ay * sp, vz: 10, col: i % 2 ? W.col : '#ffffff', t: -(0.01 + i * 0.012), life: 0.17, sz: 1.5 });
+    }
+    return;
+  }
+  if (mk === 'blade') {   // 대도·마도·쌍부 — 세 겹으로 겹치는 묵직한 대호 + 지면 파쇄 + 불꽃 궤적
+    put(0, reach, half, 1);
+    put(-0.05, reach * 0.93, half * 0.93, 1);
+    put(-0.1, reach * 0.85, half * 0.84, 0.9);
+    const gx = p.x + ax * reach * 0.7, gy = p.y + ay * reach * 0.38 + 2;
+    ring(gx, gy + 6, 0, 0.34, 16, W.col); ring(gx, gy + 6, 0.05, 0.28, 10, '#ffffff');
+    for (let i = 0; i < 8; i++) {   // 튀는 돌조각
+      const a2 = (i / 8) * 6.283 + (W.ic === 'twinaxe' ? 0.4 : 0);
+      fx({ x: gx + Math.cos(a2) * 6, y: gy + 4 + Math.sin(a2) * 3, z: 1, vx: Math.cos(a2) * 60, vy: Math.sin(a2) * 26, vz: 40 + (i % 3) * 30, g: 1, col: i % 2 ? W.col : '#ffffff', t: 0, life: 0.3, sz: 1.7 });
+    }
+    for (let i = 0; i < 6; i++) {   // 호선을 따라 흩날리는 불티
+      const a2 = ang - half * 0.8 + (half * 1.6) * (i / 5), d = reach * (0.55 + 0.2 * (i % 3));
+      fx({ x: p.x + Math.cos(a2) * d, y: p.y - 9 + Math.sin(a2) * d * 0.62, z: 6, vx: Math.cos(a2) * 40, vy: Math.sin(a2) * 24 - 30, vz: 22, col: i % 2 ? W.col : '#ffe9b0', t: -0.01 * i, life: 0.26, sz: 1.6 });
+    }
+    return;
+  }
+  if (mk === 'fan') {   // 철선 — 살 다섯이 부채꼴로 펼쳐지는 바람
+    put(0, reach, half, 1);
+    for (let i = 0; i < 3; i++) ring(p.x + ax * reach * (0.4 + i * 0.24), p.y - 9 + ay * reach * (0.4 + i * 0.24) * 0.6, -i * 0.03, 0.26, 10 + i * 6, i % 2 ? '#ffffff' : W.col);
+    for (let i = 0; i < 5; i++) {
+      const a2 = ang - half * 0.9 + (half * 1.8) * (i / 4);
+      fx({ x: p.x + Math.cos(a2) * reach * 0.7, y: p.y - 9 + Math.sin(a2) * reach * 0.45, z: 6, vx: Math.cos(a2) * 70, vy: Math.sin(a2) * 40, vz: 18, col: i % 2 ? W.col : '#ffffff', t: -0.01 * i, life: 0.22, sz: 1.5 });
+    }
+    return;
+  }
+  if (mk === 'whip') {   // 연편 — S자로 휘감기며 뻗는 채찍 궤적 + 끝점 폭음
+    put(0, reach, half, 1);
+    for (let i = 0; i <= 9; i++) {
+      const f = i / 9, d = reach * f, o = Math.sin(f * 3.2) * 14 * (1 - f * 0.3);
+      fx({ x: p.x + ax * d - ay * o, y: p.y - 9 + ay * d + ax * o, z: 6, vx: 0, vy: 0, vz: 3, col: i % 3 ? W.col : '#ffffff', t: -i * 0.012, life: 0.26, sz: 2.2 - f });
+    }
+    ring(tipx, tipy, 0.06, 0.2, 8, '#ffffff'); ring(tipx, tipy, 0.09, 0.24, 14, W.col);
+    return;
+  }
+  if (mk === 'thrust') {   // 창봉·마극 — 앞으로 곧게 뻗는 창기 + 끝점 파열
+    put(0, reach, half, 1);
+    ring(tipx, tipy, 0.03, 0.22, 8 + reach * 0.06, W.col); ring(tipx, tipy, 0.06, 0.2, 5 + reach * 0.04, '#ffffff');
+    for (let i = 0; i < 6; i++) {
+      const a2 = ang + (i - 2.5) * 0.5;
+      fx({ x: tipx, y: tipy, z: 6, vx: Math.cos(a2) * 120, vy: Math.sin(a2) * 70, vz: 20 + (i % 3) * 20, col: i % 2 ? W.col : '#ffffff', t: 0, life: 0.2, sz: 1.5 });
+    }
+    return;
+  }
+  // 장검·마검 — 날카롭고 민첩한 두 겹 검격 호선(마검은 한 번 더 엇갈려요)
+  put(0, reach, half, 1);
+  put(-0.035, reach * 0.9, half * 0.86, 0.85);
+  if (W.ic === 'masword') put(-0.06, reach * 0.78, half * 0.68, 0.78);
+  for (let i = 0; i < 4; i++) {
+    const a2 = ang - half * 0.55 + half * 1.1 * (i / 3), d = reach * (0.8 + (i % 2) * 0.18);
+    fx({ x: p.x + Math.cos(a2) * d, y: p.y - 9 + Math.sin(a2) * d * 0.62, z: 7, vx: Math.cos(a2) * 60, vy: Math.sin(a2) * 34, vz: 6, col: i % 2 ? W.col : '#ffffff', t: -0.008 * i, life: 0.18, sz: 1.4 });
+  }
+}
 function mrStrikeCast(e, rec) {
   const p = G.p, s = SK.mstrike, W = mrWDef(), B = mrBasicP(), gang = mrGangOn(), ki = mrKiOn(), hold = 0;
   const { ax, ay } = aimAt(60);
@@ -20748,10 +20831,14 @@ function mrStrikeCast(e, rec) {
   const half = (W.half || 1.3) * (B.half || 1) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1);
   const kind = B.k || 'slash', sect = mrSectK() || 'hwasan';
   const ranged = kind === 'arrow' || kind === 'dart' || kind === 'zither';
+  const mk = mrBasicKind(kind);   // 🥊 평타 실루엣(권·도·창·선·편·검) — 무기군마다 완전히 달라요(#14012)
   const opt = { col: W.col, kb: 30 + (gang ? 50 : 0), stun: gang ? 0.2 : 0.08, pierce: gang ? 1 : 0, critPlus: ki ? MR_KI_CRIT : 0, src: 'mstrike', rec };
   let hits = 0;
-  // ① 무기별 평타 연출 — 베기·관통·장풍·원거리마다 모양 자체가 달라요
-  mxFx({ shape: ranged ? (kind === 'zither' ? 'music' : 'throw') : (kind === 'thrust' ? 'pierce' : kind === 'fan' ? 'wave' : 'arc'),
+  // 캐릭터 자세도 무기군에 맞춰요 — 주먹·창은 앞으로 찌르기, 도는 내려찍기, 검·선·편은 횡베기
+  p.mrPoseT = Math.max(p.mrPoseT || 0, 0.18); p.mrShape = mk; p.mrWKey = mrW();
+  p.mrTier = (mk === 'fist' || mk === 'thrust') ? 0 : mk === 'blade' ? 3 : 1;
+  // ① 무기별 평타 연출 — 주먹·베기·관통·부채·채찍·원거리마다 모양 자체가 달라요
+  mxFx({ shape: mrBasicShape(mk, kind),
     x: p.x, y: p.y, ang, len: reach, half, hold: 0, col: W.col, hanja: null, gang, ki, weapon: mrW(), basic: 1, tier: 0 });
   if (ranged) {
     // ② 원거리 평타 — 활은 한 발, 암기는 연사, 마금은 현음 파동
@@ -20759,56 +20846,41 @@ function mrStrikeCast(e, rec) {
       const n = B.shots || 3;
       for (let i = 0; i < n; i++) {
         const a2 = ang + (i - (n - 1) / 2) * 0.13;
-        G.ents.push({ k: 'mr', art: 'shot', x: p.x, y: p.y - 12, vx: Math.cos(a2) * 620, vy: Math.sin(a2) * 620, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 0.9, r: 5, tg: null, home: 0, gang, basic: 1 });
+        G.ents.push({ k: 'mr', art: 'shot', pk: 'dart', x: p.x, y: p.y - 12, vx: Math.cos(a2) * 620, vy: Math.sin(a2) * 620, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 0.9, r: 5, tg: null, home: 0, gang, basic: 1, a: a2 });
       }
       sfx('whoosh');
     } else if (kind === 'zither') {
-      G.ents.push({ k: 'mr', art: 'shot', x: p.x, y: p.y - 12, vx: ax * 380, vy: ay * 380, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 1.1, r: 11, tg: null, home: 0, gang, basic: 1 });
+      G.ents.push({ k: 'mr', art: 'shot', pk: 'ring', x: p.x, y: p.y - 12, vx: ax * 380, vy: ay * 380, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 1.1, r: 11, tg: null, home: 0, gang, basic: 1, a: ang });
       G.rings.push({ x: p.x + ax * 14, y: p.y - 10 + ay * 10, t: 0, life: 0.3, rad: 26, col: W.col });
       for (let i = 0; i < 3; i++) G.rings.push({ x: p.x + ax * (24 + i * 18), y: p.y - 10 + ay * (24 + i * 18) * 0.7, t: -i * 0.05, life: 0.26, rad: 12 + i * 4, col: i % 2 ? '#ffffff' : W.col });
       sfx('gust');
     } else {
-      G.ents.push({ k: 'mr', art: 'shot', x: p.x, y: p.y - 12, vx: ax * 640, vy: ay * 640, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 1.0, r: 6, tg: null, home: 0, gang, basic: 1 });
+      G.ents.push({ k: 'mr', art: 'shot', pk: 'arrow', x: p.x, y: p.y - 12, vx: ax * 640, vy: ay * 640, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 1.0, r: 6, tg: null, home: 0, gang, basic: 1, a: ang });
       sfx('arrow');
     }
   } else if (kind === 'thrust') {
-    // ③ 창봉·마극 — 길고 좁은 직선 관통
+    // ③ 창봉·마극 — 둥근 호선 대신 앞으로 길게 뻗는 직선 찌르기 창기/관통선 + 끝점 파열
+    mrBasicSlash(p, ax, ay, ang, reach, half, 'thrust', W, gang);
     G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ax * 8, y0: p.y - 10 - ay * 8, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0, life: 0.17, w: 2.4, cur: 3.4, al: 1, col: W.col });
     G.beams.push({ x0: p.x, y0: p.y - 10, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0.01, life: 0.13, col: '#ffffff', w: 1.2 });
     hits = mrHitLine(p.x, p.y - 2, ax, ay, reach, 9 + (gang ? 7 : 0), dmg, opt);
-    if (hits) { sfx('clang'); G.shake = Math.max(G.shake, 2); }
+    if (hits) { sfx('clang'); G.shake = Math.max(G.shake, 2.6); }
   } else if (kind === 'fist') {
-    // ④ 권갑·마권 — 아주 빠른 두 방 연권 + 주먹 충격파
-    swing(p.x, p.y, ax, ay, reach, half, gang, W.col, W.ic);
+    // ④ 권갑·마권 — 반달 참격 대신 '연속 내지르는 두 주먹'(권영) + 타격점 원형 충격파 + 바람 궤적
+    mrBasicSlash(p, ax, ay, ang, reach, half, 'fist', W, gang);
     hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, Math.round(dmg * 0.55), opt);
-    hits += mrHitCone(p.x, p.y - 2, ax, ay, reach * 1.02, half, Math.round(dmg * 0.45), Object.assign({}, opt, { kb: (opt.kb || 30) * 0.6 }));
-    G.rings.push({ x: p.x + ax * reach * 0.6, y: p.y - 8 + ay * reach * 0.4, t: 0, life: 0.22, rad: 14 + reach * 0.18, col: W.col });
-    if (hits) sfx('thud');
+    hits += mrHitCone(p.x, p.y - 2, ax, ay, reach * 1.04, half, Math.round(dmg * 0.45), Object.assign({}, opt, { kb: (opt.kb || 30) * 0.6 }));
+    if (hits) { sfx('thud'); G.shake = Math.max(G.shake, gang ? 3.2 : 2.4); G.hitStop = Math.max(G.hitStop || 0, 0.026); }
   } else {
-    // ⑤ 검·도·부·선·편 — 참격 호선(무기마다 넓이·사거리가 달라요)
-    swing(p.x, p.y, ax, ay, reach, half, gang, W.col, W.ic);
+    // ⑤ 검·도·부·선·편 — 무기군마다 다른 실루엣(날카로운 검격 / 묵직한 대호 / 부채꼴 / S자 채찍)
+    mrBasicSlash(p, ax, ay, ang, reach, half, mk, W, gang);
     const parts = B.hits && B.hits > 1 ? B.hits : 1;
     for (let i = 0; i < parts; i++) hits += mrHitCone(p.x, p.y - 2, ax, ay, reach, half, Math.round(dmg / parts), opt);
-    if (kind === 'wide') {   // 넓고 묵직한 호선 — 궤적이 한 겹 더 남고 화면이 울려요
-      for (let i = 1; i <= 2; i++) G.slashes.push({ x: p.x - ax * i * 5, y: p.y - 8 - ay * i * 3, a: ang, r: reach * (1 - i * 0.1), half, t: -i * 0.04, life: 0.22, big: i === 1, col: i === 1 ? W.col : '#ffffff', wst: W.ic });
-      if (hits) G.shake = Math.max(G.shake, 3.4);
-    }
-    if (kind === 'whip') {   // 연편 — 길게 뻗어 휘감는 채찍 궤적
-      for (let i = 0; i <= 9; i++) {
-        const f = i / 9, d = reach * f, o = Math.sin(f * 3.2) * 12 * (1 - f * 0.3);
-        G.fx.push({ x: p.x + ax * d - ay * o, y: p.y - 8 + ay * d + ax * o, z: 6, vx: 0, vy: 0, vz: 3, col: i % 3 ? W.col : '#ffffff', t: -i * 0.012, life: 0.26, sz: 2.2 - f });
-      }
-      G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x, y0: p.y - 8, x1: p.x + ax * reach, y1: p.y - 8 + ay * reach, t: 0, life: 0.16, w: 2, cur: 6, al: 0.8, col: W.col });
-      if (hits) sfx('whoosh');
-    }
-    if (kind === 'fan') {   // 철선 — 부채꼴 바람 파동
-      for (let i = 0; i < 3; i++) G.rings.push({ x: p.x + ax * reach * (0.4 + i * 0.25), y: p.y - 8 + ay * reach * (0.4 + i * 0.25) * 0.6, t: -i * 0.03, life: 0.24, rad: 12 + i * 6, col: i % 2 ? '#ffffff' : W.col });
-      if (hits) sfx('gust');
-    }
-    if (hits) sfx('hit');
+    if (mk === 'blade') { if (hits) G.shake = Math.max(G.shake, 3.4); }
+    if (hits) { if (mk === 'whip') sfx('whoosh'); else if (mk === 'fan') sfx('gust'); else sfx('hit'); }
   }
-  // ⑥ 기(氣) — 어떤 평타든 그 참격 자체가 문파 검기로 휘감겨 크게 번져요(#13972)
-  if (ki) mrKiWrap(p, ax, ay, reach, half, kind === 'arrow' || kind === 'dart' || kind === 'zither' ? 'throw' : kind === 'thrust' ? 'pierce' : 'arc', W.col, gang, 0.26, 1);
+  // ⑥ 기(氣) — 무기 고유의 형태를 유지한 채 문파 검기가 휘감겨요(#13972 · #14012)
+  if (ki) mrKiWrap(p, ax, ay, reach, half, mrBasicShape(mk, kind), W.col, gang, 0.26, 1);
   mrComboPost('mstrike');
   credit(rec);
   return true;
@@ -29819,6 +29891,183 @@ function warSlashDraw(sl, k, cx, cy, sw) {
   arc(rr - 2.4, a0 + 0.05, a1 - 0.02, 0.8, '#c8d4e8', fade * 0.6);
   for (const gg of [0, 1]) { const a = gg ? a1 : a0, d = rr + 1.2; FS(cx + Math.cos(a) * d - 0.7, cy + Math.sin(a) * d - 0.7, 1.4, 1.4, gg ? '#fff6d0' : '#ffffff'); }
   ctx.globalAlpha = 1;
+}
+
+// 🥊 무기군별 평타 그리기(#14012) — 주먹 잔상·대호·관통선·부채꼴·S자 채찍·검격 호선
+function mrBasicDraw(sl, k, cx, cy) {
+  try { const W2 = window; if (W2.__mrBk) W2.__mrBk[sl.mk || 'slash'] = (W2.__mrBk[sl.mk || 'slash'] || 0) + 1; } catch (e) {}
+  const fade = Math.max(0, 1 - k), ax = Math.cos(sl.a), ay = Math.sin(sl.a);
+  const col = sl.col || '#ffffff', R0 = sl.r, half = Math.min(1.6, sl.half > 3 ? 3.14 : (sl.half || 1.2));
+  const grow = Math.min(1, k * 3.4), mk = sl.mk || 'slash';
+  const PX = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(q(x), q(y), w, h); };
+  const arcLine = (rad, a0, a1, w, c, al) => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.strokeStyle = c; ctx.lineWidth = Math.max(0.3, w);
+    ctx.beginPath(); ctx.ellipse(cx, cy, rad, rad * 0.66, 0, a0, a1); ctx.stroke();
+  };
+  const spike = (x, y, a, L, w2, c, al) => {
+    ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.strokeStyle = c; ctx.lineWidth = w2;
+    ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 2, y + Math.sin(a) * 1.2); ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L * 0.62); ctx.stroke();
+  };
+  if (mk === 'fist') {
+    // ① 두 주먹이 연달아 내질러요 — 주먹 잔상 + 뒤로 흐르는 바람 + 타격점 원형 충격파
+    const d1 = R0 * (0.35 + 0.58 * grow), s1 = (sl.big ? 5.4 : 4.4) * (1 + (sl.sc || 1) * 0.06);
+    const fistAt = (d, s, al, sp) => {
+      const fx2 = cx + ax * d - ay * sp, fy2 = cy + ay * d * 0.62 + ax * sp - 1;
+      // 뒤로 흐르는 바람 꼬리
+      ctx.globalAlpha = al * 0.4;
+      for (let i = 1; i <= 3; i++) {
+        const dd = d - i * (4.5 - i * 0.6), ww = s * (1.15 - i * 0.22);
+        ctx.fillStyle = i === 1 ? col : '#ffffff';
+        ctx.beginPath(); ctx.ellipse(cx + ax * dd - ay * sp, cy + ay * dd * 0.62 + ax * sp - 1, ww * 0.62, ww * 0.4, sl.a, 0, 6.283); ctx.fill();
+      }
+      // 손목 → 주먹(둥근 사각) + 너클 마디
+      ctx.globalAlpha = al;
+      ctx.fillStyle = '#241a26'; ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 1.2, s * 0.98, sl.a, 0, 6.283); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(fx2, fy2, s * 0.94, s * 0.74, sl.a, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = al * 0.95;
+      for (let i = 0; i < 3; i++) {
+        const o = (i - 1) * s * 0.42, nx2 = fx2 + Math.cos(sl.a) * s * 0.52 - Math.sin(sl.a) * o, ny2 = fy2 + Math.sin(sl.a) * s * 0.52 * 0.7 + Math.cos(sl.a) * o * 0.7;
+        ctx.fillStyle = i === 1 ? '#ffffff' : col;
+        ctx.beginPath(); ctx.arc(nx2, ny2, s * 0.19, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = al * 0.8; PX(fx2 - s * 1.5, fy2 - s * 0.3, s * 0.8, s * 0.6, '#3a2a40');
+      ctx.globalAlpha = 1;
+    };
+    fistAt(d1, s1, fade * 0.95, 0);
+    if (sl.sc > 0.95) {   // 두 번째 주먹은 살짝 위로 솟구치며 꽂혀요
+      fistAt(d1 * 1.12, s1 * 0.92, fade * 0.8, -3.2);
+    }
+    // 바람 궤적(주먹을 따라 짧게 그어지는 선 3줄)
+    for (let i = 0; i < 3; i++) {
+      const o = (i - 1) * 4.2, a0 = d1 * 0.3, a1 = d1 * (0.95 + i * 0.05);
+      ctx.globalAlpha = fade * 0.5 * (1 - i * 0.2); ctx.strokeStyle = i === 1 ? '#ffffff' : col; ctx.lineWidth = 1 - i * 0.2;
+      ctx.beginPath(); ctx.moveTo(cx + ax * a0 - ay * o, cy + ay * a0 * 0.62 + ax * o); ctx.lineTo(cx + ax * a1 - ay * o * 0.7, cy + ay * a1 * 0.62 + ax * o * 0.7); ctx.stroke();
+    }
+    // 타격점 원형 충격파/파열 링
+    const hx = cx + ax * R0 * 0.9, hy = cy + ay * R0 * 0.56;
+    if (k < 0.75) {
+      const rr = (6 + R0 * 0.1) * (0.4 + k * 1.5), al = fade * fade;
+      ctx.globalAlpha = al * 0.85; ctx.strokeStyle = col; ctx.lineWidth = 2.6 - k * 1.8;
+      ctx.beginPath(); ctx.ellipse(hx, hy, rr, rr * 0.68, 0, 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = al; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(hx, hy, rr * 0.66, rr * 0.45, 0, 0, 6.283); ctx.stroke();
+      for (let i = 0; i < 8; i++) spike(hx, hy, i * 0.785 + sl.a * 0.2, rr * (0.9 + (i % 3) * 0.2), 1.1, i % 2 ? '#ffffff' : col, al * 0.9);
+      ctx.globalAlpha = al * 0.28; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.ellipse(hx, hy, rr * 0.9, rr * 0.6, 0, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  if (mk === 'blade') {   // ② 대도·마도·쌍부 — 훨씬 두껍고 묵직한 대호 + 지면 파쇄 균열
+    const span = Math.min(1.5, half) * (0.72 + 0.4 * grow), rr = R0 * (0.68 + 0.34 * grow);
+    const heavy = sl.big ? 1.3 : 1;
+    arcLine(rr, sl.a - span, sl.a + span, 17 * heavy * (1 - k * 0.3), '#241a26', fade * 0.55);
+    arcLine(rr, sl.a - span, sl.a + span, 11.5 * heavy * (1 - k * 0.28), col, fade * 0.98);
+    arcLine(rr, sl.a - span * 0.97, sl.a + span * 0.97, 5 * (1 - k * 0.24), ltLike(col), fade * 0.95);
+    arcLine(rr, sl.a - span * 0.9, sl.a + span * 0.9, 1.8, '#ffffff', fade);
+    arcLine(rr * 1.06, sl.a - span * 0.8, sl.a + span * 0.8, 1.1, col, fade * 0.45);
+    // 호선 끝에서 갈라지는 지면 균열
+    const gx = cx + ax * R0 * 0.86, gy = cy + ay * R0 * 0.5 + 4;
+    for (let i = 0; i < 5; i++) {
+      const a2 = sl.a + (i - 2) * 0.42, L = (7 + (i % 3) * 4) * (0.5 + k * 0.9);
+      ctx.globalAlpha = fade * 0.6; ctx.strokeStyle = i % 2 ? '#241a26' : col; ctx.lineWidth = 1.4 - i * 0.15;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(a2) * L, gy + Math.sin(a2) * L * 0.42); ctx.stroke();
+    }
+    for (let i = 0; i < 5; i++) {
+      const a2 = sl.a - span * 0.7 + span * 1.4 * (i / 4), d = rr * (0.96 + (i % 2) * 0.06);
+      PX(cx + Math.cos(a2) * d - 0.8, cy + Math.sin(a2) * d * 0.66 - 0.8, 1.8, 1.8, i % 2 ? '#ffffff' : col);
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  if (mk === 'thrust') {   // ③ 창봉·마극 — 앞으로 길게 뻗는 날카로운 직선 관통선 + 끝점 파열
+    const L = R0 * (0.3 + 0.72 * grow), tipx = cx + ax * L, tipy = cy + ay * L * 0.62;
+    const w0 = (sl.big ? 4.4 : 3.2) * (0.55 + grow * 0.6);
+    // 창대(가늘게 시작해 끝으로 갈수록 뾰족)
+    ctx.globalAlpha = fade * 0.5; ctx.fillStyle = '#241a26';
+    ctx.beginPath(); ctx.moveTo(cx - ax * 6, cy - ay * 3 - w0 * 1.5);
+    ctx.lineTo(tipx, tipy - 1.1); ctx.lineTo(tipx, tipy + 1.1); ctx.lineTo(cx - ax * 6, cy - ay * 3 + w0 * 1.5); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade * 0.92; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(cx - ax * 4, cy - ay * 2 - w0);
+    ctx.lineTo(tipx, tipy - 0.6); ctx.lineTo(tipx, tipy + 0.6); ctx.lineTo(cx - ax * 4, cy - ay * 2 + w0); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(cx + ax * 2, cy + ay * 1); ctx.lineTo(tipx, tipy); ctx.stroke();
+    // 속도선 3줄
+    for (let i = 0; i < 3; i++) {
+      const o = (i - 1) * 4.6;
+      ctx.globalAlpha = fade * 0.42 * (1 - i * 0.18); ctx.strokeStyle = i === 1 ? '#ffffff' : col; ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(cx - ay * o - ax * 4, cy + ax * o * 0.62 - ay * 2); ctx.lineTo(tipx - ay * o, tipy + ax * o * 0.62); ctx.stroke();
+    }
+    // 끝점 파열 — 창끝에서 터지는 별 모양 파편
+    if (k > 0.12) {
+      const al = Math.min(1, (k - 0.12) * 6) * fade;
+      for (let i = 0; i < 6; i++) spike(tipx, tipy, sl.a + (i - 2.5) * 0.42, 6 + (i % 3) * 2.4, 1.2, i % 2 ? '#ffffff' : col, al);
+      ctx.globalAlpha = al * 0.9; ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(tipx, tipy, 1.7, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  if (mk === 'fan') {   // ④ 철선 — 부채 살이 펼쳐지는 부채꼴 바람 5줄
+    const span = Math.min(1.45, half) * (0.65 + 0.42 * grow), L = R0 * (0.5 + 0.5 * grow);
+    for (let i = 0; i < 5; i++) {
+      const a2 = sl.a - span + (span * 2) * (i / 4), rib = 1 - Math.abs(i - 2) * 0.16;
+      const al = fade * (0.55 + rib * 0.4);
+      ctx.globalAlpha = al * 0.5; ctx.strokeStyle = '#241a26'; ctx.lineWidth = 3.6 * rib;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * L, cy + Math.sin(a2) * L * 0.66); ctx.stroke();
+      ctx.globalAlpha = al; ctx.strokeStyle = i % 2 ? '#ffffff' : col; ctx.lineWidth = 1.9 * rib;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * L, cy + Math.sin(a2) * L * 0.66); ctx.stroke();
+      PX(cx + Math.cos(a2) * L - 1, cy + Math.sin(a2) * L * 0.66 - 1, 2, 2, '#ffffff');   // 살 끝 깃
+    }
+    // 부채 끝을 잇는 둥근 테 2겹
+    arcLine(L * 0.94, sl.a - span, sl.a + span, 1.6, col, fade * 0.75);
+    arcLine(L * 0.78, sl.a - span * 0.9, sl.a + span * 0.9, 1, '#ffffff', fade * 0.5);
+    ctx.globalAlpha = 1; return;
+  }
+  if (mk === 'whip') {   // ⑤ 연편 — S자로 휘감기며 뻗는 유연한 채찍 궤적 + 끝점 폭음
+    const L = R0 * (0.42 + 0.6 * grow), N = 12, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, d = L * f, o = Math.sin(f * 3.2 - 0.4) * 13 * (1 - f * 0.25);
+      pts.push([cx + ax * d - ay * o, cy + ay * d * 0.66 + ax * o * 0.8]);
+    }
+    const band = (wd, c2, al) => {
+      ctx.globalAlpha = al; ctx.strokeStyle = c2; ctx.lineCap = 'round';
+      for (let i = 0; i < N; i++) {
+        ctx.lineWidth = Math.max(0.4, wd * (1 - i / N * 0.78));
+        ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke();
+      }
+    };
+    band(5.4, '#241a26', fade * 0.55); band(3.2, col, fade * 0.95); band(1.2, '#ffffff', fade);
+    // 끝점 채찍 폭음(별 모양 파열 + 원형 링)
+    const tp = pts[N];
+    if (k > 0.2) {
+      const al = Math.min(1, (k - 0.2) * 5) * fade, rr = 4 + k * 7;
+      for (let i = 0; i < 7; i++) spike(tp[0], tp[1], i * 0.897 + sl.a, rr * 1.5, 1.2, i % 2 ? '#ffffff' : col, al);
+      ctx.globalAlpha = al * 0.9; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(tp[0], tp[1], rr, rr * 0.66, 0, 0, 6.283); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; return;
+  }
+  // ⑥ 장검·마검 — 날카롭고 민첩한 검격 호선(얇고 빠르게, 마검은 한 번 더 엇갈려요)
+  const span = Math.min(1.3, half) * (0.7 + 0.4 * grow), rr = R0 * (0.72 + 0.3 * grow);
+  const cross = sl.ic === 'masword' || sl.ic === 'maskythe';
+  arcLine(rr, sl.a - span, sl.a + span, (sl.big ? 7.5 : 5.4) * (1 - k * 0.4), '#241a26', fade * 0.4);
+  arcLine(rr, sl.a - span, sl.a + span, (sl.big ? 4.2 : 3.0) * (1 - k * 0.4), col, fade * 0.95);
+  arcLine(rr, sl.a - span * 0.98, sl.a + span * 0.98, 1.3, '#ffffff', fade);
+  arcLine(rr * 0.88, sl.a - span * 0.8, sl.a + span * 0.8, 0.9, ltLike(col), fade * 0.6);
+  if (cross) {   // 마검·마도 — 검격이 한 번 더 엇갈리는 이중 호
+    arcLine(rr * 0.94, sl.a - span * 0.72 + 0.22, sl.a + span * 0.72 + 0.22, 2.2 * (1 - k * 0.4), col, fade * 0.8);
+    arcLine(rr * 0.94, sl.a - span * 0.7 + 0.22, sl.a + span * 0.7 + 0.22, 0.8, '#ffffff', fade * 0.7);
+  }
+  for (let i = 0; i < 3; i++) {
+    const a2 = sl.a - span * 0.6 + span * 1.2 * (i / 2), d = rr * (0.9 + (i % 2) * 0.1);
+    PX(cx + Math.cos(a2) * d - 0.7, cy + Math.sin(a2) * d * 0.66 - 0.7, 1.5, 1.5, i === 1 ? '#ffffff' : col);
+  }
+  ctx.globalAlpha = 1;
+}
+// 색을 조금 밝게(문파 검기 테·심선용)
+function ltLike(c) {
+  try {
+    if (typeof FXQ !== 'undefined' && FXQ && FXQ.lt) return FXQ.lt(c, 0.5);
+  } catch (e) {}
+  return '#ffffff';
 }
 
 
@@ -41212,6 +41461,48 @@ const MIFX = (() => {
           [[INK, a * 0.34, 1.6, 1.45], [i === 1 ? P.b : P.a, a * (0.9 - i * 0.13), 0, 1.02], ['#ffffff', a * (0.9 - i * 0.13), 0, 0.18]], { flat: 0.58, rot: ang });
       }
       splat(X + ax * R, Y + ay * R * 0.6, 8, R * 0.26, ang, 1.3, INK, a * 0.5, sd);
+    } else if (sh === 'fist') {   // 권갑·마권 — 연속 두 주먹(권영) + 타격점 원형 충격파 + 먹 꼬리
+      const tipx = X + ax * len * (0.72 + 0.2 * f), tipy = Y + ay * len * (0.44 + 0.12 * f) - 3;
+      for (let i = 0; i < 2; i++) {   // 두 주먹이 시차를 두고 꽂혀요
+        const ff = cl((f - i * 0.16) / 0.84), d = len * (0.18 + 0.7 * ff);
+        const fx2 = X + ax * d - ay * (i ? 2.8 : -2.4), fy2 = Y - 4 + ay * d * 0.7 + ax * (i ? 2 : -1.8);
+        const s = 3.2 + ff * 1.1;
+        ctx.globalAlpha = a * (0.92 - i * 0.26);
+        ctx.fillStyle = dk(P.a, 0.35); ctx.beginPath(); ctx.arc(fx2, fy2, s * 1.55, 0, TAU); ctx.fill();
+        ctx.fillStyle = col || P.a; ctx.beginPath(); ctx.arc(fx2, fy2, s * 1.12, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fx2 + ax * s * 0.42, fy2 + ay * s * 0.3, s * 0.46, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        inkStroke(X + ax * (d - len * 0.26), Y - 4 + ay * (d - len * 0.26) * 0.7, fx2, fy2, 2.6 - i * 0.6, a * (0.42 - i * 0.1), 2, INK2, 5);
+      }
+      for (let i = 0; i < 3; i++) {   // 타격점 원형 충격파·파열 링
+        const rr = (8 + len * 0.13) * (0.4 + f * (1.05 + i * 0.28));
+        FXQ.ring(tipx, tipy, rr, rr * 0.72, i === 1 ? '#ffffff' : (col || P.b), 2.6 - i * 0.7, a * (0.85 - i * 0.2));
+      }
+      for (let i = 0; i < 8; i++) FXQ.spark(tipx, tipy, ang + (i - 3.5) * 0.5, 8 + f * 8, 1.6, i % 2 ? '#ffffff' : (col || P.a), a * 0.75);
+      splat(tipx, tipy, 6, 14, ang, 1.2, INK, a * 0.45, sd);
+      glowAt(tipx, tipy, 8 + f * 6, col || P.b, a * 0.7);
+    } else if (sh === 'fanw') {   // 철선 — 부채 살이 펼쳐지는 부채꼴 바람 5줄
+      const span = Math.min(2.2, half) * (0.75 + 0.3 * f), L = len * (0.5 + 0.55 * f);
+      for (let i = 0; i < 5; i++) {
+        const aa = ang - span + (span * 2) * (i / 4);
+        inkStroke(X, Y - 2, X + Math.cos(aa) * L, Y - 2 + Math.sin(aa) * L * 0.66, 2.4 - Math.abs(i - 2) * 0.3, a * 0.55, 3.5 * (i % 2 ? 1 : -1), i % 2 ? '#ffffff' : (col || P.a), 5);
+      }
+      FXQ.crescent(X, Y - 2, L * 0.96, span, 2.2, [[1.1, P.a, a * 0.8], [0.4, '#ffffff', a * 0.7]], { flat: 0.62, rot: ang });
+      for (let i = 0; i < 4; i++) glowAt(X + ax * L * (0.6 + i * 0.13), Y - 2 + ay * L * (0.6 + i * 0.13) * 0.5, 4, col || P.b, a * 0.5);
+    } else if (sh === 'whip') {   // 연편 — S자로 휘감기며 뻗는 유연한 채찍 궤적 + 끝점 채찍 폭음
+      const L = len * (0.5 + 0.55 * f), N = 9, pts = [];
+      for (let i = 0; i <= N; i++) {
+        const ff = i / N, d = L * ff, o = Math.sin(ff * 3.2 - 0.4) * 13 * (1 - ff * 0.25);
+        pts.push([X + ax * d - ay * o, Y - 2 + ay * d * 0.68 + ax * o * 0.7]);
+      }
+      for (let i = 0; i < N; i++) {
+        const wd = 4.2 * (1 - i / N * 0.72);
+        FXQ.band([pts[i], pts[i + 1]], () => wd, [[1.4, INK, a * 0.5], [0.6, P.a, a * 0.85], [0.2, '#ffffff', a * 0.9]]);
+      }
+      const tp = pts[N];
+      for (let i = 0; i < 6; i++) FXQ.spark(tp[0], tp[1], ang + (i - 2.5) * 0.55, 7 + f * 7, 1.5, i % 2 ? '#ffffff' : P.b, a * 0.8);
+      FXQ.ring(tp[0], tp[1], 6 + f * 8, (6 + f * 8) * 0.7, col || P.b, 1.6, a * 0.8);
+      glowAt(tp[0], tp[1], 6 + f * 5, col || P.b, a * 0.65);
     } else if (sh === 'dash') {
       // 잔상 3겹 + 궤적 먹선
       for (let i = 0; i < 4; i++) {
@@ -41492,7 +41783,45 @@ const MIFX = (() => {
     const C = (typeof col === 'string' && col.charAt(0) === '#') ? col : P.b;
     const bright = lt(C, 0.55), hotA = P.a;
     // ① 겹호선 후광 — 참격 둘레를 따라 2~3중으로 감기는 문파 색 검기
-    if (sh === 'arc' || sh === 'axe' || sh === 'fan' || sh === 'wave') {
+    if (sh === 'fist') {   // 기(氣) — 주먹 충격파에 문파 검기가 휘감기고, 주먹 자체가 기로 커져요
+      const tipx = X + ax * len * (0.7 + 0.24 * f), tipy = Y + ay * len * (0.42 + 0.14 * f) - 3;
+      for (let i = 0; i < 2; i++) {   // 문파 색 기를 두른 두 주먹
+        const ff = cl((f - i * 0.14) / 0.86), d = len * (0.2 + 0.68 * ff) * (1 + i * 0.1);
+        const px = X + ax * d - ay * (i ? 3.2 : -2.6), py = Y - 4 + ay * d * 0.7 + ax * (i ? 2.2 : -2);
+        const rr = (5.2 + ff * 3.4) * (i ? 0.9 : 1);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glowAt(px, py, rr * 2.1, P.a, a * 0.4);
+        ctx.restore();
+        FXQ.crescent(px, py, rr * 1.3, 1.4, 3.4, [[1.2, dk(P.a, 0.4), a * 0.5], [0.6, P.a, a * 0.85], [0.22, '#ffffff', a * 0.9]], { flat: 0.7, rot: ang });
+      }
+      for (let i = 0; i < 3; i++) {   // 기가 휩싸인 충격파 고리
+        const rr = (10 + len * 0.14) * (0.45 + f * (1.1 + i * 0.3));
+        FXQ.ring(tipx, tipy, rr, rr * 0.72, i === 1 ? '#ffffff' : (i ? P.b : P.a), 3 - i * 0.8, a * (0.85 - i * 0.2));
+      }
+      for (let i = 0; i < 10; i++) FXQ.spark(tipx, tipy, ang + (i - 4.5) * 0.44, 9 + f * 10, 1.7, i % 3 ? P.a : '#ffffff', a * 0.8);
+    } else if (sh === 'whip') {   // 기(氣) — 채찍 궤적을 따라 휘감기는 문파 기운
+      const L = len * (0.55 + 0.5 * f), N = 9, pts = [];
+      for (let i = 0; i <= N; i++) {
+        const ff = i / N, d = L * ff, o = Math.sin(ff * 3.2 - 0.4) * 14 * (1 - ff * 0.25);
+        pts.push([X + ax * d - ay * o, Y - 2 + ay * d * 0.68 + ax * o * 0.7]);
+      }
+      for (let i = 0; i < N; i++) {
+        const wd = 6.4 * (1 - i / N * 0.7);
+        FXQ.band([pts[i], pts[i + 1]], () => wd, [[2, dk(P.a, 0.4), a * 0.35], [0.9, P.a, a * 0.8], [0.3, '#ffffff', a * 0.9]]);
+      }
+      const tp = pts[N];
+      FXQ.ring(tp[0], tp[1], 9 + f * 9, (9 + f * 9) * 0.7, P.a, 2, a * 0.85);
+      for (let i = 0; i < 7; i++) FXQ.spark(tp[0], tp[1], ang + (i - 3) * 0.5, 9 + f * 8, 1.6, i % 2 ? '#ffffff' : P.b, a * 0.8);
+    } else if (sh === 'fanw') {   // 기(氣) — 부채꼴 바람에 문파 검기가 겹겹이 서려요
+      const span = Math.min(2.2, half) * (0.78 + 0.28 * f), L = len * (0.55 + 0.5 * f);
+      for (let i = 0; i < 3; i++) {
+        FXQ.crescent(X, Y - 2, L * (0.9 + i * 0.1), span, 4.6 - i * 1.2, [[1.4, dk(P.a, 0.4), a * 0.34], [0.7, P.a, a * 0.8], [0.24, '#ffffff', a * 0.88]], { flat: 0.62, rot: ang, prof: 0.5 });
+      }
+      for (let i = 0; i < 5; i++) {
+        const aa = ang - span + (span * 2) * (i / 4);
+        glowAt(X + Math.cos(aa) * L, Y - 2 + Math.sin(aa) * L * 0.66, 5, i % 2 ? '#ffffff' : P.a, a * 0.6);
+      }
+    } else if (sh === 'arc' || sh === 'axe' || sh === 'fan' || sh === 'wave') {
       // ① 참격 바깥을 감아 도는 문파 색 겹호선(2~3중 후광)
       for (let i = 0; i < 3; i++) {
         const R2 = len * (0.6 + 0.56 * f) * (1 + i * 0.12);
@@ -42047,6 +42376,7 @@ function drawFrame(G, dt) {
       ctx.restore(); ctx.globalAlpha = 1; continue;
     }
     if (sl.wst) { warSlashDraw(sl, k, cx, cy, sw); continue; }   // 전사 무기별 평타 궤적
+    if (sl.mk) { mrBasicDraw(sl, k, cx, cy, sw); continue; }     // 🥊 무림인 무기군별 평타 궤적(#14012)
     ctx.globalAlpha = (1 - k) * 0.22; ctx.strokeStyle = sl.col; ctx.lineWidth = (sl.big ? 11 : 7) * (1 - k * 0.5); ctx.beginPath(); ctx.arc(cx, cy, sl.r * (0.78 + k * 0.22), sl.a - sw * (0.5 + k * 0.5), sl.a + sw * (0.5 + k * 0.5)); ctx.stroke();
     ctx.globalAlpha = (1 - k) * 0.95; ctx.strokeStyle = sl.col; ctx.lineWidth = (sl.big ? 3.5 : 2.4) * (1 - k * 0.6); ctx.beginPath(); ctx.arc(cx, cy, sl.r * (0.75 + k * 0.25), sl.a - sw * (0.4 + k * 0.6), sl.a + sw * (0.4 + k * 0.6)); ctx.stroke();
     ctx.globalAlpha = (1 - k) * 0.9; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, sl.r * (0.7 + k * 0.3), sl.a - sw * (0.22 + k * 0.3), sl.a + sw * (0.22 + k * 0.3)); ctx.stroke();
@@ -46586,6 +46916,38 @@ function mrEntDraw(n, t) {
     ctx.globalAlpha = 1; return;
   }
   if (n.art === 'kiBurst') { drawKiBurst(n, X, Y); ctx.globalAlpha = 1; }
+  if (n.art === 'shot') { mrShotDraw(n, t, X, Y); ctx.globalAlpha = 1; }
+}
+// 🏹 원거리 무기 평타 투사체 — 화살·비도·음파 고리가 각각 다른 모양으로 날아가요(#14012)
+function mrShotDraw(n, t, X, Y) {
+  try { if (window.__mrShot != null) window.__mrShot++; } catch (e) {}
+  const pk = n.pk || 'arrow', a = Math.atan2(n.vy || 0, n.vx || 1), col = n.col || '#dfe9ff';
+  const fade = Math.min(1, n.t / 0.05, (n.life - n.t) / 0.12) || 0; if (fade <= 0) return;
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
+  if (pk === 'arrow') {   // 신궁 — 화살: 화살대 + 촉 + 깃
+    ctx.globalAlpha = fade * 0.4; ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(-5, 0); ctx.stroke();
+    ctx.globalAlpha = fade; ctx.fillStyle = '#6a4a2a'; ctx.fillRect(-11, -0.8, 13, 1.6);
+    ctx.fillStyle = '#e8eefb'; ctx.beginPath(); ctx.moveTo(2.4, 0); ctx.lineTo(-3, -2.3); ctx.lineTo(-3, 2.3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-14, -2.8); ctx.lineTo(-12.6, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-14, 2.8); ctx.lineTo(-12.6, 0); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade * 0.85; ctx.fillStyle = '#ffffff'; ctx.fillRect(-12.6, -0.6, 3.6, 1.2);
+  } else if (pk === 'dart') {   // 암기 — 비도: 날리며 도는 작은 칼
+    ctx.rotate(((n.t || 0) * 26) % 6.283);
+    ctx.globalAlpha = fade; ctx.fillStyle = '#241a26';
+    ctx.beginPath(); ctx.moveTo(6.4, 0); ctx.lineTo(-1, -2.6); ctx.lineTo(-5, 0); ctx.lineTo(-1, 2.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(5.2, 0); ctx.lineTo(-1, -1.8); ctx.lineTo(-4, 0); ctx.lineTo(-1, 1.8); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-1, -0.7); ctx.lineTo(-2.4, 0); ctx.lineTo(-1, 0.7); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = fade * 0.45; ctx.strokeStyle = col; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.arc(0, 0, 5.6, -0.9, 0.9); ctx.stroke();
+  } else {   // 마금 — 음파 고리: 세 겹 파동 고리
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = fade * (0.85 - i * 0.22); ctx.strokeStyle = i === 1 ? '#ffffff' : col; ctx.lineWidth = 1.8 - i * 0.4;
+      ctx.beginPath(); ctx.ellipse(-i * 4, 0, 4 + i * 3.6, 7 + i * 3.6, 0, 0, 6.283); ctx.stroke();
+    }
+    ctx.globalAlpha = fade; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 1.7, 0, 6.283); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
 }
 // 검기 파열 — 맞은 자리에서 기운이 터지는 연출(#13803)
 function drawKiBurst(n, X, Y) {
