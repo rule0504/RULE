@@ -41493,15 +41493,15 @@ const MIFX = (() => {
     const bright = lt(C, 0.55), hotA = P.a;
     // ① 겹호선 후광 — 참격 둘레를 따라 2~3중으로 감기는 문파 색 검기
     if (sh === 'arc' || sh === 'axe' || sh === 'fan' || sh === 'wave') {
-      for (let i = 0; i < 3; i++) {
-        const R2 = len * (0.48 + 0.6 * f) * (1 + i * 0.11);
-        const span = Math.min(2.4, half) * (0.86 + 0.28 * f);
-        FXQ.crescent(X, Y + 2, R2, span, (9.5 - i * 2.3) * (0.6 + f * 0.7),
-          [[2.4, dk(C, 0.4), a * 0.24], [1.2, hotA, a * 0.5], [0.45, C, a * 0.85], [0.18, '#ffffff', a * 0.92]],
-          { flat: 0.62, rot: ang + (i - 1) * 0.17, prof: 0.62 });
+      for (let i = 0; i < 3; i++) {   // 바깥으로 갈수록 문파 색이 짙게 번지는 겹호선
+        const R2 = len * (0.56 + 0.62 * f) * (1 + i * 0.13);
+        const span = Math.min(2.4, half) * (0.9 + 0.3 * f);
+        FXQ.crescent(X, Y + 2, R2, span, (11 - i * 2.6) * (0.55 + f * 0.8),
+          [[3.2, dk(P.a, 0.5), a * 0.3], [1.7, P.a, a * 0.7], [0.62, P.b, a * 0.9], [0.24, '#ffffff', a * 0.95]],
+          { flat: 0.62, rot: ang + (i - 1) * 0.18, prof: 0.6 });
       }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      glowAt(X + ax * len * (0.45 + 0.5 * f), Y + ay * len * (0.45 + 0.5 * f) * 0.62, 12 + f * 12, C, a * 0.55);
+      glowAt(X + ax * len * (0.45 + 0.5 * f), Y + ay * len * (0.45 + 0.5 * f) * 0.62, 12 + f * 12, P.a, a * 0.5);
       ctx.restore();
     } else if (sh === 'pierce' || sh === 'beam' || sh === 'throw' || sh === 'dash' || sh === 'music') {
       const L2 = len * f * 1.08;
@@ -41511,14 +41511,14 @@ const MIFX = (() => {
                   [X + ax * L2 * 0.5 - ay * off, Y + ay * L2 * 0.5 * 0.7 + ax * off * 0.7 - 4],
                   [X + ax * L2 - ay * off * 0.6, Y + ay * L2 * 0.7 + ax * off * 0.4 - 4]],
           ff => (6 - i * 1.8) * Math.sin(Math.PI * ff) * (0.6 + f * 0.5),
-          [[1.5, dk(C, 0.35), a * 0.26], [0.75, C, a * 0.78], [0.22, '#ffffff', a * 0.9]]);
+          [[2, dk(P.a, 0.45), a * 0.3], [1, P.a, a * 0.62], [0.5, P.b, a * 0.8], [0.22, '#ffffff', a * 0.92]]);
       }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      glowAt(X + ax * L2, Y + ay * L2 * 0.7 - 4, 8 + f * 7, bright, a * 0.7);
+      glowAt(X + ax * L2, Y + ay * L2 * 0.7 - 4, 8 + f * 7, P.b, a * 0.7);
       ctx.restore();
     } else {   // ring·stomp·rain·poison·pull 등 — 사방으로 퍼지는 겹고리
       const R2 = len * (0.4 + 0.62 * f);
-      for (let i = 0; i < 3; i++) FXQ.ring(X, Y + 2, R2 * (1 + i * 0.15), R2 * (1 + i * 0.15) * 0.56, i === 1 ? '#ffffff' : (i ? C : hotA), 3.6 - i * 0.9, a * (0.8 - i * 0.2));
+      for (let i = 0; i < 3; i++) FXQ.ring(X, Y + 2, R2 * (1 + i * 0.15), R2 * (1 + i * 0.15) * 0.56, i === 1 ? '#ffffff' : (i ? P.b : P.a), 3.6 - i * 0.9, a * (0.8 - i * 0.2));
     }
     // ② 문파 기운 입자 — 참격 궤적을 따라 흩날리는 기운과 잔상
     for (let i = 0; i < 12; i++) {
