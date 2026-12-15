@@ -20091,7 +20091,7 @@ function mrToggle(which) {
 function mrGuard(dmg, from) {
   const p = G.p, m = mrS();
   if (!p || !mrHosOn() || p.mp <= 0) return 0;
-  const eff2 = 0.62 + 0.006 * (m.ng || 0) * 0.1 + 0.01 * mrRealm();
+  const eff2 = (0.62 + 0.006 * (m.ng || 0) * 0.1 + 0.01 * mrRealm()) * (mrFacK() === 'jeong' ? (1 + 0.06 * mrJgN()) : 1);   // 正 정기 스택당 호신강기 효율 +6%
   const take = Math.min(p.mp, dmg * Math.min(0.92, eff2));
   if (take <= 0.5) return 0;
   p.mp -= take;
@@ -20718,7 +20718,7 @@ function murimEntTick(n, dt) {
 }
 
 window.__mrm = { isMurim, mrS, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
-  mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
+  mrFacK, mrFac, mrFacState, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
 
