@@ -6181,7 +6181,7 @@ function mrWeaponPx(c, wk, hx, hy, ang, col, tier) {
   put(-0.6, 0, GD.b); put(-0.6, 1, GD.d1); put(-0.6, -1, GD.d1);
   line(0, bladeLen, 0, sh(col, -0.35), 0.4); line(0, bladeLen, 0.9, col, 0.4); line(0.5, bladeLen - 0.5, -0.5, '#ffffff', 0.5);
   if (wk === 'saber' || wk === 'maskythe' || wk === 'mablade') for (let d = 2; d < bladeLen; d += 0.6) put(d, 1.6 - d * 0.1, sh(col, -0.5));
-  if (wk === 'mablade') { for (let d = 1; d < bladeLen; d += 0.9) put(d, -1.5 + d * 0.08, d % 2 ? '#ff5a6a' : '#6a0e1e'); }
+  if (wk === 'mablade') { for (let d = 1; d < bladeLen; d += 0.9) put(d, -1.5 + d * 0.08, d % 2 ? '#ff4558' : '#30040a'); }
   put(bladeLen, 0, '#ffffff');
 }
 function drawMurim(def, P, g, f, L) {
@@ -6353,7 +6353,7 @@ function drawMurim(def, P, g, f, L) {
     else if (pose === 5) { lx = 5.6 + OX; ly = 15.4; lang = -2.6; }
     else if (pose === 6 || cast) { lx = 12.0 + OX; ly = 22.6; lang = -2.8; }
     else if (walk) { lx = 8.2 + (fr === 2 ? -1 : fr === 4 ? 1 : 0); ly = 26.8; lang = -2.4; }
-    mrWeaponPx(c, 'mablade', lx, ly, lang, '#ff5a6a', pose >= 4 ? 1 : 0);
+    mrWeaponPx(c, 'mablade', lx, ly, lang, '#ff4558', pose >= 4 ? 1 : 0);
   }
   // ── 자세별 기운 표시: 축기·극의 ──
   if (cast || pose === 6) { for (let i = 0; i < 3; i++) set(c, cx + (i - 1) * 2 + OX, 21.6 - i * 0.6, i % 2 ? K.trim : '#ffffff'); }
@@ -11130,7 +11130,7 @@ const MURIM_WEAPONS = {
   twinaxe:   { n: '쌍부', ic: 'twinaxe', reach: 52, half: 1.45, aspd: -0.02, dmg: 1.12, ki: '부기', gang: '부강', hanja: '斧', col: '#ff8a8a' },
   masword:   { n: '마검', ic: 'masword', reach: 52, half: 1.4, aspd: 0.08, dmg: 1.08, ki: '마검기', gang: '마검강', hanja: '魔', col: '#c58aff' },
   maskythe:  { n: '혈도', ic: 'maskythe', reach: 56, half: 1.75, aspd: -0.04, dmg: 1.16, ki: '혈도기', gang: '혈도강', hanja: '血', col: '#ff5a6a' },
-  mablade:   { n: '마도', ic: 'mablade', reach: 58, half: 1.78, aspd: -0.06, dmg: 1.18, ki: '마도기', gang: '마도강', hanja: '刀', col: '#ff5a6a' },   // 😈 천마신교 두 번째 무기 — 마검과 짝을 이루는 대도(#14701)
+  mablade:   { n: '마도', ic: 'mablade', reach: 58, half: 1.78, aspd: -0.06, dmg: 1.18, ki: '마도기', gang: '마도강', hanja: '刀', col: '#ff4558' },   // 진흑+검붉음(#14875)   // 😈 천마신교 두 번째 무기 — 마검과 짝을 이루는 대도(#14701)
   mafist:    { n: '마권', ic: 'mafist', reach: 44, half: 1.3, aspd: 0.14, dmg: 1.04, ki: '마권기', gang: '마권강', hanja: '羅', col: '#b08aff' },
   maqin:     { n: '마금', ic: 'maqin', reach: 140, half: 1.1, aspd: 0.06, dmg: 1.02, ki: '음기', gang: '음강', hanja: '音', col: '#8fa0ff' },
   mahalberd: { n: '마극', ic: 'mahalberd', reach: 62, half: 0.8, aspd: 0.0, dmg: 1.1, ki: '마극기', gang: '마극강', hanja: '戟', col: '#ff9a5a' },
@@ -11239,7 +11239,7 @@ const MURIM_SETS = {
   ],
   mablade: [
     { n: '천마일도', shape: 'axe', hanja: '刀', dmg: 48, cost: 9, cd: 3.7, reach: 80, half: 1.74, d: '천마의 대도를 묵직하게 내리쳐 지면을 갈라요. 맞은 적이 띄워져요.' },
-    { n: '혈마단혼도', shape: 'ring', hanja: '斷', dmg: 66, cost: 15, cd: 6.8, reach: 94, half: 1.5, d: '허리 높이로 크게 휘둘러 넋을 끊어요. 사방의 적이 한꺼번에 베여요.' },
+    { n: '흑마단혼도', shape: 'ring', hanja: '斷', dmg: 66, cost: 15, cd: 6.8, reach: 94, half: 1.5, d: '흑마의 기운을 두른 대도로 허리 높이를 크게 휘둘러 넋을 끊어요. 사방의 적이 한꺼번에 베여요.' },
     { n: '파천마도', shape: 'wave', hanja: '破', dmg: 108, cost: 25, cd: 12.6, reach: 160, d: '하늘을 가르는 마도기가 앞으로 밀려가요. 길게 쓸어 버리고 지면을 찢어요.' }
   ],
   mafist: [
@@ -13935,9 +13935,38 @@ function setLook(d) {
 // 가방·장착 칸 아이템 id는 서로 달라야 해요. 기기 병합(디벗↔폰)이나 옛 저장으로 id가 겹치면
 // 한 칸을 골랐을 때 같은 id의 다른 칸까지 같이 선택되고, 장착·강화·판매가 엉뚱한 장비에 걸려요.
 // (겹친 id는 새 id로 바꾸고, 새 장비 id가 이미 쓰인 번호와 부딪히지 않게 nid를 밀어 둡니다)
+// 병합 사고로 같은 장비가 수십~수백 개 복제된 저장만 청소해요 — 가방 한도를 넘게 불은 상태에서
+// 내용이 똑같은 장비가 KEEP개를 넘으면 넘는 것만 빼요. 서로 다른 장비와 장착 중인 장비는 절대 건드리지 않고,
+// 가방이 정상 범위(한도 이하)면 아무리 겹쳐 보여도 사회을 그대로 둬요.
+// 장비 '내용' 키 — id와 '새 장비(nw)' 표시는 내용이 아니에요. 키 순서에 흔들리지 않게 정렬해서 비교해요
+// (mergeChar의 keyOf와 같은 규칙 — 이 블록에는 stableStr이 없어서 같은 모양으로 따로 써요)
+function bagKeyOf(it) {
+  try {
+    const o = Object.assign({}, it); delete o.nw; delete o.id;
+    return JSON.stringify(o, (k, v) => {
+      if (v && typeof v === 'object' && !Array.isArray(v)) { const s = {}; Object.keys(v).sort().forEach(kk => { s[kk] = v[kk]; }); return s; }
+      return v;
+    });
+  } catch (e) { return ''; }
+}
+function fixBagDup(s) {
+  const cap = (typeof IT !== 'undefined' && IT && IT.BAG_MAX) ? IT.BAG_MAX : 30;
+  if (!s || !Array.isArray(s.bag) || s.bag.length <= cap) return s;
+  const KEEP = 5, cnt = {}, out = [];
+  for (const it of s.bag) {
+    if (!it || typeof it !== 'object') continue;
+    const kk = bagKeyOf(it);
+    if (!kk) { out.push(it); continue; }
+    cnt[kk] = (cnt[kk] || 0) + 1;
+    if (cnt[kk] <= KEEP) out.push(it);
+  }
+  s.bag = out;
+  return s;
+}
 function fixItemIds(s) {
   if (!s || typeof s !== 'object') return s;
   if (!Array.isArray(s.bag)) s.bag = [];
+  try { fixBagDup(s); } catch (e) {}
   const eqed = [];
   if (s.eq && typeof s.eq === 'object') for (const k in s.eq) { const it = s.eq[k]; if (it && typeof it === 'object') eqed.push(it); }
   s.bag = s.bag.filter(it => it && typeof it === 'object');
@@ -20074,6 +20103,11 @@ const mrRD = () => D.mrRealmDef(mrRealm(), mrSectK());
 const mrRDFac = r => D.mrRealmDef(r, mrSectK());
 // ✹ 6단계(현경·탈마·혈존) 해금 패시브 — 무형기·마기 외화
 const MR_SIX_RANGE = 1.15, MR_SIX_COST = 0.9;
+// 🎯 공격 범위(#14833 공격범위 폭주) — 부가 사거리 보너스(氣·6단계·약효·마압·숙렌도·문파)는
+// 곱으로 겹치지 않게 '합'으로 모으고, 합계는 완만하게 눌러 상한(+35%)을 넘지 않게 해요.
+// 누름은 단조 증가라 어떤 보너스를 켜고 꺼도 범위가 줄지 않아요(QA 대소 관계 유지).
+const MR_RANGE_CAP = 0.35, MR_HOLD_RANGE = 0.55, MR_GANG_SKILL = 1.45, MR_GANG_HIT = 1.30;
+function mrRangeBonus(sum) { const v = Math.max(0, sum || 0); return MR_RANGE_CAP * (1 - Math.exp(-v / MR_RANGE_CAP)); }
 const mrSixOn = () => isMurim() && mrRealm() >= 5;
 const mrW = () => mrS().w || 'longsword';
 const mrWDef = () => D.MURIM_WEAPONS[mrW()] || D.MURIM_WEAPONS.longsword;
@@ -21034,7 +21068,7 @@ function mrKiWrap(p, ax, ay, reach, half, shape, col, gang, life, basic) {
   const fst = (fistShape(shape) || mrFistW()) ? 1 : 0;
   const n = { k: 'mr', art: 'kiSlash', sect: mrSectK() || 'hwasan', x: p.x, y: p.y - 8, ax: ax || 1, ay: ay || 0,
     len: Math.min(320, Math.max(40, reach + 20)), half: half || 1.3, w: Math.max(10, (half || 1.3) * 15),
-    shape: shape || 'arc', fist: fst, col: col || '#dfe9ff', gang: gang ? 1 : 0, basic: basic || 0, hit: {}, t: 0, life: life || 0.3 };
+    shape: shape || 'arc', fist: fst, col: col || '#dfe9ff', weapon: mrW(), gang: gang ? 1 : 0, basic: basic || 0, hit: {}, t: 0, life: life || 0.3 };
   G.ents.push(n);
   // 손끝에서 기가 모이는 점광
   if (G.fx && G.fx.length < 500) G.fx.push({ star: 1, x: p.x + (ax || 1) * 12, y: p.y - 10 + (ay || 0) * 8, z: 10, vx: 0, vy: 0, vz: 26, col: n.col, t: 0, life: 0.24, sz: 2.2 });
@@ -21065,7 +21099,10 @@ function murimDoCast(id, e, rec) {
   p.mrOver = (FAC === 'cheonma' && mrMaOverload(p)) ? 1 : 0;
   const overR = p.mrOver ? 1.1 : 1;
   const kiR = ki ? MR_KI_RANGE : 1;   // 氣 — 공격 자체가 길고 강하게(#13972)
-  const aimR = Math.min(560, (s.reach[e.l] || 60) * (gang ? 2 : 1) * overR * (1 + (S.range || 0)) * kiR + 40);
+  // 🎯 사거리 부가 보너스는 곱으로 겹치지 않게 합으로 모아요(#14833) — 다 켜도 상한(+35%)을 넘지 않아요
+  const rAdd = (ki ? MR_KI_RANGE - 1 : 0) + (mrSixOn() ? MR_SIX_RANGE - 1 : 0) + (mrPillRangeMul() - 1) + (overR - 1) + (S.range || 0) + Math.min(0.12, mrMastery() * 0.0012);
+  const rMul = 1 + mrRangeBonus(rAdd);
+  const aimR = Math.min(560, (s.reach[e.l] || 60) * (gang ? MR_GANG_SKILL : 1) * rMul + 40);
   const spot = (s.shape === 'rain' || s.shape === 'stomp' || s.shape === 'poison' || s.shape === 'chain');
   const tg = target(aimR);
   let ax = p.aimX || (p.face || 1), ay = p.aimY || 0;
@@ -21073,7 +21110,7 @@ function murimDoCast(id, e, rec) {
   const LL = Math.hypot(ax, ay) || 1; ax /= LL; ay /= LL;
   if (Math.abs(ax) > 0.04) p.face = ax > 0 ? 1 : -1;
   let dmg = e.d(s.dmg[e.l]) * (1 + 1.5 * hold) * (pre.third ? 2.5 : 1) * (1 + jgBurst);
-  const reach = (s.reach[e.l] || 60) * (1 + 0.9 * hold) * (gang ? 2 : 1) * overR * (1 + (S.range || 0)) * (1 + mrMastery() * 0.0012) * kiR * (mrSixOn() ? MR_SIX_RANGE : 1) * mrPillRangeMul();
+  const reach = (s.reach[e.l] || 60) * (1 + MR_HOLD_RANGE * hold) * (gang ? MR_GANG_SKILL : 1) * rMul;
   const half = (s.half || 1.3) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1);
   const dmgR = Math.round(dmg);
   const col = W.col || '#dfe9ff';
@@ -21130,7 +21167,7 @@ function murimDoCast(id, e, rec) {
       break;
     }
     case 'wave': {
-      G.ents.push({ k: 'mr', art: 'wave', x: p.x, y: p.y - 8, ax, ay, len: reach, w: 22 + hold * 20 + (gang ? 16 : 0), dmg: dmgR, speed: 260 + hold * 120, rec, id, col, hit: {}, opt: hitOpt, t: 0, life: Math.max(0.3, reach / 260) + 0.1, gang, fist: fistW ? 1 : 0 });
+      G.ents.push({ k: 'mr', art: 'wave', x: p.x, y: p.y - 8, ax, ay, len: reach, w: 22 + hold * 20 + (gang ? 16 : 0), dmg: dmgR, speed: 260 + hold * 120, rec, id, col, weapon: s.wkey, hit: {}, opt: hitOpt, t: 0, life: Math.max(0.3, reach / 260) + 0.1, gang, fist: fistW ? 1 : 0 });
       G.shake = Math.max(G.shake, 3);
       break;
     }
@@ -21155,7 +21192,7 @@ function murimDoCast(id, e, rec) {
       const ty = spot && tg ? tg.y : p.y + ay * Math.min(reach * 0.7, 170);
       hits = mrHitCircle(tx, ty, reach * 0.5, Math.round(dmgR * 0.7), Object.assign({}, hitOpt, { stun: 0.2 + hold * 0.2 }));
       G.rings.push({ x: tx, y: ty, t: 0, life: 0.35, rad: reach * 0.6, col });
-      G.ents.push({ k: 'mr', art: 'rain', x: tx, y: ty, rad: reach * 0.62, dmg: dmgR, n: 6 + Math.round(hold * 5), rec, id, col, opt: hitOpt, t: 0, life: 1.15, tick: 0, gap: 0.15, gang });
+      G.ents.push({ k: 'mr', art: 'rain', x: tx, y: ty, rad: reach * 0.62, dmg: dmgR, n: 6 + Math.round(hold * 5), rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 1.15, tick: 0, gap: 0.15, gang });
       break;
     }
     case 'stomp': {
@@ -21170,14 +21207,14 @@ function murimDoCast(id, e, rec) {
       break;
     }
     case 'chain': {
-      G.ents.push({ k: 'mr', art: 'chain', x: p.x, y: p.y - 6, dmg: dmgR, n: 4, rec, id, col, opt: hitOpt, t: 0, life: 0.9, i: 0, tick: 0, last: null, gang });
+      G.ents.push({ k: 'mr', art: 'chain', x: p.x, y: p.y - 6, dmg: dmgR, n: 4, rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 0.9, i: 0, tick: 0, last: null, gang });
       break;
     }
     case 'throw': {
       const cnt = 1 + Math.round(hold * 2) + (s.fin ? 3 : 0);
       for (let i = 0; i < cnt; i++) {
         const a2 = Math.atan2(ay, ax) + (i - (cnt - 1) / 2) * 0.09;
-        G.ents.push({ k: 'mr', art: 'shot', x: p.x, y: p.y - 12, vx: Math.cos(a2) * (420 + hold * 120), vy: Math.sin(a2) * (420 + hold * 120), dmg: dmgR, rec, id, col, opt: hitOpt, t: 0, life: 1.2, r: 7, tg: s.fin ? null : tg, home: s.fin ? 0 : 3, gang });
+        G.ents.push({ k: 'mr', art: 'shot', x: p.x, y: p.y - 12, vx: Math.cos(a2) * (420 + hold * 120), vy: Math.sin(a2) * (420 + hold * 120), dmg: dmgR, rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 1.2, r: 7, tg: s.fin ? null : tg, home: s.fin ? 0 : 3, gang });
       }
       sfx('arrow');
       break;
@@ -21197,11 +21234,11 @@ function murimDoCast(id, e, rec) {
     case 'poison': {
       const tx = spot && tg ? tg.x : p.x + ax * Math.min(reach * 0.6, 120);
       const ty = spot && tg ? tg.y : p.y + ay * Math.min(reach * 0.6, 120);
-      G.ents.push({ k: 'mr', art: 'cloud', x: tx, y: ty, rad: reach * 0.7, dmg: dmgR, rec, id, col, opt: hitOpt, t: 0, life: 1.6, tick: 0, arec: {}, gang });
+      G.ents.push({ k: 'mr', art: 'cloud', x: tx, y: ty, rad: reach * 0.7, dmg: dmgR, rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 1.6, tick: 0, arec: {}, gang });
       break;
     }
     case 'music': {
-      G.ents.push({ k: 'mr', art: 'music', x: p.x, y: p.y - 10, rad: reach, dmg: dmgR, rec, id, col, opt: hitOpt, t: 0, life: 0.9, n: 4, arec: {}, gang });
+      G.ents.push({ k: 'mr', art: 'music', x: p.x, y: p.y - 10, rad: reach, dmg: dmgR, rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 0.9, n: 4, arec: {}, gang });
       break;
     }
     case 'beam': {
@@ -21391,7 +21428,10 @@ function mrStrikeCast(e, rec) {
   try { if (DUAL) window.__mrDualLast = { hand: LEFT ? 'left' : 'right', w: LEFT ? 'mablade' : 'masword', col: WCOL, t: (G.time || 0), n: p.mrHandN | 0 }; } catch (err) {}
   const { ax, ay } = aimAt(60);
   const ang = Math.atan2(ay, ax);
-  const reach = s.reach[e.l] * (W.reach / 50) * (B.reach || 1) * (gang ? 1.6 : 1) * (1 + mrMastery(DUAL ? (LEFT ? 'mablade' : 'masword') : undefined) * 0.0015) * (ki ? MR_KI_RANGE : 1) * (mrSixOn() ? MR_SIX_RANGE : 1) * mrPillRangeMul() * (DUAL ? 1.04 : 1);
+  // 🎯 평타도 사거리 보너스를 합으로 모아요(#14833) — 무기별 기본 사거리(구조값)만 곱하고, 부가 보너스는 상한(+35%) 안에서
+  const rAdd = (ki ? MR_KI_RANGE - 1 : 0) + (mrSixOn() ? MR_SIX_RANGE - 1 : 0) + (mrPillRangeMul() - 1)
+    + Math.min(0.12, mrMastery(DUAL ? (LEFT ? 'mablade' : 'masword') : undefined) * 0.0015) + (DUAL ? 0.04 : 0);
+  const reach = s.reach[e.l] * (W.reach / 50) * (B.reach || 1) * (gang ? MR_GANG_HIT : 1) * (1 + mrRangeBonus(rAdd));
   const dmg = Math.round(e.d(s.dmg[e.l]) * (B.dmg || 1) * DUALMUL);
   const half = (W.half || 1.3) * (B.half || 1) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1) * (DUAL ? (LEFT ? 1.06 : 0.96) : 1);
   const kind = DUAL ? (LEFT ? 'wide' : 'slash') : (B.k || 'slash'), sect = mrSectK() || 'hwasan';
@@ -21864,7 +21904,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -41302,9 +41342,12 @@ const MIFX = (() => {
     eummagung: { a: '#8fa0ff', b: '#dadfff', c: '#2a3080', ink: '#141626', g1: '陰', g2: '氷' }
   };
   const SECT_KEYS = ['hwasan', 'mudang', 'sorim', 'dangga', 'nokrim', 'mandok', 'sura', 'eumpung', 'cheonma', 'hyulma', 'eummagung'];
-  // 😈 마도(魔刀) 전용 팔레트 — 천마신교 문파색(보라) 대신 자흑·검붉음으로 확실히 갈라져요(#14701)
-  const MABPAL = { a: '#ff5a6a', b: '#ffc8cc', c: '#5a0a14', ink: '#1a080c', g1: '刀', g2: '血' };
+  // 😈 마도(魔刀) 전용 팔레트 — 천마신교 문파색(보라) 대신 진흑·검붉은 적흑으로 확실히 갈라져요(#14701·#14875).
+  // 백홍(#ffd8de)을 심선으로 써서 마검(보라/자주, 예리한 검격)과 한눈에 다른 색으로 보여요.
+  const MABPAL = { a: '#ff4558', b: '#ffd8de', c: '#c81e30', ink: '#30040a', core: '#ffd8de', g1: '刀', g2: '血' };
   const pal = k => SP[k] || SP.hwasan;
+  // 무기(mablade = 마도) 색이 문파색보다 먼저예요 — 평타까지 보랏빛 천마 팔레트를 타지 않게(#14875)
+  function palOf(e, key) { return (e && e.weapon === 'mablade') ? MABPAL : pal(key); }
   function sectOf(e) {
     if (e && e.sect && SP[e.sect]) return e.sect;
     try {
@@ -41932,7 +41975,7 @@ const MIFX = (() => {
           return;
         }
         FXQ.crescent(X, Y, len * (0.52 + 0.55 * f), 1.1, 6.8,
-          [[INK, a * 0.6, 1.8, 1.45], [dk(P.a, 0.2), a * 0.85, 0, 1.1], [P.a, a, 0, 0.55], ['#f0e0ff', a * 0.9, 0, 0.13]], { flat: 0.6, rot: ang });
+          [[P.ink || INK, a * 0.6, 1.8, 1.45], [dk(P.a, 0.2), a * 0.85, 0, 1.1], [P.a, a, 0, 0.55], [P.core || '#f0e0ff', a * 0.9, 0, 0.13]], { flat: 0.6, rot: ang });
         for (let i = 0; i < 6; i++) {   // 마기 흑연
           const aa = ang + (hs(i, sd + 4) - 0.5) * 1.6, d = len * (0.3 + hs(i, sd + 5) * 0.7) * f;
           ctx.globalAlpha = a * 0.34; ctx.fillStyle = i % 2 ? dk(P.a, 0.6) : P.a;
@@ -41944,14 +41987,14 @@ const MIFX = (() => {
           magiFlame(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.6 + 1, 9 + i * 2.4, 3, a * 0.85, i % 2 ? P.b : P.a, dk(P.a, 0.5), sd + i);
         }
         magiEye(X + Math.cos(ang) * len * 0.92, Y + Math.sin(ang) * len * 0.55 - 4, 6.4, ang, a * 0.75, P.b, dk(P.a, 0.45));
-        splat(X, Y, 8, len * 0.5 * f, ang, 1.4, '#12081c', a * 0.4, sd + 209);
+        splat(X, Y, 8, len * 0.5 * f, ang, 1.4, P.ink || '#12081c', a * 0.4, sd + 209);
         ctx.globalAlpha = 1;
       },
       burst(X, Y, r, f, a, P, e) {
         const rr = r * (0.35 + 1.05 * f);
         for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - f * 8, rr * 1.05, -0.1, sg, a * (1 - f * 0.4), P.a);
         glowAt(X, Y, rr * 0.34, dk(P.a, 0.2), a * 0.75);
-        ctx.globalAlpha = a * (1 - f * 0.4) * 0.5; ctx.fillStyle = '#0b0614';
+        ctx.globalAlpha = a * (1 - f * 0.4) * 0.5; ctx.fillStyle = P.ink || '#0b0614';
         ctx.beginPath(); ctx.arc(X, Y, rr * 0.32, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
         for (let i = 0; i < 4; i++) FXQ.ring(X, Y, rr * (0.75 + i * 0.28), rr * (0.75 + i * 0.28) * 0.55, i % 2 ? P.b : dk(P.a, 0.4), 2.6 - i * 0.5, a * (0.75 - i * 0.15) * (1 - f * 0.3));
@@ -42635,9 +42678,9 @@ const MIFX = (() => {
     cheonma: {
       pre(X, Y, r, f, a, P, sd, e) {
         for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - 2, r * (0.5 + f * 0.5), -0.15 + f * 0.1, sg, a * 0.85, P.a);
-        ctx.globalAlpha = a * 0.8; ctx.fillStyle = '#1a1024';   // 마안
+        ctx.globalAlpha = a * 0.8; ctx.fillStyle = P.ink || '#1a1024';   // 마안
         ctx.beginPath(); ctx.ellipse(X, Y - 4, r * 0.26 * (0.7 + f * 0.5), r * 0.11 * (0.7 + f * 0.5), 0, 0, TAU); ctx.fill();
-        ctx.globalAlpha = a; ctx.fillStyle = '#ecd8ff'; ctx.beginPath(); ctx.arc(X, Y - 4, 1.5 + f * 0.8, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a; ctx.fillStyle = P.core || P.b; ctx.beginPath(); ctx.arc(X, Y - 4, 1.5 + f * 0.8, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1;
         if (fistCast(e)) for (let i = 0; i < 3; i++) FXQ.ring(X, Y - 4, r * (0.5 + i * 0.3) * (0.7 + f * 0.6), r * (0.5 + i * 0.3) * (0.7 + f * 0.6) * 0.7, i === 1 ? '#ffffff' : P.a, 1.4, a * 0.5);
       },
@@ -42646,7 +42689,7 @@ const MIFX = (() => {
         for (let i = 0; i < 4; i++) {   // 궤적을 따라 번지는 마기 링(가로로 누운 폐곡선)
           const d = len * (0.2 + i * 0.22) * f, cx2 = X + Math.cos(ang) * d, cy2 = Y + Math.sin(ang) * d * 0.6 - 4;
           const rr = (10 + i * 3.6) * (0.62 + f * 0.62);
-          FXQ.ring(cx2, cy2, rr, rr * 0.54, i === 1 ? '#ecd8ff' : (i % 2 ? P.a : dk(P.a, 0.4)), 2.8 - i * 0.45, a * (0.8 - i * 0.14));
+          FXQ.ring(cx2, cy2, rr, rr * 0.54, i === 1 ? (P.core || P.b) : (i % 2 ? P.a : dk(P.a, 0.4)), 2.8 - i * 0.45, a * (0.8 - i * 0.14));
         }
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         glowAt(X + Math.cos(ang) * len * 0.46 * f, Y + Math.sin(ang) * len * 0.28 * f - 4, len * 0.34, P.a, a * 0.4);
@@ -42662,14 +42705,14 @@ const MIFX = (() => {
         }
         ctx.globalAlpha = 1;
         if (fistCast(e)) sharp(X, Y, ang, len * 0.9, 1, a * 0.3, P, P.b, 0);
-        else sharp(X, Y, ang, len, 2.2, a * 0.5, P, '#f0e0ff', 6);
+        else sharp(X, Y, ang, len, 2.2, a * 0.5, P, P.core || '#f0e0ff', 6);
       },
       hit(X, Y, r, f, a, P, sd) {
         for (let sg = -1; sg <= 1; sg += 2) wing(X, Y - f * 10, r * (0.9 + f * 0.3), -0.1, sg, a * (1 - f * 0.4), P.a);
         // ① 먹 번짐 바탕 — 자주 마기가 먼저 화면에 번져요
         inkBlot(X, Y + 2, r * (0.7 + f * 0.5), a * 0.35, sd + 201);
-        splat(X, Y, 16, r * (0.7 + f * 0.9), 0, TAU, '#12081c', a * (1 - f) * 0.55, sd + 203);
-        ctx.globalAlpha = a * (1 - f * 0.5) * 0.6; ctx.fillStyle = '#0b0614'; ctx.beginPath(); ctx.arc(X, Y, r * 0.34 * (1 + f * 0.3), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+        splat(X, Y, 16, r * (0.7 + f * 0.9), 0, TAU, P.ink || '#12081c', a * (1 - f) * 0.55, sd + 203);
+        ctx.globalAlpha = a * (1 - f * 0.5) * 0.6; ctx.fillStyle = P.ink || '#0b0614'; ctx.beginPath(); ctx.arc(X, Y, r * 0.34 * (1 + f * 0.3), 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
         // ② 마안 각인 — 사방에 천마의 눈이 떠요(3겹 테 + 세로 동공)
         for (let i = 0; i < 3; i++) {
           const aa = i * 2.094 + f * 0.9, d = r * (0.52 + i * 0.14);
@@ -42686,14 +42729,14 @@ const MIFX = (() => {
         }
         for (let i = 0; i < 10; i++) {   // 타오르는 마기 입자
           const ph = (f * 1.4 + i / 10) % 1, aa = i * 0.628 + f * 0.8;
-          ctx.globalAlpha = a * (1 - f) * (1 - ph) * 0.9; ctx.fillStyle = i % 3 ? P.a : '#ecd8ff';
+          ctx.globalAlpha = a * (1 - f) * (1 - ph) * 0.9; ctx.fillStyle = i % 3 ? P.a : (P.core || P.b);
           ctx.beginPath(); ctx.arc(X + Math.cos(aa) * r * (0.4 + ph * 0.7), Y + Math.sin(aa) * r * 0.34 - 4 - ph * 12, 1.6 + (1 - ph) * 1.6, 0, TAU); ctx.fill();
         }
         ctx.globalAlpha = 1;
       },
       aft(X, Y, r, f, a, P, sd) {
         for (let i = 0; i < 9; i++) { const ph = (f * 1.3 + hs(i, sd + 151)) % 1, aa = hs(i, sd + 153) * TAU; ctx.globalAlpha = a * (1 - ph) * 0.5; ctx.fillStyle = i % 2 ? dk(P.a, 0.5) : P.a; ctx.beginPath(); ctx.arc(X + Math.cos(aa) * r * (0.4 + ph * 0.6), Y + Math.sin(aa) * r * 0.34 - 6 - ph * 12, 1.8 + hs(i, sd + 155) * 2, 0, TAU); ctx.fill(); }
-        ctx.globalAlpha = 1; mist(X, Y, r * 0.85, a * 0.5, '#c58aff', 7, sd + 157, 11);
+        ctx.globalAlpha = 1; mist(X, Y, r * 0.85, a * 0.5, P.a, 7, sd + 157, 11);
       }
     },
     // 🩸 혈마당 — 혈해·흡혈 파동
@@ -43089,7 +43132,7 @@ const MIFX = (() => {
       for (let i = 0; i < 2; i++) { const d = len * (0.4 + i * 0.3) * f; FXQ.ring(X + ax * d, Y + ay * d * 0.6 - 2, 7 + i * 4, (7 + i * 4) * 0.7, i ? '#ffffff' : (w === 'mafist' ? '#b08aff' : '#ffd166'), 1.6, a * 0.35); }
     } else if (w === 'murspear' || w === 'mahalberd') {   // 창·극 — 긴 관통선
       for (let i = 0; i < 3; i++) { const o = (i - 1) * 4; inkStroke(X - ay * o - ax * len * 0.2, Y + ax * o * 0.6 - ay * 4, X + ax * len * (0.9 + i * 0.06), Y + ay * len * 0.6, 1.2, a * 0.4, 0, P.a, 6); }
-    } else if (w === 'saber' || w === 'maskythe' || w === 'mablade' || w === 'twinaxe') {   // 도·부 — 두터운 썰기
+    } else if (w === 'saber' || w === 'maskythe' || w === 'twinaxe') {   // 도·부 — 두터운 썰기(마도는 아래 전용 연출)
       for (let i = 0; i < 2; i++) { const d = len * (0.35 + i * 0.28) * f; inkStroke(X - ay * 10, Y + ax * 6 + 2, X + ax * d, Y + ay * d * 0.6, 3.6 - i, a * 0.35, -6, INK2, 6); }
     } else if (w === 'divbow') {   // 신궁 — 살 갈래
       for (let i = 0; i < 4; i++) { const o = (i - 1.5) * 5; FXQ.dart(X + ax * len * 0.2, Y + ay * len * 0.14 + o * 0.3, X + ax * len * 0.95, Y + ay * len * 0.6 + o * 0.6, 1.1, i % 2 ? P.b : '#ffffff', a * 0.6, P.a); }
@@ -43124,24 +43167,29 @@ const MIFX = (() => {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       glowAt(X + ax * len * 0.55 * f, Y + ay * len * 0.34 * f - 4, 8 + 10 * f, '#c58aff', a * 0.32);
       ctx.restore();
-    } else if (w === 'mablade') {   // 😈 마도 — 묵직한 검붉은 대호 3겹 + 지면 균열 + 자흑 파편
+    } else if (w === 'mablade') {   // 😈 마도 — 진흑·검붉은 적흑 대도 파동 3겹 + 지면 균열 + 자흑 파편(마검 보라와 확실히 구분 · #14875)
       for (let i = 0; i < 3; i++) {
         const d = len * (0.36 + i * 0.2) * f;
         FXQ.crescent(X + ax * d * 0.5, Y + ay * d * 0.3 + 2, len * (0.46 - i * 0.06) * (0.72 + f * 0.5), Math.min(2.6, half) * 1.05, 4.6 - i * 0.8,
-          [[1.6, '#2a0a12', a * 0.36], [0.9, i === 1 ? '#ffffff' : '#ff5a6a', a * 0.78], [0.34, '#ffd0d6', a * 0.5]], { flat: 0.6, rot: ang + (i - 1) * 0.1 });
+          [[1.6, '#30040a', a * 0.4], [0.9, i === 1 ? '#ffd8de' : '#ff4558', a * 0.8], [0.34, '#c81e30', a * 0.6]], { flat: 0.6, rot: ang + (i - 1) * 0.1 });
       }
       for (let i = 0; i < 3; i++) {
         const d = len * (0.3 + i * 0.24) * f;
         inkStroke(X - ay * 12, Y + ax * 8 + 2, X + ax * d + ay * 6, Y + ay * d * 0.6 - ax * 4, 4.2 - i * 1.1, a * 0.4, -7, INK2, 6);
       }
       const gx2 = X + ax * len * 0.62, gy2 = Y + ay * len * 0.36 + 3;
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 5; i++) {   // 대도가 지나간 자리의 균열 — 적흑
         const aa = ang + (i - 2) * 0.5 + 1.5708;
-        inkStroke(gx2, gy2, gx2 + Math.cos(aa) * (10 + f * 12), gy2 + Math.sin(aa) * (4 + f * 4), 1.6, a * 0.35, 3, '#2a0a12', 5);
+        inkStroke(gx2, gy2, gx2 + Math.cos(aa) * (10 + f * 12), gy2 + Math.sin(aa) * (4 + f * 4), 1.6, a * 0.35, 3, '#30040a', 5);
       }
       for (let i = 0; i < 8; i++) {
         const aa = ang - half * 0.9 + half * 1.8 * (i / 7), d = len * (0.45 + 0.45 * f);
-        FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6, aa + i, 4 + f * 3, 1.7, i % 2 ? '#ff8a96' : '#c58aff', a * 0.65);
+        FXQ.shard(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.6, aa + i, 4 + f * 3, 1.7, i % 2 ? '#ff4558' : '#ffd8de', a * 0.65);
+      }
+      // 백홍 심선 한 줄 — 마검(보라 테)과 한눈에 다른 '흑적 대도' 인상
+      for (let i = 0; i < 2; i++) {
+        const d = len * (0.5 + i * 0.22) * f;
+        inkStroke(X - ay * 6, Y + ax * 4, X + ax * d, Y + ay * d * 0.6, 1.1 - i * 0.3, a * 0.5, 0, '#ffd8de', 5);
       }
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       glowAt(gx2, gy2, 10 + 12 * f, '#ff5a6a', a * 0.3);
@@ -43407,7 +43455,7 @@ const MIFX = (() => {
       const k = e.life / 0.95, tt = e.t / k;
       const fade = Math.min(1, e.t / 0.05, (e.life - e.t) / 0.3);
       if (fade <= 0) continue;
-      const key = sectOf(e), P = (e.weapon === 'mablade' && !e.basic) ? MABPAL : pal(key), sd = Math.abs((e.x * 0.37 + e.y * 0.53) | 0) % 97;
+      const key = sectOf(e), P = palOf(e, key), sd = Math.abs((e.x * 0.37 + e.y * 0.53) | 0) % 97;
       // 문파 장식이 없는 예전 효과도 그려지도록 안전하게
       const S = SEC[key] || SEC.hwasan;
       const ang = e.ang || 0, ax = Math.cos(ang), ay = Math.sin(ang);
@@ -43566,7 +43614,7 @@ const MIFX = (() => {
     const key = mrCall('mrSectK', null), W = mrCall('mrWDef', null);
     const P = pal(key || 'hwasan'), col = (W && W.col) || P.b;
     const Q = mrCall('mrQi', null) || { col: col, bright: '#ffffff', deep: '#2a5a80', ink: INK, magi: 0, fac: 'jeong' };
-    const qc = Q.magi ? Q.col : col;   // 😈 마기·혈기는 무기색 대신 세력 색으로
+    const qc = (Q.magi && !(W && W.ic === 'mablade')) ? Q.col : col;   // 😈 마기·혈기는 세력 색, 다만 마도는 무기(검붉은) 색으로(#14875)
     const X = sx(p.x), Y = sy(p.y);
     if (ki) {   // 氣 — 몸을 감싸 도는 기운은 가볍게(수수하게), 빛은 검기 공격 쪽에 몰아줘요(#13803)
       const prk = 0.4 + Math.sin(t * 4.2) * 0.12;
@@ -43755,7 +43803,7 @@ const MIFX = (() => {
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE };
+  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal };
 })();
 window.__mifx = MIFX;
 const MU_MODS = [MFX, PFX, PCT, OST, JSK, OCM, USP, YSB, UDM, SYK, MIFX];
@@ -48681,10 +48729,12 @@ function mrEntDraw(n, t) {
 }
 // 문파 색 보조 팔레트(엔티티 연출용)
 const MR_SECCOL = { hwasan: '#ff7aa8', mudang: '#7fe0ff', sorim: '#ffd166', dangga: '#9dff9d', nokrim: '#c8a060', mandok: '#b6ff5a', sura: '#ff5a6a', eumpung: '#a8c8ff', cheonma: '#c58aff', hyulma: '#ff4a5a', eummagung: '#8fa0ff' };
+// 😈 마도(검붉은 대도)는 천마 문파 보라 대신 무기색으로 그려요(#14875) — 마검(보라)과 확실히 갈라지게
+const mrSecCol = (n, col) => (n && n.weapon === 'mablade') ? (n.col || '#ff4558') : (MR_SECCOL[n && n.sect] || col);
 // 🌊 파동(장풍) — 검기 대신 밀려가는 충격면. 주먹이면 권압 타원 고리만(#14074)
 function mrWaveDraw(n, X, Y) {
   const fade = Math.min(1, (n.t || 0) / 0.05, ((n.life || 0.4) - (n.t || 0)) / 0.18) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
-  const col = n.col || '#dfe9ff', sc = MR_SECCOL[n.sect] || col, ax = n.ax || 1, ay = n.ay || 0, ang = Math.atan2(ay, ax);
+  const col = n.col || '#dfe9ff', sc = mrSecCol(n, col), ax = n.ax || 1, ay = n.ay || 0, ang = Math.atan2(ay, ax);
   const w = Math.max(10, n.w || 22), fist = !!n.fist;
   ctx.save();
   if (fist) {   // 🥊 마권 장풍 — 참격 ０, 권압 파동 3중 + 앞머리 주먹 파열
@@ -48706,7 +48756,7 @@ function mrWaveDraw(n, X, Y) {
 // ☔ 우천형 — 하늘에서 쏟아지는 빗줄기/창봉/암기
 function mrRainDraw(n, X, Y) {
   const fade = Math.min(1, (n.t || 0) / 0.06, ((n.life || 1) - (n.t || 0)) / 0.2) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
-  const col = n.col || '#dfe9ff', sc = MR_SECCOL[n.sect] || col, rad = Math.max(20, n.rad || 70);
+  const col = n.col || '#dfe9ff', sc = mrSecCol(n, col), rad = Math.max(20, n.rad || 70);
   ctx.save();
   FXQ.ring(X, Y, rad, rad * 0.5, sc, 1.6, fade * 0.5);
   for (let i = 0; i < 10; i++) {
@@ -48719,7 +48769,7 @@ function mrRainDraw(n, X, Y) {
 // ⛓ 연쇄형 — 맞은 적끼리 이어지는 기운 사슬
 function mrChainDraw(n, X, Y) {
   const fade = Math.min(1, (n.t || 0) / 0.05, ((n.life || 0.9) - (n.t || 0)) / 0.25) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
-  const col = n.col || '#dfe9ff', sc = MR_SECCOL[n.sect] || col, p = (typeof window !== 'undefined' && window.__rpg && window.__rpg.G) ? window.__rpg.G.p : null;
+  const col = n.col || '#dfe9ff', sc = mrSecCol(n, col), p = (typeof window !== 'undefined' && window.__rpg && window.__rpg.G) ? window.__rpg.G.p : null;
   ctx.save();
   if (p && n.last) {
     const LX = q(n.last.x - camX), LY = q(n.last.y - 8 - camY);
@@ -48733,7 +48783,7 @@ function mrChainDraw(n, X, Y) {
 // ☁ 독운형 — 뭉게지는 독안개
 function mrCloudDraw(n, X, Y) {
   const fade = Math.min(1, (n.t || 0) / 0.18, ((n.life || 1.6) - (n.t || 0)) / 0.3) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
-  const col = n.col || '#b6ff5a', sc = MR_SECCOL[n.sect] || col, rad = Math.max(20, n.rad || 70), tt = n.t || 0;
+  const col = n.col || '#b6ff5a', sc = mrSecCol(n, col), rad = Math.max(20, n.rad || 70), tt = n.t || 0;
   ctx.save();
   for (let i = 0; i < 9; i++) {
     const aa = i * 0.698 + tt * 0.5, d = rad * (0.18 + (i % 4) * 0.2), rr = rad * 0.2 * (0.7 + 0.3 * Math.sin(tt * 2.2 + i));
@@ -48748,7 +48798,7 @@ function mrCloudDraw(n, X, Y) {
 // 🎵 음파형 — 겹겹이 퍼지는 음파 고리
 function mrMusicDraw(n, X, Y) {
   const fade = Math.min(1, (n.t || 0) / 0.05, ((n.life || 0.9) - (n.t || 0)) / 0.25) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
-  const col = n.col || '#8fa0ff', sc = MR_SECCOL[n.sect] || col, tt = n.t || 0, i2 = n.i || 0;
+  const col = n.col || '#8fa0ff', sc = mrSecCol(n, col), tt = n.t || 0, i2 = n.i || 0;
   ctx.save();
   for (let i = Math.max(0, i2 - 2); i <= i2; i++) {
     const rr = 20 + i * ((n.rad || 100) / 5);
@@ -63381,6 +63431,9 @@ const store = {
     if (!(acct.slots >= SLOT_BASE) || acct.slots > 60) acct.slots = Math.max(SLOT_BASE, (acct.chars || []).length);
     acct.chars.forEach(c => { if (c && 'gold' in c && Object.getOwnPropertyDescriptor(c, 'gold').enumerable) delete c.gold; });
     GM.setAcct(acct);
+    // 🧹 이미 불어난 기기 저장(예: 2201KB)도 여는 즉시 줄여요 — 복제 장비만 정리하고 바로 기기에 다시 써요.
+    // 가방이 한도(30) 이하면 아무것도 건드리지 않아요(fixBagDup·compact 둘 다 먼저 크기를 봐요)
+    if (!store._trimmed) { store._trimmed = 1; try { if (store.compact() > 0) store.writeLocal(); } catch (e) {} }
     return acct;
   },
   // 캐릭터 칸(프리셋): 상한은 없어요. 새 칸 하나에 10칸까지는 10,000골드, 11칸째부터는 50,000골드.
@@ -63394,8 +63447,30 @@ const store = {
     return { ok: 1, slots: A.slots, max: Infinity, price, gold: A.gold }; },
   flush() {
     try { if (acct) acct.updatedAt = Date.now(); } catch (e) {}
-    try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) { try { toast('저장 실패: ' + (e && e.message ? e.message : e)); } catch (e2) {} }
+    if (!store.writeLocal()) { try { toast('저장 실패: 기기 저장 공간이 부족해요 · 가방을 조금 정리하면 다시 저장돼요'); } catch (e2) {} }
     try { queueSync(); } catch (e) {}
+  },
+  // 기기 저장(localStorage) — 용량 초과(QuotaExceededError)면 겹쳐 불어난 장비를 정리한 뒤 한 번 더 시도해요
+  writeLocal() {
+    try { localStorage.setItem(AKEY, JSON.stringify(acct)); return true; } catch (e) {}
+    try {
+      try { store.compact(); } catch (e2) {}
+      localStorage.setItem(AKEY, JSON.stringify(acct)); return true;
+    } catch (e3) { return false; }
+  },
+  // 저장이 너무 커졌을 때 — 병합 사고로 복제된 장비만 정리해요(서로 다른 장비·장착 장비는 그대로). 정리한 개수를 돌려줘요
+  compact() {
+    if (!acct || !Array.isArray(acct.chars)) return 0;
+    const cap = (typeof IT !== 'undefined' && IT && IT.BAG_MAX) ? IT.BAG_MAX : 30;
+    let over = 0;   // 가방이 한도를 넘은 캐릭터가 있을 때만 손을 대요(정상 범위는 비용 0·아무것도 안 바뀝니다)
+    acct.chars.forEach(c => { if (c && Array.isArray(c.bag) && c.bag.length > cap) over++; });
+    if (!over) return 0;
+    let n = 0;
+    acct.chars.forEach(c => {
+      if (!c || typeof c !== 'object' || !Array.isArray(c.bag) || c.bag.length <= cap) return;
+      try { const b0 = c.bag.length; GM.fixSave(c); const b1 = (c.bag || []).length; if (b1 !== b0) n += Math.max(0, b0 - b1); } catch (e) {}
+    });
+    return n;
   },
   load(o) {
     try {
@@ -63578,17 +63653,23 @@ function mergeChar(a, b) {
       // 장비·모습·상점·의뢰처럼 '지금 상태'인 객체는 기준 쪽 것을 그대로 둬요
       continue;
     }
-    if (k === 'bag' && Array.isArray(v) && Array.isArray(base.bag)) {   // 가방은 합집합(같은 장비는 한 번만)
-      // '새 장비(nw)' 표시만 다른 같은 장비를 다른 장비로 보고 또 넣으면, 병합할 때마다 가방이 불어나
-      // 저장이 점점 커져요(2026-12-12 클라우드 저장 초과) — 표시를 뺀 내용으로 같은 장비를 판정해요
-      const keyOf = it => { try { const o = Object.assign({}, it); delete o.nw; return JSON.stringify(o); } catch (e) { return ''; } };
-      const has = {}; base.bag.forEach(it => { const kk = it && typeof it === 'object' ? keyOf(it) : ''; if (kk) has[kk] = it; });
+    if (k === 'bag' && Array.isArray(v) && Array.isArray(base.bag)) {   // 가방은 합집합(같은 장비는 '내용'으로 판정)
+      // id와 '새 장비(nw)' 표시는 장비 내용이 아니에요. 예전엔 비교 키에 id가 들어 있어서, 병합 끝에
+      // fixItemIds가 겹친 id를 새 번호로 바꾸면 같은 장비가 '다른 장비'가 되어 병합할 때마다 하나씩 더 생겼고,
+      // 그게 다시 id를 바꾸는 악순환으로 가방이 수백 개까지 불어났어요(2026-12-16 #14794 '저장이 너무 커서 저장 안됨').
+      // 그래서 내용이 같은 장비는 양쪽 중 '많은 쪽 개수'만큼만 남겨요 — 실제로 2개 주운 장비는 2개 그대로,
+      // 병합을 몇 번 반복해도 더 늘지 않아요.
+      const keyOf = it => { try { const o = Object.assign({}, it); delete o.nw; delete o.id; return stableStr(o); } catch (e) { return ''; } };
+      const cntB = {}, cntV = {}, first = {};
+      base.bag.forEach(it => { const kk = it && typeof it === 'object' ? keyOf(it) : ''; if (!kk) return; cntB[kk] = (cntB[kk] || 0) + 1; if (!first[kk]) first[kk] = it; });
+      v.forEach(it => { const kk = it && typeof it === 'object' ? keyOf(it) : ''; if (kk) cntV[kk] = (cntV[kk] || 0) + 1; });
+      const took = {};
       v.forEach(it => {
         if (!it || typeof it !== 'object') return;
         const kk = keyOf(it); if (!kk) return;
-        const same = has[kk];
-        if (!same) { base.bag.push(it); has[kk] = it; return; }
-        if (it.nw && !same.nw) same.nw = 1;   // 같은 장비면 새 장비 표시만 옮겨 와요
+        const have = (cntB[kk] || 0) + (took[kk] || 0), keep = Math.max(cntB[kk] || 0, cntV[kk] || 0);
+        if (have < keep) { base.bag.push(it); took[kk] = (took[kk] || 0) + 1; return; }
+        if (it.nw && first[kk] && !first[kk].nw) first[kk].nw = 1;   // 같은 장비면 새 장비 표시만 옮겨 와요
       });
       continue;
     }
@@ -63677,7 +63758,7 @@ function sbApplyCloud(R, quiet) {
   } catch (e) { sameContent = false; }
   const formOpen = charFormOpen();                       // 만들던 화면이 떠 있으면 이번엔 그리지 않아요(데이터만)
   sbSetAcct(R); GM.setAcct(acct); RANK.push(acct);
-  try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {}
+  try { store.writeLocal(); } catch (e) {}
   const cur = acct.chars[acct.cur] || acct.chars[0] || null;
   if (!G.map) {
     // 처음 화면: 캐릭터 만들기 중이면 절대 다시 그리지 않고, 내용이 같을 때도 아무것도 하지 않아요.
@@ -63718,6 +63799,36 @@ function sbFlushPending() {
   sbPending = null;
   sbApplyCloud(M);
 }
+// ☁️ 클라우드 저장 압축(gzip) — Supabase(PostgREST) 게이트웨이가 큰 평문 요청을 413으로 막아도 저장이 이어지게 해요.
+// 브라우저 표준 CompressionStream/DecompressionStream만 써요(지원하지 않는 기기면 평문 그대로).
+const SB_GZ_AT = 200000;   // 저장 문자열이 이 크기(문자 수)를 넘으면 접어서 올려요 — 그 아래는 기존 평문 JSON
+function sbGzCan() {
+  try {
+    return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'
+      && typeof Response === 'function' && typeof Blob === 'function'
+      && typeof TextEncoder === 'function' && typeof TextDecoder === 'function'
+      && typeof btoa === 'function' && typeof atob === 'function';
+  } catch (e) { return false; }
+}
+function sbB64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+function sbB64Back(b64) { const s = atob(b64); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+async function sbZip(str) {   // 문자열 → gzip → base64(저장 표에 넣을 수 있는 글자)
+  const stream = new Blob([new TextEncoder().encode(str)]).stream().pipeThrough(new CompressionStream('gzip'));
+  return sbB64(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+async function sbUnzip(b64) {   // base64 → gzip 해제 → 문자열
+  const stream = new Blob([sbB64Back(b64)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(stream).text();
+}
+// 압축해서 올리는 형태 — 표(acct jsonb)에 넣을 때는 {v:3, __gz:1, d:'<base64>'} 하나로 넣어요
+async function sbGzPayload(str) { return { v: 3, __gz: 1, d: await sbZip(str) }; }
+function sbPostSave(uid, acctPayload) {
+  return sbRest('/rest/v1/player_saves?on_conflict=user_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: { user_id: uid, username: sbName(), acct: acctPayload, updated_at: new Date().toISOString() }
+  });
+}
 async function sbPull(force) {
   const s = sbRead(); if (!s || sbPulling) return false;
   sbPulling = true; sbLastPull = Date.now();
@@ -63728,9 +63839,16 @@ async function sbPull(force) {
     if (!r.ok) { srvState = false; if (r.status === 401 && !sbRead()) { try { toast('☁️ 로그인이 만료됐어요 · 다시 로그인하면 폰 기록을 불러와요', 4200); } catch (e) {} } return false; }
     sbPulled = true; srvState = true; sbLastOk = Date.now();
     const row = Array.isArray(r.d) ? r.d[0] : null;
+    let rowAcct = row && row.acct ? row.acct : null;
+    let gzBad = false;
+    if (rowAcct && rowAcct.__gz === 1) {   // 압축 저장 — 풀어서 합쳐요(못 풀면 남의 기록을 덮지 않게 이번엔 쉼)
+      try { rowAcct = (typeof rowAcct.d === 'string' && sbGzCan()) ? JSON.parse(await sbUnzip(rowAcct.d)) : null; } catch (e) { rowAcct = null; }
+      if (!rowAcct) gzBad = true;
+    }
+    if (gzBad) { srvState = false; sbPulled = false; return false; }
     const A = store.acct();
-    if (row && row.acct && row.acct.v === 3 && Array.isArray(row.acct.chars)) {
-      const R = row.acct;
+    if (rowAcct && rowAcct.v === 3 && Array.isArray(rowAcct.chars)) {
+      const R = rowAcct;
       sbCloudSig = stableStr(R);
       const M = sbMergeAccounts(A, R);
       const changedLocal = stableStr(M) !== stableStr(A), changedCloud = stableStr(M) !== sbCloudSig;
@@ -63745,7 +63863,7 @@ async function sbPull(force) {
       refreshSaveBadge();
       return true;
     }
-    sbCloudSig = row && row.acct ? stableStr(row.acct) : '';
+    sbCloudSig = rowAcct ? stableStr(rowAcct) : '';
     if (A.chars.length) { sbDirty = true; sbQueue(600); }   // 서버에 아직 내 기록이 없어요 — 이 기기 것을 첫 기록으로
     return true;
   } finally { sbPulling = false; }
@@ -63761,22 +63879,33 @@ async function sbPush() {
     if (!sbPulled) { srvState = false; sbQueue(20000); return false; }
   }
   if (sbCloudSig && stableStr(acct) === sbCloudSig) { sbDirty = false; srvState = true; return true; }   // 이미 같아요
+  // 올리기 직전 한 번 더 — 이 기기에 남아 있던 복제 장비를 정리한 뒤 올려요(가방이 한도 이하면 그대로 · #14989)
+  try { if (store.compact() > 0) store.writeLocal(); } catch (e) {}
   let body = '';
   try { body = JSON.stringify(acct); } catch (e) { return false; }
-  if (!body || body.length > SRV_MAX_BYTES) { srvState = false; refreshSaveBadge(); try { toast(`⚠️ 저장이 너무 커서 클라우드에 못 올렸어요(${Math.round(body ? body.length / 1024 : 0)}KB) · 기기에는 저장돼요`, 4200); } catch (e) {} return false; }
+  if (!body) return false;
+  // 큰 저장은 gzip으로 접어 올려요(압축하면 보통 1/8~1/15로 줄어 413을 피해요) · 그 아래는 기존 평문 JSON
+  let payload = acct, blen = body.length, gz = 0;
+  if (blen > SB_GZ_AT && sbGzCan()) {
+    try { payload = await sbGzPayload(body); blen = JSON.stringify(payload).length; gz = 1; } catch (e) { payload = acct; blen = body.length; gz = 0; }
+  }
+  if (blen > SRV_MAX_BYTES) { srvState = false; refreshSaveBadge(); try { toast(`⚠️ 저장이 너무 커서 클라우드에 못 올렸어요(${Math.round(blen / 1024)}KB) · 기기에는 저장돼요`, 4200); } catch (e) {} return false; }
   sbSending = true; sbDirty = false;
   let ok = false;
   try {
-    const r = await sbRest('/rest/v1/player_saves?on_conflict=user_id', {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-      body: { user_id: s.user.id, username: sbName(), acct: acct, updated_at: new Date().toISOString() }
-    });
+    let r = await sbPostSave(s.user.id, payload);
     ok = r.ok || r.status === 201 || r.status === 204;
+    // 평문이 너무 크다고 거부당하면(413/414) 압축해서 한 번 더 시도해요
+    if (!ok && !gz && (r.status === 413 || r.status === 414) && sbGzCan()) {
+      try {
+        const p2 = await sbGzPayload(body);
+        if (JSON.stringify(p2).length <= SRV_MAX_BYTES) { const r2 = await sbPostSave(s.user.id, p2); if (r2.ok || r2.status === 201 || r2.status === 204) { ok = true; gz = 1; blen = JSON.stringify(p2).length; } else r = r2; }
+      } catch (e) {}
+    }
     if (!ok) {
       sbDirty = true; srvState = false;
       // 서버가 크기·형식 때문에 거부하면 그대로 알려 줘요(기기 저장은 계속 돼요)
-      if (r.status === 413 || r.status === 414) { try { toast(`⚠️ 클라우드가 저장을 너무 크다며 거부했어요(${Math.round(body.length / 1024)}KB) · 기기에는 저장돼요`, 4600); } catch (e) {} }
+      if (r.status === 413 || r.status === 414) { try { toast(`⚠️ 클라우드가 저장을 너무 크다며 거부했어요(${Math.round(blen / 1024)}KB${gz ? ' · 압축' : ''}) · 기기에는 저장돼요`, 4600); } catch (e) {} }
       else if (r.status === 400) { try { toast('⚠️ 클라우드가 저장을 받지 못했어요(400) · 기기에는 저장돼요', 4200); } catch (e) {} }
     }
   } catch (e) { sbDirty = true; srvState = false; }
@@ -63901,7 +64030,7 @@ async function doLogout() {
   sbWipe();
   try { if (s && s.access_token) await sbHttp('/auth/v1/logout', { method: 'POST', token: s.access_token }); } catch (e) {}
   acct = { v: 3, gold: 0, slots: SLOT_BASE, chars: [], cur: 0, best: {} };
-  try { localStorage.setItem(AKEY, JSON.stringify(acct)); localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch (e) {}
+  try { store.writeLocal(); localStorage.removeItem(KEY); localStorage.removeItem(OLDKEY); } catch (e) {}
   GM.setAcct(acct); creating = true; srvState = false; sbDirty = false; sbPending = null; sbCloudSig = ''; sbPulled = false; sbLastOk = 0;
   if (!$('#panel').hidden) closePanel();
   toast('☁️ 로그아웃했어요 · 기기 기록을 비웠어요', 2800);
@@ -63984,7 +64113,7 @@ async function legacyServerInit() {
       const adopt = (A.chars.length === 0 && R.chars.length > 0) || (Number(R.updatedAt || 0) > Number(A.updatedAt || 0));
       if (adopt) {
         sbSetAcct(R); GM.setAcct(acct); RANK.push(acct);
-        try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {}
+        try { store.writeLocal(); } catch (e) {}
         // 처음 화면이면 내 캐릭터가 보이게(만드는 중이면 만들던 화면 그대로 — 다시 그리지 않아요)
         if (!G.map && !charFormOpen()) { try { backToTitle(1); } catch (e) {} }
       } else if (A.chars.length && Number(A.updatedAt || 0) > Number(R.updatedAt || 0)) {
@@ -67417,7 +67546,7 @@ let creating = false;
 // → 사용자가 '새 캐릭터 만들기'를 눌렀거나 뭐든 손댔다면, 클라우드에서 기록을 합쳐도 화면을 다시 그리지 않아요
 let creatingAuto = false, createTouched = false;
 function toTitle() {
-  if (sbPending) { const M = sbPending; sbPending = null; acct = M; GM.setAcct(acct); RANK.push(acct); try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {} }
+  if (sbPending) { const M = sbPending; sbPending = null; acct = M; GM.setAcct(acct); RANK.push(acct); try { store.writeLocal(); } catch (e) {} }
   if (G.arena) GM.arenaEnd();
   if (NET.party()) NET.partyLeave();
   G.map = null; G.save = null; $('#title').hidden = false; $('#hud').hidden = true; $('#ctl').hidden = true; AU.play(null);
@@ -68050,7 +68179,7 @@ function murimShopHTML() {
   return h;
 }
 
-window.__rpg = { hudVessel, hudFold, hudFoldToggle, openMurim, updMurHud, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
+window.__rpg = { hudVessel, hudFold, hudFoldToggle, openMurim, updMurHud, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo, gz: sbZip, ungz: sbUnzip, gzCan: sbGzCan, gzAt: SB_GZ_AT, sig: () => sbCloudSig, mergeAcct: sbMergeAccounts, mergeChar }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
