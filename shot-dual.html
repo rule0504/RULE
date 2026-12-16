@@ -68286,9 +68286,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return;
       }
       // 효과가 익는 순간에 화면을 얼려요(그리기는 계속, 시간만 멈춤)
-      var fz = (k === 'dual-on' || k === 'dual-left') ? 120 : (k.indexOf('step-') === 0 ? 300 : 340);
-      G.paused = false;
-      setTimeout(function () { G.paused = true; }, fz);
+      var fz = (k === 'dual-on' || k === 'dual-left') ? 110 : (k.indexOf('step-') === 0 ? 300 : 340);
+      window.__simMode = 0;
+      setTimeout(function () { window.__simMode = 1; }, fz);   // 화면에 마지막으로 그려진 프레임에서 멈춰요
     } catch (e) { window.__errs.push('shot ' + k + ': ' + e.message); }
   };
 
@@ -68310,7 +68310,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     b.style.cssText = 'padding:5px 8px;border-radius:7px;border:1px solid #555;background:#1c222c;color:#dfe9ff;cursor:pointer;font:12px system-ui';
     b.onclick = function () {
       var cmd = it[1];
-      if (cmd === 'freeze') { var o0 = api(); o0.G.paused = !o0.G.paused; return; }
+      if (cmd === 'freeze') { window.__simMode = window.__simMode ? 0 : 1; return; }
       if (cmd === 'ui') {
         window.__uiHidden = !window.__uiHidden;
         ['hud', 'ctl', 'murHud'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.visibility = window.__uiHidden ? 'hidden' : ''; });
