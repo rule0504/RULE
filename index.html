@@ -455,7 +455,7 @@ body.murim #pots{display:none!important}
 .gch{margin-left:auto;font-size:13px;padding:3px 9px;border-radius:4px;background:#2c2236;color:#ffd166;white-space:nowrap}
 .gch b{color:#ffe7a8;font-size:15px}
 .ph .npc{width:40px;height:32px;background:#2c2236;border-radius:4px}
-.eqrow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+.eqrow{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}.eqrow.eq5{grid-template-columns:repeat(5,1fr)}
 .eqs{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;background:#1f1830;border:2px solid #0d0a14;border-radius:8px;box-shadow:inset 0 0 0 2px var(--rc,#3a3150);min-height:92px}
 .eqs img{width:40px;height:40px}
 .eqs small{font-size:10px;color:#a89cc8}
@@ -11551,7 +11551,9 @@ const CLS_OF = { longsword: 'murim', saber: 'murim', gauntlet: 'murim', murspear
 const FIXED = { relic: 1, vest: 1, fist: 1 };   // 사제 성물·사제복 · 무투가 「신체」: 빼거나 팔거나 거래할 수 없어요
 const slotOf = it => SLOT_OF[it.s] || it.s, clsOf = it => { const c = CLS_OF[it.s] || null; if (CLS === 'mu' && (it.s === 'armor' || it.s === 'fist')) return 'mu'; return c; };
 const EQ_SLOTS = ['staff', 'robe', 'charm', 'rune'];   // 룬 칸은 종족 전용(상자·상점에서 무작위로는 안 나와요)
-const eqSlots = () => ['staff', 'robe', CLS === 'pri' ? 'holy' : 'charm', 'rune'];   // 사제는 장신구 칸 대신 성유물 칸
+// ⚔️ 쌍수(무림인 천마 우검 좌도·소림 쌍수 금강)가 펼쳐지면 오른손(staff)·왼손(weapon2) 무기 칸이 나란히 나와요(#15318)
+const dualSlotOnIT = () => { try { const sv = (typeof GM !== 'undefined' && GM && GM.G) ? GM.G.save : null; const cl = (sv && sv.cls) || CLS; return !!(cl === 'murim' && typeof window !== 'undefined' && window.__mrm && window.__mrm.mrDualSlotOn && window.__mrm.mrDualSlotOn()); } catch (e) { return false; } };
+const eqSlots = () => { const base = ['staff', 'robe', CLS === 'pri' ? 'holy' : 'charm', 'rune']; if (dualSlotOnIT()) base.splice(1, 0, 'weapon2'); return base; };   // 사제는 장신구 칸 대신 성유물 칸 · 쌍수 무림인은 왼손 무기 칸
 const SLOT_N = { longsword: '무기', saber: '무기', gauntlet: '무기', murspear: '무기', ironfan: '무기', divbow: '무기', hidden: '무기', chainwhip: '무기', twinaxe: '무기', masword: '무기', maskythe: '무기', mablade: '무기', mafist: '무기', maqin: '무기', mahalberd: '무기', icesword: '무기', sorimpalm: '무기', murrobe: '무복', fist: '신체', dreampillow: '구름 베개', dreamrobe: '꿈잠옷', runestaff: '룬서', runerobe: '룬 로브', deagle: '권총', gamcoat: '도박사 코트', magwand: '마술 지팡이', magcoat: '연미복', gravorb: '중력 오브', gravrobe: '은하수 로브', staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거', wand_r: '지휘봉', rod: '삼원소 로드', bate: '백호 팽 토템', soul_lantern: '심령 랜턴', srobe: '소환사 로브', wrench: '황동 기어 스패너', arifle: '아크 라이프', flamec: '중화기 화염포', alch_flask: '황금 연금 플라스크', ecoat: '공학 코트', ofudafan: '부적 부채', eumbell: '음양 금방울', dollstaff: '짚인형 지팡이', needlerod: '저주 바늘 로드', altarbell: '제단 방울', honlantern: '혼불 랜턴', sharobe: '무복' };
 const SLOT_IC = { longsword: '🗡️', saber: '🗡️', gauntlet: '🗡️', murspear: '🗡️', ironfan: '🗡️', divbow: '🗡️', hidden: '🗡️', chainwhip: '🗡️', twinaxe: '🗡️', masword: '🗡️', maskythe: '🗡️', mablade: '🗡️', mafist: '🗡️', maqin: '🗡️', mahalberd: '🗡️', icesword: '❄️', sorimpalm: '🤲', murrobe: '🥋', fist: '🥊', dreampillow: '💤', dreamrobe: '🌙', runestaff: '🔮', runerobe: '🧥', deagle: '🔫', gamcoat: '🥼', magwand: '🪄', magcoat: '🎩', gravorb: '🌌', gravrobe: '🪐', staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳', wand_r: '🪄', rod: '🌊', bate: '🐯', soul_lantern: '🏮', srobe: '🥻', wrench: '🔧', arifle: '🔫', flamec: '🔥', alch_flask: '🧪', ecoat: '🥼', ofudafan: '🔮', eumbell: '🔔', dollstaff: '🪡', needlerod: '🪡', altarbell: '⛩️', honlantern: '🏮', sharobe: '👘' };
 // 등급: 이름·색·능력치 배수·덧붙는 능력 수·값 배수
@@ -11660,7 +11662,8 @@ function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls =
     return;
   }
   WKIND = job === 'gsword' ? 'gsword' : job === 'sword' ? 'sword' : job === 'ronin' || job === 'kensei' ? 'katana' : job === 'xbow' || job === 'ballista' || job === 'wyrm' ? 'xbow' : job === 'marks' || job === 'gale' || job === 'sky' ? 'bow' : job === 'trick' || job === 'trickster' || job === 'phantom' ? 'rapier' : job === 'ninja' || job === 'jounin' || job === 'mirage' ? 'shuriken' : job === 'assassin' || job === 'tracker' || job === 'shadsin' || job === 'rogue' ? 'dagger' : job === 'two' || job === 'twinbow' || job === 'phantoms' ? 'twinbow' : job === 'rail' || job === 'rail2' || job === 'starforge' ? 'railbow' : job === 'wire' || job === 'wire2' || job === 'winddancer' ? 'hookbow' : job === 'magblade' || job === 'rune' || job === 'arcblade' ? 'magsword' : job === 'spear' || job === 'dragoon' || job === 'changsung' ? 'spear' : job === 'dancer' || job === 'shadowdancer' || job === 'illusion' ? 'twinsaber' : job === 'chrono' || job === 'timekeeper' || job === 'chronomaster' || job === 'voidwalker' || job === 'voidreaper' || job === 'echoer' || job === 'mirageloop' ? 'chronodagger' : ''; for (const k in icCache) if (k.startsWith('empty-')) delete icCache[k]; }
-const slotName = sl => CLS === 'murim' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'mu' ? ({ staff: '신체', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'grav' ? ({ staff: '중력 오브', robe: '은하수 로브' }[sl] || SLOT_N[sl]) : CLS === 'mag' ? ({ staff: '무기', robe: '연미복' }[sl] || SLOT_N[sl]) : CLS === 'gam' ? ({ staff: '무기', robe: '도박사 코트' }[sl] || SLOT_N[sl]) : CLS === 'sha' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'sum' ? ({ staff: '무기', robe: '로브' }[sl] || SLOT_N[sl]) : CLS === 'dream' ? ({ staff: '무기', robe: '꿈잠옷' }[sl] || SLOT_N[sl]) : CLS === 'rune' ? ({ staff: '무기', robe: '룬 로브' }[sl] || SLOT_N[sl]) : CLS === 'eng' ? ({ staff: '무기', robe: '정비복' }[sl] || SLOT_N[sl]) : CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl];
+const slotNameBase = sl => CLS === 'murim' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'mu' ? ({ staff: '신체', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'grav' ? ({ staff: '중력 오브', robe: '은하수 로브' }[sl] || SLOT_N[sl]) : CLS === 'mag' ? ({ staff: '무기', robe: '연미복' }[sl] || SLOT_N[sl]) : CLS === 'gam' ? ({ staff: '무기', robe: '도박사 코트' }[sl] || SLOT_N[sl]) : CLS === 'sha' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'sum' ? ({ staff: '무기', robe: '로브' }[sl] || SLOT_N[sl]) : CLS === 'dream' ? ({ staff: '무기', robe: '꿈잠옷' }[sl] || SLOT_N[sl]) : CLS === 'rune' ? ({ staff: '무기', robe: '룬 로브' }[sl] || SLOT_N[sl]) : CLS === 'eng' ? ({ staff: '무기', robe: '정비복' }[sl] || SLOT_N[sl]) : CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl]
+const slotName = sl => sl === 'weapon2' ? '왼손 무기' : (sl === 'staff' && dualSlotOnIT() ? '오른손 무기' : slotNameBase(sl));
 const mrmW = () => { try { const g = (typeof GM !== 'undefined' && GM && GM.G) ? GM.G : null; return (g && g.save && g.save.murim && g.save.murim.w) || 'longsword'; } catch (e) { return 'longsword'; } };   // 🥋 무림인 장착 무기(IT 블록에는 G가 없어요)
 function slotsFor(rnd) { rnd = rnd || Math.random; if (CLS === 'murim') return [mrmW(), 'murrobe', 'charm'];   // 🥋 무림인: 지금 쥔 무기·무복·장신구
   if (CLS === 'mu') return ['armor', 'charm', 'charm'];   // 🥊 무투가: 무기(신체)는 절대 나오지 않아요 — 갑옷·장신구만
@@ -12617,7 +12620,7 @@ function icon(it) {
   return _keep(p);
 }
 // 빈 칸 그림(흐릿한 실루엣)
-function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; const it = { s: slot, b: 0 }; const p = slot === 'staff' && CLS === 'murim' ? murimWeaponIcon(mrmW(), 0) : slot === 'robe' && CLS === 'murim' ? murimRobeIcon(0) : slot === 'staff' && CLS === 'mu' ? fistIcon(0) : slot === 'staff' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravorb' : CLS === 'gam' ? 'deagle' : CLS === 'rune' ? 'runestaff' : CLS === 'dream' ? 'dreampillow' : CLS === 'mag' ? 'magwand' : CLS === 'sum' ? 'wand_r' : CLS === 'sha' ? 'ofudafan' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravrobe' : CLS === 'gam' ? 'gamcoat' : CLS === 'rune' ? 'runerobe' : CLS === 'dream' ? 'dreamrobe' : CLS === 'mag' ? 'magcoat' : CLS === 'sum' ? 'srobe' : CLS === 'sha' ? 'sharobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' || CLS === 'mu' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
+function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; if (slot === 'weapon2' && CLS === 'murim') { let lw = 'mablade'; try { const P2 = window.__mrm && window.__mrm.mrDualPair && window.__mrm.mrDualPair(); if (P2 && P2.left && P2.left.w) lw = P2.left.w; } catch (e) {} return (icCache[k] = murimWeaponIcon(lw, 0)); } const it = { s: slot, b: 0 }; const p = slot === 'staff' && CLS === 'murim' ? murimWeaponIcon(mrmW(), 0) : slot === 'robe' && CLS === 'murim' ? murimRobeIcon(0) : slot === 'staff' && CLS === 'mu' ? fistIcon(0) : slot === 'staff' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravorb' : CLS === 'gam' ? 'deagle' : CLS === 'rune' ? 'runestaff' : CLS === 'dream' ? 'dreampillow' : CLS === 'mag' ? 'magwand' : CLS === 'sum' ? 'wand_r' : CLS === 'sha' ? 'ofudafan' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravrobe' : CLS === 'gam' ? 'gamcoat' : CLS === 'rune' ? 'runerobe' : CLS === 'dream' ? 'dreamrobe' : CLS === 'mag' ? 'magcoat' : CLS === 'sum' ? 'srobe' : CLS === 'sha' ? 'sharobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' || CLS === 'mu' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
 function potIcon(k) {
   const key = 'pot-' + k; if (icCache[key]) return icCache[key];
   const P = k === 'hp' ? ['#ff5d6c', '#c8343f', '#ffb3bb'] : k === 'holy' ? ['#ffe08a', '#c8a040', '#fff6d0'] : ['#5aa9ff', '#2f6fc8', '#c8e6ff'];
@@ -13915,6 +13918,7 @@ const GM = (() => {
 const T = 16, SK = D.SKILLS, GAMSK = D.GAMSK;
 // 평타(큰 버튼) 공격 속도 — 0.85배 속도 = 쿨다운 ÷ 0.85 (스킬·이동 속도는 그대로)
 const ATK_SPEED_MUL = 0.85;
+const MR_LEFT_STAT_MUL = 0.6;   // ⚔️🪷 쌍수 왼손 무기(eq.weapon2) 능력치 반영률 — 주 능력치·보조 옵션 모두 60%(밸런스)
 // 기본 평타 기술(직업별 0번 칸) — 이 기술들만 공격 속도 배율을 받아요
 const BASIC_ATK = { mufist: 1, mm: 1, hbolt: 1, slash: 1, shot: 1, stab: 1, toss: 1, sbolt: 1, eshot: 1, shabolt: 1, rbolt: 1, dreambolt: 1, magcard: 1 };
 const G = {
@@ -14211,6 +14215,17 @@ function fixSave(s) {
     : s.cls === 'murim' ? { staff: { id: 1, s: (s.murim && s.murim.w) || 'longsword', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'murrobe', b: 0, r: 0, L: 1, m: 8, a: [] }, charm: null }
     : s.cls === 'mu' ? { staff: { id: 1, s: 'fist', k: 0, b: 0, r: 0, L: 1, m: 5, a: [] }, robe: null, charm: null }
     : { staff: { id: 1, s: 'staff', b: 0, r: 0, L: 1, m: 5, a: [] }, robe: null, charm: null };
+  // ⚔️🪷 왼손 무기(eq.weapon2) — 쌍수(천마 우검 좌도·소림 쌍수 금강)를 펼친 무림인만 유지.
+  // 조건을 벗어난 저장(다른 직업·문파·무기·쌍수 꺼짐·숙련 부족)이면 가방으로 안전하게 돌려보내요(유실 0 · 가방이 꽉 차도 버리지 않음).
+  if (s.eq && s.eq.weapon2 != null) {
+    const _w2 = s.eq.weapon2, _mm = s.murim || {};
+    const _pl = (_mm.sect === 'cheonma' && (_mm.w === 'masword' || _mm.w === 'mablade')) ? 'mablade'
+      : (_mm.sect === 'sorim' && (_mm.w === 'gauntlet' || _mm.w === 'sorimpalm')) ? 'sorimpalm' : null;
+    const _r0 = _pl === 'mablade' ? 'masword' : 'gauntlet', _nd = (typeof D !== 'undefined' && D.MR_DUAL_NEED) || 3;
+    const _mst = w => Math.floor((((_mm.m || {})[w]) || 0) / 20);
+    const _keep = !!(s.cls === 'murim' && _mm.dual && _pl && _w2 && typeof _w2 === 'object' && _w2.s === _pl && _mst(_r0) >= _nd && _mst(_pl) >= _nd);
+    if (!_keep) { delete s.eq.weapon2; if (_w2 && typeof _w2 === 'object' && _w2.s) { if (!Array.isArray(s.bag)) s.bag = []; s.bag.push(_w2); } }
+  }
   if (s.cls === 'mu') {   // 🥊 「신체」는 99마리 처치마다 등급·강화가 올라가요 — 저장을 읽을 때 한 번 맞춰 둬요
     const fs = s.eq && s.eq.staff;
     if (fs && fs.s === 'fist') { const n = Math.floor((fs.k || 0) / 99); fs.r = Math.min(4, n); fs.e = Math.max(0, n - 4) * 5; }
@@ -14480,7 +14495,7 @@ let eqAr = 0;
 function blessMul(it) { const G2 = D.GODS[it.bl.g]; if (!G2) return 0; let m = isPri() ? (it.bl.g === G.save.god ? 1 : 0) : 0.5; if (G2.al === 'evil' && G.arena) m *= 0.8; return m; }   // 악신 1.5배 → 투기장 1.2배
 const BL_NEG = { hpNeg: 1, healRecv: 1, potMul: 1 };
 let eqFt = -1;
-function eqs() { if (eqSeen !== eqVer || eqSave !== G.save || eqAr !== !!G.arena || eqFt !== fTier()) { eqFt = fTier(); const L = Object.values(G.save.eq || {}); eqC = IT.sum(L); for (const it of L) if (it && it.bl) { const B = IT.blessFx(it, blessMul(it)), al = isPri() && it.bl.g === G.save.god ? D.GODS[it.bl.g].al : null; for (const k in B) { let v = B[k]; if (al === 'good' && !BL_NEG[k] && k !== 'poisonOn' && k !== 'deathSave') v *= 1 + D.AL_STEP.good.buff * eqFt; if (al === 'evil' && BL_NEG[k]) v *= Math.max(0, 1 - D.AL_STEP.evil.cost * eqFt); eqC[k] = (eqC[k] || 0) + v; } } eqSeen = eqVer; eqSave = G.save; eqAr = !!G.arena; } return eqC; }
+function eqs() { if (eqSeen !== eqVer || eqSave !== G.save || eqAr !== !!G.arena || eqFt !== fTier()) { eqFt = fTier(); const L = Object.values(G.save.eq || {}); eqC = IT.sum(L); { const _w2 = G.save.eq && G.save.eq.weapon2; if (_w2) { const _s2 = IT.stats(_w2); eqC = Object.assign({}, eqC); for (const k in _s2) eqC[k] = Math.round(((eqC[k] || 0) - _s2[k] * (1 - MR_LEFT_STAT_MUL)) * 10) / 10; } } for (const it of L) if (it && it.bl) { const B = IT.blessFx(it, blessMul(it)), al = isPri() && it.bl.g === G.save.god ? D.GODS[it.bl.g].al : null; for (const k in B) { let v = B[k]; if (al === 'good' && !BL_NEG[k] && k !== 'poisonOn' && k !== 'deathSave') v *= 1 + D.AL_STEP.good.buff * eqFt; if (al === 'evil' && BL_NEG[k]) v *= Math.max(0, 1 - D.AL_STEP.evil.cost * eqFt); eqC[k] = (eqC[k] || 0) + v; } } eqSeen = eqVer; eqSave = G.save; eqAr = !!G.arena; } return eqC; }
 // 받는 치유(물약 포함): 대가로 줄어들 수 있어요
 const healIn = () => Math.max(0.2, 1 - (eqs().healRecv || 0) / 100);
 const lvl5 = () => Math.floor(G.save.lvl / 5);
@@ -20282,10 +20297,77 @@ const mrDualReady = () => {
   return !!(isMurim() && P2 && mrMastery(P2.need[0]) >= mrDualNeed() && mrMastery(P2.need[1]) >= mrDualNeed());
 };
 const mrDualOn = () => isMurim() && !!mrS().dual && mrDualReady();
+// ⚔️🪷 쌍수 두 손 무기(#15318) — 오른손 eq.staff · 왼손 eq.weapon2
+//  · 쌍수가 펼쳐진(mrDualOn) 무림인만 왼손 칸을 써요. 무기 종류가 손을 정해요: 마검/권갑 = 오른손, 마도/불장 = 왼손.
+//  · 왼손 무기는 언제든 잃지 않고 가방으로 돌아가요 — 가방이 꽉 차도 한도(30)를 넘겨서라도 절대 버리지 않아요.
+function mrDualSlotOn() {   // 장비창에 오른손·왼손 무기 칸 두 개를 나란히 보여 줄지
+  if (!isMurim()) return false;
+  const s = G.save, m = mrS();
+  return !!(mrDualOn() || (m.dual && mrDualSectOk()) || (s.eq && s.eq.weapon2));
+}
+function mrBagPushSafe(it) {   // 가방 한도와 상관없이 절대 버리지 않고 넣어요(아이템 유실 방지 최우선)
+  const s = G.save; if (!s || !it) return;
+  if (!Array.isArray(s.bag)) s.bag = [];
+  s.bag.push(it);
+}
+function mrWeapon2Return(quiet) {   // 왼손 무기를 가방으로 안전 반환
+  const s = G.save, eq = s && s.eq;
+  if (!eq || eq.weapon2 == null) return { ok: 1, moved: 0 };
+  const it = eq.weapon2; delete eq.weapon2; eq.weapon2 = null;
+  mrBagPushSafe(it);
+  eqVer++; try { clampHM(); } catch (e) {}
+  if (!quiet && G.p && !G.p.dead) { try { word(G.p.x, G.p.y - 50, `${IT.name ? IT.name(it) : '왼손 무기'} → 가방`, '#9fb0c0'); } catch (e) {} }
+  emit('save');
+  return { ok: 1, moved: 1, item: it };
+}
+// 지금 문파·무기·쌍수 상태에서 왼손 무기를 그대로 둘 수 있는지 — 아니면 가방으로
+function mrDualSyncWeapon2(quiet) {
+  const s = G.save, eq = s && s.eq; if (!eq || eq.weapon2 == null) return 0;
+  const m = s.murim || {}, P = mrDualPairFor(m.sect, m.w);
+  const ok = s.cls === 'murim' && !!m.dual && !!P && !!(eq.weapon2 && eq.weapon2.s === P.left.w) && mrDualReady();
+  if (!ok) { mrWeapon2Return(quiet); return 1; }
+  return 0;
+}
+// 쌍수 왼손 무기 장착 — 가방에 같은 종류가 있으면(점수 높은 것) 꺼내고, 없으면 기본 무기로(기존 무림인 창 장착 방식과 같아요)
+function mrDualEquipLeft(w) {
+  const s = G.save, eq = s.eq = s.eq || {}, P = mrDualPair();
+  if (!P || w !== P.left.w) return { ok: 0, why: '지금 쌍수와 맞지 않는 왼손 무기예요' };
+  let it = null, from = 'new';
+  if (Array.isArray(s.bag)) {
+    let bi = -1, bs = -1;
+    for (let i = 0; i < s.bag.length; i++) { const x = s.bag[i]; if (x && x.s === w) { let sc = 0; try { sc = IT.score(x); } catch (e) {} if (sc > bs) { bs = sc; bi = i; } } }
+    if (bi >= 0) { it = s.bag.splice(bi, 1)[0]; from = 'bag'; }
+  }
+  if (!it) { s.nid = Math.max(3, s.nid | 0); it = { id: s.nid++, s: w, b: 0, r: 0, L: 1, m: 5, a: [] }; }
+  const old = eq.weapon2 || null;
+  eq.weapon2 = it; delete it.nw;
+  if (old && old !== it) mrBagPushSafe(old);
+  eqVer++; try { clampHM(); } catch (e) {}
+  emit('save');
+  return { ok: 1, slot: 'weapon2', old, from };
+}
+// 쌍수를 펼칠 때 손 정리 — 왼손 무기를 오른손 자리에 쥐고 있었다면 왼손 칸으로 옮기고 오른손엔 마검/권갑을 쥐여요
+function mrDualNormOn() {
+  const s = G.save, eq = s.eq = s.eq || {}, P = mrDualPair(); if (!P) return;
+  const m = mrS(), st = eq.staff;
+  if (st && st.s === P.left.w) {
+    if (!eq.weapon2) { eq.weapon2 = st; eq.staff = null; }
+    m.w = P.right.w;
+    if (!eq.staff) {
+      let bi = -1, bs = -1;
+      for (let i = 0; i < (s.bag || []).length; i++) { const x = s.bag[i]; if (x && x.s === P.right.w) { let sc = 0; try { sc = IT.score(x); } catch (e) {} if (sc > bs) { bs = sc; bi = i; } } }
+      if (bi >= 0) eq.staff = s.bag.splice(bi, 1)[0];
+      else { s.nid = Math.max(3, s.nid | 0); eq.staff = { id: s.nid++, s: P.right.w, b: 0, r: 0, L: 1, m: 5, a: [] }; }
+    }
+    eqVer++;
+  } else if (st && st.s === P.right.w && m.w !== P.right.w) m.w = P.right.w;
+  if (eq.weapon2 && (!eq.weapon2.s || eq.weapon2.s !== P.left.w)) mrWeapon2Return(true);
+}
 // 문파·무기를 바꿔 조건을 벗어나면 저장값을 안전하게 내려요
 function mrDualSafeOff(quiet) {
   const m = mrS();
-  if (m.dual && !mrDualReady()) { m.dual = 0; if (!quiet && G.p && !G.p.dead) word(G.p.x, G.p.y - 46, '쌍병 해제', '#9fb0c0'); return 1; }
+  if (m.dual && !mrDualReady()) { m.dual = 0; mrDualSyncWeapon2(quiet); if (!quiet && G.p && !G.p.dead) word(G.p.x, G.p.y - 46, '쌍병 해제', '#9fb0c0'); return 1; }
+  mrDualSyncWeapon2(quiet);
   return 0;
 }
 function mrDualToggle() {
@@ -20298,6 +20380,8 @@ function mrDualToggle() {
   }
   const PM = mrDualPair();
   m.dual = m.dual ? 0 : 1;
+  if (m.dual) { try { mrDualNormOn(); } catch (e) {} }          // ⚔️ 쌍수 ON — 왼손/오른손 무기 자리를 정리
+  else { try { mrWeapon2Return(false); } catch (e) {} }         // 쌍수 OFF — 왼손 무기는 가방으로 안전 반환(유실 0)
   const p = G.p;
   if (p && !p.dead) {
     if (m.dual) {
@@ -20427,6 +20511,7 @@ function mrPickSect(key) {
   }
   m.sect = key; m.w = m.w && S.w.indexOf(m.w) >= 0 ? m.w : S.w[0]; m.picked = 0;
   try { mrDualSafeOff(1); } catch (e) {}   // 문파를 벗어나면 쌍병은 안전하게 풀려요
+  try { mrDualSyncWeapon2(1); } catch (e) {}   // 새 문파에 맞지 않는 왼손 무기는 가방으로
   // 심법만 고른 '외공 단련기' — 무공은 아직 슬롯에 채우지 않아요
   const s = G.save;
   s.slots = (s.slots || []).slice(); while (s.slots.length < 15) s.slots.push(null);
@@ -20446,6 +20531,7 @@ function mrChooseArts(w) {
   if (w) m.w = w;
   m.picked = 1;
   mrApplySet(1);
+  try { mrDualSyncWeapon2(1); } catch (e) {}
   const W = D.MURIM_WEAPONS[m.w];
   if (G.p) { G.rings.push({ x: G.p.x, y: G.p.y - 4, t: 0, life: 0.6, rad: 34, col: W.col }); word(G.p.x, G.p.y - 46, `${W.n} 무공 셋!`, W.col); }
   sfx('level');
@@ -20456,6 +20542,7 @@ function mrChooseArts(w) {
 // 산공(散功) — 쌓은 내공·내력·숙련을 전부 버리고 새 심법을 고를 수 있게
 function mrSanGong(key) {
   const m = mrS();
+  try { mrWeapon2Return(true); } catch (e) {}   // ⚔️ 산공 — 왼손 무기는 가방으로 안전하게(유실 0)
   m.sect = null; m.w = 'longsword'; m.ng = 0; m.realm = 0; m.m = {}; m.kills = 0; m.boss = 0; m.breath = 0; m.ext = { str: 0, vit: 0, agi: 0, end: 0 }; m.ki = 0; m.hos = 0; m.gang = 0; m.picked = 0; m.dan = 0; m.tot = 0; m.dual = 0;
   const s = G.save;
   for (const id of D.MURIM_SK_IDS) { delete s.skills[id]; }
@@ -20470,7 +20557,15 @@ function mrSanGong(key) {
 function mrPickWeapon(w) {
   const S = mrSect(); if (!S) return { ok: 0, why: '먼저 내공 심법을 골라 주세요' };
   if (S.w.indexOf(w) < 0) return { ok: 0, why: `${S.n}은 ${S.w.map(x => D.MURIM_WEAPONS[x].n).join('·')}을 써요` };
-  const m = mrS(); m.w = w;
+  const m = mrS();
+  // ⚔️🪷 쌍수 활성 중에 '왼손 무기'를 고르면 왼손 칸(weapon2)에 장착해요 — 오른손 무기·무공 셋은 그대로
+  const P = mrDualOn() ? mrDualPair() : null;
+  if (P && w === P.left.w) {
+    const r = mrDualEquipLeft(w);
+    if (m.picked) mrApplySet(1);
+    return { ok: 1, w: m.w, left: w, slot: 'weapon2', picked: m.picked, from: r && r.from };
+  }
+  m.w = w;
   // 쌍병은 무기를 바꿔 조건을 벗어나면 '효과만' 멈춰요(mrDualOn()=false) — 다시 조건을 채우면 그대로 이어져요
   if (m.picked) mrApplySet(1);
   else {
@@ -20479,6 +20574,7 @@ function mrPickWeapon(w) {
     if (typeof setCls === 'function') setCls('murim', s.job);
     try { WKIND = w; } catch (e) {}
   }
+  try { mrDualSyncWeapon2(1); } catch (e) {}   // 다른 무기로 바꿔 쌍수 조건을 벗어나면 왼손 무기는 가방으로(유실 0)
   return { ok: 1, w, picked: m.picked };
 }
 // 무공 셋을 슬롯에 채우고, 무기를 장착해요
@@ -20528,6 +20624,7 @@ function mrApplySet(quiet) {
   if (typeof setCls === 'function') setCls('murim', s.job);
   if (typeof WKIND !== 'undefined') { try { WKIND = m.w; } catch (e) {} }
   if (!quiet) { const W = D.MURIM_WEAPONS[m.w]; word(G.p ? G.p.x : 0, G.p ? G.p.y - 44 : 0, `${W.n} 무공 · ${(D.MURIM_SET_NAMES || {})[m.w] || ''}`, W.col); }
+  try { mrDualSyncWeapon2(1); } catch (e) {}   // ⚔️ 쌍수 조건을 벗어난 왼손 무기는 가방으로(유실 0)
 }
 // ---------- 경지 돌파 ----------
 function mrTrialNeed() {
@@ -21916,11 +22013,19 @@ function mrStrikeCast(e, rec) {
   if (DUAL) p.mrHandN = (p.mrHandN | 0) + 1;
   const LEFT = DUAL && ((p.mrHandN | 0) % 2 === 0);
   const PAIR = DUAL ? mrDualPair() : null;
-  const W = DUAL ? (DK === 'fist' ? (LEFT ? D.MURIM_WEAPONS.sorimpalm : D.MURIM_WEAPONS.gauntlet)
-    : (LEFT ? D.MURIM_WEAPONS.mablade : D.MURIM_WEAPONS.masword)) : mrWDef();
+  // ⚔️🪷 쌍수 — 그 손에 실제로 낀 무기 아이템을 확인해요(eq.staff = 오른손 · eq.weapon2 = 왼손)
+  const _eqd = G.save.eq || {};
+  const _lit = PAIR ? ((LEFT ? _eqd.weapon2 : _eqd.staff) || null) : null;
+  const _l2w = (_lit && _lit.s && D.MURIM_WEAPONS[_lit.s] && _lit.s === (LEFT ? PAIR.left.w : PAIR.right.w)) ? D.MURIM_WEAPONS[_lit.s] : null;
+  if (DUAL && PAIR && !_eqd.weapon2 && (G.lowT || 0) <= 0 && G.p && !G.p.dead) {   // 왼손 무기 칸이 비었으면 안내(쌍수는 기본 동작으로 계속)
+    try { emit('toast', { msg: `⚔️ 왼손 무기 칸이 비어 있어요 — 가방에서 <b>${PAIR.left.n}</b>${koJosa(PAIR.left.n, '을', '를')} 장착하면 쌍수 공격이 온전해져요`, ms: 2600 }); } catch (e) {}
+    G.lowT = 1.6;
+  }
+  const W = DUAL ? (_l2w || (DK === 'fist' ? (LEFT ? D.MURIM_WEAPONS.sorimpalm : D.MURIM_WEAPONS.gauntlet)
+    : (LEFT ? D.MURIM_WEAPONS.mablade : D.MURIM_WEAPONS.masword))) : mrWDef();
   const WCOL = DUAL ? (DK === 'fist' ? (LEFT ? '#ffe9a8' : '#ffd166') : (LEFT ? '#ff5a6a' : '#c58aff')) : null;
   const DUALMUL = DUAL ? (1 + (D.MR_DUAL_DMG || 0)) * (DK === 'fist' ? (LEFT ? 1.10 : 0.94) : (LEFT ? 1.10 : 1)) : 1;
-  try { if (DUAL) window.__mrDualLast = { hand: LEFT ? 'left' : 'right', w: DK === 'fist' ? (LEFT ? 'sorimpalm' : 'gauntlet') : (LEFT ? 'mablade' : 'masword'), col: WCOL, t: (G.time || 0), n: p.mrHandN | 0, kind: DK, hkind: DK === 'fist' ? (LEFT ? 'palm' : 'fist') : (LEFT ? 'blade' : 'slash') }; } catch (err) {}
+  try { if (DUAL) window.__mrDualLast = { hand: LEFT ? 'left' : 'right', w: DK === 'fist' ? (LEFT ? 'sorimpalm' : 'gauntlet') : (LEFT ? 'mablade' : 'masword'), slot: LEFT ? 'weapon2' : 'staff', item: _lit && _lit.s || null, col: WCOL, t: (G.time || 0), n: p.mrHandN | 0, kind: DK, hkind: DK === 'fist' ? (LEFT ? 'palm' : 'fist') : (LEFT ? 'blade' : 'slash') }; } catch (err) {}
   const { ax, ay } = aimAt(60);
   const ang = Math.atan2(ay, ax);
   // 🎯 평타도 사거리 보너스를 합으로 모아요(#14833) — 무기별 기본 사거리(구조값)만 곱하고, 부가 보너스는 상한(+35%) 안에서
@@ -22421,7 +22526,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -24964,7 +25069,7 @@ function secGamble() {
     const g = IT.sellPrice(it); s.gold += g; return { ok: 1, kind: 'legend', it: it, sold: g, full: 1 };
   }
   if (roll < 0.60) {   // 강화석 — 장착 장비 하나를 +1
-    const eq = s.eq || {}, list = ['staff', 'robe', 'charm', 'holy'].map(k => eq[k]).filter(x => x && (x.e || 0) < IT.ENH_MAX);
+    const eq = s.eq || {}, list = ['staff', 'weapon2', 'robe', 'charm', 'holy'].map(k => eq[k]).filter(x => x && (x.e || 0) < IT.ENH_MAX);
     if (!list.length) { const g = Math.round(cost * 1.5); s.gold += g; return { ok: 1, kind: 'stone', gold: g, none: 1 }; }
     const it = list[Math.floor(rnd() * list.length)];
     it.e = Math.min(IT.ENH_MAX, (it.e || 0) + 1);
@@ -26933,32 +27038,79 @@ function tierBan(it) {
   }
   return null;
 }
-function equip(id, pick) {
-  const s = G.save; let i = pick ? s.bag.indexOf(pick) : -1;
-  if (i < 0) i = s.bag.findIndex(x => x.id === id);
-  if (i < 0) return { ok: 0, why: '가방에 없어요' };
-  const it = s.bag[i], sl = IT.slotOf(it), old = s.eq[sl], ic = IT.clsOf(it);
-  if (ic && ic !== s.cls) return { ok: 0, why: s.cls === 'pri' ? '사제는 신께 받은 성물과 사제복만 써요 · 이 장비는 제물로 바쳐요' : ic === 'war' ? '전사 장비예요 · 낄 수 없어요(전사 친구와 거래해 보세요)' : ic === 'bow' ? '궁수 장비예요 · 낄 수 없어요(궁수 친구와 거래해 보세요)' : ic === 'rogue' ? '도적 장비예요 · 낄 수 없어요(도적 친구와 거래해 보세요)' : '마법사 장비예요 · 낄 수 없어요(마법사 친구와 거래해 보세요)' };
+// 받침 유무에 맞는 조사(은/는·을/를·이/가)
+function koJosa(word, withB, noB) { const t = String(word || ''); const c = t.charCodeAt(t.length - 1); return (!c || c < 0xAC00 || c > 0xD7A3) ? withB : (((c - 0xAC00) % 28) ? withB : noB); }
+// 직업·문파별 장착 판정 — 가방·무림인 창·저장 등 모든 장착 경로가 이 규칙 하나를 봐요(#15318)
+function canEquip(it) {
+  const s = G.save || {};
+  if (!it || typeof it !== 'object' || !it.s) return { ok: 0, why: '이상한 장비예요' };
+  const sl = IT.slotOf(it);
+  const raw = IT.CLS_OF[it.s] || null;
+  const ic = (s.cls === 'mu' && (it.s === 'armor' || it.s === 'fist')) ? 'mu' : raw;   // 무투가 「신체」·갑옷 예외
+  if (ic && ic !== s.cls) {
+    if (s.cls === 'pri') return { ok: 0, why: '사제는 신께 받은 성물과 사제복만 써요 · 이 장비는 제물로 바쳐요' };
+    const cn = ic === 'murim' ? '무림인' : ((D.CLASSES[ic] || {}).n || '다른 직업');
+    return { ok: 0, why: `${cn} 장비예요 · 낄 수 없어요(다른 직업 친구와 거래해 보세요)` };
+  }
   if (s.cls === 'pri' && sl === 'charm') return { ok: 0, why: '사제는 장신구 대신 신의 성유물을 껴요 · 장신구는 제물로 바쳐요' };
   if (it.s === 'holy' && s.cls !== 'pri') return { ok: 0, why: '성유물은 사제만 낄 수 있어요' };
-  if (s.cls === 'murim' && sl === 'staff') {   // 🥋 무림인: 문파가 쓰는 무기만 — 바꾸면 무공 셋도 함께 바뀌어요
-    const Sec = D.MURIM_SECTS[(s.murim || {}).sect];
-    if (!Sec) return { ok: 0, why: '먼저 내공 심법(문파)을 골라 주세요' };
-    if (Sec.w.indexOf(it.s) < 0) return { ok: 0, why: `${Sec.n}은 ${Sec.w.map(x => D.MURIM_WEAPONS[x].n).join('·')}만 써요` };
+  if (s.cls === 'murim' && sl === 'staff') {   // 🥋 무림인: 심법 전엔 무림인 무기군만, 심법을 고르면 그 문파(MURIM_W2S)에 배정된 무기만
+    const m = s.murim || {}, Sec = D.MURIM_SECTS[m.sect];
+    if (!Sec) {
+      if (D.MURIM_W2S[it.s]) return { ok: 1, slot: 'staff', hand: 'right' };
+      return { ok: 0, why: '무림인 무기만 쓸 수 있어요 — 내공 심법(문파)을 고르면 그 문파 무기를 써요' };
+    }
+    if (Sec.w.indexOf(it.s) < 0) {
+      const ws = D.MURIM_W2S[it.s] ? D.MURIM_SECTS[D.MURIM_W2S[it.s]] : null;
+      return { ok: 0, why: `현재 문파에서 쓸 수 없는 무기예요 — ${Sec.n}${koJosa(Sec.n, '은', '는')} ${Sec.w.map(x => D.MURIM_WEAPONS[x].n).join('·')}만 써요` + (ws && ws.n !== Sec.n ? ` (${ws.n} 무기)` : '') };
+    }
+    // ⚔️🪷 쌍수 모드가 펼쳐져 있으면 무기 종류가 손을 정해요: 마검/권갑 = 오른손(staff), 마도/불장 = 왼손(weapon2)
+    const P = mrDualOn() ? mrDualPair() : null;
+    if (P && it.s === P.left.w) return { ok: 1, slot: 'weapon2', hand: 'left' };
+    return { ok: 1, slot: 'staff', hand: 'right' };
   }
   const tb = tierBan(it); if (tb) return { ok: 0, why: tb };
   if (it.s === 'rune' && it.race !== s.char) return { ok: 0, why: `${(D.CHARS[it.race] || {}).n || '다른 종족'} 전용 룬이에요 · 그 종족 친구와 거래해 보세요` };
+  // 일반 14직업 — 무기 칸에 들어오는 장비는 자기 직업·갈래가 허용한 것만(위 직업·갈래 검사를 통과했으면 허용)
+  if (sl === 'staff' && s.cls !== 'murim' && (!IT.SLOT_OF[it.s] || IT.SLOT_OF[it.s] !== 'staff' || (raw && raw !== s.cls))) return { ok: 0, why: '이 직업은 쓸 수 없는 무기예요' };
+  return { ok: 1, slot: sl, hand: sl === 'staff' ? 'right' : null };
+}
+function equip(id, pick, hand) {
+  const s = G.save; let i = pick ? s.bag.indexOf(pick) : -1;
+  if (i < 0) i = s.bag.findIndex(x => x.id === id);
+  if (i < 0) return { ok: 0, why: '가방에 없어요' };
+  const it = s.bag[i];
+  const ce = canEquip(it); if (!ce.ok) return ce;
+  let sl = ce.slot;
+  const H = hand === 'right' ? 'staff' : hand === 'left' ? 'weapon2' : (hand || 'auto');
+  if (H !== 'auto') {   // 손을 지정해 장착(또는 잘못된 손이면 차단)
+    if (H === 'weapon2') {
+      if (s.cls !== 'murim') return { ok: 0, why: '왼손 무기 칸은 무림인 쌍수 모드에서만 쓸 수 있어요' };
+      if (!mrDualOn()) return { ok: 0, why: '쌍수 모드를 펼쳐야 왼손 무기를 낄 수 있어요' };
+      const P = mrDualPair();
+      if (!P || it.s !== P.left.w) { const _nm = D.MURIM_WEAPONS[it.s] ? D.MURIM_WEAPONS[it.s].n : it.s; return { ok: 0, why: `${P ? D.MURIM_WEAPONS[P.left.w].n : '왼손 무기'}만 왼손 칸에 낄 수 있어요 — ${_nm}${koJosa(_nm, '은', '는')} ${P && it.s === P.right.w ? '오른손' : '쌍수'} 무기예요` }; }
+      sl = 'weapon2';
+    } else if (H === 'staff') {
+      if (s.cls === 'murim' && sl === 'weapon2') { const _nm2 = D.MURIM_WEAPONS[it.s].n; return { ok: 0, why: `${_nm2}${koJosa(_nm2, '은', '는')} 왼손 칸(쌍수)에만 낄 수 있어요` }; }
+      if (ce.slot !== 'staff' && IT.slotOf(it) !== 'staff') return { ok: 0, why: `${IT.slotName('staff')} 칸에 낄 수 없는 장비예요` };
+      sl = 'staff';
+    } else return { ok: 0, why: '그런 손은 없어요' };
+  }
+  const old = s.eq[sl] || null;
   s.bag.splice(i, 1); if (old) s.bag.splice(i, 0, old);
   s.eq[sl] = it; delete it.nw; eqVer++; clampHM(); sfx('equip'); emit('save');
-  if (s.cls === 'murim' && sl === 'staff' && window.__mrm && (s.murim || {}).w !== it.s) { try { window.__mrm.mrPickWeapon(it.s); } catch (e) {} }   // 무기 교체 = 무공 셋 변환
-  return { ok: 1, old };
+  if (s.cls === 'murim' && sl === 'staff' && window.__mrm && (s.murim || {}).w !== it.s) {
+    if (D.MURIM_SECTS[(s.murim || {}).sect]) { try { window.__mrm.mrPickWeapon(it.s); } catch (e) {} }   // 무기 교체 = 무공 셋 변환
+    else { try { mrS().w = it.s; setCls('murim', s.job); WKIND = it.s; } catch (e) {} }                      // 심법 전엔 무기 종류(평타)만 바꿔요
+  }
+  return { ok: 1, old, slot: sl, hand: sl === 'weapon2' ? 'left' : (sl === 'staff' ? 'right' : null) };
 }
 function unequip(slot) {
   const s = G.save, it = s.eq[slot]; if (!it) return { ok: 0 };
   if (s.cls === 'murim' && slot === 'staff') return { ok: 0, why: '무림인은 손에 쥔 무기를 놓을 수 없어요 — 다른 무기로 바꿔 보세요' };
   if (IT.FIXED[it.s]) return { ok: 0, why: it.s === 'fist' ? '「신체」는 내 몸이라 뺄 수 없어요' : '신께 받은 성물과 사제복은 뺄 수 없어요' };
   if (s.bag.length >= IT.BAG_MAX) return { ok: 0, why: '가방이 가득 찼어요' };
-  s.eq[slot] = null; s.bag.push(it); eqVer++; clampHM(); sfx('ui'); emit('save'); return { ok: 1 };
+  s.eq[slot] = null; if (slot === 'weapon2') delete s.eq.weapon2; s.bag.push(it); eqVer++; clampHM(); sfx('ui'); emit('save'); return { ok: 1, slot };
 }
 function sell(ids) {
   const s = G.save; let g = 0, n = 0;
@@ -30251,7 +30403,7 @@ const MAG_CAST = {
 };
 Object.assign(CAST, MAG_CAST);
 
-  return { isDancer, danceRank, danceTierCol, danceHint, danceBeatPhase, danceHit, danceChorList: D.DANCE_CHOR, danceTapDbg: () => ({ h: (G.p && G.p.danceH) || 0, fever: (G.p && G.p.danceFeverT) || 0, seq: ((G.p && G.p.danceSeq) || []).map(x => x.s + ':' + x.q), q: (G.p && G.p.danceQ) || '', hint: (danceHint() || {}) .step || '' }), danceChorRun: id => { const c = D.DANCE_CHOR.find(x => x.id === id); if (c) danceChor(c); return !!c; }, runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), isDream: () => isDream(), drmHudInfo, drmAddDoze, drmSleepBurst, drmSleepMon, drmLucidOn, DRM_DOZE_MAX: D.DRM_DOZE_MAX, DRMDBG: { pow: drmPow, rad: drmRad, pas: drmPas, asleep: drmAsleep, doze: drmDozeN, wake: drmWake, tick: drmPlayerTick }, sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), hurtP: (d, from) => hurtPlayer(d, from), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul, isMag: () => isMag(), magHudInfo, magAddAppl, magApplUp, magFinaleOn, magFinaleRelease, magPas, magRad, magApplMul, magFinHold,
+  return { isDancer, danceRank, danceTierCol, danceHint, danceBeatPhase, danceHit, danceChorList: D.DANCE_CHOR, danceTapDbg: () => ({ h: (G.p && G.p.danceH) || 0, fever: (G.p && G.p.danceFeverT) || 0, seq: ((G.p && G.p.danceSeq) || []).map(x => x.s + ':' + x.q), q: (G.p && G.p.danceQ) || '', hint: (danceHint() || {}) .step || '' }), danceChorRun: id => { const c = D.DANCE_CHOR.find(x => x.id === id); if (c) danceChor(c); return !!c; }, runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), isDream: () => isDream(), drmHudInfo, drmAddDoze, drmSleepBurst, drmSleepMon, drmLucidOn, DRM_DOZE_MAX: D.DRM_DOZE_MAX, DRMDBG: { pow: drmPow, rad: drmRad, pas: drmPas, asleep: drmAsleep, doze: drmDozeN, wake: drmWake, tick: drmPlayerTick }, sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), hurtP: (d, from) => hurtPlayer(d, from), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, canEquip, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul, isMag: () => isMag(), magHudInfo, magAddAppl, magApplUp, magFinaleOn, magFinaleRelease, magPas, magRad, magApplMul, magFinHold,
   MAGDBG: { appl: () => (G.p && G.p.appl) || 0, fin: () => (G.p && G.p.fin) || 0, finT: () => (G.p && G.p.finT) || 0, gain: () => (G.p && G.p.magGain) || 0, mul: () => magApplMul(), hold: () => magFinHold(), rad: (id, v) => magRad(id, v), pas: (id, k) => magPas(id, k), cast: id => typeof CAST[id] === 'function' },
   isGrav: () => isGrav(), gravHudInfo, gravGain, gravCollapse, gravPas, gravRad, gravPullTo, gravPolMul, gravBonus, gravCelestial, gravAutoFloat,
   gravFloatState: () => ({ on: !!(G.save && G.save.skills && G.save.skills.gfloat > 0 && (G.save.slots || []).indexOf('gfloat') >= 0), cd: (G.cds && G.cds.gfloat) || 0, t: (G.p && G.p.gfloatT) || 0 }),
@@ -64802,6 +64954,19 @@ function mergeChar(a, b) {
         base[k] = base[k] && typeof base[k] === 'object' ? base[k] : {};
         for (const id in v) if (!(base[k][id] >= v[id])) base[k][id] = v[id];
       }
+      // ⚔️🪪 왼손 무기(eq.weapon2)는 병합에서 잃지 않아요 — 기준 쪽에 없으면 옮기고, 다른 장비면 내용이 겹치지 않을 때만 가방에(중복 0)
+      if (k === 'eq' && v && typeof v === 'object') {
+        const skOf = it => { try { const o2 = Object.assign({}, it); delete o2.nw; delete o2.id; return stableStr(o2); } catch (e) { return ''; } };
+        const bw = o.weapon2, ow = v.weapon2;
+        if (ow && typeof ow === 'object') {
+          const k2 = skOf(ow);
+          if (!bw || typeof bw !== 'object') base.eq.weapon2 = ow;
+          else if (bw !== ow && skOf(bw) !== k2) {
+            base.bag = Array.isArray(base.bag) ? base.bag : [];
+            if (!base.bag.some(x => skOf(x) === k2)) base.bag.push(ow);
+          }
+        }
+      }
       // 장비·모습·상점·의뢰처럼 '지금 상태'인 객체는 기준 쪽 것을 그대로 둬요
       continue;
     }
@@ -65732,7 +65897,7 @@ function renderBless() {
   const s = G.save, G2 = D.GODS[blessG], mul = blessMulUI();
   let h = `<div class="ph"><b>${G2.ic} ${G2.n}의 축복</b><span class="gch">🪙 <b>${s.gold}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += `<div class="note">★${D.BLESS_MAX} 축복: <b>${IT.blessText(blessG, D.BLESS_MAX, mul || 1)}</b><br><span class="muted">${isPri() ? (mul ? '사제는 모시는 신의 축복을 온전히(100%) 받아요' : '사제는 모시는 신의 축복만 받을 수 있어요') : '사제가 아니라서 효과가 절반(50%)이에요'}${G2.al === 'evil' ? ' · 악신의 축복은 1.5배 세지만 대가가 따르고, 투기장에선 1.2배로 줄어요' : ''} · 장비 하나엔 한 신의 축복만 깃들어요</span></div>`;
-  h += `<div class="lab2">끼고 있는 장비</div><div class="eqrow">${IT.eqSlots().map(sl => { const it = s.eq[sl], on = blessSl === sl; return `<button class="eqs${on ? ' sel' : ''}" data-bsl="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"${it ? '' : ' disabled'}><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.bl ? `<span class="en">${D.GODS[it.bl.g].ic}${it.bl.lv}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`;
+  h += `<div class="lab2">끼고 있는 장비</div><div class="eqrow${IT.eqSlots().length > 4 ? ' eq5' : ''}">${IT.eqSlots().map(sl => { const it = s.eq[sl], on = blessSl === sl; return `<button class="eqs${on ? ' sel' : ''}" data-bsl="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"${it ? '' : ' disabled'}><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.bl ? `<span class="en">${D.GODS[it.bl.g].ic}${it.bl.lv}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`;
   if (blessSl && s.eq[blessSl]) {
     const it = s.eq[blessSl], other = it.bl && it.bl.g !== blessG, lv = it.bl && !other ? it.bl.lv : 0, c = GM.blessCost(blessSl, blessG), max = lv >= D.BLESS_MAX;
     h += `<div class="bbox">${lv ? `지금 ★${lv}: ${IT.blessText(blessG, lv, mul)}<br>` : ''}${max ? '<b class="gold">가장 깊은 축복이에요</b>' : `다음 ★${lv + 1}: <b>${IT.blessText(blessG, lv + 1, mul)}</b>`}${other ? `<br><span class="evil">⚠️ 지금 깃든 ${D.GODS[it.bl.g].ic} ${D.GODS[it.bl.g].n}의 축복 ★${it.bl.lv}은 사라져요</span>` : ''}</div>`;
@@ -67077,13 +67242,15 @@ const potIc = k => IIC['pot' + k] || (IIC['pot' + k] = SP.dataURL(HD.of(IT.potIc
 const slotIc = sl => IIC['e' + sl] || (IIC['e' + sl] = SP.dataURL(HD.of(IT.slotIcon(sl)), 2));
 let pick2 = null, shopTab = 'buy', shopLine = '';
 const tierBan = it => GM.tierBan(it);
-const better = it => { if (it.s === 'rune' && it.race !== G.save.char) return false; if (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls) return false; if (tierBan(it)) return false; const cur = G.save.eq[IT.slotOf(it)]; return !cur || IT.score(it) > IT.score(cur) + 0.5; };
+// ⚔️ 쌍수 활성 무림인이면 왼손 무기는 왼손 칸(weapon2)과 비교해요
+const eqSlotForIt = it => { try { if (G.save && G.save.cls === 'murim' && window.__mrm && window.__mrm.mrDualOn && window.__mrm.mrDualOn()) { const P = window.__mrm.mrDualPair ? window.__mrm.mrDualPair() : null; if (P && it && it.s === P.left.w) return 'weapon2'; } } catch (e) {} return IT.slotOf(it); };
+const better = it => { if (it.s === 'rune' && it.race !== G.save.char) return false; if (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls) return false; if (tierBan(it)) return false; const cur = G.save.eq[eqSlotForIt(it)]; return !cur || IT.score(it) > IT.score(cur) + 0.5; };
 function tile(it, price, ix) { const on = pick2 && pick2.from === 'bag' && (pick2.ref ? pick2.ref === it : pick2.id === it.id); return `<button class="it${on ? ' sel' : ''}${it.nw ? ' nw' : ''}${it.e >= 10 ? ' max' : ''}" data-it="${it.id}"${ix != null ? ` data-ix="${ix}"` : ''} style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt="">${it.e ? `<span class="en">+${it.e}</span>` : ''}<small>Lv${it.L}</small>${price != null ? `<em>${price}</em>` : ''}${better(it) ? '<i class="bt">▲</i>' : ''}</button>`; }
 function grid(price) { const s = G.save; let h = s.bag.map((it, i) => tile(it, price ? IT.sellPrice(it) : null, i)).join(''); for (let i = s.bag.length; i < Math.max(10, Math.ceil(s.bag.length / 5) * 5); i++) h += '<button class="it ghost" disabled></button>'; return `<div class="igrid">${h}</div>`; }
 function itemCard(it) { return `<div class="ihd" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><span class="sub">${IT.RAR[it.r].n} ${it.s === 'rune' ? `${esc((D.CHARS[it.race] || {}).n || '')} 전용 룬${it.race === G.save.char ? '' : ' <span class="dn">(낄 수 없어요)</span>'}` : IT.SLOT_N[it.s] + (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls ? ` <span class="dn">(${D.CLASSES[IT.clsOf(it)].n} 장비 · 낄 수 없어요)</span>` : '')} · Lv ${it.L}</span></div></div><ul class="ist">${IT.lines(it).map((l, i) => `<li${i ? '' : ' class="main"'}>${l}</li>`).join('')}${it.u ? `<li class="uq">★ ${IT.UNIQ[it.u].d}</li>` : ''}${it.bl && D.GODS[it.bl.g] ? `<li class="uq">${D.GODS[it.bl.g].ic} ${D.GODS[it.bl.g].n}의 축복 ★${it.bl.lv}: ${IT.blessText(it.bl.g, it.bl.lv, isPri() ? (G.save.god === it.bl.g ? 1 : 0) : 0.5)}</li>` : ''}${IT.FIXED && IT.FIXED[it.s] ? (it.s === 'fist' ? `<li class="muted">🥊 무투가의 「신체」 · 빼거나 팔 수 없고, 몬스터 99마리마다 강해져요 (${(it.k || 0) % 99}/99)</li>` : '<li class="muted">⛩️ 사제의 고정 장비 · 빼거나 팔 수 없고 전직하면 저절로 좋아져요</li>') : ''}${it.s === 'sword' ? `<li class="${G.save.job === 'sword' ? 'uq' : 'muted'}">🗡️ 검사가 끼면 공격 속도 +10% · 장검: 공속 +14% 사거리 +16%</li>` : it.s === 'gsword' ? `<li class="${G.save.job === 'gsword' ? 'uq' : 'muted'}">🪓 대검사가 끼면 기절 +20% · 대검: 공속 −20% 피해 1.5배 사거리 +32%</li>` : ''}${it.s === 'katana' ? `<li class="uq">⚔️ 카타나: 공속 +8% 피해 1.12배 치명타 +6%</li>` : ''}${it.s === 'dagger' ? `<li class="uq">🔪 쌍단검: 공속 +24% 피해 0.8배 사거리 −18%</li>` : ''}${it.s === 'katana' ? `<li class="${G.save.job2 === 'ronin' || G.save.job3 === 'kensei' ? 'uq' : 'muted'}">⚔️ 낭인·검성만 쓸 수 있어요</li>` : ''}${it.s === 'dagger' || it.s === 'shuriken' ? `<li class="muted">🗡️ 암살자 갈래는 쌍단검 · 닌자 갈래는 표창</li>` : ''}</ul>`; }
 function cmpHTML(it) {
   if (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls) return '';
-  const cur = G.save.eq[IT.slotOf(it)]; if (cur === it) return '';
+  const cur = G.save.eq[eqSlotForIt(it)]; if (cur === it) return '';
   if (!cur) return `<div class="cmpd"><span class="up">▲ ${IT.SLOT_N[it.s]} 칸이 비어 있어요. 끼면 바로 세져요!</span></div>`;
   const d = IT.diff(it, cur), sc = IT.score(it) - IT.score(cur);
   const rows = d.map(([k, v]) => { const st = IT.ST[k], u = st.f === '+' ? '' : '%'; return `<span class="${v > 0 ? 'up' : 'dn'}">${st.n} ${v > 0 ? '▲' : '▼'}${Math.abs(v)}${u}</span>`; });
@@ -67092,12 +67259,12 @@ function cmpHTML(it) {
   return `<div class="cmpd"><span class="h">끼고 있는 ${esc(IT.name(cur))}와 비교 — ${verdict}</span>${rows.join('') || '<span class="eq">차이가 없어요</span>'}</div>`;
 }
 function findIt(id) { return G.save.bag.find(x => x.id === id); }
-function eqSummary() { const E = GM.eqs(), parts = Object.keys(IT.ST).filter(k => E[k]).map(k => IT.fmt(k, E[k])); { const s = G.save, w = s.eq && s.eq.staff; if (GM.wMatch()) parts.push(`<span class="uq">★ ${s.job === 'sword' ? '검사 + 도검: 공격 속도 +10%' : '대검사 + 대검: 기절 +20%'}</span>`); else if (w && (s.job === 'sword' || s.job === 'gsword') && (w.s === 'sword' || w.s === 'gsword')) parts.push(`<span class="muted">${s.job === 'sword' ? '도검' : '대검'}을 끼면 ${s.job === 'sword' ? '공격 속도 +10%' : '기절 +20%'} 보너스</span>`); } const u = IT.SLOTS.map(sl => G.save.eq[sl]).filter(it => it && it.u).map(it => `<span class="uq">★ ${IT.UNIQ[it.u].d}</span>`); return parts.length || u.length ? parts.join(' · ') + (u.length ? '<br>' + u.join('<br>') : '') : '장비가 없어요. 던전 상자나 상인에게서 구해요.'; }
+function eqSummary() { const E = GM.eqs(), parts = Object.keys(IT.ST).filter(k => E[k]).map(k => IT.fmt(k, E[k])); { const s = G.save, w = s.eq && s.eq.staff; if (GM.wMatch()) parts.push(`<span class="uq">★ ${s.job === 'sword' ? '검사 + 도검: 공격 속도 +10%' : '대검사 + 대검: 기절 +20%'}</span>`); else if (w && (s.job === 'sword' || s.job === 'gsword') && (w.s === 'sword' || w.s === 'gsword')) parts.push(`<span class="muted">${s.job === 'sword' ? '도검' : '대검'}을 끼면 ${s.job === 'sword' ? '공격 속도 +10%' : '기절 +20%'} 보너스</span>`); } const _w2s = G.save.eq && G.save.eq.weapon2; if (_w2s) parts.push(`<span class="uq">⚔️ 왼손 ${esc(IT.name(_w2s))} · 능력치 60% 반영</span>`); const u = IT.SLOTS.map(sl => G.save.eq[sl]).filter(it => it && it.u).map(it => `<span class="uq">★ ${IT.UNIQ[it.u].d}</span>`); return parts.length || u.length ? parts.join(' · ') + (u.length ? '<br>' + u.join('<br>') : '') : '장비가 없어요. 던전 상자나 상인에게서 구해요.'; }
 function openBag() { panel = 'bag'; pick2 = null; $('#panel').hidden = false; renderBag(); pause(); AU.sfx('ui'); }
 function renderBag() {
   const s = G.save;
   let h = `<div class="ph"><b>🎒 가방</b><span class="gch">🪙 <b>${s.gold}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
-  h += `<div class="eqrow">${IT.eqSlots().map(sl => { const it = s.eq[sl], on = pick2 && pick2.from === 'eq' && pick2.slot === sl; return `<button class="eqs${on ? ' sel' : ''}${it && it.e >= 10 ? ' max' : ''}" data-eq="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.e ? `<span class="en">+${it.e}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`;
+  { const _sl = IT.eqSlots(); h += `<div class="eqrow${_sl.length > 4 ? ' eq5' : ''}">${_sl.map(sl => { const it = s.eq[sl], on = pick2 && pick2.from === 'eq' && pick2.slot === sl; return `<button class="eqs${on ? ' sel' : ''}${it && it.e >= 10 ? ' max' : ''}" data-eq="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.e ? `<span class="en">+${it.e}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`; }
   h += `<div class="note eqsum">${eqSummary()}</div>`;
   h += `<div class="potrow"><span><img src="${potIc('hp')}" alt="">체력 물약 <b>${s.pots.hp}</b>/${IT.POT_MAX}</span><span><img src="${potIc(IT.pot2())}" alt="">${IT.POT[IT.pot2()].n} <b>${s.pots[IT.pot2()] || 0}</b>/${IT.POT_MAX}</span></div>`;
   if (isBow()) { h += `<div class="tiprow"><span>🪶 화살촉</span>${D.TIP_ORDER.map(k => { const T = D.TIPS[k], on = s.tip === k, c = GM.tipCount(k); return `<button class="btn sm${on ? ' pri' : ''}" data-tipsel="${k}"${c || on ? '' : ' disabled'}>${T.ic} ${c}</button>`; }).join('')}<button class="btn sm" data-tipsel=""${s.tip ? '' : ' disabled'}>끄기</button><span class="muted" style="font-size:11px">상점에서 사요</span></div>`; }
@@ -67118,7 +67285,10 @@ function bagDetail() {
   if (pick2.from === 'eq') { const it = G.save.eq[pick2.slot]; if (!it) return `<div class="dhint">${pick2.slot === 'rune' ? `종족 룬 칸이에요. 의뢰 게시판의 <b>종족 의뢰</b>를 해내면 ${esc(D.RUNES[G.save.char].n)}을 받아요. 보스 상자에서 다른 종족 룬이 나오면 친구와 거래해요.` : `${IT.slotName(pick2.slot)} 칸이 비어 있어요. 던전 상자나 상인에게서 구해요.`}</div>` + runePickHTML(pick2.slot); return itemCard(it) + `<div class="dbtns"><button class="btn" data-uneq="${pick2.slot}">벗기</button></div>` + runePickHTML(pick2.slot); }
   const it = pick2.from === 'bag' && pick2.ref ? pick2.ref : findIt(pick2.id); if (!it) return '';
   const badCls = IT.clsOf(it) && IT.clsOf(it) !== G.save.cls, badRune = it.s === 'rune' && it.race !== G.save.char, badTier = tierBan(it);
-  return itemCard(it) + cmpHTML(it) + `<div class="dbtns"><button class="btn pri" data-equip="${it.id}"${badCls || badRune || badTier ? ' disabled' : ''}>${badCls ? `${D.CLASSES[IT.clsOf(it)].n} 전용 · 장착 불가` : badRune ? '다른 종족 룬 · 장착 불가' : badTier ? '갈래 전용 · 장착 불가' : '장착'}</button></div>${badTier ? `<div class="why">${badTier}</div>` : ''}`;
+  let ce = { ok: 1 }; try { ce = GM.canEquip ? GM.canEquip(it) : ce; } catch (e) {}
+  const badWhy = !ce.ok ? (ce.why || '낄 수 없어요') : '';
+  const eqLbl = !ce.ok ? '장착' : (ce.slot === 'weapon2' ? '왼손에 장착' : (ce.hand === 'right' && IT.SLOT_OF[it.s] === 'staff' && G.save.cls === 'murim' ? '오른손에 장착' : '장착'));
+  return itemCard(it) + cmpHTML(it) + `<div class="dbtns"><button class="btn pri" data-equip="${it.id}"${badCls || badRune || badTier ? ' disabled' : ''}>${badCls ? `${D.CLASSES[IT.clsOf(it)].n} 전용 · 장착 불가` : badRune ? '다른 종족 룬 · 장착 불가' : badTier ? '갈래 전용 · 장착 불가' : eqLbl}</button></div>${badTier ? `<div class="why">${badTier}</div>` : ''}${badWhy ? `<div class="why equip-why">${badWhy}</div>` : ''}`;
 }
 // ---------- 상점(피포의 노점) ----------
 const PIPO = ['어서 와! 던전에서 주운 장비는 뭐든 사 줄게.', '물약은 넉넉히 챙겨 가. 깊은 층은 만만치 않거든.', '▲ 표시가 붙은 건 지금 네 장비보다 좋은 물건이야.', '던전에 한 번 다녀오면 새 물건을 들여놓을게!', '금 상자를 찾으면 꼭 보여 줘. 구경만 할게, 진짜로.'];
@@ -67211,7 +67381,7 @@ $('#panel').addEventListener('click', e => {
   if (d.eq) { pick2 = { from: 'eq', slot: d.eq }; AU.sfx('ui'); rer(); return; }
   if (d.it) { const at = d.ix != null ? s.bag[+d.ix] : null; const it = at && at.id === +d.it ? at : findIt(+d.it); if (it) { delete it.nw; pick2 = { from: 'bag', id: it.id, ref: it }; } AU.sfx('ui'); rer(); return; }
   if (d.buy != null) { pick2 = { from: 'shop', i: +d.buy }; AU.sfx('ui'); rer(); return; }
-  if (d.equip) { const ref = panel === 'bag' && pick2 && pick2.from === 'bag' && pick2.ref && pick2.ref.id === +d.equip ? pick2.ref : null; const it = ref || findIt(+d.equip), r = GM.equip(+d.equip, ref); if (r.ok) { toast(`🪄 <b style="color:${IT.color(it)}">${esc(IT.name(it))}</b> 장착!`, 1600); pick2 = panel === 'bag' ? { from: 'eq', slot: it.s } : null; } else toast(r.why); store.save(); rer(); return; }
+  if (d.equip) { const ref = panel === 'bag' && pick2 && pick2.from === 'bag' && pick2.ref && pick2.ref.id === +d.equip ? pick2.ref : null; const it = ref || findIt(+d.equip), r = GM.equip(+d.equip, ref); if (r.ok) { toast(`🪄 <b style="color:${IT.color(it)}">${esc(IT.name(it))}</b> ${r.slot === 'weapon2' ? '왼손 ' : ''}장착!`, 1600); pick2 = panel === 'bag' ? { from: 'eq', slot: r.slot || IT.slotOf(it) } : null; } else toast(r.why); store.save(); rer(); return; }
   if (d.uneq) { const r = GM.unequip(d.uneq); if (!r.ok) toast(r.why || '벗을 수 없어요'); store.save(); rer(); return; }
   if (d.sort) { const order = { staff: 0, robe: 1, charm: 2 }; s.bag.sort((a, c) => order[a.s] - order[c.s] || IT.score(c) - IT.score(a)); AU.sfx('ui'); store.save(); rer(); return; }
   if (d.treat) { const r = GM.buyTreat(); if (!r.ok) toast(r.why); else { shopLine = ['냠냠! 맛있게 먹네.', '우리 노점 간식은 펫들이 제일 좋아해!', '쑥쑥 크겠는걸?'][Math.floor(Math.random() * 3)]; toast(`🍖 ${D.petName(r.k, GM.petEvo(r.k))} 경험치 +15`, 1200); } store.save(); rer(); return; }
@@ -67304,7 +67474,7 @@ function renderSmith() {
   const s = G.save;
   let h = `<div class="ph"><img class="npc" src="${face('musoe', 0)}" alt=""><b>무쇠의 대장간</b><span class="gch">🪙 <b>${s.gold}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += `<div class="note">${smithLine}</div>`;
-  h += `<div class="lab2">끼고 있는 장비</div><div class="eqrow">${IT.eqSlots().map(sl => { const it = s.eq[sl], on = pick2 && pick2.from === 'eq' && pick2.slot === sl; return `<button class="eqs${on ? ' sel' : ''}${it && it.e >= 10 ? ' max' : ''}" data-eq="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"${it ? '' : ' disabled'}><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.e ? `<span class="en">+${it.e}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`;
+  h += `<div class="lab2">끼고 있는 장비</div><div class="eqrow${IT.eqSlots().length > 4 ? ' eq5' : ''}">${IT.eqSlots().map(sl => { const it = s.eq[sl], on = pick2 && pick2.from === 'eq' && pick2.slot === sl; return `<button class="eqs${on ? ' sel' : ''}${it && it.e >= 10 ? ' max' : ''}" data-eq="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"${it ? '' : ' disabled'}><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.e ? `<span class="en">+${it.e}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`;
   if (s.bag.length) h += `<div class="lab2">가방</div>` + grid(false);
   const it = smithItem();
   let d = '<div class="dhint">강화할 장비를 골라요. +1마다 주 능력치가 10% 올라요.</div>';
@@ -69107,7 +69277,8 @@ function renderMurim() {
       const _rdy = M.mrDualReady(), _on = M.mrDualOn(), _wok = M.mrDualWeaponOk();
       const _bar = (nm, v, col) => `<div class="dbar"><span>${nm}</span><i style="--c:${col}"><b style="width:${Math.min(100, v / _dn * 100)}%"></b></i><em>${v}/${_dn}</em></div>`;
       const _R = D.MURIM_WEAPONS[_PB.need[0]], _L = D.MURIM_WEAPONS[_PB.need[1]];
-      const _note = _on ? `오른손 ${_R.n} ${_PB.rightHand} · 왼손 ${_L.n} ${_PB.leftHand} — 1·2·3칸이 <b>합체 3초식</b>으로 바뀌고, 적을 쓰러뜨리면 <b>양쪽 무기 숙련이 함께</b> 올라요(평타 공속 +12% · 피해 +8% · 교차 잔상)`
+      const _lw2 = G.save.eq && G.save.eq.weapon2, _lwTxt = _lw2 && _lw2.s === _PB.left.w ? `<b>${esc(IT.name(_lw2))}</b>` : `비어 있음 — 가방에서 <b>${_L.n}</b> 장착`;
+      const _note = _on ? `오른손 ${_R.n} ${_PB.rightHand} · 왼손 ${_L.n} ${_PB.leftHand} — 1·2·3칸이 <b>합체 3초식</b>으로 바뀌고, 적을 쓰러뜨리면 <b>양쪽 무기 숙련이 함께</b> 올라요(평타 공속 +12% · 피해 +8% · 교차 잔상)<br>⚔️ 쌍수 무기 칸 — 오른손: ${G.save.eq && G.save.eq.staff && G.save.eq.staff.s === _PB.right.w ? `<b>${esc(IT.name(G.save.eq.staff))}</b>` : `비어 있음 — 가방에서 <b>${_R.n}</b> 장착`} · 왼손: ${_lwTxt}`
         : _rdy ? (_wok ? `해금 완료 — 펼치면 홀수 타는 오른손 ${_R.n}, 짝수 타는 왼손 ${_L.n}이(가) 나가요` : _PB.weaponMsg)
         : `두 무기를 번갈아 쓰며 적을 쓰러뜨리면 숙련이 올라요 — 둘 다 ${_dn} 이상이면 해금`;
       h += `<div class="lab2">${_PB.ic} ${_PB.label} <small>· ${_R.n}과 ${_L.n}을 번갈아 쓰는 쌍병</small></div>
