@@ -68212,6 +68212,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       m.x = G.p.x + 44 + i * 20; m.y = G.p.y - 6 + (i % 2) * 12;
     }
     G.cds = {}; G.p.mp = GM.maxMP(); G.p.mrRelease = 0; G.p.mrHandN = 0;
+    // 이전 장면의 연출·잔상 비우기
+    try { G.ents.length = 0; G.beams.length = 0; G.rings.length = 0; G.fx.length = 0; G.slashes.length = 0; G.shots.length = 0; } catch (e) {}
+    try { if (window.__mifx) { window.__mifx.list.length = 0; window.__mifx.cuts.length = 0; } } catch (e) {}
     return o;
   }
 
@@ -68275,11 +68278,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
   }
 
+  // 정지 상태에서 프레임을 직접 돌려 원하는 단계에서 딱 멈춰요(브라우저 rAF 지연에 흔들리지 않게)
+  function stepFrames(n, dt) {
+    var o = api(); if (!o) return;
+    window.__simMode = 1;
+    for (var i = 0; i < n; i++) {
+      try { o.GM.update(dt); } catch (e) { window.__errs.push('upd:' + e.message); }
+      try { o.R.RD.draw(o.G, dt); } catch (e) { window.__errs.push('draw:' + e.message); break; }
+    }
+  }
   window.__shot = function (k) {
     try { scene(k); } catch (e) { window.__errs.push('shot ' + k + ': ' + e.message); }
-    var fz = (k === 'dual-on' || k === 'dual-left') ? 110 : (k.indexOf('step-') === 0 ? 300 : 330);
-    window.__simMode = 0;
-    setTimeout(function () { window.__simMode = 1; }, fz);   // 마지막으로 그려진 프레임에서 멈춰요
+    var n = (k === 'dual-on' || k === 'dual-left') ? 8 : (k.indexOf('step-') === 0 ? 18 : 22);
+    stepFrames(n, 1 / 60);
   };
 
   function ready(cb) { if (window.__rpg && window.__mrm) cb(); else setTimeout(function () { ready(cb); }, 150); }
@@ -68309,7 +68320,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     b.style.cssText = 'padding:5px 8px;border-radius:7px;border:1px solid #555;background:#1c222c;color:#dfe9ff;cursor:pointer;font:12px system-ui';
     b.onclick = function () {
       var cmd = it[1];
-      if (cmd === 'resume') { window.__simMode = 0; return; }
+      if (cmd === 'resume') { stepFrames(30, 1 / 60); return; }
       if (cmd === 'ui') {
         window.__uiHidden = !window.__uiHidden;
         ['hud', 'ctl', 'murHud'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.visibility = window.__uiHidden ? 'hidden' : ''; });
