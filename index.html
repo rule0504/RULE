@@ -41600,6 +41600,8 @@ const MIFX = (() => {
   // 🥊 주먹 계열(권갑·마권)이면 반달 참격 계열 장식을 쓰지 않아요(#14074)
   // 🥊🪷 주먹·장법(권갑·마권·불장)은 반달 참격 계열 장식을 절대 쓰지 않아요(#14074 · #14950)
   const fistCast = e => !!(e && (e.fist || e.shape === 'fist' || e.shape === 'fistwave' || e.shape === 'palm' || e.shape === 'palmfall' || e.shape === 'buddha' || e.weapon === 'mafist' || e.weapon === 'gauntlet' || e.weapon === 'sorimpalm'));
+  // 🪷 장법(손바닥 장풍)인지 — 권법(주먹)과 연출을 갈라요
+  const palmCast = e => !!(e && (e.shape === 'palm' || e.shape === 'palmfall' || e.shape === 'buddha' || e.weapon === 'sorimpalm'));
 
   // ── 문파 팔레트: a 본색 · b 밝은색 · c 어두운색 · ink 먹빛 · g1/g2 붓글씨 ──
   const SP = {
@@ -42041,7 +42043,8 @@ const MIFX = (() => {
         swastika(X, Y, r * 0.72, rot, P.b, a * 0.9);
         sealMark(X, Y, r * 0.46, -rot * 1.4, a * 0.55, P);               // 회전 만자 인장
         for (let i = 0; i < 3; i++) FXQ.ring(X, Y, r * (0.9 + i * 0.16), r * (0.9 + i * 0.16) * 0.56, P.a, 0.8, a * (0.32 - i * 0.07));
-        if (fistCast(e)) buddhaPalm(X + r * 0.16, Y - 1, r * 0.34, -HALF * 0.4, a * 0.5, P, 0);
+        if (palmCast(e)) buddhaPalm(X + r * 0.16, Y - 1, r * 0.34, -HALF * 0.4, a * 0.5, P, 0);
+        else if (fistCast(e)) for (let i = 0; i < 2; i++) { const aa = -0.5 + i * 0.9; FXQ.ring(X + Math.cos(aa) * r * 0.32, Y + Math.sin(aa) * r * 0.18, r * 0.2, r * 0.16, i ? '#ffffff' : P.a, 2, a * 0.55); }
         goldFlakes(X, Y + 2, r * 1.05, 0.25, a * 0.7, 9, 17, 0);
       },
       mid(X, Y, ang, len, f, a, P, e, sd) {
@@ -42050,7 +42053,7 @@ const MIFX = (() => {
           if (fistCast(e)) {
             const px = X + Math.cos(ang) * d, py = Y + Math.sin(ang) * d * 0.55;
             FXQ.ring(px, py, 10 + i * 6 + f * 4, (10 + i * 6 + f * 4) * 0.72, i === 1 ? '#ffffff' : P.a, 2.6 - i * 0.6, a * (0.8 - i * 0.18));
-            if (i === 1) buddhaPalm(px, py - 2, 7 + f * 5, ang, a * 0.5, P, 0);   // 지나간 자리에 손바닥 자국
+            if (i === 1 && palmCast(e)) buddhaPalm(px, py - 2, 7 + f * 5, ang, a * 0.5, P, 0);   // 장법은 손바닥 자국, 권법은 주먹 고리만
             continue;
           }
           FXQ.crescent(X + Math.cos(ang) * d, Y + Math.sin(ang) * d * 0.55, 12 + i * 5, 1.15, 4.2 - i * 0.7,
@@ -42071,7 +42074,21 @@ const MIFX = (() => {
         lotus(X, Y, rr * 0.5, -f * 2.2, 8, '#fff3c4', a * (1 - f) * 0.7, P.a);
         swastika(X, Y, rr * 0.4, -f * 3, '#ffffff', a * (1 - f) * 0.85);
         sealMark(X, Y, rr * 0.34, f * 4, a * (1 - f * 0.5) * 0.8, P);
-        buddhaPalm(X, Y + 2, rr * 0.86, -HALF * 0.55, a * (1 - f * 0.45) * 0.95, P, 1);   // 거대한 佛掌 실루엣
+        if (palmCast(e)) buddhaPalm(X, Y + 2, rr * 0.86, -HALF * 0.55, a * (1 - f * 0.45) * 0.95, P, 1);   // 장법 — 거대한 佛掌 실루엣
+        else if (fistCast(e)) {   // 권법 — 거대한 황금 주먹(너클 네 마디) 실루엣
+          const kr = rr * 0.7;
+          ctx.save(); ctx.globalAlpha = a * (1 - f * 0.45) * 0.85; ctx.fillStyle = dk(P.a, 0.22);
+          ctx.beginPath(); ctx.arc(X, Y + 2, kr * 0.62, 0, TAU); ctx.fill();
+          ctx.globalAlpha = a * (1 - f * 0.45) * 0.95; ctx.fillStyle = P.a;
+          ctx.beginPath(); ctx.arc(X, Y + 2, kr * 0.5, 0, TAU); ctx.fill();
+          for (let i = 0; i < 4; i++) { const aa = -1.15 + i * 0.77; ctx.fillStyle = i === 1 || i === 2 ? P.b : P.a;
+            ctx.beginPath(); ctx.arc(X + Math.cos(aa) * kr * 0.42, Y + 2 + Math.sin(aa) * kr * 0.34, kr * 0.17, 0, TAU); ctx.fill();
+            ctx.globalAlpha = a * (1 - f) * 0.9; ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(X + Math.cos(aa) * kr * 0.42 + 1, Y + 2 + Math.sin(aa) * kr * 0.34, kr * 0.05, 0, TAU); ctx.fill();
+            ctx.globalAlpha = a * (1 - f * 0.45) * 0.95; }
+          ctx.globalAlpha = a * (1 - f) * 0.7; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1.2, kr * 0.1);
+          ctx.beginPath(); ctx.arc(X, Y + 2, kr * 0.62, 0, TAU); ctx.stroke();
+          ctx.restore(); ctx.globalAlpha = 1; }
         for (let i = 0; i < 4; i++) {   // 범종 음파
           const d = rr * (0.72 + i * 0.3);
           FXQ.ring(X, Y, d, d * 0.55, i % 2 ? P.b : P.a, 2.6 - i * 0.45, a * (0.72 - i * 0.13) * (1 - f * 0.3));
@@ -42905,7 +42922,8 @@ const MIFX = (() => {
         lotusWave(X, Y + 3, r * 0.85, f * 0.55, a * 0.7, P);
         lotus(X, Y + 2, r * (0.46 + f * 0.3), f * 1.2, 8, P.a, a * 0.6, P.b);
         if (fistCast(e)) {
-          buddhaPalm(X + r * 0.18, Y - 2 - f * 4, r * (0.34 + f * 0.14), -HALF * 0.45 + f * 0.12, a * 0.8, P, 0);
+          if (palmCast(e)) buddhaPalm(X + r * 0.18, Y - 2 - f * 4, r * (0.34 + f * 0.14), -HALF * 0.45 + f * 0.12, a * 0.8, P, 0);
+          else for (let i = 0; i < 2; i++) { const kr2 = r * (0.2 + f * 0.1); FXQ.ring(X + r * 0.22 + i * kr2 * 0.5, Y - 3, kr2, kr2 * 0.8, i ? '#ffffff' : P.a, 2.2, a * 0.7); }
           for (let i = 0; i < 5; i++) {   // 기운이 손바닥으로 모이는 선
             const aa = -2.6 + i * 0.55 + f * 0.3;
             inkStroke(X + Math.cos(aa) * r * 1.5, Y + 3 + Math.sin(aa) * r * 0.8, X + Math.cos(aa) * r * 0.3, Y + 1 + Math.sin(aa) * r * 0.2, 1.5, a * 0.35, 1.6, P.a, 4);
@@ -42923,12 +42941,12 @@ const MIFX = (() => {
             const d = len * (0.35 + i * 0.24) * f;
             const px = X + Math.cos(ang) * d, py = Y + Math.sin(ang) * d * 0.6 - 2;
             FXQ.ring(px, py, 9 + i * 5 + f * 4, (9 + i * 5 + f * 4) * 0.7, i === 1 ? '#ffffff' : P.a, 1.8, a * 0.6);
-            buddhaPalm(px, py - 1, 8 + i * 3 + f * 4, ang, a * (0.55 - i * 0.12), P, 0);   // 지나간 자리마다 황금 손바닥
+            if (palmCast(e)) buddhaPalm(px, py - 1, 8 + i * 3 + f * 4, ang, a * (0.55 - i * 0.12), P, 0);   // 장법 = 손바닥 / 권법 = 주먹 고리
           }
         } else sharp(X, Y, ang, len, 2, a * 0.5, P, '#fff3c4', 4);
         goldFlakes(X + Math.cos(ang) * len * 0.5 * f, Y + Math.sin(ang) * len * 0.3 * f - 4, len * 0.5, f, a * 0.8, 12, sd + 8, 12);
       },
-      hit(X, Y, r, f, a, P, sd) {
+      hit(X, Y, r, f, a, P, sd, e) {
         for (let i = 0; i < 5; i++) {   // 5겹 범종 음파(먹 테까지)
           const d = r * (0.7 + i * 0.36);
           FXQ.ring(X, Y, d, d * 0.55, i % 2 ? '#ffffff' : P.a, 2.6 - i * 0.4, a * (0.72 - i * 0.12) * (1 - f * 0.25));
@@ -42937,7 +42955,20 @@ const MIFX = (() => {
         lotusWave(X, Y + 2, r * 1.2, f * 0.6, a * 0.85, P);
         lotus(X, Y, r * (0.8 + 0.7 * f), -f * 1.4, 14, P.a, a * (1 - f * 0.35), P.b);
         lotus(X, Y, r * (0.44 + 0.4 * f), f * 2.4, 8, '#fff3c4', a * (1 - f) * 0.7, P.a);
-        buddhaPalm(X, Y + 2, r * (0.62 + 0.34 * f), -HALF * 0.5, a * (1 - f * 0.4) * 0.95, P, 1);
+        if (palmCast(e)) buddhaPalm(X, Y + 2, r * (0.62 + 0.34 * f), -HALF * 0.5, a * (1 - f * 0.4) * 0.95, P, 1);
+        else if (fistCast(e)) {   // 권법 — 황금 주먹 너클 4 + 卍 권압(참격 ０)
+          const kr = r * (0.5 + 0.3 * f);
+          ctx.save(); ctx.globalAlpha = a * (1 - f * 0.4) * 0.9;
+          ctx.fillStyle = dk(P.a, 0.2); ctx.beginPath(); ctx.arc(X, Y + 2, kr * 0.66, 0, TAU); ctx.fill();
+          ctx.fillStyle = P.a; ctx.beginPath(); ctx.arc(X, Y + 2, kr * 0.54, 0, TAU); ctx.fill();
+          ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, kr * 0.12); ctx.beginPath(); ctx.arc(X, Y + 2, kr * 0.66, 0, TAU); ctx.stroke();
+          for (let i = 0; i < 4; i++) { const aa = -1.15 + i * 0.77;
+            ctx.globalAlpha = a * (1 - f * 0.4) * 0.95; ctx.fillStyle = (i === 1 || i === 2) ? P.b : P.a;
+            ctx.beginPath(); ctx.arc(X + Math.cos(aa) * kr * 0.44, Y + 2 + Math.sin(aa) * kr * 0.36, kr * 0.16, 0, TAU); ctx.fill();
+            ctx.globalAlpha = a * (1 - f) * 0.85; ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(X + Math.cos(aa) * kr * 0.44 + 1, Y + 2 + Math.sin(aa) * kr * 0.36, kr * 0.05, 0, TAU); ctx.fill(); }
+          ctx.restore(); ctx.globalAlpha = 1;
+        }
         sealMark(X, Y, r * 0.4, -f * 2.6, a * (1 - f) * 0.9, P);
         goldFlakes(X, Y, r * 1.35, f, a * 0.95, 20, sd + 12, 16);
       },
@@ -44057,7 +44088,7 @@ const MIFX = (() => {
         }
         splat(cx, cy, 18, 18 + 44 * f, 0, TAU, INK, (1 - f) * 0.6 * fade, sd + 3);
         S.burst(cx, cy, len * 0.4 * BS, f, fade, P, e);
-        if (V3[key]) V3[key].hit(cx, cy, len * 0.46 * BS, f, fade, P, sd + 3);
+        if (V3[key]) V3[key].hit(cx, cy, len * 0.46 * BS, f, fade, P, sd + 3, e);
         sectDust(key, cx - ax * 6, cy, len * 0.52 * BS, f, fade * 0.7, P, sd + 6);   // 절정 미세 입자 강화(#14278)
         // 삼단 명암 강화(#14278) — 바깥 먹 테 → 중간 문파색 → 안쪽 백색 심선이 한 단계 더 또렷하게
         FXQ.ring(cx, cy, (7 + 26 * f) * BS, (7 + 26 * f) * BS * 0.6, INK, 3.4 - f * 1.4, (1 - f) * 0.5 * fade);
