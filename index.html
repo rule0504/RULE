@@ -41302,6 +41302,8 @@ const MIFX = (() => {
     eummagung: { a: '#8fa0ff', b: '#dadfff', c: '#2a3080', ink: '#141626', g1: '陰', g2: '氷' }
   };
   const SECT_KEYS = ['hwasan', 'mudang', 'sorim', 'dangga', 'nokrim', 'mandok', 'sura', 'eumpung', 'cheonma', 'hyulma', 'eummagung'];
+  // 😈 마도(魔刀) 전용 팔레트 — 천마신교 문파색(보라) 대신 자흑·검붉음으로 확실히 갈라져요(#14701)
+  const MABPAL = { a: '#ff5a6a', b: '#ffc8cc', c: '#5a0a14', ink: '#1a080c', g1: '刀', g2: '血' };
   const pal = k => SP[k] || SP.hwasan;
   function sectOf(e) {
     if (e && e.sect && SP[e.sect]) return e.sect;
@@ -43405,7 +43407,7 @@ const MIFX = (() => {
       const k = e.life / 0.95, tt = e.t / k;
       const fade = Math.min(1, e.t / 0.05, (e.life - e.t) / 0.3);
       if (fade <= 0) continue;
-      const key = sectOf(e), P = pal(key), sd = Math.abs((e.x * 0.37 + e.y * 0.53) | 0) % 97;
+      const key = sectOf(e), P = (e.weapon === 'mablade' && !e.basic) ? MABPAL : pal(key), sd = Math.abs((e.x * 0.37 + e.y * 0.53) | 0) % 97;
       // 문파 장식이 없는 예전 효과도 그려지도록 안전하게
       const S = SEC[key] || SEC.hwasan;
       const ang = e.ang || 0, ax = Math.cos(ang), ay = Math.sin(ang);
