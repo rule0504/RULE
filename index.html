@@ -43584,7 +43584,7 @@ const MIFX = (() => {
   // 교차 참격 한 겹(먹 테 → 본색 → 백색 심)
   function fusCrescent(X, Y, R, span, wid, rot, col, a, flat) {
     FXQ.crescent(X, Y, R, span, wid,
-      [[FUS_INK, a * 0.66, 3.0, 1.45], [dk(col, 0.3), a * 0.9, 0, 1.05], [col, a, 0, 0.62], [coreMix(col), a, 0, 0.3], ['#ffffff', a * 0.9, -0.4, 0.1]],
+      [[FUS_INK, a * 0.66, 3.0, 1.45], [dk(col, 0.3), a * 0.9, 0, 1.05], [col, a, 0, 0.62], [coreMix(col), a, 0, 0.34], ['#ffffff', a, -0.5, 0.14]],
       { flat: flat == null ? 0.62 : flat, rot: rot, prof: 0.62 });
   }
   const coreMix = c => (c === FUS_C2 ? '#ffdee4' : c === GLD1 ? '#fffdf0' : FUS_CORE);
@@ -43643,10 +43643,8 @@ const MIFX = (() => {
     const TX = (e.tx != null && isFinite(e.tx)) ? sx(e.tx) : X + ax * len * 0.62;
     const TY = (e.ty != null && isFinite(e.ty)) ? sy(e.ty) : Y + ay * len * 0.62 * 0.62;
     if (D2 === 'c1') {   // ⚔️ 천마쌍절참(雙) — 먹물 진영 + 4겹 교차 초승달 + 마안 균열 + 지면 균열·마기 낙뢰
-      ctx.globalAlpha = a * 0.14; ctx.fillStyle = FUS_INK;
-      ctx.beginPath(); ctx.ellipse(TX, TY + 8, len * 0.72, len * 0.28, 0, 0, TAU); ctx.fill();
-      ctx.globalAlpha = a * 0.2;
-      ctx.beginPath(); ctx.ellipse(TX, TY + 8, len * 0.5, len * 0.19, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.1; ctx.fillStyle = FUS_INK;
+      ctx.beginPath(); ctx.ellipse(TX, TY + 8, len * 0.7, len * 0.26, 0, 0, TAU); ctx.fill();
       ctx.globalAlpha = 1;
       fusCracks(TX, TY + 8, len * 0.86, 14, FUS_INK, a, sd + 2);
       const R = len * (0.5 + 0.42 * f);
@@ -43654,7 +43652,7 @@ const MIFX = (() => {
       fusCrescent(TX + 8, TY - 4, R * 1.12, 0.92, 10 + 5.5 * f, 2.56, FUS_C2, a);
       fusCrescent(TX - 4, TY + 2, R * 0.72, 0.78, 6 + 3 * f, -0.58, FUS_C1, a * 0.75);
       fusCrescent(TX + 4, TY - 2, R * 0.78, 0.78, 6.5 + 3 * f, 2.56, FUS_C2, a * 0.75);
-      fusEye(TX, TY, (len * 0.2) * (0.35 + 0.72 * f), a, f);
+      fusEye(TX, TY, (len * 0.24) * (0.35 + 0.72 * f), a, f);
       fusBolt(TX - len * 0.2, TY - len * 0.1, TX - len * 0.62, TY - len * 0.4, FUS_C1, '#ffffff', a * 0.85, sd + 3);
       fusBolt(TX + len * 0.2, TY + len * 0.1, TX + len * 0.66, TY + len * 0.36, FUS_C2, '#ffdee4', a * 0.85, sd + 5);
       splat(TX, TY, 14, len * 0.5, 0, TAU, INK, a * 0.45, sd + 1);
@@ -43691,8 +43689,8 @@ const MIFX = (() => {
     if (D2 === 'c3') {   // ⚔️ 천마일월멸(滅) — 자흑 개기일식 코어 + 12방 교차 대검기 + 천마 낙뢰 4줄기
       const grow = 0.4 + 0.6 * f, CR = len * 0.34 * grow;
       fusCracks(TX, TY + 10, len * 0.95, 18, FUS_INK, a * 0.9, sd + 4);
-      ctx.globalAlpha = a * 0.16; ctx.fillStyle = FUS_INK;
-      ctx.beginPath(); ctx.ellipse(TX, TY + 8, len * 0.66, len * 0.26, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.globalAlpha = a * 0.1; ctx.fillStyle = FUS_INK;
+      ctx.beginPath(); ctx.ellipse(TX, TY + 8, len * 0.64, len * 0.24, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
       ctx.globalAlpha = a * 0.95; ctx.fillStyle = '#0b0211';
       ctx.beginPath(); ctx.arc(TX, TY, CR, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
       FXQ.ring(TX, TY, CR * 1.03, CR * 1.03, FUS_C2, 4.2 + f * 2, a);            // 검붉은 코로나
@@ -43811,6 +43809,8 @@ const MIFX = (() => {
     }
     for (let i = 0; i < 10; i++) FXQ.spark(cx, cy, i * 0.6283 + f * 1.5, 12 + f * 16, 1.4, i % 2 ? '#ffffff' : c2, (1 - f) * a * 0.85);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, cy, R * 0.42, c1, (1 - f * 0.6) * a * 0.32); ctx.restore();
+    // 초식 한자는 연출 오른쪽 위에 — 가운데 마안·불장을 가리지 않게
+    glyph(e.hanja || P.g1, cx + R * 0.78, cy - R * 0.82, 26 + 8 * f, c2, (1 - f * 0.4) * a * 0.95, 0.06);
   }
 
   function shape2(e, X, Y, ang, len, half, f, a, P, col, sd) {
@@ -44591,7 +44591,6 @@ const MIFX = (() => {
         const f = ez((tt - 0.42) / 0.24);
         if (e.dual) {   // ⚔️🪷 합체 초식 — 절정에도 두 손의 실루엣이 남고, 두 색 파편이 터져요
           fusClimax(e, X, Y, ang, len, half, f, fade, P, col, sd, cx, cy);
-          glyph(e.hanja || P.g1, cx, cy - 2, (20 + 15 * f) * (1 + (e.hold || 0) * 0.25), P.b, (1 - f * 0.45) * fade, ang * 0.05);
           ctx.globalAlpha = 1;
           continue;
         }
