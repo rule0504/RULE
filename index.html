@@ -15218,7 +15218,7 @@ function warTick(dt) {
   const p = G.p; p.combatT = (p.combatT || 0) + dt;
   if (p.rageT > 0) { p.rageT -= dt; if (rnd() < 0.5) G.fx.push({ x: p.x + (rnd() - 0.5) * 12, y: p.y, z: rnd() * 14, vx: 0, vy: 0, vz: 30, col: rnd() < 0.5 ? '#ff8a2a' : '#ffd166', t: 0, life: 0.5, g: 0 }); }
   else if (p.combatT > 3 && p.rage > 0) p.rage = Math.max(0, p.rage - 20 * dt);
-  for (const k of ['comboT', 'cryT', 'parry', 'tauntT', 'frenzyT', 'aegisT', 'runeT']) if (p[k] > 0) p[k] -= dt;
+  for (const k of ['comboT', 'cryT', 'tauntT', 'frenzyT', 'aegisT', 'runeT']) if (p[k] > 0) p[k] -= dt;   // 쳐냄(parry)은 update() 공통 구간에서 식혀요 — 전사 밖 경로(무림인 경공 등)도 만료되게(#15051)
   if (isDream() || p.drmNapT > 0 || p.drmWalkT > 0 || p.drmAirT > 0 || p.lucidT > 0 || p.drmShareT > 0 || p.drmRainT > 0 || p.drmHealT > 0) drmPlayerTick(dt);
   if (isMag()) magTick(dt);   // 🎩 갈채·피날레 유지 시간
   if (isGrav()) { gravTick(dt); if (p.gfloatT > 0) { p.gfloatT -= dt; if (p.gfloatT <= 0) { p.gfloatT = 0; p.gfloatDodge = 0; p.gfloatSpd = 0; } } }   // 🌌 극성 충전·무중력 유지
@@ -27096,6 +27096,11 @@ const tsHold = () => !!(G.tstop && G.tstop.t > 0);
 function update(dt) {
   if (!G.map || G.paused) return;
   if (G.hitStop > 0) { G.hitStop -= dt; if (G.flash) { G.flash.t -= dt; if (G.flash.t <= 0) G.flash = null; } if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 20); return; }   // 타격감: 아주 잠깐 멈춰요(밝은 섬광은 그동안에도 식어요)
+  // 🛡️ 쳐냄(전사·검사)·흘리기(무림인 경공) 창은 직업과 상관없이 매 프레임 dt만큼 정확히 식어요 — 직업별 틱에만 있으면 무림인 경공 뒤 던전 내내 무한 쳐냄(#15051)
+  if (G.p) {
+    if (G.p.parry > 0) G.p.parry = Math.max(0, G.p.parry - dt);
+    if (G.p.mrParry > 0) G.p.mrParry = Math.max(0, G.p.mrParry - dt);
+  }
   if (G.p && isWar()) warTick(dt);
   if (isMu()) muTick(dt);
   if (G.p && isMurim()) murimTick(dt);
