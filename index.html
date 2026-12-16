@@ -4067,7 +4067,7 @@ const WPROF = {
 WPROF.deagle = { n: '황금 데저트 이글', aspd: -0.12, dmg: 1.22, reach: 1.3, half: 1.0, stun: 0, crit: 0.04, desc: '묵직한 금빛 권총 · 느리지만 강하게' };
 WPROF.magwand = { n: '마술 지팡이', aspd: 0.02, dmg: 1.09, reach: 1.08, half: 1.0, stun: 0, crit: 0.03, desc: '별이 달린 마술 지팡이 · 카드보다 조금 강하게' };
 WPROF.gravorb = { n: '중력 오브', aspd: 0.0, dmg: 1.1, reach: 1.12, half: 1.0, stun: 0, crit: 0.02, desc: '손바닥 위에서 도는 작은 특이점 · 묵직한 중력구' };
-Object.assign(WEAPON, { murim: 'longsword', longsword: 'longsword', saber: 'saber', gauntlet: 'gauntlet', sorimpalm: 'sorimpalm', murspear: 'murspear', ironfan: 'ironfan', divbow: 'divbow', hidden: 'hidden', chainwhip: 'chainwhip', twinaxe: 'twinaxe', masword: 'masword', maskythe: 'maskythe', mablade: 'mablade', mafist: 'mafist', maqin: 'maqin', mahalberd: 'mahalberd', icesword: 'icesword', murrobe: '' });
+Object.assign(WEAPON, { murim: 'longsword', longsword: 'longsword', saber: 'saber', gauntlet: 'gauntlet', sorimpalm: 'sorimpalm', murspear: 'murspear', ironfan: 'ironfan', divbow: 'divbow', hidden: 'hidden', chainwhip: 'chainwhip', twinaxe: 'twinaxe', masword: 'masword', maskythe: 'maskythe', mablade: 'mablade', mahwang: 'mahwang', mafist: 'mafist', maqin: 'maqin', mahalberd: 'mahalberd', icesword: 'icesword', murrobe: '' });
 Object.assign(WEAPON, { dreamer: 'dreampillow', melody: 'dreampillow', nightdream: 'dreampillow', luciddream: 'dreampillow', moonweaver: 'dreamstaff', abyss: 'dreamstaff', walker: 'dreamstaff', eternalight: 'dreamstaff', nightlord: 'dreamstaff', lucidlord: 'dreamstaff' });
 Object.assign(WEAPON, { magician: 'magwand', deck: 'magwand', glass: 'magwand', escape: 'magwand', deckmaster: 'magwand', mirrormaster: 'magwand', escapeking: 'magwand', granddealer: 'magwand', grandgala: 'magwand', greatescape: 'magwand', magw: 'magwand', magc: 'magwand', magm: 'magwand', magx: 'magwand', magwand: 'magwand', magcoat: 'magwand' });
 Object.assign(WEAPON, { gravimancer: 'gravorb', bhk: 'gravorb', wtm: 'gravorb', cst: 'gravorb', horizon: 'gravorb', warpist: 'gravorb', voyager: 'gravorb', singlord: 'gravorb', gravlord: 'gravorb', nebularlord: 'gravorb', shadowmatter: 'gravorb', darkwave: 'gravorb', voideater: 'gravorb', abyssemperor: 'gravorb', timebender: 'gravorb', chronolord: 'gravorb', paradox: 'gravorb', eternity: 'gravorb', gravw: 'gravorb', gravbh: 'gravorb', gravst: 'gravorb', gravce: 'gravorb', gravsh: 'gravorb', gravdk: 'gravorb', gravvd: 'gravorb', gravtb: 'gravorb', gravtc: 'gravorb', gravtx: 'gravorb', gravorb: 'gravorb', gravrobe: 'gravorb' });
@@ -4089,6 +4089,7 @@ WPROF.maqin = { n: '마금', aspd: 0.06, dmg: 1.02, reach: 1.35, half: 1.0, stun
 WPROF.mahalberd = { n: '마극', aspd: 0.0, dmg: 1.1, reach: 1.30, half: 0.8, stun: 0.08, desc: '창과 도끼가 합쳐진 마극 · 길고 무겁게' };
 WPROF.icesword = { n: '빙검', aspd: 0.02, dmg: 1.07, reach: 1.16, half: 1.30, stun: 0.03, crit: 0.03, desc: '서리로 벼린 빙검 · 청백빛 참격과 빙정' };
 WPROF.sorimpalm = { n: '불장', aspd: -0.10, dmg: 1.10, reach: 1.28, half: 1.50, stun: 0.08, desc: '황금 염주 장갑 · 손바닥으로 내지르는 넓은 장풍' };
+WPROF.mahwang = { n: '마황보검', aspd: 0.06, dmg: 1.10, reach: 1.14, half: 1.45, stun: 0.04, crit: 0.04, desc: '이천상 칠흑 보검 · 흑뢰의 검격' };
 function wProfFor(s) {
   if (!s) return WPROF.tsword;
   if (s.cls === 'rogue' && (s.job === 'trick' || s.job2 === 'trickster' || s.job3 === 'phantom')) return WPROF[s.wm === 'rapier' ? 'rapier' : 'card'];
@@ -6215,6 +6216,15 @@ function mrWeaponPx(c, wk, hx, hy, ang, col, tier) {
     line(-3, 7, 0.5, '#8a6a4a'); line(-3, 7, -0.5, '#5a4026');
     for (let i = 0; i < 4; i++) { put(5.6 + i * 0.5, -1.2 - i * 0.2, '#c8c0d0'); put(5.6 + i * 0.5, -2.0 - i * 0.2, sh(col, -0.2)); }
     put(7.4, 2.2, col); put(7.8, 2.8, col);
+    return;
+  }
+  if (wk === 'mahwang') {   // 🖤 이천상 칠흑 보검 — 칠흑 검신(#060810) + 심연 남색 테두리·문양(#264cb9) + 은청백 날(#a5c8f8)
+    line(-3.4, -1, 0.3, '#2a2f45'); line(-3.4, -1, -0.3, '#141826'); put(-3.8, 0, '#a5c8f8');
+    put(-0.8, 0, '#264cb9'); put(-0.8, 1.2, '#142a6e'); put(-0.8, -1.2, '#142a6e');
+    line(0, 15, 0.2, '#264cb9', 0.4); line(0, 14.4, 0.95, '#060810', 0.4); line(0.3, 15.2, -0.35, '#a5c8f8', 0.5);
+    for (let d = 2.2; d < 12; d += 1.3) put(d, 0.62, d % 2.6 < 1.3 ? '#1e40af' : '#264cb9');
+    put(15.3, 0, '#eef6ff'); put(14.7, 0.9, '#a5c8f8');
+    if (tier) { for (let i = 0; i < 3; i++) put(5 + i * 2.6, -1.4 + i * 0.4, i % 2 ? '#b9d7fc' : '#1e40af'); }
     return;
   }
   // 검·도 계열 — 코등이·손잡이·날(은테 + 빛 심)
@@ -11188,9 +11198,28 @@ const MURIM_WEAPONS = {
   maskythe:  { n: '혈도', ic: 'maskythe', reach: 56, half: 1.75, aspd: -0.04, dmg: 1.16, ki: '혈도기', gang: '혈도강', hanja: '血', col: '#ff5a6a' },
   mablade:   { n: '마도', ic: 'mablade', reach: 58, half: 1.78, aspd: -0.06, dmg: 1.18, ki: '마도기', gang: '마도강', hanja: '刀', col: '#ff4558' },   // 진흑+검붉음(#14875)   // 😈 천마신교 두 번째 무기 — 마검과 짝을 이루는 대도(#14701)
   mafist:    { n: '마권', ic: 'mafist', reach: 44, half: 1.3, aspd: 0.14, dmg: 1.04, ki: '마권기', gang: '마권강', hanja: '羅', col: '#b08aff' },
+  mahwang:   { n: '마황보검', ic: 'mahwang', reach: 54, half: 1.45, aspd: 0.06, dmg: 1.10, ki: '흑뢰기', gang: '흑뢰강', hanja: '皇', col: '#5b8fe8' },   // 🖤 천마신교 전용 루트 — 이천상 칠흑 보검(흑뢰)
   maqin:     { n: '마금', ic: 'maqin', reach: 140, half: 1.1, aspd: 0.06, dmg: 1.02, ki: '음기', gang: '음강', hanja: '音', col: '#8fa0ff' },
   mahalberd: { n: '마극', ic: 'mahalberd', reach: 62, half: 0.8, aspd: 0.0, dmg: 1.1, ki: '마극기', gang: '마극강', hanja: '戟', col: '#ff9a5a' },
   icesword:  { n: '빙검', ic: 'icesword', reach: 56, half: 1.42, aspd: 0.02, dmg: 1.07, ki: '빙검기', gang: '빙검강', hanja: '氷', col: '#bfeaff' }   // ❄ 음마궁 두 번째 무기 — 얼음
+};
+// ---------- 🖤 마황보검(魔皇寶劍) 전용 무기 — 경지(삼류→탈마)별 등급·스펙 표 ----------
+// 이름(마황보검)·외형(이천상 칠흑 보검)은 전 경지 통일, 경지가 오르면 등급과 스펙만 자동 승급해요.
+const MAHWANG = {
+  n: '마황보검', hanja: '皇',
+  grades: [
+    { n: '일반', c: '#9ba5b9' }, { n: '희귀', c: '#4b91ff' }, { n: '영웅', c: '#9b69ff' },
+    { n: '전설', c: '#f5b941' }, { n: '신화', c: '#ff587d' }, { n: '초월', c: '#5ad7ff' }
+  ],
+  // ATK(%) + 부가: 이류 공속 +4% · 일류 치명 +6% · 절정 치명 +10% · 극마 마압 +12% · 탈마 전 무공 +18%
+  tiers: [
+    { atk: 24,  aff: [] },
+    { atk: 52,  aff: [['aspd', 4]] },
+    { atk: 95,  aff: [['crit', 6]] },
+    { atk: 165, aff: [['crit', 10]] },
+    { atk: 270, aff: [['mrna', 12]] },
+    { atk: 420, aff: [['mrall', 18]] }
+  ]
 };
 // ---------- 11 문파 — 세력 · 내공 심법 · 무기 · 한자 ----------
 const MURIM_SECTS = {
@@ -11210,7 +11239,7 @@ const MURIM_SECTS = {
     perk: '수라의 갈증 — 적을 쓰러뜨리면 체력 3% 회복, 체력 30% 아래면 피해 +20%', killHeal: 0.03, lowHp: 0.2 },
   eumpung: { n: '음풍곡', al: '사파', fac: 'sa', gem: '음풍신공', w: ['divbow'], hanja: '風', col: '#a8c8ff', ic: '🏹',
     perk: '음풍의 바람 — 이동 속도 +10%, 원거리 무공 사거리 +15%', speed: 0.1, range: 0.15 },
-  cheonma: { n: '천마신교', al: '마교', fac: 'cheonma', gem: '천마신공', w: ['masword', 'mablade', 'mafist'], hanja: '魔', col: '#c58aff', ic: '😈',
+  cheonma: { n: '천마신교', al: '마교', fac: 'cheonma', gem: '천마신공', w: ['masword', 'mablade', 'mafist', 'mahwang'], hanja: '魔', col: '#c58aff', ic: '😈',
     perk: '천마의 그늘 — 피해 5% 흡혈, 기를 켜면 내력 소모 −20%', drain: 0.05, kiSave: 0.2 },
   hyulma:  { n: '혈마당', al: '혈교', fac: 'hyeol', gem: '혈마심법', w: ['maskythe'], hanja: '血', col: '#ff4a5a', ic: '🩸',
     perk: '혈해의 갈망 — 체력이 낮을수록 피해가 커져요(최대 +30%), 흡혈 3%', lowHp: 0.3, drain: 0.03 },
@@ -11305,6 +11334,12 @@ const MURIM_SETS = {
     { n: '흑마단혼도', shape: 'ring', hanja: '斷', dmg: 66, cost: 15, cd: 6.8, reach: 94, half: 1.5, d: '흑마의 기운을 두른 대도로 허리 높이를 크게 휘둘러 넋을 끊어요. 사방의 적이 한꺼번에 베여요.' },
     { n: '파천마도', shape: 'wave', hanja: '破', dmg: 108, cost: 25, cd: 12.6, reach: 160, d: '하늘을 가르는 마도기가 앞으로 밀려가요. 길게 쓸어 버리고 지면을 찢어요.' }
   ],
+  // 🖤 마황보검(魔皇寶劍) — 천마신교 전용 루트. 4초식 비기는 문파 비기(천마신룡) 대신 전용 비기로 갈라져요.
+  mahwang: [
+    { n: '지옥검', shape: 'arc', hanja: '獄', dmg: 46, cost: 9, cd: 3.6, reach: 92, half: 1.45, d: '차원을 사선으로 가르는 한 칼. 먹물 단층과 흑뢰 가지가 갈라지고, 동심원 파동 속에 獄 자가 떠올라요.' },
+    { n: '뇌공만마일식', shape: 'pierce', hanja: '雷', dmg: 68, cost: 15, cd: 6.6, reach: 124, half: 0.66, stun: 0.18, kb: 60, d: '세 갈래 흑뢰가 한 점으로 수렴해 꿰뚫고, 대상 위로 천벌 흑뢰가 X자로 대폭발해요.' },
+    { n: '나락검풍진', shape: 'stomp', hanja: '奈', dmg: 106, cost: 24, cd: 12.0, reach: 128, half: 1.3, d: '중심의 칠흑 마황핵을 향해 열여섯 갈래 톱니 흑뢰가 휘몰아치는 대폭풍이에요.' }
+  ],
   mafist: [
     { n: '마혼권', shape: 'arc', hanja: '魂', dmg: 40, cost: 8, cd: 3.3, reach: 54, half: 1.35, d: '넋을 부수는 마기가 서린 주먹이 꽂혀요.' },
     { n: '천마권', shape: 'chain', hanja: '魔', dmg: 60, cost: 14, cd: 6.2, reach: 84, d: '적을 짚고 연달아 주먹을 날려요.' },
@@ -11337,6 +11372,8 @@ const MURIM_FIN = {
   sura:    { n: '수라혈해', shape: 'dash', hanja: '殺', dmg: 340, cost: 46, cd: 33, reach: 190, d: '수라의 혈해가 열려요. 사방을 미친 듯 베고 다니며 피를 마셔요.' },
   eumpung: { n: '음풍노도', shape: 'beam', hanja: '風', dmg: 330, cost: 44, cd: 32, reach: 240, d: '음풍이 노도처럼 몰아쳐요. 폭풍 같은 시기가 온 길을 쓸어요.' },
   cheonma: { n: '천마신룡', shape: 'wave', hanja: '龍', dmg: 350, cost: 46, cd: 33, reach: 200, d: '천마가 용이 되어 솟아올라요. 검은 용의 검기가 전장을 휩쓸어요.' },
+  // 🖤 마황보검 루트 전용 비기(4초식) — MURIM_FIN_ID.mahwang 으로 따로 등록돼요(천마신룡과 분리)
+  mahwang: { n: '천상천하멸가종무', shape: 'rain', hanja: '滅', dmg: 360, cost: 48, cd: 34, reach: 190, d: '상단의 칠흑 뇌운에서 열한 줄기 거대 흑뢰가 수직으로 낙하해, 바닥에 대재앙의 진영이 터지는 반신(半神)의 일격이에요.' },
   hyulma:  { n: '혈해무변', shape: 'ring', hanja: '血', dmg: 340, cost: 45, cd: 33, reach: 180, d: '핏빛 바다가 사방으로 넘쳐요. 휩쓸린 적의 피가 내 것이 돼요.' },
   eummagung:{ n: '구음멸절', shape: 'music', hanja: '絶', dmg: 320, cost: 43, cd: 31, reach: 200, d: '구음이 겹겹이 울려 적의 정신을 부숴요. 모든 적이 얼어붙어요.' }
 };
@@ -11375,10 +11412,11 @@ for (const wk in MURIM_SETS) {
     })));
   });
   MURIM_BY_W[wk] = ids;
-  const f = MURIM_FIN[sect];
+  const _mhFin = (wk === 'mahwang');
+  const f = _mhFin ? MURIM_FIN.mahwang : MURIM_FIN[sect];
   if (f) {
-    const fid = 'mr_fin_' + sect;
-    MURIM_FIN_ID[sect] = murimAddSkill(fid, Object.assign({}, f, { ic: 'murfin', col: MUR_COL.ult, row: 6, realm: 3, wkey: wk, sect, fin: 1 }));
+    const fid = _mhFin ? 'mr_fin_mahwang' : ('mr_fin_' + sect);
+    MURIM_FIN_ID[_mhFin ? 'mahwang' : sect] = murimAddSkill(fid, Object.assign({}, f, { ic: 'murfin', col: MUR_COL.ult, row: 6, realm: 3, wkey: wk, sect, fin: 1 }));
   }
 }
 // ╔════════════════════════════════════════════════════════════════════════╗
@@ -11532,7 +11570,7 @@ const MURIM_JOBS = {
 };
 JOBS.murim = MURIM_JOBS.murim; ALL_JOBS.push('murim'); JOB_ORDER.push('murim');
 
-return { MURIM_REALM, MURIM_TRIAL, MURIM_REALM_FAC, MURIM_TRIAL_FAC, mrRealmDef, mrRealmName, murimTrialAt, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_STEP, MR_DUAL_NEED, MR_DUAL_ASPD, MR_DUAL_DMG, MURIM_FIN, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_FUSION, MURIM_FUS_ID, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_SHOP_BY_FAC, MURIM_SHOP_KEYS, MURIM_PILL_RESON, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
+return { MURIM_REALM, MURIM_TRIAL, MURIM_REALM_FAC, MURIM_TRIAL_FAC, mrRealmDef, mrRealmName, murimTrialAt, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_STEP, MR_DUAL_NEED, MR_DUAL_ASPD, MR_DUAL_DMG, MURIM_FIN, MAHWANG, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_FUSION, MURIM_FUS_ID, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_SHOP_BY_FAC, MURIM_SHOP_KEYS, MURIM_PILL_RESON, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR };
 
 })();
 if (typeof module !== 'undefined') module.exports = D;
@@ -11545,17 +11583,17 @@ const IT = (() => {
 const OUT = '#1b1424';
 const SLOTS = ['staff', 'robe', 'charm'];
 // 1.5.1: 마법사 장비(지팡이·로브)와 전사 장비(도검·대검·갑옷)를 아예 나눠요. 장신구·룬은 함께 써요
-const KINDS = ['longsword','saber','gauntlet','murspear','ironfan','divbow','hidden','chainwhip','twinaxe','masword','maskythe','mablade','mafist','maqin','mahalberd','icesword','sorimpalm', 'murrobe', 'dreampillow', 'dreamrobe', 'runestaff', 'runerobe', 'deagle', 'gamcoat', 'magwand', 'magcoat', 'gravorb', 'gravrobe', 'ofudafan', 'eumbell', 'dollstaff', 'needlerod', 'altarbell', 'honlantern', 'sharobe', 'staff', 'robe', 'sword', 'gsword', 'armor', 'charm', 'rune', 'relic', 'vest', 'bow', 'xbow', 'cloak', 'katana', 'dagger', 'shuriken', 'rapier', 'light', 'holy', 'twinbow', 'railbow', 'hookbow', 'magsword', 'spear', 'twinsaber', 'chronodagger', 'wand_r', 'rod', 'bate', 'soul_lantern', 'srobe', 'wrench', 'arifle', 'flamec', 'alch_flask', 'ecoat', 'fist'];
-const SLOT_OF = { longsword: 'staff', saber: 'staff', gauntlet: 'staff', murspear: 'staff', ironfan: 'staff', divbow: 'staff', hidden: 'staff', chainwhip: 'staff', twinaxe: 'staff', masword: 'staff', maskythe: 'staff', mablade: 'staff', mafist: 'staff', maqin: 'staff', mahalberd: 'staff', icesword: 'staff', sorimpalm: 'staff', murrobe: 'robe', fist: 'staff', dreampillow: 'staff', dreamrobe: 'robe', runestaff: 'staff', runerobe: 'robe', deagle: 'staff', gamcoat: 'robe', magwand: 'staff', magcoat: 'robe', gravorb: 'staff', gravrobe: 'robe', staff: 'staff', sword: 'staff', gsword: 'staff', relic: 'staff', bow: 'staff', xbow: 'staff', katana: 'staff', dagger: 'staff', shuriken: 'staff', rapier: 'staff', twinbow: 'staff', railbow: 'staff', hookbow: 'staff', magsword: 'staff', spear: 'staff', twinsaber: 'staff', chronodagger: 'staff', ofudafan: 'staff', eumbell: 'staff', dollstaff: 'staff', needlerod: 'staff', altarbell: 'staff', honlantern: 'staff', wand_r: 'staff', rod: 'staff', bate: 'staff', soul_lantern: 'staff', wrench: 'staff', arifle: 'staff', flamec: 'staff', alch_flask: 'staff', sharobe: 'robe', robe: 'robe', armor: 'robe', vest: 'robe', cloak: 'robe', light: 'robe', srobe: 'robe', ecoat: 'robe', charm: 'charm', rune: 'rune', holy: 'holy' };
-const CLS_OF = { longsword: 'murim', saber: 'murim', gauntlet: 'murim', murspear: 'murim', ironfan: 'murim', divbow: 'murim', hidden: 'murim', chainwhip: 'murim', twinaxe: 'murim', masword: 'murim', maskythe: 'murim', mablade: 'murim', mafist: 'murim', maqin: 'murim', mahalberd: 'murim', icesword: 'murim', sorimpalm: 'murim', murrobe: 'murim', fist: 'mu', dreampillow: 'dream', dreamrobe: 'dream', runestaff: 'rune', runerobe: 'rune', deagle: 'gam', gamcoat: 'gam', magwand: 'mag', magcoat: 'mag', gravorb: 'grav', gravrobe: 'grav', staff: 'mage', robe: 'mage', sword: 'war', gsword: 'war', armor: 'war', katana: 'war', relic: 'pri', vest: 'pri', bow: 'bow', xbow: 'bow', cloak: 'bow', dagger: 'rogue', shuriken: 'rogue', rapier: 'rogue', light: 'rogue', holy: 'pri', twinbow: 'bow', railbow: 'bow', hookbow: 'bow', magsword: 'war', spear: 'war', twinsaber: 'rogue', chronodagger: 'rogue', wand_r: 'sum', rod: 'sum', bate: 'sum', soul_lantern: 'sum', srobe: 'sum', wrench: 'eng', arifle: 'eng', flamec: 'eng', alch_flask: 'eng', ecoat: 'eng', ofudafan: 'sha', eumbell: 'sha', dollstaff: 'sha', needlerod: 'sha', altarbell: 'sha', honlantern: 'sha', sharobe: 'sha' };
-const FIXED = { relic: 1, vest: 1, fist: 1 };   // 사제 성물·사제복 · 무투가 「신체」: 빼거나 팔거나 거래할 수 없어요
+const KINDS = ['longsword','saber','gauntlet','murspear','ironfan','divbow','hidden','chainwhip','twinaxe','masword','maskythe','mablade','mahwang','mafist','maqin','mahalberd','icesword','sorimpalm', 'murrobe', 'dreampillow', 'dreamrobe', 'runestaff', 'runerobe', 'deagle', 'gamcoat', 'magwand', 'magcoat', 'gravorb', 'gravrobe', 'ofudafan', 'eumbell', 'dollstaff', 'needlerod', 'altarbell', 'honlantern', 'sharobe', 'staff', 'robe', 'sword', 'gsword', 'armor', 'charm', 'rune', 'relic', 'vest', 'bow', 'xbow', 'cloak', 'katana', 'dagger', 'shuriken', 'rapier', 'light', 'holy', 'twinbow', 'railbow', 'hookbow', 'magsword', 'spear', 'twinsaber', 'chronodagger', 'wand_r', 'rod', 'bate', 'soul_lantern', 'srobe', 'wrench', 'arifle', 'flamec', 'alch_flask', 'ecoat', 'fist'];
+const SLOT_OF = { longsword: 'staff', saber: 'staff', gauntlet: 'staff', murspear: 'staff', ironfan: 'staff', divbow: 'staff', hidden: 'staff', chainwhip: 'staff', twinaxe: 'staff', masword: 'staff', maskythe: 'staff', mablade: 'staff', mahwang: 'staff', mafist: 'staff', maqin: 'staff', mahalberd: 'staff', icesword: 'staff', sorimpalm: 'staff', murrobe: 'robe', fist: 'staff', dreampillow: 'staff', dreamrobe: 'robe', runestaff: 'staff', runerobe: 'robe', deagle: 'staff', gamcoat: 'robe', magwand: 'staff', magcoat: 'robe', gravorb: 'staff', gravrobe: 'robe', staff: 'staff', sword: 'staff', gsword: 'staff', relic: 'staff', bow: 'staff', xbow: 'staff', katana: 'staff', dagger: 'staff', shuriken: 'staff', rapier: 'staff', twinbow: 'staff', railbow: 'staff', hookbow: 'staff', magsword: 'staff', spear: 'staff', twinsaber: 'staff', chronodagger: 'staff', ofudafan: 'staff', eumbell: 'staff', dollstaff: 'staff', needlerod: 'staff', altarbell: 'staff', honlantern: 'staff', wand_r: 'staff', rod: 'staff', bate: 'staff', soul_lantern: 'staff', wrench: 'staff', arifle: 'staff', flamec: 'staff', alch_flask: 'staff', sharobe: 'robe', robe: 'robe', armor: 'robe', vest: 'robe', cloak: 'robe', light: 'robe', srobe: 'robe', ecoat: 'robe', charm: 'charm', rune: 'rune', holy: 'holy' };
+const CLS_OF = { longsword: 'murim', saber: 'murim', gauntlet: 'murim', murspear: 'murim', ironfan: 'murim', divbow: 'murim', hidden: 'murim', chainwhip: 'murim', twinaxe: 'murim', masword: 'murim', maskythe: 'murim', mablade: 'murim', mahwang: 'murim', mafist: 'murim', maqin: 'murim', mahalberd: 'murim', icesword: 'murim', sorimpalm: 'murim', murrobe: 'murim', fist: 'mu', dreampillow: 'dream', dreamrobe: 'dream', runestaff: 'rune', runerobe: 'rune', deagle: 'gam', gamcoat: 'gam', magwand: 'mag', magcoat: 'mag', gravorb: 'grav', gravrobe: 'grav', staff: 'mage', robe: 'mage', sword: 'war', gsword: 'war', armor: 'war', katana: 'war', relic: 'pri', vest: 'pri', bow: 'bow', xbow: 'bow', cloak: 'bow', dagger: 'rogue', shuriken: 'rogue', rapier: 'rogue', light: 'rogue', holy: 'pri', twinbow: 'bow', railbow: 'bow', hookbow: 'bow', magsword: 'war', spear: 'war', twinsaber: 'rogue', chronodagger: 'rogue', wand_r: 'sum', rod: 'sum', bate: 'sum', soul_lantern: 'sum', srobe: 'sum', wrench: 'eng', arifle: 'eng', flamec: 'eng', alch_flask: 'eng', ecoat: 'eng', ofudafan: 'sha', eumbell: 'sha', dollstaff: 'sha', needlerod: 'sha', altarbell: 'sha', honlantern: 'sha', sharobe: 'sha' };
+const FIXED = { relic: 1, vest: 1, fist: 1, mahwang: 1 };   // 사제 성물·사제복 · 무투가 「신체」: 빼거나 팔거나 거래할 수 없어요
 const slotOf = it => SLOT_OF[it.s] || it.s, clsOf = it => { const c = CLS_OF[it.s] || null; if (CLS === 'mu' && (it.s === 'armor' || it.s === 'fist')) return 'mu'; return c; };
 const EQ_SLOTS = ['staff', 'robe', 'charm', 'rune'];   // 룬 칸은 종족 전용(상자·상점에서 무작위로는 안 나와요)
 // ⚔️ 쌍수(무림인 천마 우검 좌도·소림 쌍수 금강)가 펼쳐지면 오른손(staff)·왼손(weapon2) 무기 칸이 나란히 나와요(#15318)
 const dualSlotOnIT = () => { try { const sv = (typeof GM !== 'undefined' && GM && GM.G) ? GM.G.save : null; const cl = (sv && sv.cls) || CLS; return !!(cl === 'murim' && typeof window !== 'undefined' && window.__mrm && window.__mrm.mrDualSlotOn && window.__mrm.mrDualSlotOn()); } catch (e) { return false; } };
 const eqSlots = () => { const base = ['staff', 'robe', CLS === 'pri' ? 'holy' : 'charm', 'rune']; if (dualSlotOnIT()) base.splice(1, 0, 'weapon2'); return base; };   // 사제는 장신구 칸 대신 성유물 칸 · 쌍수 무림인은 왼손 무기 칸
-const SLOT_N = { longsword: '무기', saber: '무기', gauntlet: '무기', murspear: '무기', ironfan: '무기', divbow: '무기', hidden: '무기', chainwhip: '무기', twinaxe: '무기', masword: '무기', maskythe: '무기', mablade: '무기', mafist: '무기', maqin: '무기', mahalberd: '무기', icesword: '무기', sorimpalm: '무기', murrobe: '무복', fist: '신체', dreampillow: '구름 베개', dreamrobe: '꿈잠옷', runestaff: '룬서', runerobe: '룬 로브', deagle: '권총', gamcoat: '도박사 코트', magwand: '마술 지팡이', magcoat: '연미복', gravorb: '중력 오브', gravrobe: '은하수 로브', staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거', wand_r: '지휘봉', rod: '삼원소 로드', bate: '백호 팽 토템', soul_lantern: '심령 랜턴', srobe: '소환사 로브', wrench: '황동 기어 스패너', arifle: '아크 라이프', flamec: '중화기 화염포', alch_flask: '황금 연금 플라스크', ecoat: '공학 코트', ofudafan: '부적 부채', eumbell: '음양 금방울', dollstaff: '짚인형 지팡이', needlerod: '저주 바늘 로드', altarbell: '제단 방울', honlantern: '혼불 랜턴', sharobe: '무복' };
-const SLOT_IC = { longsword: '🗡️', saber: '🗡️', gauntlet: '🗡️', murspear: '🗡️', ironfan: '🗡️', divbow: '🗡️', hidden: '🗡️', chainwhip: '🗡️', twinaxe: '🗡️', masword: '🗡️', maskythe: '🗡️', mablade: '🗡️', mafist: '🗡️', maqin: '🗡️', mahalberd: '🗡️', icesword: '❄️', sorimpalm: '🤲', murrobe: '🥋', fist: '🥊', dreampillow: '💤', dreamrobe: '🌙', runestaff: '🔮', runerobe: '🧥', deagle: '🔫', gamcoat: '🥼', magwand: '🪄', magcoat: '🎩', gravorb: '🌌', gravrobe: '🪐', staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳', wand_r: '🪄', rod: '🌊', bate: '🐯', soul_lantern: '🏮', srobe: '🥻', wrench: '🔧', arifle: '🔫', flamec: '🔥', alch_flask: '🧪', ecoat: '🥼', ofudafan: '🔮', eumbell: '🔔', dollstaff: '🪡', needlerod: '🪡', altarbell: '⛩️', honlantern: '🏮', sharobe: '👘' };
+const SLOT_N = { longsword: '무기', saber: '무기', gauntlet: '무기', murspear: '무기', ironfan: '무기', divbow: '무기', hidden: '무기', chainwhip: '무기', twinaxe: '무기', masword: '무기', maskythe: '무기', mablade: '무기', mahwang: '전용 무기', mafist: '무기', maqin: '무기', mahalberd: '무기', icesword: '무기', sorimpalm: '무기', murrobe: '무복', fist: '신체', dreampillow: '구름 베개', dreamrobe: '꿈잠옷', runestaff: '룬서', runerobe: '룬 로브', deagle: '권총', gamcoat: '도박사 코트', magwand: '마술 지팡이', magcoat: '연미복', gravorb: '중력 오브', gravrobe: '은하수 로브', staff: '지팡이', robe: '로브', sword: '도검', gsword: '대검', armor: '갑옷', relic: '성물', vest: '사제복', charm: '장신구', rune: '종족 룬', bow: '활', xbow: '석궁', cloak: '망토', katana: '카타나', dagger: '쌍단검', shuriken: '표창', rapier: '레이피어', light: '경갑', holy: '성유물', twinbow: '쌍손쇠뇌', railbow: '레일활', hookbow: '갈고리 활', magsword: '마검', spear: '장창', twinsaber: '쌍곡도', chronodagger: '크로노 대거', wand_r: '지휘봉', rod: '삼원소 로드', bate: '백호 팽 토템', soul_lantern: '심령 랜턴', srobe: '소환사 로브', wrench: '황동 기어 스패너', arifle: '아크 라이프', flamec: '중화기 화염포', alch_flask: '황금 연금 플라스크', ecoat: '공학 코트', ofudafan: '부적 부채', eumbell: '음양 금방울', dollstaff: '짚인형 지팡이', needlerod: '저주 바늘 로드', altarbell: '제단 방울', honlantern: '혼불 랜턴', sharobe: '무복' };
+const SLOT_IC = { longsword: '🗡️', saber: '🗡️', gauntlet: '🗡️', murspear: '🗡️', ironfan: '🗡️', divbow: '🗡️', hidden: '🗡️', chainwhip: '🗡️', twinaxe: '🗡️', masword: '🗡️', maskythe: '🗡️', mablade: '🗡️', mahwang: '🗡️', mafist: '🗡️', maqin: '🗡️', mahalberd: '🗡️', icesword: '❄️', sorimpalm: '🤲', murrobe: '🥋', fist: '🥊', dreampillow: '💤', dreamrobe: '🌙', runestaff: '🔮', runerobe: '🧥', deagle: '🔫', gamcoat: '🥼', magwand: '🪄', magcoat: '🎩', gravorb: '🌌', gravrobe: '🪐', staff: '🪄', robe: '👘', sword: '🗡️', gsword: '🪓', armor: '🛡️', relic: '✨', vest: '🥼', charm: '💍', rune: '🔮', bow: '🏹', xbow: '⚙️', cloak: '🧣', katana: '⚔️', dagger: '🔪', shuriken: '✴️', rapier: '🤺', light: '🥋', holy: '🏺', twinbow: '🏹', railbow: '⚡', hookbow: '🪝', magsword: '📜', spear: '🔱', twinsaber: '💃', chronodagger: '⏳', wand_r: '🪄', rod: '🌊', bate: '🐯', soul_lantern: '🏮', srobe: '🥻', wrench: '🔧', arifle: '🔫', flamec: '🔥', alch_flask: '🧪', ecoat: '🥼', ofudafan: '🔮', eumbell: '🔔', dollstaff: '🪡', needlerod: '🪡', altarbell: '⛩️', honlantern: '🏮', sharobe: '👘' };
 // 등급: 이름·색·능력치 배수·덧붙는 능력 수·값 배수
 const RAR = [
   { n: '일반', c: '#d6cfe0', mul: 1, aff: 0, pr: 1 },
@@ -11578,6 +11616,7 @@ const BASES = {
   masword: [[1, '녹슨 마검'], [4, '마염검'], [8, '혈마검'], [12, '천마검'], [17, '마룡검'], [23, '고대의 천마검']],
   maskythe: [[1, '녹슨 혈도'], [4, '혈조도'], [8, '혈마도'], [12, '광혈도'], [17, '혈해도'], [23, '고대의 혈해도']],
   mablade: [[1, '녹슨 마도'], [4, '흑철마도'], [8, '자흑마도'], [12, '천마도'], [17, '마혼도'], [23, '천마멸혼도']],
+  mahwang: [[1, '마황보검']],
   mafist: [[1, '가죽 마권'], [4, '철 마권'], [8, '마혼권'], [12, '천마권'], [17, '마신권'], [23, '고대의 천마권']],
   maqin: [[1, '나무 금'], [4, '오동금'], [8, '구음금'], [12, '마음금'], [17, '뇌음금'], [23, '고대의 구음금']],
   mahalberd: [[1, '철극'], [4, '수라극'], [8, '마극'], [12, '파천극'], [17, '혈극'], [23, '고대의 수라극']],
@@ -11636,9 +11675,9 @@ const BASES = {
   sharobe: [[1, '수습 무복'], [4, '부적 도복'], [8, '저주 망토'], [12, '무녀의 소복'], [17, '별빛 신령복'], [23, '고대의 천지 무복']]
 };
 const MAIN = { fist: 'atk', dreampillow: 'dmg', dreamrobe: 'hp', runestaff: 'dmg', runerobe: 'hp', gravorb: 'dmg', gravrobe: 'hp', deagle: 'atk', gamcoat: 'hp', magwand: 'dmg', magcoat: 'hp', staff: 'dmg', robe: 'hp', charm: 'mp', sword: 'atk', gsword: 'atk', armor: 'hp', relic: 'pdmg', vest: 'hp', bow: 'atk', xbow: 'atk', cloak: 'hp', katana: 'atk', dagger: 'atk', shuriken: 'atk', rapier: 'atk', light: 'hp', holy: 'pdmg', twinbow: 'atk', railbow: 'atk', hookbow: 'atk', magsword: 'atk', spear: 'atk', twinsaber: 'atk', chronodagger: 'atk', wand_r: 'dmg', rod: 'dmg', bate: 'dmg', soul_lantern: 'dmg', srobe: 'hp', wrench: 'atk', arifle: 'atk', flamec: 'atk', alch_flask: 'atk', ecoat: 'hp', ofudafan: 'dmg', eumbell: 'dmg', dollstaff: 'dmg', needlerod: 'dmg', altarbell: 'dmg', honlantern: 'dmg', sharobe: 'hp' };
-Object.assign(MAIN, { longsword: 'atk', saber: 'atk', gauntlet: 'atk', murspear: 'atk', ironfan: 'atk', divbow: 'atk', hidden: 'atk', chainwhip: 'atk', twinaxe: 'atk', masword: 'atk', maskythe: 'atk', mablade: 'atk', mafist: 'atk', maqin: 'atk', mahalberd: 'atk', icesword: 'atk', sorimpalm: 'atk', murrobe: 'hp' });
+Object.assign(MAIN, { longsword: 'atk', mahwang: 'atk', saber: 'atk', gauntlet: 'atk', murspear: 'atk', ironfan: 'atk', divbow: 'atk', hidden: 'atk', chainwhip: 'atk', twinaxe: 'atk', masword: 'atk', maskythe: 'atk', mablade: 'atk', mafist: 'atk', maqin: 'atk', mahalberd: 'atk', icesword: 'atk', sorimpalm: 'atk', murrobe: 'hp' });
 const MAIN_MUL = { fist: 1.36, dreampillow: 1.10, dreamrobe: 1.05, runestaff: 1.12, runerobe: 1.05, gravorb: 1.12, gravrobe: 1.05, deagle: 1.18, magwand: 1.11, magcoat: 1.05, gsword: 1.2, armor: 1.2, xbow: 1.25, cloak: 1.1, katana: 1.16, dagger: 1.08, shuriken: 1.04, rapier: 1.07, light: 1.05, twinbow: 1.02, railbow: 1.3, hookbow: 1.06, magsword: 1.14, spear: 1.18, twinsaber: 1.05, chronodagger: 1.06, arifle: 1.18, flamec: 1.22, alch_flask: 1.06, ofudafan: 1.02, eumbell: 1.14, dollstaff: 1.1, needlerod: 1.08, altarbell: 1.04, honlantern: 1.12 };   // 대검·석궁은 공격력이, 갑옷·망토는 체력이 더 높아요
-Object.assign(MAIN_MUL, { longsword: 1.14, saber: 1.20, gauntlet: 1.06, murspear: 1.18, ironfan: 1.08, divbow: 1.12, hidden: 1.04, chainwhip: 1.12, twinaxe: 1.20, masword: 1.16, maskythe: 1.22, mablade: 1.24, mafist: 1.08, maqin: 1.08, mahalberd: 1.20, icesword: 1.16, sorimpalm: 1.10, murrobe: 1.10 });
+Object.assign(MAIN_MUL, { longsword: 1.14, mahwang: 1.0, saber: 1.20, gauntlet: 1.06, murspear: 1.18, ironfan: 1.08, divbow: 1.12, hidden: 1.04, chainwhip: 1.12, twinaxe: 1.20, masword: 1.16, maskythe: 1.22, mablade: 1.24, mafist: 1.08, maqin: 1.08, mahalberd: 1.20, icesword: 1.16, sorimpalm: 1.10, murrobe: 1.10 });
 let CLS = 'mage', WKIND = 'sword';
 // 지금 캐릭터의 직업: 상자·상점에서 그 직업 장비가 나와요(검사는 도검, 대검사는 대검이 더 자주)
 function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls === 'bow' || cls === 'rogue' || cls === 'sum' || cls === 'eng' || cls === 'sha' || cls === 'gam' || cls === 'rune' || cls === 'dream' || cls === 'mag' || cls === 'grav' || cls === 'mu' || cls === 'murim'; CLS = CLS2 ? cls : 'mage';
@@ -11710,6 +11749,8 @@ const ST = {
   drain: { n: '어둠 흡혈', f: '%', v: () => 2 },
   crit: { n: '치명타 확률', f: '%', v: L => 1 + L * 0.12, cap: 8 },
   critd: { n: '치명타 피해', f: '%', v: L => 4 + L * 0.6, cap: 30 },
+  mrna: { n: '마압', f: '%', v: () => 0 },
+  mrall: { n: '전 무공', f: '%', v: () => 0 },
   spirit: { n: '정령 피해', f: '%', v: L => 5 + L * 0.9 },
   beast: { n: '야수 피해', f: '%', v: L => 5 + L * 0.9 },
   soul: { n: '영혼 피해', f: '%', v: L => 5 + L * 0.9 },
@@ -11859,9 +11900,15 @@ function makeRune(L, r, race, rnd) {
   return it;
 }
 const VEST_N = ['수습 사제복', '사제복', '대사제복', '대신관복'];
+// 🖤 마황보검 — 전용 무기 1자루. 경지(삼류→탈마)가 등급·스펙을 정해요(이름·외형은 전 경지 통일)
+const mhwRealmOf = it => { try { const sv = (typeof GM !== 'undefined' && GM && GM.G) ? GM.G.save : null; if (sv && sv.cls === 'murim' && sv.murim) return Math.max(0, Math.min(5, sv.murim.realm | 0)); return 0; } catch (e) { return 0; } };
+const mhwGradeOf = r => { const Gs = (D.MAHWANG && D.MAHWANG.grades) || []; return Gs[Math.max(0, Math.min(5, r | 0))] || (Gs[0] || RAR[0]); };
+function mahwangStats(r) { const T = ((D.MAHWANG && D.MAHWANG.tiers) || [])[Math.max(0, Math.min(5, r | 0))] || { atk: 24, aff: [] }; const o = { atk: T.atk }; for (const [k, v] of T.aff) o[k] = (o[k] || 0) + v; return o; }
+const rarOf = it => (it && it.s === 'mahwang') ? mhwGradeOf(mhwRealmOf(it)) : (RAR[(it && it.r) | 0] || RAR[0]);
+const rarName = it => rarOf(it).n;
 const baseName = it => it.s === 'holy' ? ((((D.GODS[it.g] || {}).relic) || [])[it.r >= 3 ? 2 : it.r >= 2 ? 1 : 0] || '성유물') : it.s === 'relic' ? (it.t ? ((D.GODS[it.g] || {}).relic || [])[it.t - 1] || '성물' : '나무 성표') : it.s === 'vest' ? VEST_N[it.t || 0] : (BASES[it.s] || BASES.staff)[it.b][1];
-const name = it => (it.e ? `+${it.e} ` : '') + (it.s === 'rune' ? (D.RUNES[it.race] || D.RUNES.luna).n : it.u ? UNIQ[it.u].n : baseName(it));
-const color = it => (RAR[it.r] || RAR[0]).c;
+const name = it => it.s === 'mahwang' ? '마황보검' : ((it.e ? `+${it.e} ` : '') + (it.s === 'rune' ? (D.RUNES[it.race] || D.RUNES.luna).n : it.u ? UNIQ[it.u].n : baseName(it)));
+const color = it => it.s === 'mahwang' ? mhwGradeOf(mhwRealmOf(it)).c : (RAR[it.r] || RAR[0]).c;
 // 신성 강화(축복): mul은 게임이 정해요(사제 자기 신 1, 다른 직업 0.5, 악신 투기장 0.8)
 function blessFx(it, mul) { const o = {}; if (!it || !it.bl || !D.GODS[it.bl.g]) return o; const B = D.GODS[it.bl.g].bless, k = it.bl.lv / D.BLESS_MAX * mul; for (const x in B) o[x] = x === 'poisonOn' || x === 'deathSave' ? 1 : Math.round(B[x] * k * 10) / 10; return o; }
 function blessText(g, lv, mul) { const G2 = D.GODS[g], B = blessFx({ bl: { g, lv } }, mul); return G2.blessD.replace(/\{(\w+)\}/g, (_, k) => B[k] != null ? B[k] : ''); }
@@ -11870,6 +11917,7 @@ const sellPrice = it => Math.max(1, Math.floor(price(it) / 5));
 // 이 장비가 주는 모든 능력치(합치기 좋게)
 function stats(it) {
   const o = {}; if (!it) return o;
+  if (it.s === 'mahwang') return mahwangStats(mhwRealmOf(it));   // 🖤 마황보검 — 현재 경지 등급의 스펙
   const mk = mainKey(it); o[mk] = (o[mk] || 0) + mainVal(it);
   for (const [k, v] of it.a) o[k] = (o[k] || 0) + v;
   if (it.u) Object.assign(o, UNIQ[it.u].fx);
@@ -11879,11 +11927,20 @@ function stats(it) {
 }
 function sum(list) { const o = {}; for (const it of list) { if (!it) continue; const s = stats(it); for (const k in s) o[k] = (o[k] || 0) + s[k]; } return o; }
 const fmt = (k, v) => { const s = ST[k]; if (!s) return ''; return s.f === '+' ? `${s.n} +${v}` : s.f === '-%' ? `${s.n} −${v}%` : `${s.n} +${v}%`; };
-function lines(it) { const L = [fmt(mainKey(it), mainVal(it))]; for (const [k, v] of it.a) L.push(fmt(k, v)); if (it.s === 'rune' && it.r >= 3) L.push('✨ 각성: ' + (D.RUNES[it.race] || {}).awkD); if (it.s === 'rune' && typeof GM !== 'undefined' && GM.G && GM.G.save && GM.G.save.cls === 'gam' && D.GAM_RUNE_NOTE && D.GAM_RUNE_NOTE[it.race]) L.push('🎲 ' + D.GAM_RUNE_NOTE[it.race]); if (it.s === 'holy') { const G2 = D.GODS[it.g] || {}, gx = HOLY_GOD[it.g]; L.push(`${G2.ic || '⛩️'} ${G2.n || ''}의 성유물 · 사제 전용`); if (gx) L.push('★ ' + gx.d); } const e = it.enc && ENC[it.enc.el]; if (e) L.push(`${e.ic} ${e.n} 인챈트 Lv${it.enc.lv} · 무기 공격에 ${e.n} 추가 피해 +${Math.round(e.dmg * it.enc.lv * 100)}% (${e.d})`); return L; }
+function lines(it) {
+  if (it && it.s === 'mahwang') {   // 🖤 마황보검 툴팁 — 등급·스펙·자동 승급 안내
+    const r = mhwRealmOf(it), T = ((D.MAHWANG && D.MAHWANG.tiers) || [])[r] || { atk: 24, aff: [] }, G2 = mhwGradeOf(r);
+    const out = [fmt('atk', T.atk)];
+    for (const [k, v] of T.aff) out.push(fmt(k, v));
+    out.push(`[${G2.n}] 등급 · 경지 ${(D.mrRealmName ? D.mrRealmName(r, 'cheonma') : '')} · 전용 무기 고정 장착`);
+    out.push('경지가 오르면 등급과 스펙이 자동으로 승급해요 — 해제·판매 불가');
+    return out;
+  }
+  const L = [fmt(mainKey(it), mainVal(it))]; for (const [k, v] of it.a) L.push(fmt(k, v)); if (it.s === 'rune' && it.r >= 3) L.push('✨ 각성: ' + (D.RUNES[it.race] || {}).awkD); if (it.s === 'rune' && typeof GM !== 'undefined' && GM.G && GM.G.save && GM.G.save.cls === 'gam' && D.GAM_RUNE_NOTE && D.GAM_RUNE_NOTE[it.race]) L.push('🎲 ' + D.GAM_RUNE_NOTE[it.race]); if (it.s === 'holy') { const G2 = D.GODS[it.g] || {}, gx = HOLY_GOD[it.g]; L.push(`${G2.ic || '⛩️'} ${G2.n || ''}의 성유물 · 사제 전용`); if (gx) L.push('★ ' + gx.d); } const e = it.enc && ENC[it.enc.el]; if (e) L.push(`${e.ic} ${e.n} 인챈트 Lv${it.enc.lv} · 무기 공격에 ${e.n} 추가 피해 +${Math.round(e.dmg * it.enc.lv * 100)}% (${e.d})`); return L; }
 // ---------- 장비 강화(대장장이 무쇠) ----------
 // +1마다 주 능력치 +10%. 실패해도 장비는 그대로, 실패할 때마다 다음 확률 +5%
 const ENH_MAX = 10, ENH_RATE = [1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3], ENH_R = [1, 1.3, 1.6, 2, 2.5];
-const mainVal = (it, e) => { e = e == null ? (it.e || 0) : e; return Math.max(it.m + e, Math.round(it.m * (1 + 0.1 * e))); };
+const mainVal = (it, e) => { if (it.s === 'mahwang') { const T = ((D.MAHWANG && D.MAHWANG.tiers) || [])[mhwRealmOf(it)] || { atk: 24 }; return T.atk; } e = e == null ? (it.e || 0) : e; return Math.max(it.m + e, Math.round(it.m * (1 + 0.1 * e))); };
 const enhRate = it => Math.min(1, ENH_RATE[it.e || 0] + 0.05 * (it.pf || 0));
 const enhCost = it => Math.round((20 + it.L * 6) * ENH_R[it.r] * Math.pow((it.e || 0) + 1, 1.5));
 // 비교·자동 장착에 쓰는 점수
@@ -12049,6 +12106,17 @@ function murimWeaponIcon(w, t, u) {
     p.set(15, 1, '#ffffff'); p.set(1, 9, '#9fd8ff');
   }
   else if (w === 'mahalberd') { for (let i = 0; i < 10; i++) p.set(3 + i, 13 - i, H); for (let i = 0; i < 4; i++) { p.set(11 + i, 5 - i, B); p.set(12 + i, 5 - i, D); } for (let a = -0.9; a <= 0.5; a += 0.16) p.set(11 + Math.cos(a) * 3.4, 5 + Math.sin(a) * 3.4, A); p.set(14, 1, '#ffffff'); }
+  else if (w === 'mahwang') {   // 🖤 이천상 칠흑 보검 — 칠흑 검신(#060810) + 심연 남색 테두리·문양(#264cb9) + 은청백 날(#a5c8f8)
+    for (let i = 0; i < 10; i++) {
+      p.set(4 + i, 11 - i, i % 4 === 0 ? '#264cb9' : '#060810');      // 칠흑 검신 + 남색 문양
+      p.set(5 + i, 11 - i, i % 2 ? '#0b1024' : '#264cb9');            // 등쪽 심연 남색 테두리
+      p.set(3 + i, 12 - i, i % 3 === 0 ? '#1e40af' : '#060810');      // 배쪽 어두운 날
+    }
+    for (let i = 1; i < 10; i++) p.set(4 + i, 12 - i, i % 2 ? '#a5c8f8' : '#b9d7fc');   // 은청백 날
+    p.rect(2, 11, 6, 2, '#1a2a5e'); p.rect(2, 11, 6, 1, '#264cb9');   // 남색 코등이
+    p.line(2, 15, 4, 13, '#141826'); p.line(3, 15, 5, 13, '#0b1024'); // 자루
+    p.set(13, 2, '#e8f2ff'); p.set(14, 1, '#a5c8f8'); p.set(13, 3, '#264cb9');   // 보검 끝·흑뢰 잔광
+  }
   else { for (let i = 0; i < 9; i++) { p.set(4 + i, 11 - i, B); p.set(5 + i, 11 - i, D); } p.rect(2, 11, 5, 2, A); }
   p.outline(OUT); return p;
 }
@@ -12751,7 +12819,7 @@ function stall() {
   p.disc(17, 2.5, 2.2, '#f2c14e'); p.set(16, 1, '#fff6d0'); p.set(17, 3, '#c28a2e');
   p.outline(OUT); return (icCache[key] = p.canvas());
 }
-return { murimWeaponIcon, murimRobeIcon, FIXED, ENC, ENC_ORDER, ENC_KIND, blessFx, blessText, statue, statue2, statue3, ELEM_KEYS, KINDS, SLOT_OF, CLS_OF, slotOf, clsOf, slotName, slotsFor, tdummy, setCls, dummy, EQ_SLOTS, eqSlots, mainKey, makeRune, makeHoly, HOLY_GOD, board, ENH_MAX, mainVal, enhRate, enhCost, anvil, torii, SLOTS, SLOT_N, SLOT_IC, RAR, BASES, MAIN, ST, AFF, AFF_PRI, ELEM, UNIQ, POT, pot2, potPrice, POT_MAX, BAG_MAX, make, rollRar, name, color, price, sellPrice, stats, sum, fmt, lines, score, diff, icon, slotIcon, potIcon, chest, coin, stall };
+return { murimWeaponIcon, murimRobeIcon, rarOf, rarName, mahwangStats, mhwRealmOf, mhwGradeOf, FIXED, ENC, ENC_ORDER, ENC_KIND, blessFx, blessText, statue, statue2, statue3, ELEM_KEYS, KINDS, SLOT_OF, CLS_OF, slotOf, clsOf, slotName, slotsFor, tdummy, setCls, dummy, EQ_SLOTS, eqSlots, mainKey, makeRune, makeHoly, HOLY_GOD, board, ENH_MAX, mainVal, enhRate, enhCost, anvil, torii, SLOTS, SLOT_N, SLOT_IC, RAR, BASES, MAIN, ST, AFF, AFF_PRI, ELEM, UNIQ, POT, pot2, potPrice, POT_MAX, BAG_MAX, make, rollRar, name, color, price, sellPrice, stats, sum, fmt, lines, score, diff, icon, slotIcon, potIcon, chest, coin, stall };
 })();
 
 </script>
@@ -14268,6 +14336,24 @@ function fixSave(s) {
       s.migJob = { job: s.job, back };
     }
   }
+  if (s && s.cls === 'murim') {   // 🖤 마황보검 — 전용 무기 고정 장착·경지별 등급 자동 승급을 저장에도 맞춰요
+    try {
+      s.eq = s.eq || {};
+      const mm = s.murim || {}, MW = D.MAHWANG, r = Math.max(0, Math.min(5, mm.realm | 0)), T = MW.tiers[r], RI = [0, 2, 3, 4, 4, 4][r];
+      if (mm.sect === 'cheonma' && mm.w === 'mahwang') {
+        let it = s.eq.staff;
+        if (!it || it.s !== 'mahwang') {
+          s.nid = Math.max(3, s.nid | 0);
+          it = { id: (it && it.id) || s.nid++, s: 'mahwang', b: 0, r: RI, L: 1, m: T.atk, a: T.aff.map(x => x.slice()), mhw: 1, lock: 1 };
+          s.eq.staff = it;
+        } else { it.m = T.atk; it.a = T.aff.map(x => x.slice()); it.r = RI; it.b = 0; it.L = 1; it.mhw = 1; it.lock = 1; delete it.e; }
+        if (mm.dual) mm.dual = 0;   // 🖤 마황보검 루트에서는 우검 좌도를 쓸 수 없어요
+      } else if (s.eq.staff && s.eq.staff.s === 'mahwang') {   // 다른 루트·직업으로 바뀐 저장 — 전용 무기는 정리
+        const w0 = (mm.w && mm.w !== 'mahwang' && D.MURIM_WEAPONS[mm.w]) ? mm.w : 'longsword';
+        s.eq.staff = { id: s.eq.staff.id || 1, s: w0, b: 0, r: 0, L: 1, m: 5, a: [] };
+      }
+    } catch (e) {}
+  }
   return fixItemIds(s);
 }
 
@@ -14667,7 +14753,7 @@ function eff(id, lvOverride) {
   if (s.war && rageFx() === 'mag') j2d += 0.22;      // 마검사의 투지 '마검 공명': 기술 피해 +22%
   if (G.p && G.p.hasteT > 0) j2d += 0.0;             // 타임 액셀은 재사용·공속 쪽에 붙어요
   let dm2 = dm * (1 + j2d);
-  if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? 1.3 : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1);   // 🥋 외공·숙련·기·강·무형
+  if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? 1.3 : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1) * (1 + (E.mrall || 0) / 100);   // 🥋 외공·숙련·기·강·무형 + 🖤 마황보검 전 무공 +%
   if (G.p && G.p.symT > 0) dm2 *= 1 + (G.p.symP || 0);   // 영광의 대교향곡·야수신 강림: 전 피해 증가
   if (G.p && G.p.oniT > 0) dm2 *= 1 + (G.p.oniP || 0.3);   // 오니 빙의: 피해 증가
   if (id === 'slash' || id === 'stab') { const wp2 = wProf(); dm2 *= wp2.dmg; }
@@ -20263,7 +20349,7 @@ const MR_DUAL_PAIR = {
     right: { w: 'masword', n: '마검', col: '#c58aff' }, left: { w: 'mablade', n: '마도', col: '#ff5a6a' },
     rightHand: '예리한 보랏빛 베기', leftHand: '묵직한 검붉은 대호 베기',
     sectMsg: '⚔️ 우검 좌도는 <b>천마신교</b> 무림인만 펼 수 있어요',
-    weaponMsg: '⚔️ 마검·마도 중 하나를 손에 쥐어야 펼 수 있어요(마권은 쌍병이 안 돼요)',
+    weaponMsg: '⚔️ 우검 좌도는 마검·마도 전용이에요 — 마황보검·마권으로는 쌍병을 펼칠 수 없어요',
     onMsg: '오른손 마검 · 왼손 마도를 번갈아 베어요', offMsg: '다시 한 손으로 베어요' },
   fist: { sect: 'sorim', label: '쌍수 금강(雙手 金剛)', short: '쌍수 금강', ic: '🪷', hanja: '剛',
     need: ['gauntlet', 'sorimpalm'],
@@ -20303,7 +20389,7 @@ const mrDualOn = () => isMurim() && !!mrS().dual && mrDualReady();
 function mrDualSlotOn() {   // 장비창에 오른손·왼손 무기 칸 두 개를 나란히 보여 줄지
   if (!isMurim()) return false;
   const s = G.save, m = mrS();
-  return !!(mrDualOn() || (m.dual && mrDualSectOk()) || (s.eq && s.eq.weapon2));
+  return !!(mrDualOn() || (m.dual && mrDualSectOk() && mrDualWeaponOk()) || (s.eq && s.eq.weapon2));
 }
 function mrBagPushSafe(it) {   // 가방 한도와 상관없이 절대 버리지 않고 넣어요(아이템 유실 방지 최우선)
   const s = G.save; if (!s || !it) return;
@@ -20453,7 +20539,49 @@ function mrAuraDrain() {
 }
 const mrHold = () => { const p = G.p; return p && p.mrRelease ? Math.max(0, Math.min(1, p.mrRelease)) : 0; };
 // 지금 무공 set(무기별 3초식 + 문파 비기)
-const mrSetIds = () => { const ids = (D.MURIM_BY_W[mrW()] || []).slice(); const f = D.MURIM_FIN_ID[mrSectK()]; if (f) ids.push(f); return ids; };
+const mrSetIds = () => { const ids = (D.MURIM_BY_W[mrW()] || []).slice(); const f = mrFinId(); if (f) ids.push(f); return ids; };
+// ═══════════ 🖤 마황보검 전용 무기 — 1자루 고정 장착 & 경지별 등급·스펙 자동 승급 ═══════════
+const MR_MHW_RAR = [0, 2, 3, 4, 4, 4];   // 경지 → RAR 색 인덱스(일반·희귀·영웅·전설·신화·초월)
+const mrIsMah = () => !!(isMurim() && mrSectK() === 'cheonma' && mrW() === 'mahwang');
+// 지금 무기·문파의 4초식 비기 — 마황보검 루트는 전용 비기(천상천하멸가종무)를 써요
+const mrFinId = () => { const m = mrS(); return (m.sect === 'cheonma' && m.w === 'mahwang') ? D.MURIM_FIN_ID.mahwang : D.MURIM_FIN_ID[m.sect]; };
+function mrMahItem(id) {
+  const s = G.save, r = mrRealm(), T = D.MAHWANG.tiers[r];
+  if (id == null) { s.nid = Math.max(3, s.nid | 0); id = s.nid++; }
+  return { id: id, s: 'mahwang', b: 0, r: MR_MHW_RAR[r], L: 1, m: T.atk, a: T.aff.map(x => x.slice()), mhw: 1, lock: 1 };
+}
+// 저장(sv) 기준으로 전용 무기를 맞춰요 — 0 없음(그대로) · 1 마황보검 루트 · 2 다른 무기로 정리됨
+function mrMahwangFix(sv) {
+  if (!sv || sv.cls !== 'murim') return 0;
+  const mm = sv.murim || {}; sv.eq = sv.eq || {};
+  const r = Math.max(0, Math.min(5, mm.realm | 0)), T = D.MAHWANG.tiers[r];
+  if (mm.sect === 'cheonma' && mm.w === 'mahwang') {
+    let it = sv.eq.staff;
+    if (!it || it.s !== 'mahwang') {
+      sv.nid = Math.max(3, sv.nid | 0);
+      it = { id: (it && it.id) || sv.nid++, s: 'mahwang', b: 0, r: MR_MHW_RAR[r], L: 1, m: T.atk, a: T.aff.map(x => x.slice()), mhw: 1, lock: 1 };
+      sv.eq.staff = it;
+    } else {
+      if (it.m !== T.atk || JSON.stringify(it.a || []) !== JSON.stringify(T.aff) || it.r !== MR_MHW_RAR[r] || !it.mhw || !it.lock || it.b !== 0 || it.L !== 1 || it.e) {
+        it.m = T.atk; it.a = T.aff.map(x => x.slice()); it.r = MR_MHW_RAR[r]; it.b = 0; it.L = 1; it.mhw = 1; it.lock = 1; delete it.e;
+      }
+    }
+    if (mm.dual) mm.dual = 0;   // 🖤 마황보검 루트에서는 우검 좌도를 쓸 수 없어요
+    return 1;
+  }
+  if (sv.eq.staff && sv.eq.staff.s === 'mahwang') {   // 다른 루트·직업으로 바뀐 저장 — 전용 무기는 정리
+    const w0 = (mm.w && mm.w !== 'mahwang' && D.MURIM_WEAPONS[mm.w]) ? mm.w : 'longsword';
+    sv.eq.staff = { id: sv.eq.staff.id || 1, s: w0, b: 0, r: 0, L: 1, m: 5, a: [] };
+    return 2;
+  }
+  return 0;
+}
+function mrMahwangSync(quiet) {
+  if (!isMurim()) return 0;
+  const r = mrMahwangFix(G.save);
+  if (r) { try { eqVer++; } catch (e) {} }
+  return r;
+}
 // ⚔️🪷 쌍수 합체 — 지금 문파의 합체 3초식 묶음(없으면 null)
 const mrFusionSet = () => { const k = mrSectK(); return (k && D.MURIM_FUSION) ? (D.MURIM_FUSION[k] || null) : null; };
 // 지금 쌍병이 실제로 서 있는지(무기·숙련·문파 조건을 모두 통과)
@@ -20521,6 +20649,7 @@ function mrPickSect(key) {
   if (!s.eq.robe) s.eq.robe = { id: 2, s: 'murrobe', b: 0, r: 0, L: 1, m: 8, a: [] };
   if (typeof setCls === 'function') setCls('murim', s.job);
   try { WKIND = m.w; } catch (e) {}
+  try { mrMahwangSync(1); } catch (e) {}   // 🖤 마황보검 루트면 전용 무기 고정 장착, 아니면 정리
   return { ok: 1, sect: key, picked: 0 };
 }
 // 무공 고르기(2단계) — 심법에 맞는 무기를 골라 무공 셋을 슬롯에 채워요. 이때부터 경지가 열려요
@@ -20545,6 +20674,7 @@ function mrSanGong(key) {
   try { mrWeapon2Return(true); } catch (e) {}   // ⚔️ 산공 — 왼손 무기는 가방으로 안전하게(유실 0)
   m.sect = null; m.w = 'longsword'; m.ng = 0; m.realm = 0; m.m = {}; m.kills = 0; m.boss = 0; m.breath = 0; m.ext = { str: 0, vit: 0, agi: 0, end: 0 }; m.ki = 0; m.hos = 0; m.gang = 0; m.picked = 0; m.dan = 0; m.tot = 0; m.dual = 0;
   const s = G.save;
+  if (s.eq && s.eq.staff && s.eq.staff.s === 'mahwang') { s.eq.staff = null; try { eqVer++; } catch (e) {} }   // 🖤 산공 — 전용 무기 정리(루트를 벗어나요)
   for (const id of D.MURIM_SK_IDS) { delete s.skills[id]; }
   s.slots = s.slots.map((x, i) => (x && (D.MURIM_SK_IDS.indexOf(x) >= 0 || x === 'mzz')) ? (i === 0 ? 'mstrike' : null) : x);
   s.slots[0] = 'mstrike';
@@ -20565,16 +20695,20 @@ function mrPickWeapon(w) {
     if (m.picked) mrApplySet(1);
     return { ok: 1, w: m.w, left: w, slot: 'weapon2', picked: m.picked, from: r && r.from };
   }
+  // 🖤 마황보검 — 전용 루트로 바꾸면 우검 좌도(쌍수)를 접고 왼손 무기는 가방으로, 전용 무기 1자루만 고정 장착해요
+  if (w === 'mahwang') { m.dual = 0; try { mrWeapon2Return(true); } catch (e) {} }
   m.w = w;
   // 쌍병은 무기를 바꿔 조건을 벗어나면 '효과만' 멈춰요(mrDualOn()=false) — 다시 조건을 채우면 그대로 이어져요
   if (m.picked) mrApplySet(1);
   else {
     const s = G.save; s.eq = s.eq || {};
-    s.eq.staff = { id: 1, s: w, b: 0, r: 0, L: 1, m: 5, a: [] };
+    if (w === 'mahwang') mrMahwangSync(1);
+    else s.eq.staff = { id: 1, s: w, b: 0, r: 0, L: 1, m: 5, a: [] };
     if (typeof setCls === 'function') setCls('murim', s.job);
     try { WKIND = w; } catch (e) {}
   }
   try { mrDualSyncWeapon2(1); } catch (e) {}   // 다른 무기로 바꿔 쌍수 조건을 벗어나면 왼손 무기는 가방으로(유실 0)
+  try { mrMahwangSync(1); } catch (e) {}       // 🖤 마황보검 루트면 전용 무기 고정, 아니면 정리
   return { ok: 1, w, picked: m.picked };
 }
 // 무공 셋을 슬롯에 채우고, 무기를 장착해요
@@ -20599,7 +20733,7 @@ function mrApplySet(quiet) {
     const K = SK[id], req = K ? (K.realm | 0) : i;
     if (mrRealm() >= req && !(s.skills[id] > 0)) s.skills[id] = 1;
   });
-  const fin = D.MURIM_FIN_ID[m.sect];
+  const fin = mrFinId();
   if (fin && mrRealm() >= 3 && !(s.skills[fin] > 0)) s.skills[fin] = 1;
   // ⚔️🪷 쌍수 합체 3초식 — 쌍병을 펼치면 이 셋이 1·2·3칸에 들어가요. 경지 게이트는 원래 초식과 같아요(#15242)
   const FS = (D.MURIM_FUSION || {})[m.sect];
@@ -20620,6 +20754,7 @@ function mrApplySet(quiet) {
   // 무기 장착(무복은 벗지 않아요)
   s.eq = s.eq || {};
   if (!s.eq.staff || s.eq.staff.s !== m.w) s.eq.staff = { id: 1, s: m.w, b: 0, r: 0, L: 1, m: 5, a: [] };
+  mrMahwangSync(1);   // 🖤 마황보검 루트 — 전용 무기 1자루 고정 장착·경지별 등급 자동 승급(다른 무기면 정리)
   if (!s.eq.robe) s.eq.robe = { id: 2, s: 'murrobe', b: 0, r: 0, L: 1, m: 8, a: [] };
   if (typeof setCls === 'function') setCls('murim', s.job);
   if (typeof WKIND !== 'undefined') { try { WKIND = m.w; } catch (e) {} }
@@ -20648,6 +20783,7 @@ function mrBreak() {
   const from = mrRealm(), to = n.to;
   m.realm = to;
   m.kills = 0; m.boss = 0; m.breath = 0;
+  try { mrMahwangSync(1); } catch (e) {}   // 🖤 경지 승급 → 마황보검 등급·스펙 자동 승급
   const RD = mrRDFac(to);   // 세력별 이름 — 천마 극마/탈마 · 혈마 혈인/혈존
   m.ng = Math.max(m.ng, RD.yr);
   m.ext.str += 2; m.ext.vit += 2; m.ext.agi += 1; m.ext.end += 2;
@@ -21140,7 +21276,8 @@ function mrNailAt(m) { if (!m || m.dead) return 0; m.mrNailT = 6; m.mrNail = Mat
 function mrNailBurst(m, dmg, o) {   // 3초식·비기 적중 → 낙인 일제 기폭(방어 무시)
   if (!m || m.dead || !(m.mrNail > 0)) return 0;
   const n = m.mrNail; m.mrNail = 0; m.mrNailT = 0;
-  const ex = Math.max(1, Math.round(dmg * 0.4 * n));
+  let _na = 0; try { _na = (eqs().mrna || 0); } catch (e) {}   // 🖤 마황보검 「마압 +12%」 — 천마 낙인 기폭 피해 증가
+  const ex = Math.max(1, Math.round(dmg * 0.4 * n * (1 + _na / 100)));
   word(m.x, m.y - 34, '마인 기폭 ×' + n, '#c58aff');
   G.rings.push({ x: m.x, y: m.y - 6, t: 0, life: 0.4, rad: 30 + n * 6, col: '#c58aff' });
   burst(m.x, m.y - 6, 8 + n * 2, '#c58aff', 24, 120, 0.6); G.shake = Math.max(G.shake, 3); sfx('boom');
@@ -21416,6 +21553,7 @@ function murimDoCast(id, e, rec) {
   // 🥊 권갑·마권 — 어떤 초식이든 베기(반달 참격) 대신 주먹 연타·권압 파동으로만 그려요(#14074)
   const fistW = mrFistW();
   const hsSword = (s.sect === 'hwasan' && s.wkey === 'longsword');   // 🌸 화산 매화검법 — 연출은 MIFX 전용(#15451)
+  const mhSword = (s.wkey === 'mahwang');   // 🖤 마황보검(魔皇寶劍) — 흑뢰 전용 연출
   const shp = fistW ? ((s.shape === 'arc' || s.shape === 'axe' || s.shape === 'fan' || s.shape === 'wide') ? 'fist'
     : s.shape === 'wave' ? 'fistwave' : s.shape) : s.shape;
   const hitOpt = { col, kb: 40 + (gang ? 80 : 0) + hold * 60, stun: 0.12 + hold * 0.2, pierce: gang ? 1 : 0, critPlus: ki ? MR_KI_CRIT : 0, src: id, rec };
@@ -21435,6 +21573,12 @@ function murimDoCast(id, e, rec) {
       _fxT = (spot && tg) ? { x: tg.x, y: tg.y } : { x: p.x + ax * Math.min(reach * 0.64, 128), y: p.y + ay * Math.min(reach * 0.64, 128) };
     }
   }
+  if (!_fxT && mhSword && (s.shape === 'rain' || s.shape === 'stomp' || s.shape === 'pierce')) {   // 🖤 마황보검 — 연출과 판정이 같은 지점을 봐요
+    if (spot && tg) _fxT = { x: tg.x, y: tg.y };
+    else if (s.shape === 'rain') _fxT = { x: p.x + ax * Math.min(reach * 0.7, 170), y: p.y + ay * Math.min(reach * 0.7, 170) };
+    else if (s.shape === 'stomp') _fxT = { x: p.x + ax * Math.min(reach * 0.6, 90), y: p.y + ay * Math.min(reach * 0.6, 90) };
+    else _fxT = { x: p.x + ax * reach, y: p.y - 8 + ay * reach };
+  }
   mxFx({ shape: shp, x: p.x, y: p.y, ang: Math.atan2(ay, ax), len: reach, half, hold, col, hanja: s.hanja, gang, ki, weapon: s.wkey, fin: s.fin, sect: s.sect, tier: s.fin ? 4 : (s.realm | 0), tx: _fxT ? _fxT.x : (ftg ? ftg.x : null), ty: _fxT ? _fxT.y : (ftg ? ftg.y : null), dual: fusKey });
   // 자세 — 지금 펼친 초식에 맞춰 도트 팔·몸이 달라지게(1초식 한 점·2초식 횡베기·3초식 도약·비기는 극의)
   p.mrPoseT = 0.34 + hold * 0.22 + (s.fin ? 0.2 : 0); p.mrTier = s.fin ? 4 : (s.realm | 0); p.mrShape = s.shape; p.mrWKey = s.wkey || p.mrWKey;
@@ -21453,9 +21597,18 @@ function murimDoCast(id, e, rec) {
         G.hitStop = Math.max(G.hitStop || 0, 0.04 + hold * 0.04);
         break;
       }
-      if (!hsSword) swing(p.x, p.y, ax, ay, reach, half, gang || hold > 0.6, col, W.ic);   // 🌸 매화검법은 MIFX가 전용 호선을 그려요
+      if (!hsSword && !mhSword) swing(p.x, p.y, ax, ay, reach, half, gang || hold > 0.6, col, W.ic);   // 🌸 매화검법·🖤 마황보검은 MIFX가 전용 호선을 그려요
       hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, dmgR, hitOpt);
       G.hitStop = Math.max(G.hitStop || 0, 0.04 + hold * 0.04);
+      if (mhSword) {   // 🖤 지옥검(獄) — 사선 차원 절단: 동심원 파동 + 흑뢰 파편
+        G.hitStop = Math.max(G.hitStop || 0, 0.06 + hold * 0.03); G.shake = Math.max(G.shake, 4 + hold * 2);
+        const cx2 = p.x + ax * reach * 0.78, cy2 = p.y - 8 + ay * reach * 0.58;
+        for (let k2 = 0; k2 < 3; k2++) G.rings.push({ x: cx2, y: cy2, t: k2 * 0.016, life: 0.34 + k2 * 0.04, rad: reach * (0.94 - k2 * 0.3), col: k2 === 2 ? '#b9d7fc' : k2 ? '#264cb9' : '#1e40af' });
+        for (let k2 = 0; k2 < 10; k2++) {
+          const aa = Math.atan2(ay, ax) + (k2 - 4.5) * 0.24 + 0.2;
+          if (G.fx.length < 520) G.fx.push({ x: cx2 + Math.cos(aa) * reach * 0.24, y: cy2 + Math.sin(aa) * reach * 0.16, z: 8 + (k2 % 3) * 3, vx: Math.cos(aa) * 110, vy: Math.sin(aa) * 60, vz: 26, col: k2 % 3 ? '#264cb9' : '#b9d7fc', t: 0, life: 0.3, sz: 2.2 });
+        }
+      }
       if (hsSword) {   // 🌸 칠매검 — 자하 노을 + 일곱 겹 홍매 호선(#15451)
         G.hitStop = Math.max(G.hitStop || 0, 0.06 + hold * 0.03); G.shake = Math.max(G.shake, 4 + hold * 2);
         for (let k2 = 0; k2 < 7; k2++) {
@@ -21546,12 +21699,27 @@ function murimDoCast(id, e, rec) {
         G.hitStop = Math.max(G.hitStop || 0, 0.055); G.shake = Math.max(G.shake, 4 + hold * 3);
         break;
       }
-      if (!hsSword) {   // 🌸 매화검법은 흰 렌즈 대신 5갈래 가지를 MIFX가 그려요
+      if (!hsSword && !mhSword) {   // 🌸 매화검법·🖤 마황보검은 흰 렌즈 대신 MIFX 전용 연출
         G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ax * 10, y0: p.y - 10 - ay * 10, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0, life: 0.24 + hold * 0.1, w: 3 + hold * 2, cur: 4, al: 1, col });
         G.beams.push({ x0: p.x, y0: p.y - 10, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0.02, life: 0.18, col: '#ffffff', w: 1.6 });
       }
       hits = mrHitLine(p.x, p.y - 2, ax, ay, reach, w, dmgR, hitOpt);
       G.hitStop = Math.max(G.hitStop || 0, 0.05);
+      if (mhSword) {   // 🖤 뇌공만마일식(雷) — 3갈래 흑뢰 수렴 + X자 천벌 흑뢰 대폭발
+        G.hitStop = Math.max(G.hitStop || 0, 0.065 + hold * 0.03); G.shake = Math.max(G.shake, 5 + hold * 2);
+        const ex2 = _fxT ? _fxT.x : p.x + ax * reach, ey2 = _fxT ? _fxT.y : p.y + ay * reach;
+        for (let k2 = 0; k2 < 3; k2++) {
+          const aa = Math.atan2(ay, ax) + (k2 - 1) * 0.11;
+          G.beams.push({ x0: p.x + ax * 8, y0: p.y - 12 + ay * 8, x1: ex2, y1: ey2 - 8, t: k2 * 0.01, life: 0.2, col: k2 === 1 ? '#010205' : '#264cb9', w: k2 === 1 ? 10 : 5 });
+        }
+        G.beams.push({ x0: p.x, y0: p.y - 12, x1: ex2, y1: ey2 - 8, t: 0.02, life: 0.18, col: '#b9d7fc', w: 2 });
+        G.rings.push({ x: ex2, y: ey2 - 4, t: 0, life: 0.4, rad: reach * 0.62, col: '#264cb9' });
+        G.rings.push({ x: ex2, y: ey2 - 4, t: 0.04, life: 0.34, rad: reach * 0.42, col: '#b9d7fc' });
+        for (let k2 = 0; k2 < 16; k2++) {
+          const aa = k2 * 0.3927 + 0.3, d2 = reach * (0.16 + (k2 % 4) * 0.1);
+          if (G.fx.length < 540) G.fx.push({ x: ex2 + Math.cos(aa) * d2, y: ey2 - 8 + Math.sin(aa) * d2 * 0.55, z: 7 + (k2 % 3) * 4, vx: Math.cos(aa) * 130, vy: Math.sin(aa) * 72, vz: 30, col: k2 % 3 ? '#1e40af' : '#b9d7fc', t: 0, life: 0.36, sz: 2.2 });
+        }
+      }
       if (hsSword) {   // 🌸 일지매화 — 다섯 갈래가 한꺼번에 꿰뚫는 타격감(#15451)
         G.hitStop = Math.max(G.hitStop || 0, 0.07 + hold * 0.03); G.shake = Math.max(G.shake, 3 + hold * 2);
         for (let k2 = 0; k2 < 5; k2++) {
@@ -21632,9 +21800,11 @@ function murimDoCast(id, e, rec) {
       const ty = spot && tg ? tg.y : p.y + ay * Math.min(reach * 0.7, 170);
       hits = mrHitCircle(tx, ty, reach * 0.5, Math.round(dmgR * 0.7), Object.assign({}, hitOpt, { stun: 0.2 + hold * 0.2 }));
       G.rings.push({ x: tx, y: ty, t: 0, life: 0.35, rad: reach * 0.6, col });
-      G.ents.push({ k: 'mr', art: 'rain', x: tx, y: ty, rad: reach * 0.62, dmg: dmgR, n: 6 + Math.round(hold * 5), rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 1.15, tick: 0, gap: 0.15, gang,
-        hs: hsSword ? 4 : 0 });
+      G.ents.push({ k: 'mr', art: 'rain', x: tx, y: ty, rad: reach * 0.62, dmg: dmgR, n: (mhSword && s.fin) ? 11 : (6 + Math.round(hold * 5)), rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0,
+        life: (mhSword && s.fin) ? 1.3 : 1.15, tick: 0, gap: (mhSword && s.fin) ? 0.115 : 0.15, gang,
+        hs: hsSword ? 4 : 0, mh: (mhSword && s.fin) ? 1 : 0 });
       if (hsSword) { G.shake = Math.max(G.shake, 7 + hold * 4); G.hitStop = Math.max(G.hitStop || 0, 0.06); }   // 🌸 이십사수 매화검법(#15451)
+      if (mhSword) { G.shake = Math.max(G.shake, 9 + hold * 4); G.hitStop = Math.max(G.hitStop || 0, 0.075); }   // 🖤 천상천하멸가종무
       break;
     }
     case 'stomp': {
@@ -21644,7 +21814,14 @@ function murimDoCast(id, e, rec) {
       G.rings.push({ x: tx, y: ty, t: 0, life: 0.5, rad, col });
       G.rings.push({ x: tx, y: ty, t: 0.06, life: 0.4, rad: rad * 0.6, col: '#ffffff' });
       hits = mrHitCircle(tx, ty, rad, dmgR, Object.assign({}, hitOpt, { stun: 0.6 + hold * 0.5, air: 0.4 }));
-      for (let i = 0; i < 12; i++) { const a2 = i * 0.523; G.fx.push({ dust: 1, x: tx + Math.cos(a2) * rad * 0.7, y: ty + Math.sin(a2) * rad * 0.4, z: 1, vx: Math.cos(a2) * 70, vy: Math.sin(a2) * 35, vz: 30 + rnd() * 40, g: 1, col: i % 2 ? '#c8b89a' : '#e8dcc0', t: 0, life: 0.6, sz: 3 }); }
+      if (mhSword) {   // 🖤 나락검풍진(奈) — 16갈래 톱니 흑뢰 대폭풍 + 셰이크·히트스톱 강화
+        G.shake = Math.max(G.shake, 6 + hold * 4); G.hitStop = Math.max(G.hitStop || 0, 0.07 + hold * 0.03);
+        for (let k2 = 0; k2 < 3; k2++) G.rings.push({ x: tx, y: ty, t: 0.04 + k2 * 0.03, life: 0.4 + k2 * 0.05, rad: rad * (1.04 - k2 * 0.24), col: k2 === 1 ? '#010205' : k2 ? '#b9d7fc' : '#264cb9' });
+        for (let k2 = 0; k2 < 16; k2++) {
+          const aa = k2 * 0.3927 + 0.2, d2 = rad * (0.86 + (k2 % 3) * 0.08);
+          if (G.fx.length < 540) G.fx.push({ x: tx + Math.cos(aa) * d2, y: ty + Math.sin(aa) * d2 * 0.46, z: 6 + (k2 % 3) * 4, vx: -Math.cos(aa) * 90, vy: -Math.sin(aa) * 46, vz: 34, col: k2 % 3 ? '#1e40af' : '#b9d7fc', t: 0, life: 0.42, sz: 2.2 });
+        }
+      } else for (let i = 0; i < 12; i++) { const a2 = i * 0.523; G.fx.push({ dust: 1, x: tx + Math.cos(a2) * rad * 0.7, y: ty + Math.sin(a2) * rad * 0.4, z: 1, vx: Math.cos(a2) * 70, vy: Math.sin(a2) * 35, vz: 30 + rnd() * 40, g: 1, col: i % 2 ? '#c8b89a' : '#e8dcc0', t: 0, life: 0.6, sz: 3 }); }
       G.shake = Math.max(G.shake, 6 + hold * 4); G.hitStop = Math.max(G.hitStop || 0, 0.06);
       break;
     }
@@ -21840,7 +22017,7 @@ function murimDoCast(id, e, rec) {
   if (hits > 0) { sfx('hit'); G.shake = Math.max(G.shake, 2 + Math.min(4, hits * 0.6)); }
   if (mrSectK() === 'nokrim' && hits >= 3) { word(p.x, p.y - 44, '패도 · 휩쓸기!', '#c8a060'); G.shake = Math.max(G.shake, 5); }
   // 축기 절정·비기: 붓글씨 컷인
-  if (s.fin || hold >= 0.9) mxCutIn(s.hanja || '武', s.fin ? '#ffd166' : col, s.fin ? 1.15 : 0.85);
+  if (s.fin || hold >= 0.9) mxCutIn(s.hanja || '武', s.fin ? (mhSword ? '#6fa0f0' : '#ffd166') : col, s.fin ? 1.15 : 0.85);
   if (mrRealm() >= 4 && hold >= 0.95) {   // ✹ 화경 · 무형(無形) 극의
     p.mrMuhyung = 2.6;
     word(p.x, p.y - 62, '무형(無形) · 극의!', '#ffffff');
@@ -21872,7 +22049,8 @@ const MR_BASIC = {
   chainwhip: { k: 'whip',   nm: '편격 호선',   cd: 1.05, reach: 1.32, half: 0.90, dmg: 1.04 },
   maqin:     { k: 'zither', nm: '현음 파동',   cd: 1.10, reach: 1.00, half: 1.00, dmg: 1.00 },
   icesword:  { k: 'ice',    nm: '서리베기',     cd: 1.04, reach: 1.08, half: 1.30, dmg: 1.04 },
-  sorimpalm: { k: 'palm',   nm: '불장 장풍',   cd: 1.16, reach: 1.26, half: 1.42, dmg: 1.08 }
+  sorimpalm: { k: 'palm',   nm: '불장 장풍',   cd: 1.16, reach: 1.26, half: 1.42, dmg: 1.08 },
+  mahwang:   { k: 'slash',  nm: '흑뢰검격',     cd: 0.96, reach: 1.06, half: 1.05, dmg: 1.06 }   // 🖤 마황보검 — 칠흑 흑뢰 검격
 };
 const mrBasicP = () => MR_BASIC[mrW()] || MR_BASIC.longsword;
 // 🥊 무기군별 평타 실루엣(#14012) — 권갑·대도·창봉·철선·연편·검이 같은 반달 호선을 쓰지 않아요
@@ -22253,6 +22431,20 @@ function murimEntTick(n, dt) {
         G.rings.push({ x: tx, y: ty, t: 0, life: 0.26, rad: 22, col: '#ff376c' });
         G.rings.push({ x: tx, y: ty, t: 0.03, life: 0.2, rad: 12, col: '#fff4fa' });
         if (rnd() < 0.7) burst(tx, ty, 5, '#ff8fb4', 8, 70, 0.34);
+      } else if (n.mh === 1) {   // 🖤 천상천하멸가종무 — 상단 칠흑 뇌운에서 수직으로 떨어지는 거대 흑뢰(꺾인 3층 기둥)
+        const topW = ty - 150;
+        let px0 = tx + (rnd() - 0.5) * 14, py0 = topW;
+        for (let sg = 1; sg <= 7; sg++) {
+          const f2 = sg / 7, px1 = tx + (rnd() - 0.5) * 10 * (1 - f2), py1 = topW + (ty - topW) * f2;
+          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004, life: 0.2, col: '#142a6e', w: 16 });
+          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.004, life: 0.2, col: '#010205', w: 9 });
+          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.008, life: 0.18, col: '#b9d7fc', w: 2 });
+          px0 = px1; py0 = py1;
+        }
+        G.rings.push({ x: tx, y: ty, t: 0, life: 0.3, rad: 28, col: '#264cb9' });
+        G.rings.push({ x: tx, y: ty, t: 0.04, life: 0.24, rad: 16, col: '#b9d7fc' });
+        for (let k2 = 0; k2 < 8; k2++) { const aa = k2 * 0.785 + (n.n % 3); if (G.fx.length < 520) G.fx.push({ x: tx + Math.cos(aa) * 12, y: ty + Math.sin(aa) * 6, z: 6, vx: Math.cos(aa) * 100, vy: Math.sin(aa) * 50, vz: 30 + k2 * 4, col: k2 % 3 ? '#1e40af' : '#b9d7fc', t: 0, life: 0.34, sz: 2.2 }); }
+        G.shake = Math.max(G.shake, 4.5); sfx('thunder');
       } else {
         G.beams.push({ x0: tx + 10, y0: ty - 70, x1: tx, y1: ty, t: 0, life: 0.16, col: n.col, w: 2.2 });
         G.rings.push({ x: tx, y: ty, t: 0, life: 0.24, rad: 20, col: n.col });
@@ -22261,6 +22453,16 @@ function murimEntTick(n, dt) {
       if (n.n <= 0) {
         G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.4, rad: n.rad, col: '#ffffff' });
         G.shake = Math.max(G.shake, 4); sfx('slash');
+        if (n.mh === 1) {   // 🖤 마지막 한 번 — 바닥 대재앙 진영이 크게 터져요
+          G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.55, rad: n.rad * 1.12, col: '#264cb9' });
+          G.rings.push({ x: n.x, y: n.y, t: 0.06, life: 0.45, rad: n.rad * 0.82, col: '#b9d7fc' });
+          G.rings.push({ x: n.x, y: n.y, t: 0.12, life: 0.4, rad: n.rad * 0.5, col: '#1e40af' });
+          for (let q3 = 0; q3 < 28; q3++) {
+            const aa3 = q3 * 6.2832 / 28 + 0.1;
+            G.beams.push({ x0: n.x + Math.cos(aa3) * n.rad * 0.14, y0: n.y + Math.sin(aa3) * n.rad * 0.14 * 0.46, x1: n.x + Math.cos(aa3) * n.rad * 1.02, y1: n.y + Math.sin(aa3) * n.rad * 0.5, t: q3 * 0.006, life: 0.3, col: q3 % 3 ? '#142a6e' : '#264cb9', w: 3.4 });
+          }
+          G.shake = Math.max(G.shake, 11); sfx('thunder'); G.hitStop = Math.max(G.hitStop || 0, 0.05);
+        }
         if (n.hs === 4) {   // 마지막 한 번 — 스물네 갈래가 사방으로 만개해요
           for (let q2 = 0; q2 < 24; q2++) {
             const aa2 = q2 * 6.2832 / 24 + 0.1;
@@ -22584,7 +22786,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -26979,6 +27181,7 @@ function claimRaceQ() {
 // 받은 장비는 믿지 않고 하나씩 새로 만들어요
 function cleanItem(x) {
   if (!x || typeof x !== 'object' || !IT.KINDS.includes(x.s)) return null;
+  if (x.s === 'mahwang') return null;   // 🖤 마황보검 전용 무기는 거래·복사 불가
   const int = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));
   const it = { s: x.s, r: int(x.r, 0, 4), L: int(x.L, 1, 200), m: int(x.m, 1, 9999), a: [] };
   if (x.s === 'rune') { if (!Object.prototype.hasOwnProperty.call(D.RUNES, x.race)) return null; it.race = x.race; it.b = 0; }
@@ -27114,6 +27317,9 @@ function canEquip(it) {
   if (it.s === 'holy' && s.cls !== 'pri') return { ok: 0, why: '성유물은 사제만 낄 수 있어요' };
   if (s.cls === 'murim' && sl === 'staff') {   // 🥋 무림인: 심법 전엔 무림인 무기군만, 심법을 고르면 그 문파(MURIM_W2S)에 배정된 무기만
     const m = s.murim || {}, Sec = D.MURIM_SECTS[m.sect];
+    // 🖤 마황보검 — 루트를 고르면 전용 무기 1자루가 자동 고정 장착돼요(일반 무기 장착·교체 잠금)
+    if (it.s === 'mahwang') return { ok: 0, why: '마황보검은 루트를 고르면 자동으로 고정 장착돼요 — 따로 장착할 수 없어요' };
+    if (m.sect === 'cheonma' && m.w === 'mahwang') return { ok: 0, why: '마황보검 루트는 전용 무기 「마황보검」만 고정 장착돼요 — 무기를 바꾸려면 무림인 창에서 다른 무공을 골라요' };
     if (!Sec) {
       if (D.MURIM_W2S[it.s]) return { ok: 1, slot: 'staff', hand: 'right' };
       return { ok: 0, why: '무림인 무기만 쓸 수 있어요 — 내공 심법(문파)을 고르면 그 문파 무기를 써요' };
@@ -27172,7 +27378,7 @@ function unequip(slot) {
 }
 function sell(ids) {
   const s = G.save; let g = 0, n = 0;
-  for (const id of [].concat(ids)) { const i = s.bag.findIndex(x => x.id === id); if (i < 0) continue; g += IT.sellPrice(s.bag[i]); s.bag.splice(i, 1); n++; }
+  for (const id of [].concat(ids)) { const i = s.bag.findIndex(x => x.id === id); if (i < 0) continue; if (s.bag[i].s === 'mahwang') continue; g += IT.sellPrice(s.bag[i]); s.bag.splice(i, 1); n++; }
   if (n) { s.gold += g; sfx('coin'); emit('save'); }
   return { ok: n > 0, g, n };
 }
@@ -27183,7 +27389,7 @@ function sellList(maxRar, opt) {
   const s = G.save, oh = !!(opt === true || (opt && opt.rare) || (s.opt && s.opt.sellRare));
   const eqd = {}; for (const k in (s.eq || {})) { const e = s.eq[k]; if (e && e.id != null) eqd[e.id] = 1; }
   return s.bag.filter(it => {
-    if (!it || it.lock || it.s === 'vest') return false;      // 잠금·사제복은 언제나 제외
+    if (!it || it.lock || it.s === 'vest' || it.s === 'mahwang') return false;      // 잠금·사제복·마황보검 전용 무기는 언제나 제외
     if (eqd[it.id]) return false;                             // 장착 중(안전장치)
     const rare = !!RARE_SELL[it.s];
     if (rare && !oh) return false;                            // 성유물·룬은 옵션을 켜야 팔아요
@@ -27211,6 +27417,7 @@ function enhance(ref) {
   const s = G.save, it = ref.slot ? s.eq[ref.slot] : s.bag.find(x => x.id === ref.id);
   if (!it) return { ok: 0, why: '장비가 없어요' };
   if (it.s === 'fist') return { ok: 0, why: '「신체」는 대장간이 아니라 몬스터 99마리 처치로 강해져요' };
+  if (it.s === 'mahwang') return { ok: 0, why: '전용 무기 「마황보검」은 대장간에서 강화하지 않아요 — 경지가 오르면 등급과 스펙이 자동 승급해요' };
   if ((it.e || 0) >= IT.ENH_MAX) return { ok: 0, why: '이미 최고 강화예요' };
   const c = IT.enhCost(it); if (s.gold < c) return { ok: 0, why: `골드가 ${c - s.gold} 모자라요` };
   const rate = IT.enhRate(it), win = rnd() < rate;
@@ -31320,6 +31527,23 @@ function mrBasicDraw(sl, k, cx, cy) {
   const fade = Math.max(0, 1 - k), ax = Math.cos(sl.a), ay = Math.sin(sl.a);
   const col = sl.col || '#ffffff', R0 = sl.r, half = Math.min(1.6, sl.half > 3 ? 3.14 : (sl.half || 1.2));
   const grow = Math.min(1, k * 3.4), mk = sl.mk || 'slash';
+  if (sl.ic === 'mahwang') {   // 🖤 마황보검 평타 — 칠흑·심연 남색 흑뢰 검격(대호 + 톱니 갈래 + 충격 고리)
+    const R0m = (R0 || 60) * (0.82 + 0.24 * grow);
+    FXQ.crescent(cx, cy, R0m, half * (0.88 + 0.12 * grow), 9.5 * (0.5 + 0.5 * fade),
+      [['#142a6e', fade * 0.26, 2.4, 1.5], ['#1e40af', fade * 0.55, 0, 1.3], ['#010205', fade * 0.96, 0, 0.95], ['#264cb9', fade * 0.85, 0, 0.45], ['#b9d7fc', fade * 0.95, 0, 0.16]],
+      { flat: 0.62, rot: sl.a, prof: 0.72 });
+    for (let i = 0; i < 3; i++) {
+      const aa = sl.a + (i - 1) * half * 0.6;
+      FXQ.bolt(cx + Math.cos(aa) * R0m * 0.38, cy + Math.sin(aa) * R0m * 0.38 * 0.62, cx + Math.cos(aa + 0.14) * R0m * 1.04, cy + Math.sin(aa + 0.14) * R0m * 1.04 * 0.62,
+        (41 + i * 7 + ((k * 20) | 0)), 5, i === 1 ? '#b9d7fc' : '#264cb9', fade * 0.8, i === 1 ? 2.2 : 1.5, Math.min(14, R0m * 0.12));
+    }
+    const txm = cx + ax * R0m * 0.92, tym = cy + ay * R0m * 0.92 * 0.62;
+    FXQ.ring(txm, tym, 9 + 16 * (1 - fade), (9 + 16 * (1 - fade)) * 0.62, '#264cb9', 2.2, fade * 0.9);
+    FXQ.ring(txm, tym, 5 + 10 * (1 - fade), (5 + 10 * (1 - fade)) * 0.62, '#b9d7fc', 1.2, fade * 0.85);
+    for (let i = 0; i < 12; i++) { const aa = sl.a + (i - 5.5) * 0.3; FXQ.spark(txm, tym, aa, 9 + 11 * (1 - fade), 1.4, i % 3 ? '#264cb9' : '#b9d7fc', fade * 0.8); }
+    ctx.globalAlpha = 1;
+    return;
+  }
   const PX = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(q(x), q(y), w, h); };
   const arcLine = (rad, a0, a1, w, c, al) => {
     ctx.globalAlpha = Math.max(0, Math.min(1, al)); ctx.strokeStyle = c; ctx.lineWidth = Math.max(0.3, w);
@@ -44832,6 +45056,326 @@ const MIFX = (() => {
     else hsAft(e, X, Y, H, cl((tt - 0.66) / 0.29), fade);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
+  // ═══════════════════ 🖤 천마신교 「마황보검(魔皇寶劍)」 — V9 웹툰 이천상 흑뢰(黑雷) 전용 연출 ═══════════════════
+  // 팔레트: 군청·심연 남색 아지랑이(#142a6e · #1e40af) + 거칠게 찢어지는 칠흑 흑뢰(#010205) + 은청백 심선(#b9d7fc) + 천지 암전 비네팅
+  // ① 지옥검(獄) = 사선 차원 절단 · ② 뇌공만마일식(雷) = 3갈래 흑뢰 수렴 + X자 대폭발
+  // ③ 나락검풍진(奈) = 16갈래 톱니 흑뢰 대폭풍 · ④ 천상천하멸가종무(滅) = 칠흑 뇌운 + 11줄기 수직 낙하
+  const MHWP = { deep: '#142a6e', deep2: '#1e40af', rim: '#264cb9', blue: '#2a52c8', ink: '#010205', ink2: '#05070f', core: '#b9d7fc', silver: '#a5c8f8', plat: '#eef6ff' };
+  // 🔎 QA 계측 — 4초식·4단계·평타가 실제로 그려졌는지 세요(엔티티 렌더러 카운터 ent 도 여기 쌓여요)
+  function mhCnt(form, st) {
+    try {
+      const W = window, X = (W.__mhFx = W.__mhFx || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0, basic: 0, bolts: 0 });
+      X.forms[form] = (X.forms[form] || 0) + 1;
+      if (st != null) X.stage[st] = (X.stage[st] || 0) + 1;
+    } catch (err) {}
+  }
+  // 톱니 흑뢰 좌표 — 시작·끝은 고정, 사이는 결정적 지그재그
+  function mhPts(x0, y0, x1, y1, seed, n, jag, f) {
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, pts = [];
+    const N = n || 8, J = jag == null ? Math.min(20, L * 0.13) : jag;
+    for (let i = 0; i <= N; i++) {
+      const tt = (i / N) * (f == null ? 1 : f);
+      const j = (i === 0 || i === N) ? (hs(i, seed) - 0.5) * J * 0.2 : (hs(i, seed) - 0.5) * 2 * J;
+      pts.push([x0 + dx * tt + nx * j, y0 + dy * tt + ny * j]);
+    }
+    return pts;
+  }
+  // 거칠게 찢어지는 흑뢰 한 줄기 — ① 심연 남색 후광 → ② 군청 림 → ③ 칠흑 본체 → ④ 은청백 심선
+  function mhBolt(x0, y0, x1, y1, w, a, seed, branch, f) {
+    if (!(a > 0)) return;
+    const pts = mhPts(x0, y0, x1, y1, seed, 8, undefined, f);
+    const n = pts.length - 1;
+    FXQ.band(pts, ff => w * (0.72 + 0.28 * Math.sin(Math.PI * ff)),
+      [[2.8, MHWP.deep2, a * 0.2], [2.0, MHWP.rim, a * 0.8], [1.25, MHWP.ink, a], [0.36, MHWP.core, a * 0.95]]);
+    try { const W = window, X = (W.__mhFx = W.__mhFx || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0, basic: 0, bolts: 0 }); X.bolts = (X.bolts || 0) + 1; } catch (e) {}
+    if (branch) {
+      const baseAng = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+      for (let i = 2; i < n; i += 2) {
+        const p = pts[i], h1 = hs(i, seed + 17), h2 = hs(i, seed + 29);
+        if (h1 < 0.28) continue;
+        const ang = baseAng + (h1 < 0.64 ? 1 : -1) * (0.5 + h2 * 0.7);
+        const bl = Math.min(46, len * 0.18 + 12) * (0.6 + h2 * 0.6);
+        const bp = [p, [p[0] + Math.cos(ang) * bl * 0.5 + (h2 - 0.5) * 8, p[1] + Math.sin(ang) * bl * 0.5], [p[0] + Math.cos(ang) * bl, p[1] + Math.sin(ang) * bl]];
+        FXQ.band(bp, ff => Math.max(0.4, w * 0.42 * (1 - ff * 0.7)),
+          [[1.3, MHWP.rim, a * 0.72], [0.85, MHWP.ink, a * 0.95], [0.26, MHWP.core, a * 0.85]]);
+      }
+    }
+  }
+  // 천지 암전 비네팅 — 흑뢰가 터지는 순간 화면 가장자리가 어둠으로 물러나요
+  function mhVignette(cx, cy, r, a) {
+    if (!(a > 0)) return;
+    try {
+      const g = ctx.createRadialGradient(VW * 0.5, VH * 0.5, Math.min(VW, VH) * 0.18, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.72);
+      g.addColorStop(0, 'rgba(2,4,12,0)'); g.addColorStop(0.55, 'rgba(2,4,12,' + (0.22 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(1,2,6,' + Math.min(0.74, 0.62 * a).toFixed(3) + ')');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    } catch (e) {}
+  }
+  // 흑뢰 티끌 — 은청백·남색·군청·칠흑이 뒤섞여 튀어요
+  function mhSparks(X, Y, n, rad, a, f, sd, ang, spread) {
+    if (!(a > 0)) return;
+    for (let i = 0; i < n; i++) {
+      const h1 = hs(i, sd + 11), h2 = hs(i, sd + 23), h3 = hs(i, sd + 37);
+      const aa = (ang || 0) + (h1 - 0.5) * (spread == null ? TAU : spread);
+      const d = rad * (0.1 + h2 * 1.0) * (0.35 + f * 1.15);
+      const px = X + Math.cos(aa) * d, py = Y + Math.sin(aa) * d * 0.58 - 6 * h3 * f;
+      const c = h1 < 0.22 ? MHWP.core : (h2 < 0.52 ? MHWP.rim : (h3 < 0.78 ? MHWP.deep2 : MHWP.silver));
+      const sz = 1.4 + h3 * 2.4;
+      ctx.globalAlpha = a * (0.45 + 0.55 * h3); ctx.fillStyle = c;
+      ctx.fillRect(Math.round(px * 2) / 2, Math.round(py * 2) / 2, sz, sz);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // 남색 아지랑이 — 칠흑 핵 주위를 감도는 심연의 연기
+  function mhAura(X, Y, r, a, f, sd) {
+    if (!(a > 0)) return;
+    for (let i = 0; i < 10; i++) {
+      const aa = sd * 0.7 + i * 0.628 + f * 1.6, rr = r * (0.55 + 0.45 * hs(i, sd + 3));
+      const px = X + Math.cos(aa) * rr, py = Y + Math.sin(aa) * rr * 0.62;
+      ctx.globalAlpha = a * (0.12 + 0.16 * hs(i, sd + 5)); ctx.fillStyle = i % 3 ? MHWP.deep2 : MHWP.rim;
+      ctx.beginPath(); ctx.ellipse(px, py, r * 0.24, r * 0.14, aa, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // ── 시전(암전 응축) — 발밑 심연 번짐 · 칠흑 구체 응축 · 흑뢰 잔가닥 ──
+  function mwPre(e, X, Y, H, f) {
+    const a = H.fade, ax = H.ax, ay = H.ay;
+    mhVignette(H.cx, H.cy, 100, a * (0.32 + 0.5 * f));
+    inkBlot(X, Y + 10, 10 + 24 * f, 0.5 * a * (0.3 + f * 0.7), H.sd + 3);
+    FXQ.ring(X, Y + 8 - f * 4, (12 + 20 * f) * (1 + H.hold * 0.3), (12 + 20 * f) * 0.5 * (1 + H.hold * 0.3), MHWP.rim, 1.8, a * 0.65 * f);
+    FXQ.ring(X, Y + 8 - f * 4, (8 + 14 * f), (8 + 14 * f) * 0.5, MHWP.core, 0.9, a * 0.5 * f);
+    const hx = X + ax * (12 + 10 * f), hy = Y + ay * (8 + 6 * f) - 4;
+    const rr = 5 + 13 * f;
+    ctx.globalAlpha = a * 0.88; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.arc(hx, hy, rr, 0, TAU); ctx.fill();
+    ctx.globalAlpha = a * 0.92; ctx.strokeStyle = MHWP.rim; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(hx, hy, rr, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = a * 0.92; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(hx, hy, rr * 0.86, 0, TAU); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const aa = H.sd * 0.4 + i * 1.5708 + f * 1.2, d0 = (24 - f * 8), d1 = rr * 0.9;
+      mhBolt(hx + Math.cos(aa) * d0, hy + Math.sin(aa) * d0 * 0.6, hx + Math.cos(aa) * d1, hy + Math.sin(aa) * d1 * 0.6, 2.2 + f * 1.8, a * 0.72 * f, H.sd + i, false);
+    }
+    mhAura(hx, hy, rr * 2.2, a * 0.9 * f, f, H.sd);
+    glyph(e.hanja || '獄', hx + ax * 12, hy - 22 - 12 * f, 16 + 12 * f, MHWP.core, a * 0.62 * f, 0.03);
+    ctx.globalAlpha = 1;
+  }
+  // ── 전개(흑뢰 발동) — 초식마다 완전히 다른 실루엣 ──
+  function mwMid(e, X, Y, H, f) {
+    const a = H.fade, ax = H.ax, ay = H.ay, Lp = H.len;
+    ctx.save();
+    if (H.form === 0) {
+      // ① 지옥검(獄) — 사선 차원 절단: 먹물 단층 + 심연 남색 아지랑이 + 흑뢰 가지 + 은청백 심선
+      const sx0 = X + ax * 6, sy0 = Y + 14;
+      const ex = H.cx + ax * Lp * 0.28, ey = H.cy - Lp * 0.18 - 10;
+      const x1 = sx0 + (ex - sx0) * f, y1 = sy0 + (ey - sy0) * f;
+      FXQ.band([[sx0, sy0], [x1, y1]], ff => (0.72 + 0.28 * Math.sin(Math.PI * ff)) * (24 + 12 * f),
+        [[2.0, MHWP.deep, a * 0.2], [1.2, MHWP.deep2, a * 0.55], [0.62, MHWP.ink, a * 0.98], [0.12, MHWP.core, a * 0.95]]);
+      mhBolt(sx0, sy0, x1, y1, 3.2 + 1.6 * f, a * 0.9, H.sd + 2, true);
+      FXQ.ring(H.cx, H.cy, Lp * (0.3 + 0.34 * f), Lp * (0.3 + 0.34 * f) * 0.42, MHWP.rim, 2.2, a * 0.55 * f);
+      mhSparks(H.cx, H.cy - 4, 24, Lp * 0.8, a * 0.8, f, H.sd + 13, Math.atan2(ay, ax), 2.6);
+    } else if (H.form === 1) {
+      // ② 뇌공만마일식(雷) — 3갈래 흑뢰가 한 점으로 수렴
+      const tx = H.cx, ty = H.cy;
+      for (let i = 0; i < 3; i++) {
+        const oy = (i - 1) * 30 * (1 - f * 0.9);
+        mhBolt(X + ax * 10, Y + ay * 8 - 6 + oy * 0.4, tx, ty - 8 + oy * 0.2, i === 1 ? 9.5 : 5.2, a * (i === 1 ? 1 : 0.86), H.sd + i * 3, i === 1, Math.min(1, f * 1.25));
+      }
+      const rr = 6 + 10 * f;
+      ctx.globalAlpha = a * 0.92; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty - 8, rr * 1.5, rr, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.95; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(tx, ty - 8, rr * 1.5, rr, 0, 0, TAU); ctx.stroke();
+      FXQ.ring(tx, ty, Lp * (0.25 + 0.2 * f), Lp * (0.25 + 0.2 * f) * 0.5, MHWP.rim, 2.2, a * 0.62 * f);
+      mhSparks(tx, ty - 6, 18, Lp * 0.4, a * 0.82, f, H.sd + 5, 0, TAU);
+    } else if (H.form === 2) {
+      // ③ 나락검풍진(奈) — 칠흑 마황핵을 향해 휘몰아치는 톱니 흑뢰 (전개 8갈래)
+      const tx = H.cx, ty = H.cy, R = Lp * (0.44 + 0.22 * f);
+      ctx.globalAlpha = a * (0.5 + 0.25 * f); ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, R * 0.82, R * 0.82 * 0.46, 0, 0, TAU); ctx.fill();
+      FXQ.ring(tx, ty, R, R * 0.46, MHWP.rim, 2.4, a * 0.85); FXQ.ring(tx, ty, R * 0.6, R * 0.6 * 0.46, MHWP.core, 1.1, a * 0.6 * f);
+      for (let i = 0; i < 8; i++) {
+        const aa = i * TAU / 8 + f * 1.2 + H.sd * 0.2, a1 = aa + 0.55;
+        mhBolt(tx + Math.cos(aa) * R * 0.14, ty + Math.sin(aa) * R * 0.14 * 0.46, tx + Math.cos(a1) * R * (0.72 + 0.24 * f), ty + Math.sin(a1) * R * (0.72 + 0.24 * f) * 0.46, 4.6, a * 0.9, H.sd + i * 5, i % 3 === 0, f);
+      }
+      const cr = 8 + 8 * f;
+      ctx.globalAlpha = a; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, cr * 1.8, cr, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.95; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(tx, ty, cr * 1.8, cr, 0, 0, TAU); ctx.stroke();
+      mhSparks(tx, ty, 26, R * 1.05, a * 0.8, f, H.sd + 17, 0, TAU);
+    } else {
+      // ④ 천상천하멸가종무(滅) — 상단 칠흑 뇌운이 드리우고 3줄기가 수직 낙하하기 시작해요
+      const tx = H.cx, ty = H.cy, topY = Math.max(-110, ty - 196);
+      for (let i = 0; i < 3; i++) {
+        const ox = (i - 1) * 86, rw = i === 1 ? 112 : 76, rh = i === 1 ? 25 : 19;
+        ctx.globalAlpha = a * (0.7 + 0.25 * f); ctx.fillStyle = i === 1 ? MHWP.ink : MHWP.ink2;
+        ctx.beginPath(); ctx.ellipse(tx + ox, topY + 6, rw * f, rh * f, 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.7 * f; ctx.strokeStyle = i === 1 ? MHWP.rim : MHWP.deep2; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(tx + ox, topY + 6, rw * f, rh * f, 0, 0, TAU); ctx.stroke();
+      }
+      const R = Lp * (0.62 + 0.22 * f);
+      ctx.globalAlpha = a * 0.5; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, R, R * 0.46, 0, 0, TAU); ctx.fill();
+      FXQ.ring(tx, ty, R, R * 0.46, MHWP.rim, 2.4, a * 0.9);
+      FXQ.ring(tx, ty, R * 0.66, R * 0.66 * 0.46, MHWP.core, 1.1, a * 0.65);
+      for (let i = 0; i < 24; i++) {
+        const aa = i * TAU / 24 + f * 0.4;
+        FXQ.band([[tx + Math.cos(aa) * R * 0.12, ty + Math.sin(aa) * R * 0.12 * 0.46], [tx + Math.cos(aa) * R * 0.92, ty + Math.sin(aa) * R * 0.92 * 0.46]],
+          ff => 1.6 * (1 - ff * 0.5), [[0.8, MHWP.deep2, a * 0.7], [0.4, MHWP.rim, a * 0.85]]);
+      }
+      for (let k = 0; k < 3; k++) { const ox = (k - 1) * 62; mhBolt(tx + ox * 0.8, topY + 16, tx + ox, ty + 4, 5.5, a * 0.95, H.sd + k * 7, true, Math.min(1, f * 1.2)); }
+      mhSparks(tx, ty, 30, R, a * 0.8, f, H.sd + 23, 0, TAU);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // ── 절정(반신 강림) — 초식마다 다른 파열 ──
+  function mwClimax(e, X, Y, H, f, fade) {
+    const a = fade, ax = H.ax, ay = H.ay, Lp = H.len;
+    ctx.save();
+    if (H.form === 0) {
+      // ① 지옥검(獄) — 거대 사선 차원 절단 + 동심원 파동 + 獄
+      mhVignette(H.cx, H.cy, 120, a * 0.95);
+      const sx0 = X + ax * 6, sy0 = Y + 14;
+      const ex = H.cx + ax * Lp * 0.3, ey = H.cy - Lp * 0.2 - 10;
+      const grow = 0.92 + 0.08 * f;
+      const x1 = sx0 + (ex - sx0) * grow, y1 = sy0 + (ey - sy0) * grow;
+      FXQ.band([[sx0, sy0], [x1, y1]], ff => (0.75 + 0.25 * Math.sin(Math.PI * ff)) * (60 + 22 * f) * (1 - f * 0.18),
+        [[2.2, MHWP.deep, a * 0.22], [1.3, MHWP.deep2, a * 0.5], [0.72, MHWP.ink, a * 0.98], [0.1, MHWP.core, a]]);
+      mhBolt(sx0, sy0, x1, y1, 8.5, a * 0.95, H.sd + 2, true);
+      for (let i = 0; i < 3; i++) {
+        const rr = Lp * (0.36 + 0.3 * i) * (0.55 + 0.55 * f);
+        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i === 2 ? MHWP.core : MHWP.rim, 3.4 - i * 0.8, a * (1 - f * 0.45));
+      }
+      mhBolt(H.cx - Lp * 0.4, H.cy + Lp * 0.25, H.cx + Lp * 0.56, H.cy - Lp * 0.44, 6.2, a * (1 - f * 0.3), H.sd + 9, true);
+      inkBlot(H.cx, H.cy, 12 + 40 * f, (1 - f) * 0.45 * a, H.sd + 3);
+      mhSparks(H.cx, H.cy - 6, 58, Lp * 1.25, a * (1 - f * 0.35), f, H.sd + 21, 0, TAU);
+      glyph(e.hanja || '獄', H.cx + Lp * 0.2, H.cy - Lp * 0.5 - 18 - 10 * f, 30 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+    } else if (H.form === 1) {
+      // ② 뇌공만마일식(雷) — 3갈래 수렴 + X자 천벌 흑뢰 대폭발 + 雷
+      const tx = H.cx, ty = H.cy;
+      mhVignette(tx, ty, 120, a * 0.95);
+      for (let i = 0; i < 3; i++) {
+        const bend = (i - 1) * 46 * (1 - f * 0.8);
+        mhBolt(X + ax * 10, Y + ay * 8 - 6, tx, ty - 8 + bend * 0.15, i === 1 ? 13 : 6.4, a * (i === 1 ? 1 : 0.9), H.sd + i * 5, true);
+        if (i !== 1) mhBolt(X + ax * 10 + (i - 1) * 6, Y + ay * 8 - 6 + bend * 0.5, tx, ty - 8, 5.4, a * 0.8, H.sd + 20 + i, false);
+      }
+      mhBolt(tx, ty - 8, tx + ax * Lp * 0.5, ty - 8 + ay * Lp * 0.25, 8.6, a * 0.85, H.sd + 33, false);
+      const R = Lp * (0.36 + 0.22 * f);
+      mhBolt(tx - R * 0.72, ty - 8 - R * 0.74, tx + R * 0.86, ty - 8 + R * 0.62, 8.2, a * 0.98, H.sd + 41, true);
+      mhBolt(tx - R * 0.72, ty - 8 + R * 0.6, tx + R * 0.86, ty - 8 - R * 0.7, 8.2, a * 0.98, H.sd + 47, true);
+      FXQ.ring(tx, ty - 4, Lp * (0.5 + 0.55 * f), Lp * (0.5 + 0.55 * f) * 0.42, MHWP.rim, 4.2, a * (1 - f * 0.4));
+      FXQ.ring(tx, ty - 4, Lp * (0.32 + 0.4 * f), Lp * (0.32 + 0.4 * f) * 0.42, MHWP.core, 2.0, a * (1 - f * 0.5));
+      const cr = 12 + 10 * (1 - f);
+      ctx.globalAlpha = a; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty - 8, cr * 1.7, cr, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tx, ty - 8, cr * 1.7, cr, 0, 0, TAU); ctx.stroke();
+      inkBlot(tx, ty - 4, 10 + 42 * f, (1 - f) * 0.4 * a, H.sd + 4);
+      mhSparks(tx + 6, ty - 6, 66, Lp * 1.3, a * (1 - f * 0.35), f, H.sd + 51, 0, TAU);
+      glyph(e.hanja || '雷', tx + Lp * 0.3, ty - Lp * 0.62 - 16 - 10 * f, 30 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+    } else if (H.form === 2) {
+      // ③ 나락검풍진(奈) — 16갈래 톱니 흑뢰 대폭풍 + 칠흑 마황핵 + 奈
+      const tx = H.cx, ty = H.cy, R = Lp * (0.5 + 0.42 * f);
+      mhVignette(tx, ty, 130, a * 0.95);
+      ctx.globalAlpha = a * 0.62; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, R * 0.86, R * 0.86 * 0.46, 0, 0, TAU); ctx.fill();
+      FXQ.ring(tx, ty, R * 1.04, R * 1.04 * 0.46, MHWP.rim, 4.6, a * 0.95);
+      FXQ.ring(tx, ty, R * 0.88, R * 0.88 * 0.46, MHWP.ink, 11, a * 0.9);
+      FXQ.ring(tx, ty, R * 0.82, R * 0.82 * 0.46, MHWP.deep2, 2.6, a * 0.85);
+      FXQ.ring(tx, ty, R * 0.55, R * 0.55 * 0.46, MHWP.core, 1.8, a * 0.8);
+      for (let i = 0; i < 16; i++) {
+        const aa = i * TAU / 16 + f * 1.6, a1 = aa + 0.95;
+        mhBolt(tx + Math.cos(aa) * R * 0.16, ty + Math.sin(aa) * R * 0.16 * 0.46, tx + Math.cos(a1) * R, ty + Math.sin(a1) * R * 0.46, 4.2 + (i % 3 === 0 ? 1.8 : 0), a * (1 - f * 0.25), H.sd + i * 3, i % 3 === 0);
+      }
+      const cr = 16 + 10 * (1 - f);
+      ctx.globalAlpha = a; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, cr, cr * 0.58, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(tx, ty, cr, cr * 0.58, 0, 0, TAU); ctx.stroke();
+      mhSparks(tx, ty, 70, R * 1.2, a * (1 - f * 0.35), f, H.sd + 61, 0, TAU);
+      glyph(e.hanja || '奈', tx + R * 0.52, ty - R * 0.5 - 20 - 10 * f, 30 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+    } else {
+      // ④ 천상천하멸가종무(滅) — 상단 칠흑 뇌운 + 11줄기 거대 흑뢰 수직 낙하 + 바닥 대재앙 진영 + 滅
+      const tx = H.cx, ty = H.cy, topY = Math.max(-110, ty - 198);
+      mhVignette(tx, ty, 150, a);
+      for (let i = 0; i < 3; i++) {
+        const ox = (i - 1) * 88, rw = i === 1 ? 124 : 82, rh = i === 1 ? 28 : 20;
+        ctx.globalAlpha = a * 0.95; ctx.fillStyle = i === 1 ? MHWP.ink : MHWP.ink2;
+        ctx.beginPath(); ctx.ellipse(tx + ox, topY + 6, rw, rh, 0, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a * 0.9; ctx.strokeStyle = i === 1 ? MHWP.rim : MHWP.deep2; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(tx + ox, topY + 6, rw, rh, 0, 0, TAU); ctx.stroke();
+        ctx.globalAlpha = a * 0.3; ctx.fillStyle = MHWP.deep2;
+        ctx.beginPath(); ctx.ellipse(tx + ox, topY + 12, rw * 0.8, rh * 0.6, 0, 0, TAU); ctx.fill();
+      }
+      const R = Lp * (0.66 + 0.2 * f);
+      ctx.globalAlpha = a * 0.7; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, R, R * 0.46, 0, 0, TAU); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const k = [1, 0.72, 0.46][i];
+        FXQ.ring(tx, ty, R * k, R * k * 0.46, i === 2 ? MHWP.core : (i === 1 ? MHWP.deep2 : MHWP.rim), 4.8 - i * 1.2, a * (1 - f * 0.25));
+      }
+      for (let i = 0; i < 28; i++) {
+        const aa = i * TAU / 28 + 0.1, rr0 = R * 0.12, rr1 = R * (0.86 + (i % 3) * 0.06);
+        FXQ.band([[tx + Math.cos(aa) * rr0, ty + Math.sin(aa) * rr0 * 0.46], [tx + Math.cos(aa) * rr1, ty + Math.sin(aa) * rr1 * 0.46]],
+          ff => 1.9 * (1 - ff * 0.5), [[0.9, MHWP.deep2, a * 0.7], [0.45, MHWP.rim, a * 0.9], [0.15, MHWP.core, a * 0.55]]);
+      }
+      const offs = [-125, -100, -75, -50, -25, 0, 25, 50, 75, 100, 125];
+      for (let k = 0; k < offs.length; k++) {
+        const ox = offs[k], fk = cl(f * 3.2 - k * 0.12);
+        if (fk <= 0) continue;
+        mhBolt(tx + ox * 0.82, topY + 16, tx + ox, ty + 4 - (k % 2) * 2, 4.8 + (k % 4 === 0 ? 2.4 : 0), a * (0.75 + 0.25 * fk), H.sd + 70 + k * 7, k % 2 === 0, Math.min(1, fk * 1.4));
+        FXQ.ring(tx + ox, ty + 2, 12 + 10 * fk, (12 + 10 * fk) * 0.46, k % 2 ? MHWP.rim : MHWP.core, 1.6, a * (1 - f * 0.4) * fk);
+      }
+      const cr = 18 + 14 * (1 - f);
+      ctx.globalAlpha = a; ctx.fillStyle = MHWP.ink; ctx.beginPath(); ctx.ellipse(tx, ty, cr * 1.6, cr * 0.72, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(tx, ty, cr * 1.6, cr * 0.72, 0, 0, TAU); ctx.stroke();
+      inkBlot(tx, ty, 16 + 60 * f, (1 - f) * 0.42 * a, H.sd + 5);
+      mhSparks(tx, ty, 88, R * 1.15, a * (1 - f * 0.3), f, H.sd + 93, 0, TAU);
+      glyph(e.hanja || '滅', tx + R * 0.52, topY + 44, 34 + 18 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // ── 여파(폐허 잔광) — 검은 얼룩·남은 흑뢰 잔광·사그라드는 한자 ──
+  function mwAft(e, X, Y, H, f4, fade) {
+    const a = (1 - f4 * 0.72) * fade;
+    ctx.save();
+    ctx.globalAlpha = a * 0.35; ctx.fillStyle = MHWP.ink;
+    ctx.beginPath(); ctx.ellipse(H.cx, H.cy + 8, H.len * 0.5 * (1 - f4 * 0.3), H.len * 0.17 * (1 - f4 * 0.3), 0, 0, TAU); ctx.fill();
+    FXQ.ring(H.cx, H.cy, H.len * (0.5 + 0.3 * f4), H.len * (0.5 + 0.3 * f4) * 0.46, MHWP.rim, 1.6, a * 0.5);
+    FXQ.ring(H.cx, H.cy, H.len * (0.3 + 0.2 * f4), H.len * (0.3 + 0.2 * f4) * 0.46, MHWP.deep2, 1.2, a * 0.4);
+    mhSparks(H.cx, H.cy, 28, H.len * 0.9, a * 0.8, 0.5 + f4 * 0.6, H.sd + 31, 0, TAU);
+    for (let i = 0; i < 3; i++) {
+      const aa = hs(i, H.sd + 43) * TAU, rr = H.len * 0.5 * (0.3 + hs(i, H.sd + 47) * 0.7);
+      mhBolt(H.cx + Math.cos(aa) * rr, H.cy + Math.sin(aa) * rr * 0.4, H.cx + Math.cos(aa + 0.8) * rr * 0.5, H.cy + Math.sin(aa + 0.8) * rr * 0.2, 1.6, a * (1 - f4) * 0.7, H.sd + 57 + i, false);
+    }
+    if (f4 < 0.6) glyph(e.hanja || '滅', H.cx + H.len * 0.2, H.cy - H.len * 0.42, 30 * (1 - f4 * 0.3), MHWP.core, a * 0.5, 0.03);
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // 4초식 공통 진입 — 시전 → 전개 → 절정 → 여파
+  function mwCast(e, X, Y, len, ang, fade, sd, tt) {
+    if (e.basic) { mwBasic(e, X, Y, len, ang, fade, sd, tt); return; }
+    const form = e.fin ? 3 : Math.min(2, e.tier | 0);
+    const hold = e.hold || 0, H = { ax: Math.cos(ang), ay: Math.sin(ang), ang: ang, hold: hold, fade: fade, sd: sd, form: form, e: e };
+    H.len = len * (1 + hold * 0.16 + (e.gang ? 0.12 : 0)) * (e.fin ? 1.1 : 1);
+    const hasT = (e.tx != null && isFinite(e.tx) && e.ty != null && isFinite(e.ty));
+    H.px = X + H.ax * 10; H.py = Y + H.ay * 8;
+    H.cx = hasT ? sx(e.tx) : X + H.ax * len * (form === 3 ? 0.62 : 0.78);
+    H.cy = hasT ? sy(e.ty) : Y + H.ay * len * (form === 3 ? 0.4 : 0.58);
+    if (!isFinite(H.cx) || !isFinite(H.cy)) { H.cx = X + H.ax * len * 0.7; H.cy = Y + H.ay * len * 0.4; }
+    const st = tt < 0.15 ? 0 : tt < 0.42 ? 1 : tt < 0.66 ? 2 : 3;
+    mhCnt(form, st);
+    if (st === 0) mwPre(e, X, Y, H, cl(tt / 0.15));
+    else if (st === 1) mwMid(e, X, Y, H, ez((tt - 0.15) / 0.27));
+    else if (st === 2) mwClimax(e, X, Y, H, ez((tt - 0.42) / 0.24), fade);
+    else mwAft(e, X, Y, H, cl((tt - 0.66) / 0.29), fade);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+  // 🖤 마황보검 평타 — 칠흑·심연 남색 흑뢰 검격(대호 + 톱니 갈래 + 충격 고리)
+  function mwBasic(e, X, Y, len, ang, fade, sd, tt) {
+    try { const W = window, X2 = (W.__mhFx = W.__mhFx || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0, basic: 0, bolts: 0 }); X2.basic = (X2.basic || 0) + 1; } catch (err) {}
+    const f = cl(tt / 0.55), fo = cl((tt - 0.35) / 0.65), a = Math.max(0, Math.min(1, fade));
+    const half = Math.min(1.9, e.half || 1.3), R = len * (0.72 + 0.34 * f);
+    ctx.save();
+    FXQ.crescent(X, Y + 2, R, half * (0.9 + 0.1 * f), 10.5 * (0.55 + 0.5 * f),
+      [[MHWP.deep, a * 0.22, 2.2, 1.5], [MHWP.deep2, a * 0.5, 0, 1.25], [MHWP.ink, a * 0.95, 0, 0.92], [MHWP.rim, a * 0.85, 0, 0.44], [MHWP.core, a * 0.95, 0, 0.16]],
+      { flat: 0.62, rot: ang, prof: 0.72 });
+    for (let i = 0; i < 3; i++) {
+      const aa = ang + (i - 1) * half * 0.62 * (0.6 + 0.4 * f);
+      const x0 = X + Math.cos(aa) * R * 0.42, y0 = Y + Math.sin(aa) * R * 0.42 * 0.62 + 2;
+      const x1 = X + Math.cos(aa + 0.16) * R * 1.04, y1 = Y + Math.sin(aa + 0.16) * R * 1.04 * 0.62 + 2;
+      mhBolt(x0, y0, x1, y1, 3 + (i === 1 ? 1.6 : 0), a * 0.85, sd + i * 11 + ((tt * 40) | 0), i === 1);
+    }
+    const tx = X + Math.cos(ang) * R * 0.92, ty = Y + Math.sin(ang) * R * 0.92 * 0.62 + 2;
+    FXQ.ring(tx, ty, 10 + 16 * f, (10 + 16 * f) * 0.62, MHWP.rim, 2.2, a * (1 - fo) * 0.9);
+    FXQ.ring(tx, ty, 6 + 10 * f, (6 + 10 * f) * 0.62, MHWP.core, 1.2, a * (1 - fo) * 0.85);
+    mhSparks(tx, ty, 14, len * 0.5, a * (1 - fo * 0.8) * 0.9, f, sd + 7, ang, 2.6);
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
   // ═══════════════════ 본체 ═══════════════════
   function attach(g) { Gref = g || null; }
   // 🥋 무림인 상태는 GM IIFE 안에 있어요 — 바깥 스크립트에서는 window.__mrm으로 읽어요
@@ -45108,6 +45652,8 @@ const MIFX = (() => {
       const basic = !!e.basic;
       // 🌸 화산파 매화검법 4초식 — 일반 문파 연출 대신 전용 실루엣(V5 시안, #15451)
       if (e.sect === 'hwasan' && e.weapon === 'longsword' && !e.basic && !e.dual) { hsCast(e, X, Y, len, ang, fade, sd, tt); continue; }
+      // 🖤 마황보검 — 웹툰 이천상 흑뢰(黑雷) 전용 연출(평타 포함, V9 확정안)
+      if (e.weapon === 'mahwang' && !e.dual) { mwCast(e, X, Y, len, ang, fade, sd, tt); continue; }
       // ── ① 시전: 발밑 먹 번짐 · 붓 자국 · 문파 문양 상승 ──
       if (tt < 0.15) {
         const f = cl(tt / 0.15);
@@ -45456,7 +46002,7 @@ const MIFX = (() => {
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal, hsPlum, hsSeal, MMP };
+  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal, hsPlum, hsSeal, MMP, mhBolt, MHWP };
 })();
 window.__mifx = MIFX;
 const MU_MODS = [MFX, PFX, PCT, OST, JSK, OCM, USP, YSB, UDM, SYK, MIFX];
@@ -50477,8 +51023,52 @@ function mrHsRainDraw(n, X, Y) {
   }
   ctx.restore(); ctx.globalAlpha = 1;
 }
+// 🖤 천상천하멸가종무 비기 장판 — 바닥 대재앙 진영(칠흑 장판 + 남색 3겹 고리 + 28방사 균열)과 상단 칠흑 뇌운
+function mrMhRainDraw(n, X, Y) {
+  try { const W = window, X2 = (W.__mhFx = W.__mhFx || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0, basic: 0, bolts: 0 }); X2.ent = (X2.ent || 0) + 1; } catch (e) {}
+  const tt = n.t || 0, life = n.life || 1.3;
+  const fade = Math.min(1, tt / 0.1, (life - tt) / 0.3) || 0;
+  if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const rad = q(Math.max(34, n.rad || 110)), rot0 = tt * 0.7, pulse = 0.9 + 0.1 * Math.sin(tt * 9);
+  ctx.save();
+  // ① 바닥 대재앙 진영 — 칠흑 장판
+  ctx.globalAlpha = fade * 0.62; ctx.fillStyle = '#010205';
+  ctx.beginPath(); ctx.ellipse(X, Y, rad * pulse, rad * pulse * 0.46, 0, 0, 6.283); ctx.fill();
+  // ② 3겹 남색·은청백 고리 + 눈금
+  FXQ.ring(X, Y, rad * pulse, rad * pulse * 0.46, '#264cb9', 3.4, fade * 0.9);
+  FXQ.ring(X, Y, rad * 0.72 * pulse, rad * 0.72 * pulse * 0.46, '#1e40af', 2.6, fade * 0.85);
+  FXQ.ring(X, Y, rad * 0.46 * pulse, rad * 0.46 * pulse * 0.46, '#b9d7fc', 1.6, fade * 0.75);
+  FXQ.ticks(X, Y, rad * 1.0, rad * 0.46, 16, rot0 * 0.5, Math.max(2, rad * 0.05), '#b9d7fc', fade * 0.5, 1);
+  // ③ 28방사 균열선 — 중심에서 사방으로
+  for (let i = 0; i < 28; i++) {
+    const aa = i * 6.28318 / 28 + 0.1 + Math.sin(tt * 5 + i) * 0.015;
+    FXQ.band([[X + Math.cos(aa) * rad * 0.12, Y + Math.sin(aa) * rad * 0.12 * 0.46], [X + Math.cos(aa) * rad * 0.9, Y + Math.sin(aa) * rad * 0.9 * 0.46]],
+      f => Math.max(0.4, 2.2 * (1 - f * 0.5)), [[1.0, '#142a6e', fade * 0.7], [0.5, '#264cb9', fade * 0.85], [0.16, '#b9d7fc', fade * 0.5]]);
+  }
+  // ④ 중심 칠흑 핵
+  const cr = rad * 0.16 * pulse;
+  ctx.globalAlpha = fade; ctx.fillStyle = '#010205'; ctx.beginPath(); ctx.ellipse(X, Y, cr * 1.5, cr * 0.68, 0, 0, 6.283); ctx.fill();
+  ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#b9d7fc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X, Y, cr * 1.5, cr * 0.68, 0, 0, 6.283); ctx.stroke();
+  // ⑤ 상단 칠흑 뇌운 — 화면 위쪽에 드리워요
+  const topY = Y - q(198);
+  for (let i = 0; i < 3; i++) {
+    const ox = (i - 1) * 88, rw = i === 1 ? 124 : 82, rh = i === 1 ? 28 : 20;
+    ctx.globalAlpha = fade * 0.88; ctx.fillStyle = i === 1 ? '#010205' : '#05070f';
+    ctx.beginPath(); ctx.ellipse(X + ox, topY + 6, rw, rh, 0, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = fade * 0.8; ctx.strokeStyle = i === 1 ? '#264cb9' : '#1e40af'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(X + ox, topY + 6, rw, rh, 0, 0, 6.283); ctx.stroke();
+  }
+  // ⑥ 뇌운 밑으로 감도는 남색 아지랑이
+  for (let i = 0; i < 10; i++) {
+    const h1 = FXQ.hs(i, 19), h2 = FXQ.hs(i, 37), px = X + (h1 - 0.5) * rad * 1.4, py = topY + 24 + h2 * 26 + Math.sin(tt * 6 + i) * 4;
+    ctx.globalAlpha = fade * (0.16 + 0.12 * h2); ctx.fillStyle = i % 2 ? '#1e40af' : '#264cb9';
+    ctx.beginPath(); ctx.ellipse(px, py, 14 + h1 * 12, 4 + h2 * 4, 0, 0, 6.283); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function mrRainDraw(n, X, Y) {
   if (n.hs === 4) { mrHsRainDraw(n, X, Y); return; }   // 🌸 화산 매화검법 비기 — 전용 방사 만개(#15451)
+  if (n.mh === 1) { mrMhRainDraw(n, X, Y); return; }   // 🖤 천상천하멸가종무 비기 — 칠흑 뇌운·대재앙 진영
   try { const W = window, X2 = (W.__hsMae = W.__hsMae || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0 }); X2.bar = (X2.bar || 0) + 1; } catch (e) {}
   const fade = Math.min(1, (n.t || 0) / 0.06, ((n.life || 1) - (n.t || 0)) / 0.2) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
   const col = n.col || '#dfe9ff', sc = mrSecCol(n, col), rad = Math.max(20, n.rad || 70);
@@ -67668,7 +68258,7 @@ const eqSlotForIt = it => { try { if (G.save && G.save.cls === 'murim' && window
 const better = it => { if (it.s === 'rune' && it.race !== G.save.char) return false; if (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls) return false; if (tierBan(it)) return false; const cur = G.save.eq[eqSlotForIt(it)]; return !cur || IT.score(it) > IT.score(cur) + 0.5; };
 function tile(it, price, ix) { const on = pick2 && pick2.from === 'bag' && (pick2.ref ? pick2.ref === it : pick2.id === it.id); return `<button class="it${on ? ' sel' : ''}${it.nw ? ' nw' : ''}${it.e >= 10 ? ' max' : ''}" data-it="${it.id}"${ix != null ? ` data-ix="${ix}"` : ''} style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt="">${it.e ? `<span class="en">+${it.e}</span>` : ''}<small>Lv${it.L}</small>${price != null ? `<em>${price}</em>` : ''}${better(it) ? '<i class="bt">▲</i>' : ''}</button>`; }
 function grid(price) { const s = G.save; let h = s.bag.map((it, i) => tile(it, price ? IT.sellPrice(it) : null, i)).join(''); for (let i = s.bag.length; i < Math.max(10, Math.ceil(s.bag.length / 5) * 5); i++) h += '<button class="it ghost" disabled></button>'; return `<div class="igrid">${h}</div>`; }
-function itemCard(it) { return `<div class="ihd" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><span class="sub">${IT.RAR[it.r].n} ${it.s === 'rune' ? `${esc((D.CHARS[it.race] || {}).n || '')} 전용 룬${it.race === G.save.char ? '' : ' <span class="dn">(낄 수 없어요)</span>'}` : IT.SLOT_N[it.s] + (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls ? ` <span class="dn">(${D.CLASSES[IT.clsOf(it)].n} 장비 · 낄 수 없어요)</span>` : '')} · Lv ${it.L}</span></div></div><ul class="ist">${IT.lines(it).map((l, i) => `<li${i ? '' : ' class="main"'}>${l}</li>`).join('')}${it.u ? `<li class="uq">★ ${IT.UNIQ[it.u].d}</li>` : ''}${it.bl && D.GODS[it.bl.g] ? `<li class="uq">${D.GODS[it.bl.g].ic} ${D.GODS[it.bl.g].n}의 축복 ★${it.bl.lv}: ${IT.blessText(it.bl.g, it.bl.lv, isPri() ? (G.save.god === it.bl.g ? 1 : 0) : 0.5)}</li>` : ''}${IT.FIXED && IT.FIXED[it.s] ? (it.s === 'fist' ? `<li class="muted">🥊 무투가의 「신체」 · 빼거나 팔 수 없고, 몬스터 99마리마다 강해져요 (${(it.k || 0) % 99}/99)</li>` : '<li class="muted">⛩️ 사제의 고정 장비 · 빼거나 팔 수 없고 전직하면 저절로 좋아져요</li>') : ''}${it.s === 'sword' ? `<li class="${G.save.job === 'sword' ? 'uq' : 'muted'}">🗡️ 검사가 끼면 공격 속도 +10% · 장검: 공속 +14% 사거리 +16%</li>` : it.s === 'gsword' ? `<li class="${G.save.job === 'gsword' ? 'uq' : 'muted'}">🪓 대검사가 끼면 기절 +20% · 대검: 공속 −20% 피해 1.5배 사거리 +32%</li>` : ''}${it.s === 'katana' ? `<li class="uq">⚔️ 카타나: 공속 +8% 피해 1.12배 치명타 +6%</li>` : ''}${it.s === 'dagger' ? `<li class="uq">🔪 쌍단검: 공속 +24% 피해 0.8배 사거리 −18%</li>` : ''}${it.s === 'katana' ? `<li class="${G.save.job2 === 'ronin' || G.save.job3 === 'kensei' ? 'uq' : 'muted'}">⚔️ 낭인·검성만 쓸 수 있어요</li>` : ''}${it.s === 'dagger' || it.s === 'shuriken' ? `<li class="muted">🗡️ 암살자 갈래는 쌍단검 · 닌자 갈래는 표창</li>` : ''}</ul>`; }
+function itemCard(it) { return `<div class="ihd" style="--rc:${IT.color(it)}"><img src="${itemIc(it)}" alt=""><div><b style="color:${IT.color(it)}">${esc(IT.name(it))}</b><span class="sub">${IT.rarName ? IT.rarName(it) : IT.RAR[it.r].n} ${it.s === 'mahwang' ? `등급 · 전용 무기 · 경지 ${(D.mrRealmName ? D.mrRealmName(IT.mhwRealmOf(it), 'cheonma') : '')} (${IT.SLOT_N[it.s]})` : it.s === 'rune' ? `${esc((D.CHARS[it.race] || {}).n || '')} 전용 룬${it.race === G.save.char ? '' : ' <span class="dn">(낄 수 없어요)</span>'}` : IT.SLOT_N[it.s] + (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls ? ` <span class="dn">(${D.CLASSES[IT.clsOf(it)].n} 장비 · 낄 수 없어요)</span>` : '')} · Lv ${it.L}</span></div></div><ul class="ist">${IT.lines(it).map((l, i) => `<li${i ? '' : ' class="main"'}>${l}</li>`).join('')}${it.u ? `<li class="uq">★ ${IT.UNIQ[it.u].d}</li>` : ''}${it.bl && D.GODS[it.bl.g] ? `<li class="uq">${D.GODS[it.bl.g].ic} ${D.GODS[it.bl.g].n}의 축복 ★${it.bl.lv}: ${IT.blessText(it.bl.g, it.bl.lv, isPri() ? (G.save.god === it.bl.g ? 1 : 0) : 0.5)}</li>` : ''}${IT.FIXED && IT.FIXED[it.s] ? (it.s === 'fist' ? `<li class="muted">🥊 무투가의 「신체」 · 빼거나 팔 수 없고, 몬스터 99마리마다 강해져요 (${(it.k || 0) % 99}/99)</li>` : it.s === 'mahwang' ? '<li class="muted">🖤 마황보검 전용 무기 · 고정 장착(해제·판매 불가) · 경지가 오르면 등급·스펙이 자동 승급해요</li>' : '<li class="muted">⛩️ 사제의 고정 장비 · 빼거나 팔 수 없고 전직하면 저절로 좋아져요</li>') : ''}${it.s === 'sword' ? `<li class="${G.save.job === 'sword' ? 'uq' : 'muted'}">🗡️ 검사가 끼면 공격 속도 +10% · 장검: 공속 +14% 사거리 +16%</li>` : it.s === 'gsword' ? `<li class="${G.save.job === 'gsword' ? 'uq' : 'muted'}">🪓 대검사가 끼면 기절 +20% · 대검: 공속 −20% 피해 1.5배 사거리 +32%</li>` : ''}${it.s === 'katana' ? `<li class="uq">⚔️ 카타나: 공속 +8% 피해 1.12배 치명타 +6%</li>` : ''}${it.s === 'dagger' ? `<li class="uq">🔪 쌍단검: 공속 +24% 피해 0.8배 사거리 −18%</li>` : ''}${it.s === 'katana' ? `<li class="${G.save.job2 === 'ronin' || G.save.job3 === 'kensei' ? 'uq' : 'muted'}">⚔️ 낭인·검성만 쓸 수 있어요</li>` : ''}${it.s === 'dagger' || it.s === 'shuriken' ? `<li class="muted">🗡️ 암살자 갈래는 쌍단검 · 닌자 갈래는 표창</li>` : ''}</ul>`; }
 function cmpHTML(it) {
   if (IT.clsOf(it) && IT.clsOf(it) !== G.save.cls) return '';
   const cur = G.save.eq[eqSlotForIt(it)]; if (cur === it) return '';
@@ -69667,7 +70257,7 @@ function renderMurim() {
         const k = SK[id];
         h += `<div class="mrsk lock"><img src="${icon(id)}" alt=""><div><b>${k.n}</b><small>${['1초식', '2초식', '3초식'][i]} · 배우면 열려요</small><em>${k.d}</em></div></div>`;
       });
-      if (D.MURIM_FIN_ID[m.sect]) { const fid = D.MURIM_FIN_ID[m.sect], k = SK[fid]; h += `<div class="mrsk fin lock"><img src="${icon(fid)}" alt=""><div><b>${k.n}</b><small>4초식 비기 · 절정 해금</small><em>${k.d}</em></div></div>`; }
+      { const _fid0 = (M.mrFinId ? M.mrFinId() : D.MURIM_FIN_ID[m.sect]); if (_fid0) { const fid = _fid0, k = SK[fid]; h += `<div class="mrsk fin lock"><img src="${icon(fid)}" alt=""><div><b>${k.n}</b><small>4초식 비기 · 절정 해금</small><em>${k.d}</em></div></div>`; } }
       h += `</div>`;
     } else {
     h += `<div class="lab2">무기 · 무공 <small>· 문파 안에서 무기를 바꾸면 무공 셋과 평타가 함께 바뀌어요</small></div><div class="mrws">`;
@@ -69676,10 +70266,18 @@ function renderMurim() {
       h += `<button class="mrw${cur ? ' on' : ''}" data-mur="weapon" data-k="${w}" style="--c:${W.col}"><img src="${MWI(w, Math.min(4, Math.floor(M.mrMastery(w) / 20)))}" alt=""><b>${W.n}</b><small>숙련 ${M.mrMastery(w)}</small><em>${W.ki} / ${W.gang}</em></button>`;
     }
     h += `</div><div class="note" style="color:#cfe0ff">🗡️ 평타 — <b>${D.MURIM_WEAPONS[m.w].n} · ${(() => { try { const b = M.mrBasicP ? M.mrBasicP() : null; return b ? b.nm : ''; } catch (e) { return ''; } })()}</b> <small>무기를 바꾸면 평타 모션·사거리·공속도 함께 바뀌어요</small></div><div class="mrskills">`;
+    // 🖤 마황보검 — 전용 무기 1자루 고정 장착 & 경지별 등급·스펙 자동 승급 패널
+    if (m.w === 'mahwang' && M.mrIsMah && M.mrIsMah()) {
+      const _Rr = M.mrRealm(), _Tt = D.MAHWANG.tiers[_Rr], _Gg = D.MAHWANG.grades[_Rr];
+      const _sts = [IT.fmt('atk', _Tt.atk)].concat(_Tt.aff.map(x => IT.fmt(x[0], x[1]))).join(' · ');
+      const _chips = D.MAHWANG.grades.map((g, i) => `<span style="display:inline-block;margin:3px 3px 0 0;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;border:1px solid ${g.c};color:${i === _Rr ? '#0d0714' : g.c};background:${i === _Rr ? g.c : 'transparent'};opacity:${i <= _Rr ? 1 : 0.5}">${g.n}</span>`).join('');
+      h += `<div class="lab2">🖤 전용 무기 「마황보검」 <small>· 경지가 오르면 등급과 스펙이 자동으로 승급해요</small></div>
+        <div class="mrdual on"><div class="dnote">🗡️ <b style="color:${_Gg.c}">마황보검</b> <b style="color:${_Gg.c}">[${_Gg.n}] 등급</b> — ${_sts}<br>전용 무기 <b>1자루 고정 장착</b>(해제·판매 불가 · 일반 무기 장착 잠금) · 이름·외형은 이천상 칠흑 보검으로 통일, 경지 승급 시 등급만 상승<br>${_chips}</div></div>`;
+    }
     const _fusOn = !!(M.mrFusionOn && M.mrFusionOn());
     const _fus = (D.MURIM_FUSION || {})[m.sect] || null;
     if (_fusOn && _fus) h += `<div class="note" style="color:#ffd166">⚔️🪷 <b>${_fus.label}</b> — 두 손을 합친 <b>합체 3초식</b>이 1·2·3칸에 들어 있어요(쌍병을 풀면 원래 초식으로 돌아와요)</div>`;
-    const ids = ((_fusOn && _fus ? _fus.ids : (D.MURIM_BY_W[m.w] || [])) || []).slice(), fin = D.MURIM_FIN_ID[m.sect];
+    const ids = ((_fusOn && _fus ? _fus.ids : (D.MURIM_BY_W[m.w] || [])) || []).slice(), fin = (M.mrFinId ? M.mrFinId() : D.MURIM_FIN_ID[m.sect]);
     ids.forEach((id, i) => {
       const k = SK[id], lv = G.save.skills[id] || 0, lk = lv <= 0 && M.mrRealm() < (k.realm | 0);
       h += `<div class="mrsk${lk ? ' lock' : ''}"><img src="${icon(id)}" alt=""><div><b>${k.n}</b><small>${['1초식', '2초식', '3초식'][i]} · ${lk ? ((D.MURIM_REALM[k.realm | 0] || {}).n || '') + ' 경지 해금' : '강화 ' + lv + '/' + k.max}</small><em>${k.d}</em></div></div>`;
@@ -69702,12 +70300,17 @@ function renderMurim() {
       const _note = _on ? `오른손 ${_R.n} ${_PB.rightHand} · 왼손 ${_L.n} ${_PB.leftHand} — 1·2·3칸이 <b>합체 3초식</b>으로 바뀌고, 적을 쓰러뜨리면 <b>양쪽 무기 숙련이 함께</b> 올라요(평타 공속 +12% · 피해 +8% · 교차 잔상)<br>⚔️ 쌍수 무기 칸 — 오른손: ${G.save.eq && G.save.eq.staff && G.save.eq.staff.s === _PB.right.w ? `<b>${esc(IT.name(G.save.eq.staff))}</b>` : `비어 있음 — 가방에서 <b>${_R.n}</b> 장착`} · 왼손: ${_lwTxt}`
         : _rdy ? (_wok ? `해금 완료 — 펼치면 홀수 타는 오른손 ${_R.n}, 짝수 타는 왼손 ${_L.n}이(가) 나가요` : _PB.weaponMsg)
         : `두 무기를 번갈아 쓰며 적을 쓰러뜨리면 숙련이 올라요 — 둘 다 ${_dn} 이상이면 해금`;
+      if (m.sect === 'cheonma' && m.w === 'mahwang') {   // 🖤 우검 좌도 분리 — 마검+마도 전용, 마황보검 루트에서는 비활성
+        h += `<div class="lab2">${_PB.ic} ${_PB.label} <small>· ${_R.n}과 ${_L.n}을 번갈아 쓰는 쌍병</small></div>
+          <div class="mrdual"><div class="dnote">⚔️ 우검 좌도는 <b>마검 · 마도</b> 두 무공을 익혔을 때만 펼칠 수 있어요 — <b>마황보검</b> 루트에서는 쓸 수 없어요(전용 무기 1자루 고정 장착 · 쌍수 해제).</div></div>`;
+      } else {
       h += `<div class="lab2">${_PB.ic} ${_PB.label} <small>· ${_R.n}과 ${_L.n}을 번갈아 쓰는 쌍병</small></div>
         <div class="mrdual${_on ? ' on' : ''}">
           ${_bar(`${_PB.need[0] === 'gauntlet' ? '🥊' : '🗡️'} ${_R.n} 숙련`, _aM, _PB.right.col)}${_bar(`${_PB.need[1] === 'mablade' ? '🔪' : '🤲'} ${_L.n} 숙련`, _bM, _PB.left.col)}
           <button class="btn ${_rdy && !_on ? 'pri' : ''}" data-mur="dual"${_rdy ? '' : ' disabled'}>${_on ? `${_PB.ic} ${_PB.short} 풀기` : _rdy ? `${_PB.ic} ${_PB.short} 펼치기` : `숙련 부족 (${_aM}/${_dn} · ${_bM}/${_dn})`}</button>
           <div class="dnote">${_note}</div>
         </div>`;
+      }
       }
     }
     // ── 🌀 경공 — 절정부터 세력 고유 경공 ──
