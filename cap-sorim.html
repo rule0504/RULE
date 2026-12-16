@@ -21697,7 +21697,8 @@ function mrStrikeCast(e, rec) {
   p.mrTier = (mk === 'fist' || mk === 'thrust') ? 0 : mk === 'blade' ? 3 : mk === 'palm' ? 2 : 1;
   // ① 무기별 평타 연출 — 주먹·베기·관통·부채·채찍·원거리마다 모양 자체가 달라요
   mxFx({ shape: mrBasicShape(mk, kind),
-    x: p.x, y: p.y, ang, len: reach, half, hold: 0, col: WCOL || W.col, hanja: null, gang, ki, weapon: DUAL ? (LEFT ? 'mablade' : 'masword') : mrW(), basic: 1, tier: 0 });
+    x: p.x, y: p.y, ang, len: reach, half, hold: 0, col: WCOL || W.col, hanja: null, gang, ki,
+    weapon: DUAL ? (DK === 'fist' ? (LEFT ? 'sorimpalm' : 'gauntlet') : (LEFT ? 'mablade' : 'masword')) : mrW(), basic: 1, tier: 0 });
   // ⚔️ 쌍병 — 반대 손의 참격이 X자로 교차해 지나가는 잔상(나노마신 우검 좌도 느낌)
   if (DUAL) { if (DK === 'fist') mrDualFistCross(p, ax, ay, ang, reach, half, LEFT, gang); else mrDualCross(p, ax, ay, ang, reach, half, LEFT, gang); }
   if (ranged) {
@@ -69006,6 +69007,28 @@ window.__cap = (function () {
         }
         box.appendChild(pair);
         box.appendChild(label(rows[i][2], lk.split('.').pop() + ' · 서기/시전/초식', rows[i][3]));
+        o.grid.appendChild(box);
+      }
+      return rows.length;
+    },
+    // 무기 16×16 아이콘 확대 비교(권갑 · 불장 · 마권)
+    icons: function () {
+      var o = overlay(3, '🪷 무기 아이콘 — 권갑 · 불장(염주 장갑) · 마권 16×16');
+      var rows = [['gauntlet', '권갑 (기존)', '#ffd166'], ['sorimpalm', '불장 · 염주 장갑 (신규)', '#ffe9a8'], ['mafist', '마권 (참고 · 천마)', '#c58aff']];
+      for (var i = 0; i < rows.length; i++) {
+        var box = document.createElement('div');
+        box.style.cssText = 'display:flex;flex-direction:column;gap:6px;align-items:center;background:#141020;border:1px solid #2e2444;border-radius:6px;padding:10px;';
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:14px;';
+        for (var t = 0; t < 3; t++) {
+          var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+          c.style.cssText = 'width:128px;height:128px;image-rendering:pixelated;background:#0d0a14;border-radius:6px;';
+          var x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+          try { x.drawImage(R.IT.murimWeaponIcon(rows[i][0], t * 2 + 1).canvas(), 0, 0, 128, 128); }
+          catch (e) { x.fillStyle = '#4a1020'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#ffb3bb'; x.font = '12px sans-serif'; x.fillText('ERR', 8, 30); }
+          row.appendChild(c);
+        }
+        box.appendChild(row);
+        box.appendChild(label(rows[i][1], '일반 · 희귀 · 전설 등급', rows[i][2]));
         o.grid.appendChild(box);
       }
       return rows.length;
