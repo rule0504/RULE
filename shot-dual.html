@@ -68285,6 +68285,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         document.documentElement.appendChild(wrap);
         return;
       }
+      // 효과가 익는 순간에 화면을 얼려요(그리기는 계속, 시간만 멈춤)
+      var fz = (k === 'dual-on' || k === 'dual-left') ? 130 : (k.indexOf('step-') === 0 ? 200 : 250);
+      G.paused = false;
+      setTimeout(function () { G.paused = true; }, fz);
     } catch (e) { window.__errs.push('shot ' + k + ': ' + e.message); }
   };
 
@@ -68297,7 +68301,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ['마도1', 'mablade:1'], ['마도2', 'mablade:2'], ['마도3', 'mablade:3'],
     ['어풍신보', 'step-hwasan'], ['귀영보', 'step-nokrim'], ['빙설무흔', 'step-eummagung'],
     ['혈영보', 'step-hyulma'], ['천마군림보', 'step-cheonma'],
-    ['무림인창', 'murim-win'], ['해금전', 'dual-ready'], ['도트', 'dot']
+    ['무림인창', 'murim-win'], ['해금전', 'dual-ready'], ['도트', 'dot'],
+    ['❄/▶', 'freeze'], ['UI', 'ui']
   ];
   items.forEach(function (it) {
     var b = document.createElement('button');
@@ -68305,6 +68310,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     b.style.cssText = 'padding:5px 8px;border-radius:7px;border:1px solid #555;background:#1c222c;color:#dfe9ff;cursor:pointer;font:12px system-ui';
     b.onclick = function () {
       var cmd = it[1];
+      if (cmd === 'freeze') { var o0 = api(); o0.G.paused = !o0.G.paused; return; }
+      if (cmd === 'ui') {
+        window.__uiHidden = !window.__uiHidden;
+        ['hud', 'ctl', 'murHud'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.visibility = window.__uiHidden ? 'hidden' : ''; });
+        bar.style.opacity = window.__uiHidden ? '0.12' : '1';
+        return;
+      }
       if (cmd.indexOf('masword:') === 0 || cmd.indexOf('mablade:') === 0) {
         var p = cmd.split(':'); window.__slotN = p[1]; window.__shot(p[0]);
       } else window.__shot(cmd);
