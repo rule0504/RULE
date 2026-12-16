@@ -69560,31 +69560,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }, 800);
   });
 
-  var bar = document.createElement('div');
-  bar.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;display:flex;flex-wrap:wrap;gap:5px;font:12px system-ui;max-width:78%';
-  var items = [
-    ['천마쌍절참', 'c1b'], ['천마섬멸참', 'c2b'], ['천마일월멸', 'c3b'],
-    ['금강권장연격', 's1b'], ['나한쌍파', 's2b'], ['여래금강합벽', 's3b'],
-    ['천마1전개', 'c1a'], ['천마2전개', 'c2a'], ['천마3전개', 'c3a'],
-    ['소림1전개', 's1a'], ['소림2전개', 's2a'], ['소림3전개', 's3a'],
-    ['무림인창', 'win'], ['UI', 'ui']
-  ];
-  items.forEach(function (it) {
-    var b = document.createElement('button');
-    b.textContent = it[0];
-    b.style.cssText = 'padding:5px 8px;border-radius:7px;border:1px solid #555;background:#1c222c;color:#dfe9ff;cursor:pointer;font:12px system-ui';
-    b.onclick = function () {
-      if (it[1] === 'ui') {
-        window.__uiHidden = !window.__uiHidden;
-        ['hud', 'ctl', 'murHud'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.visibility = window.__uiHidden ? 'hidden' : ''; });
-        bar.style.opacity = window.__uiHidden ? '0.1' : '1';
-        return;
-      }
-      window.__shot(it[1]);
-    };
-    bar.appendChild(b);
+  // 버튼 바 대신 키보드 단축키 — 화면에 촬영용 UI가 남지 않게
+  var KEYS = { '1': 'c1b', '2': 'c2b', '3': 'c3b', '4': 's1b', '5': 's2b', '6': 's3b',
+    'q': 'c1a', 'w': 'c2a', 'e': 'c3a', 'a': 's1a', 's': 's2a', 'd': 's3a', '0': 'win' };
+  window.addEventListener('keydown', function (ev) {
+    var k = String(ev.key || '').toLowerCase();
+    if (k === 'h') {
+      window.__uiHidden = !window.__uiHidden;
+      ['hud', 'ctl', 'murHud'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.visibility = window.__uiHidden ? 'hidden' : ''; });
+      return;
+    }
+    if (KEYS[k]) { ev.preventDefault(); window.__shot(KEYS[k]); }
   });
-  document.documentElement.appendChild(bar);
+  window.__ready = 1;
 })();
 </script></body>
 </html>
