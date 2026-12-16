@@ -11969,7 +11969,11 @@ function murimWeaponIcon(w, t, u) {
   }
   else if (w === 'mafist') { p.rect(4, 7, 8, 5, B); for (let i = 0; i < 4; i++) p.rect(4 + i * 2, 4, 2, 4, i % 2 ? B : A); p.rect(3, 12, 10, 2, D); p.set(8, 8, A); }
   else if (w === 'sorimpalm') {   // 🪪 불장(佛掌) — 황금 염주를 감은 장갑: 펼친 손바닥 + 다섯 손가락 + 염주 구슬
-    const GOLD = '#ffd166', GOLD2 = '#c89a3a', GOLD3 = '#fff3c4', BEAD = '#8a5f10';
+    // 등급(t)마다 황금 빛이 달라져요 — 일반(무광) → 전설(백금빛)
+    const GOLD = ['#c8a552', '#d8b45a', '#ffd166', '#ffe08a', '#ffd166', '#fff2b0'][t] || '#ffd166';
+    const GOLD2 = ['#8a6a2a', '#9a7a32', '#c89a3a', '#c8a04a', '#a87a2a', '#e8c86a'][t] || '#c89a3a';
+    const GOLD3 = ['#f0e2b4', '#f6ecc4', '#fff3c4', '#fff6d8', '#fff3c4', '#ffffff'][t] || '#fff3c4';
+    const BEAD = ['#5a4020', '#6a4a24', '#8a5f10', '#7a5418', '#4a3418', '#c8a04a'][t] || '#8a5f10';
     p.rect(4, 7, 8, 6, GOLD); p.rect(4, 7, 8, 1, GOLD3);            // 손바닥
     p.rect(5, 12, 6, 2, GOLD2); p.rect(6, 14, 4, 1, GOLD2);          // 손목
     for (let i = 0; i < 4; i++) p.rect(4 + i * 2, 3, 2, 4, i % 2 ? GOLD3 : GOLD);   // 네 손가락
@@ -69029,6 +69033,33 @@ window.__cap = (function () {
         }
         box.appendChild(row);
         box.appendChild(label(rows[i][1], '일반 · 희귀 · 전설 등급', rows[i][2]));
+        o.grid.appendChild(box);
+      }
+      return rows.length;
+    },
+    // 도트 확대 — 초식 자세의 손(무기)을 6배로
+    dotZoom: function () {
+      var o = overlay(3, '🪪 도트 확대(×6) — 권갑 · 불장 · 쌍수 금강  손의 무기');
+      var rows = [['gauntlet', 0, '권갑 한 손', '#ffd166'], ['sorimpalm', 0, '불장 한 손', '#ffe9a8'], ['gauntlet', 1, '쌍수 금강', '#fff3c4']];
+      for (var i = 0; i < rows.length; i++) {
+        var s = GM.newSave('도트', 'luna', 0, 'f', 'murim'); s.cls = 'murim';
+        s.murim = { sect: 'sorim', w: rows[i][0], picked: 1, realm: 4, dual: rows[i][1], m: { gauntlet: 200, sorimpalm: 200 } };
+        s.eq = { staff: { id: 1, s: rows[i][0], b: 3, r: 0, L: 1, m: 5, a: [] }, robe: { id: 2, s: 'murrobe', b: 3, r: 0, L: 1, m: 8, a: [] } };
+        var lk = GM.lookOf(s);
+        var fr = R.CH.get(s.char, s.color, s.gender, lk);
+        var box = document.createElement('div');
+        box.style.cssText = 'display:flex;flex-direction:column;gap:6px;align-items:center;background:#141020;border:1px solid #2e2444;border-radius:6px;padding:8px;';
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;';
+        for (var q = 0; q < 3; q++) {
+          var src = fr.r[q === 0 ? 0 : q === 1 ? 6 : 22];
+          var c = document.createElement('canvas'); c.width = src.width * 6; c.height = src.height * 6;
+          c.style.cssText = 'width:' + (src.width * 3) + 'px;height:' + (src.height * 3) + 'px;image-rendering:pixelated;background:#0d0a14;border-radius:6px;';
+          var x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+          x.drawImage(src, 0, 0, c.width, c.height);
+          row.appendChild(c);
+        }
+        box.appendChild(row);
+        box.appendChild(label(rows[i][2], '서기 · 시전 · 초식(6배 확대)', rows[i][3]));
         o.grid.appendChild(box);
       }
       return rows.length;
