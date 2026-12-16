@@ -21734,11 +21734,7 @@ function murimDoCast(id, e, rec) {
       if (mhSword) {   // 🖤 뇌공만마일식(雷) — 3갈래 흑뢰 수렴 + X자 천벌 흑뢰 대폭발
         G.hitStop = Math.max(G.hitStop || 0, 0.065 + hold * 0.03); G.shake = Math.max(G.shake, 5 + hold * 2);
         const ex2 = _fxT ? _fxT.x : p.x + ax * reach, ey2 = _fxT ? _fxT.y : p.y + ay * reach;
-        for (let k2 = 0; k2 < 3; k2++) {
-          const aa = Math.atan2(ay, ax) + (k2 - 1) * 0.11;
-          G.beams.push({ x0: p.x + ax * 8, y0: p.y - 12 + ay * 8, x1: ex2, y1: ey2 - 8, t: k2 * 0.01, life: 0.2, col: k2 === 1 ? '#010205' : '#264cb9', w: k2 === 1 ? 10 : 5, tint: 1 });
-        }
-        G.beams.push({ x0: p.x, y0: p.y - 12, x1: ex2, y1: ey2 - 8, t: 0.02, life: 0.18, col: '#b9d7fc', w: 2, tint: 1 });
+        // 3갈래 흑뢰 수렴은 MIFX 톱니 흑뢰가 그려요 — 여기선 충격 고리·파편만 더해요
         G.rings.push({ x: ex2, y: ey2 - 4, t: 0, life: 0.4, rad: reach * 0.62, col: '#264cb9' });
         G.rings.push({ x: ex2, y: ey2 - 4, t: 0.04, life: 0.34, rad: reach * 0.42, col: '#b9d7fc' });
         for (let k2 = 0; k2 < 16; k2++) {
@@ -70698,6 +70694,20 @@ window.__capM = (function () {
       var p = G.p; p.x = 20 * 16; p.y = 23 * 16; p.face = -1; p.aimX = -1; p.aimY = 0;
     } else {
       GM.enterFloor(2, 'cave', null); G.paused = false;
+      // 동굴 한가운데 빈 바닥을 찾아 세워요 — 카메라가 맵 가장자리에 걸려 구도가 무너지지 않게
+      var mp = G.map, tw = mp.w, th = mp.h, sol = mp.solid, best = null;
+      for (var rad = 0; rad < 18 && !best; rad++) {
+        for (var dy = -rad; dy <= rad && !best; dy++) for (var dx = -rad; dx <= rad && !best; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+          var cx = Math.floor(tw / 2) + dx, cy = Math.floor(th / 2) + dy, ok = true;
+          if (cx < 6 || cy < 6 || cx >= tw - 6 || cy >= th - 6) continue;
+          for (var oy = -2; oy <= 2 && ok; oy++) for (var ox = -5; ox <= 2 && ok; ox++) {
+            if (sol[(cy + oy) * tw + (cx + ox)]) ok = false;
+          }
+          if (ok) best = { x: cx * 16 + 8, y: cy * 16 + 8 };
+        }
+      }
+      if (best) { G.p.x = best.x; G.p.y = best.y; }
       var p2 = G.p; p2.face = -1; p2.aimX = -1; p2.aimY = 0;
     }
     var p = G.p;
