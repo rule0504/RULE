@@ -68255,9 +68255,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if (k === 'dot') {
       M.mrPickWeapon('masword'); M.mrS().m.masword = 400; M.mrS().m.mablade = 400;
-      var lookDual = GM.lookOf(G.save);
-      var was = M.mrS().dual; M.mrS().dual = 1;
-      var lookOne = GM.lookOf(G.save);
+      var was = M.mrS().dual;
+      M.mrS().dual = 0; var lookOne = GM.lookOf(G.save);       // 한 손
+      M.mrS().dual = 1; var lookDual = GM.lookOf(G.save);      // 우검 좌도
       M.mrS().dual = was;
       var wrap = document.createElement('div');
       wrap.id = 'dotwrap';
@@ -68265,10 +68265,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       function mk(lk, lab) {
         var c = R.CH.get('luna', 0, 'f', lk);
         var d = document.createElement('div'); d.style.cssText = 'text-align:center;color:#dfe9ff;font:14px system-ui';
-        var cv = document.createElement('canvas'); cv.width = 26; cv.height = 30;
-        cv.style.cssText = 'width:286px;height:330px;image-rendering:pixelated;background:#1c1a26;border:2px solid #3a3550;border-radius:8px';
+        var src = c.r[0];
+        var cv = document.createElement('canvas'); cv.width = src.width || 40; cv.height = src.height || 46;
+        cv.style.cssText = 'width:300px;height:345px;image-rendering:pixelated;background:#1c1a26;border:2px solid #3a3550;border-radius:8px';
         var x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
-        x.drawImage(HD.of(c.r[0], HD.CHAR) || c.r[0], 0, 0);
+        x.drawImage(src, 0, 0);
         d.appendChild(cv);
         var t = document.createElement('div'); t.textContent = lab; t.style.marginTop = '8px'; d.appendChild(t);
         return d;
