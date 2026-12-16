@@ -69503,7 +69503,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var F = D.MURIM_FUSION[sect];
     var id = F.ids[idx - 1];
     G.save.slots[idx] = id; G.save.skills[id] = Math.max(5, G.save.skills[id] || 1);
-    try { if (o.R.refreshSkills) o.R.refreshSkills(); if (o.R.updHUD) o.R.updHUD(); } catch (e) {}
+    // 슬롯이 바뀌면 HUD를 새로 그려요(무림인 창을 열었다 닫는 것과 같은 경로)
+    try { o.R.openMurim(); if (window.__closeMurimPanel) window.__closeMurimPanel(); } catch (e) {}
+    o.G.paused = false;
     try { GM.tryCast(idx, null); } catch (e) { window.__errs.push('cast ' + k + ': ' + e.message); }
   }
 
