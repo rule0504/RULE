@@ -44620,17 +44620,18 @@ const MIFX = (() => {
     for (let i = 0; i < 5; i++) {
       const bf = cl((grow - i * 0.06) / 0.8);
       if (bf <= 0) continue;
-      const ex = H.cx + OFF[i][0] * Lp * 0.58, ey = H.cy + OFF[i][1] * Lp * 0.5;
-      const mx2 = (ox0 + ex) * 0.5, my2 = (oy0 + ey) * 0.5;
-      const c1x = mx2 + OFF[i][0] * Lp * 0.36 - ax * 4, c1y = my2 + OFF[i][1] * Lp * 0.34 - 12;
+      const ex = H.cx + OFF[i][0] * Lp * 0.6, ey = H.cy + OFF[i][1] * Lp * 0.52;
+      const perp = (i - 2) * 3.0, sx0 = ox0 - ay * perp, sy0 = oy0 + ax * perp;   // 가지마다 시작점을 갈라요
+      const mx2 = (sx0 + ex) * 0.5, my2 = (sy0 + ey) * 0.5;
+      const c1x = mx2 + OFF[i][0] * Lp * 0.5 - ax * 4, c1y = my2 + OFF[i][1] * Lp * 0.46 - 12;
       const q = [];
       for (let j = 0; j <= 8; j++) {
         const t2 = (j / 8) * bf, u = 1 - t2;
-        q.push([u * u * ox0 + 2 * u * t2 * c1x + t2 * t2 * ex, u * u * oy0 + 2 * u * t2 * c1y + t2 * t2 * ey]);
+        q.push([u * u * sx0 + 2 * u * t2 * c1x + t2 * t2 * ex, u * u * sy0 + 2 * u * t2 * c1y + t2 * t2 * ey]);
       }
       if (q.length < 2) continue;
       FXQ.band(q, ff => Math.max(0.55, 4.6 * (1 - ff * 0.5) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.12)) * 0.85)),
-        [[1.1, MMP.ink, a * 0.95], [0.85, i % 2 ? MMP.deep : MMP.crim, a], [0.28, '#ffa8c8', a * 0.95]]);
+        [[1.0, MMP.ink, a * 0.55], [0.8, i % 2 ? MMP.deep : MMP.crim, a * 0.95], [0.26, '#ffa8c8', a * 0.95]]);
       FXQ.band(q, ff => Math.max(0.3, 0.7 * (1 - ff * 0.6)), [[0, MMP.plat, a * 0.4]]);   // 백금 능선
       if (!bloom) continue;
       if (bf > 0.72) hsPlum(ex, ey, 4.2 + 5.2 * ((bf - 0.72) / 0.28), i * 0.8 + grow * 0.7, a * 0.97, i % 2 ? MMP.crim2 : MMP.crim3);
