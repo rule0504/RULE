@@ -44521,8 +44521,8 @@ const MIFX = (() => {
     if (!(a > 0) || !(r > 0.5)) return;
     const bc = bright || MMP.crim2, rt = rot || 0;
     ctx.save(); ctx.translate(X, Y); ctx.rotate(rt);
-    ctx.globalAlpha = a * 0.5; ctx.fillStyle = MMP.ink;         // ① 먹 테(한 겹 크게)
-    for (let i = 0; i < 5; i++) { const aa = i * 1.25664 - HALF; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * r * 0.56, Math.sin(aa) * r * 0.56, r * 0.53, r * 0.43, aa, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = a * 0.42; ctx.fillStyle = MMP.ink;         // ① 먹 테(한 겹 크게)
+    for (let i = 0; i < 5; i++) { const aa = i * 1.25664 - HALF; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * r * 0.56, Math.sin(aa) * r * 0.56, r * 0.5, r * 0.41, aa, 0, TAU); ctx.fill(); }
     for (let i = 0; i < 5; i++) {                               // ② 진홍 꽃잎 + 안쪽 밝은 결
       const aa = i * 1.25664 - HALF, px = Math.cos(aa) * r * 0.56, py = Math.sin(aa) * r * 0.56;
       ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? MMP.crim : lt(MMP.crim, 0.08);
@@ -44604,50 +44604,51 @@ const MIFX = (() => {
     if (H.form === 0) {
       // ① 일지매화 — 검 끝에서 휘어져 뻗는 5갈래 먹물 매화가지 + 환검 찌르기
       const tipx = X + ax * 10, tipy = Y + ay * 8;
-      FXQ.band(FXQ.seg(X + ax * 4, Y, H.cx, H.cy, 8), ff => 3.4 * Math.sin(Math.PI * Math.pow(ff, 0.55)) * (0.4 + f * 0.85),
-        [[1.6, MMP.ink, a * 0.45], [0.7, MMP.plat, a * 0.9], [0.24, '#ffffff', a]]);
-      const OFF = [[0, -1.0], [-0.95, -0.5], [0.95, -0.5], [-0.78, 0.62], [0.78, 0.62]];
+      FXQ.band(FXQ.seg(X + ax * 6, Y - 2, H.cx, H.cy, 8), ff => 1.9 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (0.5 + f * 0.8),
+        [[1.1, MMP.deep, a * 0.5], [0.5, MMP.crim, a * 0.75], [0.18, MMP.plat, a * 0.95]]);
+      const OFF = [[0.74, -0.96], [-0.62, -0.88], [1.02, 0.04], [-0.36, 0.92], [0.52, 0.88]];
       for (let i = 0; i < 5; i++) {
-        const bf = cl((f - i * 0.07) / 0.8);
+        const bf = cl((f - i * 0.06) / 0.8);
         if (bf <= 0) continue;
-        const ox = OFF[i][0] * Lp * 0.34, oy = OFF[i][1] * Lp * 0.3;
-        const ex = H.cx + ox, ey = H.cy + oy;
-        const c1x = H.cx + ox * 1.45 - ax * 6, c1y = H.cy + oy * 1.45 - 14;
+        const ex = H.cx + OFF[i][0] * Lp * 0.58, ey = H.cy + OFF[i][1] * Lp * 0.5;
+        const mx2 = (tipx + ex) * 0.5, my2 = (tipy + ey) * 0.5;
+        const c1x = mx2 + OFF[i][0] * Lp * 0.16 - ax * 4, c1y = my2 + OFF[i][1] * Lp * 0.22 - 10;
         const q = [];
         for (let j = 0; j <= 8; j++) {
           const t2 = (j / 8) * bf, u = 1 - t2;
           q.push([u * u * tipx + 2 * u * t2 * c1x + t2 * t2 * ex, u * u * tipy + 2 * u * t2 * c1y + t2 * t2 * ey]);
         }
-        FXQ.band(q, ff => Math.max(0.5, 5.6 * (1 - ff * 0.6) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.15)) * 0.85)),
-          [[1.9, MMP.ink, a * 0.9], [1.0, i % 2 ? MMP.deep : MMP.crim, a], [0.34, '#ffa8c8', a * 0.9]]);
-        if (bf > 0.7) hsPlum(ex, ey, 3 + 5.4 * ((bf - 0.7) / 0.3), i * 0.7 + f * 0.8, a * 0.95, MMP.crim2);
-        if (bf > 0.42) {   // 곁가지 — 가지에서 한 번 더 갈라져요
-          const jm = q[5];
-          hsTwig(jm[0], jm[1], jm[0] + (i % 2 ? 1 : -1) * 12 * bf, jm[1] - 13 * bf, 3, 1.4, 1.8, a * 0.7 * bf, MMP.deep, H.sd + i);
+        FXQ.band(q, ff => Math.max(0.5, 4.4 * (1 - ff * 0.58) * (0.45 + Math.sin(Math.PI * Math.min(1, ff * 1.15)) * 0.8)),
+          [[1.15, MMP.deep, a * 0.92], [0.8, i % 2 ? MMP.crim : MMP.crim2, a], [0.26, MMP.plat, a * 0.95]]);
+        if (bf > 0.72) hsPlum(ex, ey, 4.6 + 6.4 * ((bf - 0.72) / 0.28), i * 0.8 + f * 0.7, a * 0.97, i % 2 ? MMP.crim2 : MMP.crim3);
+        else if (bf > 0.5) { const jm = q[6]; hsPlum(jm[0], jm[1], 2.6 + 2.2 * ((bf - 0.5) / 0.5), i * 1.1, a * 0.85, MMP.crim3); }
+        if (bf > 0.36) {   // 곁가지 — 가지에서 한 번 더 갈라져요
+          const jm2 = q[4];
+          hsTwig(jm2[0], jm2[1], jm2[0] + (i % 2 ? 1 : -1) * 11 * bf, jm2[1] - 15 * bf, 3, 1.4, 1.6, a * 0.7 * bf, MMP.deep, H.sd + i);
         }
       }
-      hsPetals(H.cx, H.cy, 34, Lp * 0.5, a * 0.8, f, H.sd + 5, Math.atan2(ay, ax), 2.2);
+      hsPetals(H.cx, H.cy, 30, Lp * 0.62, a * 0.75, f, H.sd + 5, Math.atan2(ay, ax), 2.4);
     } else if (H.form === 1) {
       // ② 칠매검 — 자하 노을 대호 + 7줄기 진홍 매화검기 교차 + 꽃잎 폭풍
       const R = Lp * (0.5 + 0.52 * f), span = Math.min(2.2, 1.5 * (0.85 + 0.3 * f));
-      FXQ.crescent(X, Y + 2, R, span, 8.6 * (0.6 + f * 0.6),
-        [[MMP.ink, a * 0.5, 1.9, 1.9], [MMP.jaha, a * 0.85, 0, 1.15], [MMP.jaha2, a * 0.9, 0, 0.45], [MMP.plat, a, 0, 0.16]],
-        { flat: 0.62, rot: H.ang, prof: 0.7 });
+      FXQ.crescent(X, Y + 2, R, span, 7.4 * (0.6 + f * 0.6),
+        [[MMP.jaha, a * 0.5, 0, 1.7], [MMP.jaha, a * 0.8, 0, 1.05], [MMP.jaha2, a * 0.9, 0, 0.44], [MMP.plat, a, 0, 0.14]],
+        { flat: 0.62, rot: H.ang, prof: 0.74 });
       for (let i = 0; i < 7; i++) {
-        const rr = R * (0.42 + i * 0.085), hf = 0.42 + (i % 3) * 0.22;
+        const rr = R * (0.46 + i * 0.075), hf = 0.4 + (i % 3) * 0.22;
         const a0 = H.ang - span * hf, a1 = H.ang + span * hf, pts = [];
         for (let j = 0; j <= 10; j++) {
           const t2 = j / 10, aa = a0 + (a1 - a0) * t2;
           pts.push([X + Math.cos(aa) * rr, Y + 2 + Math.sin(aa) * rr * 0.62]);
         }
-        FXQ.band(pts, ff => Math.max(0.4, 3.8 * Math.sin(Math.PI * ff) * (0.4 + f * 0.85)),
-          [[1.5, MMP.ink, a * 0.62], [0.7, i % 2 ? MMP.crim : MMP.crim2, a * 0.95], [0.22, MMP.plat, a * 0.9]]);
+        FXQ.band(pts, ff => Math.max(0.4, 2.9 * Math.sin(Math.PI * ff) * (0.45 + f * 0.8)),
+          [[0.9, MMP.ink, a * 0.45], [0.55, i % 2 ? MMP.crim : MMP.crim2, a * 0.95], [0.2, MMP.plat, a * 0.9]]);
         if (f > 0.28 + i * 0.055) {
           const am = (a0 + a1) / 2;
-          hsPlum(X + Math.cos(am) * rr * 1.03, Y + 2 + Math.sin(am) * rr * 0.62, 3 + 4.6 * f, i * 0.8 + f, a * 0.9, MMP.crim2);
+          hsPlum(X + Math.cos(am) * rr * 1.04, Y + 2 + Math.sin(am) * rr * 0.62, 3.4 + 5 * f, i * 0.8 + f, a * 0.92, i % 2 ? MMP.crim2 : MMP.crim3);
         }
       }
-      hsPetals(X + ax * Lp * 0.5, Y + ay * Lp * 0.3, 60, Lp * 0.8, a * 0.9, f, H.sd + 7, H.ang, 2.8);
+      hsPetals(X + ax * Lp * 0.5, Y + ay * Lp * 0.3, 54, Lp * 0.82, a * 0.85, f, H.sd + 7, H.ang, 2.8);
     } else if (H.form === 2) {
       // ③ 매화난무 — 4잔상 매화 바람 쾌검 + 선풍 소용돌이 + 속도선
       for (let i = 0; i < 4; i++) {
@@ -44675,14 +44676,14 @@ const MIFX = (() => {
         const bf = cl((f - (i % 8) * 0.045) / 0.82);
         if (bf <= 0) continue;
         const aa = i * TAU / 24 + 0.13, jaha = i % 3 === 0;
-        const rOut = Lp * (0.5 + (i % 3) * 0.16) * bf;
+        const rOut = Lp * (0.46 + (i % 3) * 0.15) * bf;
         const x1 = H.cx + Math.cos(aa) * rOut, y1 = H.cy + Math.sin(aa) * rOut * 0.58;
         FXQ.band([[H.cx + Math.cos(aa) * 8, H.cy + Math.sin(aa) * 8 * 0.58], [x1, y1]],
-          ff => Math.max(0.5, 5.4 * (1 - ff * 0.55) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.1)) * 0.85)),
-          [[1.9, MMP.ink, a * 0.85], [0.95, jaha ? MMP.jaha : MMP.crim, a], [0.34, jaha ? MMP.jaha2 : '#ffa8c8', a * 0.9], [0.12, '#ffffff', a * 0.9]]);
-        if (bf > 0.66 && i % 2 === 0) hsPlum(x1, y1, 3.4 + 5.4 * ((bf - 0.66) / 0.34), i * 0.5, a * 0.95, MMP.crim2);
+          ff => Math.max(0.5, 3.8 * (1 - ff * 0.5) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.1)) * 0.85)),
+          [[1.05, jaha ? '#4a0a5e' : MMP.deep, a * 0.85], [0.8, jaha ? MMP.jaha : MMP.crim, a], [0.26, jaha ? MMP.jaha2 : '#ffa8c8', a * 0.9], [0.1, '#ffffff', a * 0.85]]);
+        if (bf > 0.66 && i % 2 === 0) hsPlum(x1, y1, 3 + 5 * ((bf - 0.66) / 0.34), i * 0.5, a * 0.95, jaha ? MMP.crim3 : MMP.crim2);
       }
-      FXQ.ring(H.cx, H.cy, Lp * 0.46 * f, Lp * 0.46 * 0.56 * f, MMP.jaha, 2.4, a * 0.5);
+      FXQ.ring(H.cx, H.cy, Lp * 0.44 * f, Lp * 0.44 * 0.56 * f, MMP.jaha, 2.4, a * 0.5);
       FXQ.ring(H.cx, H.cy, Lp * 0.3 * f, Lp * 0.3 * 0.56 * f, MMP.crim, 1.6, a * 0.55);
       hsPetals(H.cx, H.cy, 70, Lp * 0.8, a * 0.85, f, H.sd + 13, 0, TAU);
     }
@@ -44695,20 +44696,22 @@ const MIFX = (() => {
     inkBlot(H.cx, H.cy, 10 + 40 * f, (1 - f) * 0.55 * a, H.sd + 3);
     splat(H.cx, H.cy, 16, 16 + 40 * f, 0, TAU, MMP.ink, (1 - f) * 0.55 * a, H.sd);
     if (H.form === 0) {
-      // ① 5갈래 끝마다 5엽 홍매 개화 + 중심을 꿰뚫은 백금 환검
-      const OFF = [[0, -1.0], [-0.95, -0.5], [0.95, -0.5], [-0.78, 0.62], [0.78, 0.62]];
+      // ① 갈래 끝마다 5엽 홍매 개화 + 중심을 꿰뚫은 백금 환검
+      const OFF = [[0.74, -0.96], [-0.62, -0.88], [1.02, 0.04], [-0.36, 0.92], [0.52, 0.88]];
       for (let i = 0; i < 5; i++) {
-        const ox = OFF[i][0] * Lp * 0.34, oy = OFF[i][1] * Lp * 0.3;
-        hsPlum(H.cx + ox, H.cy + oy, 7 + 8.5 * f, i * 0.8 + f * 1.4, a * (1 - f * 0.18), MMP.crim2);
-        FXQ.ring(H.cx + ox, H.cy + oy, (6 + 16 * f) * 1.1, (6 + 16 * f) * 0.66, MMP.crim, 2.2 - f, a * (1 - f) * 0.75);
-        FXQ.spark(H.cx + ox, H.cy + oy, H.ang + i * 1.2566, 12 + 12 * f, 1.5, MMP.plat, a * (1 - f) * 0.8);
+        const px = H.cx + OFF[i][0] * Lp * 0.58, py = H.cy + OFF[i][1] * Lp * 0.5;
+        const bf = cl((f - i * 0.03) / 0.7);
+        if (bf <= 0) continue;
+        hsPlum(px, py, (7 + 7 * f) * (0.55 + 0.45 * bf), i * 0.8 + f * 1.4, a * (1 - f * 0.16) * (0.5 + 0.5 * bf), i % 2 ? MMP.crim2 : MMP.crim3);
+        FXQ.ring(px, py, (5 + 14 * f) * 1.1, (5 + 14 * f) * 0.66, i % 2 ? MMP.crim : MMP.plat, 1.8 - f, a * (1 - f) * 0.6);
+        FXQ.spark(px, py, H.ang + i * 1.2566, 9 + 11 * f, 1.3, MMP.plat, a * (1 - f) * 0.75);
       }
-      FXQ.ring(H.cx, H.cy, (8 + 30 * f) * 1.0, (8 + 30 * f) * 0.62, MMP.plat, 2.6, a * (1 - f) * 0.95);
-      hsPlum(H.cx, H.cy, 10 + 15 * f, f * 1.8, a, MMP.plat);
-      FXQ.band(FXQ.seg(X + ax * 10, Y, H.cx, H.cy, 8), ff => 2.6 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (1 - f * 0.5) * 1.4,
-        [[1.2, MMP.crim, a * 0.7], [0.4, MMP.plat, a * 0.95]]);
-      hsPetals(H.cx, H.cy, 56, Lp * 0.62, a * 0.95, f, H.sd + 21, H.ang, 2.6);
-      glyph(e.hanja || '枝', H.cx, H.cy - 30 - 12 * f, 24 + 18 * f, MMP.crim2, a * (1 - f * 0.45), 0.04);
+      FXQ.ring(H.cx, H.cy, (7 + 26 * f) * 1.0, (7 + 26 * f) * 0.62, MMP.plat, 2.2, a * (1 - f) * 0.95);
+      hsPlum(H.cx, H.cy, 9 + 13 * f, f * 1.8, a, MMP.plat);
+      FXQ.band(FXQ.seg(X + ax * 10, Y, H.cx, H.cy, 8), ff => 1.6 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (1 - f * 0.5) * 1.4,
+        [[0.8, MMP.crim, a * 0.6], [0.3, MMP.plat, a * 0.95]]);
+      hsPetals(H.cx, H.cy, 52, Lp * 0.72, a * 0.9, f, H.sd + 21, H.ang, 2.8);
+      glyph(e.hanja || '枝', H.cx, H.cy - 30 - 12 * f, 24 + 16 * f, MMP.crim3, a * (1 - f * 0.4), 0.04);
     } else if (H.form === 1) {
       // ② 7개의 홍매가 자하 호선 위에 터지고, 보랏빛 노을이 한 번 더 크게 휘어요
       const R = Lp * (0.62 + 0.16 * f), span = Math.min(2.2, 1.5);
@@ -44747,21 +44750,21 @@ const MIFX = (() => {
       // ④ 사방 24갈래가 만개하며 거대 홍매가 터져요
       for (let i = 0; i < 24; i++) {
         const aa = i * TAU / 24 + 0.13, jaha = i % 3 === 0;
-        const rOut = Lp * (0.62 + (i % 3) * 0.18) * (0.72 + f * 0.42);
+        const rOut = Lp * (0.56 + (i % 3) * 0.16) * (0.72 + f * 0.42);
         const x1 = H.cx + Math.cos(aa) * rOut, y1 = H.cy + Math.sin(aa) * rOut * 0.58;
         const bf = cl((f - (i % 6) * 0.035) / 0.6);
         if (bf <= 0) continue;
         FXQ.band([[H.cx + Math.cos(aa) * 10, H.cy + Math.sin(aa) * 10 * 0.58], [x1, y1]],
-          ff => 6.2 * (1 - ff * 0.6) * bf * (0.4 + Math.sin(Math.PI * Math.min(1, ff)) * 0.9),
-          [[2.0, MMP.ink, a * 0.7], [1.0, jaha ? MMP.jaha : MMP.crim, a * (1 - f * 0.3)], [0.3, '#ffffff', a * (1 - f * 0.4)]]);
-        if (i % 2 === 0) hsPlum(x1, y1, (8 + 9 * f) * bf, i * 0.4 + f, a * (1 - f * 0.2), jaha ? MMP.crim3 : MMP.crim2);
+          ff => 4.6 * (1 - ff * 0.55) * bf * (0.4 + Math.sin(Math.PI * Math.min(1, ff)) * 0.9),
+          [[1.1, jaha ? '#4a0a5e' : MMP.deep, a * 0.7], [0.85, jaha ? MMP.jaha : MMP.crim, a * (1 - f * 0.28)], [0.28, '#ffffff', a * (1 - f * 0.35)]]);
+        if (i % 2 === 0) hsPlum(x1, y1, (7 + 8 * f) * bf, i * 0.4 + f, a * (1 - f * 0.18), jaha ? MMP.crim3 : MMP.crim2);
       }
       for (let i = 0; i < 4; i++) {
         FXQ.ring(H.cx, H.cy, (16 + 74 * f) * (1 + i * 0.2), (16 + 74 * f) * (1 + i * 0.2) * 0.56,
           i === 0 ? MMP.plat : (i % 2 ? MMP.jaha : MMP.crim), 4.4 - i * 0.9, a * (1 - f) * 0.85);
       }
-      hsPlum(H.cx, H.cy - 2, 20 + 24 * f, f * 1.2, a * (1 - f * 0.1), MMP.plat);
-      hsSeal(H.cx, H.cy - 2, 30 + 40 * f, -f * 1.6, a * (1 - f) * 0.8);
+      hsPlum(H.cx, H.cy - 2, 22 + 22 * f, f * 1.2, a * (1 - f * 0.1), MMP.plat);
+      hsSeal(H.cx, H.cy - 2, 34 + 38 * f, -f * 1.6, a * (1 - f) * 0.75);
       FXQ.star(H.cx, H.cy, 26 + 44 * f, { n: 12, a: a * (1 - f) * 0.95, rot: f * 2.2 + 0.3, c1: '#ffffff', c2: MMP.crim2 });
       hsPetals(H.cx, H.cy, 130, Lp * 1.0, a, f, H.sd + 27, 0, TAU);
       glyph(e.hanja || '開', H.cx, H.cy - 56 - 18 * f, 34 + 22 * f, MMP.crim3, a * (1 - f * 0.4), 0.03);
