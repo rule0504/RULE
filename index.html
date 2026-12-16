@@ -21278,10 +21278,11 @@ function mrNailBurst(m, dmg, o) {   // 3초식·비기 적중 → 낙인 일제 
   const n = m.mrNail; m.mrNail = 0; m.mrNailT = 0;
   let _na = 0; try { _na = (eqs().mrna || 0); } catch (e) {}   // 🖤 마황보검 「마압 +12%」 — 천마 낙인 기폭 피해 증가
   const ex = Math.max(1, Math.round(dmg * 0.4 * n * (1 + _na / 100)));
-  word(m.x, m.y - 34, '마인 기폭 ×' + n, '#c58aff');
-  G.rings.push({ x: m.x, y: m.y - 6, t: 0, life: 0.4, rad: 30 + n * 6, col: '#c58aff' });
-  burst(m.x, m.y - 6, 8 + n * 2, '#c58aff', 24, 120, 0.6); G.shake = Math.max(G.shake, 3); sfx('boom');
-  hurt(m, ex, Object.assign({}, o, { pierce: 1, el: '무림', src: 'mrnail', col: '#c58aff' }));
+  const _nc = (typeof mrIsMah === 'function' && mrIsMah()) ? '#8fb6ff' : '#c58aff';   // 🖤 마황보검 루트는 천마 보라 대신 흑뢰 남색
+  word(m.x, m.y - 34, '마인 기폭 ×' + n, _nc);
+  G.rings.push({ x: m.x, y: m.y - 6, t: 0, life: 0.4, rad: 30 + n * 6, col: _nc });
+  burst(m.x, m.y - 6, 8 + n * 2, _nc, 24, 120, 0.6); G.shake = Math.max(G.shake, 3); sfx('boom');
+  hurt(m, ex, Object.assign({}, o, { pierce: 1, el: '무림', src: 'mrnail', col: _nc }));
   return ex;
 }
 // 魔 마기(魔氣) — 적의 방어를 10% 깎아 둬요(마기 켜짐). 깎인 적은 3.2초 동안 더 아파해요
@@ -21710,9 +21711,9 @@ function murimDoCast(id, e, rec) {
         const ex2 = _fxT ? _fxT.x : p.x + ax * reach, ey2 = _fxT ? _fxT.y : p.y + ay * reach;
         for (let k2 = 0; k2 < 3; k2++) {
           const aa = Math.atan2(ay, ax) + (k2 - 1) * 0.11;
-          G.beams.push({ x0: p.x + ax * 8, y0: p.y - 12 + ay * 8, x1: ex2, y1: ey2 - 8, t: k2 * 0.01, life: 0.2, col: k2 === 1 ? '#010205' : '#264cb9', w: k2 === 1 ? 10 : 5 });
+          G.beams.push({ x0: p.x + ax * 8, y0: p.y - 12 + ay * 8, x1: ex2, y1: ey2 - 8, t: k2 * 0.01, life: 0.2, col: k2 === 1 ? '#010205' : '#264cb9', w: k2 === 1 ? 10 : 5, tint: 1 });
         }
-        G.beams.push({ x0: p.x, y0: p.y - 12, x1: ex2, y1: ey2 - 8, t: 0.02, life: 0.18, col: '#b9d7fc', w: 2 });
+        G.beams.push({ x0: p.x, y0: p.y - 12, x1: ex2, y1: ey2 - 8, t: 0.02, life: 0.18, col: '#b9d7fc', w: 2, tint: 1 });
         G.rings.push({ x: ex2, y: ey2 - 4, t: 0, life: 0.4, rad: reach * 0.62, col: '#264cb9' });
         G.rings.push({ x: ex2, y: ey2 - 4, t: 0.04, life: 0.34, rad: reach * 0.42, col: '#b9d7fc' });
         for (let k2 = 0; k2 < 16; k2++) {
@@ -22432,13 +22433,13 @@ function murimEntTick(n, dt) {
         G.rings.push({ x: tx, y: ty, t: 0.03, life: 0.2, rad: 12, col: '#fff4fa' });
         if (rnd() < 0.7) burst(tx, ty, 5, '#ff8fb4', 8, 70, 0.34);
       } else if (n.mh === 1) {   // 🖤 천상천하멸가종무 — 상단 칠흑 뇌운에서 수직으로 떨어지는 거대 흑뢰(꺾인 3층 기둥)
-        const topW = ty - 150;
+        const topW = ty - 160;
         let px0 = tx + (rnd() - 0.5) * 14, py0 = topW;
         for (let sg = 1; sg <= 7; sg++) {
           const f2 = sg / 7, px1 = tx + (rnd() - 0.5) * 10 * (1 - f2), py1 = topW + (ty - topW) * f2;
-          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004, life: 0.2, col: '#142a6e', w: 16 });
-          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.004, life: 0.2, col: '#010205', w: 9 });
-          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.008, life: 0.18, col: '#b9d7fc', w: 2 });
+          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004, life: 0.2, col: '#142a6e', w: 16, tint: 1 });
+          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.004, life: 0.2, col: '#010205', w: 9, tint: 1 });
+          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.008, life: 0.18, col: '#b9d7fc', w: 2, tint: 1 });
           px0 = px1; py0 = py1;
         }
         G.rings.push({ x: tx, y: ty, t: 0, life: 0.3, rad: 28, col: '#264cb9' });
@@ -22459,7 +22460,7 @@ function murimEntTick(n, dt) {
           G.rings.push({ x: n.x, y: n.y, t: 0.12, life: 0.4, rad: n.rad * 0.5, col: '#1e40af' });
           for (let q3 = 0; q3 < 28; q3++) {
             const aa3 = q3 * 6.2832 / 28 + 0.1;
-            G.beams.push({ x0: n.x + Math.cos(aa3) * n.rad * 0.14, y0: n.y + Math.sin(aa3) * n.rad * 0.14 * 0.46, x1: n.x + Math.cos(aa3) * n.rad * 1.02, y1: n.y + Math.sin(aa3) * n.rad * 0.5, t: q3 * 0.006, life: 0.3, col: q3 % 3 ? '#142a6e' : '#264cb9', w: 3.4 });
+            G.beams.push({ x0: n.x + Math.cos(aa3) * n.rad * 0.14, y0: n.y + Math.sin(aa3) * n.rad * 0.14 * 0.46, x1: n.x + Math.cos(aa3) * n.rad * 1.02, y1: n.y + Math.sin(aa3) * n.rad * 0.5, t: q3 * 0.006, life: 0.3, col: q3 % 3 ? '#142a6e' : '#264cb9', w: 3.4, tint: 1 });
           }
           G.shake = Math.max(G.shake, 11); sfx('thunder'); G.hitStop = Math.max(G.hitStop || 0, 0.05);
         }
@@ -26585,6 +26586,7 @@ function fxTier(id) {
   if (s.mag) return 0;   // 🎩 마술 기술은 자기 연출(magDraw)만 써요
   if (s.grav) return 0;   // 🌌 중력 기술은 자기 연출(gravDraw)만 써요
   if (s.mu) return 0;     // 🥊 격투 기술은 무투가 모듈이 직접 그려요
+  if (s.wkey === 'mahwang') return 0;   // 🖤 마황보검 — 흑뢰 전용 연출(MIFX)이 직접 지휘해요(일반 검기 빔·고리 없음)
   if (id === 'chronoblade' || id === 'chronorewind' || id === 'slowfield') { G.hitStop = Math.max(G.hitStop || 0, 0.03); G.shake = Math.max(G.shake, 2.5); return 3; }   // 크로노 3종은 시전 함수가 연출을 직접 지휘해요
   if (id === 'flameslash' || id === 'runeglyph' || id === 'thunderblade' || id === 'icefield' || id === 'requiem' || id === 'icedominion' || id === 'lightningstorm') { G.hitStop = Math.max(G.hitStop || 0, 0.02); G.shake = Math.max(G.shake, 1.6); return 3; }   // 마검사 기술은 시전 함수가 연출을 직접 지휘해요
   const tier = skillTier(id); if (!tier) return 0;
@@ -45101,6 +45103,13 @@ const MIFX = (() => {
       }
     }
   }
+  // 사선 절단면(지옥검) — 양 끝이 뾰족한 쐐기: 심연 남색 아지랑이 → 군청 → 칠흑 단층 → 남색 테 → 은청백 심선
+  function mhWedge(x0, y0, x1, y1, w, a) {
+    const pts = mhPts(x0, y0, x1, y1, 0, 14, 0);
+    if (!(a > 0) || !(w > 0)) return;
+    FXQ.band(pts, f => w * Math.pow(Math.sin(Math.PI * f), 0.72),
+      [[0, MHWP.deep, a * 0.26, 2.0], [0, MHWP.deep2, a * 0.52, 1.32], [0, MHWP.ink, a * 0.98, 0.7], [0, MHWP.rim, a * 0.9, 0.36], [0, MHWP.core, a * 0.98, 0.075]]);
+  }
   // 천지 암전 비네팅 — 흑뢰가 터지는 순간 화면 가장자리가 어둠으로 물러나요
   function mhVignette(cx, cy, r, a) {
     if (!(a > 0)) return;
@@ -45165,8 +45174,7 @@ const MIFX = (() => {
       const sx0 = X + ax * 6, sy0 = Y + 14;
       const ex = H.cx + ax * Lp * 0.28, ey = H.cy - Lp * 0.18 - 10;
       const x1 = sx0 + (ex - sx0) * f, y1 = sy0 + (ey - sy0) * f;
-      FXQ.band([[sx0, sy0], [x1, y1]], ff => (0.72 + 0.28 * Math.sin(Math.PI * ff)) * (24 + 12 * f),
-        [[2.0, MHWP.deep, a * 0.2], [1.2, MHWP.deep2, a * 0.55], [0.62, MHWP.ink, a * 0.98], [0.12, MHWP.core, a * 0.95]]);
+      mhWedge(sx0, sy0, x1, y1, 11 + 9 * f, a);
       mhBolt(sx0, sy0, x1, y1, 3.2 + 1.6 * f, a * 0.9, H.sd + 2, true);
       FXQ.ring(H.cx, H.cy, Lp * (0.3 + 0.34 * f), Lp * (0.3 + 0.34 * f) * 0.42, MHWP.rim, 2.2, a * 0.55 * f);
       mhSparks(H.cx, H.cy - 4, 24, Lp * 0.8, a * 0.8, f, H.sd + 13, Math.atan2(ay, ax), 2.6);
@@ -45197,7 +45205,7 @@ const MIFX = (() => {
       mhSparks(tx, ty, 26, R * 1.05, a * 0.8, f, H.sd + 17, 0, TAU);
     } else {
       // ④ 천상천하멸가종무(滅) — 상단 칠흑 뇌운이 드리우고 3줄기가 수직 낙하하기 시작해요
-      const tx = H.cx, ty = H.cy, topY = Math.max(-110, ty - 196);
+      const tx = H.cx, ty = H.cy, topY = Math.max(14, ty - 184);
       for (let i = 0; i < 3; i++) {
         const ox = (i - 1) * 86, rw = i === 1 ? 112 : 76, rh = i === 1 ? 25 : 19;
         ctx.globalAlpha = a * (0.7 + 0.25 * f); ctx.fillStyle = i === 1 ? MHWP.ink : MHWP.ink2;
@@ -45230,8 +45238,7 @@ const MIFX = (() => {
       const ex = H.cx + ax * Lp * 0.3, ey = H.cy - Lp * 0.2 - 10;
       const grow = 0.92 + 0.08 * f;
       const x1 = sx0 + (ex - sx0) * grow, y1 = sy0 + (ey - sy0) * grow;
-      FXQ.band([[sx0, sy0], [x1, y1]], ff => (0.75 + 0.25 * Math.sin(Math.PI * ff)) * (60 + 22 * f) * (1 - f * 0.18),
-        [[2.2, MHWP.deep, a * 0.22], [1.3, MHWP.deep2, a * 0.5], [0.72, MHWP.ink, a * 0.98], [0.1, MHWP.core, a]]);
+      mhWedge(sx0, sy0, x1, y1, 24 + 12 * f, a);
       mhBolt(sx0, sy0, x1, y1, 8.5, a * 0.95, H.sd + 2, true);
       for (let i = 0; i < 3; i++) {
         const rr = Lp * (0.36 + 0.3 * i) * (0.55 + 0.55 * f);
@@ -45282,7 +45289,7 @@ const MIFX = (() => {
       glyph(e.hanja || '奈', tx + R * 0.52, ty - R * 0.5 - 20 - 10 * f, 30 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
     } else {
       // ④ 천상천하멸가종무(滅) — 상단 칠흑 뇌운 + 11줄기 거대 흑뢰 수직 낙하 + 바닥 대재앙 진영 + 滅
-      const tx = H.cx, ty = H.cy, topY = Math.max(-110, ty - 198);
+      const tx = H.cx, ty = H.cy, topY = Math.max(14, ty - 184);
       mhVignette(tx, ty, 150, a);
       for (let i = 0; i < 3; i++) {
         const ox = (i - 1) * 88, rw = i === 1 ? 124 : 82, rh = i === 1 ? 28 : 20;
@@ -45316,7 +45323,7 @@ const MIFX = (() => {
       ctx.globalAlpha = a; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(tx, ty, cr * 1.6, cr * 0.72, 0, 0, TAU); ctx.stroke();
       inkBlot(tx, ty, 16 + 60 * f, (1 - f) * 0.42 * a, H.sd + 5);
       mhSparks(tx, ty, 88, R * 1.15, a * (1 - f * 0.3), f, H.sd + 93, 0, TAU);
-      glyph(e.hanja || '滅', tx + R * 0.52, topY + 44, 34 + 18 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+      glyph(e.hanja || '滅', tx + R * 0.5, topY + 52, 32 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
     }
     ctx.restore(); ctx.globalAlpha = 1;
   }
@@ -51050,7 +51057,7 @@ function mrMhRainDraw(n, X, Y) {
   ctx.globalAlpha = fade; ctx.fillStyle = '#010205'; ctx.beginPath(); ctx.ellipse(X, Y, cr * 1.5, cr * 0.68, 0, 0, 6.283); ctx.fill();
   ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = '#b9d7fc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(X, Y, cr * 1.5, cr * 0.68, 0, 0, 6.283); ctx.stroke();
   // ⑤ 상단 칠흑 뇌운 — 화면 위쪽에 드리워요
-  const topY = Y - q(198);
+  const topY = Math.max(q(14), Y - q(184));
   for (let i = 0; i < 3; i++) {
     const ox = (i - 1) * 88, rw = i === 1 ? 124 : 82, rh = i === 1 ? 28 : 20;
     ctx.globalAlpha = fade * 0.88; ctx.fillStyle = i === 1 ? '#010205' : '#05070f';
