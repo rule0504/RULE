@@ -69496,12 +69496,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function stage(sect) {
     var o = ensureMurim(sect); if (!o) return null;
     var G = o.G, GM = o.GM;
-    // 어두운 던전 바닥 — 수묵·마기 연출이 가장 잘 보이는 자리(시안과 같은 먹빛 배경)
-    GM.enterFloor(3, 'cave', null); G.paused = false;
-    G.mons.length = 0;
-    // 앞이 막혔으면 반대쪽을 봐요
+    // 마을 광장 한가운데 — 화면 정가운데서 연출이 펼쳐지게
+    GM.toVillage('start'); G.paused = false;
+    G.p.x = 20 * 16; G.p.y = 18 * 16; G.mons.length = 0;
     var dir = 1;
-    if (window.__blocked && window.__blocked(G.p.x + 150, G.p.y, 10)) dir = -1;
     G.p.aimX = dir; G.p.aimY = 0; G.p.face = dir;
     G.p.hp = GM.maxHP(); G.p.mp = GM.maxMP();
     // 대상 무리 — 연출이 겹치는 자리에 세 마리
