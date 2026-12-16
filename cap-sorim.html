@@ -68840,19 +68840,26 @@ window.__cap = (function () {
     if (dual) { m.dual = 1; }
     return s;
   }
-  function arena(w, dual) {
+  // 마을 광장(밝은 바닥)에서 찍어요 — 수묵 3단 명암이 가장 잘 보이는 배경
+  function arena(w, dual, dx) {
     fresh('sorim', w || 'gauntlet', 4, dual);
-    GM.enterFloor(2, 'cave', null);
+    GM.toVillage('start'); G.paused = false;
+    var p = G.p; p.x = 20 * 16; p.y = 18 * 16; p.face = 1; p.aimX = 1; p.aimY = 0;
+    p.hp = p.mp = 999999; p.inv = 999; p.mrRelease = 0; p.mrHandN = 0;
+    for (var k = 0; k < 3; k++) GM.update(1 / 60);
     G.mons.length = 0; G.ents.length = 0; G.shots.length = 0; G.fx.length = 0; G.rings.length = 0;
-    G.slashes.length = 0; G.beams.length = 0;
-    var p = G.p; p.x = G.map.start.x; p.y = G.map.start.y; p.face = 1; p.aimX = 1; p.aimY = 0;
-    p.hp = p.mp = 999999; p.inv = 999; p.mrRelease = 0;
-    G.cam.x = p.x; G.cam.y = p.y; G.fadeIn = 0;
+    G.slashes.length = 0; G.beams.length = 0; G.texts.length = 0; G.words.length = 0;
     for (var i = 0; i < 3; i++) {
-      var m = GM.spawnMon('slime', p.x + 66 + i * 24, p.y - 4 + (i % 2) * 12);
+      var m = GM.spawnMon('slime', p.x + (dx || 74) + i * 22, p.y - 2 + (i % 2) * 12);
       m.hp = m.mhp = 9e7; m.aggro = 0; m.spd = 0; m.atk = 0; m.cd = 9e9;
     }
-    for (var k = 0; k < 6; k++) GM.update(1 / 60);
+    for (var k2 = 0; k2 < 4; k2++) { G.paused = false; GM.update(1 / 60); }
+    G.mons.length = 0;
+    for (var j = 0; j < 3; j++) {
+      var m2 = GM.spawnMon('slime', p.x + (dx || 74) + j * 22, p.y - 2 + (j % 2) * 12);
+      m2.hp = m2.mhp = 9e7; m2.aggro = 0; m2.spd = 0; m2.atk = 0; m2.cd = 9e9;
+    }
+    G.cam.x = p.x + 48; G.cam.y = p.y - 6; G.fadeIn = 0;
     return p;
   }
   // 슬롯 시전 + 연출 단계를 지정한 순간에서 멈춰 그려요
@@ -68916,7 +68923,7 @@ window.__cap = (function () {
         for (var ph = 0; ph < 4; ph++) {
           var tcv = cell(o.grid, names[i] + ' · ' + PHTXT[ph], ['1초식', '2초식', '3초식'][i] + ' / ' + (w === 'sorimpalm' ? '불장 장풍' : '권갑 권격'),
             ph === 2 ? '#ffd166' : '#ffe9a8');
-          try { arena(w, 0); castAt(1 + i, ph); crop(tcv, 300, 200, -14); }
+          try { arena(w, 0, w === 'sorimpalm' ? 92 : 70); castAt(1 + i, ph); crop(tcv, 320, 210, -12); }
           catch (e) { var c = tcv.getContext('2d'); c.fillStyle = '#4a1020'; c.fillRect(0, 0, 300, 200); c.fillStyle = '#ffb3bb'; c.font = '12px sans-serif'; c.fillText('ERR ' + e.message, 8, 30); }
         }
       }
@@ -68930,11 +68937,11 @@ window.__cap = (function () {
       for (var i = 0; i < 4; i++) {
         var tcv = cell(o.grid, plan[i][0], plan[i][1] ? '짝수 타 = 왼손 불장 장풍' : '홀수 타 = 오른손 권갑 권타', plan[i][1] ? '#ffe9a8' : '#ffd166');
         try {
-          arena('gauntlet', 1);
+          arena('gauntlet', 1, 70);
           var L = M.mrS(); L.dual = 1;
           G.p.mrHandN = plan[i][1] ? 1 : 0;   // 다음 타가 오른손/왼손이 되게
           castAt(0, plan[i][2]);
-          crop(tcv, 300, 200, -14);
+          crop(tcv, 320, 210, -12);
         } catch (e) { var c2 = tcv.getContext('2d'); c2.fillStyle = '#4a1020'; c2.fillRect(0, 0, 300, 200); c2.fillStyle = '#ffb3bb'; c2.font = '12px sans-serif'; c2.fillText('ERR ' + e.message, 8, 30); }
       }
       return 4;
