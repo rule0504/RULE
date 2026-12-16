@@ -68178,131 +68178,130 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
 <script>
-/* ---- ⚔️ 우검좌도 촬영장 — 천마신교 무림인을 세우고 장면을 바꿔요 ---- */
+/* ---- ⚔️ 우검좌도 촬영장 ---- */
 (function () {
   var SECT_W = { hwasan: 'longsword', nokrim: 'saber', eummagung: 'maqin', cheonma: 'masword', hyulma: 'maskythe' };
+  function api() { var R = window.__rpg; return R ? { R: R, G: R.G, GM: R.GM, D: R.D, M: window.__mrm } : null; }
+
+  function ensureMurim() {
+    var o = api(); if (!o) return null;
+    var G = o.G, GM = o.GM, R = o.R, M = o.M;
+    if (G.save && G.save.cls === 'murim' && M.mrS().sect) return o;
+    var S = GM.newSave('무협', 'luna', 0, 'f', 'murim');
+    S.cls = 'murim'; S.lvl = 40; S.gold = 90000;
+    GM.fixSave(S); R.begin(S);
+    M.mrPickSect('cheonma'); M.mrChooseArts('masword');
+    var m = M.mrS(); m.realm = 4; m.ng = 130; m.m.masword = 400; m.m.mablade = 400; m.m.mafist = 300;
+    M.mrApplySet(1); M.mrLevelup(); M.mrLevelup();
+    GM.toVillage('start'); G.paused = false;
+    G.p.x = 20 * 16; G.p.y = 18 * 16; G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1;
+    return o;
+  }
+
+  function stage() {
+    var o = ensureMurim(); if (!o) return null;
+    var G = o.G, GM = o.GM;
+    GM.toVillage('start'); G.paused = false;
+    G.p.x = 20 * 16; G.p.y = 18 * 16; G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1;
+    G.p.hp = GM.maxHP(); G.p.mp = GM.maxMP();
+    G.mons.length = 0;
+    for (var i = 0; i < 4; i++) {
+      GM.spawnMon('slime', G.p.x + 44 + i * 20, G.p.y - 6 + (i % 2) * 12);
+      var m = G.mons[G.mons.length - 1];
+      m.hp = m.mhp = 9e6; m.atk = 0; m.cd = 9e9;
+      m.x = G.p.x + 44 + i * 20; m.y = G.p.y - 6 + (i % 2) * 12;
+    }
+    G.cds = {}; G.p.mp = GM.maxMP(); G.p.mrRelease = 0; G.p.mrHandN = 0;
+    return o;
+  }
+
+  function scene(k) {
+    var o = stage(); if (!o) { window.__errs.push('no-rpg'); return; }
+    var R = o.R, G = o.G, GM = o.GM, D = o.D, M = o.M;
+    if (k === 'dual-on') {
+      M.mrPickWeapon('masword'); M.mrS().m.masword = 400; M.mrS().m.mablade = 400;
+      if (!M.mrS().dual) M.mrDualToggle();
+      G.p.mrHandN = 0; GM.tryCast(0, null); return;      // 홀수 타 — 오른손 마검
+    }
+    if (k === 'dual-left') {
+      M.mrPickWeapon('masword');
+      if (!M.mrS().dual) M.mrDualToggle();
+      G.p.mrHandN = 1; GM.tryCast(0, null); return;      // 짝수 타 — 왼손 마도
+    }
+    if (k === 'masword' || k === 'mablade') {
+      M.mrPickWeapon(k); M.mrApplySet(1); M.mrS().realm = 4;
+      var n = +(window.__slotN || 3);
+      G.save.slots[1] = 'mr_' + k + '_' + n; G.save.skills['mr_' + k + '_' + n] = 5;
+      G.p.mrRelease = n === 3 ? 1 : 0;
+      G.cds = {}; G.p.mp = GM.maxMP();
+      GM.tryCast(1, null); return;
+    }
+    if (k && k.indexOf('step-') === 0) {
+      var sect = k.slice(5);
+      M.mrSanGong(); M.mrPickSect(sect); M.mrS().realm = 3; M.mrS().ng = 120; M.mrChooseArts(SECT_W[sect]);
+      M.mrApplySet(1); M.mrLevelup();
+      stage();
+      GM.tryCast(5, null); return;
+    }
+    if (k === 'murim-win') { R.openMurim(); return; }
+    if (k === 'dual-ready') {
+      M.mrPickWeapon('masword'); M.mrS().m.masword = 40; M.mrS().m.mablade = 40; M.mrS().dual = 0;
+      R.openMurim(); return;
+    }
+    if (k === 'dot') {
+      M.mrPickWeapon('masword'); M.mrS().m.masword = 400; M.mrS().m.mablade = 400;
+      var lookDual = GM.lookOf(G.save);
+      var was = M.mrS().dual; M.mrS().dual = 1;
+      var lookOne = GM.lookOf(G.save);
+      M.mrS().dual = was;
+      var wrap = document.createElement('div');
+      wrap.id = 'dotwrap';
+      wrap.style.cssText = 'position:fixed;inset:0;background:#12101a;z-index:99998;display:flex;gap:28px;align-items:center;justify-content:center';
+      function mk(lk, lab) {
+        var c = R.CH.get('luna', 0, 'f', lk);
+        var d = document.createElement('div'); d.style.cssText = 'text-align:center;color:#dfe9ff;font:14px system-ui';
+        var cv = document.createElement('canvas'); cv.width = 26; cv.height = 30;
+        cv.style.cssText = 'width:286px;height:330px;image-rendering:pixelated;background:#1c1a26;border:2px solid #3a3550;border-radius:8px';
+        var x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+        x.drawImage(HD.of(c.r[0], HD.CHAR) || c.r[0], 0, 0);
+        d.appendChild(cv);
+        var t = document.createElement('div'); t.textContent = lab; t.style.marginTop = '8px'; d.appendChild(t);
+        return d;
+      }
+      wrap.appendChild(mk(lookOne, '한 손 — 마검'));
+      wrap.appendChild(mk(lookDual, '우검 좌도 — 오른손 마검 · 왼손 마도'));
+      document.documentElement.appendChild(wrap);
+      return;
+    }
+  }
+
+  window.__shot = function (k) {
+    try { scene(k); } catch (e) { window.__errs.push('shot ' + k + ': ' + e.message); }
+    var fz = (k === 'dual-on' || k === 'dual-left') ? 110 : (k.indexOf('step-') === 0 ? 300 : 330);
+    window.__simMode = 0;
+    setTimeout(function () { window.__simMode = 1; }, fz);   // 마지막으로 그려진 프레임에서 멈춰요
+  };
+
   function ready(cb) { if (window.__rpg && window.__mrm) cb(); else setTimeout(function () { ready(cb); }, 150); }
   ready(function () {
     setTimeout(function () {
       try {
-        var R = window.__rpg, GM = R.GM, G = R.G, D = R.D, M = window.__mrm;
         var ttl = document.getElementById('title'); if (ttl) ttl.hidden = true;
-        var S = GM.newSave('무협', 'luna', 0, 'f', 'murim');
-        S.cls = 'murim'; S.lvl = 40; S.gold = 90000;
-        try { R.store.acct().chars.push(S); R.store.acct().cur = R.store.acct().chars.length - 1; } catch (e) {}
-        GM.fixSave(S); R.begin(S);   // begin = 타이틀 감추고 HUD 켜기
-        M.mrPickSect('cheonma'); M.mrChooseArts('masword');
-        var m = M.mrS(); m.realm = 4; m.ng = 130;
-        m.m['masword'] = 400; m.m['mablade'] = 400; m.m['mafist'] = 300;
-        M.mrApplySet(1); M.mrLevelup(); M.mrLevelup(); M.mrLevelup();
-        GM.toVillage('start');
-        G.paused = false;
-        G.p.x = 20 * 16; G.p.y = 18 * 16; G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1;
-        G.p.hp = GM.maxHP(); G.p.mp = GM.maxMP();
-        window.__shotReady = 1;
-        R.refreshSkills && R.refreshSkills();
+        ensureMurim(); window.__shotReady = 1;
       } catch (e) { window.__errs.push('setup: ' + e.message); }
-    }, 900);
+    }, 800);
   });
 
-  function api() { var R = window.__rpg, G = R.G, GM = R.GM, D = R.D, M = window.__mrm; return { R: R, G: G, GM: GM, D: D, M: M }; }
-  function mon(a) {
-    var o = api(), G = o.G, GM = o.GM;
-    G.mons.length = 0;
-    for (var i = 0; i < 4; i++) {
-      GM.spawnMon('slime', G.p.x + 40 + i * 22, G.p.y - 6 + (i % 2) * 12);
-      var m = G.mons[G.mons.length - 1];
-      m.hp = m.mhp = 9e6; m.atk = 0; m.cd = 9e9;
-      m.x = G.p.x + 40 + i * 22; m.y = G.p.y - 6 + (i % 2) * 12;
-    }
-  }
-  function aim() { var o = api(), G = o.G, GM = o.GM; G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1; G.p.mp = GM.maxMP(); G.cds = {}; G.p.mrRelease = 0; G.p.mrHandN = 0; }
-
-  window.__shot = function (k) {
-    var o = api(), R = o.R, G = o.G, GM = o.GM, D = o.D, M = o.M;
-    try {
-      if (!G.save || G.save.cls !== 'murim') {   // 타이틀에서 다른 캐릭터가 열렸으면 무림인으로 다시 세워요
-        var S2 = GM.newSave('무협', 'luna', 0, 'f', 'murim'); S2.cls = 'murim'; S2.lvl = 40; S2.gold = 90000;
-        GM.fixSave(S2); R.begin(S2);
-        M.mrPickSect('cheonma'); M.mrChooseArts('masword');
-        var m2 = M.mrS(); m2.realm = 4; m2.ng = 130; m2.m.masword = 400; m2.m.mablade = 400;
-        M.mrApplySet(1); M.mrLevelup(); M.mrLevelup();
-      }
-      if (k === 'dual-on') {
-        M.mrPickWeapon('masword'); M.mrS().m.masword = 400; M.mrS().m.mablade = 400;
-        if (!M.mrS().dual) M.mrDualToggle();
-        mon(); aim();
-        G.p.mrHandN = 0; GM.tryCast(0, null);   // 1타 = 오른손 마검
-        return;
-      }
-      if (k === 'dual-left') {
-        mon(); aim(); G.p.mrHandN = 1; GM.tryCast(0, null);   // 짝수 타 = 왼손 마도
-        return;
-      }
-      if (k === 'masword' || k === 'mablade') {
-        M.mrPickWeapon(k); M.mrApplySet(1); M.mrS().realm = 4;
-        var n = +(window.__slotN || 3);
-        mon(); aim();
-        G.save.slots[1] = 'mr_' + k + '_' + n;
-        G.save.skills['mr_' + k + '_' + n] = 5;
-        G.p.mrRelease = n === 3 ? 1 : 0;
-        GM.tryCast(1, null);
-        return;
-      }
-      if (k && k.indexOf('step-') === 0) {
-        var sect = k.slice(5);
-        M.mrSanGong(); M.mrPickSect(sect); M.mrS().realm = 3; M.mrS().ng = 120; M.mrChooseArts(SECT_W[sect]);
-        M.mrApplySet(1); M.mrLevelup();
-        GM.toVillage('start'); G.paused = false;
-        G.p.x = 20 * 16; G.p.y = 18 * 16; G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1;
-        mon(); aim();
-        GM.tryCast(5, null);
-        return;
-      }
-      if (k === 'murim-win') { R.openMurim(); return; }
-      if (k === 'dual-ready') {   // 해금 직전 화면(숙련 2/3)
-        M.mrS().m.masword = 40; M.mrS().m.mablade = 40; M.mrS().dual = 0;
-        M.mrPickWeapon('masword'); R.openMurim(); return;
-      }
-      if (k === 'dot') {
-        var look = GM.lookOf(G.save);
-        var dual = GM.lookOf(G.save);
-        var c1 = R.CH.get('luna', 0, 'f', look), c2 = R.CH.get('luna', 0, 'f', dual);
-        var wrap = document.createElement('div');
-        wrap.style.cssText = 'position:fixed;inset:0;background:#12101a;z-index:99998;display:flex;gap:24px;align-items:center;justify-content:center';
-        function mk(c, lab) {
-          var d = document.createElement('div'); d.style.cssText = 'text-align:center;color:#dfe9ff;font:14px system-ui';
-          var cv = document.createElement('canvas'); cv.width = 40; cv.height = 46;
-          cv.style.cssText = 'width:280px;height:322px;image-rendering:pixelated;background:#1c1a26;border:2px solid #3a3550;border-radius:8px';
-          var x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
-          var src = c.r[0]; x.drawImage(src.width ? src : c.r[6], 0, 0);
-          d.appendChild(cv);
-          var t = document.createElement('div'); t.textContent = lab; t.style.marginTop = '8px'; d.appendChild(t);
-          return d;
-        }
-        wrap.appendChild(mk(c1, '한 손(마검)'));
-        if (M.mrS().dual) wrap.appendChild(mk(c2, '우검 좌도(마검 + 마도)'));
-        document.documentElement.appendChild(wrap);
-        return;
-      }
-      // 효과가 익는 순간에 화면을 얼려요(그리기는 계속, 시간만 멈춤)
-      var fz = (k === 'dual-on' || k === 'dual-left') ? 110 : (k.indexOf('step-') === 0 ? 300 : 340);
-      window.__simMode = 0;
-      setTimeout(function () { window.__simMode = 1; }, fz);   // 화면에 마지막으로 그려진 프레임에서 멈춰요
-    } catch (e) { window.__errs.push('shot ' + k + ': ' + e.message); }
-  };
-
-  // 촬영 버튼
   var bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;display:flex;flex-wrap:wrap;gap:5px;font:12px system-ui;max-width:70%';
   var items = [
-    ['⚔️쌍병-오른손', 'dual-on'], ['⚔️쌍병-왼손', 'dual-left'],
+    ['⚔️오른손', 'dual-on'], ['⚔️왼손', 'dual-left'],
     ['마검1', 'masword:1'], ['마검2', 'masword:2'], ['마검3', 'masword:3'],
     ['마도1', 'mablade:1'], ['마도2', 'mablade:2'], ['마도3', 'mablade:3'],
     ['어풍신보', 'step-hwasan'], ['귀영보', 'step-nokrim'], ['빙설무흔', 'step-eummagung'],
     ['혈영보', 'step-hyulma'], ['천마군림보', 'step-cheonma'],
     ['무림인창', 'murim-win'], ['해금전', 'dual-ready'], ['도트', 'dot'],
-    ['❄/▶', 'freeze'], ['UI', 'ui']
+    ['▶', 'resume'], ['UI', 'ui']
   ];
   items.forEach(function (it) {
     var b = document.createElement('button');
@@ -68310,13 +68309,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     b.style.cssText = 'padding:5px 8px;border-radius:7px;border:1px solid #555;background:#1c222c;color:#dfe9ff;cursor:pointer;font:12px system-ui';
     b.onclick = function () {
       var cmd = it[1];
-      if (cmd === 'freeze') { window.__simMode = window.__simMode ? 0 : 1; return; }
+      if (cmd === 'resume') { window.__simMode = 0; return; }
       if (cmd === 'ui') {
         window.__uiHidden = !window.__uiHidden;
         ['hud', 'ctl', 'murHud'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.visibility = window.__uiHidden ? 'hidden' : ''; });
-        bar.style.opacity = window.__uiHidden ? '0.12' : '1';
+        bar.style.opacity = window.__uiHidden ? '0.1' : '1';
         return;
       }
+      var dw = document.getElementById('dotwrap'); if (dw) dw.remove();
       if (cmd.indexOf('masword:') === 0 || cmd.indexOf('mablade:') === 0) {
         var p = cmd.split(':'); window.__slotN = p[1]; window.__shot(p[0]);
       } else window.__shot(cmd);
