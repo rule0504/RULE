@@ -44609,6 +44609,8 @@ const MIFX = (() => {
     FXQ.ring(X, Y, r * 0.55, r * 0.33, MMP.plat, 0.8, a * 0.6);
     hsPlum(X, Y, r * 0.6, rot * 1.4, a, MMP.crim2);
   }
+  // 5갈래 부챗살 — 검 끝에서 앞쪽으로만 뻗어 서로 교차하지 않아요
+  const H_FWD = [0.72, 1.02, 1.22, 1.02, 0.72], H_SIDE = [-0.72, -0.42, 0.0, 0.42, 0.72];
   // ① 5갈래 매화가지 — 검 끝에서 휘어져 뻗는 먹물 가지(전개·절정 모두에서 그려요)
   function hsBranches(H, grow, a, bloom) {
     const ax = H.ax, ay = H.ay, Lp = H.len;
@@ -44620,7 +44622,7 @@ const MIFX = (() => {
     for (let i = 0; i < 5; i++) {
       const bf = cl((grow - i * 0.06) / 0.8);
       if (bf <= 0) continue;
-      const ex = H.cx + OFF[i][0] * Lp * 0.92, ey = H.cy + OFF[i][1] * Lp * 0.78;
+      const ex = ox0 + ax * Lp * H_FWD[i] - ay * Lp * H_SIDE[i] * 0.82, ey = oy0 + ay * Lp * H_FWD[i] + ax * Lp * H_SIDE[i] * 0.82;
       const perp = (i - 2) * 7.0, fwd = (i % 2 ? 1 : -1) * (i >= 2 ? 6 : -2);
       const sx0 = ox0 - ay * perp + ax * fwd, sy0 = oy0 + ax * perp + ay * fwd;   // 가지마다 시작점을 갈라요
       const mx2 = (sx0 + ex) * 0.5, my2 = (sy0 + ey) * 0.5;
@@ -44740,7 +44742,8 @@ const MIFX = (() => {
       hsBranches(H, 1, a * 0.98, true);   // 가지가 절정에도 남아 5갈래 실루엣을 지켜요
       const OFF = [[0.74, -0.96], [-0.62, -0.88], [1.02, 0.04], [-0.36, 0.92], [0.52, 0.88]];
       for (let i = 0; i < 5; i++) {
-        const px = H.cx + OFF[i][0] * Lp * 0.92, py = H.cy + OFF[i][1] * Lp * 0.78;
+        const px = H.cx - ax * Lp * 0.78 + ax * Lp * H_FWD[i] - ay * Lp * H_SIDE[i] * 0.82;
+        const py = (H.py) + ay * Lp * H_FWD[i] + ax * Lp * H_SIDE[i] * 0.82;
         const bf = cl((f - i * 0.03) / 0.7);
         if (bf <= 0) continue;
         hsPlum(px, py, (6 + 5.6 * f) * (0.55 + 0.45 * bf), i * 0.8 + f * 1.4, a * (1 - f * 0.16) * (0.5 + 0.5 * bf), i % 2 ? MMP.crim2 : MMP.crim3);
