@@ -44609,6 +44609,38 @@ const MIFX = (() => {
     FXQ.ring(X, Y, r * 0.55, r * 0.33, MMP.plat, 0.8, a * 0.6);
     hsPlum(X, Y, r * 0.6, rot * 1.4, a, MMP.crim2);
   }
+  // ① 5갈래 매화가지 — 검 끝에서 휘어져 뻗는 먹물 가지(전개·절정 모두에서 그려요)
+  function hsBranches(H, grow, a, bloom) {
+    const ax = H.ax, ay = H.ay, Lp = H.len;
+    const ox0 = H.px, oy0 = H.py;   // 검 끝(시전자)
+    const OFF = [[0.74, -0.96], [-0.62, -0.88], [1.02, 0.04], [-0.36, 0.92], [0.52, 0.88]];
+    // 중심 환검 — 가는 백금 심선
+    FXQ.band(FXQ.seg(ox0, oy0 - 6, H.cx, H.cy, 8), ff => 1.9 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (0.5 + grow * 0.8),
+      [[1.1, MMP.deep, a * 0.5], [0.5, MMP.crim, a * 0.7], [0.18, MMP.plat, a * 0.9]]);
+    for (let i = 0; i < 5; i++) {
+      const bf = cl((grow - i * 0.06) / 0.8);
+      if (bf <= 0) continue;
+      const ex = H.cx + OFF[i][0] * Lp * 0.58, ey = H.cy + OFF[i][1] * Lp * 0.5;
+      const mx2 = (ox0 + ex) * 0.5, my2 = (oy0 + ey) * 0.5;
+      const c1x = mx2 + OFF[i][0] * Lp * 0.16 - ax * 4, c1y = my2 + OFF[i][1] * Lp * 0.22 - 10;
+      const q = [];
+      for (let j = 0; j <= 8; j++) {
+        const t2 = (j / 8) * bf, u = 1 - t2;
+        q.push([u * u * ox0 + 2 * u * t2 * c1x + t2 * t2 * ex, u * u * oy0 + 2 * u * t2 * c1y + t2 * t2 * ey]);
+      }
+      if (q.length < 2) continue;
+      FXQ.band(q, ff => Math.max(0.7, 7.4 * (1 - ff * 0.52) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.12)) * 0.85)),
+        [[1.5, MMP.ink, a * 0.95], [1.0, i % 2 ? MMP.deep : MMP.crim, a], [0.34, '#ffa8c8', a * 0.95]]);
+      FXQ.band(q, ff => Math.max(0.35, 1.3 * (1 - ff * 0.55)), [[0, MMP.plat, a * 0.7]]);   // 백금 능선
+      if (!bloom) continue;
+      if (bf > 0.72) hsPlum(ex, ey, 4.2 + 5.2 * ((bf - 0.72) / 0.28), i * 0.8 + grow * 0.7, a * 0.97, i % 2 ? MMP.crim2 : MMP.crim3);
+      else if (bf > 0.5) { const jm = q[6]; hsPlum(jm[0], jm[1], 2.6 + 2.2 * ((bf - 0.5) / 0.5), i * 1.1, a * 0.85, MMP.crim3); }
+      if (bf > 0.36) {   // 곁가지
+        const jm2 = q[4];
+        hsTwig(jm2[0], jm2[1], jm2[0] + (i % 2 ? 1 : -1) * 11 * bf, jm2[1] - 15 * bf, 3, 1.4, 1.6, a * 0.7 * bf, MMP.deep, H.sd + i);
+      }
+    }
+  }
   // ── 시전(조짐) — 발밑 먹 번짐 · 매화 문양 · 검로(劍路)에 맺히는 봉오리 ──
   function hsPre(e, X, Y, H, f) {
     const a = H.fade;
@@ -44631,31 +44663,7 @@ const MIFX = (() => {
     ctx.save();
     if (H.form === 0) {
       // ① 일지매화 — 검 끝에서 휘어져 뻗는 5갈래 먹물 매화가지 + 환검 찌르기
-      const tipx = X + ax * 10, tipy = Y + ay * 8;
-      FXQ.band(FXQ.seg(X + ax * 6, Y - 2, H.cx, H.cy, 8), ff => 1.9 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (0.5 + f * 0.8),
-        [[1.1, MMP.deep, a * 0.5], [0.5, MMP.crim, a * 0.75], [0.18, MMP.plat, a * 0.95]]);
-      const OFF = [[0.74, -0.96], [-0.62, -0.88], [1.02, 0.04], [-0.36, 0.92], [0.52, 0.88]];
-      for (let i = 0; i < 5; i++) {
-        const bf = cl((f - i * 0.06) / 0.8);
-        if (bf <= 0) continue;
-        const ex = H.cx + OFF[i][0] * Lp * 0.58, ey = H.cy + OFF[i][1] * Lp * 0.5;
-        const mx2 = (tipx + ex) * 0.5, my2 = (tipy + ey) * 0.5;
-        const c1x = mx2 + OFF[i][0] * Lp * 0.16 - ax * 4, c1y = my2 + OFF[i][1] * Lp * 0.22 - 10;
-        const q = [];
-        for (let j = 0; j <= 8; j++) {
-          const t2 = (j / 8) * bf, u = 1 - t2;
-          q.push([u * u * tipx + 2 * u * t2 * c1x + t2 * t2 * ex, u * u * tipy + 2 * u * t2 * c1y + t2 * t2 * ey]);
-        }
-        FXQ.band(q, ff => Math.max(0.7, 7.6 * (1 - ff * 0.52) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.12)) * 0.85)),
-          [[1.5, MMP.ink, a * 0.95], [1.0, i % 2 ? MMP.deep : MMP.crim, a], [0.34, '#ffa8c8', a * 0.95]]);
-        FXQ.band(q, ff => Math.max(0.35, 1.4 * (1 - ff * 0.55)), [[0.0, MMP.plat, a * 0.75]]);   // 백금 능선
-        if (bf > 0.72) hsPlum(ex, ey, 4.2 + 5.2 * ((bf - 0.72) / 0.28), i * 0.8 + f * 0.7, a * 0.97, i % 2 ? MMP.crim2 : MMP.crim3);
-        else if (bf > 0.5) { const jm = q[6]; hsPlum(jm[0], jm[1], 2.6 + 2.2 * ((bf - 0.5) / 0.5), i * 1.1, a * 0.85, MMP.crim3); }
-        if (bf > 0.36) {   // 곁가지 — 가지에서 한 번 더 갈라져요
-          const jm2 = q[4];
-          hsTwig(jm2[0], jm2[1], jm2[0] + (i % 2 ? 1 : -1) * 11 * bf, jm2[1] - 15 * bf, 3, 1.4, 1.6, a * 0.7 * bf, MMP.deep, H.sd + i);
-        }
-      }
+      hsBranches(H, f, a, true);
       hsPetals(H.cx, H.cy, 30, Lp * 0.62, a * 0.75, f, H.sd + 5, Math.atan2(ay, ax), 2.4);
     } else if (H.form === 1) {
       // ② 칠매검 — 자하 노을 대호 + 7줄기 진홍 매화검기 교차 + 꽃잎 폭풍
@@ -44726,6 +44734,7 @@ const MIFX = (() => {
     splat(H.cx, H.cy, 16, 16 + 40 * f, 0, TAU, MMP.ink, (1 - f) * 0.55 * a, H.sd);
     if (H.form === 0) {
       // ① 갈래 끝마다 5엽 홍매 개화 + 중심을 꿰뚫은 백금 환검
+      hsBranches(H, 1, a * 0.98, true);   // 가지가 절정에도 남아 5갈래 실루엣을 지켜요
       const OFF = [[0.74, -0.96], [-0.62, -0.88], [1.02, 0.04], [-0.36, 0.92], [0.52, 0.88]];
       for (let i = 0; i < 5; i++) {
         const px = H.cx + OFF[i][0] * Lp * 0.58, py = H.cy + OFF[i][1] * Lp * 0.5;
@@ -44760,6 +44769,12 @@ const MIFX = (() => {
       glyph(e.hanja || '七', H.cx, H.cy - 34 - 14 * f, 26 + 20 * f, MMP.jaha2, a * (1 - f * 0.45), 0.04);
     } else if (H.form === 2) {
       // ③ 지나온 타격점마다 선풍 5엽 홍매 인장이 폭발해요
+      for (let i = 0; i < 4; i++) {   // 절정에도 네 잔상이 남아 난무 궤적을 지켜요
+        const d = Lp * (0.16 + i * 0.23), ox = ax * d, oy = ay * d;
+        FXQ.crescent(X + ox, Y + oy * 0.6 + 2, Lp * (0.26 - i * 0.024), 1.15, 4.2 - i * 0.5,
+          [[MMP.ink, a * 0.28, 1.4, 1.6], [i % 2 ? MMP.crim2 : MMP.crim, a * (0.5 - i * 0.08) * (1 - f * 0.5), 0, 1], [MMP.plat, a * (0.5 - i * 0.1) * (1 - f * 0.5), 0, 0.3]],
+          { flat: 0.6, rot: H.ang + (i % 2 ? 0.52 : -0.36) });
+      }
       const from = Math.min(1, 0.92), pts = 5;
       for (let i = 0; i < pts; i++) {
         const t2 = 0.1 + (i / (pts - 1)) * 0.9 * from;
@@ -44823,6 +44838,7 @@ const MIFX = (() => {
     const hold = e.hold || 0, H = { ax: Math.cos(ang), ay: Math.sin(ang), ang: ang, hold: hold, fade: fade, sd: sd, form: form, e: e };
     H.len = len * (1 + hold * 0.16 + (e.gang ? 0.12 : 0)) * (e.fin ? 1.1 : 1);
     const hasT = (e.tx != null && isFinite(e.tx) && e.ty != null && isFinite(e.ty));
+    H.px = X + H.ax * 10; H.py = Y + H.ay * 8;   // 검 끝 — 5갈래 가지가 여기서 뻗어요
     H.cx = hasT ? sx(e.tx) : X + H.ax * len * (form === 3 ? 0.62 : 0.78);
     H.cy = hasT ? sy(e.ty) : Y + H.ay * len * (form === 3 ? 0.4 : 0.58);
     if (!isFinite(H.cx) || !isFinite(H.cy)) { H.cx = X + H.ax * len * 0.7; H.cy = Y + H.ay * len * 0.4; }
