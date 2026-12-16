@@ -44694,7 +44694,7 @@ const MIFX = (() => {
         const d = Lp * (0.16 + i * 0.23) * (0.45 + f * 0.8), ox = ax * d, oy = ay * d;
         const aa = i % 2 ? 0.52 : -0.36;
         FXQ.crescent(X + ox, Y + oy * 0.6 + 2, Lp * (0.26 - i * 0.024) * (0.8 + f * 0.5), 1.15, 4.4 - i * 0.5,
-          [[MMP.ink, a * 0.35, 1.6, 1.7], [i % 2 ? MMP.crim2 : MMP.crim, a * (0.6 - i * 0.09), 0, 1], [MMP.plat, a * (0.6 - i * 0.1), 0, 0.3]],
+          [[MMP.ink, a * 0.4, 1.5, 1.6], [i % 2 ? MMP.crim : MMP.crim2, a * (0.72 - i * 0.1), 0, 1], [MMP.crim3, a * (0.5 - i * 0.09), 0, 0.26]],
           { flat: 0.6, rot: H.ang + aa });
       }
       for (let i = 0; i < 3; i++) {
@@ -44775,7 +44775,7 @@ const MIFX = (() => {
       for (let i = 0; i < 4; i++) {   // 절정에도 네 잔상이 남아 난무 궤적을 지켜요
         const d = Lp * (0.16 + i * 0.23), ox = ax * d, oy = ay * d;
         FXQ.crescent(X + ox, Y + oy * 0.6 + 2, Lp * (0.26 - i * 0.024), 1.15, 4.2 - i * 0.5,
-          [[MMP.ink, a * 0.28, 1.4, 1.6], [i % 2 ? MMP.crim2 : MMP.crim, a * (0.5 - i * 0.08) * (1 - f * 0.5), 0, 1], [MMP.plat, a * (0.5 - i * 0.1) * (1 - f * 0.5), 0, 0.3]],
+          [[MMP.ink, a * 0.32, 1.4, 1.5], [i % 2 ? MMP.crim : MMP.crim2, a * (0.62 - i * 0.09) * (1 - f * 0.45), 0, 1], [MMP.crim3, a * (0.42 - i * 0.08) * (1 - f * 0.45), 0, 0.26]],
           { flat: 0.6, rot: H.ang + (i % 2 ? 0.52 : -0.36) });
       }
       const from = Math.min(1, 0.92), pts = 5;
@@ -44784,7 +44784,8 @@ const MIFX = (() => {
         const px = X + ax * Lp * t2 * 0.94, py = Y + ay * Lp * t2 * 0.58 - 4;
         const bf = cl((f - i * 0.06) / 0.72);
         if (bf <= 0) continue;
-        hsSeal(px, py, (12 + 22 * bf) * (1 + (i % 2) * 0.12), f * 3.4 + i, a * (1 - f * 0.25) * (0.45 + 0.55 * bf));
+        hsSeal(px, py, (16 + 26 * bf) * (1 + (i % 2) * 0.12), f * 3.4 + i, a * (1 - f * 0.22) * (0.5 + 0.5 * bf));
+        FXQ.ring(px, py, (12 + 30 * bf) * 1.15, (12 + 30 * bf) * 0.7, i % 2 ? MMP.plat : MMP.crim, 1.6, a * (1 - f) * 0.75);
         for (let k = 0; k < 3; k++) {   // 선풍 꽃잎 소용돌이
           const aa = k * 2.094 + f * 6 + i;
           FXQ.petal(px + Math.cos(aa) * (14 + 16 * bf), py + Math.sin(aa) * (9 + 10 * bf), aa + f * 8, 2.6 + 2.4 * bf, k % 2 ? MMP.crim : MMP.crim2, a * (1 - f) * 0.9);
