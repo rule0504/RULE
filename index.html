@@ -11239,9 +11239,9 @@ const MURIM_FAC = {
 // shape: arc·pierce·rain·chain·ring·stomp·wave·throw·pull·dash·beam·poison·music·axe
 const MURIM_SETS = {
   longsword: [
-    { n: '매화일점', shape: 'pierce', hanja: '梅', dmg: 40, cost: 8, cd: 3.4, reach: 70, d: '한 점만 찌르는 매화의 정수. 좁고 곧게 꿰뚫고, 찔린 자리에서 꽃잎이 터져요.' },
-    { n: '자하검', shape: 'arc', hanja: '霞', dmg: 58, cost: 14, cd: 6.4, reach: 76, half: 1.5, d: '보랏빛 노을이 검날을 타고 크게 베어요. 앞의 적을 한꺼번에 쓸어 버려요.' },
-    { n: '낙매검무', shape: 'dash', hanja: '落', dmg: 96, cost: 22, cd: 11.5, reach: 96, d: '매화잎처럼 흩어져 파고들며 연달아 베요. 돌진 경로의 적이 모두 베여요.' }
+    { n: '일지매화', shape: 'pierce', hanja: '枝', dmg: 40, cost: 8, cd: 3.4, reach: 70, d: '검 끝에서 다섯 갈래 매화가지가 휘어져 뻗어 나가요. 갈래 끝마다 홍매가 피어나고, 한 줄기 환검찌르기가 꿰뚫어요.' },
+    { n: '칠매검', shape: 'arc', hanja: '七', dmg: 58, cost: 14, cd: 6.4, reach: 76, half: 1.5, d: '자하신공의 보랏빛 노을이 크게 휘고, 일곱 줄기 진홍 매화검기가 교차해 베어요. 꽃잎 폭풍이 함께 터져요.' },
+    { n: '매화난무', shape: 'dash', hanja: '亂', dmg: 96, cost: 22, cd: 11.5, reach: 96, d: '네 잔상으로 매화 바람을 일으키며 쾌검으로 파고들어요. 타격점마다 선풍 오엽 홍매 인장이 폭발해요.' }
   ],
   saber: [
     { n: '개산도', shape: 'axe', hanja: '開', dmg: 46, cost: 9, cd: 3.8, reach: 74, half: 1.7, d: '산을 가르는 한 방. 묵직하게 내리쳐 적을 띄우고 땅을 갈라요.' },
@@ -11328,7 +11328,7 @@ const MURIM_SETS = {
 };
 // 문파 비기(4초식) — 절정에 해금. 강(罡)과 함께 쓰면 진짜 위력이 나요.
 const MURIM_FIN = {
-  hwasan:  { n: '매화만개', shape: 'rain', hanja: '梅', dmg: 300, cost: 40, cd: 30, reach: 170, d: '매화가 천지에 만개해요. 수십 갈래 검기가 꽃잎이 되어 쏟아지고, 마지막 한 점이 꿰뚫어요.' },
+  hwasan:  { n: '이십사수 매화검법', shape: 'rain', hanja: '開', dmg: 300, cost: 40, cd: 30, reach: 170, d: '고목 매화가지가 휘어져 뻗고, 사방으로 스물네 갈래 진홍 환검이 발산해요. 마지막에 거대한 오엽 홍매가 만개하며 터져요.' },
   mudang:  { n: '태극무극', shape: 'ring', hanja: '極', dmg: 310, cost: 42, cd: 31, reach: 175, d: '태극이 무극으로 돌아요. 음양의 소용돌이가 사방을 쓸고 적을 끌어당겨요.' },
   sorim:   { n: '만불조강', shape: 'stomp', hanja: '佛', dmg: 320, cost: 44, cd: 32, reach: 160, d: '만불이 조강에 모여요. 거대한 금강 손바닥이 대지를 내려찍어요.' },
   dangga:  { n: '우화등선', shape: 'rain', hanja: '雨', dmg: 300, cost: 40, cd: 30, reach: 175, d: '꽃비가 암기로 변해 온 하늘을 덮어요. 모든 적이 독에 젖어요.' },
@@ -21455,6 +21455,14 @@ function murimDoCast(id, e, rec) {
       swing(p.x, p.y, ax, ay, reach, half, gang || hold > 0.6, col, W.ic);
       hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, dmgR, hitOpt);
       G.hitStop = Math.max(G.hitStop || 0, 0.04 + hold * 0.04);
+      if (s.sect === 'hwasan' && s.wkey === 'longsword') {   // 🌸 칠매검 — 자하 노을 + 일곱 겹 홍매 호선(#15451)
+        G.hitStop = Math.max(G.hitStop || 0, 0.06 + hold * 0.03); G.shake = Math.max(G.shake, 4 + hold * 2);
+        for (let k2 = 0; k2 < 7; k2++) {
+          const aa = Math.atan2(ay, ax) + (k2 - 3) * 0.2, d2 = reach * (0.72 + (k2 % 3) * 0.12);
+          G.rings.push({ x: p.x + Math.cos(aa) * d2, y: p.y - 8 + Math.sin(aa) * d2 * 0.6, t: k2 * 0.014, life: 0.3,
+            rad: 13 + (k2 % 2) * 5, col: k2 % 3 === 0 ? '#dc64f8' : (k2 % 2 ? '#ff376c' : '#fff4fa') });
+        }
+      }
       break;
     }
     case 'fist': {   // 🥊 나한권 — 빠른 다단 주먹 권격 + 황금 권압 파편(참격 ０)
@@ -21541,6 +21549,16 @@ function murimDoCast(id, e, rec) {
       G.beams.push({ x0: p.x, y0: p.y - 10, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0.02, life: 0.18, col: '#ffffff', w: 1.6 });
       hits = mrHitLine(p.x, p.y - 2, ax, ay, reach, w, dmgR, hitOpt);
       G.hitStop = Math.max(G.hitStop || 0, 0.05);
+      if (s.sect === 'hwasan' && s.wkey === 'longsword') {   // 🌸 일지매화 — 다섯 갈래가 한꺼번에 꿰뚫는 타격감(#15451)
+        G.hitStop = Math.max(G.hitStop || 0, 0.07 + hold * 0.03); G.shake = Math.max(G.shake, 3 + hold * 2);
+        for (let k2 = 0; k2 < 5; k2++) {
+          const aa = Math.atan2(ay, ax) + (k2 - 2) * 0.44;
+          G.rings.push({ x: p.x + ax * reach + Math.cos(aa) * reach * 0.22, y: p.y - 8 + ay * reach * 0.6 + Math.sin(aa) * reach * 0.15,
+            t: k2 * 0.012, life: 0.3, rad: 16 + (k2 % 3) * 4, col: k2 % 2 ? '#ff376c' : '#fff4fa' });
+          if (G.fx.length < 520) G.fx.push({ x: p.x + ax * reach + Math.cos(aa) * reach * 0.22, y: p.y - 8 + ay * reach * 0.6 + Math.sin(aa) * reach * 0.15,
+            z: 8 + (k2 % 2) * 4, vx: Math.cos(aa) * 70, vy: Math.sin(aa) * 42, vz: 30, col: k2 % 2 ? '#ff8fb4' : '#dc64f8', t: 0, life: 0.32, sz: 2.1 });
+        }
+      }
       break;
     }
     case 'axe': {
@@ -21589,6 +21607,20 @@ function murimDoCast(id, e, rec) {
       if (moved >= 2) hits = mrHitLine(old.x, old.y - 2, ax, ay, moved + 10, 18 + hold * 10, dmgR, hitOpt);
       G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: old.x, y0: p.y - 10, x1: nx, y1: p.y - 10 + ay * moved, t: 0, life: 0.24, w: 3.4, cur: 5, al: 1, col });
       for (let i = 0; i < 5; i++) G.fx.push({ x: old.x + ax * i * 12, y: p.y - 10 + ay * i * 12, z: 2, vx: 0, vy: 0, vz: 6, col: i % 2 ? col : '#ffffff', t: 0, life: 0.3, sz: 2 });
+      if (s.sect === 'hwasan' && s.wkey === 'longsword') {   // 🌸 매화난무 — 네 잔상 매화 바람 + 타격점 선풍 오엽 홍매 인장(#15451)
+        for (let k2 = 1; k2 <= 4; k2++) {
+          const t2 = k2 / 5;
+          if (G.ents.length < 110) G.ents.push({ k: 'mr', art: 'shadow', x: old.x + (nx - old.x) * t2, y: old.y + (ny - old.y) * t2,
+            t: -k2 * 0.03, life: 0.32, col: k2 % 2 ? '#ff376c' : '#dc64f8', face: ax >= 0 ? 1 : -1 });
+        }
+        for (let k2 = 0; k2 < 5; k2++) {
+          const t2 = 0.1 + k2 * 0.2, pxs = old.x + (nx - old.x) * t2, pys = old.y + (ny - old.y) * t2;
+          G.rings.push({ x: pxs, y: pys - 6, t: -0.04 - k2 * 0.035, life: 0.34, rad: 20 + (k2 % 3) * 5, col: k2 % 2 ? '#ff376c' : '#fff4fa' });
+          G.rings.push({ x: pxs, y: pys - 6, t: -0.02 - k2 * 0.035, life: 0.3, rad: 12 + (k2 % 2) * 4, col: '#dc64f8' });
+          if (G.fx.length < 520) G.fx.push({ x: pxs, y: pys - 8, z: 8, vx: (rnd() - 0.5) * 60, vy: (rnd() - 0.5) * 40, vz: 40, col: k2 % 2 ? '#ff8fb4' : '#ffffff', t: 0, life: 0.34, sz: 2 });
+        }
+        G.shake = Math.max(G.shake, 4 + hold * 3); G.hitStop = Math.max(G.hitStop || 0, 0.05);
+      }
       sfx('blink');
       break;
     }
@@ -21597,7 +21629,9 @@ function murimDoCast(id, e, rec) {
       const ty = spot && tg ? tg.y : p.y + ay * Math.min(reach * 0.7, 170);
       hits = mrHitCircle(tx, ty, reach * 0.5, Math.round(dmgR * 0.7), Object.assign({}, hitOpt, { stun: 0.2 + hold * 0.2 }));
       G.rings.push({ x: tx, y: ty, t: 0, life: 0.35, rad: reach * 0.6, col });
-      G.ents.push({ k: 'mr', art: 'rain', x: tx, y: ty, rad: reach * 0.62, dmg: dmgR, n: 6 + Math.round(hold * 5), rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 1.15, tick: 0, gap: 0.15, gang });
+      G.ents.push({ k: 'mr', art: 'rain', x: tx, y: ty, rad: reach * 0.62, dmg: dmgR, n: 6 + Math.round(hold * 5), rec, id, col, weapon: s.wkey, opt: hitOpt, t: 0, life: 1.15, tick: 0, gap: 0.15, gang,
+        hs: (s.sect === 'hwasan' && s.wkey === 'longsword') ? 4 : 0 });
+      if (s.sect === 'hwasan' && s.wkey === 'longsword') { G.shake = Math.max(G.shake, 7 + hold * 4); G.hitStop = Math.max(G.hitStop || 0, 0.06); }   // 🌸 이십사수 매화검법(#15451)
       break;
     }
     case 'stomp': {
@@ -22210,10 +22244,31 @@ function murimEntTick(n, dt) {
       else { const an = rnd() * 6.283, rr = Math.sqrt(rnd()) * n.rad; tx = n.x + Math.cos(an) * rr; ty = n.y + Math.sin(an) * rr * 0.55; }
       credit(n.rec);
       { const dl = Math.hypot(tx - n.x, ty - n.y) || 1; mrHitCircle(tx, ty, 30, n.dmg, Object.assign({}, n.opt, { kx: (tx - n.x) / dl, ky: (ty - n.y) / dl })); }
-      G.beams.push({ x0: tx + 10, y0: ty - 70, x1: tx, y1: ty, t: 0, life: 0.16, col: n.col, w: 2.2 });
-      G.rings.push({ x: tx, y: ty, t: 0, life: 0.24, rad: 20, col: n.col });
-      if (rnd() < 0.6) burst(tx, ty, 4, n.col, 8, 70, 0.32);
-      if (n.n <= 0) { G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.4, rad: n.rad, col: '#ffffff' }); G.shake = Math.max(G.shake, 4); sfx('slash'); }
+      if (n.hs === 4) {   // 🌸 이십사수 매화검법 — 수직 낙하 대신 중심에서 뻗는 홍매 환검(#15451)
+        G.beams.push({ x0: n.x, y0: n.y - 6, x1: tx, y1: ty - 4, t: 0, life: 0.18, col: '#ff376c', w: 4.4 });
+        G.beams.push({ x0: n.x, y0: n.y - 6, x1: tx, y1: ty - 4, t: 0.01, life: 0.16, col: '#fff4fa', w: 1.8 });
+        G.rings.push({ x: tx, y: ty, t: 0, life: 0.26, rad: 22, col: '#ff376c' });
+        G.rings.push({ x: tx, y: ty, t: 0.03, life: 0.2, rad: 12, col: '#fff4fa' });
+        if (rnd() < 0.7) burst(tx, ty, 5, '#ff8fb4', 8, 70, 0.34);
+      } else {
+        G.beams.push({ x0: tx + 10, y0: ty - 70, x1: tx, y1: ty, t: 0, life: 0.16, col: n.col, w: 2.2 });
+        G.rings.push({ x: tx, y: ty, t: 0, life: 0.24, rad: 20, col: n.col });
+        if (rnd() < 0.6) burst(tx, ty, 4, n.col, 8, 70, 0.32);
+      }
+      if (n.n <= 0) {
+        G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.4, rad: n.rad, col: '#ffffff' });
+        G.shake = Math.max(G.shake, 4); sfx('slash');
+        if (n.hs === 4) {   // 마지막 한 번 — 스물네 갈래가 사방으로 만개해요
+          for (let q2 = 0; q2 < 24; q2++) {
+            const aa2 = q2 * 6.2832 / 24 + 0.1;
+            G.beams.push({ x0: n.x, y0: n.y - 6, x1: n.x + Math.cos(aa2) * n.rad * 1.12, y1: n.y - 6 + Math.sin(aa2) * n.rad * 0.62, t: q2 * 0.008, life: 0.3, col: q2 % 3 ? '#ff376c' : '#dc64f8', w: 3.4 });
+            G.beams.push({ x0: n.x, y0: n.y - 6, x1: n.x + Math.cos(aa2) * n.rad * 0.96, y1: n.y - 6 + Math.sin(aa2) * n.rad * 0.52, t: q2 * 0.008 + 0.01, life: 0.26, col: '#fff4fa', w: 1.3 });
+          }
+          G.rings.push({ x: n.x, y: n.y, t: 0, life: 0.5, rad: n.rad * 1.1, col: '#dc64f8' });
+          G.rings.push({ x: n.x, y: n.y, t: 0.06, life: 0.42, rad: n.rad * 0.8, col: '#ff376c' });
+          G.shake = Math.max(G.shake, 8);
+        }
+      }
     }
   } else if (n.art === 'chain') {
     if ((n.tick -= dt) <= 0 && n.i < n.n) {
@@ -44448,6 +44503,305 @@ const MIFX = (() => {
     }
   }
 
+  // ═══════════════════ 🌸 화산파 매화검법 4초식 — V5 시안 전용 연출(#15451) ═══════════════════
+  // 4층 명암: 먹 테(#12040c) → 진홍 홍매(#ff376c) → 백금 심선(#fff4fa) → 황금 꽃술(#ffe88a), 자하신공 보라(#dc64f8)
+  // ① 일지매화(枝) = 5갈래 환검 가지 찌르기 · ② 칠매검(七) = 7중 자하·홍매 호선
+  // ③ 매화난무(亂) = 4잔상 선풍 난무 · ④ 이십사수 매화검법(開) = 고목 가지 + 24갈래 방사 만개
+  const MMP = { crim: '#ff376c', crim2: '#ff8fb4', crim3: '#ffb0c8', deep: '#7d0f2c', ink: '#12040c', jaha: '#dc64f8', jaha2: '#f2b8ff', plat: '#fff4fa', gold: '#ffe88a' };
+  // 🔎 QA 계측 — 4초식·4단계가 실제로 그려졌는지 세요(엔티티 렌더러 카운터 ent·bar도 여기 쌓여요)
+  function hsCnt(form, st) {
+    try {
+      const W = window, X = (W.__hsMae = W.__hsMae || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0 });
+      X.forms[form] = (X.forms[form] || 0) + 1;
+      if (st != null) X.stage[st] = (X.stage[st] || 0) + 1;
+    } catch (err) {}
+  }
+  // 5엽 홍매 — 먹 테 · 진홍 꽃잎 · 백금 테 · 잎맥 · 황금 꽃술(수술 5개) 4층
+  function hsPlum(X, Y, r, rot, a, bright, sd) {
+    if (!(a > 0) || !(r > 0.5)) return;
+    const bc = bright || MMP.crim2, rt = rot || 0;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(rt);
+    ctx.globalAlpha = a * 0.5; ctx.fillStyle = MMP.ink;         // ① 먹 테(한 겹 크게)
+    for (let i = 0; i < 5; i++) { const aa = i * 1.25664 - HALF; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * r * 0.56, Math.sin(aa) * r * 0.56, r * 0.53, r * 0.43, aa, 0, TAU); ctx.fill(); }
+    for (let i = 0; i < 5; i++) {                               // ② 진홍 꽃잎 + 안쪽 밝은 결
+      const aa = i * 1.25664 - HALF, px = Math.cos(aa) * r * 0.56, py = Math.sin(aa) * r * 0.56;
+      ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? MMP.crim : lt(MMP.crim, 0.08);
+      ctx.beginPath(); ctx.ellipse(px, py, r * 0.46, r * 0.37, aa, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.92; ctx.fillStyle = bc;
+      ctx.beginPath(); ctx.ellipse(px + Math.cos(aa) * r * 0.06, py + Math.sin(aa) * r * 0.06, r * 0.29, r * 0.21, aa, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a * 0.8; ctx.strokeStyle = MMP.plat; ctx.lineWidth = Math.max(0.35, r * 0.055);   // ③ 백금 테
+      ctx.beginPath(); ctx.ellipse(px, py, r * 0.46, r * 0.37, aa, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = a * 0.45; ctx.strokeStyle = MMP.deep; ctx.lineWidth = Math.max(0.3, r * 0.045);   // 잎맥
+      ctx.beginPath(); ctx.moveTo(Math.cos(aa) * r * 0.2, Math.sin(aa) * r * 0.2); ctx.lineTo(Math.cos(aa) * r * 0.88, Math.sin(aa) * r * 0.88); ctx.stroke();
+    }
+    ctx.globalAlpha = a; ctx.fillStyle = MMP.gold;               // ④ 황금 꽃술
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(0.4, r * 0.19), 0, TAU); ctx.fill();
+    ctx.strokeStyle = MMP.gold; ctx.lineWidth = Math.max(0.3, r * 0.05);
+    for (let i = 0; i < 5; i++) {
+      const aa = i * 1.25664 + 0.3;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(aa) * r * 0.33, Math.sin(aa) * r * 0.33); ctx.stroke();
+      ctx.globalAlpha = a * 0.9; ctx.fillStyle = MMP.plat;
+      ctx.beginPath(); ctx.arc(Math.cos(aa) * r * 0.33, Math.sin(aa) * r * 0.33, Math.max(0.3, r * 0.055), 0, TAU); ctx.fill();
+      ctx.globalAlpha = a; ctx.fillStyle = MMP.gold;
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // 꺾이고 휘는 매화가지 — 먹 테 · 진자주 몸통 · 백홍 능선 3층, 끝으로 갈수록 가늘게
+  function hsTwig(X0, Y0, X1, Y1, bow, wob, wid, a, col, sd) {
+    if (!(a > 0)) return null;
+    const N = 10, dx = X1 - X0, dy = Y1 - Y0, LL = Math.hypot(dx, dy) || 1, nx = -dy / LL, ny = dx / LL, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, u = 1 - f;
+      const cx2 = X0 + dx * 0.5 + nx * bow, cy2 = Y0 + dy * 0.5 + ny * bow;
+      const o = Math.sin(f * 6.4 + (sd || 0)) * (wob || 0) * Math.sin(Math.PI * f);
+      pts.push([u * u * X0 + 2 * u * f * cx2 + f * f * X1 + nx * o, u * u * Y0 + 2 * u * f * cy2 + f * f * Y1 + ny * o]);
+    }
+    FXQ.band(pts, f => Math.max(0.45, wid * (1 - f * 0.74) * (0.6 + Math.sin(Math.PI * Math.min(1, f * 1.2)) * 0.7)),
+      [[1.8, MMP.ink, a * 0.92], [0.95, col || MMP.deep, a], [0.34, '#ffa8c8', a * 0.85]]);
+    return pts;
+  }
+  // 꽃잎 흩날림 — 진홍·자하·백홍이 섞여 바람에 날려요
+  function hsPetals(X, Y, n, rad, a, f, sd, ang, spread) {
+    if (!(a > 0)) return;
+    for (let i = 0; i < n; i++) {
+      const h1 = hs(i, sd + 11), h2 = hs(i, sd + 23), h3 = hs(i, sd + 37);
+      const aa = (ang || 0) + (h1 - 0.5) * (spread == null ? TAU : spread);
+      const d = rad * (0.12 + h2 * 1.02) * (0.3 + f * 1.2);
+      const px = X + Math.cos(aa) * d + Math.sin(f * 5.4 + i) * 2.2;
+      const py = Y + Math.sin(aa) * d * 0.6 - 12 * h3 * f + f * f * 30 * h1;
+      FXQ.petal(px, py, aa + f * 4.6 + i, 2.2 + h3 * 3.4, h1 < 0.14 ? MMP.jaha : (h2 < 0.5 ? MMP.crim : MMP.crim2), a * (0.5 + 0.5 * h3));
+    }
+  }
+  // 선풍 홍매 인장 — 먹 테 고리 + 진홍 고리 + 눈금 + 5엽 홍매(타격점마다 터지는 도장)
+  function hsSeal(X, Y, r, rot, a) {
+    if (!(a > 0) || !(r > 2)) return;
+    FXQ.ring(X, Y, r, r * 0.6, MMP.ink, 2.6, a * 0.5);
+    FXQ.ring(X, Y, r * 0.97, r * 0.58, MMP.crim, 1.5, a * 0.9);
+    FXQ.ticks(X, Y, r * 1.04, r * 0.62, 10, rot, Math.max(1.4, r * 0.17), MMP.crim2, a * 0.75, 1);
+    FXQ.ring(X, Y, r * 0.55, r * 0.33, MMP.plat, 0.8, a * 0.6);
+    hsPlum(X, Y, r * 0.6, rot * 1.4, a, MMP.crim2);
+  }
+  // ── 시전(조짐) — 발밑 먹 번짐 · 매화 문양 · 검로(劍路)에 맺히는 봉오리 ──
+  function hsPre(e, X, Y, H, f) {
+    const a = H.fade;
+    inkBlot(X, Y + 12, 8 + 20 * f, 0.45 * a * (0.3 + f * 0.7), H.sd + 3);
+    splat(X, Y + 10, 10, 10 + 22 * f, 0, TAU, MMP.ink, 0.5 * a, H.sd);
+    FXQ.ring(X, Y + 10 - f * 6, (10 + 17 * f) * (1 + H.hold * 0.3), (10 + 17 * f) * 0.5 * (1 + H.hold * 0.3), MMP.crim, 1.6, a * 0.6 * f);
+    const bx = X + H.ax * (10 + 16 * f), by = Y + H.ay * (7 + 10 * f);
+    hsTwig(X + H.ax * 6, Y + H.ay * 4, bx, by, 4 * f, 1.6, 2.6, a * 0.9, MMP.deep, H.sd);
+    hsPlum(bx, by, 2.4 + 4.6 * f, f * 1.4 + H.sd * 0.1, a * 0.95, f > 0.5 ? MMP.crim2 : MMP.crim3);
+    for (let i = 0; i < 5; i++) {   // 기운이 다섯 갈래로 모여요
+      const aa = H.sd * 0.4 + i * 1.2566 + f * 0.6, d0 = 26 - f * 9, d1 = 8;
+      inkStroke(X + Math.cos(aa) * d0, Y + 4 + Math.sin(aa) * d0 * 0.55, X + Math.cos(aa) * d1, Y + 4 + Math.sin(aa) * d1 * 0.55, 0.9, 0.4 * a, 1.6, MMP.crim, 4);
+    }
+    glyph(e.hanja || '梅', X + H.ax * 16, Y - 26 - 12 * f, 16 + 14 * f, MMP.crim2, a * 0.6 * f, 0.03);
+    ctx.globalAlpha = 1;
+  }
+  // ── 전개(궤적) — 초식마다 완전히 다른 실루엣 ──
+  function hsMid(e, X, Y, H, f) {
+    const a = H.fade, ax = H.ax, ay = H.ay, Lp = H.len;
+    ctx.save();
+    if (H.form === 0) {
+      // ① 일지매화 — 검 끝에서 휘어져 뻗는 5갈래 먹물 매화가지 + 환검 찌르기
+      const tipx = X + ax * 10, tipy = Y + ay * 8;
+      FXQ.band(FXQ.seg(X + ax * 4, Y, H.cx, H.cy, 8), ff => 3.4 * Math.sin(Math.PI * Math.pow(ff, 0.55)) * (0.4 + f * 0.85),
+        [[1.6, MMP.ink, a * 0.45], [0.7, MMP.plat, a * 0.9], [0.24, '#ffffff', a]]);
+      const OFF = [[0, -1.0], [-0.95, -0.5], [0.95, -0.5], [-0.78, 0.62], [0.78, 0.62]];
+      for (let i = 0; i < 5; i++) {
+        const bf = cl((f - i * 0.07) / 0.8);
+        if (bf <= 0) continue;
+        const ox = OFF[i][0] * Lp * 0.34, oy = OFF[i][1] * Lp * 0.3;
+        const ex = H.cx + ox, ey = H.cy + oy;
+        const c1x = H.cx + ox * 1.45 - ax * 6, c1y = H.cy + oy * 1.45 - 14;
+        const q = [];
+        for (let j = 0; j <= 8; j++) {
+          const t2 = (j / 8) * bf, u = 1 - t2;
+          q.push([u * u * tipx + 2 * u * t2 * c1x + t2 * t2 * ex, u * u * tipy + 2 * u * t2 * c1y + t2 * t2 * ey]);
+        }
+        FXQ.band(q, ff => Math.max(0.5, 5.6 * (1 - ff * 0.6) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.15)) * 0.85)),
+          [[1.9, MMP.ink, a * 0.9], [1.0, i % 2 ? MMP.deep : MMP.crim, a], [0.34, '#ffa8c8', a * 0.9]]);
+        if (bf > 0.7) hsPlum(ex, ey, 3 + 5.4 * ((bf - 0.7) / 0.3), i * 0.7 + f * 0.8, a * 0.95, MMP.crim2);
+        if (bf > 0.42) {   // 곁가지 — 가지에서 한 번 더 갈라져요
+          const jm = q[5];
+          hsTwig(jm[0], jm[1], jm[0] + (i % 2 ? 1 : -1) * 12 * bf, jm[1] - 13 * bf, 3, 1.4, 1.8, a * 0.7 * bf, MMP.deep, H.sd + i);
+        }
+      }
+      hsPetals(H.cx, H.cy, 34, Lp * 0.5, a * 0.8, f, H.sd + 5, Math.atan2(ay, ax), 2.2);
+    } else if (H.form === 1) {
+      // ② 칠매검 — 자하 노을 대호 + 7줄기 진홍 매화검기 교차 + 꽃잎 폭풍
+      const R = Lp * (0.5 + 0.52 * f), span = Math.min(2.2, 1.5 * (0.85 + 0.3 * f));
+      FXQ.crescent(X, Y + 2, R, span, 8.6 * (0.6 + f * 0.6),
+        [[MMP.ink, a * 0.5, 1.9, 1.9], [MMP.jaha, a * 0.85, 0, 1.15], [MMP.jaha2, a * 0.9, 0, 0.45], [MMP.plat, a, 0, 0.16]],
+        { flat: 0.62, rot: H.ang, prof: 0.7 });
+      for (let i = 0; i < 7; i++) {
+        const rr = R * (0.42 + i * 0.085), hf = 0.42 + (i % 3) * 0.22;
+        const a0 = H.ang - span * hf, a1 = H.ang + span * hf, pts = [];
+        for (let j = 0; j <= 10; j++) {
+          const t2 = j / 10, aa = a0 + (a1 - a0) * t2;
+          pts.push([X + Math.cos(aa) * rr, Y + 2 + Math.sin(aa) * rr * 0.62]);
+        }
+        FXQ.band(pts, ff => Math.max(0.4, 3.8 * Math.sin(Math.PI * ff) * (0.4 + f * 0.85)),
+          [[1.5, MMP.ink, a * 0.62], [0.7, i % 2 ? MMP.crim : MMP.crim2, a * 0.95], [0.22, MMP.plat, a * 0.9]]);
+        if (f > 0.28 + i * 0.055) {
+          const am = (a0 + a1) / 2;
+          hsPlum(X + Math.cos(am) * rr * 1.03, Y + 2 + Math.sin(am) * rr * 0.62, 3 + 4.6 * f, i * 0.8 + f, a * 0.9, MMP.crim2);
+        }
+      }
+      hsPetals(X + ax * Lp * 0.5, Y + ay * Lp * 0.3, 60, Lp * 0.8, a * 0.9, f, H.sd + 7, H.ang, 2.8);
+    } else if (H.form === 2) {
+      // ③ 매화난무 — 4잔상 매화 바람 쾌검 + 선풍 소용돌이 + 속도선
+      for (let i = 0; i < 4; i++) {
+        const d = Lp * (0.16 + i * 0.23) * (0.45 + f * 0.8), ox = ax * d, oy = ay * d;
+        const aa = i % 2 ? 0.52 : -0.36;
+        FXQ.crescent(X + ox, Y + oy * 0.6 + 2, Lp * (0.26 - i * 0.024) * (0.8 + f * 0.5), 1.15, 4.4 - i * 0.5,
+          [[MMP.ink, a * 0.35, 1.6, 1.7], [i % 2 ? MMP.crim2 : MMP.crim, a * (0.6 - i * 0.09), 0, 1], [MMP.plat, a * (0.6 - i * 0.1), 0, 0.3]],
+          { flat: 0.6, rot: H.ang + aa });
+      }
+      for (let i = 0; i < 3; i++) {
+        FXQ.spiral(X + ax * Lp * 0.4, Y + ay * Lp * 0.24, Lp * (0.3 + i * 0.11) * f, Lp * 0.06, -1.4, H.ang + i * 2.1 + f * 3,
+          i % 2 ? MMP.crim2 : MMP.jaha, a * (0.5 - i * 0.11), 1.2);
+      }
+      for (let i = 0; i < 5; i++) {
+        const o = (i - 2) * 4.4;
+        inkStroke(X - ay * o - ax * Lp * 0.28, Y + ax * o * 0.6 - ay * 4, X + ax * Lp * f + ay * o * 0.4, Y + ay * Lp * 0.6 * f - ax * o * 0.3, 1.4, a * 0.4, 2, MMP.ink, 5);
+      }
+      hsPetals(X + ax * Lp * 0.4, Y + ay * Lp * 0.26, 44, Lp * 0.65, a * 0.85, f, H.sd + 9, H.ang, 2.4);
+    } else {
+      // ④ 이십사수 매화검법 — 고목 매화가지가 휘돌고, 사방 24갈래 환검이 차례로 뻗어요
+      hsTwig(X + ax * 12, Y + 8, H.cx - 26 * (1 - f), H.cy + 10, -Lp * 0.15, 5, 7.6, a * 0.95, MMP.deep, H.sd + 2);
+      hsTwig(H.cx - 34, H.cy + 8, H.cx + Lp * 0.24, H.cy - Lp * 0.19, Lp * 0.1, 4, 4.6, a * 0.85, MMP.deep, H.sd + 7);
+      hsTwig(H.cx - 20, H.cy + 6, H.cx - 30, H.cy + Lp * 0.26, 8, 3, 3.4, a * 0.7 * f, MMP.deep, H.sd + 11);
+      for (let i = 0; i < 24; i++) {
+        const bf = cl((f - (i % 8) * 0.045) / 0.82);
+        if (bf <= 0) continue;
+        const aa = i * TAU / 24 + 0.13, jaha = i % 3 === 0;
+        const rOut = Lp * (0.5 + (i % 3) * 0.16) * bf;
+        const x1 = H.cx + Math.cos(aa) * rOut, y1 = H.cy + Math.sin(aa) * rOut * 0.58;
+        FXQ.band([[H.cx + Math.cos(aa) * 8, H.cy + Math.sin(aa) * 8 * 0.58], [x1, y1]],
+          ff => Math.max(0.5, 5.4 * (1 - ff * 0.55) * (0.5 + Math.sin(Math.PI * Math.min(1, ff * 1.1)) * 0.85)),
+          [[1.9, MMP.ink, a * 0.85], [0.95, jaha ? MMP.jaha : MMP.crim, a], [0.34, jaha ? MMP.jaha2 : '#ffa8c8', a * 0.9], [0.12, '#ffffff', a * 0.9]]);
+        if (bf > 0.66 && i % 2 === 0) hsPlum(x1, y1, 3.4 + 5.4 * ((bf - 0.66) / 0.34), i * 0.5, a * 0.95, MMP.crim2);
+      }
+      FXQ.ring(H.cx, H.cy, Lp * 0.46 * f, Lp * 0.46 * 0.56 * f, MMP.jaha, 2.4, a * 0.5);
+      FXQ.ring(H.cx, H.cy, Lp * 0.3 * f, Lp * 0.3 * 0.56 * f, MMP.crim, 1.6, a * 0.55);
+      hsPetals(H.cx, H.cy, 70, Lp * 0.8, a * 0.85, f, H.sd + 13, 0, TAU);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // ── 절정(터짐) — 초식마다 다른 파열 ──
+  function hsClimax(e, X, Y, H, f, fade) {
+    const a = fade, ax = H.ax, ay = H.ay, Lp = H.len;
+    ctx.save();
+    inkBlot(H.cx, H.cy, 10 + 40 * f, (1 - f) * 0.55 * a, H.sd + 3);
+    splat(H.cx, H.cy, 16, 16 + 40 * f, 0, TAU, MMP.ink, (1 - f) * 0.55 * a, H.sd);
+    if (H.form === 0) {
+      // ① 5갈래 끝마다 5엽 홍매 개화 + 중심을 꿰뚫은 백금 환검
+      const OFF = [[0, -1.0], [-0.95, -0.5], [0.95, -0.5], [-0.78, 0.62], [0.78, 0.62]];
+      for (let i = 0; i < 5; i++) {
+        const ox = OFF[i][0] * Lp * 0.34, oy = OFF[i][1] * Lp * 0.3;
+        hsPlum(H.cx + ox, H.cy + oy, 7 + 8.5 * f, i * 0.8 + f * 1.4, a * (1 - f * 0.18), MMP.crim2);
+        FXQ.ring(H.cx + ox, H.cy + oy, (6 + 16 * f) * 1.1, (6 + 16 * f) * 0.66, MMP.crim, 2.2 - f, a * (1 - f) * 0.75);
+        FXQ.spark(H.cx + ox, H.cy + oy, H.ang + i * 1.2566, 12 + 12 * f, 1.5, MMP.plat, a * (1 - f) * 0.8);
+      }
+      FXQ.ring(H.cx, H.cy, (8 + 30 * f) * 1.0, (8 + 30 * f) * 0.62, MMP.plat, 2.6, a * (1 - f) * 0.95);
+      hsPlum(H.cx, H.cy, 10 + 15 * f, f * 1.8, a, MMP.plat);
+      FXQ.band(FXQ.seg(X + ax * 10, Y, H.cx, H.cy, 8), ff => 2.6 * Math.sin(Math.PI * Math.pow(ff, 0.5)) * (1 - f * 0.5) * 1.4,
+        [[1.2, MMP.crim, a * 0.7], [0.4, MMP.plat, a * 0.95]]);
+      hsPetals(H.cx, H.cy, 56, Lp * 0.62, a * 0.95, f, H.sd + 21, H.ang, 2.6);
+      glyph(e.hanja || '枝', H.cx, H.cy - 30 - 12 * f, 24 + 18 * f, MMP.crim2, a * (1 - f * 0.45), 0.04);
+    } else if (H.form === 1) {
+      // ② 7개의 홍매가 자하 호선 위에 터지고, 보랏빛 노을이 한 번 더 크게 휘어요
+      const R = Lp * (0.62 + 0.16 * f), span = Math.min(2.2, 1.5);
+      FXQ.crescent(X, Y + 2, R, span, 10 * (0.7 + f * 0.5),
+        [[MMP.ink, a * 0.45, 2.2, 1.9], [MMP.jaha, a * 0.8 * (1 - f * 0.4), 0, 1.1], [MMP.plat, a * (1 - f * 0.5), 0, 0.18]],
+        { flat: 0.62, rot: H.ang, prof: 0.7 });
+      for (let i = 0; i < 7; i++) {
+        const t2 = i / 6, aa = H.ang - span * 0.82 + span * 1.64 * t2;
+        const rr = R * (0.94 + (i % 2) * 0.1);
+        const px = X + Math.cos(aa) * rr, py = Y + 2 + Math.sin(aa) * rr * 0.62;
+        const bf = cl((f - i * 0.04) / 0.7);
+        hsPlum(px, py, (6 + 9 * f) * (0.6 + 0.4 * bf), i * 0.9 + f * 1.2, a * (1 - f * 0.2) * (0.5 + 0.5 * bf), i % 2 ? MMP.crim2 : MMP.plat);
+        FXQ.ring(px, py, 8 + 18 * f, (8 + 18 * f) * 0.62, i % 2 ? MMP.jaha : MMP.crim, 1.8, a * (1 - f) * 0.6);
+      }
+      FXQ.star(H.cx, H.cy, (18 + 34 * f), { n: 10, a: a * (1 - f) * 0.9, rot: f * 1.8 + 0.4, c1: '#ffffff', c2: MMP.crim2 });
+      hsPetals(H.cx, H.cy, 88, Lp * 0.9, a, f, H.sd + 23, H.ang, 3.0);
+      glyph(e.hanja || '七', H.cx, H.cy - 34 - 14 * f, 26 + 20 * f, MMP.jaha2, a * (1 - f * 0.45), 0.04);
+    } else if (H.form === 2) {
+      // ③ 지나온 타격점마다 선풍 5엽 홍매 인장이 폭발해요
+      const from = Math.min(1, 0.92), pts = 5;
+      for (let i = 0; i < pts; i++) {
+        const t2 = 0.1 + (i / (pts - 1)) * 0.9 * from;
+        const px = X + ax * Lp * t2 * 0.94, py = Y + ay * Lp * t2 * 0.58 - 4;
+        const bf = cl((f - i * 0.06) / 0.72);
+        if (bf <= 0) continue;
+        hsSeal(px, py, (12 + 22 * bf) * (1 + (i % 2) * 0.12), f * 3.4 + i, a * (1 - f * 0.25) * (0.45 + 0.55 * bf));
+        for (let k = 0; k < 3; k++) {   // 선풍 꽃잎 소용돌이
+          const aa = k * 2.094 + f * 6 + i;
+          FXQ.petal(px + Math.cos(aa) * (14 + 16 * bf), py + Math.sin(aa) * (9 + 10 * bf), aa + f * 8, 2.6 + 2.4 * bf, k % 2 ? MMP.crim : MMP.crim2, a * (1 - f) * 0.9);
+        }
+      }
+      FXQ.spiral(X + ax * Lp * 0.35, Y + ay * Lp * 0.2, Lp * 0.72 * f, Lp * 0.1, -2.1, H.ang + f * 6, MMP.plat, a * (1 - f * 0.4) * 0.6, 1.6);
+      hsPetals(X + ax * Lp * 0.4, Y + ay * Lp * 0.24, 70, Lp * 0.8, a, f, H.sd + 25, H.ang, 2.6);
+      glyph(e.hanja || '亂', X + ax * Lp * 0.62, Y + ay * Lp * 0.34 - 36 - 14 * f, 26 + 20 * f, MMP.crim2, a * (1 - f * 0.45), 0.04);
+    } else {
+      // ④ 사방 24갈래가 만개하며 거대 홍매가 터져요
+      for (let i = 0; i < 24; i++) {
+        const aa = i * TAU / 24 + 0.13, jaha = i % 3 === 0;
+        const rOut = Lp * (0.62 + (i % 3) * 0.18) * (0.72 + f * 0.42);
+        const x1 = H.cx + Math.cos(aa) * rOut, y1 = H.cy + Math.sin(aa) * rOut * 0.58;
+        const bf = cl((f - (i % 6) * 0.035) / 0.6);
+        if (bf <= 0) continue;
+        FXQ.band([[H.cx + Math.cos(aa) * 10, H.cy + Math.sin(aa) * 10 * 0.58], [x1, y1]],
+          ff => 6.2 * (1 - ff * 0.6) * bf * (0.4 + Math.sin(Math.PI * Math.min(1, ff)) * 0.9),
+          [[2.0, MMP.ink, a * 0.7], [1.0, jaha ? MMP.jaha : MMP.crim, a * (1 - f * 0.3)], [0.3, '#ffffff', a * (1 - f * 0.4)]]);
+        if (i % 2 === 0) hsPlum(x1, y1, (8 + 9 * f) * bf, i * 0.4 + f, a * (1 - f * 0.2), jaha ? MMP.crim3 : MMP.crim2);
+      }
+      for (let i = 0; i < 4; i++) {
+        FXQ.ring(H.cx, H.cy, (16 + 74 * f) * (1 + i * 0.2), (16 + 74 * f) * (1 + i * 0.2) * 0.56,
+          i === 0 ? MMP.plat : (i % 2 ? MMP.jaha : MMP.crim), 4.4 - i * 0.9, a * (1 - f) * 0.85);
+      }
+      hsPlum(H.cx, H.cy - 2, 20 + 24 * f, f * 1.2, a * (1 - f * 0.1), MMP.plat);
+      hsSeal(H.cx, H.cy - 2, 30 + 40 * f, -f * 1.6, a * (1 - f) * 0.8);
+      FXQ.star(H.cx, H.cy, 26 + 44 * f, { n: 12, a: a * (1 - f) * 0.95, rot: f * 2.2 + 0.3, c1: '#ffffff', c2: MMP.crim2 });
+      hsPetals(H.cx, H.cy, 130, Lp * 1.0, a, f, H.sd + 27, 0, TAU);
+      glyph(e.hanja || '開', H.cx, H.cy - 56 - 18 * f, 34 + 22 * f, MMP.crim3, a * (1 - f * 0.4), 0.03);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // ── 여파(잔향) — 먹 얼룩·꽃잎이 흩어져 내려앉아요 ──
+  function hsAft(e, X, Y, H, f4, fade) {
+    const a = (1 - f4 * 0.72) * fade;
+    ctx.save();
+    ctx.globalAlpha = a * 0.3; ctx.fillStyle = MMP.ink;
+    ctx.beginPath(); ctx.ellipse(H.cx, H.cy + 10, H.len * 0.44 * (1 - f4 * 0.3), H.len * 0.17 * (1 - f4 * 0.3), 0, 0, TAU); ctx.fill();
+    hsPetals(H.cx, H.cy, 40, H.len * 0.85, a * 0.9, 0.35 + f4 * 0.8, H.sd + 31, H.ang, 2.8);
+    for (let i = 0; i < 10; i++) {
+      const aa = hs(i, H.sd + 43) * TAU, rr = H.len * 0.5 * (0.3 + hs(i, H.sd + 47) * 0.8) * (0.5 + f4 * 0.8);
+      ctx.globalAlpha = (1 - f4) * 0.5 * fade; ctx.fillStyle = i % 4 ? MMP.ink : MMP.crim;
+      ctx.fillRect(H.cx + Math.cos(aa) * rr, H.cy + Math.sin(aa) * rr * 0.45 + f4 * 16, 2.2 + (i % 3), 2.2 + (i % 3));
+    }
+    if (f4 < 0.55) {   // 마지막 매화 한 송이 — 천천히 흐려져요
+      hsPlum(H.cx, H.cy - 4, (H.form === 3 ? 26 : 13) * (1 - f4 * 0.5), f4 * 0.8, a * 0.55, MMP.crim2);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  // 4초식 공통 진입 — 전용 4단계(시전 → 전개 → 절정 → 여파)로 그려요
+  function hsCast(e, X, Y, len, ang, fade, sd, tt) {
+    const form = e.fin ? 3 : Math.min(2, e.tier | 0);
+    const hold = e.hold || 0, H = { ax: Math.cos(ang), ay: Math.sin(ang), ang: ang, hold: hold, fade: fade, sd: sd, form: form, e: e };
+    H.len = len * (1 + hold * 0.16 + (e.gang ? 0.12 : 0)) * (e.fin ? 1.1 : 1);
+    const hasT = (e.tx != null && isFinite(e.tx) && e.ty != null && isFinite(e.ty));
+    H.cx = hasT ? sx(e.tx) : X + H.ax * len * (form === 3 ? 0.62 : 0.78);
+    H.cy = hasT ? sy(e.ty) : Y + H.ay * len * (form === 3 ? 0.4 : 0.58);
+    if (!isFinite(H.cx) || !isFinite(H.cy)) { H.cx = X + H.ax * len * 0.7; H.cy = Y + H.ay * len * 0.4; }
+    const st = tt < 0.15 ? 0 : tt < 0.42 ? 1 : tt < 0.66 ? 2 : 3;
+    hsCnt(form, st);
+    if (st === 0) hsPre(e, X, Y, H, cl(tt / 0.15));
+    else if (st === 1) hsMid(e, X, Y, H, ez((tt - 0.15) / 0.27));
+    else if (st === 2) hsClimax(e, X, Y, H, ez((tt - 0.42) / 0.24), fade);
+    else hsAft(e, X, Y, H, cl((tt - 0.66) / 0.29), fade);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
   // ═══════════════════ 본체 ═══════════════════
   function attach(g) { Gref = g || null; }
   // 🥋 무림인 상태는 GM IIFE 안에 있어요 — 바깥 스크립트에서는 window.__mrm으로 읽어요
@@ -44722,6 +45076,8 @@ const MIFX = (() => {
       const len = Math.max(16, e.len || 60), half = e.half || 1.3;
       const col = (typeof e.col === 'string' && e.col.charAt(0) === '#') ? e.col : P.b;
       const basic = !!e.basic;
+      // 🌸 화산파 매화검법 4초식 — 일반 문파 연출 대신 전용 실루엣(V5 시안, #15451)
+      if (e.sect === 'hwasan' && e.weapon === 'longsword' && !e.basic && !e.dual) { hsCast(e, X, Y, len, ang, fade, sd, tt); continue; }
       // ── ① 시전: 발밑 먹 번짐 · 붓 자국 · 문파 문양 상승 ──
       if (tt < 0.15) {
         const f = cl(tt / 0.15);
@@ -45070,7 +45426,7 @@ const MIFX = (() => {
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal };
+  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal, hsPlum, hsSeal, MMP };
 })();
 window.__mifx = MIFX;
 const MU_MODS = [MFX, PFX, PCT, OST, JSK, OCM, USP, YSB, UDM, SYK, MIFX];
@@ -50058,7 +50414,42 @@ function mrWaveDraw(n, X, Y) {
   ctx.restore(); ctx.globalAlpha = 1;
 }
 // ☔ 우천형 — 하늘에서 쏟아지는 빗줄기/창봉/암기
+function mrHsRainDraw(n, X, Y) {
+  // 🌸 이십사수 매화검법(#15451) — 수직으로 쏟아지는 막대기 비 대신, 중심에서 사방 24갈래 환검이 돌며 홍매가 피어나요
+  try { const W = window, X2 = (W.__hsMae = W.__hsMae || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0 }); X2.ent = (X2.ent || 0) + 1; } catch (e) {}
+  const tt = n.t || 0, life = n.life || 1.15;
+  const fade = Math.min(1, tt / 0.1, (life - tt) / 0.26) || 0;
+  if (fade <= 0) { ctx.globalAlpha = 1; return; }
+  const rad = q(Math.max(28, n.rad || 96)), spawn = Math.min(1, tt / 0.22), rot0 = tt * 0.8;
+  const FXH = (typeof window !== 'undefined' && window.__mifx) ? window.__mifx : null;
+  const plum = (FXH && FXH.hsPlum) ? FXH.hsPlum : null;
+  ctx.save();
+  FXQ.ring(X, Y, rad * 0.98, rad * 0.98 * 0.5, '#dc64f8', 2.2, fade * 0.34);
+  FXQ.ring(X, Y, rad * 0.72, rad * 0.72 * 0.5, '#ff376c', 1.5, fade * 0.46);
+  FXQ.ticks(X, Y, rad * 1.0, rad * 0.5, 12, rot0 * 0.6, Math.max(2, rad * 0.05), '#ff8fb4', fade * 0.5, 1);
+  for (let i = 0; i < 24; i++) {
+    const aa = rot0 + i * 6.28318 / 24, jaha = i % 3 === 0;
+    const grow = Math.min(1, spawn * 1.2 - (i % 6) * 0.03);
+    if (grow <= 0) continue;
+    const rr = rad * (0.55 + (i % 3) * 0.18) * grow * (0.94 + 0.06 * Math.sin(tt * 9 + i));
+    const x1 = X + Math.cos(aa) * rr, y1 = Y + Math.sin(aa) * rr * 0.5;
+    FXQ.band([[X + Math.cos(aa) * 6, Y + Math.sin(aa) * 3], [x1, y1]],
+      f => Math.max(0.4, 4.4 * (1 - f * 0.6) * (0.45 + Math.sin(Math.PI * Math.min(1, f * 1.1)) * 0.85)),
+      [[1.6, '#12040c', fade * 0.8], [0.9, jaha ? '#dc64f8' : '#ff376c', fade], [0.3, jaha ? '#f2b8ff' : '#ffa8c8', fade * 0.85]]);
+    if (plum && i % 2 === 0) plum(x1, y1, 3.6 + 2.8 * grow, aa + tt * 1.6, fade * 0.9, '#ff8fb4');
+  }
+  if (plum) plum(X, Y - 2, rad * 0.26 * (0.7 + 0.3 * spawn) * (1 + Math.sin(tt * 5) * 0.04), rot0 * 0.6, fade, '#ffb0c8');
+  for (let i = 0; i < 26; i++) {
+    const h1 = FXQ.hs(i, 17), h2 = FXQ.hs(i, 29), h3 = FXQ.hs(i, 41);
+    const aa = h1 * 6.28318 + tt * 1.4, d = rad * (0.2 + h2 * 0.95);
+    FXQ.petal(X + Math.cos(aa) * d, Y + Math.sin(aa) * d * 0.5 - 8 - h3 * 22 + Math.sin(tt * 3 + i) * 4,
+      aa + tt * 3.4 + i, 2.2 + h3 * 2.6, h1 < 0.2 ? '#dc64f8' : (h2 < 0.5 ? '#ff376c' : '#ff8fb4'), fade * (0.5 + 0.5 * h3));
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function mrRainDraw(n, X, Y) {
+  if (n.hs === 4) { mrHsRainDraw(n, X, Y); return; }   // 🌸 화산 매화검법 비기 — 전용 방사 만개(#15451)
+  try { const W = window, X2 = (W.__hsMae = W.__hsMae || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0 }); X2.bar = (X2.bar || 0) + 1; } catch (e) {}
   const fade = Math.min(1, (n.t || 0) / 0.06, ((n.life || 1) - (n.t || 0)) / 0.2) || 0; if (fade <= 0) { ctx.globalAlpha = 1; return; }
   const col = n.col || '#dfe9ff', sc = mrSecCol(n, col), rad = Math.max(20, n.rad || 70);
   ctx.save();
