@@ -47022,13 +47022,20 @@ const MIFX = (() => {
     snake_bite: ['#9dff5a', '#e4ffc4'], venom_pool: ['#78e03c', '#d8ffb0'], drain_chains: ['#b6ff5a', '#f0ffd6'], spider_web: ['#8aff48', '#ffffff'], mandok_core: ['#a8ff40', '#ffffff'],
     x_cross: ['#ff3a50', '#ffd0d6'], fear_nova: ['#ff223a', '#ffc2c8'], five_slash: ['#e0162d', '#ffffff'], blood_sword_drop: ['#ff4a5a', '#ffffff'], hell_gate: ['#ff1f3d', '#ffe0e4'],
     homing_arrows: ['#a8c8ff', '#ffffff'], wind_cyclone: ['#80b4ff', '#e8f2ff'], arrow_rain: ['#bfe0ff', '#ffffff'], soul_beam: ['#9ec4ff', '#ffffff'], sky_snipe: ['#cfe4ff', '#ffffff'],
-    gui_ghost_slash: ['#b82438', '#14070a'], hellfire_wall: ['#8a1828', '#080507'], demon_roar_void: ['#b82438', '#0a0507'], hell_dragon: ['#8a1828', '#080507'], divine_demon_end: ['#b82438', '#ffffff'],
+    gui_ghost_slash: ['#b82438', '#ffe9ec'], hellfire_wall: ['#8a1828', '#ffe9ec'], demon_roar_void: ['#b82438', '#ffe9ec'], hell_dragon: ['#8a1828', '#ffe9ec'], divine_demon_end: ['#b82438', '#ffffff'],
     blood_waves: ['#ff3a4d', '#ffd4d8'], altar_berserk: ['#ff1a30', '#ffc4ca'], blood_vortex: ['#d91226', '#ffe0e4'], crimson_sea: ['#ff2a44', '#ffffff'], blood_moon: ['#ff1430', '#ffe8ec'],
     frost_notes: ['#8fa0ff', '#eef4ff'], ice_walls: ['#7098ff', '#ffffff'], frost_beam: ['#a8b6ff', '#ffffff'], blizzard_seal: ['#8fa0ff', '#ffffff'], eternal_winter: ['#b8c8ff', '#ffffff'],
     demigod_descent: ['#4b7ef0', '#e4f0ff']
   };
   // 공용 조형 보조 — 기연 V2 전용
-  function gySeal(K, a, y, sz, col) { if (a <= 0) return; glyph(K.e.hanja || K.P.g1, K.cx, y == null ? (K.cy - K.R * 0.78) : y, sz || (24 + 22 * K.pr), col || K.c2, a, 0.03); }
+  function gySeal(K, a, y, sz, col) {
+    if (a <= 0) return;
+    const yy = Math.min(y == null ? (K.cy - K.R * 0.45) : y, K.cy - K.R * 0.36);
+    const ss = Math.min(56, (sz || (24 + 22 * K.pr)) * 1.1);
+    const g = K.e.hanja || K.P.g1;
+    glyph(g, K.cx + 1.6, yy + 1.6, ss, '#0b0712', a * 0.85, 0.03);
+    glyph(g, K.cx, yy, ss, col || K.c2, a, 0.03);
+  }
   function gyEmbers(K, n, col, a, rad, up, c2) {
     if (a <= 0) return;
     for (let i = 0; i < n; i++) {
@@ -47364,8 +47371,11 @@ const MIFX = (() => {
   // ── 천마신교 · 구유마공(九幽魔功) — #16965 · #16978: 칠흑 주조 + 깊은 암적 심선 (혈마당 선홍 핏빛과 완전 분리) ──
   //  공통 색: 몸통 칠흑(#080507·#14070a·#1e090e) · 테두리/심선 깊은 암적(#8a1828·#b82438) · 하얀 백광 심선은 포인트로만
   const GYB = '#080507', GYB2 = '#14070a', GYB3 = '#1e090e', GYR = '#8a1828', GYR2 = '#b82438', GYW = '#fff2f4';
-  function gyDarkArc(cx, cy, r, span, wid, al, rot, flat, prof) {   // 칠흑 몸통 + 암적 테두리 + 백광 심선 초승달
-    FXQ.crescent(cx, cy, r, span, wid, [[dk(GYR, 0.55), al * 0.35], [GYB2, al * 0.95], [GYB, al], [GYR2, al * 0.85], [GYW, al * 0.55]], { rot: rot || 0, flat: flat == null ? 0.62 : flat, prof: prof || 0.72 });
+  function gyDarkArc(cx, cy, r, span, wid, al, rot, flat, prof) {   // 칠흑 몸통 + 암적 화기 테두리 + 백광 심선 초승달
+    const o = { rot: rot || 0, flat: flat == null ? 0.62 : flat, prof: prof || 0.72 };
+    if (al <= 0) return;
+    FXQ.crescent(cx + 0.01, cy + 0.01, r + 0.01, span, wid * 1.7, [[GYR, al * 0.55], [GYR2, al * 0.6]], o);   // 바깥 암적 화기 테두리
+    FXQ.crescent(cx, cy, r, span, wid, [[GYB2, al * 0.95], [GYB, al], [GYR2, al * 0.65], [GYW, al * 0.8]], o);   // 칠흑 몸통 + 암적 심선 + 백광 심
   }
   function gyDarkFlame(X, Y, h, w2, al, lean) {   // 칠흑 화염 갈기 — 검은 몸통 + 암적 끝단
     if (al <= 0) return;
@@ -47387,39 +47397,39 @@ const MIFX = (() => {
   }
   GYS.gui_ghost_slash = K => {   // 1초식 지저옥관귀문식 鬼 — 검붉은·칠흑 도풍 일섬 (단천삼도/구유인화도법 쾌속 참격)
     const { X, Y, ang, len, R, cx, cy, a, sd, st, pr } = K;
-    if (st === 0) { gyPulseRing(X, Y - 4, 14 + 12 * pr, GYR2, a * 0.55 * pr); for (let i = 0; i < 8; i++) { const aa = i * TAU / 8 + 0.3; FXQ.spark(X + Math.cos(aa) * (14 + 14 * pr), Y - 8 + Math.sin(aa) * (14 + 14 * pr) * 0.55, aa + 1.2, 9, 1.8, i % 2 ? GYR : GYB3, a * 0.8 * pr); } glowAt(X, Y - 10, 8 + 10 * pr, GYB3, a * 0.5 * pr); }
+    if (st === 0) { gyPulseRing(X, Y - 4, 14 + 14 * pr, GYR2, a * 0.8 * pr, 2.6); gyPulseRing(X, Y - 4, 7 + 8 * pr, GYW, a * 0.5 * pr, 1.2); for (let i = 0; i < 10; i++) { const aa = i * TAU / 10 + 0.3; FXQ.spark(X + Math.cos(aa) * (14 + 16 * pr), Y - 8 + Math.sin(aa) * (14 + 16 * pr) * 0.55, aa + 1.2, 10, 2, i % 2 ? GYR2 : GYW, a * 0.9 * pr); } glowAt(X, Y - 10, 12 + 14 * pr, GYR, a * 0.6 * pr); }
     else if (st === 1) { const sw = 0.45 + 0.55 * pr; gyDarkArc(cx, cy - 8, len * 0.55 * sw, 1.05, 8, a * 0.95, ang - 0.22, 0.6, 0.74); for (let i = 0; i < 3; i++) { const off = (i - 1) * 10; FXQ.band([[X + Math.cos(ang) * 8, Y - 8 + off * 0.4], [cx, cy - 10 + off * 0.5], [cx + Math.cos(ang) * len * 0.34 * sw, cy - 10 + off * 0.5 + Math.sin(ang) * len * 0.2]], f => 3.2 * Math.sin(Math.PI * f), [[1.6, GYB, a * 0.85], [0.8, GYR2, a * 0.75], [0.22, GYW, a * 0.65]]); } }
     else if (st === 2) { gyDarkArc(cx, cy - 8, len * 0.68, 1.28, 13, a * 0.98, ang - 0.15, 0.6, 0.78); gyDarkArc(cx, cy - 8, len * 0.54, 1.12, 5, a * 0.85, ang - 0.15, 0.6, 0.78); for (let i = 0; i < 3; i++) { const oy = (i - 1) * 12; gyDarkArc(cx - 8 + i * 6, cy - 10 + oy * 0.4, len * (0.34 + i * 0.05), 0.7, 3.6, a * 0.85, ang - 0.2 + (i - 1) * 0.24, 0.6, 0.7); } FXQ.ring(cx, cy, R * 0.92, R * 0.92 * 0.5, GYR, 2.2, a * 0.8); for (let i = 0; i < 6; i++) { const bx = cx + (hs(i, sd) - 0.5) * R * 1.1, by = cy + (hs(i + 2, sd) - 0.5) * R * 0.5; ctx.globalAlpha = a * 0.8; ctx.fillStyle = i % 2 ? GYB : GYR2; ctx.fillRect(bx, by, 3.4, 2.2); } gySeal(K, a * 0.95, cy - R * 0.9, 28 + 22 * pr, GYR2); gyDarkEmbers(K, 14, a * 0.85, R, 14); }
-    else { gyDarkArc(cx, cy - 8, len * (0.62 + 0.08 * pr), 1.05, 5 * (1 - pr), a * 0.4 * (1 - pr), ang - 0.15, 0.6, 0.75); gyDarkEmbers(K, 12, a * 0.6 * (1 - pr), R * 0.9, 12); }
+    else { gyDarkArc(cx, cy - 8, len * (0.62 + 0.08 * pr), 1.05, 6 * (1 - pr * 0.7), a * (0.55 - 0.3 * pr), ang - 0.15, 0.6, 0.75); FXQ.ring(cx, cy, R * (0.85 + 0.3 * pr), R * (0.85 + 0.3 * pr) * 0.5, GYR2, 1.8, a * 0.45 * (1 - pr)); gyDarkEmbers(K, 14, a * 0.8 * (1 - pr * 0.5), R * 0.95, 12); }
   };
   GYS.hellfire_wall = K => {   // 2초식 마관상천지문식 魔 — 칠흑 지종열화벽(地從熱火壁) & 마안 진법 장판
     const { R, cx, cy, a, sd, st, pr } = K;
-    if (st === 0) { gyPulseRing(cx, cy + 8, 24 + 22 * pr, GYR, a * 0.55 * pr); for (let i = 0; i < 8; i++) { const aa = i * TAU / 8 + 0.2; FXQ.spark(cx + Math.cos(aa) * R * 0.5, cy + 8 + Math.sin(aa) * R * 0.24, aa + 1.2, 9, 1.6, GYR2, a * 0.7 * pr); } }
+    if (st === 0) { gyPulseRing(cx, cy + 8, 24 + 24 * pr, GYR2, a * 0.8 * pr, 2.4); gyPulseRing(cx, cy + 8, 12 + 12 * pr, GYW, a * 0.45 * pr, 1.2); for (let i = 0; i < 10; i++) { const aa = i * TAU / 10 + 0.2; FXQ.spark(cx + Math.cos(aa) * R * (0.4 + 0.12 * pr), cy + 8 + Math.sin(aa) * R * (0.4 + 0.12 * pr) * 0.46, aa + 1.2, 10, 1.8, i % 2 ? GYR2 : GYW, a * 0.85 * pr); } }
     else if (st === 1) { FXQ.web(cx, cy + 8, R * 0.8 * pr, R * 0.8 * pr * 0.46, 8, 2, 0.2, GYR, a * 0.6, 1); for (let i = 0; i < 5; i++) { const bx = cx + (i - 2) * R * 0.34, by = cy + 12; gyDarkFlame(bx, by, (26 + (i % 2) * 10) * pr, 9, a * 0.9, (i - 2) * 2); } }
     else if (st === 2) { FXQ.web(cx, cy + 8, R * 0.92, R * 0.92 * 0.46, 10, 3, 0.2, GYR, a * 0.6, 1.1); FXQ.ring(cx, cy + 8, R * 0.92, R * 0.92 * 0.46, GYR2, 2.6, a * 0.85); ctx.globalAlpha = a * 0.8; ctx.fillStyle = GYB; ctx.beginPath(); ctx.ellipse(cx, cy - 18, 24 + 8 * pr, 14 + 5 * pr, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = GYR2; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = GYW; ctx.beginPath(); ctx.arc(cx, cy - 18, 4 + 1.4 * Math.sin(pr * 16), 0, TAU); ctx.fill(); for (let i = 0; i < 7; i++) { const bx = cx + (i - 3) * R * 0.26, by = cy + 14; gyDarkFlame(bx, by, 42 + (i % 3) * 12 + 10 * pr, 11, a * 0.95, (i - 3) * 2.4); } gySeal(K, a * 0.95, cy - R * 0.88, 28 + 22 * pr, GYR2); gyDarkEmbers(K, 14, a * 0.85, R, 18); }
-    else { FXQ.ring(cx, cy + 8, R * (0.92 + pr * 0.3), R * (0.92 + pr * 0.3) * 0.46, GYR, 1.8, a * 0.4 * (1 - pr)); for (let i = 0; i < 5; i++) gyDarkFlame(cx + (i - 2) * R * 0.32, cy + 14, 30 * (1 - pr * 0.4), 8, a * 0.45 * (1 - pr), (i - 2) * 2); gyDarkEmbers(K, 12, a * 0.6 * (1 - pr), R, 16); }
+    else { FXQ.ring(cx, cy + 8, R * (0.92 + pr * 0.3), R * (0.92 + pr * 0.3) * 0.46, GYR2, 2.2, a * 0.55 * (1 - pr * 0.7)); for (let i = 0; i < 5; i++) gyDarkFlame(cx + (i - 2) * R * 0.32, cy + 14, 34 * (1 - pr * 0.4), 8, a * 0.7 * (1 - pr * 0.6), (i - 2) * 2); gyDarkEmbers(K, 14, a * 0.8 * (1 - pr * 0.5), R, 16); }
   };
   GYS.demon_roar_void = K => {   // 3초식 열세마왕공포식 咆 — 마왕의 포효 + 적흑 5연속 공간 절단·견인
     const { X, Y, ang, len, R, cx, cy, a, sd, st, pr, ax, ay } = K;
-    if (st === 0) { gyPulseRing(X, Y - 8, 12 + 12 * pr, GYR2, a * 0.6 * pr); for (let i = 0; i < 3; i++) FXQ.crescent(X + Math.cos(ang) * 14, Y - 10, (12 + i * 8) * (0.5 + 0.5 * pr), 0.6, 3.4, [[GYB, a * 0.8 * pr], [GYR2, a * 0.4 * pr]], { rot: ang, flat: 0.55 }); }
+    if (st === 0) { gyPulseRing(X, Y - 8, 12 + 14 * pr, GYR2, a * 0.85 * pr, 2.6); gyPulseRing(X, Y - 8, 6 + 8 * pr, GYW, a * 0.5 * pr, 1.2); for (let i = 0; i < 3; i++) FXQ.crescent(X + Math.cos(ang) * 14, Y - 10, (14 + i * 9) * (0.5 + 0.5 * pr), 0.6, 4, [[GYB, a * 0.85 * pr], [GYR2, a * 0.8 * pr], [GYW, a * 0.45 * pr]], { rot: ang, flat: 0.55 }); }
     else if (st === 1) { for (let i = 0; i < 3; i++) { const rr = len * (0.28 + i * 0.18) * (0.5 + 0.5 * pr); FXQ.crescent(X + Math.cos(ang) * rr * 0.6, Y - 10 + Math.sin(ang) * rr * 0.35, rr * 0.62, 0.66, 6, [[dk(GYR, 0.5), a * 0.25], [GYB, a * 0.85], [GYR2, a * 0.6], [GYW, a * 0.3]], { rot: ang + (i % 2 ? 0.18 : -0.18), flat: 0.56 }); } gyDarkArc(cx, cy - 8, len * 0.42 * pr, 0.9, 5, a * 0.85, ang - 0.3, 0.6, 0.7); }
     else if (st === 2) { for (let i = 0; i < 4; i++) { const rr = len * (0.5 + i * 0.14); FXQ.crescent(X + Math.cos(ang) * rr * 0.5, Y - 10 + Math.sin(ang) * rr * 0.3, rr * 0.64, 0.7, 9 - i * 1.4, [[dk(GYR, 0.5), a * 0.28], [GYB, a * 0.9], [GYR2, a * 0.7], [GYW, a * 0.32]], { rot: ang + (i % 2 ? 0.12 : -0.12), flat: 0.58 }); } for (let i = 0; i < 5; i++) { const aa = ang + (i - 2) * 0.22 - 0.3, bx = cx + (i - 2) * 6, by = cy - 8 + (i % 2 ? -8 : 8); FXQ.band([[bx - Math.cos(aa) * len * 0.4, by - Math.sin(aa) * len * 0.4 * 0.6], [bx, by], [bx + Math.cos(aa) * len * 0.4, by + Math.sin(aa) * len * 0.4 * 0.6]], f => 7.4 * Math.sin(Math.PI * f), [[2, GYB, a * 0.95], [0.9, GYR2, a * 0.8], [0.24, GYW, a * 0.8]]); FXQ.star(bx + Math.cos(aa) * len * 0.4, by + Math.sin(aa) * len * 0.4 * 0.6, 8, { a: a * 0.85, c1: GYW, c2: GYR2, n: 4, rot: aa }); } for (let i = 0; i < 3; i++) { const aa = i * TAU / 6 + 0.4; FXQ.band([[cx + Math.cos(aa) * R * 0.8, cy + Math.sin(aa) * R * 0.8 * 0.5], [cx + Math.cos(aa) * R * 0.3, cy + Math.sin(aa) * R * 0.3 * 0.5]], f => 2.8 * (1 - f * 0.4), [[1.4, GYB, a * 0.85], [0.5, GYR, a * 0.7]]); } gySeal(K, a * 0.95, cy - R * 0.92, 28 + 22 * pr, GYR2); gyDarkEmbers(K, 14, a * 0.85, R, 14); }
-    else { for (let i = 0; i < 3; i++) { const rr = len * (0.54 + i * 0.13) * (1 + pr * 0.25); FXQ.crescent(X + Math.cos(ang) * rr * 0.5, Y - 10 + Math.sin(ang) * rr * 0.3, rr * 0.6, 0.62, 4.4, [[GYB, a * 0.45 * (1 - pr)], [GYR, a * 0.35 * (1 - pr)]], { rot: ang, flat: 0.56 }); } gyDarkEmbers(K, 12, a * 0.6 * (1 - pr), R, 12); }
+    else { for (let i = 0; i < 3; i++) { const rr = len * (0.54 + i * 0.13) * (1 + pr * 0.25); FXQ.crescent(X + Math.cos(ang) * rr * 0.5, Y - 10 + Math.sin(ang) * rr * 0.3, rr * 0.6, 0.62, 5 * (1 - pr * 0.6), [[GYB2, a * 0.8 * (1 - pr * 0.6)], [GYR2, a * 0.6 * (1 - pr * 0.6)], [GYW, a * 0.35 * (1 - pr)]], { rot: ang, flat: 0.56 }); } gyDarkEmbers(K, 14, a * 0.8 * (1 - pr * 0.5), R, 12); }
   };
   GYS.hell_dragon = K => {   // 4초식 지저화룡신 龍 — 칠흑 몸체에 검붉은 화기를 두른 지옥 화룡 승천
     const { X, Y, len, R, cx, cy, a, sd, st, pr, ax, ay } = K;
     const drg = []; for (let i = 0; i <= 12; i++) { const f = i / 12; drg.push([X + ax * len * 0.86 * f, Y - 6 + ay * len * 0.6 * f - Math.sin(f * Math.PI * 2.1) * R * 0.44 - f * R * 0.22]); }
-    if (st === 0) { gyPulseRing(X, Y - 4, 14 + 12 * pr, GYR, a * 0.6 * pr); FXQ.spiral(X, Y - 4, 10 + 12 * pr, 30 + 18 * pr, 1.2, pr * 3, GYR, a * 0.55 * pr, 1.4); for (let i = 0; i < 5; i++) FXQ.glow(X + (hs(i, sd) - 0.5) * 28, Y - 4 - 8 * pr, 7, GYB3, a * 0.5 * pr); }
+    if (st === 0) { gyPulseRing(X, Y - 4, 14 + 14 * pr, GYR2, a * 0.85 * pr, 2.6); FXQ.spiral(X, Y - 4, 10 + 12 * pr, 32 + 20 * pr, 1.3, pr * 3, GYR2, a * 0.8 * pr, 1.8); FXQ.spiral(X, Y - 4, 6 + 8 * pr, 22 + 14 * pr, 1.2, -pr * 3, GYW, a * 0.55 * pr, 1.2); for (let i = 0; i < 6; i++) FXQ.glow(X + (hs(i, sd) - 0.5) * 30, Y - 4 - 8 * pr, 8, i % 2 ? GYR : GYW, a * 0.55 * pr); }
     else if (st === 1) { FXQ.band(drg.slice(0, 8), f => 7.4 * Math.sin(Math.PI * f * 0.9 + 0.1), [[2.2, GYB, a * 0.95], [0.9, GYR2, a * 0.85], [0.24, GYW, a * 0.6]]); for (let i = 2; i <= 7; i += 2) gyDarkFlame(drg[i][0], drg[i][1] + 6, 20 * pr, 7, a * 0.8, 4); }
     else if (st === 2) { FXQ.band(drg, f => 10.4 * Math.sin(Math.PI * f * 0.9 + 0.1), [[2.4, GYB, a * 0.97], [1.05, GYR2, a * 0.9], [0.3, GYW, a * 0.72]]); for (let i = 2; i <= 11; i += 1) gyDarkFlame(drg[i][0], drg[i][1] + 7, (20 + (i % 3) * 7) * (0.7 + 0.3 * pr), 6.4, a * 0.9, 5); for (let i = 2; i <= 12; i += 2) FXQ.ring(drg[i][0], drg[i][1], 5 + (i % 4), 3 + (i % 3), i % 4 ? GYR : GYR2, 1.2, a * 0.8); const hd = drg[12]; ctx.globalAlpha = a * 0.97; ctx.fillStyle = GYB; ctx.beginPath(); ctx.ellipse(hd[0] + 6, hd[1] - 4, 12, 8, -0.4, 0, TAU); ctx.fill(); ctx.strokeStyle = GYR2; ctx.lineWidth = 1.6; ctx.stroke(); ctx.beginPath(); ctx.moveTo(hd[0] - 2, hd[1] - 9); ctx.lineTo(hd[0] + 5, hd[1] - 24 - 4 * pr); ctx.lineTo(hd[0] + 4, hd[1] - 6); ctx.closePath(); ctx.fill(); ctx.globalAlpha = a; ctx.fillStyle = GYR2; ctx.beginPath(); ctx.arc(hd[0] + 9, hd[1] - 6, 2.2, 0, TAU); ctx.fill(); ctx.fillStyle = GYW; ctx.beginPath(); ctx.arc(hd[0] + 9, hd[1] - 6, 0.9, 0, TAU); ctx.fill(); for (let i = 0; i < 4; i++) FXQ.bolt(drg[12][0], drg[12][1], drg[12][0] + 28 - i * 16, drg[12][1] - 38, sd + i, 5, GYR2, a * 0.75, 2, 9); gySeal(K, a * 0.95, cy - R * 0.98, 28 + 22 * pr, GYR2); gyDarkEmbers(K, 16, a * 0.85, R, 18); }
-    else { FXQ.band(drg, f => 5.2 * Math.sin(Math.PI * f) * (1 - pr), [[1.6, GYB, a * 0.5 * (1 - pr)], [0.5, GYR, a * 0.4 * (1 - pr)]]); gyDarkEmbers(K, 12, a * 0.6 * (1 - pr), R, 16); }
+    else { FXQ.band(drg, f => 6.4 * Math.sin(Math.PI * f) * (1 - pr * 0.7), [[1.8, GYB2, a * 0.85 * (1 - pr * 0.7)], [0.8, GYR2, a * 0.7 * (1 - pr * 0.7)], [0.22, GYW, a * 0.45 * (1 - pr)]]); gyDarkEmbers(K, 14, a * 0.8 * (1 - pr * 0.5), R, 16); }
   };
   GYS.divine_demon_end = K => {   // 5초식 신마종도식 終 — 극마의 끝, 하늘의 천기를 끌어내려 칠흑·암적 대폭발(등천답영 백광 심선)
     const { R, cx, cy, a, sd, st, pr } = K;
-    if (st === 0) { gyPulseRing(cx, cy + 4, 24 + 22 * pr, GYR2, a * 0.6 * pr); for (let i = 0; i < 3; i++) FXQ.band(FXQ.seg(cx + (i - 1) * 16, cy - 170, cx + (i - 1) * 5, cy - 26, 5), f => 2.4 * (1 - f * 0.5), [[1.2, GYR, a * 0.5 * pr], [0.4, GYW, a * 0.8 * pr]]); glowAt(cx, cy - 16, 12 + 16 * pr, GYB3, a * 0.5 * pr); }
+    if (st === 0) { gyPulseRing(cx, cy + 4, 24 + 24 * pr, GYR2, a * 0.85 * pr, 2.8); gyPulseRing(cx, cy + 4, 12 + 12 * pr, GYW, a * 0.5 * pr, 1.2); for (let i = 0; i < 3; i++) FXQ.band(FXQ.seg(cx + (i - 1) * 16, cy - 170, cx + (i - 1) * 5, cy - 26, 5), f => 2.8 * (1 - f * 0.5), [[1.4, GYR2, a * 0.7 * pr], [0.5, GYW, a * 0.9 * pr]]); glowAt(cx, cy - 16, 14 + 18 * pr, GYR, a * 0.6 * pr); }
     else if (st === 1) { ctx.globalAlpha = a * 0.85; ctx.fillStyle = GYB; ctx.beginPath(); ctx.arc(cx, cy - 10, 16 + 18 * pr, 0, TAU); ctx.fill(); ctx.strokeStyle = GYR2; ctx.lineWidth = 2.2; ctx.stroke(); FXQ.ring(cx, cy - 10, 20 + 22 * pr, 12 + 12 * pr, GYR, 1.6, a * 0.8); for (let i = 0; i < 6; i++) { const aa = i * TAU / 6 + 0.3; gyDarkArc(cx + Math.cos(aa) * R * 0.4 * pr, cy - 10 + Math.sin(aa) * R * 0.2 * pr, R * 0.3, 0.6, 4, a * 0.8, aa, 0.55, 0.7); } for (let i = 0; i < 3; i++) gyRay(cx + (i - 1) * 10, cy - 150, Math.PI / 2 + (i - 1) * 0.1, 20, 120, 2.4, i === 1 ? GYW : GYR2, a * 0.8, GYW); }
     else if (st === 2) { FXQ.ring(cx, cy + 4, R * 1.04, R * 1.04 * 0.5, GYR2, 3.4, a * 0.9); FXQ.ring(cx, cy + 4, R * 0.72, R * 0.72 * 0.5, GYR, 2.2, a * 0.85); ctx.globalAlpha = a * 0.95; ctx.fillStyle = GYB; ctx.beginPath(); ctx.arc(cx, cy - 4, 24 + 10 * pr, 0, TAU); ctx.fill(); ctx.strokeStyle = GYR2; ctx.lineWidth = 3; ctx.stroke(); glowAt(cx, cy - 4, 12 + 8 * pr, GYR2, a * 0.7); for (let i = 0; i < 12; i++) { const aa = i * TAU / 12 + 0.2; FXQ.band([[cx + Math.cos(aa) * 22, cy - 4 + Math.sin(aa) * 12], [cx + Math.cos(aa) * R * (0.95 + 0.2 * pr), cy + 4 + Math.sin(aa) * R * (0.95 + 0.2 * pr) * 0.5]], f => (i % 2 ? 6.4 : 3.4) * (1 - f * 0.55), [[1.8, GYB, a * 0.95], [0.8, i % 2 ? GYR2 : GYR, a * 0.85], [0.22, GYW, a * (i % 3 === 0 ? 0.9 : 0.5)]]); } for (let i = 0; i < 3; i++) gyRay(cx + (i - 1) * 12, cy - 170, Math.PI / 2 + (i - 1) * 0.08, 24, 110, 3, i === 1 ? GYW : GYR2, a * 0.85, GYW); gySeal(K, a * 0.95, cy - R * 1.04, 28 + 24 * pr, GYR2); gyDarkEmbers(K, 18, a * 0.85, R, 18); }
-    else { FXQ.ring(cx, cy + 4, R * (1.04 + pr * 0.4), R * (1.04 + pr * 0.4) * 0.5, GYR, 2, a * 0.4 * (1 - pr)); for (let i = 0; i < 3; i++) gyRay(cx + (i - 1) * 12, cy - 170 + pr * 40, Math.PI / 2 + (i - 1) * 0.08, 24, 100, 2, i === 1 ? GYW : GYR, a * 0.4 * (1 - pr), GYW); ctx.globalAlpha = a * 0.35 * (1 - pr); ctx.fillStyle = GYB; ctx.beginPath(); ctx.arc(cx, cy - 4, 28, 0, TAU); ctx.fill(); gyDarkEmbers(K, 14, a * 0.55 * (1 - pr), R, 16); }
+    else { FXQ.ring(cx, cy + 4, R * (1.04 + pr * 0.4), R * (1.04 + pr * 0.4) * 0.5, GYR2, 2.4, a * 0.55 * (1 - pr * 0.7)); FXQ.ring(cx, cy + 4, R * 0.72, R * 0.72 * 0.5, GYR, 1.6, a * 0.45 * (1 - pr)); for (let i = 0; i < 3; i++) gyRay(cx + (i - 1) * 12, cy - 170 + pr * 40, Math.PI / 2 + (i - 1) * 0.08, 24, 100, 2.4, i === 1 ? GYW : GYR2, a * 0.6 * (1 - pr * 0.6), GYW); ctx.globalAlpha = a * 0.55 * (1 - pr * 0.6); ctx.fillStyle = GYB; ctx.beginPath(); ctx.arc(cx, cy - 4, 28, 0, TAU); ctx.fill(); ctx.strokeStyle = GYR2; ctx.lineWidth = 2; ctx.stroke(); gyDarkEmbers(K, 16, a * 0.8 * (1 - pr * 0.5), R, 16); }
   };
 
   // ── 혈마당 · 태조혈해신공 ─────────────────────────────────────────────
@@ -72885,7 +72895,7 @@ window.__capG = (function () {
           arena(sect, sect === 'mahwang' ? 92 : 78, 'cave', 4, true);
           if (sect !== 'mahwang') api().M.mrSetGys(1);
           spawnTargets(sect === 'mahwang' ? 92 : 78);
-          castAt(slot, PH[st], 0); crop(tcv, 300, 190, 24);
+          castAt(slot, PH[st], 0); crop(tcv, 300, 200, 30);
         } catch (e) { errCell(tcv, e.message); }
       }
     }
@@ -72898,7 +72908,7 @@ window.__capG = (function () {
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i], S = SECTS[k];
       var tcv = cell(o.grid, S.gy, S.n + ' · 5초식 절정', k === 'mahwang' ? '#9cc4ff' : (k === 'cheonma' ? '#ffb3bd' : '#ffd7a8'), 330, 210);
-      try { arena(k, k === 'mahwang' ? 92 : 78, 'cave', 4, true); spawnTargets(k === 'mahwang' ? 92 : 78); castAt(6, 0.61, 0); crop(tcv, 300, 190, 24); }
+      try { arena(k, k === 'mahwang' ? 92 : 78, 'cave', 4, true); spawnTargets(k === 'mahwang' ? 92 : 78); castAt(6, 0.61, 0); crop(tcv, 300, 200, 30); }
       catch (e) { errCell(tcv, e.message); }
     }
     return keys.length;
