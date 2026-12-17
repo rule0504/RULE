@@ -11193,20 +11193,20 @@ CLASSES.murim = { n: '무림인', ic: '🥋', d: '내공을 쌓아 경지에 오
 // 4·5단계는 세력마다 이름이 달라요 — 정파·사파·음마궁 '화경 → 현경' / 천마신교 '극마 → 탈마' / 혈마당 '혈인 → 혈존'
 const MURIM_REALM = [
   { n: '삼류', yr: 0, ki: 0, hos: 0, gang: 0, col: '#bcae9a', hanja: '流', d: '입문 · 가부좌 운기조식만 열려요. 기·호신강기·강은 아직 못 써요.' },
-  { n: '이류', yr: 10, ki: 1, hos: 0, gang: 0, col: '#9fd8ff', hanja: '二', d: '무기에 기(氣)를 실을 수 있어요. 기를 켜면 피해 ×1.3 · 사거리 +18% · 치명타 +10%가 오르고, 참격이 문파 색 검기로 크게 휘감겨요.' },
+  { n: '이류', yr: 10, ki: 1, hos: 0, gang: 0, col: '#9fd8ff', hanja: '二', d: '무기에 기(氣)를 실을 수 있어요. 기를 켜면 피해 ×1.3 · 사거리 +18% · 치명타 +10%가 오르고, 참격이 문파 색 검기로 크게 휘감겨요. 기와 강은 함께 켤 수 없고, 한쪽을 켜면 다른 쪽은 꺼져요.' },
   { n: '일류', yr: 30, ki: 1, hos: 1, gang: 0, col: '#ffd166', hanja: '一', d: '호신강기(護身罡氣)가 열려요. 맞으면 체력 대신 내력이 먼저 닳고, 근접한 적은 되받아쳐요.' },
-  { n: '절정', yr: 60, ki: 1, hos: 1, gang: 1, col: '#ff8a5a', hanja: '絕', d: '무기별 강(罡)이 열리고 문파의 4초식 비기를 쓸 수 있어요. 강은 기(氣)보다 강해요 — 피해 ×1.55 · 사거리 +45%(평타 +32%) · 방어(원소 저항) 무시 · 치명타 +8%.' },
+  { n: '절정', yr: 60, ki: 1, hos: 1, gang: 1, col: '#ff8a5a', hanja: '絕', d: '무기별 강(罡)이 열리고 문파의 4초식 비기를 쓸 수 있어요. 강은 기(氣)보다 강해요 — 피해 ×1.55 · 사거리 +45%(평타 +32%) · 방어(원소 저항) 무시 · 치명타 +8%. 기와 강은 함께 켤 수 없고 한쪽을 켜면 다른 쪽은 꺼져요(호신강기는 따로 켜요).' },
   { n: '화경', yr: 100, ki: 1, hos: 1, gang: 1, col: '#ffffff', hanja: '化', d: '무형(無形)의 극의 — 내력을 100%까지 끌어올려 축기 상한이 풀려요.' },
   { n: '현경', yr: 150, ki: 1, hos: 1, gang: 1, col: '#e8f8ff', hanja: '玄', d: '현경(玄境) — 150년. 무형기(無形氣)가 몸 밖에 늘 떠돌고(기 외화), 평타·무공 사거리 +15% · 내력 소모 −10%.' }
 ];
 // 세력별 4·5단계 이름 — 천마신교(극마·탈마) · 혈마당(혈인·혈존). 음마궁은 정파·사파와 같은 화경→현경을 그대로 써요.
 const MURIM_REALM_FAC = {
   cheonma: {
-    4: { n: '극마', hanja: '極', col: '#c58aff', d: '극마(極魔) — 마기가 몸 밖으로 터져 나오는 경지. 마기(魔)·호신마기(護)·마강(罡) 셋이 모두 열려요.' },
+    4: { n: '극마', hanja: '極', col: '#c58aff', d: '극마(極魔) — 마기가 몸 밖으로 터져 나오는 경지. 마기(魔)·호신마기(護)·마강(罡) 셋이 모두 열려요. 마기와 마강은 함께 켤 수 없어요.' },
     5: { n: '탈마', hanja: '脫', col: '#d29bff', d: '탈마(脫魔) — 150년. 마(魔)를 벗어나 자주빛 마기가 늘 몸을 감싸요(마기 외화). 평타·무공 사거리 +15% · 내력 소모 −10%.' }
   },
   hyeol: {
-    4: { n: '혈인', hanja: '血', col: '#ff4a5a', d: '혈인(血人) — 피가 곧 무공이 되는 경지. 혈기(血)·호신혈기(護)·혈강(罡) 셋이 모두 열려요.' },
+    4: { n: '혈인', hanja: '血', col: '#ff4a5a', d: '혈인(血人) — 피가 곧 무공이 되는 경지. 혈기(血)·호신혈기(護)·혈강(罡) 셋이 모두 열려요. 혈기와 혈강은 함께 켤 수 없어요.' },
     5: { n: '혈존', hanja: '尊', col: '#ff2a44', d: '혈존(血尊) — 150년. 핏빛 기운이 늘 몸을 감싸요(혈기 외화). 평타·무공 사거리 +15% · 내력 소모 −10%.' }
   }
 };
@@ -14862,7 +14862,7 @@ function eff(id, lvOverride) {
   if (s.war && rageFx() === 'mag') j2d += 0.22;      // 마검사의 투지 '마검 공명': 기술 피해 +22%
   if (G.p && G.p.hasteT > 0) j2d += 0.0;             // 타임 액셀은 재사용·공속 쪽에 붙어요
   let dm2 = dm * (1 + j2d);
-  if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? MR_GANG_POW : 1) * (mrKiOn() && mrGangOn() ? MR_KI_GANG_SYN : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1) * (1 + (E.mrall || 0) / 100);   // 🥋 외공·숙련·기·강·무형 + 🖤 마황보검 전 무공 +%
+  if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? MR_GANG_POW : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1) * (1 + (E.mrall || 0) / 100);   // 🥋 외공·숙련·기·강·무형 + 🖤 마황보검 전 무공 +% (기와 강은 상호 배타라 함께 곱해지지 않아요 #16405)
   if (G.p && G.p.symT > 0) dm2 *= 1 + (G.p.symP || 0);   // 영광의 대교향곡·야수신 강림: 전 피해 증가
   if (G.p && G.p.oniT > 0) dm2 *= 1 + (G.p.oniP || 0.3);   // 오니 빙의: 피해 증가
   if (id === 'slash' || id === 'stab') { const wp2 = wProf(); dm2 *= wp2.dmg; }
@@ -20429,6 +20429,7 @@ function mrS() {
   if (m.ki == null) m.ki = 0;
   if (m.hos == null) m.hos = 0;
   if (m.gang == null) m.gang = 0;
+  if (m.ki && m.gang) m.ki = 0;   // ⚔ 기(氣)·강(罡) 상호 배타 — 옛 저장이 둘 다 켜져 있으면 상위 오라인 강만 남겨요(#16405)
   if (m.dan == null) m.dan = 0;
   if (m.picked == null) m.picked = 0;
   if (m.tot == null) m.tot = 0;
@@ -20610,12 +20611,13 @@ function mrStepDef() {
 const mrKiOn = () => isMurim() && mrRealm() >= 1 && !!mrS().ki;
 const mrHosOn = () => isMurim() && mrRealm() >= 2 && !!mrS().hos;
 const mrGangOn = () => isMurim() && mrRealm() >= 3 && !!mrS().gang;
-// 기·호신강기·강 오라 — 켜져 있는 동안 매초 내력이 줄어요(여러 개면 합산 · 무당파 등 내력 소모 감소 반영)
+// 기·호신강기·강 오라 — 켜져 있는 동안 매초 내력이 줄어요(호신강기는 따로, 기·강은 상호 배타라 하나만 — 합산 · 무당파 등 내력 소모 감소 반영)
 // 氣 공격 강화(#13972) — 투사체 대신 평타·무공 '그 자체'가 강해져요
 const MR_KI_POW = 1.3, MR_KI_RANGE = 1.18, MR_KI_CRIT = 0.1;
 // 罡 절정의 상위 오라 — 기(氣)보다 확실히 세게: 피해 ×1.55 · 사거리 +45%(평타 +32%) · 방어(원소 저항) 무시 · 치명타 +8%p
 const MR_GANG_POW = 1.55, MR_GANG_CRIT = 0.08;
-const MR_KI_GANG_SYN = 1.12;   // 기 + 강을 함께 켜면 상승작용(곱연산)
+// ⚔ 기(氣)·강(罡)은 상호 배타 — 한쪽을 켜면 다른 쪽은 저절로 꺼져요(호신강기 護는 별개라 함께 유지).
+//    예전 '기+강 동시 ×1.12 시너지'는 없앴어요(#16405) — 두 오라가 동시에 켜지는 상태 자체가 없어요.
 // 😈 세력별 기(氣) 체계 — 정파·사파·음마궁은 기(氣)·호신강기(護)·강(罡) 그대로,
 // 천마신교는 마기(魔)·호신마기(護)·마강(罡), 혈마당은 혈기(血)·호신혈기(護)·혈강(罡)으로 이름·색·오라가 바뀌어요(#14596)
 const MR_QI = {
@@ -21257,9 +21259,29 @@ function mrToggle(which) {
   if ((which === 'ki' || which === 'hos' || which === 'gang') && !m[which] && (!G.p || G.p.mp < MR_AURA_MP_MIN))
     return { ok: 0, why: `🌀 내력이 ${MR_AURA_MP_MIN} 이상일 때 켤 수 있어요(지금 ${Math.floor((G.p && G.p.mp) || 0)})` };
   const Q = mrQi();
-  if (which === 'ki') { if (mrRealm() < 1) return { ok: 0, why: `이류(10년)부터 ${Q.kiN}을 쓸 수 있어요` }; m.ki = m.ki ? 0 : 1; if (m.ki) { word(G.p.x, G.p.y - 40, Q.magi ? Q.kiN + ' ON' : mrWDef().ki + ' ON', Q.magi ? Q.col : mrWDef().col); sfx(Q.magi ? 'clang' : 'ui'); } return { ok: 1, on: m.ki }; }
+  if (which === 'ki') {
+    if (mrRealm() < 1) return { ok: 0, why: `이류(10년)부터 ${Q.kiN}을 쓸 수 있어요` };
+    const wasGang = !!m.gang;
+    m.ki = m.ki ? 0 : 1;
+    if (m.ki) {
+      m.gang = 0;   // ⚔ 상호 배타 — 기를 켜면 강(罡)은 저절로 꺼져요(#16405)
+      word(G.p.x, G.p.y - 40, Q.magi ? Q.kiN + ' ON' : mrWDef().ki + ' ON', Q.magi ? Q.col : mrWDef().col); sfx(Q.magi ? 'clang' : 'ui');
+      if (wasGang) emit('toast', { msg: `⚔ ${Q.gangN}${koJosa(Q.gangN, '은', '는')} 꺼지고 ${Q.kiN}만 켜져요 — ${Q.kiN}와 ${Q.gangN}${koJosa(Q.gangN, '은', '는')} 함께 켤 수 없어요`, ms: 2400 });
+    }
+    return { ok: 1, on: m.ki, off: (m.ki && wasGang) ? 'gang' : null };
+  }
   if (which === 'hos') { if (mrRealm() < 2) return { ok: 0, why: `일류(30년)부터 ${Q.hosN}을 쓸 수 있어요` }; m.hos = m.hos ? 0 : 1; if (m.hos) { word(G.p.x, G.p.y - 40, Q.hosN + ' ON', Q.col); sfx('shield'); } return { ok: 1, on: m.hos }; }
-  if (which === 'gang') { if (mrRealm() < 3) return { ok: 0, why: `절정(60년)부터 ${Q.gangN}을 쓸 수 있어요` }; m.gang = m.gang ? 0 : 1; if (m.gang) { word(G.p.x, G.p.y - 40, (Q.magi ? Q.gangN : mrWDef().gang) + ' ON', Q.magi ? Q.col : '#ff8a5a'); sfx('clang'); } return { ok: 1, on: m.gang }; }
+  if (which === 'gang') {
+    if (mrRealm() < 3) return { ok: 0, why: `절정(60년)부터 ${Q.gangN}을 쓸 수 있어요` };
+    const wasKi = !!m.ki;
+    m.gang = m.gang ? 0 : 1;
+    if (m.gang) {
+      m.ki = 0;   // ⚔ 상호 배타 — 강을 켜면 기(氣)는 저절로 꺼져요(#16405)
+      word(G.p.x, G.p.y - 40, (Q.magi ? Q.gangN : mrWDef().gang) + ' ON', Q.magi ? Q.col : '#ff8a5a'); sfx('clang');
+      if (wasKi) emit('toast', { msg: `⚔ ${Q.kiN}${koJosa(Q.kiN, '은', '는')} 꺼지고 ${Q.gangN}만 켜져요 — ${Q.kiN}와 ${Q.gangN}${koJosa(Q.gangN, '은', '는')} 함께 켤 수 없어요`, ms: 2400 });
+    }
+    return { ok: 1, on: m.gang, off: (m.gang && wasKi) ? 'ki' : null };
+  }
   return { ok: 0 };
 }
 // 호신강기 — 피격 시 HP 대신 내력이 먼저 닳고, 근접한 적을 되받아쳐요
@@ -23034,7 +23056,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrPillCritDmgPlus, mrPBVal, mrPbs, mrPillBuffs, mrPillBloodBurst, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_GANG_POW, MR_GANG_CRIT, MR_KI_GANG_SYN, MR_KI_COL, mrKiCol, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrPillCritDmgPlus, mrPBVal, mrPbs, mrPillBuffs, mrPillBloodBurst, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_GANG_POW, MR_GANG_CRIT, MR_KI_COL, mrKiCol, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -70753,7 +70775,7 @@ function auraHtml() {
   if (R >= 2) list.push(`<span class="${m.hos ? 'on' : ''}" style="--c:${Q.col}">${Q.hos} ${Q.hosN} ${rate('hos')}/초</span>`);
   if (R >= 3) list.push(`<span class="${m.gang ? 'on' : ''}" style="--c:${Q.col}">${Q.gang} ${Q.gangN} ${rate('gang')}/초</span>`);
   const tot = M.mrAuraDrain ? Math.round(M.mrAuraDrain() * 10) / 10 : 0;
-  return `<div class="mraura"><b>🌀 오라 유지비</b>${list.join('')}<em style="color:${tot > 0 ? '#ffd166' : '#6b7285'}">합계 ${tot}/초 · 내력이 0이 되면 자동으로 풀려요</em></div>`;
+  return `<div class="mraura"><b>🌀 오라 유지비</b>${list.join('')}<em style="color:${tot > 0 ? '#ffd166' : '#6b7285'}">합계 ${tot}/초 · 기·강은 하나만 · 내력이 0이 되면 자동으로 풀려요</em></div>`;
 }
 function renderMurim() {
   const M = MRM(), m = M.mrS(), R = (M.mrRD ? M.mrRD() : D.MURIM_REALM[M.mrRealm()]), S = M.mrSect();
@@ -71011,7 +71033,7 @@ function updMurHud() {
       ? (Q.magi === 1 ? Q.kiN + '(魔) — 피해 ×1.3 · 사거리 +18% · 치명타 +10% · 적 방어 −10%' : Q.kiN + '(氣) — 피해 ×1.3 · 사거리 +18% · 치명타 +10%')
       : k === 'hos' ? (Q.magi ? Q.hosN + '(護) — 피격 시 파동 사거리 반격' + (Q.fac === 'cheonma' ? '·마압' : '·흡혈') : '호신강기(護身罡氣) — 체력 대신 내력이 먼저 닳아요')
       : (Q.magi ? (Q.fac === 'cheonma' ? '마강(罡) — 피해 ×1.55 · 사거리 +45% · 방어 무시 · 치명타 +8% · 3타마다 마압 3중첩 기폭' : '혈강(罡) — 피해 ×1.55 · 사거리 +45% · 방어 무시 · 치명타 +8% · 혈기 50%↑ 추가 피해 +18%') : '강(罡) — 피해 ×1.55 · 사거리 +45% · 방어 무시 · 치명타 +8%');
-    b.title = nm + ' — 유지하면 초당 최대 내력 ' + mp + ' 소모 · ' + desc;
+    b.title = nm + ' — 유지하면 초당 최대 내력 ' + mp + ' 소모 · ' + desc + ((k === 'ki' || k === 'gang') ? ' · 기(氣)와 강(罡)은 하나만 켤 수 있어요' : '');
     b.setAttribute('aria-label', nm + ' 켜기/끄기');
   };
   set('ki', 1); set('hos', 2); set('gang', 3);
