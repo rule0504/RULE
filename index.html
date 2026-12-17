@@ -2419,14 +2419,18 @@ const ICONS = {
   yosudan(p) { p.disc(8, 9, 4, '#7fe0b0'); p.disc(8, 8, 2.4, '#d8fff0'); p.set(7, 4, '#ffffff'); for (let a = 0; a < 6.283; a += 0.7) p.set(8 + Math.cos(a) * 5.6, 9 + Math.sin(a) * 5.6, '#3f8a6a'); p.outline(OUT); },
   yeongsudan(p) { p.disc(8, 9, 4.6, '#ffb347'); p.disc(8, 8, 3, '#fff2b0'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.45) p.set(8 + Math.cos(a) * 6, 9 + Math.sin(a) * 6, a < 3 ? '#ffd166' : '#ff8a2a'); p.outline(OUT); },
   // ── 😈 마교 전용 영약 3종(#14376) — 혈마단 · 구음한옥수 · 천마극원단 ──
-  hyeoldan(p) {   // 검붉은 혈기가 맴도는 단약 — 보랏빛 마혈 결정이 박혀 있어요
-    p.disc(8, 9, 5.4, '#780f23');
-    p.disc(8, 9, 4.4, '#b4192d');
-    p.disc(7.2, 8.2, 2.9, '#f53750');
-    p.disc(6.6, 7.4, 1.4, '#ffd2dc');
-    p.rect(6, 10, 5, 1, '#780f23'); p.set(8, 11, '#780f23'); p.set(9, 12, '#780f23');
-    p.set(3, 6, '#a541d2'); p.set(13, 6, '#a541d2'); p.set(4, 12, '#a541d2'); p.set(12, 12, '#a541d2');
-    p.set(8, 2, '#f53750'); p.set(2, 8, '#f53750'); p.set(14, 9, '#f53750');
+  hyeoldan(p) {   // 🩸 혈마단 — 검붉은 혈구슬에 선홍 혈기가 감돌아요(보라 마기 픽셀 제거 #16330)
+    p.disc(8, 9, 5.4, '#5e0812');
+    p.disc(8, 9, 4.5, '#a8142a');
+    p.disc(7.4, 8.4, 3.1, '#e8233c');
+    p.disc(6.8, 7.6, 1.5, '#ffc2ca');
+    p.rect(6, 10, 5, 1, '#5e0812'); p.set(8, 11, '#5e0812'); p.set(9, 12, '#5e0812');
+    // 선홍 혈기 세 줄기 — 좌우로 흐르는 핏물 + 비스듬히 갈라진 혈흔(만혈단과 구분)
+    p.set(2, 6, '#ff3a4c'); p.set(3, 7, '#c8102e'); p.set(1, 8, '#ff6a78');
+    p.set(14, 6, '#ff3a4c'); p.set(13, 7, '#c8102e'); p.set(15, 8, '#ff6a78');
+    p.set(4, 13, '#8a0f20'); p.set(12, 13, '#8a0f20');
+    for (let i = 0; i < 4; i++) p.set(5 + i, 11 - i, '#5e0812');
+    p.set(8, 2, '#ffd166'); p.set(8, 3, '#ff8a96');
     p.outline(OUT);
   },
   manhyeol(p) {   // 🩸 만혈단 — 진홍빛 혈옥 단약 + 금테
@@ -2471,6 +2475,65 @@ const ICONS = {
     p.disc(9, 9, 1.4, '#460f6e');
     for (const [x, y] of [[8, 3], [3, 8], [13, 8], [8, 13], [4, 4], [12, 4], [4, 12], [12, 12]]) p.set(x, y, '#460f6e');
     p.set(1, 3, '#c35fff'); p.set(14, 12, '#c35fff');
+    p.outline(OUT);
+  },
+  // ── 🩸 혈교 · 😈 천마신교 · ☯ 정파 · 🜂 사파 · ❄ 음마궁 신영약 5종(#16330 · #16360) ──
+  hyeoljon(p) {   // 🩸 혈존극원단 — 금테를 두른 진홍 혈옥, 안쪽에 응혈된 암흑 혈핵
+    p.disc(8, 8, 6.2, '#4a0410');
+    p.disc(8, 8, 5.3, '#8c0d1e');
+    p.disc(8, 8, 4.1, '#d41836');
+    p.disc(7.3, 7.2, 2.4, '#ff5a6e');
+    p.disc(6.8, 6.6, 1.1, '#ffe0e4');
+    for (let a = 0; a < 6.283; a += 0.5) p.set(8 + Math.cos(a) * 6, 8 + Math.sin(a) * 6, '#ffd166');
+    p.set(8, 1, '#fff2b0'); p.set(1, 8, '#ffd166'); p.set(15, 8, '#ffd166');
+    p.disc(9.6, 9.6, 1.6, '#3a0208');
+    p.set(11, 12, '#ff8a96'); p.set(4, 11, '#ff8a96');
+    p.rect(6, 13, 4, 1, '#ffd166'); p.set(8, 14, '#ffd166');
+    p.outline(OUT);
+  },
+  cheonmahon(p) { // 😈 천마혼단 — 흑자 구슬에 휘도는 천마의 혼
+    p.disc(8, 8, 6, '#0e0616');
+    p.disc(8, 8, 5, '#2e0c4a');
+    p.disc(8, 8, 3.7, '#6f22b0');
+    p.disc(7.3, 7.2, 2, '#a868ee');
+    p.disc(6.7, 6.6, 1, '#ecd8ff');
+    for (let a = 0; a < 9; a += 0.55) { const r = 2 + a * 0.42; p.set(8 + Math.cos(a + 1.2) * r, 8 + Math.sin(a + 1.2) * r, a > 5 ? '#c58aff' : '#7fd8ff'); }
+    p.set(8, 1, '#c58aff'); p.set(14, 4, '#c58aff'); p.set(2, 12, '#7fd8ff');
+    p.rect(6, 12, 4, 1, '#c58aff');
+    p.outline(OUT);
+  },
+  taecheong(p) {  // ☯ 태청영단 — 맑은 청옥 단약에 금빛 태극
+    p.disc(8, 8, 5.8, '#124a52');
+    p.disc(8, 8, 4.8, '#1f8f96');
+    p.disc(8, 8, 3.4, '#5fe0d0');
+    p.disc(7.3, 7.2, 1.8, '#c8fff4');
+    p.disc(8, 6.6, 2.2, '#ffd166');
+    p.disc(8, 9.4, 2.2, '#1f8f96');
+    p.set(6.8, 6.2, '#fff2b0'); p.set(9.4, 9.8, '#7fe0d0');
+    for (let a = 0; a < 6.283; a += 0.6) p.set(8 + Math.cos(a) * 6.2, 8 + Math.sin(a) * 6.2, a < 3 ? '#fff2b0' : '#2fbfb0');
+    p.set(3, 3, '#e8fff8'); p.set(13, 12, '#e8fff8');
+    p.outline(OUT);
+  },
+  heukya(p) {     // 🜂 흑야파혼단 — 밤을 삼킨 흑단에 독안개와 초승달
+    p.disc(8, 8, 6, '#0c0e08');
+    p.disc(8, 8, 5, '#22301a');
+    p.disc(8, 8.4, 3.8, '#4a6a24');
+    p.disc(8, 8.8, 2.7, '#a8f04a');
+    p.disc(7.6, 8.2, 1.5, '#eaffc8');
+    p.set(3, 4, '#b6ff5a'); p.set(13, 11, '#b6ff5a'); p.set(4, 12, '#8fdc3c'); p.set(12, 3, '#8fdc3c');
+    for (let a = -1.5; a <= 1.5; a += 0.18) p.set(11.4 + Math.cos(a + 1.1) * 2.6, 3.6 + Math.sin(a + 1.1) * 2.6, '#f2ffd8');
+    p.rect(6, 13, 4, 1, '#4a6a24');
+    p.set(5, 5, '#eaffc8'); p.set(10, 13, '#c8ff7a');
+    p.outline(OUT);
+  },
+  hyeonbing(p) {  // ❄ 현빙설연단 — 만년 빙옥에 핀 설연꽃
+    p.disc(8, 8, 6, '#0d2a44');
+    p.disc(8, 8, 5, '#14507c');
+    p.disc(8, 8, 3.6, '#57c8ff');
+    p.disc(7.3, 7.2, 2, '#d8f6ff');
+    for (let i = 0; i < 6; i++) { const a = i * 1.0472; p.set(8 + Math.cos(a) * 4.4, 8 + Math.sin(a) * 4.4, '#ffffff'); p.set(8 + Math.cos(a) * 5.6, 8 + Math.sin(a) * 5.6, '#96ebff'); }
+    p.set(8, 1, '#eafaff'); p.set(1, 8, '#96ebff'); p.set(15, 8, '#96ebff'); p.set(8, 15, '#96ebff');
+    p.rect(7, 7, 2, 2, '#ffffff');
     p.outline(OUT);
   },
   godaedan(p) { p.disc(8, 9, 5, '#8f5ad8'); p.disc(8, 8, 3.2, '#c9a8ff'); p.set(7, 6, '#ffffff'); for (let a = 0; a < 6.283; a += 0.4) p.set(8 + Math.cos(a) * 6.4, 9 + Math.sin(a) * 6.4, a < 3 ? '#e6d6ff' : '#5a338f'); p.outline(OUT); },
@@ -11523,48 +11586,76 @@ const MURIM_PERK = {
   sol: { perk: '세 번째 타격마다 별빛 검기 · 내공 획득 +15%', star: 1, ng: 0.15 }
 };
 // 상점 영약 · 내단 — 물약이 막힌 무림인의 생존 수단
+// 🧪 영약마다 `buffs` 사전 하나로 복용 효과를 적고, 전투·수련 계산식이 같은 값을 그대로 읽어요(#16330 · #16360)
+//    값 = 기본 35초 지속, [값, 초]로 쓰면 그 효과만 따로 지속시간을 가져요.
+//    pow 무공 피해 · drain 흡혈 · crit 치명타 · critD 치명타 피해 · dot 독·출혈 · ng 수련·내공
+//    hosAbs 호신강기 흡수 · auraCost 오라 유지비 · cd 무공 쿨 · nailMul 마압 충전 · magi 마기·흑뢰
+//    chillMul 한기 축적 · chillDmg 냉기 피해 · bloodFree 혈기 소모 0 · ref 혈기 반사·흡혈
+//    cost 내력 소모 · range 사거리 · burst 피격 시 혈기 폭발
 const MURIM_PILL = {
   hwan:  { n: '대환단', ic: 'hwan', price: 15000, ng: 4.5, hp: 1, mp: 1, d: '무림의 영약. 내공이 4.5년치 크게 늘고 체력·내력이 가득 차요.' },
-  hasuo: { n: '천년하수오', ic: 'hasuo', price: 15000, ng: 3.0, hpPct: 0.06, mp: 1, d: '천 년 묵은 하수오. 내공 3년치와 함께 최대 체력이 6% 늘어요.' },
-  // 😈 마교 전용 영약 3종 — 천마신교·혈마당·음마궁은 대환단·천년하수오 대신 이걸 사요(#14376)
-  hyeoldan:   { n: '혈마단', ic: 'hyeoldan', price: 15000, ng: 4.5, hp: 1, mp: 1, demon: 1, dmgBuf: 0.12, blood: 0.35,
-    d: '검붉은 혈기가 맴도는 마교 비전 단약. 내공 +4.5년 + 체력·내력 가득 회복, 30초간 무공 피해 +12%. 혈마당은 혈기 +35% 즉시 충전.' },
-  hanoksu:    { n: '구음한옥수', ic: 'hanoksu', price: 15000, ng: 3.2, mpPct: 0.06, mp: 1, demon: 1, costBuf: 0.15, chill: 1,
-    d: '천년 설산 음맥에서 모은 극음 영수. 내공 +3.2년 + 최대 내력 +6% 영구 증가, 30초간 내력 소모 -15%. 음마궁은 적중 시 한기가 2배로 쌓여요.' },
-  cheonmadan: { n: '천마극원단', ic: 'cheonmadan', price: 18000, ng: 5.5, extUp: 1, hpCost: 0.1, demon: 1, nail: 3,
-    d: '백년 마기를 응축해 빚은 금단의 보약. 내공 +5.5년 + 외공 신체 스탯 +1, 대가로 복용 순간 HP 10% 소모. 천마신교는 마압 스택(천마 낙인) 3중첩 즉시 충전.' },
-  // 🩸 만혈단 · 😈 천마진단 — 마교·혈교 특화 신영약(#14663)
-  manhyeol:   { n: '만혈단', ic: 'manhyeol', price: 16500, ng: 4.8, demon: 1, blood: 0.4, refBuf: 0.25, critBuf: 0.08,
-    d: '만 가지 피를 응축한 진홍 혈옥 단약. 내공 +4.8년, 30초간 혈기 반사·흡혈량 +25% · 치명타 +8%. 혈마당이 복용하면 藥氣共鳴으로 혈기가 폭주해요.' },
-  cheonmajin: { n: '천마진단', ic: 'cheonmajin', price: 16500, ng: 4.8, demon: 1, nail: 3, magiBuf: 0.2, rangeBuf: 0.12,
+  hasuo: { n: '천년하수오', ic: 'hasuo', price: 15000, ng: 3.0, hpPct: 0.06, mp: 1, d: '천 년 묵은 하수오. 내공 3년치와 함께 최대 체력이 6% 영구히 늘어요.' },
+  // ── 🩸 혈교(혈마당) 전용 3종 — 천마신교와 진열을 완전히 나눴어요(#16330) ──
+  hyeoldan: { n: '혈마단', ic: 'hyeoldan', price: 15000, ng: 4.8, hp: 1, mp: 1, demon: 1, blood: 0.6, dur: 35, col: '#ff4a5a',
+    buffs: { pow: 0.15, drain: 0.06 }, powRes: 0.20,
+    d: '선홍 혈기가 맴도는 혈교 비전 단약. 내공 +4.8년 · 체력·내력 100% 회복 · 혈기 +60% 즉시 충전, 35초간 무공 피해 +15%(혈마당 藥氣共鳴 시 +20%) · 모든 공격 흡혈 +6%.' },
+  manhyeol: { n: '만혈단', ic: 'manhyeol', price: 16500, ng: 5.0, demon: 1, hpCost: 0.15, blood: 1, dur: 35, col: '#ff4a5a',
+    buffs: { bloodFree: 1, ref: 0.35, crit: 0.12 },
+    d: '만 가지 피를 응축한 진홍 혈옥 단약. 내공 +5.0년, 복용 순간 HP 15%를 태워 혈기 100% 만충전 — 35초간 혈기 소모 0(무한 폭주) · 혈기 반사·흡혈 +35% · 치명타 +12%.' },
+  hyeoljon: { n: '혈존극원단', ic: 'hyeoljon', price: 18000, ng: 5.5, extUp: 1, hpPct: 0.06, hpCost: 0.12, blood: 0.5, demon: 1, dur: 30, col: '#ff4a5a',
+    buffs: { burst: 0.6 },
+    d: '천마극원단과 동격인 혈교 최상위 금단. 내공 +5.5년 + 최대 체력 +6%·외공 신체 스탯 +1 영구, 대가로 복용 순간 HP 12% 소모, 혈기 +50% 즉시 충전, 30초간 피격마다 주변에 핏빛 혈기 반사 폭발.' },
+  // ── 😈 천마신교 전용 — 천마혼단이 혈마단 자리를 채워요(#16360) ──
+  cheonmahon: { n: '천마혼단', ic: 'cheonmahon', price: 15500, ng: 4.8, hp: 1, mp: 1, demon: 1, nail: 3, dur: 35, col: '#c58aff',
+    buffs: { nailMul: 2, magi: 0.16 },
+    d: '천마의 혼을 눌러 빚은 마교 회복 단약. 내공 +4.8년 · 체력·내력 100% 회복, 주변 적 마압 3중첩, 35초간 마압 충전량 2배 · 마기·흑뢰 방출 피해 +16%.' },
+  cheonmadan: { n: '천마극원단', ic: 'cheonmadan', price: 18000, ng: 5.5, extUp: 1, hpCost: 0.1, demon: 1, nail: 3, dur: 30, col: '#c58aff',
+    d: '백년 마기를 응축해 빚은 금단의 보약. 내공 +5.5년 + 외공 신체 스탯 +1, 대가로 복용 순간 HP 10% 소모, 천마신교는 마압 스택(천마 낙인) 3중첩 즉시 충전.' },
+  cheonmajin: { n: '천마진단', ic: 'cheonmajin', price: 16500, ng: 4.8, demon: 1, nail: 3, dur: 30, col: '#c58aff',
+    buffs: { auraCost: [0.2, 30], range: [0.12, 30] },
     d: '흑자빛 마기를 금빛으로 눌러 빚은 단약. 내공 +4.8년, 30초간 마기 유지비 −20% · 무공 사거리 +12%. 천마신교가 복용하면 藥氣共鳴으로 마압이 크게 올라요.' },
+  // ── ❄ 음마궁 ──
+  hanoksu: { n: '구음한옥수', ic: 'hanoksu', price: 15000, ng: 3.2, mpPct: 0.06, mp: 1, demon: 1, dur: 30, col: '#8fa0ff',
+    buffs: { cost: [0.15, 30], chillMul: [2, 60] },
+    d: '천년 설산 음맥에서 모은 극음 영수. 내공 +3.2년 + 최대 내력 +6% 영구 증가, 30초간 내력 소모 −15%. 음마궁은 60초간 한기가 2배로 쌓여요.' },
+  hyeonbing: { n: '현빙설연단', ic: 'hyeonbing', price: 17500, ng: 5.2, mpPct: 0.05, demon: 1, dur: 35, col: '#8fa0ff',
+    buffs: { chillMul: 2, chillDmg: 0.18 },
+    d: '만년 현빙에 핀 설연꽃을 서리로 빚은 음마궁 영단. 내공 +5.2년 + 최대 내력 +5% 영구, 35초간 한기 축적 2배 & 냉기 피해 +18%.' },
+  // ── ☯ 정파 ──
+  taecheong: { n: '태청영단', ic: 'taecheong', price: 16500, ng: 5.0, hp: 1, mp: 1, dur: 35, col: '#9fd8ff',
+    buffs: { ng: 0.25, hosAbs: 0.2, auraCost: 0.2, cd: 0.15 },
+    d: '태청의 맑은 기운을 응축한 정파 영단. 내공 +5.0년 · 체력·내력 100% 회복, 35초간 내공 수련·획득 +25% · 호신강기 흡수 +20% & 오라 유지비 −20% · 무공 쿨다운 −15%.' },
+  // ── 🜂 사파 ──
+  heukya: { n: '흑야파혼단', ic: 'heukya', price: 16500, ng: 5.0, hpCost: 0.08, dur: 35, col: '#c8a060',
+    buffs: { crit: 0.12, critD: 0.25, dot: 0.25 },
+    d: '밤을 삼킨 흑야의 독단. 내공 +5.0년, 대가로 HP 8% 소모, 35초간 치명타 +12% · 치명타 피해 +25% · 공격마다 피해의 25%만큼 독·출혈 추가 피해.' },
   yosu:  { n: '요수 내단', ic: 'yosudan', price: 0, ng: 0.25, d: '잡몹이 아주 드물게 떨구는 작은 내단. 내공 0.25년.' },
   yeongsu:{ n: '영수 내단', ic: 'yeongsudan', price: 0, ng: 1.6, d: '보스가 떨구는 영수(靈獸)의 내단. 내공 1.6년.' },
   godae: { n: '고대 내단', ic: 'godaedan', price: 0, ng: 3.2, d: '깊은 층 보스가 드물게 떨구는 고대 내단. 내공 3.2년.' }
 };
-// 상점에 진열되는 영약 — 세력마다 목록이 달라요(#14640 · #14663)
-//  정파·사파   = 대환단 · 천년하수오
-//  음마궁      = 대환단 · 천년하수오 · 구음한옥수   (음마궁은 정파식 기 체계라 기존 영약을 그대로 써요)
-//  천마신교    = 혈마단 · 천마극원단 · 만혈단 · 천마진단
-//  혈마당      = 혈마단 · 천마극원단 · 만혈단 · 천마진단
+// 상점에 진열되는 영약 — 세력마다 목록이 달라요(#14640 · #16330 · #16360)
+//  정파   = 대환단 · 천년하수오 · 태청영단
+//  사파   = 대환단 · 천년하수오 · 흑야파혼단
+//  음마궁 = 대환단 · 천년하수오 · 구음한옥수 · 현빙설연단   (음마궁은 정파식 기 체계라 기존 영약을 그대로 써요)
+//  천마신교 = 천마혼단 · 천마극원단 · 천마진단   /   혈마당 = 혈마단 · 만혈단 · 혈존극원단
 const MURIM_BASE_PILL_KEYS = ['hwan', 'hasuo'];
-const MURIM_DEMON_PILL_KEYS = ['hyeoldan', 'cheonmadan', 'manhyeol', 'cheonmajin', 'hanoksu'];
+const MURIM_DEMON_PILL_KEYS = ['hyeoldan', 'manhyeol', 'hyeoljon', 'cheonmahon', 'cheonmadan', 'cheonmajin', 'hanoksu', 'hyeonbing'];
 const MURIM_SHOP_BY_FAC = {
-  jeong: ['hwan', 'hasuo'],
-  sa: ['hwan', 'hasuo'],
-  eumma: ['hwan', 'hasuo', 'hanoksu'],
-  cheonma: ['hyeoldan', 'cheonmadan', 'manhyeol', 'cheonmajin'],
-  hyeol: ['hyeoldan', 'cheonmadan', 'manhyeol', 'cheonmajin']
+  jeong: ['hwan', 'hasuo', 'taecheong'],
+  sa: ['hwan', 'hasuo', 'heukya'],
+  eumma: ['hwan', 'hasuo', 'hanoksu', 'hyeonbing'],
+  cheonma: ['cheonmahon', 'cheonmadan', 'cheonmajin'],
+  hyeol: ['hyeoldan', 'manhyeol', 'hyeoljon']
 };
 // 상점에서 파는 영약 전체(소지 없이 바로 복용)
-const MURIM_SHOP_KEYS = ['hwan', 'hasuo', 'hyeoldan', 'hanoksu', 'cheonmadan', 'manhyeol', 'cheonmajin'];
+const MURIM_SHOP_KEYS = ['hwan', 'hasuo', 'hyeoldan', 'manhyeol', 'hyeoljon', 'cheonmahon', 'cheonmadan', 'cheonmajin', 'hanoksu', 'taecheong', 'heukya', 'hyeonbing'];
 // 세력 상성 — 자기 세력에 맞는 영약을 복용하면 藥氣共鳴이 터져요(#14640 3안)
 const MURIM_PILL_RESON = {
-  jeong: ['hwan', 'hasuo'],
-  sa: ['hwan', 'hasuo'],
-  eumma: ['hanoksu', 'hwan', 'hasuo'],
-  cheonma: ['cheonmadan', 'cheonmajin'],
-  hyeol: ['hyeoldan', 'manhyeol']
+  jeong: ['hwan', 'hasuo', 'taecheong'],
+  sa: ['hwan', 'hasuo', 'heukya'],
+  eumma: ['hanoksu', 'hyeonbing', 'hwan', 'hasuo'],
+  cheonma: ['cheonmahon', 'cheonmadan', 'cheonmajin'],
+  hyeol: ['hyeoldan', 'manhyeol', 'hyeoljon']
 };
 // 마교 계열 세력 — 천마신교(cheonma)·혈마당(hyeol)·음마궁(eumma). 사파(음풍곡 등)는 여기 들어오지 않아요
 const MURIM_DEMON_FAC = { cheonma: 1, hyeol: 1, eumma: 1 };
@@ -14668,7 +14759,7 @@ const maxMP = () => {
   return Math.round(base * ((isWar() || isMu()) ? D.WAR_BASE.mpMul : isBow() ? D.BOW_BASE.mpMul : isRogue() ? D.ROGUE_BASE.mpMul : isSum() ? 1.1 : isEng() ? 1.05 : isSha && isSha() ? 1.15 : 1) * (1 + ((job() || {}).mpPct || 0) + (j2J().mpPct || 0) + (j3J().mpPct || 0) + (j4J().mpPct || 0)) + (info().mp || 0) + (isGam() ? Math.round((eqs().mp || 0) * 0.3) : (eqs().mp || 0)) + (isGam() ? gamChipCap() : 0));
 };
 const maxHP = () => { if (G.arena) return 500 + G.save.lvl * 3;
-  if (isMurim()) return Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (1 + 0.012 * (mrS().ext.vit | 0)) * (1 + (mrPerk().hp || 0) + ((mrSect() || {}).hp || 0) + (info().hpPct || 0))) + (eqs().hp || 0);   // 🥋 무림인: 외공(체력)만큼 단단해요
+  if (isMurim()) return Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (1 + 0.012 * (mrS().ext.vit | 0)) * (1 + (mrPerk().hp || 0) + ((mrSect() || {}).hp || 0) + (mrS().hpPct || 0) + (info().hpPct || 0))) + (eqs().hp || 0);   // 🥋 무림인: 외공(체력)만큼 단단해요 + 🩸 영약의 영구 최대 체력 %
   return Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * ((isWar() || isMu()) ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : isSha && isSha() ? 1.0 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (j4J().hpPct || 0) + (dtx().hpPct || 0) + petFx().hpPct)) + (eqs().hp || 0); };
 const lv = id => G.save.skills[id] || 0;
 // 처음부터 쥐여 주는 기본 기술은 포인트를 쓰지 않아요(직업마다 1~3개) — 괴도의 카드 평타(toss)도 무료
@@ -20341,7 +20432,8 @@ function mrS() {
   if (m.dan == null) m.dan = 0;
   if (m.picked == null) m.picked = 0;
   if (m.tot == null) m.tot = 0;
-  if (!Number.isFinite(m.mpPct)) m.mpPct = 0;   // 😈 구음한옥수 — 최대 내력 영구 증가분(#14376)
+  if (!Number.isFinite(m.mpPct)) m.mpPct = 0;   // 😈 구음한옥수·❄ 현빙설연단 — 최대 내력 영구 증가분(#14376)
+  if (!Number.isFinite(m.hpPct)) m.hpPct = 0;   // 🩸 혈존극원단·천년하수오 — 최대 체력 영구 증가분(#16330)
   if (m.dual == null) m.dual = 0;               // ⚔️ 우검 좌도 쌍병 모드(#14701) — 옛 저장은 꺼진 상태
   return m;
 }
@@ -20854,7 +20946,7 @@ function mrBreak() {
 // ---------- 외공·숙련·내공 성장 ----------
 function mrGainNg(v, why) {
   const m = mrS(), k = mrPerk();
-  const add = v * (1 + (k.ng || 0)) * (1 + (petFx().mrNg || 0)) * mrRxMul();   // 🐾 펫 버프 + 🧪 약력 공명 +25%
+  const add = v * (1 + (k.ng || 0)) * (1 + (petFx().mrNg || 0)) * mrRxMul() * (1 + mrPBVal('ng'));   // 🐾 펫 + 🧪 약력 공명 + ☯ 태청영단 수련·내공 +25%
   if (!Number.isFinite(add)) return 0;   // NaN 방어 — 내공은 절대 깨지지 않게
   m.ng = Math.round(((Number.isFinite(m.ng) ? m.ng : 0) + add) * 1000) / 1000;
   if (G.p && !G.p.dead) { if (!Number.isFinite(G.p.mp)) G.p.mp = 0; G.p.mp = Math.min(maxMP(), G.p.mp + add * 6); if (why) txt(G.p.x + 8, G.p.y - 26, '+' + (Math.round(add * 100) / 100) + '년', '#7fe0d0'); }
@@ -20957,6 +21049,66 @@ function mrRxCount(P) {
   }
   return 3;
 }
+// 🧪 복용 버프 — 영약 표의 `buffs`를 플레이어(p.mrPB)에 얹고, 전투·수련 계산식이 mrPBVal로 읽어요(#16330 · #16360)
+const MR_PB_TXT = {
+  pow: v => `무공 피해 +${Math.round(v * 100)}%`, drain: v => `흡혈 +${Math.round(v * 100)}%`,
+  crit: v => `치명타 +${Math.round(v * 100)}%`, critD: v => `치명타 피해 +${Math.round(v * 100)}%`,
+  dot: v => `독·출혈 +${Math.round(v * 100)}%`, ng: v => `수련·내공 +${Math.round(v * 100)}%`,
+  hosAbs: v => `호신강기 흡수 +${Math.round(v * 100)}%`, auraCost: v => `오라 유지비 −${Math.round(v * 100)}%`,
+  cd: v => `무공 쿨 −${Math.round(v * 100)}%`, nailMul: v => `마압 충전 ×${v}`,
+  magi: v => `마기·흑뢰 +${Math.round(v * 100)}%`, chillMul: v => `한기 ×${v}`,
+  chillDmg: v => `냉기 피해 +${Math.round(v * 100)}%`, bloodFree: () => '혈기 소모 0',
+  ref: v => `반사·흡혈 +${Math.round(v * 100)}%`, cost: v => `내력 소모 −${Math.round(v * 100)}%`,
+  range: v => `사거리 +${Math.round(v * 100)}%`, burst: () => '피격 시 혈기 폭발'
+};
+function mrPBList(p) { p = p || G.p; if (!p) return []; if (!Array.isArray(p.mrPB)) p.mrPB = []; return p.mrPB; }
+// 같은 영약을 다시 먹으면 남은 시간만 새로 채우고, 값은 센 쪽으로 남겨요 — 효과마다 남은 시간은 따로(d)
+function mrPBAdd(k, name, bn, val, dur, col) {
+  const L = mrPBList(); let e = null;
+  for (const x of L) if (x.k === k) { e = x; break; }
+  if (!e) { e = { k: k, n: name, col: col || '#ffd166', t: 0, tot: 0, v: {}, d: {}, txt: '' }; L.push(e); }
+  if (!e.v) e.v = {};
+  if (!e.d) e.d = {};
+  e.v[bn] = Math.max(e.v[bn] || 0, val);
+  e.d[bn] = Math.max(e.d[bn] || 0, dur);
+  e.t = Math.max(e.t || 0, dur); e.tot = Math.max(e.tot || 0, dur);
+  mrPBTxt(e);
+  return e;
+}
+// 화면·토스트에 쓸 한 줄 요약 — 아직 남은 효과만 적어요
+function mrPBTxt(e) {
+  e.txt = Object.keys(e.d || {}).filter(x => (e.d[x] || 0) > 0).map(x => (MR_PB_TXT[x] ? MR_PB_TXT[x](e.v[x]) : x)).join(' · ');
+  return e.txt;
+}
+// 그 효과가 지금 몇 %로 걸려 있는지(여러 영약이 겹치면 센 쪽)
+function mrPBVal(name) {
+  if (!isMurim() || !G.p || !Array.isArray(G.p.mrPB)) return 0;
+  let v = 0;
+  for (const e of G.p.mrPB) if (e.d && (e.d[name] || 0) > 0 && (e.v[name] || 0) > v) v = e.v[name];
+  return v;
+}
+function mrPbs() { const L = (isMurim() && G.p && Array.isArray(G.p.mrPB)) ? G.p.mrPB : []; return L.filter(e => (e.t || 0) > 0); }
+// 효과마다 시간이 따로 흘러요 — 한 영약의 일부 효과만 먼저 끝날 수 있어요(구음한옥수: 내력 소모 30초 · 한기 60초)
+function mrPBTick(dt) {
+  const L = (G.p && Array.isArray(G.p.mrPB)) ? G.p.mrPB : null; if (!L) return;
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i]; e.t = 0;
+    for (const bn in (e.d || {})) { e.d[bn] = Math.max(0, (e.d[bn] || 0) - dt); if (e.d[bn] > e.t) e.t = e.d[bn]; }
+    if (e.t <= 0) L.splice(i, 1); else mrPBTxt(e);
+  }
+}
+// 복용 — buffs를 펼쳐 붙이고, 화면에 쓸 요약 문구를 돌려줘요
+function mrPillBuffs(k, P, resonK) {
+  const out = [], B = P.buffs || {};
+  for (const bn in B) {
+    let v = B[bn], dur = P.dur || 35;
+    if (Array.isArray(v)) { dur = v[1] || dur; v = v[0]; }
+    if (bn === 'pow' && P.powRes && resonK) v = P.powRes;   // 🩸 혈마단 — 藥氣共鳴이 붙으면 +20%
+    mrPBAdd(k, P.n, bn, v, dur, P.col);
+    out.push(MR_PB_TXT[bn] ? MR_PB_TXT[bn](v) : bn);
+  }
+  return out;
+}
 // 영약·내단 복용
 function mrPill(k) {
   const P = D.MURIM_PILL[k], m = mrS(); if (!P) return { ok: 0 };
@@ -20973,11 +21125,12 @@ function mrPill(k) {
     if (!(m.pill[k] > 0)) return { ok: 0, why: `${P.n}이 없어요` };
     m.pill[k]--;
   }
-  const p = G.p;
+  const p = G.p, sectK = mrSectK(), resonK = mrPillResK(k);   // ☯ 제 세력 영약이면 藥氣共鳴이 뒤에서 한 번 더 터져요
   mrGainNg(P.ng);
   if (P.hp) { if (p) { p.hp = maxHP(); p.mp = maxMP(); } }
   if (P.mp && !P.hp) { if (p) p.mp = maxMP(); }
-  if (P.hpPct) { /* 최대 체력 보너스는 ext.vit로 */ m.ext.vit = (m.ext.vit | 0) + 2; }
+  // 🩸 영구 최대 체력 +% — 저장(m.hpPct)에 남아 maxHP가 그대로 읽어요(천년하수오·혈존극원단)
+  if (P.hpPct) m.hpPct = Math.min(0.6, (Number.isFinite(m.hpPct) ? m.hpPct : 0) + P.hpPct);
   // 😈 구음한옥수 — 최대 내력 +6% 영구(내력통이 그대로 커져요)
   if (P.mpPct) m.mpPct = Math.min(0.6, (Number.isFinite(m.mpPct) ? m.mpPct : 0) + P.mpPct);
   // 😈 천마극원단 — 외공 신체 스탯 +1(가장 덜 단련한 축부터)
@@ -20990,22 +21143,19 @@ function mrPill(k) {
   }
   // 😈 대가(반동) — 복용 순간 최대 체력의 10%를 태워요(죽지는 않아요)
   if (P.hpCost && p && !p.dead) { const MHP = Math.max(1, maxHP()); p.hp = Math.max(1, Math.min(MHP, Number.isFinite(p.hp) ? p.hp : MHP) - MHP * P.hpCost); }
-  // 복용 버프(마교 공통) + 문파 전용 추가 효과
-  const sectK = mrSectK();
-  if (p) {
-    if (P.dmgBuf) { p.mrPillPow = P.dmgBuf; p.mrPillPowT = 30; }
-    if (P.costBuf) { p.mrPillCut = P.costBuf; p.mrPillCutT = 30; }
-    if (P.chill) p.mrPillChillT = 60;
-    if (P.blood && sectK === 'hyulma') { p.mrBlood = Math.min(1, (Number.isFinite(p.mrBlood) ? p.mrBlood : 0) + P.blood); word(p.x, p.y - 76, `혈기 +${Math.round(P.blood * 100)}%`, '#ff5a6a'); }
-    // 🩸 만혈단 — 30초간 혈기 반사·흡혈 +25% · 치명타 +8%
-    if (P.refBuf) { p.mrRefT = 30; p.mrRefP = P.refBuf; p.mrCritBuf = P.critBuf || 0; }
-    // 😈 천마진단 — 30초간 마기 유지비 −20% · 무공 사거리 +12%
-    if (P.magiBuf) { p.mrMagiT = 30; p.mrMagiP = P.magiBuf; p.mrMagiR = P.rangeBuf || 0; }
-    if (P.nail && sectK === 'cheonma') {   // 천마신교 — 주변 적의 천마 낙인 3중첩 충전
-      let hit = 0;
-      for (const mo of mrMons()) { if (Math.hypot(mo.x - p.x, mo.y - p.y) > 220) continue; for (let i = 0; i < (P.nail | 0); i++) mrNailAt(mo); hit++; }
-      if (hit) word(p.x, p.y - 76, `마압 ${P.nail}중첩!`, '#c58aff');
-    }
+  // 🩸 혈기 즉시 충전 — 혈마당에서만(혈마단 +60% · 만혈단 100% 만충전 · 혈존극원단 +50%)
+  if (p && P.blood && sectK === 'hyulma') {
+    const b0 = Number.isFinite(p.mrBlood) ? p.mrBlood : 0;
+    p.mrBlood = Math.min(1, b0 + P.blood);
+    if (!p.dead) word(p.x, p.y - 76, `혈기 +${Math.round((p.mrBlood - b0) * 100)}%`, '#ff5a6a');
+  }
+  // 🧪 복용 버프 — 영약의 buffs 사전을 그대로 펼쳐요(기본 35초 · 藥氣共鳴이면 혈마단 피해 +20%)
+  const bfx = (p && !p.dead) ? mrPillBuffs(k, P, resonK) : [];
+  // 😈 천마신교 — 주변 적의 천마 낙인 3중첩 충전
+  if (p && P.nail && sectK === 'cheonma') {
+    let hit = 0;
+    for (const mo of mrMons()) { if (Math.hypot(mo.x - p.x, mo.y - p.y) > 220) continue; for (let i = 0; i < (P.nail | 0); i++) mrNailAt(mo); hit++; }
+    if (hit) word(p.x, p.y - 76, `마압 ${P.nail}중첩!`, '#c58aff');
   }
   if (p) {
     for (let i = 0; i < 4; i++) G.rings.push({ x: p.x, y: p.y - 4, t: -i * 0.07, life: 0.6 + i * 0.12, rad: 18 + i * 14, col: i % 2 ? (P.demon ? '#c58aff' : '#ffd166') : '#7fe0d0' });
@@ -21015,15 +21165,12 @@ function mrPill(k) {
   // 토스트 한 줄에 실제로 적용된 효과를 그대로 적어요
   const fx = [];
   if (P.hp) fx.push('체력·내력 회복'); else if (P.mp) fx.push('내력 회복');
-  if (P.mpPct) fx.push(`최대 내력 +${Math.round(P.mpPct * 100)}%`);
+  if (P.hpPct) fx.push(`최대 체력 +${Math.round(P.hpPct * 100)}% 영구`);
+  if (P.mpPct) fx.push(`최대 내력 +${Math.round(P.mpPct * 100)}% 영구`);
   if (P.extUp) fx.push('외공 +1');
   if (P.hpCost) fx.push(`HP ${Math.round(P.hpCost * 100)}% 소모`);
-  if (P.dmgBuf) fx.push(`30초 무공 피해 +${Math.round(P.dmgBuf * 100)}%`);
-  if (P.costBuf) fx.push(`30초 내력 소모 −${Math.round(P.costBuf * 100)}%`);
   if (P.blood && sectK === 'hyulma') fx.push(`혈기 +${Math.round(P.blood * 100)}%`);
-  if (P.refBuf) fx.push(`30초 반사·흡혈 +${Math.round(P.refBuf * 100)}% · 치명타 +${Math.round((P.critBuf || 0) * 100)}%`);
-  if (P.magiBuf) fx.push(`30초 마기 유지비 −${Math.round(P.magiBuf * 100)}% · 사거리 +${Math.round((P.rangeBuf || 0) * 100)}%`);
-  if (P.chill && sectK === 'eummagung') fx.push('한기 2배');
+  for (const t of bfx) if (fx.indexOf(t) < 0) fx.push(t);
   if (P.nail && sectK === 'cheonma') fx.push(`마압 ${P.nail}중첩`);
   sfx('heal');
   emit('toast', { msg: `${P.demon ? '😈' : ''}💊 <b>${P.n}</b> 복용 · 내공 +${P.ng}년${fx.length ? ' · ' + fx.join(' · ') : ''}`, ms: 3000 });
@@ -21032,6 +21179,25 @@ function mrPill(k) {
   // 🧪 약력 공명 — 영약 3회마다 60초 수련·내공 +25%(#14640 4안)
   const rx = mrRxCount(P);
   emit('save'); return { ok: 1, ng: P.ng, demon: P.demon ? 1 : 0, reson, rx };
+}
+// 🩸 혈존극원단 — 맞으면 주변으로 핏빛 혈기가 터져 나와 되받아쳐요(30초, hurtPlayer가 불러요)
+function mrPillBloodBurst(dmg, from) {
+  const p = G.p; if (!p || p.dead) return 0;
+  const bv = mrPBVal('burst'); if (!bv) return 0;
+  const ex = Math.max(1, Math.round((dmg || 1) * bv));
+  let n = 0;
+  for (const mo of mrMons()) {
+    if (Math.hypot(mo.x - p.x, mo.y - p.y) > 96 + (mo.r || 0)) continue;
+    n++;
+    hurt(mo, ex, { el: '무림', src: 'mrhyeolburst', react: 1, pierce: 1, kx: mo.x - p.x, ky: mo.y - p.y, kb: 50, col: '#ff2a44' });
+    if (mo && !mo.dead) mo.bleed = Math.max(mo.bleed || 0, 1.8);
+  }
+  word(p.x, p.y - 60, '혈기 폭발!', '#ff4a5a');
+  for (let i = 0; i < 3; i++) G.rings.push({ x: p.x, y: p.y - 6, t: -i * 0.04, life: 0.34 + i * 0.1, rad: 30 + i * 22, col: i === 1 ? '#ffffff' : '#c81e3a' });
+  burst(p.x, p.y - 8, 14, '#ff2a44', 26, 130, 0.55);
+  p.mrBlood = Math.min(1, (Number.isFinite(p.mrBlood) ? p.mrBlood : 0) + 0.06);
+  sfx('clang');
+  return n;
 }
 // ---------- 단전 호흡 수련(타이밍) ----------
 function mrTrainStart() {
@@ -21100,7 +21266,7 @@ function mrToggle(which) {
 function mrGuard(dmg, from) {
   const p = G.p, m = mrS();
   if (!p || !mrHosOn() || p.mp <= 0) return 0;
-  const eff2 = (0.62 + 0.006 * (m.ng || 0) * 0.1 + 0.01 * mrRealm()) * (mrFacK() === 'jeong' ? (1 + 0.06 * mrJgN()) : 1);   // 正 정기 스택당 호신강기 효율 +6%
+  const eff2 = (0.62 + 0.006 * (m.ng || 0) * 0.1 + 0.01 * mrRealm()) * (mrFacK() === 'jeong' ? (1 + 0.06 * mrJgN()) : 1) * (1 + Math.min(0.5, mrPBVal('hosAbs')));   // 正 정기 스택당 +6% · ☯ 태청영단 호신강기 흡수 +20%
   const take = Math.min(p.mp, dmg * Math.min(0.92, eff2));
   if (take <= 0.5) return 0;
   p.mp -= take;
@@ -21129,13 +21295,8 @@ function murimTick(dt) {
   mrSafe(p);   // 체력·내력이 어느 경로로도 깨지지 않게(혈제·마압·회복 포함)
   // 연계 창(1.5초)
   if (p.mrCombo && p.mrCombo.t > 0) { p.mrCombo.t -= dt; if (p.mrCombo.t <= 0) p.mrCombo = null; }
-  // 😈 마교 영약 복용 버프 — 30초(한기는 60초) 뒤에 스스로 풀려요(#14376)
-  if (p.mrPillPowT > 0) { p.mrPillPowT -= dt; if (p.mrPillPowT <= 0) { p.mrPillPowT = 0; p.mrPillPow = 0; } }
-  if (p.mrPillCutT > 0) { p.mrPillCutT -= dt; if (p.mrPillCutT <= 0) { p.mrPillCutT = 0; p.mrPillCut = 0; } }
-  if (p.mrPillChillT > 0) { p.mrPillChillT -= dt; if (p.mrPillChillT < 0) p.mrPillChillT = 0; }
-  // 🩸 만혈단(반사·흡혈·치명타) · 😈 천마진단(마기 유지비·사거리) · 🧪 약력 공명(수련·내공) 타이머
-  if (p.mrRefT > 0) { p.mrRefT -= dt; if (p.mrRefT <= 0) { p.mrRefT = 0; p.mrRefP = 0; p.mrCritBuf = 0; } }
-  if (p.mrMagiT > 0) { p.mrMagiT -= dt; if (p.mrMagiT <= 0) { p.mrMagiT = 0; p.mrMagiP = 0; p.mrMagiR = 0; } }
+  // 🧪 영약 복용 버프 — 지속시간(35초 · 30초 · 한기 60초)이 끝나면 스스로 풀려요(#16330 · #16360)
+  mrPBTick(dt);
   if (p.mrRxT > 0) p.mrRxT = Math.max(0, p.mrRxT - dt);
   if (p.mrGhostT > 0) { p.mrGhostT = Math.max(0, p.mrGhostT - dt); if (p.mrGhostT <= 0) { p.mrGhostAtk = 0; p.mrGhostCrit = 0; } }   // 👻 귀영보 기습
   // 기·호신강기·강 지속 소모 — 켜져 있는 동안 매초 내력이 줄고, 0이 되면 자동으로 풀려요
@@ -21224,18 +21385,19 @@ const mrShopPillKeys = () => ((D.MURIM_SHOP_BY_FAC || {})[mrFacK()] || D.MURIM_B
 const mrShopPillsAll = () => (D.MURIM_SHOP_KEYS || []).slice();
 const mrIsShopPill = k => mrShopPillsAll().indexOf(k) >= 0;
 const mrPillResK = k => ((D.MURIM_PILL_RESON || {})[mrFacK()] || []).indexOf(k) >= 0;
-// 🧪 복용 버프 배율 — 반사·흡혈 +25% / 치명타 +8% / 마기 유지비 −20% / 무공 사거리 +12%
-const mrRefBufMul = () => (isMurim() && G.p && G.p.mrRefT > 0) ? (1 + (G.p.mrRefP || 0.25)) : 1;
-const mrPillCritPlus = () => (isMurim() && G.p && G.p.mrRefT > 0) ? (0.08) : 0;
-const mrPillAuraMul = () => (isMurim() && G.p && G.p.mrMagiT > 0) ? (1 - (G.p.mrMagiP || 0.2)) : 1;
-const mrPillRangeMul = () => (isMurim() && G.p && G.p.mrMagiT > 0) ? (1 + (G.p.mrMagiR || 0.12)) : 1;
+// 🧪 복용 버프 배율 — 영약마다 다른 값을 p.mrPB에서 그대로 읽어요(#16330 · #16360)
+const mrRefBufMul = () => 1 + mrPBVal('ref');            // 🩸 만혈단 — 혈기 반사·흡혈 +35%
+const mrPillCritPlus = () => mrPBVal('crit');            // 🩸 만혈단·🜂 흑야파혼단 — 치명타 +12%
+const mrPillCritDmgPlus = () => mrPBVal('critD');        // 🜂 흑야파혼단 — 치명타 피해 +25%
+const mrPillAuraMul = () => 1 - Math.min(0.6, mrPBVal('auraCost'));   // 😈 천마진단·☯ 태청영단 — 오라 유지비 −20%
+const mrPillRangeMul = () => 1 + mrPBVal('range');       // 😈 천마진단 — 무공 사거리 +12%
 // 藥力共鳴 — 영약 3회마다 60초, 단전 수련·내공 획득 +25%
 const mrRxOn = () => !!(isMurim() && G.p && G.p.mrRxT > 0);
 const mrRxMul = () => mrRxOn() ? 1.25 : 1;
-// 복용 버프 남은 시간 · 배율(전투·시전이 같은 값을 써요)
-const mrPillDmgMul = () => (isMurim() && G.p && G.p.mrPillPowT > 0 && G.p.mrPillPow > 0) ? (1 + G.p.mrPillPow) : 1;
-const mrPillCutMul = () => (isMurim() && G.p && G.p.mrPillCutT > 0 && G.p.mrPillCut > 0) ? (1 - Math.min(0.6, G.p.mrPillCut)) : 1;
-const mrPillChillOn = () => !!(isMurim() && G.p && G.p.mrPillChillT > 0);
+// 복용 버프 배율(전투·시전이 같은 값을 써요)
+const mrPillDmgMul = () => 1 + mrPBVal('pow');           // 🩸 혈마단 — 35초 무공 피해 +15%(共鳴 +20%)
+const mrPillCutMul = () => 1 - Math.min(0.6, mrPBVal('cost'));   // 😈 구음한옥수 — 내력 소모 −15%
+const mrPillChillOn = () => mrPBVal('chillMul') > 1;      // ❄ 한기 2배(구음한옥수·현빙설연단)
 const mrDeepDun = () => !!(G.map && G.map.kind === 'dungeon' && Math.max(G.fe || 0, G.floor || 0) >= 20);
 const mrDeepMul = () => (mrFacK() === 'eumma' && mrDeepDun()) ? 1.25 : 1;
 const mrMedMul = () => (mrFacK() === 'jeong' ? 1.3 : 1) * mrDeepMul() * (1 + (petFx().mrMed || 0));   // 🐾 펫: 운기조식 회복
@@ -21257,6 +21419,7 @@ function mrSafe(p) {
   if (!Number.isFinite(m.ng)) m.ng = 0;
   if (!Number.isFinite(m.breath)) m.breath = 0;
   if (!Number.isFinite(m.mpPct)) m.mpPct = 0;
+  if (!Number.isFinite(m.hpPct)) m.hpPct = 0;
   if (m.ext) for (const k of ['str', 'vit', 'agi', 'end']) if (!Number.isFinite(m.ext[k])) m.ext[k] = 0;
   if (!Number.isFinite(p.mrJg)) p.mrJg = 0;
   if (!Number.isFinite(p.mrBlood)) p.mrBlood = 0;
@@ -21287,6 +21450,8 @@ function mrJgBurst() {
 const mrBloodN = () => (isMurim() && mrFacK() === 'hyeol' && G.p ? Math.max(0, Math.min(1, G.p.mrBlood || 0)) : 0);
 function mrBloodSacrifice(p) {   // 무공 한 번에 최대 체력 3% → 혈기 (체력이 너무 낮으면 안전 하한선에서 멈춰요)
   p = p || G.p; if (!p || p.dead) return 0;
+  // 🩸 만혈단 — 35초 혈기 소모 0(무한 폭주): 체력을 태우지 않고도 혈기가 차요
+  if (mrPBVal('bloodFree') > 0) { p.mrBlood = Math.min(1, (p.mrBlood || 0) + 0.11); txt(p.x - 10, p.y - 30, '血', '#ff8a96'); return 0; }
   const MHP = maxHP(); if (!Number.isFinite(MHP) || MHP <= 0 || !Number.isFinite(p.hp)) return 0;
   const floorHp = MHP * 0.18;
   if (p.hp <= floorHp + 1) return 0;
@@ -21315,7 +21480,7 @@ function mrMaOverload(p) {   // 피 대신 내력을 과부하 → 범위 +10%
   p.mp -= cost;
   return 1;
 }
-function mrNailAt(m) { if (!m || m.dead) return 0; m.mrNailT = 6; m.mrNail = Math.min(5, (m.mrNail || 0) + 1); return m.mrNail; }
+function mrNailAt(m) { if (!m || m.dead) return 0; m.mrNailT = 6; m.mrNail = Math.min(5, (m.mrNail || 0) + Math.max(1, Math.round(mrPBVal('nailMul') || 1))); return m.mrNail; }   // 😈 천마혼단 — 35초 마압 충전 2배
 function mrNailBurst(m, dmg, o) {   // 3초식·비기 적중 → 낙인 일제 기폭(방어 무시)
   if (!m || m.dead || !(m.mrNail > 0)) return 0;
   const n = m.mrNail; m.mrNail = 0; m.mrNailT = 0;
@@ -21377,7 +21542,7 @@ function mrChillAt(m) {   // 구음 한기 — 이속·공속 −35%, 3중첩이
   if (!m || m.dead) return 0;
   const nofrz = !!(D.MON[m.k] || {}).nofreeze;
   m.mrChillT = 5;
-  m.mrChill = Math.min(3, (m.mrChill || 0) + 1 + (mrPillChillOn() ? 1 : 0));   // 😈 구음한옥수: 한기 2배 축적
+  m.mrChill = Math.min(3, (m.mrChill || 0) + Math.max(1, Math.round(mrPBVal('chillMul') || 1)));   // ❄ 구음한옥수·현빙설연단: 한기 2배 축적
   m.slow = Math.max(m.slow || 0, 0.9);
   if (m.mrChill >= 3) {
     m.mrChill = 0;
@@ -21448,7 +21613,11 @@ function mrHurt(m, dmg, o) {
   // ☯ 세력 전투 보정 — 맞기 전에 계산해요
   dmg = mrFacDamage(m, dmg, o);
   const pillDmg = mrPillDmgMul();
-  if (pillDmg > 1) dmg = Math.round(dmg * pillDmg);   // 😈 혈마단 — 30초 무공 피해 +12%
+  if (pillDmg > 1) dmg = Math.round(dmg * pillDmg);   // 🩸 혈마단 — 35초 무공 피해 +15%(共鳴 +20%)
+  const magiB = mrPBVal('magi');
+  if (magiB > 0 && (mrKiOn() || mrIsMah())) dmg = Math.round(dmg * (1 + magiB));   // 😈 천마혼단 — 마기·흑뢰 방출 피해 +16%
+  const chillB = mrPBVal('chillDmg');
+  if (chillB > 0 && ((m.mrChill || 0) > 0 || (m.frz || 0) > 0 || (m.mrChillT || 0) > 0)) dmg = Math.round(dmg * (1 + chillB));   // ❄ 현빙설연단 — 냉기 피해 +18%
   if (F === 'eumma') {   // 음마궁: 빙결한 적에게는 쇄혼 파쇄 +45% 추가타
     const frozen = (m.frz || 0) > 0 || (m.mrFrzT || 0) > 0;
     if (frozen && !o.mrShatter) {
@@ -21493,6 +21662,18 @@ function mrHurt(m, dmg, o) {
     if (mrGangOn() && p) { p.mrGangN = (p.mrGangN || 0) + 1; if (p.mrGangN >= 3) { p.mrGangN = 0; mrGangBurst(m, dmgR, o); } }
   }
   if (F === 'eumma') mrChillAt(m);
+  // 🩸 혈마단 — 모든 공격 흡혈 +6% · 🜂 흑야파혼단 — 공격마다 독·출혈 추가 피해(피해의 25%를 4초 독으로)
+  const pbDrain = mrPBVal('drain');
+  if (pbDrain > 0 && !p.dead) {
+    const h = Math.min(Math.max(0, maxHP() - p.hp), dmgR * pbDrain * healIn());
+    if (h > 0.5) { p.hp += h; if (rnd() < 0.2) txt(p.x + 8, p.y - 24, '+' + Math.round(h), '#ff8a96'); }
+  }
+  const pbDot = mrPBVal('dot');
+  if (pbDot > 0 && !o.dot && !o.react && !m.dead) {
+    poison(m, Math.max(1, Math.round(dmgR * pbDot / 8)), 4);
+    mrBleedAt(m);
+    if (rnd() < 0.25) word(m.x, m.y - 34, '파혼독', '#b6ff5a');
+  }
   const k = mrPerk();
   if (k.star && p) { p.mrStarN = (p.mrStarN || 0) + 1; if (p.mrStarN % 3 === 0) { burst(m.x, m.y - 10, 8, '#ffe9a8', 10, 70, 0.4); G.beams.push({ x0: p.x, y0: p.y - 30, x1: m.x, y1: m.y - 10, t: 0, life: 0.14, col: '#ffe9a8', w: 2 }); } }
 }
@@ -22853,7 +23034,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_GANG_POW, MR_GANG_CRIT, MR_KI_GANG_SYN, MR_KI_COL, mrKiCol, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrPillCritDmgPlus, mrPBVal, mrPbs, mrPillBuffs, mrPillBloodBurst, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_GANG_POW, MR_GANG_CRIT, MR_KI_GANG_SYN, MR_KI_COL, mrKiCol, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -26836,6 +27017,7 @@ function doCast(id, e, aim, slot) {
   if (isMurim()) {
     if (id === 'mstrike' && mrDualOn()) G.cds[id] *= (1 - (D.MR_DUAL_ASPD || 0.12));   // ⚔️ 쌍병 — 양손이 번갈아 나가 공속이 올라요
     if (id === 'mzz') { const _sd = mrStepDef(); if (_sd && _sd.cdMul) G.cds[id] *= _sd.cdMul; }   // 🌀 천마군림보 — 재사용 −10%
+    const _pc = mrPBVal('cd'); if (_pc > 0) G.cds[id] *= (1 - Math.min(0.3, _pc));   // ☯ 태청영단 — 35초 무공 쿨다운 −15%
   }
   if (id === 'shield') { G.p.shieldCd = e.cd; G.cds[id] = 0; }   // 마나 실드: 지속 중에는 재사용 대기 없이, 보호막이 끝나면 그때부터 쿨
   // 과충전 패시브: 평타·기술 4회마다 축전기가 가득 차 다음 1발이 강화돼요
@@ -26952,7 +27134,7 @@ function critInfo(o, m) {
   const E = eqs(), p = G.p;
   let c = D.CRIT_BASE + petFx().crit + (info().crit || 0) + ((job() || {}).crit || 0) + (j2J().crit || 0) + (j3J().crit || 0) + (j4J().crit || 0) + (E.crit || 0) / 100 + (p && p.swT > 0 ? (p.swCrit || 0) : 0) + (p && p.pilT > 0 ? (p.pilCrit || 0) : 0) + ((o && o.critPlus) || 0) + (rageFx() === 'pierce' ? 0.2 : 0) + (m && m.shock > 0 && job3() === 'cloud' ? 0.25 : 0) + (p && p.fateT > 0 ? (p.fateP || 0) / 100 : 0) + (p && p.ddT > 0 ? (p.ddCrit || 0) : 0) + (p && p.eumT > 0 ? (p.eumCrit || 0.15) : 0) + (descG() === 'veratia' ? 1 : 0) + (dtx().crit || 0) + (p && p.danceFeverT > 0 ? D.DANCE_FEVER.crit : 0);
   const over = Math.max(0, c - 1), cc = Math.min(1, c);
-  const cd = D.CRIT_MUL + petFx().critD + (info().critD || 0) + (p && p.runCritD > 0 ? p.runCritD : 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (p && p.ddT > 0 ? (p.ddCritD || 0) : 0) + over;
+  const cd = D.CRIT_MUL + petFx().critD + (info().critD || 0) + mrPBVal('critD') + (p && p.runCritD > 0 ? p.runCritD : 0) + (j2J().critd || 0) + (j3J().critd || 0) + (j4J().critd || 0) + (E.critd || 0) / 100 + (dtx().critD || 0) + (p && p.ddT > 0 ? (p.ddCritD || 0) : 0) + over;
   return { c: cc, over, cd };
 }
 function hurt(m, dmg, o) {
@@ -27208,6 +27390,7 @@ function hurtPlayer(dmg, from) {
     dmg = Math.ceil((need - p.mp) / p.shieldRate); p.mp = 0; p.shield = 0; emit('toast', { msg: '마나 실드가 깨졌어요!' });
   }
   p.hp -= dmg; p.inv = 0.7; G.shake = Math.max(G.shake, 3); G.hurtT = 0.35;
+  if (isMurim() && from && from.hp != null && !from.dead) mrPillBloodBurst(dmg, from);   // 🩸 혈존극원단 — 피격 시 핏빛 혈기 반사 폭발
   if (isMurim()) { mrJgReset(); if (!Number.isFinite(p.hp)) p.hp = maxHP(); }   // 正 맞으면 정기가 흐트러져요 (+ NaN 방어)
   if (isGrav() && (dmg | 0) > 0) { p.tmHurt = Math.min(maxHP() * 0.6, (p.tmHurt || 0) + dmg); p.tmHurtT = 6; }   // ⏳ 시간 역행이 되돌릴 최근 피해
   txt(p.x, p.y - 22, dmg, '#ff6b6b'); sfx('hurt');
@@ -70540,8 +70723,8 @@ function murimTop() {
   const G0 = GM.G, _pp = G0 && G0.p;
   const buffs = [];
   if (_pp && _pp.mrRxT > 0) buffs.push(`<span class="mrbf on" style="--c:#fff2b0">🧪 藥力共鳴 ${Math.ceil(_pp.mrRxT)}초 · 수련·내공 +25%</span>`);
-  if (_pp && _pp.mrRefT > 0) buffs.push(`<span class="mrbf on" style="--c:#ff4a5a">🩸 만혈단 ${Math.ceil(_pp.mrRefT)}초 · 반사·흡혈 +25% · 치명타 +8%</span>`);
-  if (_pp && _pp.mrMagiT > 0) buffs.push(`<span class="mrbf on" style="--c:#c58aff">😈 천마진단 ${Math.ceil(_pp.mrMagiT)}초 · 마기 유지비 −20% · 사거리 +12%</span>`);
+  // 🧪 복용 영약 — 영약마다 붙은 buffs를 그대로 한 줄로 보여줘요(#16330 · #16360)
+  if (M.mrPbs) for (const e of M.mrPbs()) buffs.push(`<span class="mrbf on" style="--c:${e.col || '#ffd166'}">💊 ${e.n} ${Math.ceil(e.t)}초 · ${e.txt}</span>`);
   if (M.mrDualOn && M.mrDualOn()) buffs.push(`<span class="mrbf on" style="--c:#c58aff">⚔️ 우검 좌도 · 공속 +12% · 피해 +8%</span>`);
   const rxN = (m.rx | 0);
   if (!(_pp && _pp.mrRxT > 0)) buffs.push(`<span class="mrbf">🧪 약력 ${rxN}/3 — 3회 복용하면 藥力共鳴(60초 수련·내공 +25%)</span>`);
@@ -70869,9 +71052,11 @@ function murimShopHTML() {
   const s = G.save, MM = MRM();
   const facK = (MM.mrFacK ? MM.mrFacK() : null);
   const keys = (MM.mrShopPillKeys ? MM.mrShopPillKeys() : ['hwan', 'hasuo']);
-  const sub = facK === 'cheonma' ? '😈 천마신교 전용 — 혈마단·천마극원단·만혈단·천마진단'
-    : facK === 'hyeol' ? '🩸 혈마당 전용 — 혈마단·천마극원단·만혈단·천마진단'
-    : facK === 'eumma' ? '❄ 음마궁 — 대환단·천년하수오·구음한옥수'
+  const sub = facK === 'cheonma' ? '😈 천마신교 전용 — 천마혼단·천마극원단·천마진단'
+    : facK === 'hyeol' ? '🩸 혈마당 전용 — 혈마단·만혈단·혈존극원단'
+    : facK === 'eumma' ? '❄ 음마궁 — 대환단·천년하수오·구음한옥수·현빙설연단'
+    : facK === 'jeong' ? '☯ 정파 — 대환단·천년하수오·태청영단'
+    : facK === 'sa' ? '🜂 사파 — 대환단·천년하수오·흑야파혼단'
     : '무림인은 물약 대신 영약으로 내공을 쌓아요';
   let h = `<div class="lab2">영약 <small>· ${sub}</small></div><div class="mrpills shop">`;
   for (const k of keys) {
