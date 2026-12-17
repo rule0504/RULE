@@ -47560,8 +47560,9 @@ const MIFX = (() => {
       const col = (typeof e.col === 'string' && e.col.charAt(0) === '#') ? e.col : P.b;
       const basic = !!e.basic;
       // ✹ 기연 절학(5초식) — 문파마다 다른 전용 실루엣을 한 겹 더 그려요(#16505)
-      if ((e.tier | 0) >= 5 || e.gy) gyArt(e, X, Y, ang, len, half, tt, fade, P, col, sd + 7);
-      else if (e.gys) gysArt(e, X, Y, ang, len, half, tt, fade, P, col, sd + 5);   // ✹ 기연 무공 세트 표식
+      // ✹ 기연 V2 — 모티프가 4단계(기류→발동→절정·한자인장→잔광) 전체를 그려요. 일반 문양·도형 레이어는 겹치지 않게 건너뛰어 색·실루엣이 섞이지 않아요(#16943)
+      if ((e.tier | 0) >= 5 || e.gy) { gyArt(e, X, Y, ang, len, half, tt, fade, P, col, sd + 7); continue; }
+      else if (e.gys) { gysArt(e, X, Y, ang, len, half, tt, fade, P, col, sd + 5); continue; }
       // 🌸 화산파 매화검법 4초식 — 일반 문파 연출 대신 전용 실루엣(V5 시안, #15451)
       if (e.sect === 'hwasan' && e.weapon === 'longsword' && !e.basic && !e.dual && (e.tier | 0) < 5) { hsCast(e, X, Y, len, ang, fade, sd, tt); continue; }
       // 🖤 마황보검 — 웹툰 이천상 흑뢰(黑雷) 전용 연출(평타 포함, V9 확정안)
