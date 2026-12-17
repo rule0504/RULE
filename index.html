@@ -597,6 +597,10 @@ body.murim #pots{display:none!important}
 .svstat.ok{color:#c2f2ca;border-color:rgba(127,224,122,.5);background:rgba(32,64,42,.45)}
 .svstat.off{color:#ecdcb4;border-color:rgba(242,193,78,.35);background:rgba(66,55,26,.45)}
 .clist{display:grid;gap:6px}
+/* ▶ 바로 시작 — 타이틀에서 마지막 캐릭터로 한 번에 입장 */
+.qstart{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;margin:8px 0 10px;font-size:15px;min-height:52px;letter-spacing:-.2px}
+.qstart b{font-size:17px}
+.qstart small{font-weight:400;opacity:.8;font-size:11px;letter-spacing:0}
 .card.cs{display:flex;align-items:center;gap:8px;cursor:pointer}
 .card.cs>div{flex:1;min-width:0}
 .card.cs.on{box-shadow:inset 0 0 0 2px #ffd166,0 0 10px rgba(255,209,102,.3)}
@@ -11126,9 +11130,9 @@ CLASSES.murim = { n: '무림인', ic: '🥋', d: '내공을 쌓아 경지에 오
 // 4·5단계는 세력마다 이름이 달라요 — 정파·사파·음마궁 '화경 → 현경' / 천마신교 '극마 → 탈마' / 혈마당 '혈인 → 혈존'
 const MURIM_REALM = [
   { n: '삼류', yr: 0, ki: 0, hos: 0, gang: 0, col: '#bcae9a', hanja: '流', d: '입문 · 가부좌 운기조식만 열려요. 기·호신강기·강은 아직 못 써요.' },
-  { n: '이류', yr: 10, ki: 1, hos: 0, gang: 0, col: '#9fd8ff', hanja: '二', d: '무기에 기(氣)를 실을 수 있어요. 기를 켜면 평타·무공의 위력·사거리·치명타가 오르고, 참격이 문파 색 검기로 크게 휘감겨요.' },
+  { n: '이류', yr: 10, ki: 1, hos: 0, gang: 0, col: '#9fd8ff', hanja: '二', d: '무기에 기(氣)를 실을 수 있어요. 기를 켜면 피해 ×1.3 · 사거리 +18% · 치명타 +10%가 오르고, 참격이 문파 색 검기로 크게 휘감겨요.' },
   { n: '일류', yr: 30, ki: 1, hos: 1, gang: 0, col: '#ffd166', hanja: '一', d: '호신강기(護身罡氣)가 열려요. 맞으면 체력 대신 내력이 먼저 닳고, 근접한 적은 되받아쳐요.' },
-  { n: '절정', yr: 60, ki: 1, hos: 1, gang: 1, col: '#ff8a5a', hanja: '絕', d: '무기별 강(罡)이 열리고 문파의 4초식 비기를 쓸 수 있어요. 강은 범위가 2배가 되고 방어를 무시해요.' },
+  { n: '절정', yr: 60, ki: 1, hos: 1, gang: 1, col: '#ff8a5a', hanja: '絕', d: '무기별 강(罡)이 열리고 문파의 4초식 비기를 쓸 수 있어요. 강은 기(氣)보다 강해요 — 피해 ×1.55 · 사거리 +45%(평타 +32%) · 방어(원소 저항) 무시 · 치명타 +8%.' },
   { n: '화경', yr: 100, ki: 1, hos: 1, gang: 1, col: '#ffffff', hanja: '化', d: '무형(無形)의 극의 — 내력을 100%까지 끌어올려 축기 상한이 풀려요.' },
   { n: '현경', yr: 150, ki: 1, hos: 1, gang: 1, col: '#e8f8ff', hanja: '玄', d: '현경(玄境) — 150년. 무형기(無形氣)가 몸 밖에 늘 떠돌고(기 외화), 평타·무공 사거리 +15% · 내력 소모 −10%.' }
 ];
@@ -14767,7 +14771,7 @@ function eff(id, lvOverride) {
   if (s.war && rageFx() === 'mag') j2d += 0.22;      // 마검사의 투지 '마검 공명': 기술 피해 +22%
   if (G.p && G.p.hasteT > 0) j2d += 0.0;             // 타임 액셀은 재사용·공속 쪽에 붙어요
   let dm2 = dm * (1 + j2d);
-  if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? 1.3 : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1) * (1 + (E.mrall || 0) / 100);   // 🥋 외공·숙련·기·강·무형 + 🖤 마황보검 전 무공 +%
+  if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? MR_GANG_POW : 1) * (mrKiOn() && mrGangOn() ? MR_KI_GANG_SYN : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1) * (1 + (E.mrall || 0) / 100);   // 🥋 외공·숙련·기·강·무형 + 🖤 마황보검 전 무공 +%
   if (G.p && G.p.symT > 0) dm2 *= 1 + (G.p.symP || 0);   // 영광의 대교향곡·야수신 강림: 전 피해 증가
   if (G.p && G.p.oniT > 0) dm2 *= 1 + (G.p.oniP || 0.3);   // 오니 빙의: 피해 증가
   if (id === 'slash' || id === 'stab') { const wp2 = wProf(); dm2 *= wp2.dmg; }
@@ -15895,12 +15899,14 @@ function hitX(x, y, a, big) {
 }
 // 전사 평타 궤적: 손에 쥔 무기마다 호의 모양·굵기·길이가 달라요(직검·카타나·대검·장창·마검)
 const WAR_STYLE = { tsword: 'sword', sword: 'sword', gsword: 'gsword', katana: 'katana', spear: 'spear', magsword: 'magsword' };
+// 무기를 안 들고 있거나(투기장 재생처럼 장비를 비운 저장) 있을 때도 안전하도록 직업→무기→궤적 표를 이 모듈 안에도 둡니다
+const WAR_JOB_W = { war: 'tsword', sword: 'sword', swift: 'sword', blader: 'sword', chunmu: 'sword', gsword: 'gsword', berserk: 'gsword', crusher: 'gsword', guard: 'gsword', bastion: 'gsword', hyulma: 'gsword', fortress: 'gsword', ronin: 'katana', kensei: 'katana', muyoung: 'katana', spear: 'spear', dragoon: 'spear', changsung: 'spear', dragongod: 'spear', magblade: 'magsword', rune: 'magsword', arcblade: 'magsword', elemsword: 'magsword' };
 function wStyle() {
   const s = G.save; if (!s || s.cls !== 'war') return '';
   const eq = s.eq && s.eq.staff;
   if (eq && WAR_STYLE[eq.s]) return WAR_STYLE[eq.s];
   const j = s.job3 || s.job2 || s.job || 'war';
-  return WAR_STYLE[WEAPON[j] || 'tsword'] || 'sword';
+  return WAR_STYLE[WAR_JOB_W[j] || 'tsword'] || 'sword';
 }
 function swing(x, y, ax, ay, reach, half, big, col, wst) { G.slashes.push({ x, y: y - 8, a: Math.atan2(ay, ax), r: reach * warRange(), half, t: 0, life: big ? 0.2 : 0.15, big, col: col || '#ffffff', wst: wst || '' }); }
 // 찌르기: 휘두르는 호가 아니라 곧게 뻗는 칼날 한 줄기
@@ -17509,6 +17515,8 @@ const MU_SCH = [];   // 연격처럼 게임 쪽에서 타격 시각을 세는 �
 //    연출 모듈은 이 객체를 매 프레임 따라가서, 시전한 자리에 이펙트가 굳지 않아요.
 let MU_OWN = null;
 const muOwner = () => (MU_OWN && isFinite(MU_OWN.x)) ? MU_OWN : G.p;
+// 🏟️ 남의 화면 재생 중에도 '투기장'에서는 내 자리(meProxy)에 진짜로 때려야 해요 — 그때만 판정을 살려요
+const muPlay = () => !MU_OWN || !!(G.arena && G.curOw);
 const muKind = () => {
   const sv = G.save || {};
   if (sv.job4 === 'ultimate' || sv.job3 === 'extreme' || sv.job2 === 'puncher') return 'puncher';
@@ -17576,18 +17584,18 @@ const MU_CAST = {
     const M = (typeof window !== 'undefined') && window.__mfx;
     if (M) { M.attach(G); M.cast(kind, p.x + ax * 4, p.y - 13 + ay * 4, Math.atan2(ay, ax), { reach: R, gy: p.y, owner: ow }); }
     const half = kind === 'kicker' ? 1.15 : kind === 'feral' ? 0.9 : 0.62;
-    if (!MU_OWN) meleeArc(p.x, p.y - 2, ax, ay, R, half, s.dmg[e.l] * e.dm, { src: 'mufist', rec, kb: kind === 'kicker' ? 46 : 34, big: kind === 'puncher', col: kind === 'feral' ? '#ff5a6a' : kind === 'kicker' ? '#7fe3ff' : kind === 'puncher' ? '#ffb347' : '#bfe8ff' });
+    if (muPlay()) meleeArc(p.x, p.y - 2, ax, ay, R, half, s.dmg[e.l] * e.dm, { src: 'mufist', rec, kb: kind === 'kicker' ? 46 : 34, big: kind === 'puncher', col: kind === 'feral' ? '#ff5a6a' : kind === 'kicker' ? '#7fe3ff' : kind === 'puncher' ? '#ffb347' : '#bfe8ff' });
     p.castT = 0.16; sfx('zap');
   },
   mucombo(e, rec) {
     const p = G.p, ow = muOwner(), s = SK.mucombo, o = aimAt(s.reach[e.l] + 8);
     const ax = o.ax, ay = o.ay;
     p.face = ax >= 0 ? 1 : -1; p.aimX = ax; p.aimY = ay;
-    const tg = MU_OWN ? null : target(s.reach[e.l] + 14);
+    const tg = muPlay() ? target(s.reach[e.l] + 14) : null;
     const M = (typeof window !== 'undefined') && window.__pfx;
     if (M) { M.attach(G); M.cast(p.x + ax * 4, p.y - 13 + ay * 4, Math.atan2(ay, ax), { reach: s.reach[e.l], gy: p.y, tgt: tg ? [tg.x, tg.y - 6] : null, owner: ow }); }
     const n = s.cnt[e.l], dur = s.dur[e.l] || 2;
-    if (!MU_OWN) MU_SCH.push({ id: 'mucombo', t: 0, i: 0, n, started: 0.12, gap: (dur * 0.84) / Math.max(1, n - 1), dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], last: 1.7, ax, ay });
+    if (muPlay()) MU_SCH.push({ id: 'mucombo', t: 0, i: 0, n, started: 0.12, gap: (dur * 0.84) / Math.max(1, n - 1), dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], last: 1.7, ax, ay });
     credit(rec);
   },
   mucounter(e, rec) {
@@ -17598,31 +17606,31 @@ const MU_CAST = {
   muone(e, rec) {
     const s = SK.muone, M = (typeof window !== 'undefined') && window.__ost;
     if (M) {
-      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], splash: s.splash[e.l], target: MU_OWN ? null : target(s.reach[e.l] + 10), owner: muOwner() });
+      M.attach(G); M.setHurt(muPlay() ? ((m, d, o) => hurt(m, d, o)) : (() => { }));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], splash: s.splash[e.l], target: muPlay() ? target(s.reach[e.l] + 10) : null, owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   },
   mujimyeol(e, rec) {
     const s = SK.mujimyeol, M = (typeof window !== 'undefined') && window.__jsk;
     if (M) {
-      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], reach: s.reach[e.l], target: MU_OWN ? null : target(s.reach[e.l] * 1.8), owner: muOwner() });
+      M.attach(G); M.setHurt(muPlay() ? ((m, d, o) => hurt(m, d, o)) : (() => { }));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], reach: s.reach[e.l], target: muPlay() ? target(s.reach[e.l] * 1.8) : null, owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   },
   muunyield(e, rec) {
     const p = G.p, s = SK.muunyield, M = (typeof window !== 'undefined') && window.__usp;
     if (!M || !M.canCast(G)) { word(p.x, p.y - 30, '극복한 뒤에 쓸 수 있어요', '#9dffd2'); return false; }
-    M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
-    M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], sweep: s.sweep[e.l], tier: (window.__ocm ? window.__ocm.tierOf(p) : 3), target: MU_OWN ? null : target(s.reach[e.l] + 10), owner: muOwner() });
+    M.attach(G); M.setHurt(muPlay() ? ((m, d, o) => hurt(m, d, o)) : (() => { }));
+    M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, reach: s.reach[e.l], sweep: s.sweep[e.l], tier: (window.__ocm ? window.__ocm.tierOf(p) : 3), target: muPlay() ? target(s.reach[e.l] + 10) : null, owner: muOwner() });
     if (G.map.kind === 'dungeon') credit(rec);
   },
   muyeonil(e, rec) {
     const s = SK.muyeonil, M = (typeof window !== 'undefined') && window.__ysb;
     if (M) {
-      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, dmgEnd: s.climax[e.l] * e.dm, reach: s.reach[e.l], target: MU_OWN ? null : target(s.reach[e.l] + 12), owner: muOwner() });
+      M.attach(G); M.setHurt(muPlay() ? ((m, d, o) => hurt(m, d, o)) : (() => { }));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, dmgEnd: s.climax[e.l] * e.dm, reach: s.reach[e.l], target: muPlay() ? target(s.reach[e.l] + 12) : null, owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   },
@@ -17634,8 +17642,8 @@ const MU_CAST = {
   musamyeol(e, rec) {
     const s = SK.musamyeol, M = (typeof window !== 'undefined') && window.__syk;
     if (M) {
-      M.attach(G); M.setHurt(MU_OWN ? (() => { }) : ((m, d, o) => hurt(m, d, o)));
-      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], target: MU_OWN ? null : target(s.reach[e.l] + 12), owner: muOwner() });
+      M.attach(G); M.setHurt(muPlay() ? ((m, d, o) => hurt(m, d, o)) : (() => { }));
+      M.cast({ lv: e.l, dmg: s.dmg[e.l] * e.dm, rad: s.rad[e.l], target: muPlay() ? target(s.reach[e.l] + 12) : null, owner: muOwner() });
     }
     if (G.map.kind === 'dungeon') credit(rec);
   }
@@ -20346,7 +20354,7 @@ const MR_SIX_RANGE = 1.15, MR_SIX_COST = 0.9;
 // 🎯 공격 범위(#14833 공격범위 폭주) — 부가 사거리 보너스(氣·6단계·약효·마압·숙렌도·문파)는
 // 곱으로 겹치지 않게 '합'으로 모으고, 합계는 완만하게 눌러 상한(+35%)을 넘지 않게 해요.
 // 누름은 단조 증가라 어떤 보너스를 켜고 꺼도 범위가 줄지 않아요(QA 대소 관계 유지).
-const MR_RANGE_CAP = 0.35, MR_HOLD_RANGE = 0.55, MR_GANG_SKILL = 1.45, MR_GANG_HIT = 1.30;
+const MR_RANGE_CAP = 0.35, MR_HOLD_RANGE = 0.55, MR_GANG_SKILL = 1.45, MR_GANG_HIT = 1.32;
 function mrRangeBonus(sum) { const v = Math.max(0, sum || 0); return MR_RANGE_CAP * (1 - Math.exp(-v / MR_RANGE_CAP)); }
 const mrSixOn = () => isMurim() && mrRealm() >= 5;
 const mrW = () => mrS().w || 'longsword';
@@ -20513,6 +20521,9 @@ const mrGangOn = () => isMurim() && mrRealm() >= 3 && !!mrS().gang;
 // 기·호신강기·강 오라 — 켜져 있는 동안 매초 내력이 줄어요(여러 개면 합산 · 무당파 등 내력 소모 감소 반영)
 // 氣 공격 강화(#13972) — 투사체 대신 평타·무공 '그 자체'가 강해져요
 const MR_KI_POW = 1.3, MR_KI_RANGE = 1.18, MR_KI_CRIT = 0.1;
+// 罡 절정의 상위 오라 — 기(氣)보다 확실히 세게: 피해 ×1.55 · 사거리 +45%(평타 +32%) · 방어(원소 저항) 무시 · 치명타 +8%p
+const MR_GANG_POW = 1.55, MR_GANG_CRIT = 0.08;
+const MR_KI_GANG_SYN = 1.12;   // 기 + 강을 함께 켜면 상승작용(곱연산)
 // 😈 세력별 기(氣) 체계 — 정파·사파·음마궁은 기(氣)·호신강기(護)·강(罡) 그대로,
 // 천마신교는 마기(魔)·호신마기(護)·마강(罡), 혈마당은 혈기(血)·호신혈기(護)·혈강(罡)으로 이름·색·오라가 바뀌어요(#14596)
 const MR_QI = {
@@ -21407,10 +21418,21 @@ function mrSaWeakCount() {
 
 // ---------- 무림인 시전 — 셋(3초식)·비기, 무기마다 다른 모양(수묵 4단계 연출은 MIFX가 그려요) ----------
 function mrMons() { return G.mons.filter(m => !m.dead && !m.pv); }
+// 😈 마교(천마신교·혈마당)의 검기·참격 색 — 무기색이 주황으로 기울지 않게 세력 색(자보라·진홍)으로 통일해요
+// (마황보검은 심연 남색, 마도·혈도는 무기 고유의 검붉은 색을 그대로 써요)
+const MR_KI_COL = { cheonma: '#8b46d9', hyeol: '#c81e3a', eumma: '#6f7fe8' };
+const MR_MHW_KI_COL = { mahwang: '#3b6fd4', mablade: '#a3152c', maskythe: '#d0243c' };
+function mrKiCol(W, wkey) {
+  const wk = wkey || mrW();
+  if (MR_MHW_KI_COL[wk]) return MR_MHW_KI_COL[wk];
+  const f = mrFacK();
+  return MR_KI_COL[f] || (W && W.col) || '#dfe9ff';
+}
 function mxFx(o) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cast(o); } catch (e) {} }
 function mxCutIn(g, col, dur, o) { try { if (typeof window !== 'undefined' && window.__mifx) window.__mifx.cut(g, col, dur, o); } catch (e) {} }
 function mrHurt(m, dmg, o) {
-  if (G.runGhost) return;   // 남의 화면 재생(파티·마을·투기장): 연출만, 피해는 없음
+  // 남의 화면 재생(파티·마을·투기장): 연출만, 피해는 없음 — 다만 🏟️ 투기장의 내 자리(meProxy)에는 실제로 들어가요
+  if (G.runGhost && !(m && m.meProxy)) return;
   o = Object.assign({}, o || {});
   const s = SK[mrCastId] || {}, S = (s.sect && D.MURIM_SECTS[s.sect]) || {};
   const p = G.p, F = mrFacK();
@@ -21582,14 +21604,14 @@ function murimDoCast(id, e, rec) {
   const reach = (s.reach[e.l] || 60) * (1 + MR_HOLD_RANGE * hold) * (gang ? MR_GANG_SKILL : 1) * rMul;
   const half = (s.half || 1.3) * (gang ? 1.15 : 1) * (ki ? 1.06 : 1);
   const dmgR = Math.round(dmg);
-  const col = W.col || '#dfe9ff';
+  const col = mrKiCol(W);   // 😈 마교(천마·혈마)는 문파 색 대신 세력 색 검기
   // 🥊 권갑·마권 — 어떤 초식이든 베기(반달 참격) 대신 주먹 연타·권압 파동으로만 그려요(#14074)
   const fistW = mrFistW();
   const hsSword = (s.sect === 'hwasan' && s.wkey === 'longsword');   // 🌸 화산 매화검법 — 연출은 MIFX 전용(#15451)
   const mhSword = (s.wkey === 'mahwang');   // 🖤 마황보검(魔皇寶劍) — 흑뢰 전용 연출
   const shp = fistW ? ((s.shape === 'arc' || s.shape === 'axe' || s.shape === 'fan' || s.shape === 'wide') ? 'fist'
     : s.shape === 'wave' ? 'fistwave' : s.shape) : s.shape;
-  const hitOpt = { col, kb: 40 + (gang ? 80 : 0) + hold * 60, stun: 0.12 + hold * 0.2, pierce: gang ? 1 : 0, critPlus: ki ? MR_KI_CRIT : 0, src: id, rec };
+  const hitOpt = { col, kb: 40 + (gang ? 80 : 0) + hold * 60, stun: 0.12 + hold * 0.2, pierce: gang ? 1 : 0, critPlus: (ki ? MR_KI_CRIT : 0) + (gang ? MR_GANG_CRIT : 0), src: id, rec };
   // 🪷 장법 낙하 초식 — 판정 지점을 연출도 같이 써서 손바닥이 실제로 맞는 자리에 내려와요
   let ftg = null;
   if (s.shape === 'palmfall' || s.shape === 'buddha') {
@@ -22267,6 +22289,8 @@ function mrStrikeCast(e, rec) {
   }
   const W = DUAL ? (_l2w || (DK === 'fist' ? (LEFT ? D.MURIM_WEAPONS.sorimpalm : D.MURIM_WEAPONS.gauntlet)
     : (LEFT ? D.MURIM_WEAPONS.mablade : D.MURIM_WEAPONS.masword))) : mrWDef();
+  const COL = mrKiCol(W, DUAL ? null : mrW());   // 😈 마교는 세력 색(자보라·진홍)으로 — 주황 기운 제거
+  const Wc = (W && W.col !== COL) ? Object.assign({}, W, { col: COL }) : W;
   const WCOL = DUAL ? (DK === 'fist' ? (LEFT ? '#ffe9a8' : '#ffd166') : (LEFT ? '#ff5a6a' : '#c58aff')) : null;
   const DUALMUL = DUAL ? (1 + (D.MR_DUAL_DMG || 0)) * (DK === 'fist' ? (LEFT ? 1.10 : 0.94) : (LEFT ? 1.10 : 1)) : 1;
   try { if (DUAL) window.__mrDualLast = { hand: LEFT ? 'left' : 'right', w: DK === 'fist' ? (LEFT ? 'sorimpalm' : 'gauntlet') : (LEFT ? 'mablade' : 'masword'), slot: LEFT ? 'weapon2' : 'staff', item: _lit && _lit.s || null, col: WCOL, t: (G.time || 0), n: p.mrHandN | 0, kind: DK, hkind: DK === 'fist' ? (LEFT ? 'palm' : 'fist') : (LEFT ? 'blade' : 'slash') }; } catch (err) {}
@@ -22281,14 +22305,14 @@ function mrStrikeCast(e, rec) {
   const kind = DUAL ? (DK === 'fist' ? (LEFT ? 'palm' : 'fist') : (LEFT ? 'wide' : 'slash')) : (B.k || 'slash'), sect = mrSectK() || 'hwasan';
   const ranged = kind === 'arrow' || kind === 'dart' || kind === 'zither';
   const mk = DUAL ? (DK === 'fist' ? (LEFT ? 'palm' : 'fist') : (LEFT ? 'blade' : 'slash')) : mrBasicKind(kind);   // 🥊 평타 실루엣(권·장·도·창·선·편·검) — 무기군마다 완전히 달라요(#14012)
-  const opt = { col: WCOL || W.col, kb: 30 + (gang ? 50 : 0), stun: gang ? 0.2 : (LEFT ? 0.14 : 0.08), pierce: gang ? 1 : 0, critPlus: (ki ? MR_KI_CRIT : 0) + (LEFT ? 0.05 : 0), src: 'mstrike', rec };
+  const opt = { col: WCOL || COL, kb: 30 + (gang ? 50 : 0), stun: gang ? 0.2 : (LEFT ? 0.14 : 0.08), pierce: gang ? 1 : 0, critPlus: (ki ? MR_KI_CRIT : 0) + (gang ? MR_GANG_CRIT : 0) + (LEFT ? 0.05 : 0), src: 'mstrike', rec };
   let hits = 0;
   // 캐릭터 자세도 무기군에 맞춰요 — 주먹·창은 앞으로 찌르기, 도는 내려찍기, 검·선·편은 횡베기
   p.mrPoseT = Math.max(p.mrPoseT || 0, 0.18); p.mrShape = mk; p.mrWKey = mrW();
   p.mrTier = (mk === 'fist' || mk === 'thrust') ? 0 : mk === 'blade' ? 3 : mk === 'palm' ? 2 : 1;
   // ① 무기별 평타 연출 — 주먹·베기·관통·부채·채찍·원거리마다 모양 자체가 달라요
   mxFx({ shape: mrBasicShape(mk, kind),
-    x: p.x, y: p.y, ang, len: reach, half, hold: 0, col: WCOL || W.col, hanja: null, gang, ki,
+    x: p.x, y: p.y, ang, len: reach, half, hold: 0, col: WCOL || COL, hanja: null, gang, ki, sect: mrSectK() || '',
     weapon: DUAL ? (DK === 'fist' ? (LEFT ? 'sorimpalm' : 'gauntlet') : (LEFT ? 'mablade' : 'masword')) : mrW(), basic: 1, tier: 0 });
   // ⚔️ 쌍병 — 반대 손의 참격이 X자로 교차해 지나가는 잔상(나노마신 우검 좌도 느낌)
   if (DUAL) { if (DK === 'fist') mrDualFistCross(p, ax, ay, ang, reach, half, LEFT, gang); else mrDualCross(p, ax, ay, ang, reach, half, LEFT, gang); }
@@ -22298,47 +22322,47 @@ function mrStrikeCast(e, rec) {
       const n = B.shots || 3;
       for (let i = 0; i < n; i++) {
         const a2 = ang + (i - (n - 1) / 2) * 0.13;
-        G.ents.push({ k: 'mr', art: 'shot', pk: 'dart', x: p.x, y: p.y - 12, vx: Math.cos(a2) * 620, vy: Math.sin(a2) * 620, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 0.9, r: 5, tg: null, home: 0, gang, basic: 1, a: a2 });
+        G.ents.push({ k: 'mr', art: 'shot', pk: 'dart', x: p.x, y: p.y - 12, vx: Math.cos(a2) * 620, vy: Math.sin(a2) * 620, dmg, rec, id: 'mstrike', col: COL, opt, t: 0, life: 0.9, r: 5, tg: null, home: 0, gang, basic: 1, a: a2 });
       }
       sfx('whoosh');
     } else if (kind === 'zither') {
-      G.ents.push({ k: 'mr', art: 'shot', pk: 'ring', x: p.x, y: p.y - 12, vx: ax * 380, vy: ay * 380, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 1.1, r: 11, tg: null, home: 0, gang, basic: 1, a: ang });
-      G.rings.push({ x: p.x + ax * 14, y: p.y - 10 + ay * 10, t: 0, life: 0.3, rad: 26, col: W.col });
-      for (let i = 0; i < 3; i++) G.rings.push({ x: p.x + ax * (24 + i * 18), y: p.y - 10 + ay * (24 + i * 18) * 0.7, t: -i * 0.05, life: 0.26, rad: 12 + i * 4, col: i % 2 ? '#ffffff' : W.col });
+      G.ents.push({ k: 'mr', art: 'shot', pk: 'ring', x: p.x, y: p.y - 12, vx: ax * 380, vy: ay * 380, dmg, rec, id: 'mstrike', col: COL, opt, t: 0, life: 1.1, r: 11, tg: null, home: 0, gang, basic: 1, a: ang });
+      G.rings.push({ x: p.x + ax * 14, y: p.y - 10 + ay * 10, t: 0, life: 0.3, rad: 26, col: COL });
+      for (let i = 0; i < 3; i++) G.rings.push({ x: p.x + ax * (24 + i * 18), y: p.y - 10 + ay * (24 + i * 18) * 0.7, t: -i * 0.05, life: 0.26, rad: 12 + i * 4, col: i % 2 ? '#ffffff' : COL });
       sfx('gust');
     } else {
-      G.ents.push({ k: 'mr', art: 'shot', pk: 'arrow', x: p.x, y: p.y - 12, vx: ax * 640, vy: ay * 640, dmg, rec, id: 'mstrike', col: W.col, opt, t: 0, life: 1.0, r: 6, tg: null, home: 0, gang, basic: 1, a: ang });
+      G.ents.push({ k: 'mr', art: 'shot', pk: 'arrow', x: p.x, y: p.y - 12, vx: ax * 640, vy: ay * 640, dmg, rec, id: 'mstrike', col: COL, opt, t: 0, life: 1.0, r: 6, tg: null, home: 0, gang, basic: 1, a: ang });
       sfx('arrow');
     }
   } else if (kind === 'thrust') {
     // ③ 창봉·마극 — 둥근 호선 대신 앞으로 길게 뻗는 직선 찌르기 창기/관통선 + 끝점 파열
-    mrBasicSlash(p, ax, ay, ang, reach, half, 'thrust', W, gang);
-    G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ax * 8, y0: p.y - 10 - ay * 8, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0, life: 0.17, w: 2.4, cur: 3.4, al: 1, col: W.col });
+    mrBasicSlash(p, ax, ay, ang, reach, half, 'thrust', Wc, gang);
+    G.beams.push({ k: 'fslash', neg: 1, core: 1, x0: p.x - ax * 8, y0: p.y - 10 - ay * 8, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0, life: 0.17, w: 2.4, cur: 3.4, al: 1, col: COL });
     G.beams.push({ x0: p.x, y0: p.y - 10, x1: p.x + ax * reach, y1: p.y - 10 + ay * reach, t: 0.01, life: 0.13, col: '#ffffff', w: 1.2 });
     hits = mrHitLine(p.x, p.y - 2, ax, ay, reach, 9 + (gang ? 7 : 0), dmg, opt);
     if (hits) { sfx('clang'); G.shake = Math.max(G.shake, 2.6); }
   } else if (kind === 'palm') {
     // ④-2 🪷 불장 — 중거리 황금 장풍: 넓은 부채꼴 밀침 + 큰 넉백, 참격 ０
-    mrBasicSlash(p, ax, ay, ang, reach, half, 'palm', W, gang);
+    mrBasicSlash(p, ax, ay, ang, reach, half, 'palm', Wc, gang);
     hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, dmg, Object.assign({}, opt, { kb: (opt.kb || 30) + 180, stun: gang ? 0.24 : 0.16 }));
-    G.rings.push({ x: p.x + ax * reach * 0.5, y: p.y - 8 + ay * reach * 0.32, t: 0, life: 0.28, rad: reach * (LEFT ? 0.44 : 0.34), col: WCOL || W.col });
+    G.rings.push({ x: p.x + ax * reach * 0.5, y: p.y - 8 + ay * reach * 0.32, t: 0, life: 0.28, rad: reach * (LEFT ? 0.44 : 0.34), col: WCOL || COL });
     if (hits) { sfx('gust'); G.shake = Math.max(G.shake, gang ? 3.4 : 2.6); }
   } else if (kind === 'fist') {
     // ④ 권갑·마권 — 반달 참격 대신 '연속 내지르는 두 주먹'(권영) + 타격점 원형 충격파 + 바람 궤적
-    mrBasicSlash(p, ax, ay, ang, reach, half, 'fist', W, gang);
+    mrBasicSlash(p, ax, ay, ang, reach, half, 'fist', Wc, gang);
     hits = mrHitCone(p.x, p.y - 2, ax, ay, reach, half, Math.round(dmg * 0.55), opt);
     hits += mrHitCone(p.x, p.y - 2, ax, ay, reach * 1.04, half, Math.round(dmg * 0.45), Object.assign({}, opt, { kb: (opt.kb || 30) * 0.6 }));
     if (hits) { sfx('thud'); G.shake = Math.max(G.shake, gang ? 3.2 : 2.4); G.hitStop = Math.max(G.hitStop || 0, 0.026); }
   } else {
     // ⑤ 검·도·부·선·편 — 무기군마다 다른 실루엣(날카로운 검격 / 묵직한 대호 / 부채꼴 / S자 채찍)
-    mrBasicSlash(p, ax, ay, ang, reach, half, mk, DUAL ? Object.assign({}, W, { col: WCOL }) : W, gang);
+    mrBasicSlash(p, ax, ay, ang, reach, half, mk, DUAL ? Object.assign({}, W, { col: WCOL }) : Wc, gang);
     const parts = B.hits && B.hits > 1 ? B.hits : 1;
     for (let i = 0; i < parts; i++) hits += mrHitCone(p.x, p.y - 2, ax, ay, reach, half, Math.round(dmg / parts), opt);
     if (mk === 'blade') { if (hits) G.shake = Math.max(G.shake, 3.4); }
     if (hits) { if (mk === 'whip') sfx('whoosh'); else if (mk === 'fan') sfx('gust'); else sfx('hit'); }
   }
   // ⑥ 기(氣) — 무기 고유의 형태를 유지한 채 문파 검기가 휘감겨요(#13972 · #14012)
-  if (ki) mrKiWrap(p, ax, ay, reach, half, mrBasicShape(mk, kind), W.col, gang, 0.26, 1);
+  if (ki) mrKiWrap(p, ax, ay, reach, half, mrBasicShape(mk, kind), COL, gang, 0.26, 1);
   mrComboPost('mstrike');
   credit(rec);
   return true;
@@ -22829,7 +22853,7 @@ function mrVesselDraw(cv, key) {
   } catch (e) { return null; }
 }
 
-window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
+window.__mrm = { isMurim, mrS, mrSectK, mrDualNeed, mrDualReady, mrDualOn, mrDualToggle, mrDualSectOk, mrDualWeaponOk, mrDualPair, mrDualKind, mrDualPairFor, mrDualPairSect, mrDualSafeOff, MR_DUAL_PAIR, MR_LEFT_STAT_MUL, koJosa, mrDualSlotOn, mrFinId, mrIsMah, mrMahwangSync, mrMahwangFix, mrMahItem, MR_MHW_RAR, mrBagPushSafe, mrWeapon2Return, mrDualSyncWeapon2, mrDualEquipLeft, mrDualNormOn, mrStepDef, mrNailSet, mrDemonShop, mrShopPillKeys, mrIsShopPill, mrPillDmgMul, mrPillCutMul, mrPillChillOn, mrVesselDraw, mrVesselGrid, mrVesselName, MR_VESSEL, MR_KI_POW, MR_KI_RANGE, MR_KI_CRIT, MR_GANG_POW, MR_GANG_CRIT, MR_KI_GANG_SYN, MR_KI_COL, mrKiCol, MR_RANGE_CAP, MR_HOLD_RANGE, MR_GANG_SKILL, MR_GANG_HIT, mrRangeBonus, MR_QI, mrQi, mrQiFor, mrQiName, mrSixOn, MR_SIX_RANGE, MR_SIX_COST, mrRD, mrRDFac, mrHosWave, mrDefCut, mrKiWrap, mrSect, mrRealm, mrMaxMP, mrMaxHP: () => maxHP(), mrPow, mrKiOn, mrHosOn, mrGangOn, mrAuraRate, mrAuraDrain, MR_AURA_MP_MIN, MR_AURA_DRAIN, MR_SK_COST, mrBasicP, MR_BASIC, mrChargePop, mrPetBuff, mrComboPre, mrComboPost, mrBody, mrW, mrWDef: mrWDef, mrSetIds, mrFusionSet, mrFusionOn, mrSlotArts, mrTrialNeed, mrTrialNow, mrChargeTime, mrDefV, mrCostCut, mrSpeedV, mrTick: murimTick, murimKill, mrGuard, mrBreak, mrTrialReady, mrPickSect, mrChooseArts, mrSanGong, mrPickWeapon, mrApplySet, mrPill, mrToggle, mrMedToggle, mrTrainStart, mrTrainTap, mrTrainEnd, mrGainNg, mrMastery, murimEntTick, mrCostMulFor, mrLevelup, mrSkLevel,
   mrFacK, mrFac, mrFacState, mrShopPillsAll, mrPillResK, mrPillResonance, mrRxOn, mrRxMul, mrRefBufMul, mrPillCritPlus, mrPillAuraMul, mrPillRangeMul, MR_JG_MAX, mrJgN, mrJgAdd, mrJgReset, mrBloodN, mrBloodSacrifice, mrNailTot, mrNailAt, mrBleedAt, mrGangBurst, mrChillAt, mrChillCount, mrSaWeakCount, mrRegenRate, mrSafe, mrCdCut, mrHurt, mrFacDamage, mrJgBurst, mrBloodDrain, mrMaOverload, mrNailBurst, mrDeepDun, mrDeepMul, mrMedMul, inTrainZone,
   mrToggleDbg: () => ({ ki: mrS().ki, hos: mrS().hos, gang: mrS().gang }) };
 
@@ -24907,21 +24931,30 @@ const pvpRef = lv => D.powFor(Math.max(1, Math.min(200, lv || 1)));
 let CX = null;
 function ctxIn(ow) {
   const g = AR.gh[ow]; if (!g || CX) return false;
-  CX = { p: G.p, g, n: [G.shots.length, G.zones.length, G.strikes.length, G.auras.length, G.ents.length], mx: G.p.x, my: G.p.y };
+  CX = { p: G.p, g, n: [G.shots.length, G.zones.length, G.strikes.length, G.auras.length, G.ents.length], mx: G.p.x, my: G.p.y, proxy: null };
+  const px = CX.p, me = AR.me;
   G.p = g.ghost; G.curOw = ow; g.pm.x = FAR; g.pm.y = FAR;
-  if (!CX.p.dead && AR.me) { AR.me.x = CX.p.x; AR.me.y = CX.p.y; }
+  if (me) { me.x = FAR; me.y = FAR; }   // 표식(AR.me)은 쉬게 두고, 대신 '맞는 몸'을 하나 세워요(아래)
+  // 🏟️ 남의 기술이 나에게 닿는지 판정하는 몸 — 상대 기술은 `m.pv`(남의 화면 표식)를 피해 가므로,
+  // 지금 내 자리에 평범한 몸(meProxy)을 세워 모든 직업·모듈의 판정을 그대로 통과시켜요.
+  if (!px.dead) {
+    const pr = { k: 'scare', x: px.x, y: px.y - 4, hx: px.x, hy: px.y - 4, r: 7, hp: 1e9, mhp: 1e9, hit: 0, slow: 0, frz: 0, kx: 0, ky: 0, dead: 0, boss: 0, exp: 0, noTouch: 1, meProxy: 1, face: px.face || 1, anim: 0, spd: 0, dmg: 0, rcd: 9 };
+    CX.proxy = pr; G.mons.push(pr);
+  }
   return true;
 }
 function ctxOut() {
   if (!CX) return; const c = CX, ow = G.curOw; CX = null;
   [G.shots, G.zones, G.strikes, G.auras, G.ents].forEach((a, i) => { for (let j = c.n[i]; j < a.length; j++) if (a[j] && a[j].ow === undefined) a[j].ow = ow; });
   G.p = c.p; G.curOw = null;
-  const me = AR.me;
-  if (me && me.x !== FAR && !G.p.dead) {
-    const dx = me.x - c.mx, dy = me.y - c.my;
-    if (dx || dy) { const l = Math.hypot(dx, dy), k = Math.min(1, 3 / (l || 1)); move(G.p, dx * k, dy * k); }
-    if (me.slow > 0 || me.frz > 0) G.p.slowT = Math.max(G.p.slowT || 0, Math.min(1.6, Math.max(me.slow || 0, me.frz || 0)));
+  if (c.proxy) {
+    const pr = c.proxy; G.mons = G.mons.filter(m => m !== pr);
+    if (!c.p.dead) {   // 밀림(넉백)은 판정용 몸이 움직인 만큼 내 몸도 같이 밀려요
+      const dx = pr.x - pr.hx, dy = pr.y - pr.hy;
+      if (dx || dy) { const l = Math.hypot(dx, dy), k = Math.min(1, 3 / (l || 1)); move(c.p, dx * k, dy * k); }
+    }
   }
+  const me = AR.me;
   if (me) { me.x = FAR; me.y = FAR; me.slow = 0; me.frz = 0; me.kx = 0; me.ky = 0; me.stun = 0; me.curse = 0; me.burn = 0; }
   const g = c.g; if (!g.ghost.dead) { g.pm.x = g.ghost.x; g.pm.y = g.ghost.y; }
 }
@@ -25131,6 +25164,17 @@ function casterSave(d) {
   sv.prk = Math.max(0, Math.min(3, d.pk | 0)); sv.doct = str(d.dt, 24);
   sv.wm = d.wm === 'rapier' ? 'rapier' : 'card'; sv.lv = Math.max(1, Math.min(200, d.lv | 0));
   sv.wm = d.wm === 'rapier' ? 'rapier' : 'card';
+  // 🥋 무림인 — 시전자의 문파·무기·경지와 켜 둔 오라(기/호신강기/강)를 그대로 가져와요
+  if (d.mr && typeof d.mr === 'object') {
+    const m0 = Object.assign({}, sv.murim || {});
+    m0.picked = 1; m0.realm = Math.max(0, Math.min(5, d.mr.r | 0));
+    m0.ki = d.mr.k ? 1 : 0; m0.gang = d.mr.g ? 1 : 0; m0.hos = d.mr.h ? 1 : 0;
+    if (D.MURIM_SECTS[d.mr.s]) m0.sect = d.mr.s;
+    if (D.MURIM_WEAPONS[d.mr.w]) m0.w = d.mr.w;
+    m0.dual = d.mr.d ? 1 : 0;   // ⚔️ 우검 좌도(쌍병)도 상대 화면에서 두 손으로 나가게
+    if (typeof d.mr.w2 === 'string' && D.MURIM_WEAPONS[d.mr.w2]) m0.w2 = d.mr.w2;
+    sv.murim = m0;
+  }
   sv.eq = {}; sv.faith = 0; sv.gold = 0; sv.look = {};   // 장비·신앙 효과로 내 색이 섞이지 않게
   return sv;
 }
@@ -25153,7 +25197,7 @@ function arenaCast(peer, d) {
     const cfg = ART_MAP[d.id];   // 조형물도 시전자 자리에 같이 세워요
     if (cfg) { const pos = artSpot(cfg); if (pos) { const a2 = artFX(cfg.a, { x: pos.x, y: pos.y, a: pos.a, len: pos.len, life: cfg.life, r: cfg.r, h: cfg.h }); a2.ow = peer; } }
   }
-  catch (err) { }
+  catch (err) { try { if (typeof window !== 'undefined') (window.__acErrs = window.__acErrs || []).push(d.id + ': ' + (err && err.message)); } catch (e2) { } }
   finally { G.save = mySave; G.aimOv = null; G.runGhost = 0; G.runOx = null; G.runOg = null; ctxOut(); }
   gh.castT = 0.22;
 }
@@ -25576,7 +25620,7 @@ function wbInfo() {
   return {
     open: w.open, cleared: w.cleared, left: w.left, nextIn: w.nextIn, minute: w.minute, idx: w.idx, boss: w.boss, dbg: !!(G.wbDbg && G.wbDbg.force),
     live: run ? { key: run.key, dmg: Math.round(run.dmg), hp: m && !m.dead ? Math.max(0, m.hp / m.mhp) : 0, ph: m ? (m.wbPh || 1) : 1, n: 1 + wbRankList().filter(r => !r.me).length, peers: 1 + WB.peers.length, t: run.t, end: run.end } : null,
-    rank: wbRankList()
+    rank: wbRankList(), lastBp: WB.lastBp || null, sent: WB.sent || null, ticks: WB.ticks || 0, end: run ? run.end : null, lead: WB.lead || null, isLead: !!WB.isLead, peers: 1 + WB.peers.length
   };
 }
 function wbDebug(o) { G.wbDbg = Object.assign({}, G.wbDbg || {}, o || {}); if (!G.wbDbg.force) G.wbDbg.force = 0; return G.wbDbg; }
@@ -25632,23 +25676,43 @@ function wbRemoteHit(peer, d) {
   const v = Number(d.d);
   if (!(v > 0 && v < 1e7)) return;
   if (d.n) { const k = String(d.n).slice(0, 12); const r = G.wbRank[k] || (G.wbRank[k] = { n: k, lv: 1, d: 0 }); r.d += v; r.lv = Math.max(1, Math.min(200, d.lv | 0)); }
-  m.hp = Math.max(0, m.hp - v); m.hit = 0.09; if (m.aggro !== 1) m.aggro = 1;
+  m.hit = 0.09; if (m.aggro !== 1) m.aggro = 1;
   txt(m.x + (rnd() - 0.5) * 12, m.y - 36, Math.round(v), '#9fe0ff');
+  if (!WB.isLead) return;   // 🏟️ 비호스트는 체력을 스스로 깎지 않아요 — 호스트가 전원 피해를 합산해 한 값으로 알려 줘요
+  m.hp = Math.max(0, m.hp - v);
   if (m.hp <= 0) kill(m);
 }
 function wbRemoteState(peer, d) {
   const m = G.bossM, run = G.wb;
   if (!run || !m || m.dead || !d) return;
   const r = Number(d.r);
-  if (Number.isFinite(r) && r >= 0 && r <= 1000) { const hp = Math.round(m.mhp * r / 1000); if (hp < m.hp - m.mhp * 0.01) { m.hp = Math.max(0, hp); if (m.hp <= 0) kill(m); } }
+  // 체력은 호스트의 bp 가 유일한 기준이에요(여기서 깎으면 화면마다 달라져요) — 여기선 기여도만 모아요
+  if (Number.isFinite(r) && r >= 0 && r <= 1000 && peer && WB.lead && peer === WB.lead && WB.isLead) { const hp = Math.round(m.mhp * r / 1000); if (hp < m.hp - m.mhp * 0.01) { m.hp = Math.max(0, hp); } }
   if (d.n) { const k = String(d.n).slice(0, 12); const rr = G.wbRank[k] || (G.wbRank[k] = { n: k, lv: 1, d: 0 }); rr.d = Math.max(rr.d, Math.min(1e6, Number(d.d) || 0)); rr.lv = Math.max(1, Math.min(200, d.lv | 0)); }
 }
-// 방의 lead가 보낸 보스 위치 — 모두 같은 보스를 같은 자리에서 봐요
-function wbRemoteBoss(d) {
+// 🏟️ 호스트(방에서 가장 작은 peer)가 보낸 보스 위치·페이즈·체력 — 모두 같은 보스를 같은 자리에서, 같은 체력으로 봐요
+function wbAdoptPhase(m, ph) {
+  ph = Math.max(1, Math.min(3, ph | 0));
+  if (!m || m.dead || (m.wbPh || 1) === ph) return;
+  m.wbPh = ph;
+  const bd = m.wbBaseDmg || m.dmg, bs = m.wbBaseSpd || m.spd;
+  m.dmg = Math.round(bd * (ph === 2 ? 1.42 : ph === 3 ? 2.05 : 1));
+  m.spd = bs * (ph === 2 ? 1.18 : ph === 3 ? 1.5 : 1);
+  const L = WB_LIST[G.wb ? G.wb.idx : 0] || WB_LIST[0];
+  word(m.x, m.y - 96, ph === 2 ? '제2형태 · 각성!' : '최종 각성!', (L && L.c2) || '#ffffff');
+  G.shake = Math.max(G.shake, 7); sfx('roar');
+}
+function wbRemoteBoss(peer, d) {
   const m = G.bossM; if (!m || m.dead || !d || typeof d !== 'object') return;
+  if (peer && WB.lead && peer !== WB.lead) return;   // 호스트 말은 듣지 않아요(승계 직후 섞이지 않게)
   const x = Number(d.x), y = Number(d.y);
   if (isFinite(x) && isFinite(y) && x > 0 && y > 0 && x < 4096 && y < 4096) { m.wbTX = x; m.wbTY = y; }
   if (d.f === 1 || d.f === -1) m.wbTF = d.f;
+  const mh = Number(d.mh), hp = Number(d.hp);
+  if (isFinite(mh) && mh > 0 && mh < 1e9) m.mhp = Math.round(mh);   // 보스 체력 총량도 호스트 기준(레벨 차이로 달라지지 않게)
+  if (isFinite(hp) && hp >= 0) m.hp = Math.max(0, Math.min(m.mhp || 1e9, Math.round(hp)));
+  if (d.ph) wbAdoptPhase(m, d.ph);
+  WB.syncAt = Date.now(); WB.lastBp = { x: m.wbTX, y: m.wbTY, hp: d.hp, mh: d.mh, ph: d.ph, peer: peer || null };
 }
 // 같은 방의 다른 모험가가 토벌했어요 — 이번 시간대 기록만 남기고 참여 보상을 받아요
 function wbRemoteClear(d) {
@@ -25702,7 +25766,7 @@ function wbRoomJoin(hourKey) {
     WB.room = rm; WB.myPeer = rm.myId; WB.dmgAcc = 0; WB.stT = 1; WB.pk = ''; WB.idleT = 0; WB.lead = null;
     WB.offs.push(rm.on('hit', msg => { if (!msg.sameTab) wbRemoteHit(msg.peer, msg.data); }));
     WB.offs.push(rm.on('st', msg => { if (!msg.sameTab) wbRemoteState(msg.peer, msg.data); }));
-    WB.offs.push(rm.on('bp', msg => { if (!msg.sameTab) wbRemoteBoss(msg.data); }));
+    WB.offs.push(rm.on('bp', msg => { if (!msg.sameTab) wbRemoteBoss(msg.peer, msg.data); }));
     WB.offs.push(rm.on('cast', msg => { if (!msg.sameTab) arenaCast(msg.peer, msg.data); }));
     WB.offs.push(rm.on('clear', msg => { if (!msg.sameTab) wbRemoteClear(msg.data); }));
     try { if (rm.pos) rm.pos(arenaPres()); } catch (e) { }
@@ -25731,6 +25795,7 @@ function wbClean(p) {
 }
 function wbNetTick(dt) {
   const m = G.bossM;
+  WB.ticks = (WB.ticks || 0) + 1;
   if (!WB.room) return;
   // 위치는 '바뀌었을 때만' 브로드캐스트해요(가만히 있으면 1.5초에 한 번) — 서버 메시지 한도를 아껴요
   if ((WB.posT -= dt) <= 0) {
@@ -25764,8 +25829,8 @@ function wbNetTick(dt) {
   WB.isLead = lead === WB.myPeer || !list.length;
   if (m && !m.dead) m.wbRemote = !WB.isLead && list.length > 0;
   if (WB.isLead && list.length && (WB.bpT -= dt) <= 0) {
-    WB.bpT = 0.22;
-    if (m && !m.dead) { try { WB.room.emit('bp', { x: Math.round(m.x), y: Math.round(m.y), f: m.face >= 0 ? 1 : -1 }); } catch (e) { } }
+    WB.bpT = 1 / 10;   // 🏟️ 10Hz — 위치·페이즈·체력을 전원에게
+    if (m && !m.dead) { WB.sent = { hp: Math.round(m.hp), t: (WB.sentT = (WB.sentT || 0) + 1) }; try { WB.room.emit('bp', { x: Math.round(m.x), y: Math.round(m.y), f: m.face >= 0 ? 1 : -1, ph: m.wbPh || 1, hp: Math.max(0, Math.round(m.hp)), mh: Math.round(m.mhp) }); } catch (e) { } }
   }
   if (m && !m.dead && m.wbRemote) {   // 받은 위치로 부드럽게 붙어요(멀리 튀면 그대로, 가까우면 따라가며)
     const tx = m.wbTX, ty = m.wbTY;
@@ -26753,7 +26818,9 @@ function doCast(id, e, aim, slot) {
   if (G.arena || G.party || G.town || G.wb) { const p = G.p;
     const cm = { mo: aim ? { x: Math.round(aim.x * 1000) / 1000, y: Math.round(aim.y * 1000) / 1000, k: Math.round((aim.k || 0.6) * 100) / 100 } : null, id, l: e.l, dm: Math.round(e.dm * 1000) / 1000, x: Math.round(p.x), y: Math.round(p.y), ax: Math.round(p.aimX * 1000) / 1000, ay: Math.round(p.aimY * 1000) / 1000, mn: id === 'mm' ? SK.mm.cnt[e.l] + (eqs().mmPlus || 0) + ((job() || {}).mmPlus || 0) + (info().mmPlus || 0) + (job2() === 'arch' ? 1 : 0) : 0, ch: G.save.char,
       // 시전자 정보 — 상대 화면에서 '그 사람의 색·신'으로 그리게
-      cs: G.save.cls || 'mage', jb: G.save.job || '', jb2: G.save.job2 || '', jb3: G.save.job3 || '', gd: (G.save.god || ''), pk: G.save.prk || 0, dt: G.save.doct || '', wm: G.save.wm === 'rapier' ? 'rapier' : 'card', lv: G.save.lv || 0 };
+      cs: G.save.cls || 'mage', jb: G.save.job || '', jb2: G.save.job2 || '', jb3: G.save.job3 || '', gd: (G.save.god || ''), pk: G.save.prk || 0, dt: G.save.doct || '', wm: G.save.wm === 'rapier' ? 'rapier' : 'card', lv: G.save.lv || 0,
+      // 🥋 무림인은 문파·무기·경지·오라까지 보내야 상대 화면도 같은 무공·같은 기운으로 그려요
+      mr: isMurim() ? { k: mrKiOn() ? 1 : 0, g: mrGangOn() ? 1 : 0, h: mrHosOn() ? 1 : 0, r: mrRealm() | 0, s: mrSectK() || '', w: mrW() || '', d: mrDualOn() ? 1 : 0, w2: (mrDualOn() && mrDualPair()) ? (mrDualPair().left.w || '') : '' } : null };
     if (G.wb && WB.room) { try { WB.room.emit('cast', cm); } catch (e) { } }   // 🌌 월드보스: 같은 방 사람들 화면에도 내 기술이 보여요
     else if (AR.send) AR.send('cast', cm);
   }
@@ -26891,6 +26958,7 @@ function critInfo(o, m) {
 function hurt(m, dmg, o) {
   if (m.dead) return;
   o = o || {};
+  if (m.meProxy) { if (G.arena && G.curOw) pvpTake(dmg, o); return; }   // 🏟️ 남의 기술 재생이 '내 자리'에 닿았어요
   if (G.party && !G.arena && G.curOw && !m.pv) { if (!o.dot) { m.hit = 0.09; if (G.fx.length < 600) burst(m.x, m.y - 6, 4, o.col || EL_COL[o.el] || '#ffffff', 3, 45, 0.25); } return; }
   if (m.pv) { if (G.arena && m.me) { if (G.curOw) pvpTake(dmg, o); } else if (!o.dot && !m.me) { m.hit = 0.09; if (G.fx.length < 600) burst(m.x, m.y - 6, 4, o.col || EL_COL[o.el] || '#ffffff', 3, 45, 0.25); } return; }   // 플레이어 프록시는 투기장 밖에서 절대 다치지 않아요
   const B = D.MON[m.k], el = o.el;
@@ -26946,6 +27014,7 @@ function hurt(m, dmg, o) {
   if (mult && G.p && G.p.lucidT > 0 && G.p.lucidRule === 'crit' && !o.dot && !o.react && !G.curOw && !o.crit) { o.crit = 1; mult *= critInfo({}, m).cd; }   // 💫 자각몽: 내 공격 모두 치명타
   dmg = Math.max(1, Math.round(dmg * mult * (0.9 + rnd() * 0.2)));
   m.hp -= dmg; m.aggro = 1;
+  if (m.wb && m.wbRemote) m.hp += dmg;   // 🌌 비호스트 화면: 보스 체력은 호스트가 정해요(내 화면은 흔들리지 않게 그대로 두고 기여만 알려요)
   if (m.wbShield > 0 && !o.dot) {   // 크로노스 룬 보호막: 체력 대신 보호막이 받아요
     m.hp += dmg; m.wbShield -= dmg;
     txt(m.x + (rnd() - 0.5) * 16, m.y - 48, Math.round(dmg), '#ffe08a');
@@ -42394,11 +42463,14 @@ const MIFX = (() => {
   function palOf(e, key) { return (e && e.weapon === 'mablade') ? MABPAL : pal(key); }
   function sectOf(e) {
     if (e && e.sect && SP[e.sect]) return e.sect;
+    // 🥋 시전자의 실제 문파를 먼저 — 같은 장검을 쓰는 문파가 여럿이라 무기만으로는 화산으로 잘못 잡혀요(매화검법 버그)
+    try {
+      if (typeof window !== 'undefined' && window.__mrm && typeof window.__mrm.mrSectK === 'function') { const k = window.__mrm.mrSectK(); if (k && SP[k]) return k; }
+    } catch (err) {}
     try {
       if (e && e.weapon && typeof D !== 'undefined' && D.MURIM_SECTS) {
         for (let i = 0; i < SECT_KEYS.length; i++) { const S = D.MURIM_SECTS[SECT_KEYS[i]]; if (S && S.w && S.w.indexOf(e.weapon) >= 0) return SECT_KEYS[i]; }
       }
-      if (typeof window !== 'undefined' && window.__mrm && typeof window.__mrm.mrSectK === 'function') { const k = window.__mrm.mrSectK(); if (k && SP[k]) return k; }
     } catch (err) {}
     return 'hwasan';
   }
@@ -46261,7 +46333,7 @@ const MIFX = (() => {
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal, hsPlum, hsSeal, MMP, mhBolt, mhNeedleSlash, MHWP, mhDashStart, mhDashLand, dashList: DSH };
+  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, pal, sectOf, MABPAL, hsPlum, hsSeal, MMP, mhBolt, mhNeedleSlash, MHWP, mhDashStart, mhDashLand, dashList: DSH };
 })();
 window.__mifx = MIFX;
 const MU_MODS = [MFX, PFX, PCT, OST, JSK, OCM, USP, YSB, UDM, SYK, MIFX];
@@ -46355,7 +46427,7 @@ function drawFrame(G, dt) {
   if (m.smith) list.push({ y: m.smith.y, d: () => { const sf = CH.get('musoe', 0), sm = m.smith; shadow(sm.x, sm.y, 6, 2); img(sf.l[(G.smithT || 0) > 1.05 ? 6 : 0], sm.x - 10, sm.y - 23, null, HD.CHAR); } });
   for (const c of m.chests || []) list.push({ y: c.y, d: () => drawChest(c, t) });
   if (m.kind === 'dungeon') list.push({ y: m.portal.y + 4, d: () => img(P.portal[Math.floor(t * 10) % 6], m.portal.x - 9, m.portal.y - 20) });
-  for (const mo of G.mons) if (!mo.pv) list.push({ y: mo.y, d: () => (mo.wb && !mo.dead ? drawWb(mo, t) : drawMon(mo, t, M)) });
+  for (const mo of G.mons) if (!mo.pv && !mo.meProxy) list.push({ y: mo.y, d: () => (mo.wb && !mo.dead ? drawWb(mo, t) : drawMon(mo, t, M)) });
   if (G.ar && (G.arena || G.party || G.town || G.wb)) for (const k in G.ar.gh) { const g = G.ar.gh[k]; list.push({ y: g.ghost.y, d: () => drawGhost(g, t) }); }
   if (m.wbPortal && m.kind === 'village') { const wbo = GM.wbNow().open; list.push({ y: m.wbPortal.y, d: () => drawWbPortal(m.wbPortal.x, m.wbPortal.y, t, wbo) }); }
   if (m.secPortal) list.push({ y: m.secPortal.y, d: () => drawSecPortal(m.secPortal.x, m.secPortal.y, t, m.secPortal.kind) });
@@ -70157,7 +70229,12 @@ function toTitle() {
   if (!A.chars.length) { creating = true; creatingAuto = true; createTouched = false; }
   if (creating) return newCharForm();
   const c0 = A.chars[A.cur] || A.chars[0]; pickSave = c0; pick = c0.char; pickV = c0.color || 0; pickG = c0.gender || CH.genderOf(pick); pickCls = c0.cls || 'mage';
-  let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>명</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div><div class="clist">`;
+  // ▶ 바로 시작 — 마지막 캐릭터가 아직 있으면 한 번에 입장(없으면 조용히 사라져요)
+  const lastC = (A.lastId && A.lastId.n) ? A.chars.find(c => c && c.name === A.lastId.n && (c.cls || 'mage') === (A.lastId.cl || 'mage')) : null;
+  if (A.lastId && !lastC) { delete A.lastId; try { store.flush(); } catch (e) {} }
+  let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>명</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div>`
+    + (lastC ? `<button class="btn pri big qstart" id="tQuick">▶ 바로 시작 <b>${esc(lastC.name)}</b><small>${esc((D.CHARS[lastC.char] || D.CHARS.luna).n)} · ${mrRealmNameOf(lastC) ? '경지 ' + mrRealmNameOf(lastC) : 'Lv ' + lastC.lvl}</small></button>` : '')
+    + '<div class="clist">';
   A.chars.forEach((c, i) => { const ci = D.CHARS[c.char] || D.CHARS.luna, J = c.job ? D.JOBS[c.job] : null; h += `<div class="card cont cs${i === A.cur ? ' on' : ''}" data-cs="${i}"><img src="${face(c.char, c.color, c.gender, GM.lookOf(c))}" alt=""><div><b>${esc(c.name)}</b><span>${esc(ci.n)} · ${(() => { const jb = RANK.charJobInfo(c); return `${jb.ic} ${jb.n}`; })()}</span><span>${(() => { const rn = mrRealmNameOf(c); return rn ? `경지 <b class="gold">${rn}</b>` : `Lv <b class="gold">${c.lvl}</b>`; })()} · ${c.cls === 'pri' ? '신성력' : '그릇'} <b class="mp">${c.vl}</b> · ${c.deepest}층</span></div><button class="btn pri sm" data-play="${i}">▶</button><button class="btn sm del" data-del="${i}" aria-label="지우기">🗑</button></div>`; });
   h += '</div>';
   const _free = (A.slots || SLOT_BASE) - A.chars.length, _px = store.slotPrice(A.slots);
@@ -70169,6 +70246,7 @@ function toTitle() {
   tb.innerHTML = h; $('#tPrev').hidden = false;
   tb.onclick = e => {
     const b = e.target.closest('button,[data-cs]'); if (!b) return; AU.resume();
+    if (b.id === 'tQuick') { const i = lastC ? A.chars.indexOf(lastC) : -1; if (i >= 0) { A.cur = i; store.flush(); AU.sfx('ui'); begin(A.chars[i]); } else toTitle(); return; }
     if (b.dataset.play != null) { const i = +b.dataset.play; A.cur = i; store.flush(); begin(A.chars[i]); return; }
     if (b.dataset.del != null) { const i = +b.dataset.del, c = A.chars[i]; dlg({ who: '🗑 캐릭터 삭제', text: `<b>${esc(c.name)}</b> 캐릭터를 지울까요?<br><span class="muted">되돌릴 수 없어요. (공유 골드는 그대로 남아요)</span>`, btns: [{ t: '지우기', pri: 1, cb: () => { A.chars.splice(i, 1); A.cur = 0; store.flush(); toTitle(); } }, { t: '취소' }] }); return; }
     if (b.dataset.cs != null) { const i = +b.dataset.cs, cs = A.chars[i]; A.cur = i; pickSave = cs; pick = cs.char; pickV = cs.color || 0; pickG = cs.gender || CH.genderOf(pick); pickCls = cs.cls || 'mage'; tb.querySelectorAll('.cs').forEach(x => x.classList.toggle('on', +x.dataset.cs === i)); AU.sfx('ui'); return; }
@@ -70255,6 +70333,8 @@ function hudVessel(s, G2) {
 }
 function begin(save) {
   AU.resume(); AU.setOpt({ sfx: (save.opt || {}).sound, music: (save.opt || {}).music });
+  // ▶ 마지막으로 플레이한 캐릭터 기억 — 타이틀에서 '바로 시작'으로 한 번에 들어와요
+  try { const A0 = store.acct(); if (A0 && save) { A0.lastId = { n: save.name || '', c: save.char || 'luna', cl: save.cls || 'mage' }; A0.cur = Math.max(0, A0.chars.indexOf(save)); store.flush(); } } catch (e) {}
   $('#title').hidden = true; $('#hud').hidden = false; $('#ctl').hidden = false;
   try { hudFold(hudFolded, 1); } catch (e) {}
   store.bind(save); IT.setCls(save.cls, save.job4 || save.job3 || save.job2 || save.job); GM.start(save); store.save();
@@ -70744,9 +70824,9 @@ function updMurHud() {
     const nm = k === 'ki' ? Q.kiN : k === 'hos' ? Q.hosN : Q.gangN;
     const mp = k === 'ki' ? '4.5%+3' : k === 'hos' ? '2.8%+3' : '4%+5';
     const desc = k === 'ki'
-      ? (Q.magi === 1 ? Q.kiN + '(魔) — 적 방어 −10% · 마압 +1 추가' : Q.kiN + '(氣) — 위력·사거리·치명타 상승')
+      ? (Q.magi === 1 ? Q.kiN + '(魔) — 피해 ×1.3 · 사거리 +18% · 치명타 +10% · 적 방어 −10%' : Q.kiN + '(氣) — 피해 ×1.3 · 사거리 +18% · 치명타 +10%')
       : k === 'hos' ? (Q.magi ? Q.hosN + '(護) — 피격 시 파동 사거리 반격' + (Q.fac === 'cheonma' ? '·마압' : '·흡혈') : '호신강기(護身罡氣) — 체력 대신 내력이 먼저 닳아요')
-      : (Q.magi ? (Q.fac === 'cheonma' ? '마강(罡) — 3타마다 마압 3중첩 기폭' : '혈강(罡) — 혈기 50%↑ 치명타·피해 +18%') : '강(罡) — 범위 2배·방어 무시');
+      : (Q.magi ? (Q.fac === 'cheonma' ? '마강(罡) — 피해 ×1.55 · 사거리 +45% · 방어 무시 · 치명타 +8% · 3타마다 마압 3중첩 기폭' : '혈강(罡) — 피해 ×1.55 · 사거리 +45% · 방어 무시 · 치명타 +8% · 혈기 50%↑ 추가 피해 +18%') : '강(罡) — 피해 ×1.55 · 사거리 +45% · 방어 무시 · 치명타 +8%');
     b.title = nm + ' — 유지하면 초당 최대 내력 ' + mp + ' 소모 · ' + desc;
     b.setAttribute('aria-label', nm + ' 켜기/끄기');
   };
