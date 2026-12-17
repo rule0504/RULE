@@ -45159,10 +45159,10 @@ const MIFX = (() => {
     FXQ.band(pts, f => w * Math.pow(Math.sin(Math.PI * f), 1.7), [
       [1.2, MHWP.nee, a * (opt.aft ? 0.22 : 0.13), 1.9],      // 심연 남색 외곽 발광
       [0.6, MHWP.nee, a * (opt.aft ? 0.34 : 0.3), 1.25],
-      [-0.4, MHWP.nee2, a * 0.9, 0.95],                        // #2e5cd0 테두리
+      [-0.4, MHWP.nee2, a * 0.75, 0.95],                        // #2e5cd0 테두리
       [0, MHWP.ink, a * 0.99, 0.58],                           // 칠흑 코어
-      [0, MHWP.nee2, a * 0.7, 0.22],
-      [0, MHWP.neeCore, a * 0.98, 0.075]                       // #cde4ff 중심 실선
+      [0, MHWP.nee2, a * 0.66, 0.22],
+      [0, MHWP.neeCore, a * 0.95, 0.06]                        // #cde4ff 중심 실선
     ]);
     mhBump(opt.aft ? 'aft' : (opt.sub ? 'sub' : 'needle'));
   }
@@ -45230,7 +45230,7 @@ const MIFX = (() => {
       const sx0 = X + ax * 4 - ax * 20, sy0 = Y + 16;
       const ex = H.cx + ax * Lp * 0.32, ey = H.cy - Lp * 0.08 - 6;
       const x1 = sx0 + (ex - sx0) * f, y1 = sy0 + (ey - sy0) * f;
-      mhNeedleSlash(sx0, sy0, x1, y1, 8 + 5 * f, a, { bow: 0.05 });
+      mhNeedleSlash(sx0, sy0, x1, y1, 6 + 4 * f, a, { bow: 0.05 });
       if (f > 0.35) {   // 칼이 지나간 끝에서 갈라지는 가는 잔가닥 두 줄
         const k1 = (f - 0.35) / 0.65, mA = Math.atan2(y1 - sy0, x1 - sx0);
         for (let i = 0; i < 2; i++) {
@@ -45301,17 +45301,17 @@ const MIFX = (() => {
       const grow = 0.9 + 0.1 * f;
       const x1 = sx0 + (ex - sx0) * grow, y1 = sy0 + (ey - sy0) * grow;
       const mA = Math.atan2(y1 - sy0, x1 - sx0);
-      mhNeedleSlash(sx0, sy0, x1, y1, 12 + 4 * f, a, { bow: 0.05 });
+      mhNeedleSlash(sx0, sy0, x1, y1, 9 + 3 * f, a, { bow: 0.05 });
       // 적 지점을 가로지르는 작은 교차 서브 일검
-      const La = Lp * (0.2 + 0.05 * f), ca = Math.cos(mA + 1.18), sa = Math.sin(mA + 1.18);
+      const La = Lp * (0.12 + 0.04 * f), ca = Math.cos(mA + 1.18), sa = Math.sin(mA + 1.18);
       const cx3 = H.cx + ax * Lp * 0.06, cy3 = H.cy - 6;
-      mhNeedleSlash(cx3 - ca * La, cy3 - sa * La, cx3 + ca * La, cy3 + sa * La, 7 + 2 * f, a * 0.9, { bow: 0.02, sub: 1 });
-      // 톱니 흑뢰 균열 — 일검을 따라 갈라지는 칠흑 번개
-      mhBolt(sx0 + (x1 - sx0) * 0.12, sy0 + (y1 - sy0) * 0.12, x1, y1, 4.6, a * 0.9, H.sd + 2, true);
-      mhBolt(H.cx - Lp * 0.34, H.cy + Lp * 0.2, H.cx + Lp * 0.44, H.cy - Lp * 0.34, 3.2, a * (1 - f * 0.3), H.sd + 9, true);
-      for (let i = 0; i < 3; i++) {
-        const rr = Lp * (0.12 + 0.07 * i) * (0.6 + 0.5 * f);
-        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i === 2 ? MHWP.neeCore : MHWP.rim, 1.6 - i * 0.3, a * 0.62 * (1 - f * 0.45));
+      mhNeedleSlash(cx3 - ca * La, cy3 - sa * La, cx3 + ca * La, cy3 + sa * La, 5 + 1.5 * f, a * 0.9, { bow: 0.02, sub: 1 });
+      // 톱니 흑뢰 균열 — 일검 아래에서 갈라지는 칠흑 번개(날을 덮지 않게 얇게)
+      mhBolt(sx0 + (x1 - sx0) * 0.2, sy0 + (y1 - sy0) * 0.2, x1, y1, 2.2, a * 0.5, H.sd + 2, false);
+      mhBolt(H.cx - Lp * 0.34, H.cy + Lp * 0.2, H.cx + Lp * 0.44, H.cy - Lp * 0.34, 2.6, a * (1 - f * 0.3) * 0.7, H.sd + 9, true);
+      for (let i = 0; i < 2; i++) {
+        const rr = Lp * (0.1 + 0.06 * i) * (0.6 + 0.5 * f);
+        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i ? MHWP.neeCore : MHWP.rim, 1.3, a * 0.4 * (1 - f * 0.4));
       }
       inkBlot(H.cx, H.cy, 6 + 16 * f, (1 - f) * 0.35 * a, H.sd + 3);
       mhSparks(H.cx, H.cy - 6, 30, Lp * 0.52, a * (1 - f * 0.35), f, H.sd + 21, 0, TAU);
@@ -45407,7 +45407,6 @@ const MIFX = (() => {
       // ① 지옥검(獄) — 여파: 한 칼이 지나간 자리에 가느다란 공간 실선 잔광만 남아요
       const ax = H.ax, ay = H.ay, Lp = H.len;
       mhNeedleSlash(X + ax * 6, Y + 14, H.cx + ax * Lp * 0.36, H.cy - Lp * 0.1 - 6, Math.max(0.8, 2.6 * (1 - f4)), a * 0.72, { bow: 0.05, aft: 1 });
-      FXQ.ring(H.cx, H.cy, Lp * (0.26 + 0.18 * f4), Lp * (0.26 + 0.18 * f4) * 0.44, MHWP.rim, 1, a * 0.24);
       mhSparks(H.cx, H.cy - 3, 10, Lp * 0.4, a * 0.5, 0.4 + f4 * 0.5, H.sd + 31, 0, TAU);
       if (f4 < 0.55) glyph(e.hanja || '獄', H.cx + Lp * 0.18, H.cy - Lp * 0.4, 20 * (1 - f4 * 0.3), MHWP.core, a * 0.4, 0.03);
       ctx.restore(); ctx.globalAlpha = 1;
