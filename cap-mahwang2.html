@@ -70958,10 +70958,12 @@ window.__capM2 = (function () {
       }
       if (best) { G.p.x = best.x; G.p.y = best.y; }
       var p2 = G.p; p2.face = 1; p2.aimX = 0.93; p2.aimY = -0.37;
+      try { for (var q = 0; q < G.map.explored.length; q++) G.map.explored[q] = 1; } catch (e) {}   // 안개 걷기 — 촬영 구도가 검게 덮이지 않게
     }
     var p = G.p;
     p.hp = p.mp = 999999; p.inv = 9999; p.mrRelease = 0; p.mrCombo = null;
     for (var k = 0; k < 3; k++) GM.update(1 / 60);
+    G.cam.x = p.x; G.cam.y = p.y - 10;
     G.mons.length = 0; G.ents.length = 0; G.fx.length = 0; G.rings.length = 0;
     G.slashes.length = 0; G.beams.length = 0; G.texts.length = 0; G.words.length = 0;
     var col = G.p.x + (dx || 76);
@@ -70985,6 +70987,7 @@ window.__capM2 = (function () {
     G.texts.length = 0; G.words.length = 0;
     RD.draw(G, 0);
     RD.draw(G, 0);
+    window.__dbg = { px: G.p.x, py: G.p.y, camx: G.cam.x, camy: G.cam.y, mw: G.map.w * 16, mh: G.map.h * 16, list: (window.__mifx.dashList || []).map(function (d) { return d.kind; }) };
   }
   // 흑뢰보 — 대쉬를 실제로 굴리며 도약/질주/착지 순간을 잡아요
   function dashAt(stage, dx, where) {
@@ -71002,6 +71005,7 @@ window.__capM2 = (function () {
     if (stage === 'land') { RD.draw(G, 1 / 60); RD.draw(G, 0); }
     else RD.draw(G, 0);
     G.input.mx = 0;
+    window.__dbg = { px: G.p.x, py: G.p.y, camx: G.cam.x, camy: G.cam.y, mw: G.map.w * 16, mh: G.map.h * 16, list: (window.__mifx.dashList || []).map(function (d) { return d.kind; }) };
   }
   function crop(tcv, bw, bh, dy, dx) {
     var A = api(), v = A.RD.view(), cv = document.getElementById('cv');
