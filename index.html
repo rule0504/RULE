@@ -45202,10 +45202,10 @@ const MIFX = (() => {
     ctx.save();
     if (H.form === 0) {
       // ① 지옥검(獄) V2 — 양끝이 바늘처럼 좁아지는 사선 일검(一劍) 궤적 + 검끝 잔가닥
-      const sx0 = X + ax * 6, sy0 = Y + 14;
-      const ex = H.cx + ax * Lp * 0.3, ey = H.cy - Lp * 0.08 - 6;
+      const sx0 = X + ax * 4 - ax * 20, sy0 = Y + 16;
+      const ex = H.cx + ax * Lp * 0.32, ey = H.cy - Lp * 0.08 - 6;
       const x1 = sx0 + (ex - sx0) * f, y1 = sy0 + (ey - sy0) * f;
-      mhNeedleSlash(sx0, sy0, x1, y1, 9 + 6 * f, a, { bow: 0.05 });
+      mhNeedleSlash(sx0, sy0, x1, y1, 8 + 5 * f, a, { bow: 0.05 });
       if (f > 0.35) {   // 칼이 지나간 끝에서 갈라지는 가는 잔가닥 두 줄
         const k1 = (f - 0.35) / 0.65, mA = Math.atan2(y1 - sy0, x1 - sx0);
         for (let i = 0; i < 2; i++) {
@@ -45214,8 +45214,7 @@ const MIFX = (() => {
             [[0, MHWP.nee2, a * 0.5 * k1], [0, MHWP.neeCore, a * 0.45 * k1]]);
         }
       }
-      FXQ.ring(H.cx, H.cy, Lp * (0.16 + 0.2 * f), Lp * (0.16 + 0.2 * f) * 0.42, MHWP.rim, 1.8, a * 0.5 * f);
-      mhSparks(H.cx, H.cy - 4, 22, Lp * 0.5, a * 0.8, f, H.sd + 13, Math.atan2(ay, ax), 2.6);
+      mhSparks(H.cx, H.cy - 4, 16, Lp * 0.4, a * 0.7, f, H.sd + 13, Math.atan2(ay, ax), 2.6);
     } else if (H.form === 1) {
       // ② 뇌공만마일식(雷) — 3갈래 흑뢰가 한 점으로 수렴
       const tx = H.cx, ty = H.cy;
@@ -45272,27 +45271,26 @@ const MIFX = (() => {
     if (H.form === 0) {
       // ① 지옥검(獄) V2 — 주 사선 일검 + 적을 가로지르는 교차 서브 일검 + 톱니 흑뢰 균열 + 동심원 파동 + 獄
       mhVignette(H.cx, H.cy, 120, a * 0.95);
-      const sx0 = X + ax * 6, sy0 = Y + 14;
-      const ex = H.cx + ax * Lp * 0.36, ey = H.cy - Lp * 0.1 - 6;
-      const grow = 0.92 + 0.08 * f;
+      const sx0 = X + ax * 4 - ax * 16, sy0 = Y + 16;
+      const ex = H.cx + ax * Lp * 0.46, ey = H.cy - Lp * 0.12 - 6;
+      const grow = 0.9 + 0.1 * f;
       const x1 = sx0 + (ex - sx0) * grow, y1 = sy0 + (ey - sy0) * grow;
       const mA = Math.atan2(y1 - sy0, x1 - sx0);
-      mhNeedleSlash(sx0, sy0, x1, y1, 14 + 5 * f, a, { bow: 0.05 });
+      mhNeedleSlash(sx0, sy0, x1, y1, 12 + 4 * f, a, { bow: 0.05 });
       // 적 지점을 가로지르는 작은 교차 서브 일검
-      const La = Lp * (0.3 + 0.08 * f), ca = Math.cos(mA + 1.18), sa = Math.sin(mA + 1.18);
-      const cx3 = H.cx + ax * Lp * 0.05, cy3 = H.cy - 8;
-      mhNeedleSlash(cx3 - ca * La, cy3 - sa * La, cx3 + ca * La, cy3 + sa * La, 9 + 3 * f, a * 0.9, { bow: 0.02, sub: 1 });
+      const La = Lp * (0.2 + 0.05 * f), ca = Math.cos(mA + 1.18), sa = Math.sin(mA + 1.18);
+      const cx3 = H.cx + ax * Lp * 0.06, cy3 = H.cy - 6;
+      mhNeedleSlash(cx3 - ca * La, cy3 - sa * La, cx3 + ca * La, cy3 + sa * La, 7 + 2 * f, a * 0.9, { bow: 0.02, sub: 1 });
       // 톱니 흑뢰 균열 — 일검을 따라 갈라지는 칠흑 번개
-      mhBolt(sx0 + (x1 - sx0) * 0.12, sy0 + (y1 - sy0) * 0.12, x1, y1, 5.2, a * 0.9, H.sd + 2, true);
-      mhBolt(H.cx - Lp * 0.4, H.cy + Lp * 0.25, H.cx + Lp * 0.56, H.cy - Lp * 0.44, 3.6, a * (1 - f * 0.3), H.sd + 9, true);
+      mhBolt(sx0 + (x1 - sx0) * 0.12, sy0 + (y1 - sy0) * 0.12, x1, y1, 4.6, a * 0.9, H.sd + 2, true);
+      mhBolt(H.cx - Lp * 0.34, H.cy + Lp * 0.2, H.cx + Lp * 0.44, H.cy - Lp * 0.34, 3.2, a * (1 - f * 0.3), H.sd + 9, true);
       for (let i = 0; i < 3; i++) {
-        const rr = Lp * (0.16 + 0.1 * i) * (0.6 + 0.5 * f);
-        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i === 2 ? MHWP.neeCore : MHWP.rim, 2.6 - i * 0.6, a * (1 - f * 0.45));
+        const rr = Lp * (0.12 + 0.07 * i) * (0.6 + 0.5 * f);
+        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i === 2 ? MHWP.neeCore : MHWP.rim, 1.6 - i * 0.3, a * 0.62 * (1 - f * 0.45));
       }
-      FXQ.ring(H.cx, H.cy, Lp * 0.13 * (0.7 + 0.5 * f), Lp * 0.13 * (0.7 + 0.5 * f) * 0.44, MHWP.nee2, 1.4, a * (1 - f * 0.6));
-      inkBlot(H.cx, H.cy, 8 + 22 * f, (1 - f) * 0.4 * a, H.sd + 3);
-      mhSparks(H.cx, H.cy - 6, 46, Lp * 0.72, a * (1 - f * 0.35), f, H.sd + 21, 0, TAU);
-      glyph(e.hanja || '獄', H.cx + Lp * 0.2, H.cy - Lp * 0.26 - 12 - 6 * f, 22 + 8 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+      inkBlot(H.cx, H.cy, 6 + 16 * f, (1 - f) * 0.35 * a, H.sd + 3);
+      mhSparks(H.cx, H.cy - 6, 30, Lp * 0.52, a * (1 - f * 0.35), f, H.sd + 21, 0, TAU);
+      glyph(e.hanja || '獄', H.cx + Lp * 0.18, H.cy - Lp * 0.2 - 14 - 4 * f, 18 + 6 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
       // 두 끝에 맺히는 은청백 별빛 — 바늘처럼 뾰족한 끝을 살려요
       FXQ.star(x1, y1, 2.6 + f * 1.8, { a: a * (1 - f * 0.3), c1: '#ffffff', c2: MHWP.neeCore, n: 4, rot: mA });
       FXQ.star(sx0, sy0, 2 + f * 1.2, { a: a * (1 - f * 0.5), c1: '#ffffff', c2: MHWP.nee, n: 4, rot: mA });
@@ -45482,6 +45480,8 @@ const MIFX = (() => {
       if (!rim || !ink) return null;
       for (let k = 0; k < 8; k++) { const a2 = k * 0.7854; x.drawImage(rim, pad + Math.round(Math.cos(a2) * 2), pad + Math.round(Math.sin(a2) * 2)); }
       x.drawImage(ink, pad, pad);
+      const hot = mhTint(src, '#5b8fe8');   // 잔상 테두리 한 겹 더 밝게(어두운 바닥에서도 읽히게)
+      if (hot) { x.globalAlpha = 0.5; for (let k = 0; k < 8; k++) { const a2 = k * 0.7854 + 0.4; x.drawImage(hot, pad + Math.round(Math.cos(a2) * 1), pad + Math.round(Math.sin(a2) * 1)); } x.globalAlpha = 1; }
       o.hd = 1;
       SGW.set(src, o);
       return o;
@@ -45521,8 +45521,8 @@ const MIFX = (() => {
       if (!isFinite(x) || !isFinite(y)) return;
       const sd = Math.abs((x * 0.37 + y * 0.61) | 0) % 97;
       if (Gref && Gref.rings) {
-        Gref.rings.push({ x: x, y: y + 1, t: 0, life: 0.34, rad: 36, col: MHWP.nee });
-        Gref.rings.push({ x: x, y: y + 1, t: 0.04, life: 0.24, rad: 23, col: MHWP.neeCore });
+        Gref.rings.push({ x: x, y: y + 1, t: 0, life: 0.34, rad: 28, col: MHWP.nee });
+        Gref.rings.push({ x: x, y: y + 1, t: 0.04, life: 0.24, rad: 17, col: MHWP.neeCore });
       }
       if (Gref && Gref.fx) {
         for (let i = 0; i < 20; i++) {
@@ -45546,10 +45546,10 @@ const MIFX = (() => {
         const k = Math.min(1, d.t / d.life), fd = 1 - k;
         if (fd <= 0) continue;
         for (let i = 0; i < 8; i++) {
-          const aa = i * 0.7854 + 0.2, r0 = 4 + k * 8, r1 = (18 + 32 * Math.pow(k, 0.6)) * (i % 2 ? 0.78 : 1);
-          mhBolt(LX + Math.cos(aa) * r0, LY + Math.sin(aa) * r0 * 0.5, LX + Math.cos(aa) * r1, LY + Math.sin(aa) * r1 * 0.5, 0.8 + 3.2 * fd, fd * 0.9, d.sd + i * 3, i % 3 === 0, 1);
+          const aa = i * 0.7854 + 0.2, r0 = 4 + k * 7, r1 = (14 + 22 * Math.pow(k, 0.6)) * (i % 2 ? 0.78 : 1);
+          mhBolt(LX + Math.cos(aa) * r0, LY + Math.sin(aa) * r0 * 0.5, LX + Math.cos(aa) * r1, LY + Math.sin(aa) * r1 * 0.5, 0.8 + 2.8 * fd, fd * 0.9, d.sd + i * 3, i % 3 === 0, 1);
         }
-        FXQ.ring(LX, LY, 10 + 30 * k, (10 + 30 * k) * 0.5, MHWP.neeCore, 1.2, fd * 0.6);
+        FXQ.ring(LX, LY, 8 + 22 * k, (8 + 22 * k) * 0.5, MHWP.neeCore, 1, fd * 0.55);
         mhBump('dbolt', 8);
         continue;
       }
