@@ -11336,7 +11336,7 @@ const MURIM_SETS = {
   ],
   // 🖤 마황보검(魔皇寶劍) — 천마신교 전용 루트. 4초식 비기는 문파 비기(천마신룡) 대신 전용 비기로 갈라져요.
   mahwang: [
-    { n: '지옥검', shape: 'arc', hanja: '獄', dmg: 46, cost: 9, cd: 3.6, reach: 92, half: 1.45, d: '차원을 사선으로 가르는 한 칼. 먹물 단층과 흑뢰 가지가 갈라지고, 동심원 파동 속에 獄 자가 떠올라요.' },
+    { n: '지옥검', shape: 'arc', hanja: '獄', dmg: 46, cost: 9, cd: 3.6, reach: 92, half: 1.45, d: '차원을 사선으로 가르는 한 칼. 양끝이 바늘처럼 뾰족한 사선 일검(一劍)과 적을 가로지르는 교차 서브 일검, 톱니 흑뢰 균열이 갈라지고 동심원 파동 속에 獄 자가 떠올라요.' },
     { n: '뇌공만마일식', shape: 'pierce', hanja: '雷', dmg: 68, cost: 15, cd: 6.6, reach: 124, half: 0.66, stun: 0.18, kb: 60, d: '세 갈래 흑뢰가 한 점으로 수렴해 꿰뚫고, 대상 위로 천벌 흑뢰가 X자로 대폭발해요.' },
     { n: '나락검풍진', shape: 'stomp', hanja: '奈', dmg: 106, cost: 24, cd: 12.0, reach: 128, half: 1.3, d: '중심의 칠흑 마황핵을 향해 열여섯 갈래 톱니 흑뢰가 휘몰아치는 대폭풍이에요.' }
   ],
@@ -11488,7 +11488,9 @@ const MURIM_STEP = {
   hyeol:   { n: '혈영보', hanja: '血', col: '#ff4a5a', pool: 1.5, blood: 3,
     d: '혈영보(血影步) — 핏빛 잔상 세 갈래를 남기는 혈교의 경공. 지나온 자리에 1.5초 동안 피가 고여, 밟고 지나는 적은 계속 출혈해요.' },
   cheonma: { n: '천마군림보', hanja: '魔', col: '#c58aff', dist: 0.15, cdMul: 0.9, wave: 86, magi: 1,
-    d: '천마군림보(天魔君臨步) — 검은 번개를 두르고 천마가 군림하듯 내려앉는 마교의 경공. 착지하면 보라 마압 충격파가 터져 주변 적을 후려치고, 이동 거리 +15% · 재사용 −10%.' }
+    d: '천마군림보(天魔君臨步) — 검은 번개를 두르고 천마가 군림하듯 내려앉는 마교의 경공. 착지하면 보라 마압 충격파가 터져 주변 적을 후려치고, 이동 거리 +15% · 재사용 −10%.' },
+  mahwang: { n: '흑뢰보', hanja: '步', col: '#2e5cd0', dist: 0.15, cdMul: 0.9, wave: 86, magi: 1, tag: '마황보검 전용 경공',
+    d: '흑뢰보(黑雷步) — 마황보검을 두른 자만 걷는 이천상(二天上) 흑뢰 경공. 발밑에서 흑뢰가 터지고 칠흑 그림자 잔상과 두 줄기 전격 궤적이 남으며, 착지하면 흑뢰 충격파 2중 링이 해산해 주변 적을 후려치고 마압을 얹어요. 이동 거리 +15% · 재사용 −10%.' }
 };
 // 🗡️⚔️ 우검 좌도 — 마검·마도 숙련을 둘 다 채우면 양손을 번갈아 베어요(#14701)
 const MR_DUAL_NEED = 3, MR_DUAL_ASPD = 0.12, MR_DUAL_DMG = 0.08;
@@ -20489,6 +20491,7 @@ function mrStepDef() {
   if (!isMurim() || mrRealm() < 3) return base;
   const k = mrFacK();
   const S = k && D.MURIM_STEP ? D.MURIM_STEP[k] : null;
+  if (k === 'cheonma' && mrIsMah() && D.MURIM_STEP && D.MURIM_STEP.mahwang) return D.MURIM_STEP.mahwang;   // 🖤 마황보검 루트는 흑뢰보 전용 경공
   return (S && S.n) ? S : base;
 }
 const mrKiOn = () => isMurim() && mrRealm() >= 1 && !!mrS().ki;
@@ -22326,6 +22329,27 @@ MURIM_CAST.mzz = function (e, rec) {   // 경공 — 잔상 도약 + 짧은 흘�
   mrUnstick(p);   // 틈에 끼어 있으면 먼저 빠져나와요
   const pts = mrSlidePath(p.x, p.y, dx, dy, dist, p.r || 6);   // 4px 단위 벽 검사 — 벽을 뚫지 않아요
   const ex = pts[pts.length - 1][0], ey = pts[pts.length - 1][1];
+  // 🖤 마황보검 루트 — 보라 천마군림보 대신 전용 이천상 흑뢰 대쉬(흑뢰보)
+  if (mrIsMah()) {
+    const MT = 0.17, rad0 = sj ? (SD.wave | 0) : 0, rdmg0 = sj ? Math.round(24 * D.powFor(G.save.lvl) * mrPow()) : 0;
+    p.dash = { pts, t: 0, T: MT, col: '#2e5cd0', land: function (px, py) {
+      try {
+        if (rad0) { mrNailSet(px, py, rad0, rdmg0); G.rings.push({ x: px, y: py - 4, t: 0, life: 0.4, rad: rad0, col: '#1c3ea8' }); }   // 천마군림보의 착지 마압은 그대로(전투 성능 유지)
+        if (window.__mifx && window.__mifx.mhDashLand) window.__mifx.mhDashLand(px, py, dx, dy);
+        word(px, py - 44, '흑뢰보!', '#cde4ff');
+        G.shake = Math.max(G.shake, 3.6); sfx('thunder');
+      } catch (e2) {}
+    } };
+    p.mrDashT = Math.max(p.mrDashT || 0, 0.24);
+    p.inv = Math.max(p.inv, 0.26 + (SD.inv || 0));
+    const win2 = s.win[e.l] + (SD.win || 0);
+    p.mrParry = Math.max(p.mrParry || 0, win2);
+    p.parry = Math.max(p.parry || 0, win2); p.parryD = Math.round(18 * D.powFor(G.save.lvl) * mrPow());
+    // 도약 파열 + 질주 기록 — 그림(잔상·2줄기 전격 궤적·착지 2중 링)은 MIFX 흑뢰보가 그려요
+    try { if (window.__mifx && window.__mifx.mhDashStart) window.__mifx.mhDashStart({ x: p.x, y: p.y, pts: pts, dx: dx, dy: dy, T: MT, face: (dx >= 0 ? 1 : -1) }); } catch (e2) {}
+    credit(rec);
+    return true;
+  }
   p.dash = { pts, t: 0, T: 0.15, col: SCOL };
   p.mrDashT = Math.max(p.mrDashT || 0, 0.22);
   p.inv = Math.max(p.inv, 0.26 + (SD.inv || 0));
@@ -27849,8 +27873,8 @@ function sumTick(dt) {
     if (p.dash) {
       const dd = p.dash; dd.t += dt; const k = Math.min(1, dd.t / dd.T), i = Math.min(dd.pts.length - 1, Math.floor(k * dd.pts.length)), pt = dd.pts[i];
       if (pt && !blocked(pt[0], pt[1], p.r || 6)) { const px = p.x, py = p.y; p.x = pt[0]; p.y = pt[1]; G.fx.push({ x: (px + p.x) / 2, y: (py + p.y) / 2 - 10, z: 0, vx: 0, vy: 0, vz: 0, col: dd.col || '#cfa8ff', t: 0, life: 0.25, g: 0, sz: 2 }); if (dd.hit) dd.hit(); }
-      else if (pt) { p.dash = null; }   // 벽 안으로 들어가는 좌표는 버리고 그 자리에서 멈춰요
-      if (k >= 1) p.dash = null;
+      else if (pt) { if (dd.land && !dd.landed) { dd.landed = 1; try { dd.land(p.x, p.y); } catch (e) {} } p.dash = null; }   // 벽 안으로 들어가는 좌표는 버리고 그 자리에서 멈춰요
+      if (k >= 1) { if (dd.land && !dd.landed) { dd.landed = 1; try { dd.land(p.x, p.y); } catch (e) {} } p.dash = null; }
     }
     if (p.mrPoseT > 0) p.mrPoseT -= dt;
     if (p.mrDashT > 0) p.mrDashT -= dt;
@@ -45051,7 +45075,8 @@ const MIFX = (() => {
   // 팔레트: 군청·심연 남색 아지랑이(#142a6e · #1e40af) + 거칠게 찢어지는 칠흑 흑뢰(#010205) + 은청백 심선(#b9d7fc) + 천지 암전 비네팅
   // ① 지옥검(獄) = 사선 차원 절단 · ② 뇌공만마일식(雷) = 3갈래 흑뢰 수렴 + X자 대폭발
   // ③ 나락검풍진(奈) = 16갈래 톱니 흑뢰 대폭풍 · ④ 천상천하멸가종무(滅) = 칠흑 뇌운 + 11줄기 수직 낙하
-  const MHWP = { deep: '#142a6e', deep2: '#1e40af', rim: '#264cb9', blue: '#2a52c8', ink: '#010205', ink2: '#05070f', core: '#b9d7fc', silver: '#a5c8f8', plat: '#eef6ff' };
+  const MHWP = { deep: '#142a6e', deep2: '#1e40af', rim: '#264cb9', blue: '#2a52c8', ink: '#010205', ink2: '#05070f', core: '#b9d7fc', silver: '#a5c8f8', plat: '#eef6ff',
+    nee: '#1c3ea8', nee2: '#2e5cd0', neeCore: '#cde4ff', ghost: '#244ab6' };   // ✨ V2 — 사선 일검·흑뢰보 전용(외곽 발광·테두리·중심 실선·잔상 테두리)
   // 🔎 QA 계측 — 4초식·4단계·평타가 실제로 그려졌는지 세요(엔티티 렌더러 카운터 ent 도 여기 쌓여요)
   function mhCnt(form, st) {
     try {
@@ -45092,12 +45117,29 @@ const MIFX = (() => {
       }
     }
   }
-  // 사선 절단면(지옥검) — 양 끝이 뾰족한 쐐기: 심연 남색 아지랑이 → 군청 → 칠흑 단층 → 남색 테 → 은청백 심선
-  function mhWedge(x0, y0, x1, y1, w, a) {
-    const pts = mhPts(x0, y0, x1, y1, 0, 14, 0);
+  // 사선 다이아몬드 일검(지옥검 V2) — 양 끝이 바늘처럼 좁아지는 한 칼
+  // 심연 남색(#1c3ea8) 외곽 발광 → 군청 테두리(#2e5cd0) → 칠흑(#010205) 코어 → 은청백(#cde4ff) 중심 실선
+  // 뭉툭한 옛 쐐기(mhWedge)를 대신해요. opt = { bow: 휘는 정도, sub: 교차 서브 일검, aft: 여파 실선 }
+  function mhNeedleSlash(x0, y0, x1, y1, w, a, opt) {
+    opt = opt || {};
     if (!(a > 0) || !(w > 0)) return;
-    FXQ.band(pts, f => w * Math.pow(Math.sin(Math.PI * f), 0.72),
-      [[0, MHWP.deep, a * 0.26, 2.0], [0, MHWP.deep2, a * 0.52, 1.32], [0, MHWP.ink, a * 0.98, 0.7], [0, MHWP.rim, a * 0.9, 0.36], [0, MHWP.core, a * 0.98, 0.075]]);
+    const dx = x1 - x0, dy = y1 - y0, L1 = Math.hypot(dx, dy) || 1;
+    if (!isFinite(L1) || L1 < 0.6) return;
+    const nx = -dy / L1, ny = dx / L1, bow = (opt.bow == null ? 0.045 : opt.bow) * L1;
+    const N = 26, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, b = Math.sin(Math.PI * f) * bow * (1 - f * 0.4);
+      pts.push([x0 + dx * f + nx * b, y0 + dy * f + ny * b]);
+    }
+    FXQ.band(pts, f => w * Math.pow(Math.sin(Math.PI * f), 1.7), [
+      [4.6, MHWP.nee, a * (opt.aft ? 0.26 : 0.16), 3.4],      // 심연 남색 외곽 발광
+      [2.2, MHWP.nee, a * (opt.aft ? 0.4 : 0.32), 1.7],
+      [-0.7, MHWP.nee2, a * 0.9, 1.05],                        // #2e5cd0 테두리
+      [0, MHWP.ink, a * 0.99, 0.66],                           // 칠흑 코어
+      [0, MHWP.nee2, a * 0.72, 0.26],
+      [0, MHWP.neeCore, a * 0.98, 0.085]                       // #cde4ff 중심 실선
+    ]);
+    mhBump(opt.aft ? 'aft' : (opt.sub ? 'sub' : 'needle'));
   }
   // 천지 암전 비네팅 — 흑뢰가 터지는 순간 화면 가장자리가 어둠으로 물러나요
   function mhVignette(cx, cy, r, a) {
@@ -45159,12 +45201,19 @@ const MIFX = (() => {
     const a = H.fade, ax = H.ax, ay = H.ay, Lp = H.len;
     ctx.save();
     if (H.form === 0) {
-      // ① 지옥검(獄) — 사선 차원 절단: 먹물 단층 + 심연 남색 아지랑이 + 흑뢰 가지 + 은청백 심선
+      // ① 지옥검(獄) V2 — 양끝이 바늘처럼 좁아지는 사선 일검(一劍) 궤적 + 검끝 잔가닥
       const sx0 = X + ax * 6, sy0 = Y + 14;
-      const ex = H.cx + ax * Lp * 0.28, ey = H.cy - Lp * 0.18 - 10;
+      const ex = H.cx + ax * Lp * 0.3, ey = H.cy - Lp * 0.2 - 10;
       const x1 = sx0 + (ex - sx0) * f, y1 = sy0 + (ey - sy0) * f;
-      mhWedge(sx0, sy0, x1, y1, 11 + 9 * f, a);
-      mhBolt(sx0, sy0, x1, y1, 3.2 + 1.6 * f, a * 0.9, H.sd + 2, true);
+      mhNeedleSlash(sx0, sy0, x1, y1, 13 + 9 * f, a, { bow: 0.05 });
+      if (f > 0.35) {   // 칼이 지나간 끝에서 갈라지는 가는 잔가닥 두 줄
+        const k1 = (f - 0.35) / 0.65, mA = Math.atan2(y1 - sy0, x1 - sx0);
+        for (let i = 0; i < 2; i++) {
+          const aa = mA + (i ? 0.17 : -0.15), Lw = (10 + 16 * k1) * (i ? 0.8 : 1);
+          FXQ.band([[x1, y1], [x1 + Math.cos(aa) * Lw, y1 + Math.sin(aa) * Lw * 0.72]], ff => 1.05 * (1 - ff * 0.75),
+            [[0, MHWP.nee2, a * 0.5 * k1], [0, MHWP.neeCore, a * 0.45 * k1]]);
+        }
+      }
       FXQ.ring(H.cx, H.cy, Lp * (0.3 + 0.34 * f), Lp * (0.3 + 0.34 * f) * 0.42, MHWP.rim, 2.2, a * 0.55 * f);
       mhSparks(H.cx, H.cy - 4, 24, Lp * 0.8, a * 0.8, f, H.sd + 13, Math.atan2(ay, ax), 2.6);
     } else if (H.form === 1) {
@@ -45221,22 +45270,33 @@ const MIFX = (() => {
     const a = fade, ax = H.ax, ay = H.ay, Lp = H.len;
     ctx.save();
     if (H.form === 0) {
-      // ① 지옥검(獄) — 거대 사선 차원 절단 + 동심원 파동 + 獄
+      // ① 지옥검(獄) V2 — 주 사선 일검 + 적을 가로지르는 교차 서브 일검 + 톱니 흑뢰 균열 + 동심원 파동 + 獄
       mhVignette(H.cx, H.cy, 120, a * 0.95);
       const sx0 = X + ax * 6, sy0 = Y + 14;
-      const ex = H.cx + ax * Lp * 0.3, ey = H.cy - Lp * 0.2 - 10;
+      const ex = H.cx + ax * Lp * 0.36, ey = H.cy - Lp * 0.26 - 10;
       const grow = 0.92 + 0.08 * f;
       const x1 = sx0 + (ex - sx0) * grow, y1 = sy0 + (ey - sy0) * grow;
-      mhWedge(sx0, sy0, x1, y1, 24 + 12 * f, a);
-      mhBolt(sx0, sy0, x1, y1, 8.5, a * 0.95, H.sd + 2, true);
+      const mA = Math.atan2(y1 - sy0, x1 - sx0);
+      mhNeedleSlash(sx0, sy0, x1, y1, 25 + 11 * f, a, { bow: 0.05 });
+      // 적 지점을 가로지르는 작은 교차 서브 일검
+      const La = Lp * (0.3 + 0.08 * f), ca = Math.cos(mA + 1.18), sa = Math.sin(mA + 1.18);
+      const cx3 = H.cx + ax * Lp * 0.05, cy3 = H.cy - 8;
+      mhNeedleSlash(cx3 - ca * La, cy3 - sa * La, cx3 + ca * La, cy3 + sa * La, 13 + 5 * f, a * 0.9, { bow: 0.02, sub: 1 });
+      // 톱니 흑뢰 균열 — 일검을 따라 갈라지는 칠흑 번개
+      mhBolt(sx0 + (x1 - sx0) * 0.12, sy0 + (y1 - sy0) * 0.12, x1, y1, 7.2, a * 0.9, H.sd + 2, true);
+      mhBolt(H.cx - Lp * 0.4, H.cy + Lp * 0.25, H.cx + Lp * 0.56, H.cy - Lp * 0.44, 5.4, a * (1 - f * 0.3), H.sd + 9, true);
       for (let i = 0; i < 3; i++) {
         const rr = Lp * (0.36 + 0.3 * i) * (0.55 + 0.55 * f);
-        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i === 2 ? MHWP.core : MHWP.rim, 3.4 - i * 0.8, a * (1 - f * 0.45));
+        FXQ.ring(H.cx, H.cy, rr, rr * 0.42, i === 2 ? MHWP.neeCore : MHWP.rim, 3.4 - i * 0.8, a * (1 - f * 0.45));
       }
-      mhBolt(H.cx - Lp * 0.4, H.cy + Lp * 0.25, H.cx + Lp * 0.56, H.cy - Lp * 0.44, 6.2, a * (1 - f * 0.3), H.sd + 9, true);
-      inkBlot(H.cx, H.cy, 12 + 40 * f, (1 - f) * 0.45 * a, H.sd + 3);
+      FXQ.ring(H.cx, H.cy, Lp * 0.24 * (0.7 + 0.5 * f), Lp * 0.24 * (0.7 + 0.5 * f) * 0.44, MHWP.nee2, 1.6, a * (1 - f * 0.6));
+      inkBlot(H.cx, H.cy, 12 + 40 * f, (1 - f) * 0.4 * a, H.sd + 3);
       mhSparks(H.cx, H.cy - 6, 58, Lp * 1.25, a * (1 - f * 0.35), f, H.sd + 21, 0, TAU);
-      glyph(e.hanja || '獄', H.cx + Lp * 0.2, H.cy - Lp * 0.5 - 18 - 10 * f, 30 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+      glyph(e.hanja || '獄', H.cx + Lp * 0.26, H.cy - Lp * 0.52 - 18 - 10 * f, 30 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+      // 두 끝에 맺히는 은청백 별빛 — 바늘처럼 뾰족한 끝을 살려요
+      FXQ.star(x1, y1, 3.2 + f * 2.2, { a: a * (1 - f * 0.3), c1: '#ffffff', c2: MHWP.neeCore, n: 4, rot: mA });
+      FXQ.star(sx0, sy0, 2.6 + f * 1.6, { a: a * (1 - f * 0.5), c1: '#ffffff', c2: MHWP.nee, n: 4, rot: mA });
+    } else if (H.form === 1) {
     } else if (H.form === 1) {
       // ② 뇌공만마일식(雷) — 3갈래 수렴 + X자 천벌 흑뢰 대폭발 + 雷
       const tx = H.cx, ty = H.cy;
@@ -45320,6 +45380,16 @@ const MIFX = (() => {
   function mwAft(e, X, Y, H, f4, fade) {
     const a = (1 - f4 * 0.72) * fade;
     ctx.save();
+    if (H.form === 0) {
+      // ① 지옥검(獄) — 여파: 한 칼이 지나간 자리에 가느다란 공간 실선 잔광만 남아요
+      const ax = H.ax, ay = H.ay, Lp = H.len;
+      mhNeedleSlash(X + ax * 6, Y + 14, H.cx + ax * Lp * 0.36, H.cy - Lp * 0.26 - 10, Math.max(0.9, 3.4 * (1 - f4)), a * 0.72, { bow: 0.05, aft: 1 });
+      FXQ.ring(H.cx, H.cy, Lp * (0.4 + 0.26 * f4), Lp * (0.4 + 0.26 * f4) * 0.44, MHWP.rim, 1.2, a * 0.26);
+      mhSparks(H.cx, H.cy - 3, 10, Lp * 0.55, a * 0.5, 0.4 + f4 * 0.5, H.sd + 31, 0, TAU);
+      if (f4 < 0.55) glyph(e.hanja || '獄', H.cx + Lp * 0.24, H.cy - Lp * 0.5, 26 * (1 - f4 * 0.3), MHWP.core, a * 0.4, 0.03);
+      ctx.restore(); ctx.globalAlpha = 1;
+      return;
+    }
     ctx.globalAlpha = a * 0.35; ctx.fillStyle = MHWP.ink;
     ctx.beginPath(); ctx.ellipse(H.cx, H.cy + 8, H.len * 0.5 * (1 - f4 * 0.3), H.len * 0.17 * (1 - f4 * 0.3), 0, 0, TAU); ctx.fill();
     FXQ.ring(H.cx, H.cy, H.len * (0.5 + 0.3 * f4), H.len * (0.5 + 0.3 * f4) * 0.46, MHWP.rim, 1.6, a * 0.5);
@@ -45372,6 +45442,168 @@ const MIFX = (() => {
     mhSparks(tx, ty, 14, len * 0.5, a * (1 - fo * 0.8) * 0.9, f, sd + 7, ang, 2.6);
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  // ═══════════════ 🖤 흑뢰보(黑雷步) — 마황보검 전용 이천상 흑뢰 대쉬 ═══════════════
+  // 도약(발밑 흑뢰 파열 링) → 질주(칠흑 그림자 잔상 + 2줄기 흑뢰 전격 궤적 + 먹물/청백 입자) → 착지(전격 충격파 2중 링)
+  const DSH = [];
+  let SGW = null;
+  try { SGW = (typeof WeakMap === 'function') ? new WeakMap() : null; } catch (e) { SGW = null; }
+  function mhBump(k, n) {
+    try {
+      const W = window, X = (W.__mhFx = W.__mhFx || { forms: [0, 0, 0, 0], stage: [0, 0, 0, 0], ent: 0, bar: 0, basic: 0, bolts: 0 });
+      X[k] = (X[k] || 0) + (n || 1);
+    } catch (e) {}
+  }
+  // 도트 한 장 → 단색 실루엣 캔버스 (칠흑 채움 · 심연 남색 테두리용)
+  function mhTint(src, col) {
+    const c2 = document.createElement('canvas'); c2.width = src.width; c2.height = src.height;
+    const x2 = c2.getContext('2d');
+    if (!x2) return null;
+    x2.imageSmoothingEnabled = false; x2.drawImage(src, 0, 0);
+    x2.globalCompositeOperation = 'source-in'; x2.fillStyle = col; x2.fillRect(0, 0, c2.width, c2.height);
+    return c2;
+  }
+  // 지금 캐릭터 도트(돌진 자세 21)를 칠흑 실루엣 + #244ab6 테두리로 — 자세·방향별 캐시
+  function mhGhostSpr(face) {
+    try {
+      if (!SGW || !Gref || !Gref.save) return null;
+      const fr = CH.get(Gref.save.char, Gref.save.color, Gref.save.gender, GM.lookOf(Gref.save));
+      if (!fr || !fr.r || !fr.l) return null;
+      const i = fr.r[21] ? 21 : 0;
+      const src = ((face >= 0 ? fr.r : fr.l)[i]) || ((face >= 0 ? fr.r : fr.l)[0]);
+      if (!src) return null;
+      let o = SGW.get(src);
+      if (o) return o;
+      const pad = 2;
+      o = document.createElement('canvas'); o.width = src.width + pad * 2; o.height = src.height + pad * 2;
+      const x = o.getContext('2d');
+      if (!x) return null;
+      x.imageSmoothingEnabled = false;
+      const rim = mhTint(src, MHWP.ghost), ink = mhTint(src, MHWP.ink);
+      if (!rim || !ink) return null;
+      for (let k = 0; k < 8; k++) { const a2 = k * 0.7854; x.drawImage(rim, pad + Math.round(Math.cos(a2) * 2), pad + Math.round(Math.sin(a2) * 2)); }
+      x.drawImage(ink, pad, pad);
+      o.hd = 1;
+      SGW.set(src, o);
+      return o;
+    } catch (e) { return null; }
+  }
+  // 대쉬 시작 — 발밑 흑뢰 파열 + 지나갈 길의 먹물/청백 입자 + 질주 기록(DSH)
+  function mhDashStart(o) {
+    try {
+      if (!o || !o.pts || !o.pts.length) return false;
+      const pts = o.pts, dx = o.dx == null ? 1 : o.dx, dy = o.dy == null ? 0 : o.dy, T = o.T || 0.17;
+      const sd = Math.abs((o.x * 0.31 + o.y * 0.57) | 0) % 97;
+      if (Gref && Gref.rings) {   // ① 도약 — 심연 남색·칠흑 흑뢰 파열 링
+        Gref.rings.push({ x: o.x, y: o.y + 2, t: 0, life: 0.3, rad: 26, col: MHWP.nee });
+        Gref.rings.push({ x: o.x, y: o.y + 2, t: 0.03, life: 0.22, rad: 16, col: MHWP.ink });
+        Gref.rings.push({ x: o.x, y: o.y + 2, t: 0.06, life: 0.2, rad: 9, col: MHWP.neeCore });
+      }
+      if (Gref && Gref.fx) {
+        for (let i = 0; i < 14; i++) {   // 파열과 함께 튀는 먹물·남색 잔티끌
+          const aa = i * 0.4488 + hs(i, sd) * 0.6, sp = 34 + hs(i, sd + 3) * 54;
+          Gref.fx.push({ x: o.x + Math.cos(aa) * 5, y: o.y - 2 + Math.sin(aa) * 3, z: 1, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp * 0.5, vz: 10 + hs(i, sd + 5) * 26, g: 1, col: i % 3 === 0 ? MHWP.neeCore : (i % 3 === 1 ? MHWP.nee2 : MHWP.ink), t: 0, life: 0.34 + hs(i, sd + 7) * 0.18, sz: 1.8 + hs(i, sd + 9) * 1.6 });
+        }
+        const n = Math.min(pts.length, 28);
+        for (let i = 0; i < n; i += 2) {   // 지나갈 자리를 따라 미리 흩뿌리는 먹물·청백 입자
+          const q2 = pts[i];
+          Gref.fx.push({ x: q2[0] + (hs(i, sd + 11) - 0.5) * 9, y: q2[1] - 8 + (hs(i, sd + 13) - 0.5) * 8, z: 3 + hs(i, sd + 15) * 7, vx: -dx * (14 + hs(i, sd + 17) * 22), vy: -8 - hs(i, sd + 19) * 12, vz: 6, col: i % 3 === 0 ? MHWP.ink : (i % 3 === 1 ? MHWP.neeCore : MHWP.nee2), t: -i * 0.006, life: 0.3 + hs(i, sd + 21) * 0.2, sz: 1.6 + hs(i, sd + 23) * 1.4 });
+        }
+      }
+      DSH.push({ kind: 'run', x: o.x, y: o.y, pts: pts, dx: dx, dy: dy, T: T, t: 0, life: T + 0.3, sd: sd, face: (o.face == null ? 1 : o.face) });
+      if (DSH.length > 6) DSH.shift();
+      mhBump('dboot');
+      return true;
+    } catch (e) { return false; }
+  }
+  // 착지 — 전격 충격파 2중 링 해산 + 사방으로 갈라지는 흑뢰
+  function mhDashLand(x, y, dx, dy) {
+    try {
+      if (!isFinite(x) || !isFinite(y)) return;
+      const sd = Math.abs((x * 0.37 + y * 0.61) | 0) % 97;
+      if (Gref && Gref.rings) {
+        Gref.rings.push({ x: x, y: y + 1, t: 0, life: 0.34, rad: 36, col: MHWP.nee });
+        Gref.rings.push({ x: x, y: y + 1, t: 0.04, life: 0.24, rad: 23, col: MHWP.neeCore });
+      }
+      if (Gref && Gref.fx) {
+        for (let i = 0; i < 20; i++) {
+          const aa = i * 0.314 + hs(i, sd) * 0.4, sp = 40 + hs(i, sd + 3) * 70;
+          Gref.fx.push({ x: x + Math.cos(aa) * 6, y: y - 3 + Math.sin(aa) * 3, z: 1, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp * 0.52, vz: 12 + hs(i, sd + 7) * 30, g: 1, col: i % 2 ? MHWP.nee2 : MHWP.neeCore, t: 0, life: 0.3 + hs(i, sd + 9) * 0.2, sz: 1.8 + hs(i, sd + 11) * 1.6 });
+        }
+      }
+      DSH.push({ kind: 'land', x: x, y: y, dx: dx || 0, dy: dy || 0, t: 0, life: 0.34, sd: sd });
+      if (DSH.length > 6) DSH.shift();
+      mhBump('dland');
+    } catch (e) {}
+  }
+  // 매 프레임 — 질주 잔상·전격 궤적·착지 파열을 그려요(캐릭터 뒤)
+  function mhDashDraw() {
+    if (!DSH.length) return;
+    ctx.save();
+    for (const d of DSH) {
+      if (d.kind === 'land') {
+        const LX = sx(d.x), LY = sy(d.y - 4);
+        if (!isFinite(LX) || !isFinite(LY)) continue;
+        const k = Math.min(1, d.t / d.life), fd = 1 - k;
+        if (fd <= 0) continue;
+        for (let i = 0; i < 8; i++) {
+          const aa = i * 0.7854 + 0.2, r0 = 4 + k * 8, r1 = (18 + 32 * Math.pow(k, 0.6)) * (i % 2 ? 0.78 : 1);
+          mhBolt(LX + Math.cos(aa) * r0, LY + Math.sin(aa) * r0 * 0.5, LX + Math.cos(aa) * r1, LY + Math.sin(aa) * r1 * 0.5, 0.8 + 3.2 * fd, fd * 0.9, d.sd + i * 3, i % 3 === 0, 1);
+        }
+        FXQ.ring(LX, LY, 10 + 30 * k, (10 + 30 * k) * 0.5, MHWP.neeCore, 1.2, fd * 0.6);
+        mhBump('dbolt', 8);
+        continue;
+      }
+      const T = d.T || 0.17, n = d.pts.length;
+      const head = Math.min(1, d.t / T);
+      const fade = Math.max(0, Math.min(1, (d.life - d.t) / 0.26));
+      if (fade <= 0) continue;
+      const hi = Math.min(n - 1, Math.max(0, Math.round(head * (n - 1))));
+      const p1 = d.pts[hi];
+      const HX = sx(p1[0]), HY = sy(p1[1] - 8);
+      if (!isFinite(HX) || !isFinite(HY)) continue;
+      if (HX < -240 || HY < -240 || HX > VW + 240 || HY > VH + 240) continue;
+      const aT = fade * Math.min(1, 0.4 + head * 2.2);
+      // ① 캐릭터 뒤를 잇는 2줄기 심연 흑뢰 전격 궤적
+      const i0 = Math.max(0, hi - 20);
+      if (hi > i0) {
+        const q0 = d.pts[i0];
+        for (let s2 = -1; s2 <= 1; s2 += 2) {
+          const off = s2 * 4.4;
+          mhBolt(sx(q0[0]) - d.dy * off, sy(q0[1] - 8) + d.dx * off, HX - d.dy * off * 0.55, HY + d.dx * off * 0.55, 3.2, aT * 0.92, d.sd + s2 * 13 + ((d.t * 46) | 0), s2 > 0, 1);
+          mhBump('dbolt');
+        }
+      }
+      // ② 칠흑 그림자 잔상 — 지나온 자리에 캐릭터 실루엣이 남아요(#010205 채움 + #244ab6 테두리)
+      const spr = mhGhostSpr(d.face);
+      for (let g = 1; g <= 3; g++) {
+        const idx = hi - g * 2 - 1;
+        if (idx < 0) continue;
+        const q2 = d.pts[idx], ga = fade * (0.66 - g * 0.17) * (0.5 + head * 0.5);
+        if (ga <= 0.02) continue;
+        if (spr) { img(spr, q2[0] - 11, q2[1] - 24, ga); mhBump('ghostSpr'); }
+        else {
+          const gx = sx(q2[0]), gy = sy(q2[1] - 10);
+          ctx.globalAlpha = ga * 0.85; ctx.fillStyle = MHWP.ink;
+          ctx.beginPath(); ctx.ellipse(gx, gy, 4.6, 9.4, 0, 0, TAU); ctx.fill();
+          ctx.globalAlpha = ga; ctx.strokeStyle = MHWP.ghost; ctx.lineWidth = 0.9; ctx.stroke();
+        }
+        mhBump('ghost');
+      }
+      // ③ 먹물·청백 잔티끌
+      for (let i = 0; i < 6; i++) {
+        const idx = hi - 1 - (i % 3) * 2;
+        if (idx < 0) continue;
+        const q2 = d.pts[idx], h1 = hs(i, d.sd + 31), h2 = hs(i, d.sd + 37);
+        const gx = sx(q2[0]), gy = sy(q2[1] - 10 - h1 * 8);
+        if (!isFinite(gx) || !isFinite(gy)) continue;
+        ctx.globalAlpha = fade * (0.45 + h1 * 0.45); ctx.fillStyle = i % 3 === 0 ? MHWP.neeCore : (i % 3 === 1 ? MHWP.nee2 : MHWP.ink);
+        const s3 = 1.4 + h2 * 1.8;
+        ctx.fillRect(Math.round(gx) - s3 / 2, Math.round(gy) - s3 / 2, s3, s3);
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
   // ═══════════════════ 본체 ═══════════════════
   function attach(g) { Gref = g || null; }
   // 🥋 무림인 상태는 GM IIFE 안에 있어요 — 바깥 스크립트에서는 window.__mrm으로 읽어요
@@ -45401,6 +45633,8 @@ const MIFX = (() => {
     for (let i = CUT.length - 1; i >= 0; i--) if (CUT[i].t >= CUT[i].life) CUT.splice(i, 1);
     for (const u of PULSE) u.t += dt;
     for (let i = PULSE.length - 1; i >= 0; i--) if (PULSE[i].t >= PULSE[i].life) PULSE.splice(i, 1);
+    for (const d of DSH) d.t += dt;
+    for (let i = DSH.length - 1; i >= 0; i--) if (DSH[i].t >= DSH[i].life) DSH.splice(i, 1);
   }
 
   // 오라: 바닥(캐릭터 뒤) — 문파 문양 고리 · 호신강기 보호진 · 강의 큰 고리
@@ -45497,6 +45731,7 @@ const MIFX = (() => {
       ctx.globalAlpha = 1;
     }
     ctx.restore(); ctx.globalAlpha = 1;
+    mhDashDraw();   // 🖤 흑뢰보 — 칠흑 잔상·2줄기 전격 궤적·착지 파열
   }
 
   // ═══════ 기(氣) — 공격 자체를 감싸는 문파 색 겹호선·후광·기운 입자(#13972) ═══════
@@ -45998,7 +46233,7 @@ const MIFX = (() => {
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
-  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal, hsPlum, hsSeal, MMP, mhBolt, MHWP };
+  return { attach, cast, cut, pulse, step, drawFront, drawBack, overlay, auraFront, sigil2, magiEye, bloodSpikes, snowflake, sixOrbit, list: L, cuts: CUT, pulses: PULSE, palOf, MABPAL, pal, hsPlum, hsSeal, MMP, mhBolt, mhNeedleSlash, MHWP, mhDashStart, mhDashLand, dashList: DSH };
 })();
 window.__mifx = MIFX;
 const MU_MODS = [MFX, PFX, PCT, OST, JSK, OCM, USP, YSB, UDM, SYK, MIFX];
