@@ -70920,17 +70920,17 @@ window.__capM2 = (function () {
     G.p.hp = G.p.mp = 999999;
     return s;
   }
-  // 던전 동굴(어두운 바닥 — 흑뢰 명암이 가장 잘 읽히는 배경)
+  // 던전 동굴 — 사물(포탈·계단·상자)을 피한 빈 바닥, 안개 걷기
   function arena(dx, where) {
     var A = api(), GM = A.GM, G = A.G, M = A.M;
     fresh(4);
     if (where === 'village') {
       GM.toVillage('start'); G.paused = false;
-      var p0 = G.p; p0.x = 20 * 16; p0.y = 23 * 16; p0.face = -1; p0.aimX = -1; p0.aimY = 0;
+      var p0 = G.p; p0.x = 20 * 16; p0.y = 23 * 16; p0.face = 1; p0.aimX = 0.93; p0.aimY = -0.37;
+      try { for (var q0 = 0; q0 < G.map.explored.length; q0++) G.map.explored[q0] = 1; } catch (e0) {}
     } else {
       GM.enterFloor(2, 'cave', null); G.paused = false;
       var mp = G.map, tw = mp.w, th = mp.h, sol = mp.solid, best = null;
-      // 포탈·계단·상자 같은 사물을 피해 빈 바닥을 찾아요(캐릭터가 사물에 가려지지 않게)
       var props = [];
       try {
         if (mp.portal) props.push(mp.portal);
@@ -70947,8 +70947,8 @@ window.__capM2 = (function () {
         for (var dy = -rad; dy <= rad && !best; dy++) for (var ddx = -rad; ddx <= rad && !best; ddx++) {
           if (Math.max(Math.abs(ddx), Math.abs(dy)) !== rad) continue;
           var cx = Math.floor(tw / 2) + ddx, cy = Math.floor(th / 2) + dy, ok = true;
-          if (cx < 10 || cy < 10 || cx >= tw - 12 || cy >= th - 10) continue;
-          for (var oy = -2; oy <= 2 && ok; oy++) for (var ox = -3; ox <= 8 && ok; ox++) {
+          if (cx < 10 || cy < 10 || cx >= tw - 14 || cy >= th - 10) continue;
+          for (var oy = -2; oy <= 2 && ok; oy++) for (var ox = -3; ox <= 9 && ok; ox++) {
             if (sol[(cy + oy) * tw + (cx + ox)]) ok = false;
           }
           var wx = cx * 16 + 8, wy = cy * 16 + 8;
@@ -70958,7 +70958,7 @@ window.__capM2 = (function () {
       }
       if (best) { G.p.x = best.x; G.p.y = best.y; }
       var p2 = G.p; p2.face = 1; p2.aimX = 0.93; p2.aimY = -0.37;
-      try { for (var q = 0; q < G.map.explored.length; q++) G.map.explored[q] = 1; } catch (e) {}   // 안개 걷기 — 촬영 구도가 검게 덮이지 않게
+      try { for (var q = 0; q < G.map.explored.length; q++) G.map.explored[q] = 1; } catch (e) {}
     }
     var p = G.p;
     p.hp = p.mp = 999999; p.inv = 9999; p.mrRelease = 0; p.mrCombo = null;
@@ -70974,10 +70974,10 @@ window.__capM2 = (function () {
     G.cam.x = p.x; G.cam.y = p.y - 10; G.fadeIn = 0;
     return p;
   }
-  // 1초식 — 지정한 단계(0시전 1전개 2절정 3여파)에서 멈춰 그려요
-  function s1At(phase, dx, where) {
+  // 1초식 — 지정한 단계(0시전 1전개 2절정 3여파)
+  function s1At(phase) {
     var A = api(), GM = A.GM, G = A.G, RD = A.RD;
-    arena(dx || 76, where || 'cave');
+    arena(74);
     G.cds = {}; G.p.mp = 999999; G.p.dead = 0; G.p.inv = 9999; G.hitStop = 0;
     G.p.aimX = 0.93; G.p.aimY = -0.37; G.p.face = 1; G.p.mrRelease = 0;
     window.__mifx.list.length = 0;
@@ -70985,14 +70985,13 @@ window.__capM2 = (function () {
     var L = window.__mifx.list, e = L[L.length - 1];
     if (e) e.t = e.life * PH[phase == null ? 2 : phase];
     G.texts.length = 0; G.words.length = 0;
-    RD.draw(G, 0);
-    RD.draw(G, 0);
-    window.__dbg = { px: G.p.x, py: G.p.y, camx: G.cam.x, camy: G.cam.y, mw: G.map.w * 16, mh: G.map.h * 16, list: (window.__mifx.dashList || []).map(function (d) { return d.kind; }) };
+    RD.draw(G, 0); RD.draw(G, 0);
+    return window.__dbg = { px: G.p.x, py: G.p.y, camx: G.cam.x, camy: G.cam.y, mw: G.map.w * 16, mh: G.map.h * 16 };
   }
-  // 흑뢰보 — 대쉬를 실제로 굴리며 도약/질주/착지 순간을 잡아요
-  function dashAt(stage, dx, where) {
+  // 흑뢰보 — 대쉬를 실제로 굴리며 도약/질주/착지
+  function dashAt(stage) {
     var A = api(), GM = A.GM, G = A.G, RD = A.RD;
-    arena(dx || 76, where || 'cave');
+    arena(96);
     G.cds = {}; G.p.mp = 999999; G.p.dead = 0; G.p.inv = 9999; G.hitStop = 0;
     G.p.aimX = 1; G.p.aimY = 0; G.p.face = 1; G.p.mrRelease = 0;
     G.input.mx = 1; G.input.my = 0;
@@ -71001,52 +71000,55 @@ window.__capM2 = (function () {
     var n = stage === 'boot' ? 1 : (stage === 'run' ? 5 : 14);
     for (var i = 0; i < n; i++) { RD.draw(G, 1 / 60); GM.update(1 / 60); }
     G.texts.length = 0; G.words.length = 0;
-    G.cam.x = G.p.x; G.cam.y = G.p.y - 10;   // 카메라를 캐릭터에 고정(구도 흔들림 방지)
-    if (stage === 'land') { RD.draw(G, 1 / 60); RD.draw(G, 0); }
-    else RD.draw(G, 0);
+    G.cam.x = G.p.x; G.cam.y = G.p.y - 10;
+    if (stage === 'land') { RD.draw(G, 1 / 60); RD.draw(G, 0); } else RD.draw(G, 0);
     G.input.mx = 0;
-    window.__dbg = { px: G.p.x, py: G.p.y, camx: G.cam.x, camy: G.cam.y, mw: G.map.w * 16, mh: G.map.h * 16, list: (window.__mifx.dashList || []).map(function (d) { return d.kind; }) };
+    return window.__dbg = { px: G.p.x, py: G.p.y, camx: G.cam.x, camy: G.cam.y, mw: G.map.w * 16, mh: G.map.h * 16, list: (window.__mifx.dashList || []).map(function (d) { return d.kind; }) };
   }
-  function crop(tcv, bw, bh, dy, dx) {
+  // 월드 크롭(bw×bh) → 1:1 픽셀 복사(캔버스 2배 해상도)
+  function crop(tcv, bw, bh, dx, dy) {
     var A = api(), v = A.RD.view(), cv = document.getElementById('cv');
     var cw = cv.width / v.VW, tctx = tcv.getContext('2d');
     tctx.imageSmoothingEnabled = false;
-    var sx2 = cv.width / 2 - bw * cw / 2 + (dx || 0) * cw, sy2 = cv.height / 2 - bh * cw / 2 + (dy || 0) * cw;
+    var cx = cv.width / 2 + (dx || 0) * cw, cy = cv.height / 2 + (dy || 0) * cw;
+    var sx2 = cx - bw * cw / 2, sy2 = cy - bh * cw / 2;
     tctx.clearRect(0, 0, tcv.width, tcv.height);
     tctx.drawImage(cv, sx2, sy2, bw * cw, bh * cw, 0, 0, tcv.width, tcv.height);
   }
   function overlay(cols, titleTxt, subTxt) {
     var old = document.getElementById('capWrap'); if (old) old.remove();
     var wrap = document.createElement('div'); wrap.id = 'capWrap';
-    wrap.style.cssText = 'position:absolute;top:0;left:0;width:100%;min-height:100%;z-index:99999;background:#070a14;padding:12px 12px 20px;box-sizing:border-box;';
+    wrap.style.cssText = 'position:absolute;top:0;left:0;width:100%;min-height:100%;z-index:99999;background:#070a14;padding:10px 10px 18px;box-sizing:border-box;';
     document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'auto'; document.body.style.height = 'auto';
     var t = document.createElement('div'); t.textContent = titleTxt;
-    t.style.cssText = 'color:#dbe7ff;font:700 16px Galmuri11,sans-serif;margin:0 0 4px;';
+    t.style.cssText = 'color:#dbe7ff;font:700 15px Galmuri11,sans-serif;margin:0 0 3px;';
     wrap.appendChild(t);
     if (subTxt) {
       var sb = document.createElement('div'); sb.textContent = subTxt;
-      sb.style.cssText = 'color:#7f93b8;font:11px Galmuri11,sans-serif;margin:0 0 10px;';
+      sb.style.cssText = 'color:#7f93b8;font:10px Galmuri11,sans-serif;margin:0 0 8px;';
       wrap.appendChild(sb);
     }
     var grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:7px;';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',440px);gap:6px;';
     wrap.appendChild(grid); document.body.appendChild(wrap);
     return { wrap: wrap, grid: grid };
   }
   function label(txt, sub, col) {
     var d = document.createElement('div');
-    d.style.cssText = 'display:flex;flex-direction:column;gap:2px;';
+    d.style.cssText = 'display:flex;flex-direction:column;gap:1px;';
     var b = document.createElement('div'); b.textContent = txt;
     b.style.cssText = 'color:' + (col || '#dbe7ff') + ';font:700 11px Galmuri11,sans-serif;';
     var s2 = document.createElement('div'); s2.textContent = sub || '';
     s2.style.cssText = 'color:#7f93b8;font:9px Galmuri11,sans-serif;';
     d.appendChild(b); if (sub) d.appendChild(s2); return d;
   }
-  function cell(grid, txt, sub, col, w, h) {
+  // 셀 캔버스 — 월드 크롭을 1:1 픽셀로 담아요(440×280 = 220×140 월드)
+  function cell(grid, txt, sub, col) {
     var box = document.createElement('div');
-    box.style.cssText = 'display:flex;flex-direction:column;gap:3px;background:#0d1222;border:1px solid #1e2f5a;border-radius:6px;padding:4px;';
-    var tcv = document.createElement('canvas'); tcv.width = w || 340; tcv.height = h || 225;
-    tcv.style.cssText = 'width:100%;height:auto;image-rendering:pixelated;border-radius:4px;background:#04060c;';
+    box.style.cssText = 'display:flex;flex-direction:column;gap:2px;background:#0d1222;border:1px solid #1e2f5a;border-radius:6px;padding:3px;';
+    var tcv = document.createElement('canvas'); tcv.width = 440; tcv.height = 280;
+    tcv.setAttribute('role', 'img'); tcv.setAttribute('aria-label', txt + ' — ' + (sub || ''));
+    tcv.style.cssText = 'width:440px;height:280px;image-rendering:pixelated;border-radius:3px;background:#04060c;display:block;';
     box.appendChild(tcv); box.appendChild(label(txt, sub, col));
     grid.appendChild(box);
     return tcv;
@@ -71056,59 +71058,49 @@ window.__capM2 = (function () {
     c.fillStyle = '#0a1a3a'; c.fillRect(0, 0, tcv.width, tcv.height);
     c.fillStyle = '#a9c4ff'; c.font = '11px sans-serif'; c.fillText('ERR ' + msg, 6, 22);
   }
+  var SLASH = [
+    ['① 시전 — 발도 응축', '발밑 암전 번짐 · 칠흑 구체 응축', 0, 140, 112, 44, 2],
+    ['② 전개 — 사선 일검', '양끝이 바늘처럼 좁아지는 사선 다이아몬드', 1, 200, 127, 46, 2],
+    ['③ 절정 — 주 일검 + 교차 서브 일검', '톱니 흑뢰 균열 · 동심원 파동 · 獄', 2, 200, 127, 46, 2],
+    ['④ 여파 — 공간 실선 잔광', '가느다란 실선 하나만 남아요', 3, 200, 127, 46, 2]
+  ];
+  var DASH = [
+    ['⑤ 도약 — 발밑 흑뢰 파열', '심연 남색 · 칠흑 링이 발밑에서 터짐', 'boot', 180, 115, 10, 4],
+    ['⑥ 질주 — 칠흑 잔상 + 전격 궤적', '2줄기 흑뢰가 캐릭터 뒤를 이음', 'run', 200, 127, -18, 0],
+    ['⑦ 착지 — 전격 충격파 2중 링', '2중 링 해산 · 사방으로 갈라지는 흑뢰', 'land', 200, 127, 26, 2]
+  ];
   return {
     errs: function () { return (window.__errs || []).slice(0, 8); },
-    // ① 지옥검 V2 — 시전 / 전개 / 절정 / 여파
-    slash: function (where) {
-      var o = overlay(4, '🖤 마황보검 1초식 「지옥검(獄)」 V2 — 양끝이 바늘처럼 뾰족한 사선 다이아몬드 일검',
-        '심연 남색 외곽 발광(#1c3ea8) · 칠흑 코어(#010205) · 남색 테두리(#2e5cd0) · 은청백 중심 실선(#cde4ff) — 실제 인게임 화면');
-      var T = ['① 시전(발도 응축)', '② 전개(사선 일검)', '③ 절정(주 일검 + 교차 서브 일검 + 흑뢰 균열)', '④ 여파(공간 실선 잔광)'];
-      var S = ['발밑 암전 번짐 · 칠흑 구체 응축 · 獄', '양끝 바늘 궤적이 사선으로 갈라짐', '동심원 파동 · 獄 · 두 끝의 별빛', '가느다란 실선 하나만 남음'];
-      for (var ph = 0; ph < 4; ph++) {
-        var tcv = cell(o.grid, T[ph], S[ph], ph === 2 ? '#9cc4ff' : '#dbe7ff', 560, 350);
-        try { s1At(ph, 62, where || 'cave'); crop(tcv, 200, 125, 22, 8); }
-        catch (e) { errCell(tcv, e.message); }
+    sheet: function () {
+      var o = overlay(4, '🖤 마황보검 1초식 「지옥검(獄)」 V2 · 전용 대쉬 「흑뢰보(黑雷步)」',
+        '심연 남색 외곽 발광(#1c3ea8) · 칠흑 코어(#010205) · 남색 테두리(#2e5cd0) · 은청백 중심 실선(#cde4ff) · 칠흑 잔상(#010205 + #244ab6) — 실제 인게임 화면');
+      var i, c0 = SLASH[0], tcv;
+      for (i = 0; i < SLASH.length; i++) {
+        c0 = SLASH[i];
+        tcv = cell(o.grid, c0[0], c0[1], i === 2 ? '#9cc4ff' : '#dbe7ff');
+        try { s1At(c0[2]); crop(tcv, c0[3], c0[4], c0[5], c0[6]); } catch (e) { errCell(tcv, e.message); }
       }
-      return 4;
-    },
-    // ② 흑뢰보 — 도약 / 질주 / 착지
-    dash: function (where) {
-      var o = overlay(3, '🖤 마황보검 전용 대쉬 「흑뢰보(黑雷步)」 — 칠흑 그림자 잔상 + 2줄기 심연 흑뢰 전격 궤적',
-        '도약 = 발밑 흑뢰 파열 링 · 질주 = 칠흑 잔상(#010205 + #244ab6 테두리) + 2줄기 전격 · 착지 = 전격 충격파 2중 링 — 실제 인게임 화면');
-      var T = ['① 도약(발밑 흑뢰 파열)', '② 질주(칠흑 잔상 + 전격 궤적)', '③ 착지(전격 충격파 2중 링)'];
-      var S = ['심연 남색·칠흑 링이 발밑에서 터짐', '2줄기 흑뢰가 캐릭터 뒤를 이음 · 먹물/청백 입자', '2중 링 해산 · 사방으로 갈라지는 흑뢰'];
-      var stages = ['boot', 'run', 'land'];
-      for (var i = 0; i < 3; i++) {
-        var tcv = cell(o.grid, T[i], S[i], i === 1 ? '#9cc4ff' : '#dbe7ff', 560, 350);
-        try { dashAt(stages[i], 96, where || 'cave'); crop(tcv, 200, 125, i === 2 ? 28 : 0, i === 2 ? 8 : -10); }
-        catch (e) { errCell(tcv, e.message); }
+      for (i = 0; i < DASH.length; i++) {
+        c0 = DASH[i];
+        tcv = cell(o.grid, c0[0], c0[1], i === 1 ? '#9cc4ff' : '#dbe7ff');
+        try { dashAt(c0[2]); crop(tcv, c0[3], c0[4], c0[5], c0[6]); } catch (e) { errCell(tcv, e.message); }
       }
-      return 3;
+      return 7;
     },
-    // ③ 확대 컷 — 절정과 질주를 크게
-    zoom: function (where) {
-      var o = overlay(2, '🖤 확대 컷 — 지옥검 V2 절정(좌) · 흑뢰보 질주(우)',
-        '칠흑 일검 · 톱니 흑뢰 균열 · 동심원 파동 / 칠흑 그림자 잔상 · 2줄기 전격 궤적');
-      var tcv = cell(o.grid, '지옥검(獄) V2 · 절정', '확대 컷', '#9cc4ff', 900, 562);
-      try { s1At(2, 62, where || 'cave'); crop(tcv, 200, 125, 26, 10); } catch (e) { errCell(tcv, e.message); }
-      var tcv2 = cell(o.grid, '흑뢰보 · 질주', '확대 컷', '#9cc4ff', 900, 562);
-      try { dashAt('run', 96, where || 'cave'); crop(tcv2, 200, 125, 0, -10); } catch (e) { errCell(tcv2, e.message); }
-      return 2;
-    },
-    // ④ 단계별 큰 컷 하나씩 — 시트 없이 한 화면에
-    one: function (kind, stage, where) {
-      var o = overlay(1, (kind === 'dash' ? '🖤 흑뢰보 · ' : '🖤 지옥검 V2 · ') + stage, '확대 컷 ' + (where || 'cave'));
-      var tcv = cell(o.grid, kind + ' / ' + stage, '', '#9cc4ff', 940, 580);
-      try {
-        if (kind === 'dash') { dashAt(stage, 96, where || 'cave'); crop(tcv, 200, 125, stage === 'land' ? 28 : 0, stage === 'land' ? 8 : -10); }
-        else { s1At(stage === 'boot' ? 0 : stage === 'mid' ? 1 : stage === 'peak' ? 2 : 3, 62, where || 'cave'); crop(tcv, 200, 125, 26, 8); }
-      } catch (e) { errCell(tcv, e.message); }
+    one: function (kind, stage) {
+      var spec = null, i;
+      if (kind === 'dash') { for (i = 0; i < DASH.length; i++) if (DASH[i][2] === stage) spec = DASH[i]; }
+      else { for (i = 0; i < SLASH.length; i++) if (SLASH[i][2] === stage) spec = SLASH[i]; }
+      if (!spec) return 0;
+      var o = overlay(1, spec[0], spec[1]);
+      var tcv = cell(o.grid, spec[0], spec[1], '#9cc4ff');
+      try { if (kind === 'dash') dashAt(spec[2]); else s1At(spec[2]); crop(tcv, spec[3], spec[4], spec[5], spec[6]); }
+      catch (e) { errCell(tcv, e.message); }
       return 1;
     },
-    // 상태 계측 — QA 교차 확인용
     probe: function () {
       var A = api(), G = A.G, M = A.M;
-      return { step: M.mrStepDef().n, isMah: M.mrIsMah(), fx: window.__mhFx || null, dashList: (window.__mifx.dashList || []).map(function (d) { return d.kind; }) };
+      return { step: M.mrStepDef().n, isMah: M.mrIsMah(), dbg: window.__dbg || null, fx: window.__mhFx || null };
     }
   };
 })();
