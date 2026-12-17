@@ -22453,16 +22453,9 @@ function murimEntTick(n, dt) {
         G.rings.push({ x: tx, y: ty, t: 0, life: 0.26, rad: 22, col: '#ff376c' });
         G.rings.push({ x: tx, y: ty, t: 0.03, life: 0.2, rad: 12, col: '#fff4fa' });
         if (rnd() < 0.7) burst(tx, ty, 5, '#ff8fb4', 8, 70, 0.34);
-      } else if (n.mh === 1) {   // 🖤 천상천하멸가종무 — 상단 칠흑 뇌운에서 수직으로 떨어지는 거대 흑뢰(꺾인 3층 기둥)
-        const topW = ty - 160;
-        let px0 = tx + (rnd() - 0.5) * 14, py0 = topW;
-        for (let sg = 1; sg <= 7; sg++) {
-          const f2 = sg / 7, px1 = tx + (rnd() - 0.5) * 10 * (1 - f2), py1 = topW + (ty - topW) * f2;
-          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004, life: 0.2, col: '#142a6e', w: 16, tint: 1 });
-          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.004, life: 0.2, col: '#010205', w: 9, tint: 1 });
-          G.beams.push({ x0: px0, y0: py0, x1: px1, y1: py1, t: sg * 0.004 + 0.008, life: 0.18, col: '#b9d7fc', w: 2, tint: 1 });
-          px0 = px1; py0 = py1;
-        }
+      } else if (n.mh === 1) {   // 🖤 천상천하멸가종무 — 상단 칠흑 뇌운에서 수직으로 떨어지는 거대 흑뢰(장판 렌더러가 톱니 흑뢰를 그려요)
+        n.strikes = n.strikes || [];
+        n.strikes.push({ x: tx, y: ty, t0: n.t, sd: 70 + (n.strikes.length * 7) });
         G.rings.push({ x: tx, y: ty, t: 0, life: 0.3, rad: 28, col: '#264cb9' });
         G.rings.push({ x: tx, y: ty, t: 0.04, life: 0.24, rad: 16, col: '#b9d7fc' });
         for (let k2 = 0; k2 < 8; k2++) { const aa = k2 * 0.785 + (n.n % 3); if (G.fx.length < 520) G.fx.push({ x: tx + Math.cos(aa) * 12, y: ty + Math.sin(aa) * 6, z: 6, vx: Math.cos(aa) * 100, vy: Math.sin(aa) * 50, vz: 30 + k2 * 4, col: k2 % 3 ? '#1e40af' : '#b9d7fc', t: 0, life: 0.34, sz: 2.2 }); }
@@ -45344,7 +45337,7 @@ const MIFX = (() => {
       ctx.globalAlpha = a; ctx.strokeStyle = MHWP.core; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(tx, ty, cr * 1.6, cr * 0.72, 0, 0, TAU); ctx.stroke();
       inkBlot(tx, ty, 16 + 60 * f, (1 - f) * 0.42 * a, H.sd + 5);
       mhSparks(tx, ty, 88, R * 1.15, a * (1 - f * 0.3), f, H.sd + 93, 0, TAU);
-      glyph(e.hanja || '滅', tx + R * 0.5, topY + 52, 32 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
+      glyph(e.hanja || '滅', tx + R * 0.4, topY + 54, 32 + 16 * f, MHWP.core, a * (1 - f * 0.4), 0.03);
     }
     ctx.restore(); ctx.globalAlpha = 1;
   }
@@ -51093,6 +51086,17 @@ function mrMhRainDraw(n, X, Y) {
     ctx.beginPath(); ctx.ellipse(px, py, 14 + h1 * 12, 4 + h2 * 4, 0, 0, 6.283); ctx.fill();
   }
   ctx.restore(); ctx.globalAlpha = 1;
+  // ⑦ 수직 낙하 흑뢰 — 뇌운에서 바닥까지 떨어지는 톱니 흑뢰(칠흑 본체 + 남색 테 + 은청백 심선)
+  const stk = n.strikes || [];
+  for (let i = 0; i < stk.length; i++) {
+    const sk = stk[i], age = tt - (sk.t0 || 0);
+    if (age < 0 || age > 0.3) continue;
+    const a = fade * Math.pow(1 - age / 0.3, 0.8);
+    const sxp = q(sk.x - camX), syp = q(sk.y - camY);
+    if (MIFX && MIFX.mhBolt) MIFX.mhBolt(sxp, topY + 16, sxp, syp, 5.4 + (sk.sd % 4 === 0 ? 2.6 : 0), a, sk.sd, true, Math.min(1, 0.35 + age / 0.05));
+    FXQ.ring(sxp, syp, 12 + 26 * age / 0.3, (12 + 26 * age / 0.3) * 0.46, '#264cb9', 1.8, a * 0.9);
+    FXQ.ring(sxp, syp, 6 + 14 * age / 0.3, (6 + 14 * age / 0.3) * 0.46, '#b9d7fc', 1.1, a * 0.85);
+  }
 }
 function mrRainDraw(n, X, Y) {
   if (n.hs === 4) { mrHsRainDraw(n, X, Y); return; }   // 🌸 화산 매화검법 비기 — 전용 방사 만개(#15451)
@@ -70792,7 +70796,7 @@ window.__capM = (function () {
         '군청·심연 남색 아지랑이(#142a6e · #1e40af) · 칠흑 흑뢰(#010205) · 은청백 심선(#b9d7fc) · 천지 암전 비네팅 — 실제 인게임 화면');
       for (var i = 0; i < 4; i++) {
         var tcv = cell(o.grid, NAMES[i], SUBS[i], i === 3 ? '#9cc4ff' : '#dbe7ff', 520, 330);
-        try { arena(i < 3 ? 1 + i : 4, i === 3 ? 92 : 78, where || 'cave', 4); castAt(i < 3 ? 1 + i : 4, 2, i === 3 ? 22 : 0, where || 'cave', 4); crop(tcv, 320, 200, 34); }
+        try { arena(i < 3 ? 1 + i : 4, i === 3 ? 92 : 78, where || 'cave', 4); castAt(i < 3 ? 1 + i : 4, 2, i === 3 ? 22 : 0, where || 'cave', 4); crop(tcv, 320, 200, i === 3 ? -16 : 34); }
         catch (e) { errCell(tcv, e.message); }
       }
       return 4;
@@ -70807,7 +70811,7 @@ window.__capM = (function () {
           try {
             arena(i < 3 ? 1 + i : 4, i === 3 ? 92 : 78, where || 'cave', 4);
             castAt(i < 3 ? 1 + i : 4, ph, (i === 3 && ph >= 2) ? 22 : (i === 3 ? 10 : 0), where || 'cave', 4);
-            crop(tcv, 306, 196, 50);
+            crop(tcv, 306, 196, i === 3 ? 4 : 50);
           } catch (e) { errCell(tcv, e.message); }
         }
       }
