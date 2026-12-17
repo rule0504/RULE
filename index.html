@@ -11706,7 +11706,7 @@ function setCls(cls, job) { const CLS2 = cls === 'war' || cls === 'pri' || cls =
 const slotNameBase = sl => CLS === 'murim' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'mu' ? ({ staff: '신체', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'grav' ? ({ staff: '중력 오브', robe: '은하수 로브' }[sl] || SLOT_N[sl]) : CLS === 'mag' ? ({ staff: '무기', robe: '연미복' }[sl] || SLOT_N[sl]) : CLS === 'gam' ? ({ staff: '무기', robe: '도박사 코트' }[sl] || SLOT_N[sl]) : CLS === 'sha' ? ({ staff: '무기', robe: '무복' }[sl] || SLOT_N[sl]) : CLS === 'sum' ? ({ staff: '무기', robe: '로브' }[sl] || SLOT_N[sl]) : CLS === 'dream' ? ({ staff: '무기', robe: '꿈잠옷' }[sl] || SLOT_N[sl]) : CLS === 'rune' ? ({ staff: '무기', robe: '룬 로브' }[sl] || SLOT_N[sl]) : CLS === 'eng' ? ({ staff: '무기', robe: '정비복' }[sl] || SLOT_N[sl]) : CLS === 'war' ? ({ staff: '무기', robe: '갑옷' }[sl] || SLOT_N[sl]) : CLS === 'pri' ? ({ staff: '성물', robe: '사제복' }[sl] || SLOT_N[sl]) : CLS === 'bow' ? ({ staff: '무기', robe: '망토' }[sl] || SLOT_N[sl]) : CLS === 'rogue' ? ({ staff: '무기', robe: '경갑' }[sl] || SLOT_N[sl]) : SLOT_N[sl]
 const slotName = sl => sl === 'weapon2' ? '왼손 무기' : (sl === 'staff' && dualSlotOnIT() ? '오른손 무기' : slotNameBase(sl));
 const mrmW = () => { try { const g = (typeof GM !== 'undefined' && GM && GM.G) ? GM.G : null; return (g && g.save && g.save.murim && g.save.murim.w) || 'longsword'; } catch (e) { return 'longsword'; } };   // 🥋 무림인 장착 무기(IT 블록에는 G가 없어요)
-function slotsFor(rnd) { rnd = rnd || Math.random; if (CLS === 'murim') return [mrmW(), 'murrobe', 'charm'];   // 🥋 무림인: 지금 쥔 무기·무복·장신구
+function slotsFor(rnd) { rnd = rnd || Math.random; if (CLS === 'murim') { const w0 = mrmW(); return [w0 === 'mahwang' ? 'masword' : w0, 'murrobe', 'charm']; }   // 🥋 무림인: 지금 쥔 무기·무복·장신구 — 🖤 마황보검은 전용 고정이라 드랍·상점에 안 나와요
   if (CLS === 'mu') return ['armor', 'charm', 'charm'];   // 🥊 무투가: 무기(신체)는 절대 나오지 않아요 — 갑옷·장신구만
   if (CLS === 'pri') { const F = ['staff', 'robe', 'sword', 'gsword', 'armor']; return [F[Math.floor(rnd() * 5)], F[Math.floor(rnd() * 5)], 'holy']; }   // 사제: 못 끼는 장비는 제물이 되고, 세 번째는 성유물
   if (CLS === 'bow') { const w = WKIND ? (rnd() < 0.85 ? WKIND : WKIND === 'bow' ? 'xbow' : WKIND === 'xbow' ? 'bow' : WKIND) : (rnd() < 0.5 ? 'bow' : 'xbow'); return [w, 'cloak', 'charm']; }
@@ -11869,6 +11869,7 @@ function make(L, r, slot, rnd, uniq) {
   if (r === 4 && !uniq) { const pool = (CLS === 'war' || CLS === 'mu' ? UNIQ_WAR : CLS === 'bow' ? UNIQ_BOW : CLS === 'rogue' ? UNIQ_ROGUE : CLS === 'sum' ? UNIQ_SUM : CLS === 'eng' ? UNIQ_ENG : CLS === 'sha' ? UNIQ_SHA : UNIQ_MAGE).filter(u => !slot || UNIQ[u].slot === slot); uniq = pool[Math.floor(rnd() * pool.length)] || 'spring'; }
   if (uniq) slot = UNIQ[uniq].slot;
   slot = slot || slotsFor(rnd)[Math.floor(rnd() * 3)];
+  if (slot === 'mahwang') slot = 'masword';   // 🖤 마황보검은 전용 고정 장비 — 일반 드랍·상점·보물상자에서 절대 생성되지 않아요
   // 이 모듈에는 G가 없어요(예전엔 여기서 G.save를 읽다가 사제 상점이 통째로 죽었어요)
   const gsv = (typeof GM !== 'undefined' && GM.G) ? GM.G.save : null;
   if (slot === 'holy') return makeHoly(gsv && gsv.cls === 'pri' && gsv.god && rnd() < 0.55 ? gsv.god : D.GOD_ORDER[Math.floor(rnd() * D.GOD_ORDER.length)], L, r, rnd);
@@ -12690,7 +12691,7 @@ function icon(it) {
   return _keep(p);
 }
 // 빈 칸 그림(흐릿한 실루엣)
-function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; if (slot === 'weapon2' && CLS === 'murim') { let lw = 'mablade'; try { const P2 = window.__mrm && window.__mrm.mrDualPair && window.__mrm.mrDualPair(); if (P2 && P2.left && P2.left.w) lw = P2.left.w; } catch (e) {} return (icCache[k] = murimWeaponIcon(lw, 0)); } const it = { s: slot, b: 0 }; const p = slot === 'staff' && CLS === 'murim' ? murimWeaponIcon(mrmW(), 0) : slot === 'robe' && CLS === 'murim' ? murimRobeIcon(0) : slot === 'staff' && CLS === 'mu' ? fistIcon(0) : slot === 'staff' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravorb' : CLS === 'gam' ? 'deagle' : CLS === 'rune' ? 'runestaff' : CLS === 'dream' ? 'dreampillow' : CLS === 'mag' ? 'magwand' : CLS === 'sum' ? 'wand_r' : CLS === 'sha' ? 'ofudafan' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravrobe' : CLS === 'gam' ? 'gamcoat' : CLS === 'rune' ? 'runerobe' : CLS === 'dream' ? 'dreamrobe' : CLS === 'mag' ? 'magcoat' : CLS === 'sum' ? 'srobe' : CLS === 'sha' ? 'sharobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' || CLS === 'mu' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
+function slotIcon(slot) { const k = 'empty-' + slot; if (icCache[k]) return icCache[k]; if (slot === 'weapon2' && CLS === 'murim') { let lw = 'mablade'; try { const P2 = window.__mrm && window.__mrm.mrDualPair && window.__mrm.mrDualPair(); if (P2 && P2.left && P2.left.w) lw = P2.left.w; } catch (e) {} const p2 = murimWeaponIcon(lw, 0); return (icCache[k] = (p2 && p2.canvas ? p2.canvas() : p2)); } const it = { s: slot, b: 0 }; const p = slot === 'staff' && CLS === 'murim' ? murimWeaponIcon(mrmW(), 0) : slot === 'robe' && CLS === 'murim' ? murimRobeIcon(0) : slot === 'staff' && CLS === 'mu' ? fistIcon(0) : slot === 'staff' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravorb' : CLS === 'gam' ? 'deagle' : CLS === 'rune' ? 'runestaff' : CLS === 'dream' ? 'dreampillow' : CLS === 'mag' ? 'magwand' : CLS === 'sum' ? 'wand_r' : CLS === 'sha' ? 'ofudafan' : 'wrench', 0) : slot === 'robe' && (CLS === 'sum' || CLS === 'eng' || CLS === 'sha' || CLS === 'gam' || CLS === 'rune' || CLS === 'dream' || CLS === 'mag' || CLS === 'grav') ? newKindIcon(CLS === 'grav' ? 'gravrobe' : CLS === 'gam' ? 'gamcoat' : CLS === 'rune' ? 'runerobe' : CLS === 'dream' ? 'dreamrobe' : CLS === 'mag' ? 'magcoat' : CLS === 'sum' ? 'srobe' : CLS === 'sha' ? 'sharobe' : 'ecoat', 0) : slot === 'holy' ? holyIcon({ g: 'aurela', r: 0 }) : slot === 'rune' ? runeIcon('luna', 1) : slot === 'staff' ? (CLS === 'war' ? (WKIND === 'katana' ? katanaIcon(0) : swordIcon(0, WKIND === 'gsword')) : CLS === 'pri' ? relicIcon({}) : CLS === 'bow' ? (WKIND === 'xbow' ? xbowIcon(0) : bowIcon(0)) : CLS === 'rogue' ? (WKIND === 'shuriken' ? shurikenIcon(0) : WKIND === 'rapier' ? rapierIcon(0) : daggerIcon(0)) : staffIcon(0)) : slot === 'robe' ? (CLS === 'war' || CLS === 'mu' ? armorIcon(0) : CLS === 'pri' ? vestIcon(0) : CLS === 'bow' ? cloakIcon(0) : CLS === 'rogue' ? lightIcon(0) : robeIcon(0)) : charmIcon(0); if (p && p.d) for (let i = 0; i < p.d.length; i++) if (p.d[i]) p.d[i] = '#3a3150'; void it; return (icCache[k] = (p && p.canvas ? p.canvas() : p)); }
 function potIcon(k) {
   const key = 'pot-' + k; if (icCache[key]) return icCache[key];
   const P = k === 'hp' ? ['#ff5d6c', '#c8343f', '#ffb3bb'] : k === 'holy' ? ['#ffe08a', '#c8a040', '#fff6d0'] : ['#5aa9ff', '#2f6fc8', '#c8e6ff'];
@@ -14342,6 +14343,16 @@ function fixSave(s) {
     try {
       s.eq = s.eq || {};
       const mm = s.murim || {}, MW = D.MAHWANG, r = Math.max(0, Math.min(5, mm.realm | 0)), T = MW.tiers[r], RI = [0, 2, 3, 4, 4, 4][r];
+      // 🩸 옛 저장 복구 — (a) 혈마당이 세력 키('hyeol')로 저장된 경우 문파 키('hyulma')로, (b) picked 플래그 이전 저장인데
+      //    이미 무공 초식을 익혀 둔 경우 picked=1 로 — 이래야 단전 수련·시련 토벌 카운트가 정상으로 쌓여요.
+      if (mm.sect === 'hyeol') mm.sect = 'hyulma';
+      if (!mm.picked && mm.sect) {
+        const sk = s.skills || {}, sl = s.slots || [];
+        let hasArts = false;
+        for (let i = 0; i < D.MURIM_SK_IDS.length; i++) { const id = D.MURIM_SK_IDS[i]; if (sk[id] > 0) { hasArts = true; break; } }
+        if (!hasArts) for (let i = 0; i < sl.length; i++) { const id = sl[i]; if (id && D.MURIM_SK_IDS.indexOf(id) >= 0) { hasArts = true; break; } }
+        if (hasArts) mm.picked = 1;
+      }
       if (mm.sect === 'cheonma' && mm.w === 'mahwang') {
         let it = s.eq.staff;
         if (!it || it.s !== 'mahwang') {
@@ -14354,6 +14365,7 @@ function fixSave(s) {
         const w0 = (mm.w && mm.w !== 'mahwang' && D.MURIM_WEAPONS[mm.w]) ? mm.w : 'longsword';
         s.eq.staff = { id: s.eq.staff.id || 1, s: w0, b: 0, r: 0, L: 1, m: 5, a: [] };
       }
+      mrMahwangBagClean(s);   // 🖤 드랍·상점에서 새어 들어온 잉여 마왕보검은 가방에서 정리(전용 무기는 eq.staff 한 자루만)
     } catch (e) {}
   }
   return fixItemIds(s);
@@ -20304,6 +20316,7 @@ function mrS() {
   const s = G.save; if (!s.murim) s.murim = {};
   const m = s.murim;
   if (m.sect === undefined) m.sect = null;
+  if (m.sect === 'hyeol') m.sect = 'hyulma';   // 🩸 옛 저장이 세력 키('hyeol')로 남아 있으면 문파 키로 바로잡아요
   if (!m.w || !D.MURIM_WEAPONS[m.w]) m.w = 'longsword';
   if (m.realm == null) m.realm = 0;
   if (m.ng == null) m.ng = 0;
@@ -20583,7 +20596,23 @@ function mrMahwangSync(quiet) {
   if (!isMurim()) return 0;
   const r = mrMahwangFix(G.save);
   if (r) { try { eqVer++; } catch (e) {} }
+  mrMahwangBagClean(G.save);   // 🖤 전용 무기는 1자루 고정 장착 — 가방에 생긴 잉여 마왕보검은 정리
   return r;
+}
+// 🖤 가방에 섞인 마왕보검 청소 — 전용 무기(eq.staff)만 남기고 가방의 잉여품은 통째로 지워요
+function mrMahwangBagClean(sv) {
+  try {
+    if (!sv || !sv.bag || !sv.bag.length) return 0;
+    const keep = sv.eq && sv.eq.staff ? sv.eq.staff.id : null;
+    let n = 0;
+    sv.bag = sv.bag.filter(x => {
+      if (!x || x.s !== 'mahwang') return true;
+      if (keep != null && x.id === keep) return false;   // 장착 중인 것과 같은 id 사본도 가방엔 남기지 않아요
+      n++; return false;
+    });
+    if (n) { try { eqVer++; } catch (e) {} }
+    return n;
+  } catch (e) { return 0; }
 }
 // ⚔️🪷 쌍수 합체 — 지금 문파의 합체 3초식 묶음(없으면 null)
 const mrFusionSet = () => { const k = mrSectK(); return (k && D.MURIM_FUSION) ? (D.MURIM_FUSION[k] || null) : null; };
