@@ -71221,18 +71221,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     R.openShop();
     if (R.renderShop) R.renderShop();
     var lab = document.createElement('div');
-    lab.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:9999;font:13px/1.4 Galmuri11,monospace;color:#ffe9a8;background:#12081c;border:1px solid #4c1a7d;padding:4px 12px;border-radius:6px';
+    lab.style.cssText = 'position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:9999;font:13px/1.4 Galmuri11,monospace;color:#ffe9a8;background:#12081c;border:1px solid #4c1a7d;padding:3px 12px;border-radius:6px;white-space:nowrap';
     lab.textContent = '🧪 ' + F.name + ' 영약 진열 — 무림인 상점';
     document.body.appendChild(lab);
     setTimeout(function () {
       if (window.__errs.length) {
         var e = document.createElement('div');
-        e.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:10000;font:12px/1.4 monospace;color:#ff8a96;background:#2a0a10;border:1px solid #ff4a5a;padding:6px 10px;border-radius:6px;max-width:90%';
+        e.style.cssText = 'position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:10000;font:12px/1.4 monospace;color:#ff8a96;background:#2a0a10;border:1px solid #ff4a5a;padding:3px 10px;border-radius:6px;max-width:90%;white-space:nowrap';
         e.textContent = 'JS 오류 ' + window.__errs.length + '건: ' + window.__errs.slice(0, 3).join(' | ');
         document.body.appendChild(e);
       } else {
         var ok = document.createElement('div');
-        ok.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:10000;font:12px/1.4 monospace;color:#9fe6a0;background:#0a1a10;border:1px solid #3f8a6a;padding:4px 10px;border-radius:6px';
+        ok.style.cssText = 'position:fixed;left:50%;top:26px;transform:translateX(-50%);z-index:10000;font:12px/1.4 monospace;color:#9fe6a0;background:#0a1a10;border:1px solid #3f8a6a;padding:3px 10px;border-radius:6px;white-space:nowrap';
         ok.textContent = 'JS 오류 0건';
         document.body.appendChild(ok);
       }
@@ -71244,6 +71244,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var q = new URLSearchParams(location.search);
       var fac = q.get('fac') || 'hyeol';
       window.__capRun(fac);
+      // ?pill=hyeoljon&panel=murim — 복용 뒤 무림인 창(버프 줄)까지 찍고 싶을 때
+      try {
+        var R = window.__rpg, M = window.__mrm;
+        var pill = q.get('pill');
+        if (pill) M.mrPill(pill);
+        if (q.get('panel') === 'murim') setTimeout(function () { try { R.openMurim(); } catch (e) { window.__errs.push('murim: ' + e.message); } }, 120);
+      } catch (e) { window.__errs.push('pill: ' + e.message); }
     }, 400);
   });
 })();
