@@ -947,6 +947,10 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
   </div>
 </div>
 <script>
+// ── QA 전용: 오류를 화면에 남겨요(어디서 멈췄는지 확인) ──
+window.__qaErr = [];
+window.addEventListener('error', function (e) { try { (window.__qaErr = window.__qaErr || []).push('ERR ' + (e.message || e.error) + ' @' + (e.lineno || '?')); } catch (x) { } });
+window.addEventListener('unhandledrejection', function (e) { try { (window.__qaErr = window.__qaErr || []).push('REJ ' + (e.reason && e.reason.message || e.reason)); } catch (x) { } });
 // ── QA 전용: 바깥 서비스(Supabase·PeerJS·랭킹)를 막아 실제 데이터를 건드리지 않아요 ──
 window.fetch = function () { return Promise.reject(new Error('qa-blocked')); };
 window.WebSocket = function () { this.readyState = 0; this.send = function () { }; this.close = function () { }; };
