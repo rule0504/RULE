@@ -70229,9 +70229,10 @@ function toTitle() {
   if (!A.chars.length) { creating = true; creatingAuto = true; createTouched = false; }
   if (creating) return newCharForm();
   const c0 = A.chars[A.cur] || A.chars[0]; pickSave = c0; pick = c0.char; pickV = c0.color || 0; pickG = c0.gender || CH.genderOf(pick); pickCls = c0.cls || 'mage';
-  // ▶ 바로 시작 — 마지막 캐릭터가 아직 있으면 한 번에 입장(없으면 조용히 사라져요)
-  const lastC = (A.lastId && A.lastId.n) ? A.chars.find(c => c && c.name === A.lastId.n && (c.cls || 'mage') === (A.lastId.cl || 'mage')) : null;
-  if (A.lastId && !lastC) { delete A.lastId; try { store.flush(); } catch (e) {} }
+  // ▶ 바로 시작 — 마지막 캐릭터가 아직 있으면 한 번에 입장. A.lastId가 없는 옛 저장은 지금 고른 캐릭터(c0)로 fallback
+  const _lastC = (A.lastId && A.lastId.n) ? A.chars.find(c => c && c.name === A.lastId.n && (c.cls || 'mage') === (A.lastId.cl || 'mage')) : null;
+  if (A.lastId && !_lastC) { delete A.lastId; try { store.flush(); } catch (e) {} }   // 지운 캐릭터를 가리키던 기록은 정리해요
+  const lastC = _lastC || c0 || null;
   let h = saveBadgeHTML() + `${A.title ? `<div class="acc"><i class="ttl">🎖️ ${D.TITLES[A.title]}</i><span class="muted">🐾 펫 ${Object.keys(A.pets.own).length}종 · 📖 도감 ★${GM.codexStars()}</span></div>` : ''}<div class="acc"><span>내 캐릭터 <b>${A.chars.length}</b>명</span><span class="gch">🪙 <b>${A.gold}</b> <small>함께 써요</small></span></div>`
     + (lastC ? `<button class="btn pri big qstart" id="tQuick">▶ 바로 시작 <b>${esc(lastC.name)}</b><small>${esc((D.CHARS[lastC.char] || D.CHARS.luna).n)} · ${mrRealmNameOf(lastC) ? '경지 ' + mrRealmNameOf(lastC) : 'Lv ' + lastC.lvl}</small></button>` : '')
     + '<div class="clist">';
