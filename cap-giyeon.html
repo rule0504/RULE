@@ -72849,6 +72849,14 @@ window.__capG = (function () {
     tctx.clearRect(0, 0, tcv.width, tcv.height);
     tctx.drawImage(cv, sx, sy, bw * cw, bh * cw, 0, 0, tcv.width, tcv.height);
   }
+  function cropAt(tcv, bw, bh, dx, dy) {
+    var A = api(), v = A.RD.view(), cv = document.getElementById('cv');
+    var cw = cv.width / v.VW, tctx = tcv.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+    var sx = cv.width / 2 + (dx || 0) * cw - bw * cw / 2, sy = cv.height / 2 + (dy || 0) * cw - bh * cw / 2;
+    tctx.clearRect(0, 0, tcv.width, tcv.height);
+    tctx.drawImage(cv, sx, sy, bw * cw, bh * cw, 0, 0, tcv.width, tcv.height);
+  }
   function overlay(cols, titleTxt, subTxt) {
     var old = document.getElementById('capWrap'); if (old) old.remove();
     var wrap = document.createElement('div'); wrap.id = 'capWrap';
@@ -72991,7 +72999,7 @@ window.__capG = (function () {
         arena(pl[0], 0, 'village', 4, pl[0] === 'mahwang');
         if (pl[0] !== 'hwasan') { try { A.M.mrSetOutfit(pl[1]); } catch (e) {} }
         A.GM.update(1 / 60); A.RD.draw(A.G, 0);
-        crop(tcv, 44, 30, -12);
+        cropAt(tcv, 48, 36, 54, 2);
       } catch (e) { errCell(tcv, e.message); }
     }
     return plan.length;
