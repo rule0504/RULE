@@ -70967,6 +70967,7 @@ window.__capM2 = (function () {
     GM.tryCast(1, null);   // 슬롯 1 = 지옥검(獄)
     var L = window.__mifx.list, e = L[L.length - 1];
     if (e) e.t = e.life * PH[phase == null ? 2 : phase];
+    G.texts.length = 0; G.words.length = 0;
     RD.draw(G, 0);
     RD.draw(G, 0);
   }
@@ -70981,6 +70982,7 @@ window.__capM2 = (function () {
     GM.tryCast(5, null);   // 경공(흑뢰보)
     var n = stage === 'boot' ? 1 : (stage === 'run' ? 5 : 14);
     for (var i = 0; i < n; i++) { RD.draw(G, 1 / 60); GM.update(1 / 60); }
+    G.texts.length = 0; G.words.length = 0;
     if (stage === 'land') { RD.draw(G, 1 / 60); RD.draw(G, 0); }
     else RD.draw(G, 0);
     G.input.mx = 0;
@@ -71067,11 +71069,21 @@ window.__capM2 = (function () {
     zoom: function (where) {
       var o = overlay(2, '🖤 확대 컷 — 지옥검 V2 절정(좌) · 흑뢰보 질주(우)',
         '칠흑 일검 · 톱니 흑뢰 균열 · 동심원 파동 / 칠흑 그림자 잔상 · 2줄기 전격 궤적');
-      var tcv = cell(o.grid, '지옥검(獄) V2 · 절정', '확대 컷', '#9cc4ff', 620, 400);
-      try { s1At(2, 76, where || 'cave'); crop(tcv, 190, 122, 26, 10); } catch (e) { errCell(tcv, e.message); }
-      var tcv2 = cell(o.grid, '흑뢰보 · 질주', '확대 컷', '#9cc4ff', 620, 400);
-      try { dashAt('run', 96, where || 'cave'); crop(tcv2, 190, 122, 30, 30); } catch (e) { errCell(tcv2, e.message); }
+      var tcv = cell(o.grid, '지옥검(獄) V2 · 절정', '확대 컷', '#9cc4ff', 940, 580);
+      try { s1At(2, 62, where || 'cave'); crop(tcv, 196, 121, -10, -30); } catch (e) { errCell(tcv, e.message); }
+      var tcv2 = cell(o.grid, '흑뢰보 · 질주', '확대 컷', '#9cc4ff', 940, 580);
+      try { dashAt('run', 96, where || 'cave'); crop(tcv2, 196, 121, 6, 6); } catch (e) { errCell(tcv2, e.message); }
       return 2;
+    },
+    // ④ 단계별 큰 컷 하나씩 — 시트 없이 한 화면에
+    one: function (kind, stage, where) {
+      var o = overlay(1, (kind === 'dash' ? '🖤 흑뢰보 · ' : '🖤 지옥검 V2 · ') + stage, '확대 컷 ' + (where || 'cave'));
+      var tcv = cell(o.grid, kind + ' / ' + stage, '', '#9cc4ff', 940, 580);
+      try {
+        if (kind === 'dash') { dashAt(stage, 96, where || 'cave'); crop(tcv, 196, 121, stage === 'land' ? 4 : 8, stage === 'land' ? 46 : 8); }
+        else { s1At(stage === 'boot' ? 0 : stage === 'mid' ? 1 : stage === 'peak' ? 2 : 3, 62, where || 'cave'); crop(tcv, 196, 121, -8, -26); }
+      } catch (e) { errCell(tcv, e.message); }
+      return 1;
     },
     // 상태 계측 — QA 교차 확인용
     probe: function () {
