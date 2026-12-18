@@ -963,6 +963,42 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
 .fgenh .fgstone b{font-size:12.5px;color:var(--c,#e8e0ff)}
 .fgenh .fgstone small{font-size:10.5px;color:#a89cc8;margin-left:auto}
 .fgenh .fgstone em{font-style:normal;font-size:10px;color:#8fe07a}
+/* ⚙️ 편의성 3종 · 일일 퀘스트 · 평판 상점 · 탑 체크포인트 */
+.autodis{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+.autodis .ad{font-size:11px;padding:6px 4px}
+.autodis .ad.pri{box-shadow:inset 0 0 0 2px #8fe07a}
+.presets{display:grid;grid-template-columns:1fr;gap:5px;margin-bottom:4px}
+.preset{padding:6px 8px;border:2px solid #0d0a14;border-radius:6px;background:#1c1630;box-shadow:inset 0 0 0 1px #3a3150}
+.preset.on{box-shadow:inset 0 0 0 1px #7a66b8}
+.preset .pi{font-size:12px;color:#cfc4f2}
+.preset .pi b{color:#ffd166}
+.preset .ps{font-size:10.5px;color:#a89cc8;margin:2px 0 4px;word-break:keep-all}
+.preset .pb{display:flex;gap:4px}
+.preset .pb .btn{flex:1}
+.enhmulti{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.enhmulti .btn{font-size:11px}
+.enhgoals{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}
+.enhgoals .btn{flex:1 1 auto;padding:5px 4px;font-size:11px}
+.dqshop{display:grid;grid-template-columns:1fr;gap:4px;margin-bottom:6px}
+.dqshop .dqbuy{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px}
+.dqshop .dqbuy b{font-size:12.5px}
+.dqshop .dqbuy small{font-size:10.5px;color:#a89cc8}
+.dqsgs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}
+.dqsgs .mrsg:disabled{opacity:.55}
+.twcps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0}
+.twcps .twcp{padding:6px 2px;font-size:11px;text-align:center}
+.twcps .twcp.lock{opacity:.4}
+.twcps .twcp.pri{box-shadow:inset 0 0 0 2px #ffd166}
+/* 📱 #18310 모바일 세로 화면 — 탑·레이드 HUD가 좌측 상단 프로필(#stat)을 가리지 않게 프로필 아래에 컴팩트하게 */
+@media (max-width: 820px){
+  #twhud,#rdhud{left:calc(8px + env(safe-area-inset-left));right:auto;top:calc(142px + env(safe-area-inset-top));transform:none;width:min(236px,60vw);padding:4px 8px;border-radius:8px;font-size:11px}
+  #twhud b{display:inline;font-size:11px;margin-bottom:0;vertical-align:middle}
+  #rdhud b{font-size:11px;margin-bottom:1px}
+  #twhud .tm{display:inline-block;margin-left:6px;font-size:15px;line-height:1.1;vertical-align:middle}
+  #twhud .st,#rdhud .st{margin-top:1px;font-size:9.5px;line-height:1.35}
+  #twhud .wf{gap:4px;margin-top:1px;font-size:9px;flex-wrap:wrap}
+  #twhud .wf span{padding:0 4px}
+}
 </style>
 </head>
 <body>
@@ -15203,6 +15239,22 @@ function fixSave(s) {
   if (s.cls === 'pri' && s.pots.mp) { s.pots.holy += s.pots.mp; s.pots.mp = 0; }   // 사제: 마나 물약 → 신성력 물약
   if (!s.opt || typeof s.opt !== 'object') s.opt = { sound: 1, music: 1, rng: 1 };
   if (s.opt.rng == null || !(s.opt.rng >= 0.5 && s.opt.rng <= 1)) s.opt.rng = 1;
+  // ⚙️ 편의성 3종·일일 퀘스트 저장 필드 보정 — 등급별 자동 분해 토글 · 전투 세팅 프리셋 3칸 · 평판/일일 진행도
+  { if (!Array.isArray(s.opt.autoDis)) s.opt.autoDis = [0, 0, 0, 0];
+    s.opt.autoDis = [0, 1, 2, 3].map(i => s.opt.autoDis[i] ? 1 : 0);
+    if (!Array.isArray(s.presets)) s.presets = [null, null, null];
+    while (s.presets.length < 3) s.presets.push(null); if (s.presets.length > 3) s.presets.length = 3;
+    for (let i = 0; i < 3; i++) { const p = s.presets[i]; if (!p || typeof p !== 'object' || Array.isArray(p) || !p.eq || typeof p.eq !== 'object') { s.presets[i] = null; continue; }
+      if (p.sg != null && !Array.isArray(p.sg)) p.sg = null;
+      if (Array.isArray(p.sg)) { while (p.sg.length < 3) p.sg.push(null); if (p.sg.length > 3) p.sg.length = 3; for (let j = 0; j < 3; j++) if (p.sg[j] != null && !D.MURIM_SINGONG[p.sg[j]]) p.sg[j] = null; }
+      if (!p.aura || typeof p.aura !== 'object') p.aura = { ki: 0, hos: 0, gang: 0 };
+      if (p.aura.gang) p.aura.ki = 0; }
+    if (typeof s.dqDate !== 'string') s.dqDate = '';
+    if (!s.dqProg || typeof s.dqProg !== 'object' || Array.isArray(s.dqProg)) s.dqProg = {};
+    if (!s.dqClaimed || typeof s.dqClaimed !== 'object' || Array.isArray(s.dqClaimed)) s.dqClaimed = {};
+    s.rep = Math.max(0, Math.min(999999999, Math.floor(Number(s.rep) || 0)));
+    s.sgPiece = Math.max(0, Math.min(9999, Math.floor(Number(s.sgPiece) || 0)));
+  }
   { const TJ = { trick: 1, trickster: 1, phantom: 1 }, isT = s.cls === 'rogue' && (TJ[s.job] || TJ[s.job2] || TJ[s.job3]);
     if (isT) { if (s.wm !== 'rapier' && s.wm !== 'card') s.wm = 'card'; }   // 괴도 계열 무기 모드(카드/레이피어)
     else s.wm = 'blade'; }   // 괴도 계열이 아니면 카드·레이피어 평타가 남지 않도록 기본 모드로
@@ -16261,6 +16313,7 @@ function spawnMon(k, x, y, opt) {
   if (G.save && G.save.secCurse && f <= (G.save.secCurse.f || 0)) { m.hp = m.mhp = Math.round(m.hp * 1.15); m.dmg = Math.round(m.dmg * 1.12); }   // 🔮 제단의 저주: 3층 동안 적이 조금 강해져요
   if (G.curse && !G.arena) { const C = G.curse; if (C.hp) { m.hp = m.mhp = Math.round(m.hp * C.hp); } if (C.spd) m.spd *= C.spd; if (C.mdmg) m.dmg = Math.round(m.dmg * C.mdmg); if (C.exp) m.exp *= C.exp; }
   if (G.spawning) { m.uid = ++G.uidN; G.byUid[m.uid] = m; }
+  if (G.tw) { m.twMon = 1; if (!G.spawning) G.floorTotal = (G.floorTotal || 0) + 1; }   // 🗼 탑에서 소환된 부하(해골·분신 등)도 탑 적으로 집계해 클리어가 막히지 않게
   G.mons.push(m); return m;
 }
 function blocked(x, y, r) {
@@ -28780,6 +28833,7 @@ function kill(m) {
   m.dead = 1;
   if (m.wb) { wbKill(m); return; }
   if (m.rd) { rdKill(m); return; }
+  try { if (!m.pv && !m.trialBoss) { if (m.boss) dqEv('boss', { k: m.k }); else if (G.tw || !m.noCount) dqEv('mob', { k: m.k }); } } catch (e) { }   // 📜 세력·모험가 일일 퀘스트 진행(몹 처치·보스 토벌)
   if (m.secRush && G.br) { brKill(m); }   // ⚔️ 보스 러시: 다음 관문으로
   if (m.k === 'fireelem' && !G.curOw) {   // 화염 정령의 마지막 불꽃
     const f2 = Math.max(1, G.fe || G.floor), bd = Math.round((D.MON.fireelem.blast || 14) * D.dmgMul(f2));
@@ -28791,6 +28845,7 @@ function kill(m) {
     for (const o2 of G.mons) if (!o2.dead && o2 !== m && Math.hypot(o2.x - m.x, o2.y - m.y) < 44 + o2.r) hurt(o2, Math.round(bd * 0.7), { el: 'fire', src: 'fireelemboom', react: 1, col: '#ff8a2a' });
   }
   if (!m.noCount) { fieldKill(m); G.floorKills++; }
+  else if (G.tw && !m.pv && !m.dummy) G.floorKills = Math.min(G.floorTotal || 99999, (G.floorKills || 0) + 1);   // 🗼 #18310 탑 몹은 noCount라도 층 처치 카운터에 반영(층 HUD N/N 동기화)
   if (isMu() && !m.noCount && !G.arena && G.p && !G.p.dead) muFistKill();
   if (isMurim() && !m.noCount && !G.arena && G.p && !G.p.dead) { murimKill(m); try { const _sgk = mrSgFx(); if (_sgk.killMp > 0) G.p.mp = Math.min(maxMP(), G.p.mp + maxMP() * _sgk.killMp); if (_sgk.killHp > 0) G.p.hp = Math.min(maxHP(), G.p.hp + maxHP() * _sgk.killHp); const _pkm = (typeof petFx === 'function' ? (petFx().mrKillMp || 0) : 0); if (_pkm > 0) G.p.mp = Math.min(maxMP(), G.p.mp + maxMP() * _pkm); } catch (e) { } }   // 🌌 흡성대법 · 🐾 #18176 그림자냥 처치 시 최대 내력 +%
   try { if (isMurim() && !G.curOw && !G.arena) mrSgTryDrop(m); } catch (e) { }   // 🌌 신공 비급 드랍   // 🥋 외공·숙련·내공·내단   // 🥊 신체: 99마리마다 강해져요
@@ -28870,12 +28925,13 @@ function kill(m) {
     if (!acc().bossEgg[m.k]) { acc().bossEgg[m.k] = 1; addEgg('boss'); }
     if (G.map.stairs) G.map.stairs.hidden = 0;
     if (G.br) { s.bosses++; stat('bosses'); emit('save'); return; }
-    if (G.tw || G.rd) { emit('save'); return; }
+    if (G.tw || G.rd) { if (G.tw && typeof globalThis.twClearCheck === 'function') { try { globalThis.twClearCheck(); } catch (e) { } } emit('save'); return; }
     addChest(m.x, Math.max(m.y, 6 * T), 'boss');
     secTrySpawn(0);   // 🌀 가끔 계단 옆에 비밀방 포탈이 열려요
     qev('boss'); emit('boss', { k: m.k }); emit('save');
   }
-  if (G.floorKills >= G.floorTotal && G.floorTotal > 0 && !G.mons.some(x => !x.dead && x.noCount)) { emit('clear'); if (!G.sec) secTrySpawn(0); }   // 갈라진 미니까지 정리되면 완료 · 층을 다 깨면 비밀방이 열릴 수 있어요
+  if (!G.tw && G.floorKills >= G.floorTotal && G.floorTotal > 0 && !G.mons.some(x => !x.dead && x.noCount)) { emit('clear'); if (!G.sec) secTrySpawn(0); }   // 갈라진 미니까지 정리되면 완료 · 층을 다 깨면 비밀방이 열릴 수 있어요 (탑은 twClearCheck가 처리)
+  if (G.tw && typeof globalThis.twClearCheck === 'function') { try { globalThis.twClearCheck(); } catch (e) { } }   // 🗼 #18310 탑 — 살아 있는 적이 0이면 즉시 층 클리어·계단 해금
 }
 function hurtPlayer(dmg, from) {
   const p = G.p; if (p.dead || p.inv > 0) return;
@@ -28999,6 +29055,10 @@ function openChest(c) {
 // 주운 장비는 가방으로(가득 차면 골드로 바꿔요)
 function addItem(it) {
   const s = G.save; it.id = s.nid++; it.nw = 1;
+  if (autoDisShould(it)) {   // ♻️ 등급별 자동 분해 — 가방에 넣지 않고 즉시 분해(골드 + 재련석·강화석 조각)
+    const r = dismantleItem(it, 0);
+    if (r.ok) { try { emit('save'); } catch (e) { } return false; }
+  }
   if (s.bag.length >= IT.BAG_MAX) { const g = IT.sellPrice(it); s.gold += g; emit('toast', { msg: `가방이 가득 차서 ${IT.name(it)}을(를) <b class="gold">${g}골드</b>로 바꿨어요` }); return false; }
   s.bag.push(it); if (it.r === 4) stat('legends'); emit('loot', { it }); emit('save'); return true;
 }
@@ -29113,6 +29173,229 @@ function claimDaily() {
   sfx('quest'); emit('save'); return { ok: 1, day: st.day, k: R.k, res, gold: st.gold };
 }
 function rerollQuest(i) { const s = G.save, c = rerollCost(); if (s.gold < c) return { ok: 0, why: `골드가 ${c - s.gold} 모자라요` }; s.gold -= c; s.quests.splice(i, 1, genQuest()); emit('save'); return { ok: 1 }; }
+
+// =================== 📜 세력·모험가 일일 퀘스트 & 평판 상점 (KST 날짜 기준) ===================
+const DQ_SG_NEED = 10;   // 신공 비급 해금 조각 10개 = 미보유 자기 세력·공용 비급 1종
+const DQ_SHOP = [
+  { k: 'nestone',   n: '성운 강화석', ic: '🌠', cost: 60,  mat: 'nestone',   amt: 1, d: '전용무기 강화(+0~+20) 재료' },
+  { k: 'mythstone',  n: '신화 강화석', ic: '💠', cost: 150, mat: 'mythstone', amt: 1, d: '전용무기 강화(+0~+20) 고급 재료' },
+  { k: 'transstone', n: '초월 강화석', ic: '🔱', cost: 300, mat: 'transstone', amt: 1, d: '전용무기 강화(+0~+20) 최고급 재료' },
+  { k: 'reforge',    n: '재련석',      ic: '💎', cost: 40,  mat: 'reforge',   amt: 1, d: '장비 특수 옵션 재련 재료' },
+  { k: 'sgPiece',    n: '신공 비급 해금 조각', ic: '📜', cost: 80, piece: 1, murimOnly: 1, d: '무림인 전용 · 10조각 모으면 미보유 자기 세력·공용 비급 1종 해금' }
+];
+const DQ_QUESTS = [
+  { k: 'mob',   ic: '⚔️', n: '몬스터 처치',   t: '몬스터 50마리 처치', target: 50, rep: 30, mul: 1.0 },
+  { k: 'boss',  ic: '👹', n: '보스 토벌',     t: '보스 3회 토벌',      target: 3,  rep: 40, mul: 1.6 },
+  { k: 'tower', ic: '🗼', n: '무한의 탑 돌파', t: '무한의 탑 5층 돌파', target: 5,  rep: 50, mul: 1.4 }
+];
+const dqToday = () => { const d = new Date(Date.now() + 9 * 3600 * 1000); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); };
+function dqRewardOf(q) {
+  const s = G.save || {}, lvl = Math.max(1, s.lvl || 1), mul = (q && q.mul) || 1;
+  return { rep: q.rep, gold: Math.round((500 + lvl * 30) * mul), exp: Math.round(D.needExp(lvl) * 0.12 * mul) };
+}
+function dqState() {
+  const s = G.save; if (!s) return null;
+  const td = dqToday();
+  if (s.dqDate !== td) { s.dqDate = td; s.dqProg = { mob: 0, boss: 0, tower: 0 }; s.dqClaimed = { mob: 0, boss: 0, tower: 0 }; }
+  if (!s.dqProg || typeof s.dqProg !== 'object' || Array.isArray(s.dqProg)) s.dqProg = {};
+  if (!s.dqClaimed || typeof s.dqClaimed !== 'object' || Array.isArray(s.dqClaimed)) s.dqClaimed = {};
+  for (const q of DQ_QUESTS) {
+    if (!(Number.isFinite(s.dqProg[q.k]) && s.dqProg[q.k] >= 0)) s.dqProg[q.k] = 0;
+    if (s.dqProg[q.k] > q.target) s.dqProg[q.k] = q.target;
+    if (!s.dqClaimed[q.k]) s.dqClaimed[q.k] = 0;
+  }
+  if (!(Number.isFinite(s.rep) && s.rep >= 0)) s.rep = 0;
+  if (!(Number.isFinite(s.sgPiece) && s.sgPiece >= 0)) s.sgPiece = 0;
+  return s;
+}
+function dqEv(k, o) {
+  const s = G.save; if (!s) return null;
+  const q = DQ_QUESTS.find(x => x.k === k); if (!q) return null;
+  const st = dqState(); if (!st || st.dqClaimed[q.k]) return null;
+  if ((st.dqProg[q.k] || 0) >= q.target) return null;
+  st.dqProg[q.k] = Math.min(q.target, (st.dqProg[q.k] || 0) + 1);
+  if (st.dqProg[q.k] < q.target) return { ok: 1, k: k, prog: st.dqProg[q.k], target: q.target, done: 0 };
+  st.dqClaimed[q.k] = 1;
+  const rw = dqRewardOf(q);
+  st.rep = Math.min(999999999, (st.rep || 0) + rw.rep);
+  st.gold = (st.gold || 0) + rw.gold;
+  try { gainExp(rw.exp); } catch (e) { st.exp = (st.exp || 0) + rw.exp; }
+  try { emit('toast', { msg: `📜 일일 퀘스트 완료! <b>${q.t}</b> — ⭐ 평판 +${rw.rep} · 🪙 ${rw.gold.toLocaleString()} · ✨ 경험치 +${rw.exp.toLocaleString()}`, ms: 3200 }); sfx('quest'); } catch (e) { }
+  try { emit('save'); } catch (e) { }
+  return { ok: 1, k: k, prog: q.target, target: q.target, done: 1, rw: rw };
+}
+function dqBuy(key) {
+  const s = dqState(); if (!s) return { ok: 0, why: '캐릭터가 없어요' };
+  const it = DQ_SHOP.find(x => x.k === key); if (!it) return { ok: 0, why: '그런 상품이 없어요' };
+  if (it.murimOnly && !isMurim()) return { ok: 0, why: '신공 비급 해금 조각은 무림인만 교환할 수 있어요' };
+  if ((s.rep || 0) < it.cost) return { ok: 0, why: `⭐ 평판이 ${it.cost - (s.rep || 0)} 모자라요` };
+  s.rep -= it.cost;
+  if (it.mat) { if (!s.mat || typeof s.mat !== 'object') s.mat = {}; s.mat[it.mat] = Math.max(0, Math.min(99999, (s.mat[it.mat] || 0) + (it.amt || 1))); }
+  else if (it.piece) s.sgPiece = Math.min(9999, (s.sgPiece || 0) + (it.amt || 1));
+  try { sfx('coin'); emit('save'); } catch (e) { }
+  return { ok: 1, k: it.k, item: it, rep: s.rep, have: it.piece ? s.sgPiece : ((s.mat && s.mat[it.mat]) || 0) };
+}
+function dqUnlockSg(key) {
+  if (!isMurim()) return { ok: 0, why: '무림인만 신공 비급을 해금할 수 있어요' };
+  const s = dqState(); if (!s) return { ok: 0, why: '캐릭터가 없어요' };
+  const def = mrSgDef(key); if (!def) return { ok: 0, why: '그런 신공 비급은 없어요' };
+  if (mrSgOwned(key)) return { ok: 0, why: '이미 익힌 신공 비급이에요' };
+  if (!mrSgAllowed(key)) return { ok: 0, why: `${def.fac} 전용 신공이에요 — 지금 문파 세력에서는 해금할 수 없어요` };
+  if ((s.sgPiece || 0) < DQ_SG_NEED) return { ok: 0, why: `📜 신공 비급 해금 조각이 ${DQ_SG_NEED - (s.sgPiece || 0)}개 모자라요 (${s.sgPiece || 0}/${DQ_SG_NEED})` };
+  s.sgPiece -= DQ_SG_NEED;
+  const r = mrSgUnlock(key, 0);
+  if (!r || !r.ok) { s.sgPiece += DQ_SG_NEED; return r || { ok: 0, why: '해금 실패' }; }
+  try { emit('save'); } catch (e) { }
+  return { ok: 1, k: key, def: def, sgPiece: s.sgPiece };
+}
+
+// =================== ♻️ 등급별 자동 분해 — 드랍 즉시 골드 + 재련석·강화석 조각 ===================
+const DIS_FRAG_NEED = 10;   // 조각 10개 → 재련석(rfrag)·성운 강화석(hfrag) 1개 자동 합성
+const dMat = () => { const s = G.save; if (!s.mat || typeof s.mat !== 'object') s.mat = {}; return s.mat; };
+function autoDisList() {
+  const s = G.save; if (!s) return [0, 0, 0, 0];
+  if (!s.opt || typeof s.opt !== 'object') s.opt = {};
+  let ad = s.opt.autoDis;
+  if (!Array.isArray(ad) || ad.length < 4) { ad = [0, 0, 0, 0]; s.opt.autoDis = ad; }
+  for (let i = 0; i < 4; i++) ad[i] = ad[i] ? 1 : 0;
+  if (ad.length > 4) ad.length = 4;
+  return ad;
+}
+function disProtected(it) {
+  if (!it || typeof it !== 'object') return 1;
+  if (it.lock || it.u || it.bl) return 1;                                                   // 잠금·유물(특별한 힘)·축복
+  if ((it.r | 0) >= 4) return 1;                                                             // 전설·신화
+  if (RARE_SELL[it.s]) return 1;                                                             // 성유물·룬
+  if (IT.FIXED[it.s] || it.s === 'mahwang' || (IT.isGywS && IT.isGywS(it.s))) return 1;      // 고정·전용 무기
+  return 0;
+}
+function autoDisShould(it) {
+  if (!G.save || !it || typeof it !== 'object') return false;
+  if (disProtected(it)) return false;
+  const r = it.r | 0; if (r < 0 || r > 3) return false;
+  return !!autoDisList()[r];
+}
+function disValue(it) {
+  const r = Math.max(0, Math.min(3, it.r | 0));
+  return { gold: Math.max(1, Math.round(IT.sellPrice(it) * 1.2)), rfrag: [1, 1, 2, 3][r], hfrag: [0, 0, 1, 2][r] };
+}
+function dismantleItem(it, quiet) {
+  const s = G.save; if (!s || !it) return { ok: 0, why: '분해할 장비가 없어요' };
+  if (disProtected(it)) return { ok: 0, why: '전설·신화·유물·잠금·고정 장비는 분해할 수 없어요(항상 보호)', protect: 1 };
+  const v = disValue(it), m = dMat();
+  s.gold = (s.gold || 0) + v.gold;
+  m.rfrag = Math.min(99999, (m.rfrag || 0) + v.rfrag);
+  m.hfrag = Math.min(99999, (m.hfrag || 0) + v.hfrag);
+  let reforge = 0, nestone = 0;
+  while ((m.rfrag || 0) >= DIS_FRAG_NEED) { m.rfrag -= DIS_FRAG_NEED; m.reforge = Math.min(99999, (m.reforge || 0) + 1); reforge++; }
+  while ((m.hfrag || 0) >= DIS_FRAG_NEED) { m.hfrag -= DIS_FRAG_NEED; m.nestone = Math.min(99999, (m.nestone || 0) + 1); nestone++; }
+  const res = { ok: 1, name: IT.name(it), r: it.r | 0, gold: v.gold, rfrag: v.rfrag, hfrag: v.hfrag, reforge: reforge, nestone: nestone };
+  try {
+    if (!quiet) emit('toast', { msg: `♻️ 자동 분해 — <b>${IT.name(it)}</b> → 🪙 ${v.gold} · 🧩 재련석 조각 +${v.rfrag}${v.hfrag ? ` · 🧩 강화석 조각 +${v.hfrag}` : ''}${reforge ? ` · 💎 재련석 +${reforge}` : ''}${nestone ? ` · 🌠 성운 강화석 +${nestone}` : ''}`, ms: 2400 });
+  } catch (e) { }
+  return res;
+}
+
+// =================== ⚔️ 전투 세팅 프리셋 (1/2/3번 원터치 스왑) ===================
+const PRESET_NAMES = ['사냥용', '보스·무한의 탑용', '투기장용'];
+function presetCanSwap() {
+  if (!G.save || !G.p) return { ok: 0, why: '지금은 세팅을 바꿀 수 없어요' };
+  if (G.arena) return { ok: 0, why: '투기장에서는 세팅을 바꿀 수 없어요' };
+  if (G.tw || G.wb || G.rd || G.br) return { ok: 0, why: '전투 중에는 세팅을 바꿀 수 없어요' };
+  if (G.p.dead) return { ok: 0, why: '쓰러진 상태에서는 세팅을 바꿀 수 없어요' };
+  if (G.map && G.map.kind === 'village' && !G.map.trial) return { ok: 1 };
+  if (G.mons && G.mons.some(m => m && !m.dead && !m.pv && m.aggro)) return { ok: 0, why: '전투 중에는 세팅을 바꿀 수 없어요 — 적의 시선이 풀린 뒤에 바꿔요' };
+  return { ok: 1 };
+}
+function presetItemKey(it) { try { const o = Object.assign({}, it); delete o.id; delete o.nw; return JSON.stringify(o); } catch (e) { return ''; } }
+function presetSave(i) {
+  i = i | 0; if (i < 0 || i > 2) return { ok: 0, why: '프리셋 번호는 1~3이에요' };
+  const s = G.save; if (!s) return { ok: 0, why: '캐릭터가 없어요' };
+  if (!Array.isArray(s.presets)) s.presets = [null, null, null];
+  while (s.presets.length < 3) s.presets.push(null);
+  const eq = {};
+  for (const k in (s.eq || {})) { const it = s.eq[k]; if (it && typeof it === 'object') { try { eq[k] = JSON.parse(JSON.stringify(it)); } catch (e) { } } }
+  let sg = null; const m = s.murim || {};
+  if (s.cls === 'murim' && m.singong && Array.isArray(m.singong.slots)) sg = [m.singong.slots[0] || null, m.singong.slots[1] || null, m.singong.slots[2] || null];
+  const aura = { ki: m.ki ? 1 : 0, hos: m.hos ? 1 : 0, gang: m.gang ? 1 : 0 };
+  s.presets[i] = { eq: eq, sg: sg, aura: aura, dual: m.dual ? 1 : 0, at: Date.now() };
+  try { emit('save'); } catch (e) { }
+  return { ok: 1, i: i, name: PRESET_NAMES[i], items: Object.keys(eq).length };
+}
+function presetLoad(i) {
+  i = i | 0; if (i < 0 || i > 2) return { ok: 0, why: '프리셋 번호는 1~3이에요' };
+  const s = G.save; if (!s) return { ok: 0, why: '캐릭터가 없어요' };
+  if (!Array.isArray(s.presets)) s.presets = [null, null, null];
+  const pr = s.presets[i]; if (!pr || !pr.eq) return { ok: 0, why: `프리셋 ${i + 1}이 비어 있어요 — 먼저 현재 세팅을 저장해요` };
+  const safe = presetCanSwap(); if (!safe.ok) return safe;
+  const targetEq = pr.eq || {};
+  const slots = ['staff', 'robe', 'charm', 'holy', 'rune', 'weapon2'];
+  for (const k in (s.eq || {})) if (slots.indexOf(k) < 0) slots.push(k);
+  for (const k in targetEq) if (slots.indexOf(k) < 0) slots.push(k);
+  const isFixed = it => !!(it && (it.s === 'mahwang' || (IT.FIXED && IT.FIXED[it.s]) || (IT.isGywS && IT.isGywS(it.s))));
+  const findItem = (snap, id) => {
+    if (id != null) {
+      for (const k in (s.eq || {})) { const it = s.eq[k]; if (it && it.id === id) return it; }
+      for (const it of s.bag) if (it && it.id === id) return it;
+    }
+    const key = presetItemKey(snap);
+    if (key) {
+      for (const k in (s.eq || {})) { const it = s.eq[k]; if (it && presetItemKey(it) === key) return it; }
+      for (const it of s.bag) if (it && presetItemKey(it) === key) return it;
+    }
+    return null;
+  };
+  const changing = [];
+  for (const sl of slots) {
+    if (sl === 'weapon2' && !(s.cls === 'murim' && s.murim && s.murim.dual)) continue;   // 쌍수 꺼져 있으면 왼손 칸은 건드리지 않아요
+    const cur = (s.eq || {})[sl] || null;
+    const snap = targetEq[sl] || null;
+    if (cur && isFixed(cur)) continue;                       // 고정 장비는 항상 유지
+    if (!snap) { if (cur) changing.push({ slot: sl, cur: cur, tgt: null }); continue; }
+    if (cur && cur.id === snap.id) continue;                 // 이미 같은 장비
+    const tit = findItem(snap, snap.id);
+    if (!tit || isFixed(tit)) continue;                      // 팔렸거나 사라진 장비 → 그 슬롯은 그대로
+    if (cur && cur.id === tit.id) continue;
+    const ce = canEquip(tit);
+    if (!ce || !ce.ok) continue;                             // 지금 직업·문파로 낄 수 없는 장비
+    if (ce.slot !== sl && !(sl === 'weapon2' && ce.slot === 'weapon2')) continue;
+    changing.push({ slot: sl, cur: cur, tgt: tit });
+  }
+  if (changing.length) {   // 장비가 바뀔 때만 스왑 — 신공·오라만 다른 프리셋도 아래에서 그대로 적용해요
+    const tgtSet = new Set(changing.filter(x => x.tgt).map(x => x.tgt));
+    const removedFromBag = changing.filter(x => x.tgt && s.bag.indexOf(x.tgt) >= 0).length;
+    const curToBag = changing.filter(x => x.cur && !tgtSet.has(x.cur)).length;
+    if (s.bag.length - removedFromBag + curToBag > IT.BAG_MAX) return { ok: 0, why: '가방이 가득 차서 세팅을 바꿀 수 없어요' };
+    const newEq = {}; for (const k in (s.eq || {})) newEq[k] = s.eq[k];
+    const newBag = s.bag.slice();
+    for (const ch of changing) if (ch.tgt) { const ix = newBag.indexOf(ch.tgt); if (ix >= 0) newBag.splice(ix, 1); }
+    for (const ch of changing) if (ch.cur && !tgtSet.has(ch.cur)) newBag.push(ch.cur);
+    for (const ch of changing) { if (ch.tgt) newEq[ch.slot] = ch.tgt; else { newEq[ch.slot] = null; if (ch.slot === 'weapon2') delete newEq.weapon2; } }
+    s.eq = newEq; s.bag = newBag;
+    // 무림인 무기 교체 시 equip()과 같은 규칙으로 무공 셋을 맞춰요
+    if (s.cls === 'murim' && s.eq.staff && s.eq.staff.s !== ((s.murim || {}).w)) {
+      try { if (D.MURIM_SECTS[(s.murim || {}).sect]) window.__mrm.mrPickWeapon(s.eq.staff.s); else { s.murim.w = s.eq.staff.s; IT.setCls('murim', s.job); } } catch (e) { }
+    }
+  }
+  let sgChanged = false, auraChanged = false;
+  if (s.cls === 'murim' && s.murim) {
+    if (Array.isArray(pr.sg)) {
+      const S = mrSgS(), maxS = mrSgSlotMax(), ns = [null, null, null];
+      for (let j = 0; j < 3 && j < maxS; j++) { const k = pr.sg[j]; if (k && mrSgOwned(k) && mrSgAllowed(k) && ns.indexOf(k) < 0) ns[j] = k; }
+      if (JSON.stringify(ns) !== JSON.stringify(S.slots)) { S.slots = ns; sgChanged = true; }
+    }
+    if (pr.aura) {
+      const R = mrRealm(); let ki = pr.aura.ki ? 1 : 0, hos = pr.aura.hos ? 1 : 0, gang = pr.aura.gang ? 1 : 0;
+      if (R < 1) ki = 0; if (R < 2) hos = 0; if (R < 3) gang = 0;
+      if (gang) ki = 0;   // 기(氣)·강(罡) 상호 배타
+      if (s.murim.ki !== ki || s.murim.hos !== hos || s.murim.gang !== gang) { s.murim.ki = ki; s.murim.hos = hos; s.murim.gang = gang; auraChanged = true; }
+    }
+  }
+  try { eqVer++; clampHM(); } catch (e) { }
+  try { sfx('equip'); emit('save'); } catch (e) { }
+  const anyCh = changing.length || sgChanged || auraChanged;
+  return { ok: 1, i: i, changed: changing.length, sgChanged: sgChanged, auraChanged: auraChanged, msg: anyCh ? `장비 ${changing.length}칸${sgChanged ? ' · 신공' : ''}${auraChanged ? ' · 오라' : ''} 전환` : '이미 같은 세팅이에요' };
+}
 // ---------- 물약 ----------
 function usePot(k) {
   if (isMurim()) { emit('toast', { msg: '🥋 무림인은 물약을 쓰지 않아요 — 가부좌 <b>운기조식</b>이나 영약·내단으로 회복해요' }); return false; }   // 물약 봉인
@@ -29284,6 +29567,30 @@ function enhance(ref) {
   if (G.map && G.map.smith) { const sm = G.map.smith; burst(sm.ax, sm.ay, 6, win ? '#ffd166' : '#9a95b0', win ? 22 : 8, win ? 90 : 40, 0.5); }
   sfx(win ? 'enhOk' : 'enhFail'); emit('save');
   return { ok: 1, win, e: it.e || 0, it, cost: c, rate };
+}
+// ⚙️ 연속 강화 — 1회 / 5회 연속 / 목표(+N)까지 자동 · 목표 달성·골드/재료 부족 시 즉시 멈춤
+function enhanceRun(ref, mode, target) {
+  const s = G.save, get = () => (ref && ref.slot) ? s.eq[ref.slot] : (ref ? s.bag.find(x => x.id === ref.id) : null);
+  const it0 = get(); if (!it0) return { ok: 0, why: '장비가 없어요' };
+  mode = mode === 'five' ? 'five' : mode === 'target' ? 'target' : 'one';
+  const before = it0.e || 0;
+  const tgtLv = mode === 'target' ? Math.max(before + 1, Math.min(IT.ENH_MAX, Math.floor(Number(target) || 0))) : 0;
+  if (mode === 'target' && before >= IT.ENH_MAX) return { ok: 0, why: '이미 최고 강화예요' };
+  let attempts = 0, wins = 0, fails = 0, spent = 0, stop = '', why = '';
+  const limit = mode === 'one' ? 1 : mode === 'five' ? 5 : 200;
+  for (let i = 0; i < limit; i++) {
+    const it = get(); if (!it) { stop = '장비가 사라졌어요'; break; }
+    if (mode === 'target' && (it.e || 0) >= tgtLv) { stop = `목표 +${tgtLv} 달성!`; break; }
+    if ((it.e || 0) >= IT.ENH_MAX) { stop = `이미 최고 강화(+${IT.ENH_MAX})예요`; break; }
+    const r = enhance(ref);
+    if (!r.ok) { stop = r.why || '강화할 수 없어요'; why = r.why || ''; break; }
+    attempts++; spent += r.cost || 0; if (r.win) wins++; else fails++;
+  }
+  const it1 = get(), after = it1 ? (it1.e || 0) : before;
+  if (!stop) stop = mode === 'target' ? (after >= tgtLv ? `목표 +${tgtLv} 달성!` : '강화를 멈췄어요') : mode === 'five' ? '5회 완료' : '1회 완료';
+  if (!attempts && mode !== 'one' && !why) why = stop;
+  try { emit('save'); } catch (e) { }
+  return { ok: attempts > 0 ? 1 : 0, mode: mode, before: before, after: after, target: tgtLv || null, attempts: attempts, wins: wins, fails: fails, spent: spent, stop: stop, why: why || (attempts ? '' : stop) };
 }
 function shop() {
   const s = G.save, sh = s.shop, L = Math.max(1, s.deepest);
@@ -32767,7 +33074,7 @@ const J5_CAST = {
 };
 Object.assign(CAST, J5_CAST);
 
-  return { job5, j5J, j5Check, setJob5, mrHurt, mrGuard2: mrGuard, mrSgS, mrSgDef, mrSgSlotMax, mrSgAllowed, mrSgOwned, mrSgOn, mrSgList, mrSgFx, mrSgUnlock, mrSgEquip, mrSgBuy, mrSgPool, mrSgTryDrop, mrSgIsOn, WB_LIST, WB_HP_MUL, WB_DMG_MUL, bossAffixTick, bossAffixInit, bossAffixHas, bossAffixList, affixFreezeSlow, isDancer, danceRank, danceTierCol, danceHint, danceBeatPhase, danceHit, danceChorList: D.DANCE_CHOR, danceTapDbg: () => ({ h: (G.p && G.p.danceH) || 0, fever: (G.p && G.p.danceFeverT) || 0, seq: ((G.p && G.p.danceSeq) || []).map(x => x.s + ':' + x.q), q: (G.p && G.p.danceQ) || '', hint: (danceHint() || {}) .step || '' }), danceChorRun: id => { const c = D.DANCE_CHOR.find(x => x.id === id); if (c) danceChor(c); return !!c; }, runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), isDream: () => isDream(), drmHudInfo, drmAddDoze, drmSleepBurst, drmSleepMon, drmLucidOn, DRM_DOZE_MAX: D.DRM_DOZE_MAX, DRMDBG: { pow: drmPow, rad: drmRad, pas: drmPas, asleep: drmAsleep, doze: drmDozeN, wake: drmWake, tick: drmPlayerTick }, eqBump: () => { eqVer++; }, resetLayer, sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), hurtP: (d, from) => hurtPlayer(d, from), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, canEquip, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul, isMag: () => isMag(), magHudInfo, magAddAppl, magApplUp, magFinaleOn, magFinaleRelease, magPas, magRad, magApplMul, magFinHold,
+  return { dqState, dqEv, dqBuy, dqUnlockSg, dqRewardOf, dqToday, DQ_QUESTS, DQ_SHOP, DQ_SG_NEED, PRESET_NAMES, presetCanSwap, presetSave, presetLoad, autoDisList, autoDisShould, disProtected, disValue, dismantleItem, enhanceRun, job5, j5J, j5Check, setJob5, mrHurt, mrGuard2: mrGuard, mrSgS, mrSgDef, mrSgSlotMax, mrSgAllowed, mrSgOwned, mrSgOn, mrSgList, mrSgFx, mrSgUnlock, mrSgEquip, mrSgBuy, mrSgPool, mrSgTryDrop, mrSgIsOn, WB_LIST, WB_HP_MUL, WB_DMG_MUL, bossAffixTick, bossAffixInit, bossAffixHas, bossAffixList, affixFreezeSlow, isDancer, danceRank, danceTierCol, danceHint, danceBeatPhase, danceHit, danceChorList: D.DANCE_CHOR, danceTapDbg: () => ({ h: (G.p && G.p.danceH) || 0, fever: (G.p && G.p.danceFeverT) || 0, seq: ((G.p && G.p.danceSeq) || []).map(x => x.s + ':' + x.q), q: (G.p && G.p.danceQ) || '', hint: (danceHint() || {}) .step || '' }), danceChorRun: id => { const c = D.DANCE_CHOR.find(x => x.id === id); if (c) danceChor(c); return !!c; }, runQ, runResetQ, runB, runPower, runLevel, runUltCast, castOk: id => typeof CAST[id] === 'function', fireCombo: set => { runAimArg = null; return runFireCombo(set); }, runCastCombo, runPress, runMemCast, runBookToast, isRun: () => isRun(), isDream: () => isDream(), drmHudInfo, drmAddDoze, drmSleepBurst, drmSleepMon, drmLucidOn, DRM_DOZE_MAX: D.DRM_DOZE_MAX, DRMDBG: { pow: drmPow, rad: drmRad, pas: drmPas, asleep: drmAsleep, doze: drmDozeN, wake: drmWake, tick: drmPlayerTick }, eqBump: () => { eqVer++; }, resetLayer, sellRare, sellRareList, gamRadShow, slotOfBtn, gamRzAtk, gamRzHold, raiseEnd: gamRaiseEnd, GAMDBG: { b: gamB, conv: gamConv, over: gamOverOf, overMul: gamOverMul, overDmg: GAM_OVER_DMG, allinMax: GAM_ALLIN_MAX, bursts: gamBursts, luk: luckVal, crit: critInfo, reload: gamReloadT, roll: gamRollGrade, hand: gamHandMake, GR: GAM_GRADE, raiseStart: gamRaiseStart, cash: gamRaiseCash, eq: gamEq, tick: gamTick, gc: gamGC, cap: gamChipCap }, raiseStart: gamRaiseStart, raiseCash: gamRaiseCash, critInfo, luckVal, gamConv, gamReloadT, ART_MAP, artSpawn, offerKeep, GOD_FX, godSigil, godCol, setTown, isTrick, wMode, toggleW, rMul, rngName, RNG_OPTS, skillTier, fxTier, enchant, encCost, encOf, ENC_SRC, evilSpread: () => { const g = (typeof godK === 'function' ? godK() : null); return g && EVIL_SPREAD[g] && D.GODS[g] && D.GODS[g].al === 'evil' ? EVIL_SPREAD[g] : null; }, rankCheck, priPromote, setDoct, doctCost, doctE, doctK, dtx, pTitle, pSub, prk, isPri, isBow, arrowMax, reloadTime, bowName, godK, fTier, chooseGod, prayDaily, atone, atoneCost, blessItem, blessCost, offerResolve, offerValue, refreshRelic, addFaith, sinAdd, wMatch, isWar, isRogue, cpAdd, cpTake, cpMax, tierBan, rageMax, rageFx, warRange, FOC_ROUTE, focusRoute, focusFx, focusLabel, focusDesc, bowMods, job3, job4, j4J, j4Next, j4Check, j4From: D.j4From, j4Cls, bow4Next, bow4Check, setJob4, setJob3, talk4Hall: k => (typeof talk4Hall === 'function' ? talk4Hall(k) : (window.__rpg && window.__rpg.talk4Hall ? window.__rpg.talk4Hall(k) : null)), startTrial, trialWin, trialReady, trialBossFor, lookOf, lookWeapon, lookWq, lookForClass, lookCost, setLook, LOOK_PRICE, OUT_LVL, ATK_SPEED_MUL, BASIC_ATK, toHarbor, enterTemple2, toHolyCity, enterShrine, enterHall, toRoyalCapital, enterRoyalShrine, enterField, job2, canUnlock, unlockSkill, unlCost, setJob2, aimInfo, aimLen, blinkEnd, castTime, tradeView, tradeCheck, tradeExec, cleanItem, setParty, partyHit, partyDun, partyEnter, partyFollow, locKey, sellList, sellBulk, wbNow, wbInfo, wbEnter, wbLeave, wbDebug, wbCLK, wbRankList, WB_LIST, raceQ, claimRaceQ, arenaStart, arenaEnd, arenaSync, arenaCast, arenaKo, arenaPres, arenaRoster, arenaTeamOf, arenaAlive, arenaMyTeam, teamName, killMon: m => kill(m), hurt: (m, d, o) => hurt(m, d, o), hurtP: (d, from) => hurtPlayer(d, from), pvpTake: (d, o) => pvpTake(d, o), arenaReflect: (p, d) => arenaReflect(p, d), arenaDieNow: () => arenaDie(G.p), specTarget, specTargets, specStep, brList, brStart, brStage, brLeave, brInfo: () => brInfo(), brMembers, brJobName, secTrySpawn, enterSecret, exitSecret, secAltar, secAltarCost, secGamble, secGambleCost, secGoldStart, secInfo: () => G.sec, zdeep, treatPrice, buyTreat, codexRefresh, addStat: stat, setAcct, acc, statVal, achReached, achReady, claimAch, setTitle, codexStarsOf, codexStars, codexBonus, petOf, activePet, setPet, petPow, petEvolve, petEvo, petFx, petPassive: D.petPassive, petDrop, eggPrice, buyEgg, addEgg, hatch, dailyState, claimDaily, dailyQuest, today, turtleGuard, slimeMag, slimeGold, G, stkMax, stkOf, stkProg, kit, quests, claimQuest, rerollQuest, rerollCost, enhance, job, jobCost, setJob, newSave, fixSave, fixItemIds, teacherOf, TEACHER_J1, start, update, tryCast, learn, canLearn, setSlot, lv, eff, spAvail, maxMP, maxHP, regen, speed, info, profN, profRank, kpv, enterFloor, toVillage, enterTemple, interact, revive, target, setSfx: f => { sfx = f; }, spawnMon, gainExp, addUse, eqs, usePot, canEquip, equip, unequip, sell, shop, buy, buyPot, buyTip, setTip, tipCount, tipK, addItem, openChest, lvl5, healMul, isMag: () => isMag(), magHudInfo, magAddAppl, magApplUp, magFinaleOn, magFinaleRelease, magPas, magRad, magApplMul, magFinHold,
   MAGDBG: { appl: () => (G.p && G.p.appl) || 0, fin: () => (G.p && G.p.fin) || 0, finT: () => (G.p && G.p.finT) || 0, gain: () => (G.p && G.p.magGain) || 0, mul: () => magApplMul(), hold: () => magFinHold(), rad: (id, v) => magRad(id, v), pas: (id, k) => magPas(id, k), cast: id => typeof CAST[id] === 'function' },
   isGrav: () => isGrav(), gravHudInfo, gravGain, gravCollapse, gravPas, gravRad, gravPullTo, gravPolMul, gravBonus, gravCelestial, gravAutoFloat,
   gravFloatState: () => ({ on: !!(G.save && G.save.skills && G.save.skills.gfloat > 0 && (G.save.slots || []).indexOf('gfloat') >= 0), cd: (G.cds && G.cds.gfloat) || 0, t: (G.p && G.p.gfloatT) || 0 }),
@@ -69681,8 +69988,12 @@ function mergeMurim(bm, om) {
 function chKey(c) { return c ? ((c.name || '') + '|' + (c.char || '') + '|' + (c.cls || '')) : ''; }
 function mergeChar(a, b) {
   const base = chScore(b) > chScore(a) ? b : a, other = base === a ? b : a;
+  // 📜 일일 퀘스트는 더 최신 KST 날짜 쪽을 남기고, ⚔️ 프리셋은 빈 칸을 서로 채워요(평판·조각은 아래 숫자 최댓값 규칙)
+  { const bd = String(base.dqDate || ''), od = String(other.dqDate || ''); if (od > bd) { base.dqDate = other.dqDate; base.dqProg = other.dqProg; base.dqClaimed = other.dqClaimed; } }
+  if (Array.isArray(other.presets)) { if (!Array.isArray(base.presets)) base.presets = [null, null, null]; for (let i = 0; i < 3; i++) if (!base.presets[i] && other.presets[i]) base.presets[i] = other.presets[i]; }
   for (const k in other) {
     if (k === 'gold') continue;                     // 골드는 계정 것이에요
+    if (k === 'dqDate' || k === 'dqProg' || k === 'dqClaimed' || k === 'presets') continue;   // 위에서 합쳤어요
     const v = other[k], o = base[k];
     if (o === undefined || o === null) { base[k] = v; continue; }
     if (typeof v === 'number') { if (o < v) base[k] = v; continue; }
@@ -69711,6 +70022,7 @@ function mergeChar(a, b) {
           else if (slot === 'weapon2' && skOf(bit) !== skOf(oit)) keepInBag(oit);   // 왼손 무기만 다르면 가방으로 안전하게
         }
       }
+      if (k === 'opt') { base.opt = Object.assign({}, v, base.opt || {}); if (!Array.isArray(base.opt.autoDis) && Array.isArray(v.autoDis)) base.opt.autoDis = v.autoDis.slice(); continue; }
       // 장비·모습·상점·의뢰처럼 '지금 상태'인 객체는 기준 쪽 것을 그대로 둬요
       continue;
     }
@@ -72396,11 +72708,38 @@ function cmpHTML(it) {
 function findIt(id) { return G.save.bag.find(x => x.id === id); }
 function eqSummary() { const E = GM.eqs(), parts = Object.keys(IT.ST).filter(k => E[k]).map(k => IT.fmt(k, E[k])); { const s = G.save, w = s.eq && s.eq.staff; if (GM.wMatch()) parts.push(`<span class="uq">★ ${s.job === 'sword' ? '검사 + 도검: 공격 속도 +10%' : '대검사 + 대검: 기절 +20%'}</span>`); else if (w && (s.job === 'sword' || s.job === 'gsword') && (w.s === 'sword' || w.s === 'gsword')) parts.push(`<span class="muted">${s.job === 'sword' ? '도검' : '대검'}을 끼면 ${s.job === 'sword' ? '공격 속도 +10%' : '기절 +20%'} 보너스</span>`); } const _w2s = G.save.eq && G.save.eq.weapon2; if (_w2s) parts.push(`<span class="uq">⚔️ 왼손 ${esc(IT.name(_w2s))} · 능력치 60% 반영</span>`); const u = IT.SLOTS.map(sl => G.save.eq[sl]).filter(it => it && it.u).map(it => `<span class="uq">★ ${IT.UNIQ[it.u].d}</span>`); return parts.length || u.length ? parts.join(' · ') + (u.length ? '<br>' + u.join('<br>') : '') : '장비가 없어요. 던전 상자나 상인에게서 구해요.'; }
 function openBag() { panel = 'bag'; pick2 = null; $('#panel').hidden = false; renderBag(); pause(); AU.sfx('ui'); }
+// ⚙️ 편의성 — 등급별 자동 분해 토글 · 전투 세팅 프리셋 3칸
+function autoDisHTML() {
+  const s = G.save, ad = GM.autoDisList();
+  const NM = ['일반', '고급', '희귀', '영웅'];
+  let h = `<div class="lab2">♻️ 등급별 자동 분해 <small>· 드랍 즉시 골드 + 재련석·강화석 조각으로 전환</small></div><div class="autodis">`;
+  for (let i = 0; i < 4; i++) h += `<button class="btn sm ad${ad[i] ? ' pri' : ''}" data-adis="${i}" aria-pressed="${ad[i] ? 'true' : 'false'}">${ad[i] ? '✅' : '⬜'} ${NM[i]} 이하 자동 분해</button>`;
+  h += `</div><div class="muted" style="font-size:10.5px;margin-bottom:8px">전설·신화·유물·잠금·장착 장비는 항상 보호 · 🧩 조각 10개 = 💎 재련석 / 🌠 성운 강화석 1개 자동 합성</div>`;
+  return h;
+}
+function presetHTML() {
+  const s = G.save, P = (Array.isArray(s.presets) ? s.presets : [null, null, null]);
+  let h = `<div class="lab2">⚔️ 전투 세팅 프리셋 <small>· 1/2/3번 원터치 스왑</small></div><div class="presets">`;
+  for (let i = 0; i < 3; i++) {
+    const p = P[i];
+    let sum = '비어 있음 — 현재 세팅을 저장해요';
+    if (p && p.eq) {
+      const names = Object.keys(p.eq).map(k => p.eq[k]).filter(Boolean).map(it => IT.name(it)).slice(0, 3).join(' · ');
+      const sgN = Array.isArray(p.sg) ? p.sg.filter(Boolean).length : 0;
+      const aura = p.aura ? ['ki', 'hos', 'gang'].filter(k => p.aura[k]).map(k => k === 'ki' ? '氣' : k === 'hos' ? '護' : '罡').join(' ') : '';
+      sum = [names, sgN ? `신공 ${sgN}개` : '', aura ? `오라 ${aura}` : ''].filter(Boolean).join(' · ') || '저장됨';
+    }
+    h += `<div class="preset${p ? ' on' : ''}"><div class="pi">프리셋 ${i + 1} <b>${GM.PRESET_NAMES[i]}</b></div><div class="ps">${esc(sum)}</div><div class="pb"><button class="btn sm" data-psave="${i}">현재 세팅 저장</button><button class="btn sm pri" data-pload="${i}"${p ? '' : ' disabled'}>적용</button></div></div>`;
+  }
+  h += `</div><div class="muted" style="font-size:10.5px;margin-bottom:8px">장비·무림인 신공 비급 3슬롯·오라(氣·護·罡)를 저장해요 · 전투 중이 아닐 때(마을·안전 상태) 버튼 한 번에 즉시 전환!</div>`;
+  return h;
+}
 function renderBag() {
   const s = G.save;
   let h = `<div class="ph"><b>🎒 가방</b><span class="gch">🪙 <b>${s.gold}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   { const _sl = IT.eqSlots(); h += `<div class="eqrow${_sl.length > 4 ? ' eq5' : ''}">${_sl.map(sl => { const it = s.eq[sl], on = pick2 && pick2.from === 'eq' && pick2.slot === sl; return `<button class="eqs${on ? ' sel' : ''}${it && it.e >= 10 ? ' max' : ''}" data-eq="${sl}" style="--rc:${it ? IT.color(it) : '#3a3150'}"><img src="${it ? itemIc(it) : slotIc(sl)}" alt="">${it && it.e ? `<span class="en">+${it.e}</span>` : ''}<small>${IT.slotName(sl)}</small><b style="color:${it ? IT.color(it) : '#6d6390'}">${it ? esc(IT.name(it)) : '비어 있음'}</b></button>`; }).join('')}</div>`; }
   h += `<div class="note eqsum">${eqSummary()}</div>`;
+  h += autoDisHTML() + presetHTML();
   h += `<div class="potrow"><span><img src="${potIc('hp')}" alt="">체력 물약 <b>${s.pots.hp}</b>/${IT.POT_MAX}</span><span><img src="${potIc(IT.pot2())}" alt="">${IT.POT[IT.pot2()].n} <b>${s.pots[IT.pot2()] || 0}</b>/${IT.POT_MAX}</span></div>`;
   if (isBow()) { h += `<div class="tiprow"><span>🪶 화살촉</span>${D.TIP_ORDER.map(k => { const T = D.TIPS[k], on = s.tip === k, c = GM.tipCount(k); return `<button class="btn sm${on ? ' pri' : ''}" data-tipsel="${k}"${c || on ? '' : ' disabled'}>${T.ic} ${c}</button>`; }).join('')}<button class="btn sm" data-tipsel=""${s.tip ? '' : ' disabled'}>끄기</button><span class="muted" style="font-size:11px">상점에서 사요</span></div>`; }
   h += `<div class="bagh"><span>가방 <b>${s.bag.length}</b>/${IT.BAG_MAX} · <span class="bt" style="position:static">▲</span> 지금보다 좋은 장비</span><button class="btn sm" data-sort="1">정리</button></div>`;
@@ -72519,6 +72858,9 @@ $('#panel').addEventListener('click', e => {
   if (d.equip) { const ref = panel === 'bag' && pick2 && pick2.from === 'bag' && pick2.ref && pick2.ref.id === +d.equip ? pick2.ref : null; const it = ref || findIt(+d.equip), r = GM.equip(+d.equip, ref); if (r.ok) { toast(`🪄 <b style="color:${IT.color(it)}">${esc(IT.name(it))}</b> ${r.slot === 'weapon2' ? '왼손 ' : ''}장착!`, 1600); pick2 = panel === 'bag' ? { from: 'eq', slot: r.slot || IT.slotOf(it) } : null; } else toast(r.why); store.save(); rer(); return; }
   if (d.uneq) { const r = GM.unequip(d.uneq); if (!r.ok) toast(r.why || '벗을 수 없어요'); store.save(); rer(); return; }
   if (d.sort) { const order = { staff: 0, robe: 1, charm: 2 }; s.bag.sort((a, c) => order[a.s] - order[c.s] || IT.score(c) - IT.score(a)); AU.sfx('ui'); store.save(); rer(); return; }
+  if (d.adis != null) { const ad = GM.autoDisList(); const i = +d.adis; if (i >= 0 && i < 4) { ad[i] = ad[i] ? 0 : 1; AU.sfx('ui'); toast(`♻️ ${['일반', '고급', '희귀', '영웅'][i]} 이하 자동 분해 ${ad[i] ? '켜짐' : '꺼짐'}`, 1500); store.save(); rer(); } return; }
+  if (d.psave != null) { const r = GM.presetSave(+d.psave); if (r.ok) { AU.sfx('equip'); toast(`⚔️ 프리셋 ${r.i + 1} [${esc(r.name)}]에 현재 세팅을 저장했어요`, 1800); } else toast(r.why || '저장할 수 없어요'); store.save(); rer(); return; }
+  if (d.pload != null) { const r = GM.presetLoad(+d.pload); if (r.ok) { AU.sfx('equip'); toast(`⚔️ 프리셋 ${r.i + 1} [${esc(GM.PRESET_NAMES[r.i])}] 적용 — ${esc(r.msg || '')}`, 2000); } else toast(r.why || '적용할 수 없어요', 2400); store.save(); if (panel === 'bag') rer(); return; }
   if (d.treat) { const r = GM.buyTreat(); if (!r.ok) toast(r.why); else { shopLine = ['냠냠! 맛있게 먹네.', '우리 노점 간식은 펫들이 제일 좋아해!', '쑥쑥 크겠는걸?'][Math.floor(Math.random() * 3)]; toast(`🍖 ${D.petName(r.k, GM.petEvo(r.k))} 경험치 +15`, 1200); } store.save(); rer(); return; }
   if (d.eggbuy) { const r = GM.buyEgg(); if (!r.ok) toast(r.why); else shopLine = '어디서 났냐고? 그건 비밀! 잘 품어 줘.'; store.save(); rer(); return; }
   if (d.pot) { const r = GM.buyPot(d.pot); if (!r.ok) toast(r.why); else shopLine = ['고마워! 조심히 다녀와.', '좋은 선택이야!', '한 병 더? 언제든지!'][Math.floor(Math.random() * 3)]; store.save(); rer(); return; }
@@ -72531,6 +72873,64 @@ $('#panel').addEventListener('click', e => {
   if (d.sellrareall) { wbDoSellRare(); return; }
   if (d.sellbulk) { wbDoSell(GM.sellList(Math.max(0, Math.min(4, s.opt.sellRar == null ? 1 : (s.opt.sellRar | 0)))), 'grade'); return; }
   if (d.sellall) { wbDoSell(GM.sellList(null), 'all'); return; }
+});
+
+// ---------- 📜 세력·모험가 일일 퀘스트 & 평판 상점 패널 ----------
+let dqNotice = '';
+function openDq() { panel = 'dq'; dqNotice = ''; $('#panel').hidden = false; renderDq(); pause(); AU.sfx('ui'); }
+function renderDq() {
+  const s = GM.dqState(); if (!s) return;
+  const qs = GM.DQ_QUESTS, rep = s.rep || 0, piece = s.sgPiece || 0, need = GM.DQ_SG_NEED;
+  let title = '모험가 일일 퀘스트';
+  if (isMurimUI()) { let sec = null; try { sec = MRM().mrSect(); } catch (e) { } title = (sec && sec.n ? sec.n + ' · ' : '') + '세력 일일 퀘스트'; }
+  let h = `<div class="ph"><b>📜 ${esc(title)} · 평판 상점</b><span class="gch">⭐ <b>${rep.toLocaleString()}</b></span><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
+  h += `<div class="note">매일 자정(KST)에 새로 열려요 · 오늘 <b>${esc(GM.dqToday())}</b> · 완료하면 평판 포인트와 골드·경험치를 바로 받아요.<br><span class="muted">무림인(정파·사파·마교·혈교·음마)과 일반 직업 모두 참여할 수 있어요.</span></div>`;
+  h += `<div class="lab2">📜 오늘의 일일 퀘스트 <small>· 3종 · 하루 한 번</small></div><div class="qlist">`;
+  for (const q of qs) {
+    const p = Math.min(q.target, (s.dqProg || {})[q.k] || 0), done = !!(s.dqClaimed || {})[q.k], rw = GM.dqRewardOf(q);
+    h += `<div class="qc${done ? ' done' : ''}"><b>${q.ic} ${esc(q.t)}</b><div class="qbar"><i style="width:${Math.round(p / q.target * 100)}%"></i><span>${p} / ${q.target}${done ? ' ✅ 완료' : ''}</span></div><small>보상 ⭐ 평판 ${rw.rep} · 🪙 ${rw.gold.toLocaleString()} · ✨ 경험치 ${rw.exp.toLocaleString()}</small></div>`;
+  }
+  h += `</div>`;
+  if (dqNotice) h += `<div class="enhres ${dqNotice.ok ? 'ok' : 'no'}">${dqNotice.t}</div>`;
+  h += `<div class="lab2">⭐ 평판 상점 <small>· 모은 평판 포인트로 교환</small></div><div class="dqshop">`;
+  for (const it of GM.DQ_SHOP) {
+    const can = rep >= it.cost && (!it.murimOnly || isMurimUI());
+    h += `<button class="btn dqbuy${can ? ' pri' : ''}" data-dqbuy="${it.k}"${can ? '' : ' disabled'}><b>${it.ic} ${esc(it.n)} ×${it.amt || 1}</b><small>⭐ ${it.cost} · ${esc(it.d)}</small></button>`;
+  }
+  h += `</div>`;
+  if (isMurimUI()) {
+    const M = MRM(), owned = (M && M.mrSgS ? M.mrSgS().own : {}) || {};
+    const pool = D.MURIM_SINGONG_ORDER.filter(k => M && M.mrSgAllowed ? M.mrSgAllowed(k) : false);
+    const left = pool.filter(k => !owned[k]);
+    h += `<div class="lab2">📜 신공 비급 해금 <small>· 해금 조각 ${piece}/${need} — ${need}개 모으면 미보유 자기 세력·공용 비급 1종</small></div><div class="dqsgs">`;
+    if (!pool.length) h += `<div class="muted" style="font-size:11px">먼저 문파(내공 심법)를 고르면 세력 전용 신공 비급이 열려요.</div>`;
+    else if (!left.length) h += `<div class="muted" style="font-size:11px">이미 세력·공용 신공 비급을 모두 익혔어요!</div>`;
+    else for (const k of left) {
+      const G3 = D.MURIM_SINGONG[k], can = piece >= need;
+      h += `<button class="mrsg${can ? ' own' : ''}" data-dqsgu="${k}" style="--c:${G3.col}"${can ? '' : ' disabled'} title="${esc(G3.d)}"><span class="ic">${G3.ic}</span><b>${G3.n}<em>${G3.fac}</em></b><small>${esc(G3.fxD)}</small><i>${can ? `📜 조각 ${need}개로 해금` : `조각 ${piece}/${need}`}</i></button>`;
+    }
+    h += `</div>`;
+  } else {
+    h += `<div class="muted" style="font-size:11px;margin-bottom:6px">📜 신공 비급 해금 조각은 무림인 캐릭터만 교환·사용할 수 있어요.</div>`;
+  }
+  $('#panel').innerHTML = `<div class="pn dq">${h}</div>`;
+}
+$('#panel').addEventListener('click', e => {
+  if (panel !== 'dq') return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.x) { AU.sfx('ui'); closePanel(); return; }
+  if (b.dataset.dqbuy) {
+    const r = GM.dqBuy(b.dataset.dqbuy);
+    if (!r.ok) { dqNotice = { ok: 0, t: esc(r.why || '교환할 수 없어요') }; toast(r.why || '교환할 수 없어요', 2000); }
+    else { dqNotice = { ok: 1, t: `⭐ 평판 상점 교환 완료 — ${r.item.ic} <b>${esc(r.item.n)} ×${r.item.amt || 1}</b> · 남은 평판 ⭐ ${r.rep.toLocaleString()}` }; AU.sfx('coin'); toast(`⭐ 평판 상점 — ${r.item.ic} ${esc(r.item.n)} ×${r.item.amt || 1} 교환!`, 2000); }
+    store.save(); renderDq(); return;
+  }
+  if (b.dataset.dqsgu) {
+    const r = GM.dqUnlockSg(b.dataset.dqsgu);
+    if (!r.ok) { dqNotice = { ok: 0, t: esc(r.why || '해금할 수 없어요') }; toast(r.why || '해금할 수 없어요', 2200); }
+    else { dqNotice = { ok: 1, t: `📜 신공 비급 「<b style="color:${r.def.col}">${esc(r.def.n)}</b>」 해금! — ${esc(r.def.fxD)} (남은 조각 ${r.sgPiece}/${GM.DQ_SG_NEED})` }; AU.sfx('level'); toast(`📜 신공 비급 「${esc(r.def.n)}」 해금!`, 2600); }
+    store.save(); renderDq(); return;
+  }
 });
 
 // ---------- 의상실(실비) ----------
@@ -72596,9 +72996,9 @@ $('#panel').addEventListener('click', e => {
 });
 // ---------- 대장간(장비 강화) ----------
 const MUSOE = ['쇠는 뜨거울 때 두드려야지! 무엇을 강화할까?', '실패해도 장비는 안 망가져. 대신 골드는 녹아 버리지, 하하!', '+4부터는 쉽지 않아. 그래도 실패할수록 손에 감이 오지!', '드워프 손맛을 믿어 봐. 망치가 노래를 부르거든.'];
-let smithLine = '', enhRes = null;
+let smithLine = '', enhRes = null, enhSum = null, smEnhGoal = 0;
 function openSmith() {
-  panel = 'smith'; enhRes = null;
+  panel = 'smith'; enhRes = null; enhSum = null;
   const s = G.save; pick2 = s.eq.staff ? { from: 'eq', slot: 'staff' } : null;
   smithLine = s.metMusoe ? MUSOE[Math.floor(Math.random() * MUSOE.length)] : '나는 대장장이 <b>무쇠</b>! 장비를 두드려 더 세게 만들어 주지. <b>실패해도 장비는 멀쩡</b>하니 걱정 마.';
   s.metMusoe = 1; store.save();
@@ -72620,9 +73020,14 @@ function renderSmith() {
     else {
       const c = IT.enhCost(it), r = IT.enhRate(it);
       d += `<div class="enh"><div class="row2"><span>강화</span><b>+${e} → +${e + 1}</b></div><div class="row2"><span>${st.n}</span><b>${IT.mainVal(it)}${u} → ${IT.mainVal(it, e + 1)}${u}</b></div><div class="row2"><span>성공 확률</span><b style="color:${r >= 0.8 ? '#8fe07a' : r >= 0.5 ? '#ffd166' : '#ff8a96'}">${Math.round(r * 100)}%</b></div><div class="bar2"><i style="width:${Math.round(r * 100)}%"></i></div><small>${it.pf ? `실패 보너스 +${it.pf * 5}% 포함 · ` : ''}실패해도 장비는 그대로, 다음 확률 +5%</small></div>`;
-      d += `<div class="dbtns"><button class="btn pri" data-enh="1"${s.gold < c ? ' disabled' : ''}>🔨 강화하기 · 🪙 ${c}</button></div>${s.gold < c ? `<div class="why">골드가 ${c - s.gold} 모자라요</div>` : ''}`;
+      const goal = Math.max(e + 1, Math.min(IT.ENH_MAX, smEnhGoal > e ? smEnhGoal : Math.min(IT.ENH_MAX, Math.ceil((e + 1) / 5) * 5)));
+      d += `<div class="dbtns"><button class="btn pri" data-enh="1"${s.gold < c ? ' disabled' : ''}>🔨 1회 강화 · 🪙 ${c}</button></div>
+        <div class="enhmulti"><button class="btn" data-enh5="1"${s.gold < c ? ' disabled' : ''}>🔁 5회 연속 강화</button><button class="btn" data-enht="1"${s.gold < c ? ' disabled' : ''}>🎯 목표(+${goal})까지 자동 강화</button></div>
+        <div class="enhgoals">${[5, 7, 10].filter(g => g > e).map(g => `<button class="btn sm${goal === g ? ' pri' : ''}" data-enhg="${g}">+${g} 목표</button>`).join('')}</div>
+        <div class="muted" style="font-size:10.5px">연속 강화는 목표 도달·재료/골드 부족 시 즉시 멈추고 성공/실패 횟수를 요약해요</div>${s.gold < c ? `<div class="why">골드가 ${c - s.gold} 모자라요</div>` : ''}`;
     }
     if (enhRes) d += `<div class="enhres ${enhRes.win ? 'ok' : 'no'}">${enhRes.win ? `✨ 성공! +${enhRes.e}` : `💥 실패… 다음엔 +5% 더`}</div>`;
+    if (enhSum) d += `<div class="enhres ${enhSum.ok ? 'ok' : 'no'}">${esc(enhSum.t)}</div>`;
   }
   h += `<div class="detail">${d}</div>`;
   $('#panel').innerHTML = `<div class="pn smith">${h}</div>`;
@@ -72632,14 +73037,29 @@ $('#panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.x) { AU.sfx('ui'); closePanel(); return; }
-  if (d.eq) { pick2 = { from: 'eq', slot: d.eq }; enhRes = null; AU.sfx('ui'); renderSmith(); return; }
-  if (d.it) { const at = d.ix != null ? s.bag[+d.ix] : null; const it = at && at.id === +d.it ? at : findIt(+d.it); if (it) { delete it.nw; pick2 = { from: 'bag', id: it.id, ref: it }; } enhRes = null; AU.sfx('ui'); renderSmith(); return; }
+  if (d.eq) { pick2 = { from: 'eq', slot: d.eq }; enhRes = null; enhSum = null; AU.sfx('ui'); renderSmith(); return; }
+  if (d.it) { const at = d.ix != null ? s.bag[+d.ix] : null; const it = at && at.id === +d.it ? at : findIt(+d.it); if (it) { delete it.nw; pick2 = { from: 'bag', id: it.id, ref: it }; } enhRes = null; enhSum = null; AU.sfx('ui'); renderSmith(); return; }
   if (d.enh) {
     const r = GM.enhance(pick2.from === 'eq' ? { slot: pick2.slot } : { id: pick2.id });
     if (!r.ok) { toast(r.why); return; }
-    enhRes = r; smithLine = r.win ? (r.e >= 7 ? '이야, 이건 내 평생 걸작이야!' : ['좋아, 잘 붙었어!', '쨍! 바로 이 소리지!', '불꽃이 좋았어. 성공이야!'][Math.floor(Math.random() * 3)]) : ['으, 이번엔 쇠가 말을 안 듣네.', '아깝다! 다음엔 더 잘 붙을 거야.', '망치가 미끄러졌어… 한 번 더?'][Math.floor(Math.random() * 3)];
+    enhRes = r; enhSum = null; smithLine = r.win ? (r.e >= 7 ? '이야, 이건 내 평생 걸작이야!' : ['좋아, 잘 붙었어!', '쨍! 바로 이 소리지!', '불꽃이 좋았어. 성공이야!'][Math.floor(Math.random() * 3)]) : ['으, 이번엔 쇠가 말을 안 듣네.', '아깝다! 다음엔 더 잘 붙을 거야.', '망치가 미끄러졌어… 한 번 더?'][Math.floor(Math.random() * 3)];
     store.save(); renderSmith();
     if (r.win && r.e >= 5) banner(`🔨 +${r.e} 강화 성공!`, r.e >= 10 ? '최고 강화! 이제 장비가 빛나요 ✨' : esc(IT.name(r.it)), r.e >= 10 ? 2600 : 1800);
+    return;
+  }
+  if (d.enhg != null) { smEnhGoal = Math.max(1, Math.min(IT.ENH_MAX, +d.enhg | 0)); enhSum = null; AU.sfx('ui'); renderSmith(); return; }
+  if (d.enh5 || d.enht) {
+    const it = smithItem(); if (!it) return;
+    const mode = d.enh5 ? 'five' : 'target', before = it.e || 0;
+    const goal = mode === 'target' ? Math.max(before + 1, Math.min(IT.ENH_MAX, smEnhGoal > before ? smEnhGoal : Math.min(IT.ENH_MAX, Math.ceil((before + 1) / 5) * 5))) : 0;
+    const r = GM.enhanceRun(pick2.from === 'eq' ? { slot: pick2.slot } : { id: pick2.id }, mode, goal);
+    if (!r.ok && !r.attempts) { toast(r.why || r.stop || '강화할 수 없어요'); return; }
+    enhRes = null;
+    const head = mode === 'five' ? '🔁 5회 연속 강화' : `🎯 목표 +${goal} 자동 강화`;
+    enhSum = { ok: r.after > r.before, t: r.attempts ? `${head} — 성공 ${r.wins} · 실패 ${r.fails} · +${r.before} → +${r.after} · 🪙 ${r.spent.toLocaleString()} 소모${r.stop ? ' · ' + r.stop : ''}` : `${head} — ${r.stop || r.why || '강화할 수 없어요'}` };
+    smithLine = r.wins ? '좋아, 잘 붙었어! 연속 강화 결과는 아래에 정리해 뒀다.' : '으, 이번엔 쇠가 말을 안 듣네. 그래도 장비는 멀쩡해.';
+    store.save(); renderSmith();
+    if (r.after > before && r.after >= 5) banner(`🔨 +${r.after} 강화 성공!`, r.after >= IT.ENH_MAX ? '최고 강화! 이제 장비가 빛나요 ✨' : esc(IT.name(it)), r.after >= IT.ENH_MAX ? 2600 : 1800);
   }
 });
 
@@ -73040,6 +73460,7 @@ function openMenu() {
   <button class="btn" data-m="tradehub">🤝 거래소 <small>성도 아스텔리아 실시간 1:1</small></button>
   <button class="btn" data-m="transcend">🌌 초월자의 탑 <small>5차 전직 · 무한의 탑 ${D.JOB5_TOWER}층 · Lv.${D.JOB5_LVL} · 4차 완료</small></button>
   <button class="btn${G.tw ? ' hot' : ''}" data-m="tower">${G.tw ? '🗼 무한의 탑 진행 중' : '🗼 무한의 탑'} <small>1층~ · 최고 ${(G.save.tw && G.save.tw.best) || 0}층</small></button>
+  ${(() => { const d = GM.dqState(); const dn = d ? GM.DQ_QUESTS.filter(q => (d.dqClaimed || {})[q.k]).length : 0; return `<button class="btn" data-m="dq">📜 세력 일일 퀘스트 · 평판 상점 <small>오늘 ${dn}/3 · ⭐ 평판 ${((d && d.rep) || 0).toLocaleString()}</small></button>`; })()}
   <button class="btn${G.rd ? ' hot' : ''}" data-m="raid">${G.rd ? '🐉 협동 레이드 진행 중' : '🐉 협동 보스 레이드'} <small>바하무트 · 2~4인</small></button>
   <button class="btn" data-m="forge">⚒️ 전설 대장간 <small>${G.map && G.map.town4 ? '왕도' : '왕도에서만'}</small></button>
   <button class="btn${GM.wbInfo().open ? ' hot' : ''}" data-m="wb">${G.wb ? '🌌 월드보스 진행 중' : `🌌 월드보스${GM.wbInfo().open ? ' · 열림' : ' · ' + GM.wbCLK(GM.wbInfo().nextIn)}`}</button>
@@ -73068,6 +73489,7 @@ function openMenu() {
     if (m === 'gift') { closePanel(); openGift(); return; }
     if (m === 'tradehub') { closePanel(); openTradeHub(); return; }
     if (m === 'tower') { closePanel(); if (G.tw) openTower(); else openTower(); return; }
+    if (m === 'dq') { closePanel(); openDq(); return; }
     if (m === 'transcend') { closePanel(); openTranscend(); return; }
     if (m === 'raid') { closePanel(); if (G.rd) rdLeaveConfirm(); else openRaid(); return; }
     if (m === 'forge') { closePanel(); openForge(); return; }
@@ -74916,6 +75338,8 @@ const MATS = {
   cheonma: { n: '천마석', ic: '🔮', c: '#c58aff' },
   core: { n: '마핵', ic: '💠', c: '#ff8a5a' },
   reforge: { n: '재련석', ic: '💎', c: '#ffd166' },
+  rfrag: { n: '재련석 조각', ic: '🧩', c: '#ffd166' },
+  hfrag: { n: '강화석 조각', ic: '🧩', c: '#7fd0ff' },
   mythStone: { n: '신화 제작석', ic: '🌟', c: '#ff6a4a' },
   relic: { n: '유물 조각', ic: '🏺', c: '#ffe9a8' },
   // 🌌 #17873 고등급 강화석 3종 — 전용무기 강화(+0~+20)용
@@ -74923,7 +75347,7 @@ const MATS = {
   mythstone: { n: '신화 강화석', ic: '💠', c: '#c58aff' },
   transstone: { n: '초월 강화석', ic: '🔱', c: '#ffd166' }
 };
-const MAT_ORDER = ['heart', 'nebula', 'scale', 'cheonma', 'core', 'reforge', 'mythStone', 'relic', 'nestone', 'mythstone', 'transstone'];
+const MAT_ORDER = ['heart', 'nebula', 'scale', 'cheonma', 'core', 'reforge', 'rfrag', 'hfrag', 'mythStone', 'relic', 'nestone', 'mythstone', 'transstone'];
 const matOf = s => { s = s || G.save; if (!s.mat || typeof s.mat !== 'object') s.mat = {}; return s.mat; };
 function matAdd(k, n) { if (!MATS[k]) return 0; const m = matOf(); m[k] = Math.max(0, Math.min(99999, (m[k] || 0) + (n | 0))); return m[k]; }
 function matHave(cost) { const m = matOf(); for (const k in cost) if ((m[k] || 0) < cost[k]) return false; return true; }
@@ -74954,12 +75378,24 @@ function twMutOf(f, seed) {
 }
 function twUnlocked() { return true; }   // 🗼 #17827 진짜 무한의 탑 — 1층부터 누구나 도전(기존 50층 클리어 제한 제거)
 G.tw = null;
+// 🗼 #18310 탑 층 클리어 판정 — 살아 있는 적(소환된 부하 포함)이 0이면 즉시 클리어·북쪽 계단 해금
+function twAliveMons() { return (G.mons || []).filter(m => m && !m.dead && !m.pv && !m.ally && !m.dummy); }
+function twClearCheck() {
+  const T2 = G.tw; if (!T2 || T2.cleared || T2.fail || T2.done) return false;
+  if (twAliveMons().length) return false;
+  T2.cleared = 1; T2.wait = 6.0; T2.clearT = Math.round(T2.ft * 10) / 10;
+  if (G.map && G.map.stairs) G.map.stairs.hidden = 0;   // ⬆ #18056 북쪽 계단이 열려요 — 밟거나 상호작용으로 다음 층!
+  try { toast(`⬆ ${T2.f}층 클리어! 북쪽 계단으로 다음 층(${T2.f + 1}층)에 올라요`, 3000); } catch (e) { }
+  try { if (G.map && G.map.stairs) word(G.map.stairs.x, G.map.stairs.y - 18, '⬆ 다음 층', '#ffd166'); } catch (e) { }
+  try { twFloorReward(T2.f, T2.clearT); } catch (e) { }
+  return true;
+}
 function twInfo() {
   const T2 = G.tw; if (!T2) return null;
   const m = G.bossM || G.mons.find(x => !x.dead && x.twMon);
   return {
     on: 1, f: T2.f, t: T2.t, ft: T2.ft, mut: (T2.mut || []).slice(), maxF: T2.maxF, solo: !!T2.solo, size: T2.size || 1,
-    left: G.mons.filter(x => !x.dead && x.twMon && !x.pv).length, boss: !!(m && m.twBoss), wait: T2.wait > 0,
+    left: twAliveMons().length, boss: !!(m && m.twBoss), wait: T2.wait > 0,
     cleared: !!T2.cleared, stairs: !!(G.map && G.map.stairs && !G.map.stairs.hidden), effFloor: TW_EFF_FLOOR(T2.f),
     hp: m && !m.dead ? Math.max(0, m.hp / Math.max(1, m.mhp)) : 0, name: m ? D.MON[m.k].n : '',
     best: (G.save.tw && G.save.tw.best) || 0
@@ -75048,6 +75484,7 @@ function twRecordBest(f, secs) {
 }
 function twFloorReward(f, secs) {
   const s = G.save, lvl = Math.max(1, s.lvl || 1);
+  try { GM.dqEv('tower', { f: f }); } catch (e) { }   // 📜 일일 퀘스트 — 무한의 탑 층 돌파
   const gold = Math.round(600 + f * 45), exp = Math.round(D.needExp(lvl) * 0.16);
   s.gold += gold; gainExp(exp);
   const got = {};
@@ -75069,13 +75506,7 @@ function twTick(dt) {
   if (!G.p.dead) { T2.t += dt; T2.ft += dt; }
   for (const m of G.mons) { if (m.dead || m.pv) continue; if (m.twRegen && m.hp < m.mhp) m.hp = Math.min(m.mhp, m.hp + m.mhp * 0.015 * dt); }
   if (G.p && G.p.dead && !T2.fail) { T2.fail = 1; T2.done = 1; T2.wait = 1.1; return; }
-  if (!T2.cleared && G.mons.length && !G.mons.some(m => !m.dead && !m.pv)) {
-    T2.cleared = 1; T2.wait = 6.0; T2.clearT = Math.round(T2.ft * 10) / 10;
-    if (G.map && G.map.stairs) G.map.stairs.hidden = 0;   // ⬆ #18056 북쪽 계단이 열려요 — 밟거나 상호작용으로 다음 층!
-    try { toast(`⬆ ${T2.f}층 클리어! 북쪽 계단으로 다음 층(${T2.f + 1}층)에 올라요`, 3000); } catch (e) {}
-    try { if (G.map && G.map.stairs) word(G.map.stairs.x, G.map.stairs.y - 18, '⬆ 다음 층', '#ffd166'); } catch (e) {}
-    twFloorReward(T2.f, T2.clearT);
-  }
+  if (!T2.cleared) twClearCheck();   // 🗼 #18310 살아 있는 적이 0이면 즉시 클리어(소환 부하 포함 · 빈 배열 포함)
   if (T2.cleared && !T2.fail) { T2.wait -= dt; if (T2.wait <= 0) twNextFloor(); }   // 계단을 안 밟아도 잠시 뒤 자동으로 다음 층
 }
 function twEnd() {
@@ -75157,6 +75588,22 @@ function openTranscend() {
   btns.push({ t: '닫기' });
   dlg({ who: '🌌 차원의 경계 · 초월자의 탑', text: text, btns: btns });
 }
+// 🗼 무한의 탑 10층 단위 체크포인트 — 1층은 누구나 · 10·20·30…층을 클리어하면 11·21·31…층 해금
+const TW_CP_STEP = 10;
+function twCheckpointOn(f, best) {
+  f = f | 0; if (f === 1) return true;
+  if (f < 11 || (f - 1) % TW_CP_STEP !== 0) return false;
+  return Math.max(0, best | 0) >= f - 1;
+}
+function twCheckpoints(best) {
+  if (best == null) best = (G.save && G.save.tw && G.save.tw.best) || 0;
+  best = Math.max(0, best | 0);
+  const top = Math.max(101, Math.floor(best / TW_CP_STEP) * TW_CP_STEP + 21);
+  const out = [];
+  for (let f = 1; f <= top; f += TW_CP_STEP) out.push({ f: f, on: twCheckpointOn(f, best) });
+  return out;
+}
+let twPickF = 0;
 function openTower() {
   if (G.tw) {
     const I = twInfo();
@@ -75166,19 +75613,33 @@ function openTower() {
   const s = G.save, best = (s.tw && s.tw.best) || 0;
   twRankFetch(false).then(() => { const el = $('#twRkList'); if (el) el.innerHTML = twRankHTML(); });
   const P = NET.party();
+  const cps = twCheckpoints(best), onList = cps.filter(c => c.on);
+  if (!cps.some(c => c.f === twPickF && c.on)) twPickF = onList.length ? onList[onList.length - 1].f : 1;
   const go = f => { closeDlg(); const r = twStart({ f: f }); if (!r.ok) toast(r.why); else { banner(`🗼 무한의 탑 ${r.f}층`, (TW_MUTS[r.mut[0]] || {}).n + ' · ' + (TW_MUTS[r.mut[1]] || {}).n, 2600); AU.sfx('portal'); } };
   const btns = [];
-  if (best > 0) { btns.push({ t: `🗼 ${best + 1}층 도전 (이어서)`, pri: 1, cb: () => go(best + 1) }); btns.push({ t: `↩ ${best}층부터 다시`, cb: () => go(best) }); }
-  btns.push({ t: best > 0 ? '1층부터 시작' : '🗼 1층부터 오르기 시작', pri: best > 0 ? 0 : 1, cb: () => go(1) });
+  btns.push({ t: `🗼 ${twPickF}층 출발!`, pri: 1, cb: () => go(twPickF) });
+  if (best > 0) btns.push({ t: `▶ ${best + 1}층 이어서 도전`, cb: () => go(best + 1) });
   btns.push({ t: '🏆 랭킹 새로고침', cb: () => { twRankFetch(true).then(() => { const el = $('#twRkList'); if (el) el.innerHTML = twRankHTML(); }); } });
   btns.push({ t: '닫기' });
+  const cpHTML = cps.map(c => `<button class="btn sm twcp${c.f === twPickF ? ' pri' : ''}${c.on ? '' : ' lock'}" data-twcp="${c.f}"${c.on ? '' : ' disabled'} title="${c.on ? c.f + '층에서 출발' : (c.f - 1) + '층 클리어 시 해금'}">${c.on ? c.f + '층' : '🔒 ' + c.f + '층'}</button>`).join('');
+  const nextCp = onList.length ? onList[onList.length - 1].f + TW_CP_STEP : 11;
   dlg({
     who: '🗼 무한의 탑 · 1층~ 무한 등반', text: `<div class="muted" style="font-size:11px;line-height:1.5;margin-bottom:4px"><b>1층부터 끝없이 오르는 탑</b> — 마을 동쪽 광장 <b>무한의 탑 첨탑</b>에서 입장해요. 매 층 무작위 <b>변이</b>가 붙고(광폭화·흡혈·방어막·고속·재생), 5층마다 보스가 지켜요.<br>55층+ 보스는 <b>용암 군주 이그니스</b> · <b>만년빙제 프리지아</b> · <b>타락 치천사 루시페르</b> · <b>차원의 지배자 아스트랄</b>이 차례로 지켜요!</div>
+      <div class="lab2">🗼 체크포인트 출발 <small>· 10층 단위 해금 · 최고 ${best}층</small></div>
+      <div class="twcps">${cpHTML}</div>
+      <div class="muted" style="font-size:10.5px;margin:4px 0 6px">1층은 누구나 출발 · 10·20·30…층을 클리어하면 11·21·31…층이 열려요${best >= 1 ? ` · 다음 체크포인트 <b>${nextCp}층</b>(${nextCp - 1}층 클리어)` : ''} · 선택한 <b class="gold">${twPickF}층</b>에서 바로 출발!</div>
       <div class="lab2">최고 기록 <small>· ${P && P.members.length ? `파티 ${P.members.length + 1}명과 함께 오를 수 있어요` : '솔로 도전'}</small></div>
       <div class="note">${best ? `<b class="gold">${best}층</b>${s.tw && s.tw.bestT ? ` · 최단 ${s.tw.bestT.toFixed(1)}초` : ''} — 이어서 더 위로!` : '아직 기록이 없어요 — 1층부터 시작해요!'}<br><span class="muted">무한의 탑 <b>100층</b>을 클리어하면 <b>초월자의 탑 5차 전직</b>(Lv.${D.JOB5_LVL} · 4차 전직 완료)이 열려요.</span></div>
       <div class="lab2">탑 랭킹 <small>· 최고 층수 · 최단 클리어</small></div><div class="rlist" id="twRkList">${twRankHTML()}</div>`,
     btns: btns
   });
+  const _d = $('#dlg');
+  _d.onclick = e => {
+    const cp = e.target && e.target.closest ? e.target.closest('[data-twcp]') : null;
+    if (cp) { if (cp.disabled) return; AU.sfx('ui'); twPickF = +cp.dataset.twcp | 0; openTower(); return; }
+    const b = e.target && e.target.closest ? e.target.closest('[data-i]') : null; if (!b) return;
+    AU.sfx('ui'); const btn = btns[+b.dataset.i]; closeDlg(); if (btn && btn.cb) btn.cb();
+  };
 }
 
 // =================== 🐉 협동 보스 레이드 · 심연의 마룡 바하무트 ===================
@@ -75455,7 +75916,7 @@ const FORGE_RECIPES = [
   { k: 'mythguard', n: '천마성운 수호부', ic: '🔮', rar: '신화 방어구', cost: { cheonma: 8, core: 6 }, gold: 5000000, fx: '마나 +60 · 재사용 −5% · 2세트: 스킬 쿨타임 −15%', d: '천마성운 갑주와 2세트를 이루는 신화 방어구' },
   { k: 'mythring', n: '심연의 영혼 반지', ic: '💍', rar: '유물 반지', cost: { core: 12, mythStone: 1 }, gold: 10000000, fx: '치명타 확률 +8% · 치명타 피해 +40% · 처치 시 마나 회복', d: '심연의 영혼이 깃든 유물 반지' }
 ];
-const FG = { tab: 'craft', rec: 'mythsword', item: null, lock: [0, 0, 0], msg: '', estone: 'neb' };
+const FG = { tab: 'craft', rec: 'mythsword', item: null, lock: [0, 0, 0], msg: '', estone: 'neb', enhSum: null, goal: 0 };
 function fgEquipList() {
   const s = G.save, out = [];
   for (const sl of IT.eqSlots()) { const it = s.eq[sl]; if (it && (it.r >= 3 || it.u) && it.s !== 'mahwang' && !(IT.isGywS && IT.isGywS(it.s))) out.push({ from: 'eq', slot: sl, it: it }); }
@@ -75564,6 +76025,30 @@ function fgEnhance() {   // 1번 시도 = 강화석 1개 + 골드 · 실패해�
   emit('save');
   return { ok: 1, success: 0, lv: tgt.lv, pity: np, chance: c.chance, T: c.T };
 }
+// ⚙️ 연속 강화 — 1회 / 5회 연속 / 목표(+N)까지 자동 · 목표 달성·재료/골드 부족 시 즉시 멈춤
+function fgEnhanceRun(mode, target) {
+  mode = mode === 'five' ? 'five' : mode === 'target' ? 'target' : 'one';
+  const t0 = fgEnhTarget();
+  if (!t0) return { ok: 0, attempts: 0, stop: '전용무기를 먼저 장착해요', why: '전용무기를 먼저 장착해요' };
+  const before = t0.lv;
+  const tgtLv = mode === 'target' ? Math.max(before + 1, Math.min(20, Math.floor(Number(target) || 0))) : 0;
+  let attempts = 0, wins = 0, fails = 0, spentGold = 0, spentStones = 0, stop = '', why = '';
+  const limit = mode === 'one' ? 1 : mode === 'five' ? 5 : 200;
+  for (let i = 0; i < limit; i++) {
+    const tgt = fgEnhTarget(); if (!tgt) { stop = '전용무기가 없어요'; break; }
+    if (mode === 'target' && tgt.lv >= tgtLv) { stop = `목표 +${tgtLv} 달성!`; break; }
+    if (tgt.lv >= 20) { stop = '이미 +20 최고 강화예요'; break; }
+    const c = fgCanEnhance(tgt, FG.estone);
+    if (!c.ok) { stop = c.why || '강화할 수 없어요'; why = c.why || ''; break; }
+    const r = fgEnhance();
+    if (!r.ok) { stop = r.why || '강화할 수 없어요'; why = r.why || ''; break; }
+    attempts++; spentGold += c.gold || 0; spentStones += 1; if (r.success) wins++; else fails++;
+  }
+  const t1 = fgEnhTarget(), after = t1 ? t1.lv : before;
+  if (!stop) stop = mode === 'target' ? (after >= tgtLv ? `목표 +${tgtLv} 달성!` : '강화를 멈췄어요') : mode === 'five' ? '5회 완료' : '1회 완료';
+  if (!attempts && !why) why = stop;
+  return { ok: attempts > 0 ? 1 : 0, mode: mode, before: before, after: after, target: tgtLv || null, attempts: attempts, wins: wins, fails: fails, spentGold: spentGold, spentStones: spentStones, stop: stop, why: why };
+}
 function fgEnhHTML(s, m) {
   const tgt = fgEnhTarget();
   let h = `<div class="fgenh"><div class="lab2">전용무기 강화 <small>· +0 → +20 · 1번 시도에 강화석 1개 + 🪙 골드 · 실패해도 파괴·하락 없음(천장 +5%)</small></div>`;
@@ -75585,7 +76070,13 @@ function fgEnhHTML(s, m) {
   h += `</div>`;
   const pctTxt = tgt.lv >= 20 ? '이미 최고 강화예요' : `성공 ${nextPct}%${(tgt.pity || 0) > 0 ? ` <span class="muted">(천장 +${Math.round(tgt.pity * 100)}% 포함)</span>` : ''} · 실패 시 천장 +5%`;
   h += `<div class="note">🪙 비용 <b>${cc.ok ? cc.gold.toLocaleString() : fgEnhGold(Math.min(19, tgt.lv)).toLocaleString()}</b> · ${sel.ic} ${sel.n} <b>1개</b> · ${pctTxt}</div>`;
-  h += `<div class="dbtns"><button class="btn pri" data-fgo2="1"${cc.ok ? '' : ' disabled'}>🗡️ ${sel.ic} ${sel.n} 1개 + 🪙 ${(cc.ok ? cc.gold : fgEnhGold(Math.min(19, tgt.lv))).toLocaleString()}으로 ${tgt.lv >= 20 ? '이미 최고 강화' : '+' + (tgt.lv + 1) + ' 강화!'}</button></div></div>`;
+  const goal = Math.max(tgt.lv + 1, Math.min(20, FG.goal > tgt.lv ? FG.goal : Math.min(20, Math.ceil((tgt.lv + 1) / 5) * 5)));
+  h += `<div class="dbtns"><button class="btn pri" data-fgo2="1"${cc.ok ? '' : ' disabled'}>🗡️ 1회 강화 · ${sel.ic} 1개 + 🪙 ${(cc.ok ? cc.gold : fgEnhGold(Math.min(19, tgt.lv))).toLocaleString()}${tgt.lv >= 20 ? ' (이미 최고 강화)' : ''}</button></div>
+    <div class="enhmulti"><button class="btn" data-fgo5="1"${cc.ok ? '' : ' disabled'}>🔁 5회 연속 강화</button><button class="btn" data-fgot="1"${cc.ok ? '' : ' disabled'}>🎯 목표(+${goal})까지 자동 강화</button></div>
+    <div class="enhgoals">${[5, 10, 15, 20].filter(g => g > tgt.lv).map(g => `<button class="btn sm${goal === g ? ' pri' : ''}" data-fgg="${g}">+${g} 목표</button>`).join('')}</div>
+    <div class="muted" style="font-size:10.5px;margin-bottom:4px">연속 강화는 목표 도달·강화석/골드 부족 시 즉시 멈추고 성공/실패 횟수를 요약해요</div>`;
+  if (FG.enhSum) h += `<div class="enhres ${FG.enhSum.ok ? 'ok' : 'no'}">${esc(FG.enhSum.t)}</div>`;
+  h += `</div>`;
   return h;
 }
 function openForge() {
@@ -75634,13 +76125,26 @@ $('#panel').addEventListener('click', e => {
   if (panel !== 'forge') return;
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
   if (d.x) { AU.sfx('ui'); closePanel(); return; }
-  if (d.fg) { FG.tab = d.fg; FG.msg = ''; AU.sfx('ui'); renderForge(); return; }
-  if (d.fgs) { FG.estone = d.fgs; FG.msg = ''; AU.sfx('ui'); renderForge(); return; }
+  if (d.fg) { FG.tab = d.fg; FG.msg = ''; FG.enhSum = null; AU.sfx('ui'); renderForge(); return; }
+  if (d.fgs) { FG.estone = d.fgs; FG.msg = ''; FG.enhSum = null; AU.sfx('ui'); renderForge(); return; }
+  if (d.fgg != null) { FG.goal = Math.max(1, Math.min(20, +d.fgg | 0)); FG.enhSum = null; FG.msg = ''; AU.sfx('ui'); renderForge(); return; }
   if (d.fgo2) {
     const r = fgEnhance();
     if (!r.ok) { FG.msg = { ok: 0, t: r.why || '강화할 수 없어요' }; toast(r.why || '강화할 수 없어요', 2400); }
-    else if (r.success) { FG.msg = { ok: 1, t: `🗡️ <b style="color:#ffd166">+${r.lv} 강화 성공!</b> (${r.T.ic} ${r.T.n} 1개 소모 · 성공률 ${Math.round(r.chance * 100)}%)` }; toast(`🗡️ 전용무기 +${r.lv} 강화 성공!`, 2600); }
-    else { FG.msg = { ok: 0, t: `💥 강화 실패… +${r.lv} 유지 · 천장 +5% 누적 (지금 +${Math.round((r.pity || 0) * 100)}%)` }; toast(`💥 강화 실패 — +${r.lv} 유지 · 천장 +${Math.round((r.pity || 0) * 100)}%`, 2400); }
+    else if (r.success) { FG.enhSum = null; FG.msg = { ok: 1, t: `🗡️ <b style="color:#ffd166">+${r.lv} 강화 성공!</b> (${r.T.ic} ${r.T.n} 1개 소모 · 성공률 ${Math.round(r.chance * 100)}%)` }; toast(`🗡️ 전용무기 +${r.lv} 강화 성공!`, 2600); }
+    else { FG.enhSum = null; FG.msg = { ok: 0, t: `💥 강화 실패… +${r.lv} 유지 · 천장 +5% 누적 (지금 +${Math.round((r.pity || 0) * 100)}%)` }; toast(`💥 강화 실패 — +${r.lv} 유지 · 천장 +${Math.round((r.pity || 0) * 100)}%`, 2400); }
+    renderForge(); return;
+  }
+  if (d.fgo5 || d.fgot) {
+    const t0 = fgEnhTarget(); if (!t0) { toast('전용무기를 먼저 장착해요', 2400); return; }
+    const mode = d.fgo5 ? 'five' : 'target';
+    const goal = mode === 'target' ? Math.max(t0.lv + 1, Math.min(20, FG.goal > t0.lv ? FG.goal : Math.min(20, Math.ceil((t0.lv + 1) / 5) * 5))) : 0;
+    const r = fgEnhanceRun(mode, goal);
+    if (!r.ok && !r.attempts) { FG.msg = { ok: 0, t: r.stop || r.why || '강화할 수 없어요' }; FG.enhSum = null; toast(r.stop || r.why || '강화할 수 없어요', 2400); renderForge(); return; }
+    FG.msg = '';
+    const head = mode === 'five' ? '🔁 5회 연속 강화' : `🎯 목표 +${goal} 자동 강화`;
+    FG.enhSum = { ok: r.after > r.before, t: r.attempts ? `${head} — 성공 ${r.wins} · 실패 ${r.fails} · +${r.before} → +${r.after} · 🪙 ${r.spentGold.toLocaleString()} · ${FG.estone ? (fgEnhTier(FG.estone).ic + ' ' + r.spentStones + '개') : ''}${r.stop ? ' · ' + r.stop : ''}` : `${head} — ${r.stop || '강화할 수 없어요'}` };
+    toast(r.after > r.before ? `🗡️ 전용무기 +${r.after}까지 강화! (성공 ${r.wins} · 실패 ${r.fails})` : `💥 연속 강화 — 성공 ${r.wins} · 실패 ${r.fails} · +${r.after} 유지`, 2400);
     renderForge(); return;
   }
   if (d.fgr) { FG.rec = d.fgr; FG.msg = ''; AU.sfx('ui'); renderForge(); return; }
@@ -75693,9 +76197,9 @@ function updRdHud() {
 function twOnTown(peer, d) { /* 무한의 탑은 파티 채널로 초대해요 */ }
 function rdOnTown(peer, d) { /* 협동 레이드는 파티 채널로 초대해요 */ }
 // GM 핵심 루프(update/kill/hurt)에서 부를 수 있게 전역에도 올려 둬요
-try { Object.assign(globalThis, { twTick, rdTick, rdKill, rdPhaseCut, rdBossHit, rdOnDown, rdReward, rdStart, rdLeave }); } catch (e) { }
+try { Object.assign(globalThis, { twTick, twClearCheck, twAliveMons, twNextFloor, twFloor, rdTick, rdKill, rdPhaseCut, rdBossHit, rdOnDown, rdReward, rdStart, rdLeave }); } catch (e) { }
 
-window.__rpg = { W, hudVessel, hudFold, hudFoldToggle, openMurim, updMurHud, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, pushNow: sbPushNow, flushExit: sbFlushExit, exitDirty: sbExitDirty, refresh: sbRefresh, rest: sbRest, post: sbPostSave, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo, gz: sbZip, ungz: sbUnzip, gzCan: sbGzCan, gzAt: SB_GZ_AT, sig: () => sbCloudSig, mergeAcct: sbMergeAccounts, mergeChar }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv, openTower, openRaid, openForge, openTradeHub, tradeState: () => TR, tradeReset: () => { TR = null; }, tradeSet: o => { TR = o; }, trSend, tradeMsg, tradeTry, myOfferChanged, trBothLock, trBothGo, twStart, twFloor, twLeave, twInfo, twTick, twNextFloor, TW_EFF_FLOOR, twRewFloor, twRankFetch, twPushRank, rdStart, rdLeave, rdInfo, rdTick, rdOnMsg, rdOnDown, fgCraft, fgReforge, fgCanCraft, fgCanReforge, fgReforgeCost, fgLockCount, fgItem, fgEquipList, FG, FORGE_RECIPES, MATS, matOf, matAdd, updTwHud, updRdHud, rdBossHit, rdPhaseCut, rdReward, twRecordBest, fgEnhance, fgEnhTarget, fgCanEnhance, fgEnhPct, fgEnhGold, fgEnhTier, fgSetStone: k => { FG.estone = k; }, fgEnhHTML: () => fgEnhHTML(G.save, matOf()), openTranscend, twUnlocked, twFloorReward, renderMurim, murimAct, renderForge, openForge, fgEnh: { cur: () => FG.estone } };
+window.__rpg = { W, hudVessel, hudFold, hudFoldToggle, openMurim, updMurHud, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, pushNow: sbPushNow, flushExit: sbFlushExit, exitDirty: sbExitDirty, refresh: sbRefresh, rest: sbRest, post: sbPostSave, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo, gz: sbZip, ungz: sbUnzip, gzCan: sbGzCan, gzAt: SB_GZ_AT, sig: () => sbCloudSig, mergeAcct: sbMergeAccounts, mergeChar }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv, openTower, openRaid, openForge, openTradeHub, tradeState: () => TR, tradeReset: () => { TR = null; }, tradeSet: o => { TR = o; }, trSend, tradeMsg, tradeTry, myOfferChanged, trBothLock, trBothGo, twStart, twFloor, twLeave, twInfo, twTick, twNextFloor, TW_EFF_FLOOR, twRewFloor, twRankFetch, twPushRank, rdStart, rdLeave, rdInfo, rdTick, rdOnMsg, rdOnDown, fgCraft, fgReforge, fgCanCraft, fgCanReforge, fgReforgeCost, fgLockCount, fgItem, fgEquipList, FG, FORGE_RECIPES, MATS, matOf, matAdd, updTwHud, updRdHud, rdBossHit, rdPhaseCut, rdReward, twRecordBest, fgEnhance, fgEnhTarget, fgCanEnhance, fgEnhPct, fgEnhGold, fgEnhTier, fgSetStone: k => { FG.estone = k; }, fgEnhHTML: () => fgEnhHTML(G.save, matOf()), openTranscend, twUnlocked, twFloorReward, renderMurim, murimAct, renderForge, openForge, fgEnh: { cur: () => FG.estone }, openDq, renderDq, twCheckpoints, twCheckpointOn, twPick: () => twPickF, twSetPick: f => { twPickF = f | 0; }, fgEnhanceRun, twClearCheck, twAliveMons };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
