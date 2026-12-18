@@ -52235,8 +52235,10 @@ const INCFX = (() => {
         const a0 = tp * 0.9 + 0.4, e = Math.min(1, tp * 5) * ((1 - k) * 3 > 1 ? 1 : (1 - k) * 3);
         for (let i = 0; i < 2; i++) {
           const a = a0 + i * 1.5708, ux = Math.cos(a), uy = Math.sin(a) * 0.6, kk = Math.min(1, k * 1.1) * 0.62;
-          beam(it.x, it.y - 8, ux, uy, it.rad * 1.02, 8, it.col, it.col2 || '#0a0a14', kk, true);
-          beam(it.x, it.y - 8, -ux, -uy, it.rad * 1.02, 8, it.col, it.col2 || '#0a0a14', kk, true);
+          for (const sg2 of [1, -1]) {
+            beam(it.x, it.y - 8, sg2 * ux, sg2 * uy, it.rad * 1.02, 10, it.col2 || '#0a0a14', it.col, kk, true);
+            beam(it.x, it.y - 8, sg2 * ux, sg2 * uy, it.rad * 0.97, 3.0, it.col, '#fff2b0', kk, true);
+          }
         }
         sparks(it.x, it.y - 8, 30, it.rad * 0.8, col, '#ffffff', tp, it.life, 26);
       }
@@ -79261,7 +79263,6 @@ window.__capInc = (function () {
     try {
       var fx = window.__incfx, p = G0.p;
       fx.spawn({ id: 'incBlackSlash', x: p.x + 18, y: p.y - 14, ax: 1, ay: -0.06, len: 150, life: 0.5, col: '#ffd166', col2: '#0a0a14' });
-      fx.spawn({ id: 'incSwordRain', x: p.x + 40, y: p.y - 4, rad: 96, life: 0.6, col: '#ffd166', col2: '#1b1430', dur: 0.6 });
       try { word(p.x, p.y - 40, '흑천마도 일섬', '#ffe9a8'); } catch (e) { }
       try { word(p.x, p.y - 56, '영겁의 사건 지평선', '#ffd166'); } catch (e) { }
       try {
