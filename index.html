@@ -67786,7 +67786,9 @@ const SB_KEY = 'sb_publishable_Mf82JIVJ9HoSt39hzWr-cQ_Mmpk6Hoh';
 const SB_STORE = 'manaDungeon.sb.v1';
 const SB_DOMAIN = '@mana.dungeon.app';
 const SB_MIN_GAP = 4000, SB_DEBOUNCE = 1200;
+const SB_KEEPALIVE_MAX = 60 * 1024;   // 페이지를 떠나며 보내는 keepalive 요청 — 브라우저 정책상 본문 64KB 이하일 때만
 let sbSess = null, sbTimer = null, sbSending = false, sbDirty = false, sbLastPush = 0, sbAuthBusy = false, sbPulled = false, sbPulling = false, sbLastPull = 0;
+let sbRefreshP = null;   // 진행 중인 토큰 갱신(싱글톤) — 동시에 불려도 refresh_token은 한 번만 써요
 let sbPending = null, sbLastOk = 0, sbCloudSig = '';   // sbPending: 던전 중이라 미뤄 둔 합친 기록 · sbLastOk: 마지막으로 클라우드와 통한 시각 · sbCloudSig: 클라우드에 있는 내용 지문
 
 function sbRead() {
@@ -67810,45 +67812,73 @@ function sbMetaName(u) {
     return m.username || (u && u.email ? String(u.email).split('@')[0] : '모험가');
   } catch (e) { return '모험가'; }
 }
+// UTF-8 바이트 길이 — TextEncoder가 없는 구형 WebView에서도 keepalive 본문 크기를 정확히 재려고
+function sbUtf8Len(str) {
+  let n = 0; const s = String(str == null ? '' : str);
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c < 0xdc00 && i + 1 < s.length) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
 async function sbHttp(path, o) {
   o = o || {};
   const h = Object.assign({ apikey: SB_KEY }, o.headers || {});
   if (o.token) h.Authorization = 'Bearer ' + o.token;
   if (o.body != null) h['Content-Type'] = 'application/json';
-  const r = await fetch(SB_URL + path, {
-    method: o.method || 'GET', headers: h,
-    body: o.body == null ? undefined : (typeof o.body === 'string' ? o.body : JSON.stringify(o.body)),
-    cache: 'no-store'
-  });
+  const bstr = o.body == null ? undefined : (typeof o.body === 'string' ? o.body : JSON.stringify(o.body));
+  const fopt = { method: o.method || 'GET', headers: h, body: bstr, cache: 'no-store' };
+  // 화면을 닫거나 앱을 내려도 요청이 살아남게 keepalive — 본문이 64KB를 넘으면 브라우저가 거부하므로 일반 fetch로 보내요
+  if (o.keepalive && bstr != null && sbUtf8Len(bstr) <= SB_KEEPALIVE_MAX) fopt.keepalive = true;
+  const r = await fetch(SB_URL + path, fopt);
   const txt = await r.text();
   let d = null;
   if (txt) { try { d = JSON.parse(txt); } catch (e) { d = { message: txt }; } }
   return { ok: r.ok, status: r.status, d: d };
 }
-async function sbRefresh(force) {
-  const s = sbRead(); if (!s) return null;
-  if (!force && sbValid(s)) return s.access_token;
-  if (!s.refresh_token) { sbWipe(); return null; }
-  const r = await sbHttp('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } });
-  if (!r.ok || !r.d || !r.d.access_token) {
-    if (r.status === 400 || r.status === 401 || r.status === 403) sbWipe();
-    return null;
-  }
-  const ns = Object.assign({}, s, {
-    access_token: r.d.access_token,
-    refresh_token: r.d.refresh_token || s.refresh_token,
-    expires_at: Date.now() + ((r.d.expires_in || 3600) * 1000),
-    user: r.d.user || s.user
-  });
-  sbWrite(ns);
-  return ns.access_token;
+// 토큰 갱신 — 진행 중인 요청이 있으면 같은 프로미스를 함께 써요(동시 호출이 refresh_token을 두 번 써서
+// Supabase의 reuse 감지에 걸려 로그아웃(sbWipe)되는 것을 막아요)
+function sbRefresh(force) {
+  const s = sbRead();
+  if (!s) return Promise.resolve(null);
+  if (!force && sbValid(s)) return Promise.resolve(s.access_token);
+  if (sbRefreshP) return sbRefreshP;
+  if (!s.refresh_token) { sbWipe(); return Promise.resolve(null); }
+  sbRefreshP = (async () => {
+    try {
+      const r = await sbHttp('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: s.refresh_token } });
+      if (!r.ok || !r.d || !r.d.access_token) {
+        if (r.status === 400 || r.status === 401 || r.status === 403) sbWipe();
+        return null;
+      }
+      const ns = Object.assign({}, s, {
+        access_token: r.d.access_token,
+        refresh_token: r.d.refresh_token || s.refresh_token,
+        expires_at: Date.now() + ((r.d.expires_in || 3600) * 1000),
+        user: r.d.user || s.user
+      });
+      sbWrite(ns);
+      return ns.access_token;
+    } catch (e) {
+      return null;
+    } finally {
+      sbRefreshP = null;
+    }
+  })();
+  return sbRefreshP;
 }
 async function sbRest(path, o) {
   let tok = await sbRefresh();
   if (!tok) return { ok: false, status: 401, d: null };
   let r = await sbHttp(path, Object.assign({}, o, { token: tok }));
   if (r.status === 401) {
-    tok = await sbRefresh(true);
+    // 다른 요청이 이미 토큰을 새로 바꿔 뒀으면 그 토큰으로 바로 다시 시도하고, 아니면 강제 갱신해요
+    const cur = sbRead();
+    if (cur && cur.access_token && cur.access_token !== tok && sbValid(cur)) tok = cur.access_token;
+    else tok = await sbRefresh(true);
     if (tok) r = await sbHttp(path, Object.assign({}, o, { token: tok }));
   }
   return r;
@@ -67913,8 +67943,14 @@ function acctScore(A) {
 }
 function chScore(c) {
   if (!c) return 0;
-  return (c.lvl | 0) * 1e6 + (c.deepest | 0) * 1e4 + (c.bosses | 0) * 100 + Math.min(1e7, c.kills | 0) * 0.5
+  let sc = (c.lvl | 0) * 1e6 + (c.deepest | 0) * 1e4 + (c.bosses | 0) * 100 + Math.min(1e7, c.kills | 0) * 0.5
     + (c.play || 0) * 0.01 + Object.keys(c.skills || {}).length * 20 + (c.b50 ? 5e4 : 0) + (c.b40 ? 3e4 : 0) + (c.b20 ? 1e4 : 0) + (c.b5 ? 3e3 : 0);
+  const m = c.murim;   // 🥋 무림인은 레벨 대신 경지·내공·기연으로 크므로 그 진행도까지 점수에 넣어요
+  if (m && typeof m === 'object') {
+    sc += (m.realm | 0) * 5e5 + Math.min(1e7, Number(m.ng) || 0) * 2 + Math.min(1e7, Number(m.kills) || 0) * 0.5
+      + Math.min(1e6, Number(m.boss) || 0) * 200 + Object.keys(m.giyeon || {}).length * 2e4 + (m.picked ? 1e3 : 0);
+  }
+  return sc;
 }
 // 두 값을 '더 나아간 쪽'으로 합쳐요 — 숫자는 큰 값, 참/거짓은 OR, 그 밖(글자·목록)은 기준 쪽 것
 function maxObj(a, b) {
@@ -67930,6 +67966,26 @@ function maxObj(a, b) {
 }
 // 같은 캐릭터의 두 사본 → 진행이 앞선 쪽을 바탕으로, 다른 쪽에만 있는 것도 잃지 않게 합쳐요
 // (기준 쪽 객체를 그대로 돌려줘요. 지금 플레이 중인 캐릭터가 이기면 세션이 끊기지 않아요)
+// 🥋 무림인 진행도(c.murim) 병합 — 숫자·해금·숙련은 큰 쪽/합집합, 지금 고른 값(문파·무기·도복·칭호)은 진행이 앞선 쪽(base)을 유지해요
+// 반복해서 병합해도 값이 불어나지 않게(멱등) 개수·수치는 최댓값, 해금표는 OR로 합쳐요
+function mergeMurim(bm, om) {
+  if (!bm || typeof bm !== 'object') return om && typeof om === 'object' ? Object.assign({}, om) : bm;
+  if (!om || typeof om !== 'object') return bm;
+  const hadSect = !!bm.sect;
+  maxObj(bm, om);   // ng·realm·kills·boss·breath·kk·dan·tot·mpPct·hpPct·gyPity·bestStreak·gyset·picked·hos·dual·mahwang · ext · m · pill · giyeon · titles · 새 필드까지 키별 최댓값/OR
+  // base에 문파가 비어 있었다면 다른 쪽의 선택(문파·무기·도복·칭호)을 그대로 받아 써요
+  if (!hadSect && om.sect) {
+    bm.sect = om.sect;
+    if (om.w) bm.w = om.w;
+    if (om.outfit) bm.outfit = om.outfit;
+    if (!bm.title && om.title) bm.title = om.title;
+  }
+  // ⚔ 기(氣)·강(罡)은 상호 배타 — 양쪽에서 하나씩 켜져 왔으면 상위 오라인 강만 남겨요(#16405 규칙)
+  if (bm.ki && bm.gang) bm.ki = 0;
+  if (!bm.gang) bm.gang = 0;
+  if (!bm.ki) bm.ki = 0;
+  return bm;
+}
 function chKey(c) { return c ? ((c.name || '') + '|' + (c.char || '') + '|' + (c.cls || '')) : ''; }
 function mergeChar(a, b) {
   const base = chScore(b) > chScore(a) ? b : a, other = base === a ? b : a;
@@ -67940,21 +67996,27 @@ function mergeChar(a, b) {
     if (typeof v === 'number') { if (o < v) base[k] = v; continue; }
     if (v === true) { if (!o) base[k] = true; continue; }
     if (v && typeof v === 'object' && !Array.isArray(v)) {
-      if (k === 'skills' || k === 'prof' || k === 'pots') {    // 배운 스킬·숙련·물약은 많은 쪽
+      if (k === 'murim') { base.murim = mergeMurim(base.murim && typeof base.murim === 'object' ? base.murim : {}, v); continue; }   // 🥋 무림인 진행도(내공·경지·기연·도복·칭호·숙련)
+      if (k === 'skills' || k === 'prof' || k === 'pots' || k === 'unl' || k === 'deepZ') {    // 배운 스킬·숙련·물약·해금 스킬·구역 최심층은 많은 쪽
         base[k] = base[k] && typeof base[k] === 'object' ? base[k] : {};
         for (const id in v) if (!(base[k][id] >= v[id])) base[k][id] = v[id];
       }
-      // ⚔️🪪 왼손 무기(eq.weapon2)는 병합에서 잃지 않아요 — 기준 쪽에 없으면 옮기고, 다른 장비면 내용이 겹치지 않을 때만 가방에(중복 0)
+      // 장비 슬롯(eq) — 기준 쪽에 빈 슬롯이 있으면 다른 쪽 장비를 채우고,
+      // 왼손 무기(eq.weapon2)는 서로 다른 장비여도 내용이 겹치지 않을 때만 가방에 넣어 잃지 않게 해요(기본 장비 dup 방지)
       if (k === 'eq' && v && typeof v === 'object') {
+        base.eq = base.eq && typeof base.eq === 'object' ? base.eq : {};
         const skOf = it => { try { const o2 = Object.assign({}, it); delete o2.nw; delete o2.id; return stableStr(o2); } catch (e) { return ''; } };
-        const bw = o.weapon2, ow = v.weapon2;
-        if (ow && typeof ow === 'object') {
-          const k2 = skOf(ow);
-          if (!bw || typeof bw !== 'object') base.eq.weapon2 = ow;
-          else if (bw !== ow && skOf(bw) !== k2) {
-            base.bag = Array.isArray(base.bag) ? base.bag : [];
-            if (!base.bag.some(x => skOf(x) === k2)) base.bag.push(ow);
-          }
+        const keepInBag = it => {
+          if (!it || typeof it !== 'object') return;
+          const k2 = skOf(it); if (!k2) return;
+          base.bag = Array.isArray(base.bag) ? base.bag : [];
+          if (!base.bag.some(x => x && typeof x === 'object' && skOf(x) === k2)) base.bag.push(it);
+        };
+        for (const slot in v) {
+          const oit = v[slot]; if (!oit || typeof oit !== 'object') continue;
+          const bit = base.eq[slot];
+          if (!bit || typeof bit !== 'object') base.eq[slot] = oit;             // 빈 슬롯 → 다른 쪽 장비로 채움
+          else if (slot === 'weapon2' && skOf(bit) !== skOf(oit)) keepInBag(oit);   // 왼손 무기만 다르면 가방으로 안전하게
         }
       }
       // 장비·모습·상점·의뢰처럼 '지금 상태'인 객체는 기준 쪽 것을 그대로 둬요
@@ -68107,34 +68169,213 @@ function sbFlushPending() {
   sbApplyCloud(M);
 }
 // ☁️ 클라우드 저장 압축(gzip) — Supabase(PostgREST) 게이트웨이가 큰 평문 요청을 413으로 막아도 저장이 이어지게 해요.
-// 브라우저 표준 CompressionStream/DecompressionStream만 써요(지원하지 않는 기기면 평문 그대로).
+// 올리기(압축)는 CompressionStream이 있는 기기만 gzip으로 접어 올리고(없으면 평문 그대로),
+// 내려받기(해제)는 DecompressionStream이 없는 구형 디벗/WebView에서도 항상 풀리도록 순수 JS gzip 해제 폴백을 함께 써요.
 const SB_GZ_AT = 200000;   // 저장 문자열이 이 크기(문자 수)를 넘으면 접어서 올려요 — 그 아래는 기존 평문 JSON
-function sbGzCan() {
+function sbGzCan() {   // 압축해서 '올릴' 수 있는 기기인지 — 해제(sbUnzip)는 이 지원 여부와 상관없이 항상 돼요
   try {
-    return typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'
+    return typeof CompressionStream === 'function'
       && typeof Response === 'function' && typeof Blob === 'function'
-      && typeof TextEncoder === 'function' && typeof TextDecoder === 'function'
-      && typeof btoa === 'function' && typeof atob === 'function';
+      && typeof TextEncoder === 'function' && typeof btoa === 'function';
   } catch (e) { return false; }
 }
 function sbB64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
-function sbB64Back(b64) { const s = atob(b64); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+// base64 → 바이트. atob가 없는 구형 WebView에서도 풀리도록 직접 디코드해요(URL-safe 글자·공백 허용)
+let sbB64Map = null;
+function sbB64Back(b64) {
+  if (!sbB64Map) {
+    sbB64Map = new Int16Array(128).fill(-1);
+    const ch = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    for (let i = 0; i < 64; i++) sbB64Map[ch.charCodeAt(i)] = i;
+    sbB64Map[45] = 62; sbB64Map[95] = 63;   // '-' '_' (URL-safe)
+  }
+  const s = String(b64 == null ? '' : b64);
+  let end = s.length; while (end > 0 && s.charCodeAt(end - 1) === 61) end--;   // '=' 패딩 제외
+  const out = new Uint8Array((end * 6) >> 3);
+  let buf = 0, bits = 0, j = 0;
+  for (let i = 0; i < end; i++) {
+    const c = s.charCodeAt(i);
+    if (c === 10 || c === 13 || c === 32 || c === 9) continue;
+    const v = c < 128 ? sbB64Map[c] : -1;
+    if (v < 0) throw new Error('base64');
+    buf = (buf << 6) | v; bits += 6;
+    if (bits >= 8) { bits -= 8; out[j++] = (buf >> bits) & 255; buf &= (1 << bits) - 1; }
+  }
+  return j === out.length ? out : out.subarray(0, j);
+}
 async function sbZip(str) {   // 문자열 → gzip → base64(저장 표에 넣을 수 있는 글자)
   const stream = new Blob([new TextEncoder().encode(str)]).stream().pipeThrough(new CompressionStream('gzip'));
   return sbB64(new Uint8Array(await new Response(stream).arrayBuffer()));
 }
+// UTF-8 바이트 → 문자열(TextDecoder가 없어도 직접 풀어요)
+function sbUtf8Dec(a) {
+  if (typeof TextDecoder === 'function') { try { return new TextDecoder('utf-8').decode(a); } catch (e) {} }
+  let s = '', i = 0; const n = a.length;
+  while (i < n) {
+    const b = a[i++];
+    if (b < 0x80) s += String.fromCharCode(b);
+    else if (b >= 0xc0 && b < 0xe0) s += String.fromCharCode(((b & 31) << 6) | (a[i++] & 63));
+    else if (b >= 0xe0 && b < 0xf0) s += String.fromCharCode(((b & 15) << 12) | ((a[i++] & 63) << 6) | (a[i++] & 63));
+    else { let cp = ((b & 7) << 18) | ((a[i++] & 63) << 12) | ((a[i++] & 63) << 6) | (a[i++] & 63); cp -= 0x10000; s += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 1023)); }
+  }
+  return s;
+}
+// Huffman 코드표 만들기(캐논컬 코드 — RFC 1951)
+function sbHuffMake(lens, n) {
+  const counts = new Uint16Array(16);
+  for (let i = 0; i < n; i++) counts[lens[i] & 15]++;
+  counts[0] = 0;
+  const offs = new Uint16Array(16);
+  for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + counts[i - 1];
+  const symbols = new Uint16Array(n);
+  for (let i = 0; i < n; i++) { const L = lens[i] & 15; if (L) symbols[offs[L]++] = i; }
+  return { counts: counts, symbols: symbols };
+}
+// 순수 JS gzip 해제(RFC 1952 헤더 + RFC 1951 inflate) — 외부 라이브러리 없이 동작해요
+function sbGunzipFallback(u8) {
+  if (!u8 || u8.length < 18) throw new Error('bad gzip');
+  let pos = 0, members = 0;
+  let buf = new Uint8Array(Math.max(4096, u8.length * 4)), len = 0;
+  function grow(need) { if (len + need <= buf.length) return; let n = buf.length * 2; while (n < len + need) n *= 2; const nb = new Uint8Array(n); nb.set(buf.subarray(0, len)); buf = nb; }
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const ORD = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  let fixedL = null, fixedD = null;
+  while (pos + 18 <= u8.length) {
+    if (u8[pos] !== 0x1f || u8[pos + 1] !== 0x8b || u8[pos + 2] !== 8) {
+      if (members > 0) break;   // gzip 멤버 뒤에 붙은 다른 데이터는 무시
+      throw new Error('not gzip');
+    }
+    const flg = u8[pos + 3];
+    pos += 10;
+    if (flg & 4) { if (pos + 2 > u8.length) throw new Error('gzip hdr'); pos += 2 + (u8[pos] | (u8[pos + 1] << 8)); }
+    if (flg & 8) { while (pos < u8.length && u8[pos] !== 0) pos++; pos++; }    // FNAME
+    if (flg & 16) { while (pos < u8.length && u8[pos] !== 0) pos++; pos++; }   // FCOMMENT
+    if (flg & 2) pos += 2;   // FHCRC
+    if (pos >= u8.length) throw new Error('gzip hdr');
+    // ---- raw DEFLATE (RFC 1951) ----
+    let bp = pos, cur = 0, bit = 0;
+    function bits(n) {
+      let v = 0;
+      for (let i = 0; i < n; i++) {
+        if (!bit) { if (bp >= u8.length) throw new Error('deflate eof'); cur = u8[bp++]; bit = 8; }
+        v |= (cur & 1) << i; cur >>= 1; bit--;
+      }
+      return v;
+    }
+    function sym(h) {
+      let code = 0, first = 0, idx = 0;
+      for (let l = 1; l < 16; l++) {
+        code |= bits(1);
+        const cnt = h.counts[l];
+        if (code - cnt < first) return h.symbols[idx + (code - first)];
+        idx += cnt; first += cnt; first <<= 1; code <<= 1;
+      }
+      throw new Error('huffman');
+    }
+    let final = 0;
+    do {
+      final = bits(1);
+      const type = bits(2);
+      if (type === 0) {   // 무압축 블록
+        bit = 0; cur = 0;
+        if (bp + 4 > u8.length) throw new Error('stored');
+        const L = u8[bp] | (u8[bp + 1] << 8), NL = u8[bp + 2] | (u8[bp + 3] << 8);
+        bp += 4;
+        if ((L ^ 0xffff) !== NL || bp + L > u8.length) throw new Error('stored');
+        grow(L);
+        for (let i = 0; i < L; i++) buf[len++] = u8[bp + i];
+        bp += L;
+      } else if (type === 1 || type === 2) {
+        let lh, dh;
+        if (type === 1) {   // 고정 Huffman
+          if (!fixedL) {
+            const ll = new Uint8Array(288);
+            for (let i = 0; i < 144; i++) ll[i] = 8;
+            for (let i = 144; i < 256; i++) ll[i] = 9;
+            for (let i = 256; i < 280; i++) ll[i] = 7;
+            for (let i = 280; i < 288; i++) ll[i] = 8;
+            fixedL = sbHuffMake(ll, 288);
+            const dl = new Uint8Array(30); for (let i = 0; i < 30; i++) dl[i] = 5;
+            fixedD = sbHuffMake(dl, 30);
+          }
+          lh = fixedL; dh = fixedD;
+        } else {   // 동적 Huffman
+          const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4;
+          if (nl > 286 || nd > 30) throw new Error('dyn');
+          const cl = new Uint8Array(19);
+          for (let i = 0; i < nc; i++) cl[ORD[i]] = bits(3);
+          const ch = sbHuffMake(cl, 19);
+          const lens = new Uint8Array(nl + nd);
+          let i = 0;
+          while (i < nl + nd) {
+            const s = sym(ch);
+            if (s < 16) lens[i++] = s;
+            else {
+              let val = 0, rep = 0;
+              if (s === 16) { if (!i) throw new Error('dyn len'); val = lens[i - 1]; rep = bits(2) + 3; }
+              else if (s === 17) rep = bits(3) + 3;
+              else rep = bits(7) + 11;
+              if (i + rep > nl + nd) throw new Error('dyn rep');
+              while (rep--) lens[i++] = val;
+            }
+          }
+          lh = sbHuffMake(lens.subarray(0, nl), nl);
+          dh = sbHuffMake(lens.subarray(nl), nd);
+        }
+        for (;;) {
+          const s = sym(lh);
+          if (s < 256) { grow(1); buf[len++] = s; }
+          else if (s === 256) break;
+          else {
+            const si = s - 257; if (si >= 29) throw new Error('len');
+            const L2 = LB[si] + bits(LE[si]);
+            const di = sym(dh); if (di >= 30) throw new Error('dist');
+            const D2 = DB[di] + bits(DE[di]);
+            if (!D2 || D2 > len) throw new Error('dist range');
+            grow(L2);
+            let from = len - D2;
+            for (let k = 0; k < L2; k++) buf[len++] = buf[from++];
+          }
+        }
+      } else throw new Error('block type');
+    } while (!final);
+    pos = bp + 8;   // gzip 트레일러(CRC32 4B + ISIZE 4B) 건너뛰기
+    if (pos > u8.length) throw new Error('gzip trailer');
+    members++;
+  }
+  if (!members) throw new Error('bad gzip');
+  return buf.subarray(0, len);
+}
 async function sbUnzip(b64) {   // base64 → gzip 해제 → 문자열
-  const stream = new Blob([sbB64Back(b64)]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return await new Response(stream).text();
+  const raw = sbB64Back(b64);
+  // 1) 표준 DecompressionStream이 있으면 먼저(빠르고 검증된 경로)
+  if (typeof DecompressionStream === 'function' && typeof Blob === 'function' && typeof Response === 'function') {
+    try {
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return await new Response(stream).text();
+    } catch (e) { /* 실패하면 아래 순수 JS 폴백으로 */ }
+  }
+  // 2) 순수 JS 폴백 — DecompressionStream이 없거나 실패한 구형 디벗/WebView에서도 풀려요
+  return sbUtf8Dec(sbGunzipFallback(raw));
 }
 // 압축해서 올리는 형태 — 표(acct jsonb)에 넣을 때는 {v:3, __gz:1, d:'<base64>'} 하나로 넣어요
 async function sbGzPayload(str) { return { v: 3, __gz: 1, d: await sbZip(str) }; }
-function sbPostSave(uid, acctPayload) {
-  return sbRest('/rest/v1/player_saves?on_conflict=user_id', {
+function sbPostSaveBody(uid, acctPayload) {
+  return JSON.stringify({ user_id: uid, username: sbName(), acct: acctPayload, updated_at: new Date().toISOString() });
+}
+function sbPostSave(uid, acctPayload, opts) {
+  opts = opts || {};
+  const o = {
     method: 'POST',
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: { user_id: uid, username: sbName(), acct: acctPayload, updated_at: new Date().toISOString() }
-  });
+    body: sbPostSaveBody(uid, acctPayload)
+  };
+  if (opts.keepalive) o.keepalive = true;   // 페이지를 떠나며 보내는 즉시 전송 — 본문 64KB 이하면 sbHttp가 keepalive로 보내요
+  if (opts.token) { o.token = opts.token; return sbHttp('/rest/v1/player_saves?on_conflict=user_id', o); }   // 토큰이 아직 유효할 때 — 갱신 왕복 없이 바로
+  return sbRest('/rest/v1/player_saves?on_conflict=user_id', o);
 }
 async function sbPull(force) {
   const s = sbRead(); if (!s || sbPulling) return false;
@@ -68149,7 +68390,8 @@ async function sbPull(force) {
     let rowAcct = row && row.acct ? row.acct : null;
     let gzBad = false;
     if (rowAcct && rowAcct.__gz === 1) {   // 압축 저장 — 풀어서 합쳐요(못 풀면 남의 기록을 덮지 않게 이번엔 쉼)
-      try { rowAcct = (typeof rowAcct.d === 'string' && sbGzCan()) ? JSON.parse(await sbUnzip(rowAcct.d)) : null; } catch (e) { rowAcct = null; }
+      // 구형 디벗/WebView(CompressionStream·DecompressionStream 없음)에서도 sbUnzip의 순수 JS 폴백으로 항상 풀어요
+      try { rowAcct = (typeof rowAcct.d === 'string' && rowAcct.d) ? JSON.parse(await sbUnzip(rowAcct.d)) : null; } catch (e) { rowAcct = null; }
       if (!rowAcct) gzBad = true;
     }
     if (gzBad) { srvState = false; sbPulled = false; return false; }
@@ -68227,6 +68469,53 @@ function sbQueue(delay) {
   if (sbTimer || !sbRead()) return;
   const wait = Math.max(delay == null ? SB_DEBOUNCE : delay, SB_MIN_GAP - (Date.now() - sbLastPush));
   sbTimer = setTimeout(() => { sbTimer = null; sbPush(); }, Math.max(300, wait));
+}
+// 페이지를 떠나기 직전(탭 닫기·앱 내리기·백그라운드 전환) — 디바운스 타이머를 기다리지 않고 지금 바로 올려요
+function sbExitDirty() {
+  if (!sbRead() || !acct) return false;
+  try {
+    // updatedAt은 store.save()가 매번 새로 찍어요 — 내용(updatedAt 제외)으로 비교해야 바뀐 게 없는데도 올리지 않아요
+    if (!sbCloudSig) return sbDirty || (Array.isArray(acct.chars) && acct.chars.length > 0);
+    let cloud = null; try { cloud = JSON.parse(sbCloudSig); } catch (e) { cloud = null; }
+    if (!cloud) return sbDirty;
+    delete cloud.updatedAt;
+    const cur = JSON.parse(JSON.stringify(acct)); delete cur.updatedAt;
+    return stableStr(cur) !== stableStr(cloud);
+  } catch (e) { return sbDirty; }
+}
+function sbPushNow() {
+  if (sbTimer) { clearTimeout(sbTimer); sbTimer = null; }
+  if (!sbRead() || !acct) return false;
+  if (!sbExitDirty()) return false;
+  if (sbPending || sbPulling || !sbPulled) { sbDirty = true; try { sbPush(); } catch (e) {} return false; }   // 합칠 기록이 남아 있으면 먼저 읽고 합쳐요
+  const s = sbRead(); if (!s || !s.user) return false;
+  if (sbSending) { sbDirty = true; return false; }
+  // 토큰이 아직 유효하면 토큰 갱신·압축을 기다리지 않고 keepalive 요청을 바로 보내요(페이지가 닫혀도 요청이 살아남아요)
+  if (sbValid(s)) {
+    try { if (store.compact() > 0) store.writeLocal(); } catch (e) {}
+    let body = ''; try { body = JSON.stringify(acct); } catch (e) { return false; }
+    if (!body) return false;
+    // 요청 본문 전체가 64KB 이하면 keepalive로(브라우저 정책상 안전), 넘으면 압축·일반 fetch 경로(sbPush)로
+    if (sbUtf8Len(sbPostSaveBody(s.user.id, acct)) > SB_KEEPALIVE_MAX) { sbDirty = true; try { sbPush(); } catch (e) {} return false; }
+    const sig = stableStr(acct);
+    sbDirty = false; sbSending = true; sbLastPush = Date.now();
+    let p;
+    try { p = sbPostSave(s.user.id, acct, { keepalive: true, token: s.access_token }); }
+    catch (e) { sbSending = false; sbDirty = true; return false; }
+    Promise.resolve(p).then(r => {
+      const ok = !!(r && (r.ok || r.status === 201 || r.status === 204));
+      sbSending = false;
+      if (ok) { srvState = true; sbLastOk = Date.now(); sbCloudSig = sig; } else { sbDirty = true; srvState = false; }
+      refreshSaveBadge();
+    }, () => { sbSending = false; sbDirty = true; srvState = false; refreshSaveBadge(); });
+    return true;
+  }
+  // 토큰이 만료됐으면 기존 경로(갱신 후 push)로
+  sbDirty = true; try { sbPush(); } catch (e) {}
+  return false;
+}
+function sbFlushExit() {
+  try { return sbPushNow(); } catch (e) { return false; }
 }
 // 수동 동기화 — 기기에서 직접 '지금 동기화'를 누를 때
 async function sbSyncNow() {
@@ -71846,9 +72135,9 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { if (e.code in KEYMAP) { const i = KEYMAP[e.code]; if (G.input.rzB[i]) { rzRelease(i); G.input.tap[i] = 1; } else if (i > 0 && mrChargeOf(i)) { mrArmRelease(i); if (!G.paused) G.input.tap[i] = 1; } G.input.hold[i] = 0; } keys.delete(e.code); keyMove(); });
 window.addEventListener('blur', () => { keys.clear(); keyMove(); for (let i = 0; i < 8; i++) G.input.hold[i] = 0; if (G.p && G.p.gamRz) GM.raiseCash(); if (G.input.rzB) for (let i = 0; i < 8; i++) G.input.rzB[i] = 0; resetStick(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.p && G.p.gamRz) GM.raiseCash(); store.save(); } else syncNow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.p && G.p.gamRz) GM.raiseCash(); store.save(); try { sbFlushExit(); } catch (e) {} } else syncNow(); });
 window.addEventListener('focus', () => { try { syncNow(); } catch (e) {} });
-window.addEventListener('pagehide', () => store.save());
+window.addEventListener('pagehide', () => { store.save(); try { sbFlushExit(); } catch (e) {} });
 document.addEventListener('contextmenu', e => { if (!e.target.closest('input')) e.preventDefault(); });
 
 // ---------- 처음 화면: 캐릭터 고르기 ----------
@@ -72639,7 +72928,7 @@ function murimShopHTML() {
   return h;
 }
 
-window.__rpg = { hudVessel, hudFold, hudFoldToggle, openMurim, updMurHud, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, refresh: sbRefresh, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo, gz: sbZip, ungz: sbUnzip, gzCan: sbGzCan, gzAt: SB_GZ_AT, sig: () => sbCloudSig, mergeAcct: sbMergeAccounts, mergeChar }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
+window.__rpg = { hudVessel, hudFold, hudFoldToggle, openMurim, updMurHud, hudFolded: () => hudFolded, hudFoldBadge, dlg, openRunBook, talkRunTeacher, skIcon: id => icon(id), onEvents, updParty, syncNoticeOn, setSyncNotice, saveBadgeHTML, talk4Hall: k => talk4Hall(k), talkRoyalHall: k => talk4Hall(k), stk: { max: GM.stkMax, n: GM.stkOf, prog: GM.stkProg }, D, CH, RANK, toTitle, openMenu, openWb, wbLeaveConfirm, props: () => SP.props(), getOF: () => OF, isOfferKeep: GM.offerKeep, openShop, openBag, renderShop, renderBag, setShopTab: t => { shopTab = t; }, getShopTab: () => shopTab, mons: () => SP.mons(), getART: () => RD.art, getARTMAP: () => GM.ART_MAP, openGuide, GUIDE, guideStep, openParty, partyLobby, invitePeer, pubParty, acceptParty, onTownMsg, getPUBL: () => PUBL, getINV: () => INV, rankAll, rankLocalRows, rankOnlineRows, rankMerge, rankPushCloud, rankPushSoon, rankCloud, getRB: () => RB, renderRank, wProf, parseLook: CH.parseLook, IT, encOf: GM.encOf, sb: { read: sbRead, write: sbWrite, name: sbName, signIn: sbSignIn, signUp: sbSignUp, pull: sbPull, push: sbPush, pushNow: sbPushNow, flushExit: sbFlushExit, exitDirty: sbExitDirty, refresh: sbRefresh, rest: sbRest, post: sbPostSave, badge: saveBadgeHTML, bar: authBarHTML, out: doLogout, open: openAuth, go: authGo, gz: sbZip, ungz: sbUnzip, gzCan: sbGzCan, gzAt: SB_GZ_AT, sig: () => sbCloudSig, mergeAcct: sbMergeAccounts, mergeChar }, G, GM, store, RD, updHUD, openBackup, openParty, partyGo, tradeAsk, openTrade, getTR: () => TR, openArena, joinArena, openBossRush, openBrRank, brRank: () => BRR, brRankPush, brRankFetch, brMyBest, brFmt, GIFT, openGift, gSend, gPull, gClaim, gClaimAll, gFlushOut, gApply, giftCode, gTable, arenaMode: () => arenaMode, setArenaMode: m => { arenaMode = m; }, updBrHud, updSpec, updArTeam, updSecHud, secAltarDlg, secGambleDlg, secGoldDlg, NET, openPets, openAch, openCodex, showDaily, openRank, openTree, closePanel, openMenu, openBag, openShop, openSmith, openJobs, openBoard, talkTeacher, talkKnight, talkArcher, talkRogue, openSage, talkJ2, talkJ3, talkStatue, HALLS, newCharForm, doInteract, toTitle, begin, refreshSkills, openInvite, QR, inviteURL, openMapOverlay, closeMapOverlay, getMapOv: () => mapOv };
 toTitle();
 initServerSave();
 requestAnimationFrame(frame);
