@@ -79244,7 +79244,8 @@ window.__capInc = (function () {
     s.inc.fac = 'outergod'; try { gm.fixSave(s); } catch (e) { }
     gm.enterFloor(47, 'cave', null); gm.update(1 / 60);
     G0.mons.length = 0;
-    [[66, -12], [96, 8], [58, 20], [104, -18], [-60, -10], [-84, 14], [22, -36]].forEach(function (d) { dummy(d[0], d[1], 'slime', 9e6); });
+    var HOME = [[70, -16], [102, 6], [60, 22], [110, -20], [-62, -10], [-86, 14], [26, -36]];
+    var DUM = HOME.map(function (d) { return dummy(d[0], d[1], 'slime', 9e6); });
     G0.p.dead = 0; G0.p.inv = 999; G0.p.mp = gm.maxMP(); G0.p.hp = gm.maxHP(); G0.p.aimX = 1; G0.p.aimY = 0; G0.p.face = 1;
     G0.save.slots[0] = 'inceclipse'; G0.cds = {};
     try { gm.tryCast(0, null); } catch (e) { (window.__errs = window.__errs || []).push('cast:' + e); }
@@ -79260,7 +79261,7 @@ window.__capInc = (function () {
         try { word(G0.p.x, G0.p.y - 52, '영겁의 사건 지평선', '#ffd166'); } catch (e) { }
       }
       try { R().RD.draw(G0, dt); } catch (e) { } try { gm.update(dt); } catch (e) { }
-      try { G0.mons = G0.mons.filter(function (m) { return (m.mhp || 0) >= 9e6; }); } catch (e) { }
+      try { G0.mons = DUM; for (var q2 = 0; q2 < DUM.length; q2++) { var m2 = DUM[q2]; if (!m2) continue; m2.x = G0.p.x + HOME[q2][0]; m2.y = G0.p.y + HOME[q2][1]; m2.dead = 0; m2.hp = Math.max(m2.hp, 8e6); m2.mhp = Math.max(m2.mhp, 9e6); } } catch (e) { }
       acc += dt;
     }
     try {
