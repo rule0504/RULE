@@ -12413,6 +12413,35 @@ const BAL_DMG = [1.6, 2.3, 3.0];  // 몹 데미지: 초반 ×1.6 · 30층+ ×2.3
 const balHpMul = f => { f = Math.max(1, f | 0); if (f <= 10) return BAL_HP_MID[0]; if (f < 30) return BAL_HP_MID[0] + (f - 10) / 20 * (BAL_HP_MID[1] - BAL_HP_MID[0]); if (f < 50) return BAL_HP_MID[1]; if (f < 120) return BAL_HP_HIGH[0] + (f - 50) / 70 * (BAL_HP_HIGH[1] - BAL_HP_HIGH[0]); return BAL_HP_HIGH[1]; };
 const balDmgMul = f => { f = Math.max(1, f | 0); if (f <= 10) return BAL_DMG[0]; if (f < 30) return BAL_DMG[0] + (f - 10) / 20 * (BAL_DMG[1] - BAL_DMG[0]); if (f < 50) return BAL_DMG[1] + (f - 30) / 20 * (BAL_DMG[2] - BAL_DMG[1]); return BAL_DMG[2]; };
 
+// ---------- ⚖️ 구 14직업 상향 (2026-12-19) — 무림인·화신 격차 해소 ----------
+// 기존 14직업(무림인·화신 제외)의 평타·스킬·5차 각성기 공격 계수와 최대 HP 성장을 고레벨 구간에서 보정해요.
+// Lv.60까지는 그대로(신규 유저·초반 밸런스 보존), Lv.100에서 레벨 보정 +18%, Lv.200에서 +25% · 차수 보정(2차 +2% · 3차 +4% · 4차 +6% · 5차 +12%)으로
+// Lv.100 3차 ×1.23 · Lv.100 5차 ×1.32 · Lv.140 4차 ×1.29 · Lv.180 4차 ×1.32 · Lv.180 5차 ×1.39 · Lv.200 5차 ×1.40
+const BAL2_LV = [60, 100, 200];
+const BAL2_LV_PCT = [0, 0.18, 0.25];
+const BAL2_TIER = [0, 0, 0.02, 0.04, 0.06, 0.12];
+const bal2LvMul = lv => { lv = lv || 1; if (lv <= BAL2_LV[0]) return 1; if (lv <= BAL2_LV[1]) return 1 + BAL2_LV_PCT[1] * (lv - BAL2_LV[0]) / (BAL2_LV[1] - BAL2_LV[0]); if (lv < BAL2_LV[2]) return 1 + BAL2_LV_PCT[1] + (BAL2_LV_PCT[2] - BAL2_LV_PCT[1]) * (lv - BAL2_LV[1]) / (BAL2_LV[2] - BAL2_LV[1]); return 1 + BAL2_LV_PCT[2]; };
+const bal2TierMul = t => 1 + (BAL2_TIER[Math.max(0, Math.min(5, t | 0))] || 0);
+const bal2DmgMul = (lv, tier) => bal2LvMul(lv) * bal2TierMul(tier);   // 평타·스킬·5차 각성기 공격 계수 보정
+// 최대 HP 성장 보정: 레벨 곡선 그대로 + 4차 +2% · 5차 +5% → Lv.100 5차 ×1.23 · Lv.180 4차 ×1.26 · Lv.180 5차 ×1.29 · Lv.200 5차 ×1.30
+const bal2HpMul = (lv, tier) => bal2LvMul(lv) + (tier >= 5 ? 0.05 : tier >= 4 ? 0.02 : 0);
+
+// ---------- ⚖️ 1~54층 보스 강화 (2026-12-19) — 55층+ 특성 구간으로 이어지는 계단식 보정 ----------
+// 5층(첫 보스) ×1.5로 시작해 신규 유저가 막히지 않게 하고, 15층 ×1.8 · 16층 ×2.0 · 35층 ×2.6 · 36층 ×3.0 · 54층 ×3.8
+const BOSS_LOW_MAX = 54, BOSS_LOW_FROM = 5;
+function bossLowHpMul(f) {
+  f = +f || 1; if (f < BOSS_LOW_FROM || f > BOSS_LOW_MAX) return 1;
+  if (f <= 15) return 1.5 + (f - 5) / 10 * 0.3;      // 1~15층: ×1.50 ~ ×1.80
+  if (f <= 35) return 2.0 + (f - 16) / 19 * 0.6;     // 16~35층: ×2.00 ~ ×2.60
+  return 3.0 + (f - 36) / 18 * 0.8;                  // 36~54층: ×3.00 ~ ×3.80
+}
+function bossLowAtkMul(f) {
+  f = +f || 1; if (f < BOSS_LOW_FROM || f > BOSS_LOW_MAX) return 1;
+  if (f <= 15) return 1.35 + (f - 5) / 10 * 0.08;    // ×1.35 ~ ×1.43
+  if (f <= 35) return 1.43 + (f - 16) / 19 * 0.12;   // ×1.43 ~ ×1.55
+  return 1.55 + (f - 36) / 18 * 0.15;                // ×1.55 ~ ×1.70
+}
+
 // ---------- ⑤ 후반 55~120층+ 신규 테마 · 신규 몹 12종 · 신규 보스 4종 ----------
 const LATE_THEMES = ['심연의 용암 회랑', '얼어붙은 시공 동굴', '타락한 천계 유적', '허공의 균열 · 성좌의 전당'];
 const LATE_MON = {
@@ -13124,7 +13153,7 @@ const INC_RUNE_NOTE = {
 // 성운 이름(구원의 마왕 승격 시 사용자 지정) 기본 후보
 const INC_NEBULA_DEFAULT = ['가장 오래된 꿈', '구원의 성운', '별들의 잔향'];
 
-return { INC_CONST, INC_CONST_ORDER, INC_FACTIONS, INC_FACTION_ORDER, INC_FAC_SWITCH_COST, INC_STORIES, INC_STORY_ORDER, INC_SCEN, INC_SCEN_MAX, INC_STORY_SLOTS, INC_STAT_DEF, INC_STAT_ORDER, INC_SHOP, INC_SHOP_ORDER, INC_ORDER, INC_RANKS, INC_STORY_GRADE, INC_STAT_MAX, INC_SAVIOR_STORIES, INC_PERK, INC_SK, INC_NEBULA_DEFAULT, INC_GRADES, INC_GRADE_COL, INC_WEAPONS, INC_WPN_ORDER, INC_WPN_DEFAULT, incStatCost, MURIM_REALM, MURIM_TRIAL, MURIM_REALM_FAC, MURIM_TRIAL_FAC, mrRealmDef, mrRealmName, murimTrialAt, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_STEP, MR_DUAL_NEED, MR_DUAL_ASPD, MR_DUAL_DMG, MURIM_FIN, MURIM_GIYEON, MURIM_GY_ORDER, MURIM_GY_ROBE, MURIM_GY_ID, MURIM_GY_SETS, MURIM_TITLE, MURIM_TITLE_ORDER, MAHWANG, MURIM_GY_WPN, MURIM_GY_WPN_KEYS, MR_GYW_RAR, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_FUSION, MURIM_FUS_ID, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_SHOP_BY_FAC, MURIM_SHOP_KEYS, MURIM_PILL_RESON, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR, MURIM_SINGONG, MURIM_SINGONG_ORDER, MR_SG_SLOTS, MURIM_SINGONG_PRICE, MR_SG_SECT_GIFT, BOSS_AFFIX, BOSS_AFFIX_ORDER, BOSS_AFFIX_MIN_FLOOR, BOSS_AFFIX_TWO_FLOOR, bossAffixOf, bossAffixReward, LATE_BOSS_KEYS, JOB5, JOB5_ORDER, JOB5_LVL, JOB5_TOWER, JOB5_SKILL_IDS, J5_SK, balHpMul, balDmgMul, BAL_PDMG, BAL_MR_POW, BAL_HP_MID, BAL_HP_HIGH, BAL_DMG };
+return { INC_CONST, INC_CONST_ORDER, INC_FACTIONS, INC_FACTION_ORDER, INC_FAC_SWITCH_COST, INC_STORIES, INC_STORY_ORDER, INC_SCEN, INC_SCEN_MAX, INC_STORY_SLOTS, INC_STAT_DEF, INC_STAT_ORDER, INC_SHOP, INC_SHOP_ORDER, INC_ORDER, INC_RANKS, INC_STORY_GRADE, INC_STAT_MAX, INC_SAVIOR_STORIES, INC_PERK, INC_SK, INC_NEBULA_DEFAULT, INC_GRADES, INC_GRADE_COL, INC_WEAPONS, INC_WPN_ORDER, INC_WPN_DEFAULT, incStatCost, MURIM_REALM, MURIM_TRIAL, MURIM_REALM_FAC, MURIM_TRIAL_FAC, mrRealmDef, mrRealmName, murimTrialAt, MURIM_WEAPONS, MURIM_SECTS, MURIM_FAC, MURIM_SETS, MURIM_STEP, MR_DUAL_NEED, MR_DUAL_ASPD, MR_DUAL_DMG, MURIM_FIN, MURIM_GIYEON, MURIM_GY_ORDER, MURIM_GY_ROBE, MURIM_GY_ID, MURIM_GY_SETS, MURIM_TITLE, MURIM_TITLE_ORDER, MAHWANG, MURIM_GY_WPN, MURIM_GY_WPN_KEYS, MR_GYW_RAR, MURIM_W2S, MURIM_BY_W, MURIM_FIN_ID, MURIM_SK_IDS, MURIM_FUSION, MURIM_FUS_ID, MURIM_PERK, MURIM_PILL, MURIM_BASE_PILL_KEYS, MURIM_DEMON_PILL_KEYS, MURIM_SHOP_BY_FAC, MURIM_SHOP_KEYS, MURIM_PILL_RESON, MURIM_DEMON_FAC, MUR_COL, MU_ORDER, MU_JOBS, MU_J2, MU_J3, MU_J4, MU_PERK, MU_REACH, MU_STEP, DANCE_STEP, DANCE_CHOR, DANCE_BPM, DANCE_BEAT, DANCE_JUDGE, DANCE_GAIN, DANCE_MUL, DANCE_FEVER, DANCE_RANK_N, CLS_BASE, SHA_ORDER, SUM_ORDER, ENG_ORDER, GAM_ORDER, GAM_JOBS, GAMSK, PRI_RANK, DOCT, DOCT_BY_GOD, DOCT_LEGACY, PRI_SKIN, PRI_DEF, priSkin, SUB3, SUB4, AL_STEP, DESC, PRI_PERK, PRI_BASE, TIPS, TIP_ORDER, GODS, GOD_ORDER, AL_N, FAITH_T, faithTier, BLESS_MAX, CLS_COLS, BASE_COL, WJOB_ORDER, BOW_ORDER, ROGUE_ORDER, ALL_JOBS, CLASSES, WAR_PERK, WAR_BASE, BOW_PERK, BOW_BASE, ROGUE_PERK, ROGUE_BASE, GAM_PERK, GAM_RUNE_NOTE, DRMSK, DRM_ORDER, DRM_JOBS, DRM_PERK, MAGSK, MAG_ORDER, MAG_JOBS, MAG_J2, MAG_J3, MAG_J4, MAG_PERK, MAG_RUNE_NOTE, MAG_APPL_MAX, MAG_APPL_SKILL, MAG_APPL_MULTI, MAG_APPL_ATK, MAG_FIN_SEC, MAG_FIN_MUL, GRAVSK, GRAV_ORDER, GRAV_JOBS, GRAV_J2, GRAV_J3, GRAV_J4, GRAV_PERK, GRAV_RUNE_NOTE, GRAV_POL_MAX, GRAV_MIN, GRAV_CHG_ATK, GRAV_CHG_SKILL, GRAV_CHG_MULTI, DRM_RUNE_NOTE, DRM_DOZE_MAX, DRM_SLEEP, DRM_BOSS_SLEEP, DRM_SLEEP_IMM, DRM_SLEEP_REGEN, DRM_NOWAKE, RUN_ORDER, RUN_JOBS, RUNSK, RUN_C, RUN_C_ORDER, RUN_RUNE, RUN_RK, RUN_PERK, RUN_RUNE_NOTE, runFindCombo, CRIT_BASE, CRIT_MUL, JOB3_BOSS, ELEM5, JOB3_LVL, JOB3, job3For, JOB4, JOB4_ORDER, job4For, job4Options, j4From, LIMITED_UNL, JOB2_LVL, JOB2, job2For, job2Choices, PROMO_J2, PROMO_J3, promoOf, promoWho, promoCond, promoWord, UNLOCK_SP, RACEQ, RUNES, CURSES, weekNo, curseNow, isCursed, PETS, PET_ORDER, petPassive, petMrBuff, PET_MR, PET_FX0, PET_MAX, STAR_MAX, PET_EVO_MAX, PET_EVO_N, petStage, petName, petEvoMul, EGG_MAX, EGG_NEED, EGG_NEED_BOSS, petNeed, petPow, ACH, TITLES, CODEX_AT, CODEX_BOSS, CODEX_BONUS, CODEX_ORDER, DAILY, dailyGold, ELK, ELN, QUESTS, REACT_N, BOSSES, bossFor, JOB_LVL, JOBS, JOB_ORDER, isAdv, jobOfSkill, jdef, TILE, BASE_MP, MP_PER_VL, USES_PER_VL, KILLS_PER_VL, REGEN_BASE, REGEN_LVL, LVL5_MP, LVL5_REGEN, needExp, hpFor, powFor, PROF_AT, PROF, profRank, SKILLS, SKILL_ORDER, COLS, CHARS, CHAR_ORDER, MON, mixFor, mixTip, hpMul, dmgMul, expMul, goldMul, recLvl, themeOf, THEMES, ZONES, ZONE_ORDER, KEY_FLOOR, MURIM_SINGONG, MURIM_SINGONG_ORDER, MR_SG_SLOTS, MURIM_SINGONG_PRICE, MR_SG_SECT_GIFT, BOSS_AFFIX, BOSS_AFFIX_ORDER, BOSS_AFFIX_MIN_FLOOR, BOSS_AFFIX_TWO_FLOOR, bossAffixOf, bossAffixReward, LATE_BOSS_KEYS, JOB5, JOB5_ORDER, JOB5_LVL, JOB5_TOWER, JOB5_SKILL_IDS, J5_SK, balHpMul, balDmgMul, BAL_PDMG, BAL_MR_POW, BAL_HP_MID, BAL_HP_HIGH, BAL_DMG, BAL2_LV, BAL2_LV_PCT, BAL2_TIER, bal2LvMul, bal2TierMul, bal2DmgMul, bal2HpMul, BOSS_LOW_MAX, BOSS_LOW_FROM, bossLowHpMul, bossLowAtkMul };
 
 })();
 if (typeof module !== 'undefined') module.exports = D;
@@ -16527,7 +16556,7 @@ const maxMP = () => {
 };
 const maxHP = () => { if (G.arena) return 500 + G.save.lvl * 3;
   if (isMurim()) return Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * (1 + 0.012 * (mrS().ext.vit | 0)) * (1 + (mrPerk().hp || 0) + ((mrSect() || {}).hp || 0) + (mrS().hpPct || 0) + (info().hpPct || 0) + mrSgFx().hpPct)) + (eqs().hp || 0);   // 🥋 무림인: 외공(체력)만큼 단단해요 + 🩸 영약의 영구 최대 체력 % + 🌌 신공 비급 체력 %
-  return Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * ((isWar() || isMu()) ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : isSha && isSha() ? 1.0 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (j4J().hpPct || 0) + (j5P().hpPct || 0) + (dtx().hpPct || 0) + petFx().hpPct + (isInc() ? incStatFx().hpPct : 0))) + (eqs().hp || 0); };   // 🌌 5차 초월 패시브 최대 체력 +%
+  return Math.round((D.hpFor(G.save.lvl) + (info().hp || 0)) * ((isWar() || isMu()) ? D.WAR_BASE.hpMul : isPri() ? D.PRI_BASE.hpMul * (G.p && G.p.beastT > 0 ? (G.p.giant ? 2 : G.p.wolf ? 1.1 : 1.3) : 1) : isBow() ? D.BOW_BASE.hpMul : isRogue() ? D.ROGUE_BASE.hpMul : isSum() ? 0.94 : isEng() ? 1.12 : isSha && isSha() ? 1.0 : 1) * (1 - (eqs().hpNeg || 0) / 100) * (isInc() ? 1 : D.bal2HpMul(G.save.lvl, jobTier())) * (1 + (info().hpPct || 0) + ((job() || {}).hpPct || 0) + (j3J().hpPct || 0) + (j4J().hpPct || 0) + (j5P().hpPct || 0) + (dtx().hpPct || 0) + petFx().hpPct + (isInc() ? incStatFx().hpPct : 0))) + (eqs().hp || 0); };   // ⚖️ 구 14직업 상향: Lv.60~200 HP 성장 + 차수(4~5차) 보정(무림인·화신 제외)   // 🌌 5차 초월 패시브 최대 체력 +%
 const lv = id => G.save.skills[id] || 0;
 // 처음부터 쥐여 주는 기본 기술은 포인트를 쓰지 않아요(직업마다 1~3개) — 괴도의 카드 평타(toss)도 무료
 const FREE_SK = { mu: ['mufist'], mage: ['mm'], war: ['slash', 'roll'], pri: ['hbolt', 'pray'], bow: ['shot', 'fanshot', 'reload'], rogue: ['stab', 'dodge'], sum: ['sbolt'], eng: ['eshot'], sha: ['shabolt'], gam: ['deagle', 'graise'], rune: ['rbolt', 'rfire', 'rice', 'rthunder', 'rmem'], dream: ['dreambolt'], mag: ['magcard'], grav: ['gorb'], incarnation: ['incbolt'] };
@@ -16549,6 +16578,9 @@ const j4J = () => { const k = job4(); return (k && D.JOB4[k]) || {}; };
 const job5 = () => { const s = G.save, k = s.job5, J5 = k && D.JOB5[k]; if (!J5 || isMurim() || s.cls === 'incarnation') return null; if ((s.cls || 'mage') !== k) return null; if ((s.lvl || 0) < D.JOB5_LVL) return null; if (!(((s.tw && s.tw.best) || 0) >= D.JOB5_TOWER)) return null; if (!job4()) return null; return k; };
 const j5J = () => { const k = job5(); return (k && D.JOB5[k]) || {}; };
 const j5P = () => { const k = job5(); return (k && D.JOB5[k] && D.JOB5[k].p) || {}; };   // 5차 초월 패시브 수치
+// ⚖️ 구 14직업 상향(2026-12-19): 1차~차수 판정 · 무림인·화신 스킬을 뺀 기존 14직업 스킬에만 적용
+function jobTier() { return job5() ? 5 : job4() ? 4 : job3() ? 3 : job2() ? 2 : 1; }
+function isOldSkill(s) { return !!(s && !s.murim && !s.inc && s.job5 !== 'incarnation'); }
 function j5Check() {
   const s = G.save, cls = s.cls || 'mage', murim = isMurim(), inc0 = s.cls === 'incarnation', J5 = D.JOB5[cls] || null;
   const lvOk = (s.lvl || 0) >= D.JOB5_LVL, j4Ok = !murim && !!job4(), twOk = (((s.tw && s.tw.best) || 0) >= D.JOB5_TOWER);
@@ -16666,6 +16698,7 @@ function eff(id, lvOverride) {
   if (s.war && rageFx() === 'mag') j2d += 0.22;      // 마검사의 투지 '마검 공명': 기술 피해 +22%
   if (G.p && G.p.hasteT > 0) j2d += 0.0;             // 타임 액셀은 재사용·공속 쪽에 붙어요
   let dm2 = dm * (1 + j2d) * (s.murim ? 1 : D.BAL_PDMG) * (1 + (s.murim ? 0 : (j5P().dmg || 0))) * (1 + (!s.murim && job5() ? 0.04 * Math.max(0, Math.min(20, G.save.wEnh | 0)) : 0));   // 🌌 2차 대확장: 기존 14직업 딜 +25% · 5차 초월 패시브 피해 +% · 🗡️ 5차 각성 전용무기 강화 +4%/강
+  if (isOldSkill(s)) dm2 *= D.bal2DmgMul(G.save.lvl, jobTier());   // ⚖️ 구 14직업 상향(2026-12-19): 평타·스킬·5차 각성기 계수 — Lv.60~200 성장(+25%) + 차수(2차 +2% · 3차 +4% · 4차 +6% · 5차 +12%) 보정
   if (s.murim) dm2 *= mrPow() * (mrKiOn() ? MR_KI_POW : 1) * (mrGangOn() ? MR_GANG_POW : 1) * ((G.p && G.p.mrMuhyung > 0) ? 1.25 : 1) * (1 + (E.mrall || 0) / 100);   // 🥋 외공·숙련·기·강·무형 + 🖤 마황보검 전 무공 +% (기와 강은 상호 배타라 함께 곱해지지 않아요 #16405)
   if (G.p && G.p.symT > 0) dm2 *= 1 + (G.p.symP || 0);   // 영광의 대교향곡·야수신 강림: 전 피해 증가
   if (G.p && G.p.oniT > 0) dm2 *= 1 + (G.p.oniP || 0.3);   // 오니 빙의: 피해 증가
@@ -17202,8 +17235,9 @@ function spawnMon(k, x, y, opt) {
   const B = D.MON[k], f = Math.max(1, (opt && opt.f) || G.fe || G.floor);
   const om = outMul();
   const _balB = !(G.wb || G.rd || G.arena || G.br || (G.map && (G.map.trial || G.map.wb || G.map.arena || G.map.field)));   // 🌌 2차 대확장 밸런스: 던전 보스 체력 ×8~15 (50층+), 시련·레이드 등 특수 전장은 제외
-  const hp = Math.round(B.hp * (B.boss ? Math.max(0.6, 1 + 0.22 * (f - (B.home || 5))) * (_balB ? D.balHpMul(f) : 1) : D.hpMul(f)) * (om ? om.hp : 1));
-  const m = { k, x, y, hx: x, hy: y, r: B.r, hp, mhp: hp, dmg: Math.round(B.dmg * D.dmgMul(f) * (om ? om.dmg : 1)), spd: B.spd, ai: B.ai, exp: B.exp * D.expMul(f) * (om ? om.exp : 1), t: rnd() * 2, st: 0, stT: rnd(), vx: 0, vy: 0, kx: 0, ky: 0, hit: 0, slow: 0, frz: 0, ccd: 0, cd: 1 + rnd() * 1.5, aggro: 0, face: rnd() < 0.5 ? 1 : -1, anim: rnd() * 4, boss: !!B.boss };
+  const _lowB = B.boss && _balB && !G.tw;   // ⚖️ 1~54층 보스 강화: 일반 던전(시련·레이드·투기장·탑 제외)의 54층 이하 보스만
+  const hp = Math.round(B.hp * (B.boss ? Math.max(0.6, 1 + 0.22 * (f - (B.home || 5))) * (_balB ? D.balHpMul(f) : 1) * (_lowB ? D.bossLowHpMul(f) : 1) : D.hpMul(f)) * (om ? om.hp : 1));
+  const m = { k, x, y, hx: x, hy: y, r: B.r, hp, mhp: hp, dmg: Math.round(B.dmg * D.dmgMul(f) * (om ? om.dmg : 1) * (_lowB ? D.bossLowAtkMul(f) : 1)), spd: B.spd, ai: B.ai, exp: B.exp * D.expMul(f) * (om ? om.exp : 1), t: rnd() * 2, st: 0, stT: rnd(), vx: 0, vy: 0, kx: 0, ky: 0, hit: 0, slow: 0, frz: 0, ccd: 0, cd: 1 + rnd() * 1.5, aggro: 0, face: rnd() < 0.5 ? 1 : -1, anim: rnd() * 4, boss: !!B.boss };
   if (om && om.gold) m.gold = Math.max(1, Math.round((B.gold || 1) * om.gold));
   if (G.save && G.save.secCurse && f <= (G.save.secCurse.f || 0)) { m.hp = m.mhp = Math.round(m.hp * 1.15); m.dmg = Math.round(m.dmg * 1.12); }   // 🔮 제단의 저주: 3층 동안 적이 조금 강해져요
   if (G.curse && !G.arena) { const C = G.curse; if (C.hp) { m.hp = m.mhp = Math.round(m.hp * C.hp); } if (C.spd) m.spd *= C.spd; if (C.mdmg) m.dmg = Math.round(m.dmg * C.mdmg); if (C.exp) m.exp *= C.exp; }
@@ -17211,6 +17245,7 @@ function spawnMon(k, x, y, opt) {
   if (G.tw) { m.twMon = 1; if (!G.spawning) G.floorTotal = (G.floorTotal || 0) + 1; }   // 🗼 탑에서 소환된 부하(해골·분신 등)도 탑 적으로 집계해 클리어가 막히지 않게
   G.mons.push(m); return m;
 }
+function bossLowOn() { return !(G.tw || G.wb || G.rd || G.arena || G.br || (G.map && (G.map.trial || G.map.wb || G.map.arena || G.map.field))); }   // ⚖️ 1~54층 보스 강화 대상 전장인지
 function blocked(x, y, r) {
   const x0 = Math.floor((x - r) / T), x1 = Math.floor((x + r - 0.01) / T), y0 = Math.floor((y - r * 0.8) / T), y1 = Math.floor((y + r * 0.2) / T);
   for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (W.solidAt(G.map, tx, ty)) return true;
@@ -30871,7 +30906,7 @@ function bossExtra(m, dt) {
   if (!m.aggro || m.dead) return;
   const p = G.p; if (!p || p.dead) return;
   const K = m.k, f = Math.max(1, G.fe || G.floor);
-  const dm = k => Math.round(((D.MON[K] && D.MON[K][k]) || 14) * D.dmgMul(f));
+  const dm = k => { const f = Math.max(1, G.fe || G.floor); return Math.round(((D.MON[K] && D.MON[K][k]) || 14) * D.dmgMul(f) * (bossLowOn() ? D.bossLowAtkMul(f) : 1)); };
   m.exA = (m.exA == null ? 3 : m.exA) - dt; m.exB = (m.exB == null ? 5 : m.exB) - dt;
   const live = (m.hp / Math.max(1, m.mhp)) < 0.5 ? 0.75 : 1;
   const px = p.x, py = p.y;
@@ -31015,7 +31050,7 @@ function updKing(m, dt, dx, dy, d) {
     // 360 슬라임 방울(격노하면 더 촘촘히)
     m.ringCd = (m.ringCd == null ? 6 : m.ringCd) - dt;
     if (m.ringCd <= 0) {
-      m.ringCd = rage ? 5 : 7.5; const n = rage ? 12 : 8, dmg = Math.round((D.MON.king.slam || 16) * D.dmgMul(G.fe || G.floor) * 0.6);
+      m.ringCd = rage ? 5 : 7.5; const n = rage ? 12 : 8, dmg = Math.round((D.MON.king.slam || 16) * D.dmgMul(G.fe || G.floor) * 0.6 * (bossLowOn() ? D.bossLowAtkMul(G.fe || G.floor) : 1));
       for (let i = 0; i < n; i++) { const a = rnd() * 6.283 + i * 6.283 / n; G.shots.push({ k: 'mm', x: m.x + Math.cos(a) * 10, y: m.y - 4 + Math.sin(a) * 8, vx: Math.cos(a) * 88, vy: Math.sin(a) * 88, spd: 88, dmg, life: 3, r: 4, z: 12, own: 'm', col: '#8fe07a' }); }
       sfx('zap');
     }
@@ -31027,7 +31062,7 @@ function updKing(m, dt, dx, dy, d) {
       m.st = 3; m.stT = 0.9; m.z = 0; m.jumpCd = (m.raged ? 2.6 : 4) + rnd() * 1.5; G.shake = 6; sfx('slam');
       G.rings.push({ x: m.x, y: m.y, t: 0, life: 0.4, rad: 42, col: '#8fe07a' });
       burst(m.x, m.y, 2, '#5cc25a', 18, 90, 0.5);
-      { const ks = Math.round(D.MON.king.slam * D.dmgMul(G.fe || G.floor));
+      { const ks = Math.round(D.MON.king.slam * D.dmgMul(G.fe || G.floor) * (bossLowOn() ? D.bossLowAtkMul(G.fe || G.floor) : 1));
         if (Math.hypot(G.p.x - m.x, G.p.y - m.y) < 42) hurtPlayer(ks, m);
         for (const n of G.ents) if (isMinion(n) && Math.hypot(n.x - m.x, n.y - m.y) < 42) hurtMinion(n, ks, m); }
       if (blocked(m.x, m.y, m.r)) { m.x = m.sx; m.y = m.sy; }
@@ -35661,7 +35696,7 @@ function frame(m) {
   if (bk === 'gwar' || bk === 'gmag' || bk === 'gpri' || bk === 'gbow' || bk === 'grog' || bk === 'mastecho') { if (m.st === 1) return 1; if (m.st === 2) return 2; return 0; }
   return 0;
 }
-const dmgOf = (m, key, K) => Math.round((D.MON[m.k][key] || 10) * D.dmgMul(K.G.fe || K.G.floor));
+const dmgOf = (m, key, K) => { const G = K.G, f = G.fe || G.floor || 1; const low = !(G.tw || G.wb || G.rd || G.arena || G.br || (G.map && (G.map.trial || G.map.wb || G.map.arena || G.map.field))); return Math.round((D.MON[m.k][key] || 10) * D.dmgMul(f) * ((m.boss && low) ? D.bossLowAtkMul(f) : 1)); };
 function rageCheck(m, K, msg) { if (!m.raged && m.hp < m.mhp / 2) { m.raged = 1; m.spd *= 1.25; K.emit('toast', { msg }); K.sfx('roar'); K.G.shake = 6; return true; } return false; }
 function wallLen(K, x, y, a, max) { const G = K.G; let L = 0; for (let d = 8; d <= max; d += 8) { if (K.blocked(x + Math.cos(a) * d, y + Math.sin(a) * d, 8)) break; L = d; } return L; }
 function summon(m, K, k, n) {
