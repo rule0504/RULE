@@ -79797,7 +79797,7 @@ window.__capInc3 = (function () {
   function closeAll() { try { document.getElementById('dlg').hidden = true; var p = document.querySelector('#panel'); p.hidden = true; p.innerHTML = ''; } catch (e) { } if (G()) G().paused = false; }
   function err(s) { (window.__errs = window.__errs || []).push(String(s)); }
   function clearFx() { try { window.__incfx.L.length = 0; G().words.length = 0; G().shots.length = 0; G().rings.length = 0; G().fx.length = 0; G().bolts.length = 0; G().beams.length = 0; } catch (e) { } }
-  function hideBanner() { try { var bn = document.getElementById('banner'); if (bn) bn.classList.remove('on'); } catch (e) { } }
+  function hideBanner() { try { var bn = document.getElementById('banner'); if (bn) { bn.classList.remove('on'); bn.style.opacity = '0'; bn.style.display = 'none'; } } catch (e) { } }
   function freshInc(o) {
     o = o || {};
     var gm = GM(), D0 = D(), s = gm.newSave('이상윤', 'luna', 0, 'f', 'incarnation');
@@ -79841,7 +79841,10 @@ window.__capInc3 = (function () {
     if (G0.map && G0.map.solid) G0.map.solid.fill(0);
     G0.mons.length = 0; clearFx(); hideBanner();
     G0.p.dead = 0; G0.p.inv = 999; G0.p.aimX = 1; G0.p.aimY = 0; G0.p.face = 1;
-    try { gm.toVillage && 0; } catch (e) { }
+    for (var f = 0; f < 40; f++) { G0.p.inv = 999; step(1 / 60); }
+    G0.mons.length = 0; clearFx(); hideBanner();
+    G0.p.dead = 0; G0.p.inv = 999; G0.p.aimX = 1; G0.p.aimY = 0; G0.p.face = 1;
+    G0.fadeIn = 0; G0.deadT = 0;
     G0.paused = true;
     // 스파크 피크: (t+0.6)%2.8 = 0.15
     G0.time = 2.35;
@@ -79856,6 +79859,7 @@ window.__capInc3 = (function () {
     var gm = GM(), G0 = G();
     gm.enterFloor(47, 'cave', null); gm.update(1 / 60);
     if (G0.map && G0.map.solid) G0.map.solid.fill(0);
+    G0.fadeIn = 0; hideBanner();
     G0.mons.length = 0; clearFx(); hideBanner();
     [[66, -10], [96, 8], [58, 22], [104, -18], [-60, -10], [-84, 14], [24, -36]].forEach(function (d) { dummy(d[0], d[1], 'slime', 9e6); });
     G0.p.dead = 0; G0.p.inv = 999; G0.p.mp = gm.maxMP(); G0.p.hp = gm.maxHP(); G0.p.aimX = 1; G0.p.aimY = 0; G0.p.face = 1;
@@ -79874,6 +79878,7 @@ window.__capInc3 = (function () {
     var gm = GM(), G0 = G(), D0 = D();
     gm.enterFloor(47, 'cave', null); gm.update(1 / 60);
     if (G0.map && G0.map.solid) G0.map.solid.fill(0);
+    G0.fadeIn = 0; hideBanner();
     G0.mons.length = 0; clearFx(); hideBanner();
     var HOME = [[68, -14], [100, 8], [58, 22], [112, -20], [-64, -10], [-88, 14], [26, -36]];
     var DUM = HOME.map(function (d) { return dummy(d[0], d[1], 'slime', 9e6); });
