@@ -998,6 +998,25 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
   #twhud .st,#rdhud .st{margin-top:1px;font-size:9.5px;line-height:1.35}
   #twhud .wf{gap:4px;margin-top:1px;font-size:9px;flex-wrap:wrap}
   #twhud .wf span{padding:0 4px}
+  /* 📱 #19104 모바일 상단 HUD 겹침 제거 — 좌: 프로필 카드 / 우: 툴바(2줄 랩)·마을·골드·퀘스트 (서로 침범 금지) */
+  #stat .nx{white-space:normal;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  #tr{left:calc(194px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;max-width:none}
+  #tr .row{flex:none;flex-wrap:nowrap;justify-content:flex-end;gap:4px;max-width:100%}
+  #tr .hbtns{flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:calc(100% - 36px)}
+  #tr button{width:32px;height:32px;font-size:14px;border-radius:5px}
+  #tr #bFold{width:32px;height:32px}
+  #hLoc,#hGold{flex:0 0 auto;font-size:11px;padding:2px 6px}
+  #tr #hQuest{flex:0 1 auto;width:auto;height:auto;max-width:100%;font-size:10px;padding:2px 6px}
+  #twhud,#rdhud{top:calc(152px + env(safe-area-inset-top))}
+  /* 스킬/성흔 패널 머리글 — 버튼 글자가 2~3줄로 쪼개지지 않게 */
+  .ph{flex-wrap:nowrap;gap:5px}
+  .ph > b{white-space:nowrap;flex:0 0 auto;font-size:14px}
+  .ph .spb{white-space:nowrap;flex:0 0 auto;font-size:11px;padding:2px 6px}
+  .ph .btn.sm,.ph button[data-guide]{white-space:nowrap;flex:0 0 auto;font-size:11px;padding:4px 6px}
+  .ph .x{flex:0 0 auto;width:32px;height:32px}
+  .ph > b{font-size:13px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+  .ph .spb{font-size:10.5px}
+  .ph .btn.sm,.ph button[data-guide]{padding:3px 5px}
 }
 
 /* ── 🌠 화신 <스타 스트림> 패널 ── */
@@ -52754,7 +52773,10 @@ const INCFX = (() => {
       F(x - 5, y - 10, 1.3, 6, S); F(x + 3.7, y - 10, 1.3, 6, S);
       if (st === 'holyrobe') { F(x - 8, y - 16, 3.4, 2.6, T); F(x + 4.6, y - 16, 3.4, 2.6, T); }
       if (st === 'mirrorrobe') { F(x - 6, y - 16, 12, 1.6, T); }
-    } else {                                                // 코트형 (신념·흑천·개연성·사슬·별빛 철선)
+    } else if (st === 'darkcoat') {                        // 흑천마도 — 칠흑 롱코트 + 은보라 자락
+      F(x - 4, y - 15, 8, 4, C); F(x - 5, y - 11, 10, 6, C); F(x - 6 + fl * 0.5, y - 5, 12, 4, C); F(x - 5, y - 2, 10, 1.4, T);
+      F(x - 5, y - 11, 1.3, 6, '#2a2040'); F(x + 3.7, y - 11, 1.3, 6, '#2a2040'); F(x - 6 + fl * 0.5, y - 1.2, 12, 1.2, S);
+    } else {                                                // 코트형 (신념·개연성·사슬·별빛 철선)
       F(x - 4, y - 15, 8, 4, C); F(x - 5, y - 11, 10, 6, C); F(x - 6 + fl * 0.5, y - 5, 12, 4, C); F(x - 5, y - 2, 10, 1.4, T);
       F(x - 5, y - 11, 1.3, 6, S); F(x + 3.7, y - 11, 1.3, 6, S);
       if (st === 'chaincoat') { for (let i = 0; i < 3; i++) F(x - 5 - i * 0.8 + fl * 0.3, y - 9 + i * 2.4, 3, 1.4, T); }
@@ -75698,8 +75720,8 @@ function slotBarHTML() {
 function treeRe() { const sc = $('#panel').scrollTop; renderTree(); $('#panel').scrollTop = sc; }
 function slotMsg(t) { if (t) toast(t, 1500); }
 function renderTree() {
-  const sp = GM.spAvail(), s = G.save, J = GM.job();
-  let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
+  const sp = GM.spAvail(), s = G.save, J = GM.job(), incUI = isIncUI();
+  let h = `<div class="ph"><b>📖 ${incUI ? '성흔 기록' : '스킬 트리'}</b><span class="spb">${incUI ? '성흔 포인트' : '스킬 포인트'} <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += slotBarHTML();
   // 처음 배우는 스킬은 자기 직업 스승 곁에서만 — 지금 곁에 다른 스승이 있으면 그 이름으로 바르게 안내해요
   const TN = teachNow(), T1 = TN.T1, nearKey = TN.nearKey, okTeach = TN.ok;
@@ -75708,7 +75730,12 @@ function renderTree() {
     ? (isGam() ? '아는 기술은 <b>여기서 바로 강화</b>해요. 처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서.' : `아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 ${T1.who} 곁에서.`)
     : okTeach ? `${T1.who} 곁이에요 · 새 마법을 배울 수 있어요.`
     : `지금은 ${TEACHER_NAMES[nearKey] || '다른 스승'} 곁이에요 · 새 마법은 <b>${T1.who}</b> 곁에서 배워요.`;
-  h += `<div class="note">${noteTxt}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${mpWord()} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  if (incUI) {   // 🌠 화신 — 레벨·전직 대신 화신 위계 + 메인 시나리오 + 성흔 슬롯 (독자 성장)
+    const hi = GM.INC.hudInfo(s), I0 = s.inc || {}, nSt = Object.keys(I0.story || {}).length;
+    h += `<div class="note">아는 성흔은 <b>여기서 바로 강화</b>해요. 처음 배우는 성흔은 <b>별의 서기 세온</b> 곁에서.<br>🏅 <b class="gold">${esc(hi.gradeName)}</b> · 📜 메인 시나리오 <b class="gold">#${hi.scen}/${D.INC_SCEN_MAX}</b> · 🌟 성흔 슬롯 <b class="mp">${GM.INC.slotUsed(s)}/${GM.INC.slotMax(s)}칸</b> · 📖 설화 ${nSt}편 · ⚡ 개연성 <b>${Math.round(I0.plaus || 0)}%</b> · 🗡️ ${(I0.wpn && D.INC_WEAPONS[I0.wpn]) ? esc(D.INC_WEAPONS[I0.wpn].n) + ' ' + GM.INC.wpnStage(s) + '단계' : '전용 무기 미선택'}<br><span class="muted">성흔 포인트는 레벨이 아니라 <b>메인 시나리오 돌파 보상 · 성흔 각성석</b>으로만 얻어요.</span></div>`;
+  } else {
+    h += `<div class="note">${noteTxt}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${mpWord()} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  }
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
   if (treeTab === 12) { for (let i = col.length - 1; i >= 0; i--) if (SK[col[i]].god && SK[col[i]].god !== s.god) col.splice(i, 1); }
@@ -75722,8 +75749,18 @@ function renderTree() {
   let muT = 0;     // 🥊 무투가: 1차 → 2차 펀쳐 → 3차 극경(극복) → 4차 극경(궁극)을 한 줄에 이어 붙여요
   col.forEach((id, n) => {
     const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && !k.rune && (k.mu ? !(k.job4 ? s.job4 === k.job4 : k.job3 ? s.job3 === k.job3 : k.job2 ? s.job2 === k.job2 : s.job === 'mu') : s.job !== j), isRoot = id === root && !D.BASE_COL[treeTab];
+    // 🌠 화신 성흔 — 전직·레벨 머리글 대신 성좌 계약·위계 안내
+    if (incUI && (k.inc || k.job5 === 'incarnation')) {
+      const pv = n ? SK[col[n - 1]] : null;
+      if (k.job5 === 'incarnation') { if (!pv || pv.job5 !== 'incarnation') h += `<div class="jobline2 ult"><span>🌠 이계의 종막 — 화신 위계 <b>■■ 영원과 에필로그</b>(메인 시나리오 #10 + 설화 8편)에서 각성</span></div>`; else h += '<i class="tlink"></i>'; }
+      else if (k.row === 1 && k.inc === 1) { if (!n) h += `<div class="jobline2"><span>⭐ 별빛 궤적 탄환 — 전용 무기를 고르면 그 무기의 <b>고유 평타</b>로 변해요</span></div>`; }
+      else if (!pv || pv.inc !== k.inc || pv.row >= k.row) {
+        if (k.inc === 'savior') h += `<div class="jobline2 ult"><span>👑 『구원의 마왕 · 가장 오래된 꿈』 승격(설화 5편) 후 개방 · 🌟 스타 스트림 → 성좌 계약</span></div>`;
+        else { const C = D.INC_CONST[k.inc] || {}; h += `<div class="jobline2 ult"><span>${C.ic || '🌌'} 『${esc(C.full || k.inc)}』 계약 시 열려요 · 🌟 스타 스트림 → 성좌 계약</span></div>`; }
+      } else h += '<i class="tlink"></i>';
+    }
     // 🔮 룬술사: 1차가 2단 · 2차가 3단 · 3차(極)가 4단 · 4차(神)가 5단 — 다른 직업과 단 위치가 달라요
-    if (k.col >= 41 && k.col <= 44) {
+    else if (k.col >= 41 && k.col <= 44) {
       const tierOf = x => !x ? 0 : (x.runGate === 'ember' || x.runGate === 'ward' || x.runGate === 'awake') ? 1 : x.job2 ? 2 : (x.runGate === 3 || x.job3) ? 3 : (x.runGate === 4 || x.job4) ? 4 : 0;
       const T = tierOf(k);
       if (T && T !== runeT) {
@@ -75808,7 +75845,7 @@ function detailHTML(id) {
   const inSlot = G.save.slots.includes(id);
   let btns = '';
   if (!l && c.unlock) btns += `<button class="btn pri" data-unlock="1">🔓 ${c.unlock}포인트로 열기</button>`;
-  else if (!mx) btns += `<button class="btn pri" data-learn="1"${c.ok ? '' : ' disabled'}>${l ? '⬆ 강화' : '✨ 배우기'} · 1포인트</button>`;
+  else if (!mx) btns += `<button class="btn pri" data-learn="1"${c.ok ? '' : ' disabled'}>${l ? '⬆ 강화' : '✨ 배우기'} · ${isIncUI() ? '성흔 ' : ''}1포인트</button>`;
   if (l && !s.passive) btns += `<button class="btn" data-slotpick="1">${inSlot ? '슬롯 옮기기' : '슬롯에 넣기'}</button>`;
   const why = !c.ok && !mx ? c.why : '';
   return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${skCol(id)}">${s.el}${s.passive ? ' · 늘 켜짐' : s.eqp ? ' · 장착 패시브' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
@@ -79845,7 +79882,7 @@ window.__capInc3 = (function () {
   api.errs = function () { return (window.__errs || []).slice(0, 12); };
 
   // ① A안 평상시 연출 — 등 장식 없는 깔끔한 고증 코트 + 손 무기 도트 + 별빛 티끌 + <개연성> 청백 스파크 (G.time을 스파크 피크에 맞춤)
-  api.normal = function (wpn, rankOpt) {
+  api.normal = function (wpn, rankOpt, timeOpt) {
     wpn = wpn || 'belief';
     var s = freshInc({ wpn: wpn, rank: rankOpt != null ? rankOpt : 1, scen: 4, storyN: 2, savior: 0, coins: 14400, sub: 312 });
     var gm = GM(), G0 = G();
@@ -79858,8 +79895,8 @@ window.__capInc3 = (function () {
     G0.p.dead = 0; G0.p.inv = 999; G0.p.aimX = 1; G0.p.aimY = 0; G0.p.face = 1;
     G0.fadeIn = 0; G0.deadT = 0;
     G0.paused = true;
-    // 스파크 피크: (t+0.6)%2.8 = 0.15
-    G0.time = 2.35;
+    // 스파크 피크: (t+0.6)%2.8 = 0.15 (timeOpt로 끌 수 있어요)
+    G0.time = timeOpt != null ? timeOpt : 2.35;
     try { R().RD.draw(G0, 0); } catch (e) { err(e); }
     try { R().updHUD(); } catch (e) { err('hud:' + e); }
     return JSON.stringify({ wpn: s.inc.wpn, grade: gm.INC.gradeName(s), stage: gm.INC.wpnStage(s), fxN: (window.__incfx.L || []).length, time: G0.time, errs: api.errs() });
@@ -79941,14 +79978,30 @@ window.__capInc3 = (function () {
     return JSON.stringify({ grade: gm.INC.gradeName(s), stage: gm.INC.wpnStage(s), len: document.querySelector('#panel').innerHTML.length, errs: api.errs() });
   };
 
+  // ⑦ 성흔 기록(스킬 패널) — 화신 독자 문구 확인
+  api.tree = function (scroll) {
+    var s = freshInc({ wpn: 'heukcheon', scen: 2, rank: 1, storyN: 2, savior: 0, coins: 12480, sub: 312, kills: 57, bosses: 5 });
+    s.inc.stone = 2; s.skills.incbolt = 1;
+    var gm = GM(), G0 = G();
+    try { gm.fixSave(s); } catch (e) { }
+    gm.toVillage('start'); G0.paused = false; closeAll();
+    for (var f = 0; f < 30; f++) { G0.p.inv = 999; step(1 / 60); }
+    G0.fadeIn = 0; G0.paused = false;
+    try { R().openTree(false); } catch (e) { err('tree:' + e); }
+    try { var pn = document.querySelector('#panel'); pn.scrollTop = scroll || 0; } catch (e) { }
+    G0.paused = true;
+    return JSON.stringify({ len: (document.querySelector('#panel').innerHTML || '').length, hidden: document.querySelector('#panel').hidden, errs: api.errs() });
+  };
   // ⑥ 마을 HUD — 레벨 없는 화신 위계·시나리오 진행도·코인·무기 스테이지
   api.hud = function (scen, rank) {
     var s = freshInc({ wpn: 'belief', scen: scen != null ? scen : 4, rank: rank != null ? rank : 1, storyN: 2, savior: 0, coins: 14400, sub: 312, kills: 57, bosses: 5 });
     var gm = GM(), G0 = G();
     try { gm.fixSave(s); } catch (e) { }
     gm.toVillage('start'); G0.paused = false; closeAll();
-    try { R().updHUD(); } catch (e) { err('hud:' + e); }
+    for (var f = 0; f < 40; f++) { G0.p.inv = 999; step(1 / 60); }
+    G0.fadeIn = 0; G0.time = 2.35;
     G0.paused = true; settle(0);
+    try { R().updHUD(); } catch (e) { err('hud:' + e); }
     return JSON.stringify({ hLv: document.querySelector('#hLv').textContent, hNext: document.querySelector('#hNext').textContent, info: gm.INC.hudInfo(s), errs: api.errs() });
   };
   return api;

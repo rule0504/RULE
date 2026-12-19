@@ -998,6 +998,25 @@ ul.chk{margin:6px 0 0;padding:0;list-style:none;font-size:12px;line-height:1.7;t
   #twhud .st,#rdhud .st{margin-top:1px;font-size:9.5px;line-height:1.35}
   #twhud .wf{gap:4px;margin-top:1px;font-size:9px;flex-wrap:wrap}
   #twhud .wf span{padding:0 4px}
+  /* 📱 #19104 모바일 상단 HUD 겹침 제거 — 좌: 프로필 카드 / 우: 툴바(2줄 랩)·마을·골드·퀘스트 (서로 침범 금지) */
+  #stat .nx{white-space:normal;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+  #tr{left:calc(194px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;max-width:none}
+  #tr .row{flex:none;flex-wrap:nowrap;justify-content:flex-end;gap:4px;max-width:100%}
+  #tr .hbtns{flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:calc(100% - 36px)}
+  #tr button{width:32px;height:32px;font-size:14px;border-radius:5px}
+  #tr #bFold{width:32px;height:32px}
+  #hLoc,#hGold{flex:0 0 auto;font-size:11px;padding:2px 6px}
+  #tr #hQuest{flex:0 1 auto;width:auto;height:auto;max-width:100%;font-size:10px;padding:2px 6px}
+  #twhud,#rdhud{top:calc(152px + env(safe-area-inset-top))}
+  /* 스킬/성흔 패널 머리글 — 버튼 글자가 2~3줄로 쪼개지지 않게 */
+  .ph{flex-wrap:nowrap;gap:5px}
+  .ph > b{white-space:nowrap;flex:0 0 auto;font-size:14px}
+  .ph .spb{white-space:nowrap;flex:0 0 auto;font-size:11px;padding:2px 6px}
+  .ph .btn.sm,.ph button[data-guide]{white-space:nowrap;flex:0 0 auto;font-size:11px;padding:4px 6px}
+  .ph .x{flex:0 0 auto;width:32px;height:32px}
+  .ph > b{font-size:13px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+  .ph .spb{font-size:10.5px}
+  .ph .btn.sm,.ph button[data-guide]{padding:3px 5px}
 }
 
 /* ── 🌠 화신 <스타 스트림> 패널 ── */
@@ -6359,12 +6378,11 @@ function draw(def, P, g, f, L) {
   if (casino && !J4M) gamHat(c, cx, hy, back, GAMR[L.w]);
   if (tuxed && !J4M) magHat(c, cx, hy, back, MAGR[L.w]);
   if (galax && !J4M) gravHalo(c, cx, hy, back, gravTier(L.w), GRAVR[L.w]);
-  if (starc) {   // 🌠 성운 코트: 심연 청남색 + 황금 모자이크 자락 + 별의 성물 후광
-    if (!back) { for (let x = 9; x < 19; x++) set(c, x, lt + 1.4 + bob, x % 3 ? '#ffd166' : '#fff6d0'); for (const [dx, dy] of [[10, sh0 + 3], [17, sh0 + 5], [11, sh0 + 8], [16, sh0 + 10], [13, lt - 2], [16, lt - 5]]) set(c, dx, dy, (dx + dy) % 2 ? '#ffd166' : '#fff6d0'); if (typeof fillEll === 'function') fillEll(c, 14, sh0 + 3.6, 1.6, 1.6, mat('#ffd166')); else set(c, 14, sh0 + 3.6, '#ffd166'); set(c, 14, sh0 + 3.6, '#0c1430'); }
+  if (starc) {   // 🌠 화신 「성운 코트」: 심연 청남색 롱코트 + 황금 모자이크 자락 + 흰 셔츠 깃 (평상시 후광 고리 없음 — A안)
+    if (!back) { for (let x = 9; x < 19; x++) set(c, x, lt + 1.4 + bob, x % 3 ? '#ffd166' : '#fff6d0'); for (const [dx, dy] of [[10, sh0 + 3], [17, sh0 + 5], [11, sh0 + 8], [16, sh0 + 10], [13, lt - 2], [16, lt - 5]]) set(c, dx, dy, (dx + dy) % 2 ? '#ffd166' : '#fff6d0'); set(c, 13, sh0 + 2, '#ffd166'); set(c, 14, sh0 + 4, '#ffd166'); set(c, 14, sh0 + 5, '#fff6d0'); }
     else { for (let x = 9.4; x < 18.6; x++) set(c, x, lt + 1.4, x % 3 ? '#ffd166' : '#fff6d0'); for (const [dx, dy] of [[11, sh0 + 6], [16, sh0 + 9], [13, sh0 + 12]]) set(c, dx, dy, '#ffe9a8'); }
-    for (let i = 0; i < 10; i++) { const a = i * 0.628; set(c, cx + Math.cos(a) * 6.6, hy - 8.4 + Math.sin(a) * 2.2, i % 2 ? '#ffd166' : '#ffffff'); }   // 황금 후광
   }
-  if (((def.acc === 'witch' && !armor) || def.acc === 'elder') && !casino && !tuxed) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 10, 1.8, T); fillPoly(c, [[9.5, hy - 4.5], [19, hy - 4.5], [17, hy - 9.5], [20.5, hy - 11.5], [15, hy - 10]], T); for (let x = 10; x < 19; x++) set(c, x, hy - 5.4, C2.b, C2); }
+  if (((def.acc === 'witch' && !armor) || def.acc === 'elder') && !casino && !tuxed && !starc) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 10, 1.8, T); fillPoly(c, [[9.5, hy - 4.5], [19, hy - 4.5], [17, hy - 9.5], [20.5, hy - 11.5], [15, hy - 10]], T); for (let x = 10; x < 19; x++) set(c, x, hy - 5.4, C2.b, C2); }
 
   if (dreamy) {   // 💤 나이트캡: 길게 늘어지는 잠모자 + 흰 방울 + 달 장식
     const KH = mat('#5a6ac0'), KB = mat('#eef2ff');
@@ -6375,7 +6393,7 @@ function draw(def, P, g, f, L) {
     set(c, cx - 1.4, hy - 6.4, '#ffe9a8'); set(c, cx + 0.4, hy - 7, '#ffd166'); set(c, cx + 2.2, hy - 6.4, '#ffe9a8');
     for (let x = cx - 6; x <= cx + 6; x += 2) set(c, x, hy - 5.4, x % 4 ? '#8f9de8' : '#eef2ff');
   }
-  if (def.acc === 'star' && !armor && !casino) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 9.5, 1.7, T); fillPoly(c, [[10, hy - 4.5], [19, hy - 4.5], [15, hy - 10]], T); set(c, 15, hy - 11, '#ffd166'); set(c, 14, hy - 10.5, '#ffd166'); set(c, 16, hy - 10.5, '#ffd166'); set(c, 15, hy - 10.5, '#fff6d0'); }
+  if (def.acc === 'star' && !armor && !casino && !starc) { const T = mat(P.hat); fillEll(c, cx + 0.5, hy - 4.5, 9.5, 1.7, T); fillPoly(c, [[10, hy - 4.5], [19, hy - 4.5], [15, hy - 10]], T); set(c, 15, hy - 11, '#ffd166'); set(c, 14, hy - 10.5, '#ffd166'); set(c, 16, hy - 10.5, '#ffd166'); set(c, 15, hy - 10.5, '#fff6d0'); }
   if (def.acc === 'cat') for (const sg of [-1, 1]) { fillPoly(c, [[cx + sg * 2.5, hy - 5], [cx + sg * 7, hy - 10.5], [cx + sg * 7.2, hy - 3]], H2); if (!back) fillPoly(c, [[cx + sg * 4, hy - 5], [cx + sg * 6.3, hy - 8.3], [cx + sg * 6.4, hy - 4.5]], mat('#ff9ab8')); }
   if (def.acc === 'demon') { const K = mat(P.horn || '#3a3040'); for (const sg of [-1, 1]) fillPoly(c, [[cx + sg * 3, hy - 4.5], [cx + sg * 5, hy - 7], [cx + sg * 7.5, hy - 10], [cx + sg * 8, hy - 8], [cx + sg * 5.5, hy - 3.5]], K); }
   if (dw) { const G2 = mat('#7fe3ff'); for (let x = 8; x < 21; x++) set(c, x, hy - 3, '#3a2618'); if (!back) { fillEll(c, 12, hy - 3, 1.4, 1.2, G2); fillEll(c, 16.5, hy - 3, 1.4, 1.2, G2); if (male) { fillPoly(c, [[10, hy + 3], [19, hy + 3], [18, hy + 9], [14.5, hy + 12], [11, hy + 9]], H2); set(c, 15, hy + 4.5, '#b8606a'); } } }
@@ -6386,7 +6404,7 @@ function draw(def, P, g, f, L) {
   if (POPE) popeCrown(c, GR.crown, hy, GR);
   if (J4M) j4Head(c, L.w, hy, sh0, back, cast);
   if (def.acc === 'knight' && !back) { fillPoly(c, [[10.5, hy + 3.5], [18.5, hy + 3.5], [18, hy + 7], [14.5, hy + 8.5], [11, hy + 7]], H2); set(c, 16, hy + 4.4, '#a86a62'); set(c, 17.6, hy - 0.4, '#c87a7a'); set(c, 18, hy + 0.6, '#c87a7a'); }
-  if (def.acc === 'tailor') { const T = mat(P.hat); fillEll(c, cx - 0.8, hy - 4.6, 7.4, 2.6, T); set(c, cx + 2, hy - 7.4, T.b, T); if (!back) for (let y = sh0; y < sh0 + 7; y++) { set(c, 11, y, y % 2 ? '#ffd166' : '#c89a30'); set(c, 17, y, y % 2 ? '#ffd166' : '#c89a30'); } }
+  if (def.acc === 'tailor' && !starc) { const T = mat(P.hat); fillEll(c, cx - 0.8, hy - 4.6, 7.4, 2.6, T); set(c, cx + 2, hy - 7.4, T.b, T); if (!back) for (let y = sh0; y < sh0 + 7; y++) { set(c, 11, y, y % 2 ? '#ffd166' : '#c89a30'); set(c, 17, y, y % 2 ? '#ffd166' : '#c89a30'); } }
   selout(c, '#2a1d2e');
   return toCanvas(c);
 }
@@ -6497,7 +6515,7 @@ function drawSide(def, P, g, f, L) {
   if (casino && !J4M) gamHat(c, cx, hy, false, GAMR[L.w]);
   if (tuxed && !J4M) magHat(c, cx, hy, false, MAGR[L.w]);
   if (galax && !J4M) gravHalo(c, cx, hy, false, gravTier(L.w), GRAVR[L.w]);
-  if (((def.acc === 'witch' && !armor) || def.acc === 'elder') && !casino && !tuxed) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.6, 1.7, T); fillPoly(c, [[cx - 4, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.5, hy - 9.5], [cx - 4.5, hy - 12], [cx - 2.5, hy - 9]], T); for (let x = cx - 3.6; x < cx + 5; x++) set(c, x, hy - 5.4, C2.b, C2); }
+  if (((def.acc === 'witch' && !armor) || def.acc === 'elder') && !casino && !tuxed && !starc) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.6, 1.7, T); fillPoly(c, [[cx - 4, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.5, hy - 9.5], [cx - 4.5, hy - 12], [cx - 2.5, hy - 9]], T); for (let x = cx - 3.6; x < cx + 5; x++) set(c, x, hy - 5.4, C2.b, C2); }
 
   if (dreamy) {   // 💤 나이트캡 옆모습
     const KH = mat('#5a6ac0'), KB = mat('#eef2ff');
@@ -6507,7 +6525,7 @@ function drawSide(def, P, g, f, L) {
     fillEll(c, cx + 11, hy - 2.2, 1.7, 1.7, KB);
     set(c, cx + 1, hy - 6.2, '#ffe9a8'); set(c, cx + 2.6, hy - 6.6, '#ffd166');
   }
-  if (def.acc === 'star' && !armor && !casino) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.2, 1.6, T); fillPoly(c, [[cx - 3.6, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.6, hy - 10]], T); set(c, cx + 0.6, hy - 11, '#ffd166'); set(c, cx - 0.4, hy - 10.5, '#ffd166'); set(c, cx + 1.6, hy - 10.5, '#ffd166'); }
+  if (def.acc === 'star' && !armor && !casino && !starc) { const T = mat(P.hat); fillEll(c, cx + 0.8, hy - 4.5, 9.2, 1.6, T); fillPoly(c, [[cx - 3.6, hy - 4.5], [cx + 5, hy - 4.5], [cx + 0.6, hy - 10]], T); set(c, cx + 0.6, hy - 11, '#ffd166'); set(c, cx - 0.4, hy - 10.5, '#ffd166'); set(c, cx + 1.6, hy - 10.5, '#ffd166'); }
   if (def.acc === 'cat') { fillPoly(c, [[cx - 3.5, hy - 4.5], [cx - 4.5, hy - 10.5], [cx + 0.5, hy - 5.5]], mat(sh(P.hair, -0.2))); fillPoly(c, [[cx - 0.5, hy - 5.5], [cx + 1, hy - 11], [cx + 4, hy - 4.5]], H2); fillPoly(c, [[cx + 0.4, hy - 5.5], [cx + 1.2, hy - 9], [cx + 2.8, hy - 5]], mat('#ff9ab8')); }
   if (def.acc === 'demon') { const K = mat(P.horn || '#3a3040'), Kd = mat(sh(P.horn || '#3a3040', -0.2)); fillPoly(c, [[cx - 1, hy - 4.5], [cx - 2.4, hy - 8], [cx - 5.5, hy - 10.5], [cx - 6, hy - 8.6], [cx - 3.4, hy - 7], [cx - 2.6, hy - 3.6]], Kd); fillPoly(c, [[cx + 1.4, hy - 4.6], [cx + 0.4, hy - 8.4], [cx - 2.6, hy - 11], [cx - 3.2, hy - 9.2], [cx - 0.6, hy - 7.2], [cx - 0.2, hy - 3.8]], K); }
   if (dw) { for (let x = cx - 6; x < cx + 6.6; x++) set(c, x, hy - 3, '#3a2618'); fillEll(c, cx + 4.6, hy - 3, 1.4, 1.2, mat('#7fe3ff')); if (male) { fillPoly(c, [[cx + 0.6, hy + 3], [cx + 6.8, hy + 3.4], [cx + 6.2, hy + 8], [cx + 3, hy + 11.5], [cx + 0.4, hy + 7]], H2); set(c, cx + 5.6, hy + 4.4, '#b8606a'); } }
@@ -6515,7 +6533,7 @@ function drawSide(def, P, g, f, L) {
   if (def.acc === 'merchant') { const Cp = mat('#3f8a5a'); fillEll(c, cx, hy - 4, 7, 2.8, Cp); fillPoly(c, [[cx + 3, hy - 3], [cx + 8.6, hy - 2.4], [cx + 8, hy - 1.4], [cx + 3, hy - 2]], Cp); for (let x = cx - 6.5; x < cx + 6; x++) set(c, x, hy - 2.4, '#f2c14e'); fillPoly(c, [[cx - 5, hy - 5], [cx - 9, hy - 10], [cx - 7.5, hy - 10.5], [cx - 3.5, hy - 5]], mat('#e8404f')); }
   if (def.acc === 'smith') { const Bd = mat('#d8434f'); fillEll(c, cx, hy - 4, 7, 3.2, Bd); for (let x = cx - 6.6; x < cx + 6.6; x++) set(c, x, hy - 2.2, Bd.d1, Bd); fillPoly(c, [[cx - 6, hy - 3], [cx - 9.5, hy - 1], [cx - 8.5, hy + 0.5], [cx - 6.5, hy - 1.5]], Bd); fillPoly(c, [[cx + 0.6, hy + 3], [cx + 6.8, hy + 3.2], [cx + 6, hy + 8], [cx + 3, hy + 10], [cx + 0.4, hy + 7]], H2); }
   if (def.acc === 'knight') fillPoly(c, [[cx + 0.6, hy + 3.4], [cx + 6.8, hy + 3.6], [cx + 6.2, hy + 7], [cx + 3, hy + 8.6], [cx + 0.4, hy + 6.4]], H2);
-  if (def.acc === 'tailor' && !casino) { const T = mat(P.hat); fillEll(c, cx - 1, hy - 4.6, 7.2, 2.6, T); set(c, cx - 1, hy - 7.4, T.b, T); }
+  if (def.acc === 'tailor' && !casino && !starc) { const T = mat(P.hat); fillEll(c, cx - 1, hy - 4.6, 7.2, 2.6, T); set(c, cx - 1, hy - 7.4, T.b, T); }
   if (def.acc === 'elf' && !male) fillEll(c, cx - 3, hy - 4, 1.2, 1.2, mat('#ff8fb1'));
   if (POPE) popeCrown(c, POPE_ROBE[L.w].crown, hy, POPE_ROBE[L.w]);
   if (J4M) j4Head(c, L.w, hy, sh0, false, cast);
@@ -6531,6 +6549,10 @@ function palOf(def, v, L) {
   if (L.o === 'casino') {   // 도박사 카지노 복장은 V2 확정 색(블랙 코트 · 크림슨 라펠/안감 · 골드 조끼)을 그대로 써요
     P.cloth = '#141019'; P.cloth2 = '#8a1626'; P.inner = '#2a1620'; P.capeC = '#0b0810'; P.hat = '#15121c';
     P.leg = '#1b1724'; P.boot = '#0d0b12';
+  }
+  if (L.o === 'starcoat') {   // 🌠 화신 전용 「성운 코트」 — 마법사 고깔·로브 없이 깔끔한 심연 청남색 롱코트 + 황금 장식 + 흰 셔츠
+    P.cloth = '#1f2a5c'; P.cloth2 = '#ffd166'; P.inner = '#e8f0ff'; P.capeC = '#141b40'; P.hat = '#1f2a5c';
+    P.leg = '#1a1c2e'; P.boot = '#0c0e1c';
   }
   return P;
 }
@@ -15822,7 +15844,7 @@ function lookWeapon(cls, s) {
       : j === 'poker' || j === 'cardshark' || j === 'royaldlr' ? 'deagleb'
       : j === 'tat' || j === 'norumkkun' || j === 'baekjeon' ? 'deaglet' : 'deagle';
   }
-  if (cls === 'incarnation') return 'incstar';   // 🌠 화신은 늘 별의 유물
+  if (cls === 'incarnation') return '';   // 🌠 화신 — 장식 무기는 그리지 않아요(손에 쥔 전용 무기는 INCFX가 무기별 도트로 그려요)
   const it = s && s.eq && s.eq.staff;
   if (it && it.s && it.s !== 'holy' && it.s !== 'relic' && CH.WPROF[it.s] && it.s !== 'staff') return it.s;
   if (cls === 'gam') return 'deagle';   // 도박사는 늘 금빛 권총을 들어요
@@ -52717,59 +52739,71 @@ const INCFX = (() => {
       if (i === 0) { ctx.globalAlpha = Math.max(0.05, tw * 0.45); ctx.fillRect(q(sx - 1.4 - camX), q(sy - camY + 0.5), 4.4, 0.7); ctx.fillRect(q(sx - camX + 0.4), q(sy - 1.4 - camY), 0.7, 4.4); }
     }
     ctx.globalAlpha = 1;
-    // 간헐적 <개연성> 청백 스파크 번쩍임 (약 2.8초마다 0.3초)
+    // 간헐적 <개연성> 청백 스파크 번쩍임 (약 2.8초마다 0.3초) — 캐릭터를 가리지 않게 머리 위·옆에서 작게 튀어요
     const cyc = 2.8, ph2 = (t + 0.6) % cyc;
     if (ph2 < 0.30) {
       const a2 = Math.max(0, Math.min(1, 1 - Math.abs(ph2 / 0.15 - 1))) * 1.1;
       const seed = Math.floor((t + 0.6) / cyc), ang0 = h1(seed * 3.3) * TAU;
-      const x0 = p.x + Math.cos(ang0) * (5 + h1(seed) * 4), y0 = p.y - 12 + Math.sin(ang0) * 4 + bob;
-      glow(x0, y0, 11, '#bfe8ff', 0.40 * a2); glow(x0, y0, 4.5, '#ffffff', 0.65 * a2);
+      const x0 = p.x + Math.cos(ang0) * (8 + h1(seed) * 3), y0 = p.y - 19 + Math.sin(ang0) * 4 + bob;
+      glow(x0, y0, 8, '#bfe8ff', 0.24 * a2); glow(x0, y0, 3.4, '#ffffff', 0.55 * a2);
       const [X0, Y0] = vp(x0, y0);
-      ctx.globalAlpha = Math.min(1, 0.9 * a2); ctx.strokeStyle = '#eaf8ff'; ctx.lineWidth = 1;
-      for (let i = 0; i < 4; i++) { const a = ang0 + i * 1.571 + h1(seed + i) * 0.6; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 + Math.cos(a) * (5 + h1(seed * 2 + i) * 5), Y0 + Math.sin(a) * (4 + h1(seed + i * 2) * 4)); ctx.stroke(); }
-      if (a2 > 0.45) { ctx.globalAlpha = Math.min(1, (a2 - 0.45) * 1.5); ctx.fillStyle = '#dff6ff'; ctx.font = 'bold 6px Galmuri11, "Noto Sans KR", monospace'; ctx.textAlign = 'center'; const [X1, Y1] = vp(p.x, p.y - 33 + bob); ctx.fillText('<개연성>', X1, Y1); ctx.textAlign = 'left'; }
+      ctx.globalAlpha = Math.min(1, 0.85 * a2); ctx.strokeStyle = '#eaf8ff'; ctx.lineWidth = 0.8;
+      for (let i = 0; i < 4; i++) { const a = ang0 + i * 1.571 + h1(seed + i) * 0.6; ctx.beginPath(); ctx.moveTo(X0, Y0); ctx.lineTo(X0 + Math.cos(a) * (4 + h1(seed * 2 + i) * 4), Y0 + Math.sin(a) * (3.4 + h1(seed + i * 2) * 3.4)); ctx.stroke(); }
+      if (a2 > 0.5) { ctx.globalAlpha = Math.min(1, (a2 - 0.5) * 1.6); ctx.fillStyle = '#dff6ff'; ctx.font = 'bold 5.5px Galmuri11, "Noto Sans KR", monospace'; ctx.textAlign = 'center'; const [X1, Y1] = vp(p.x, p.y - 31 + bob); ctx.fillText('<개연성>', X1, Y1); ctx.textAlign = 'left'; }
       ctx.globalAlpha = 1;
     }
   }
-  // ── 🧥 무기별 고증 의상 (도트) — 뒤 레이어(망토·코트 자락·후드) ──
+  // ── 🧥 무기별 고증 의상 (도트) — 뒤 레이어: 실루엣을 따라 흐르는 코트/망토/로브 자락 ──
   function garbBack(p, t, right, bob, g) {
-    if (!g) return; const d = right ? 1 : -1, x = p.x, y = p.y + bob, fl = Math.sin(t * 4) * 0.8, st = g.style;
-    if (st === 'whitecoat') { F(x - 5, y - 15, 11, 14, g.cape); F(x - 7 - d * 2 + fl, y - 9, 3, 9, g.shd); F(x + 4 + d * 2 + fl, y - 9, 3, 9, g.shd); F(x - 5, y - 2, 11, 1.5, g.trim); }
-    else if (st === 'darkcoat') { F(x - 5, y - 15, 11, 14, g.cape); F(x - 6 - d * 2 + fl, y - 8, 2, 8, '#2a2040'); F(x + 5 + d * 2 + fl, y - 8, 2, 8, '#2a2040'); F(x - 5, y - 2, 11, 1.2, g.trim); }
-    else if (st === 'guardplate') { F(x - 7, y - 15, 14, 5, g.shd); F(x - 8, y - 10, 3, 7, g.main); F(x + 5, y - 10, 3, 7, g.main); F(x - 3, y - 8, 6, 7, g.cape); }
-    else if (st === 'scriptrobe') { F(x - 6, y - 15, 13, 15, g.cape); F(x - 7 + fl, y - 8, 2.5, 8, g.shd); F(x + 5 + fl, y - 8, 2.5, 8, g.shd); F(x - 6, y - 2, 13, 1.2, g.trim); }
-    else if (st === 'ironfist') { F(x - 7, y - 14, 3, 5, g.main); F(x + 4, y - 14, 3, 5, g.main); F(x + d * 5, y - 9, 4, 2, g.cape); F(x + d * 6 + fl, y - 8, 2, 4, g.cape); }
-    else if (st === 'hoodcloak') { F(x - 7, y - 22, 14, 20, g.cape); F(x - 8 + fl, y - 12, 3, 12, g.shd); F(x + 5 + fl, y - 12, 3, 12, g.shd); }
-    else if (st === 'holyrobe') { F(x - 6, y - 16, 13, 15, g.cape); F(x - 9, y - 17, 4, 3, g.trim); F(x + 5, y - 17, 4, 3, g.trim); F(x - 6, y - 2, 13, 1.2, g.trim); }
-    else if (st === 'reaper') { F(x - 8, y - 22, 16, 21, g.cape); F(x - 9 + fl, y - 10, 3, 10, g.shd); F(x + 6 + fl, y - 10, 3, 10, g.shd); F(x - 8, y - 2, 16, 1.5, g.trim); }
-    else if (st === 'goldarmor') { F(x - 8, y - 18, 16, 4, g.cape); F(x + d * 4, y - 15, 5, 15, g.cape); F(x + d * 6 + fl, y - 5, 5, 5, g.cape); F(x - 7, y - 14, 3, 4, g.main); F(x + 4, y - 14, 3, 4, g.main); }
-    else if (st === 'gumcoat') { F(x - 5, y - 15, 11, 13, g.cape); F(x - 6, y - 2, 12, 1.2, g.trim); F(x + d * 3, y - 20, 6, 2, g.trim); F(x + d * 7, y - 19, 2, 5, g.trim); }
-    else if (st === 'greatplate') { F(x - 8, y - 16, 16, 6, g.shd); F(x - 7, y - 10, 3, 7, g.main); F(x + 4, y - 10, 3, 7, g.main); F(x - 6 + fl, y - 8, 4, 8, g.cape); }
-    else if (st === 'chaincoat') { F(x - 6, y - 15, 13, 15, g.cape); for (let i = 0; i < 4; i++) F(x - 9 - i + fl, y - 10 + i * 2, 3, 1.5, g.trim); F(x - 6, y - 2, 13, 1.2, g.trim); }
-    else if (st === 'aegisguard') { F(x - 7, y - 16, 14, 15, g.cape); F(x - 8, y - 12, 3, 12, g.main); F(x + 5, y - 12, 3, 12, g.main); F(x - 5, y - 3, 10, 1.6, g.trim); }
-    else if (st === 'kimo') { F(x - 6, y - 15, 13, 15, g.cape); F(x - 7 + fl, y - 8, 2.5, 8, g.shd); F(x + 5 + fl, y - 8, 2.5, 8, g.shd); F(x - 6, y - 3, 13, 1.4, g.trim); }
-    else if (st === 'judgeplate') { F(x - 8, y - 16, 16, 6, g.shd); F(x - 9, y - 14, 3, 4, g.trim); F(x + 6, y - 14, 3, 4, g.trim); F(x - 5, y - 8, 10, 8, g.cape); }
-    else if (st === 'mirrorrobe') { F(x - 6, y - 17, 13, 16, g.cape); F(x - 8, y - 18, 16, 2, g.trim); F(x - 6, y - 2, 13, 1.2, g.trim); }
+    if (!g) return; const d = right ? 1 : -1, x = p.x, y = p.y + bob, fl = Math.sin(t * 4) * 0.8, st = g.style, C = g.cape, S = g.shd, T = g.trim, M = g.main;
+    if (st === 'hoodcloak' || st === 'reaper') {          // 후드 망토형 (기사단장·사신)
+      F(x - 4, y - 19, 8, 5, C); F(x - 5, y - 14, 10, 7, C); F(x - 6 + fl, y - 7, 12, 6, C); F(x - 6 + fl, y - 1.6, 12, 1.4, T);
+      F(x - 5, y - 14, 1.4, 9, S); F(x + 3.6, y - 14, 1.4, 9, S);
+      if (st === 'reaper') { F(x - 4, y - 20, 8, 1.5, S); }
+    } else if (st === 'goldarmor' || st === 'greatplate' || st === 'judgeplate' || st === 'guardplate' || st === 'aegisguard') {   // 갑옷 + 숏 코트
+      F(x - 4, y - 15, 8, 5, M); F(x - 5, y - 10, 10, 7, C); F(x - 6 + fl * 0.5, y - 3, 12, 3, C); F(x - 4, y - 16, 8, 1.4, S);
+      F(x + d * 4, y - 12, 3, 5, M); F(x - d * 5, y - 12, 3, 5, S);
+      if (st === 'goldarmor') { F(x + d * 3, y - 12, 5, 9, C); F(x + d * 5 + fl * 0.6, y - 3, 3.5, 3.5, C); F(x - d * 5, y - 12, 2.5, 5, S); }
+      if (st === 'greatplate') { F(x - 5 + fl * 0.5, y - 8, 3, 8, C); F(x + 2, y - 8, 3, 8, C); }
+      if (st === 'judgeplate') { F(x - 5, y - 10, 1.4, 7, T); F(x + 3.6, y - 10, 1.4, 7, T); }
+    } else if (st === 'ironfist') {                        // 격투 — 민소매, 허리 띠 자락만
+      F(x - 5, y - 15, 10, 6, M); F(x + d * 5, y - 9, 2.6, 5, C); F(x + d * 6.6 + fl, y - 5, 2.4, 5, C); F(x - d * 6, y - 13, 2.6, 4, S);
+    } else if (st === 'kimo' || st === 'scriptrobe' || st === 'mirrorrobe' || st === 'holyrobe') {   // 롱 로브형 (도복·예복·성의)
+      F(x - 4, y - 15, 8, 5, C); F(x - 5, y - 10, 10, 6, C); F(x - 6 + fl * 0.6, y - 4, 12, 4, C); F(x - 6, y - 2, 12, 1.4, T);
+      F(x - 5, y - 10, 1.3, 6, S); F(x + 3.7, y - 10, 1.3, 6, S);
+      if (st === 'holyrobe') { F(x - 8, y - 16, 3.4, 2.6, T); F(x + 4.6, y - 16, 3.4, 2.6, T); }
+      if (st === 'mirrorrobe') { F(x - 6, y - 16, 12, 1.6, T); }
+    } else if (st === 'darkcoat') {                        // 흑천마도 — 칠흑 롱코트 + 은보라 자락
+      F(x - 4, y - 15, 8, 4, C); F(x - 5, y - 11, 10, 6, C); F(x - 6 + fl * 0.5, y - 5, 12, 4, C); F(x - 5, y - 2, 10, 1.4, T);
+      F(x - 5, y - 11, 1.3, 6, '#2a2040'); F(x + 3.7, y - 11, 1.3, 6, '#2a2040'); F(x - 6 + fl * 0.5, y - 1.2, 12, 1.2, S);
+    } else {                                                // 코트형 (신념·개연성·사슬·별빛 철선)
+      F(x - 4, y - 15, 8, 4, C); F(x - 5, y - 11, 10, 6, C); F(x - 6 + fl * 0.5, y - 5, 12, 4, C); F(x - 5, y - 2, 10, 1.4, T);
+      F(x - 5, y - 11, 1.3, 6, S); F(x + 3.7, y - 11, 1.3, 6, S);
+      if (st === 'chaincoat') { for (let i = 0; i < 3; i++) F(x - 5 - i * 0.8 + fl * 0.3, y - 9 + i * 2.4, 3, 1.4, T); }
+      if (st === 'whitecoat') { F(x - 6 + fl * 0.5, y - 5, 12, 1.2, S); }
+      if (st === 'gumcoat') { F(x + d * 3, y - 20, 5, 1.6, T); F(x + d * 6, y - 19, 1.6, 4, T); }
+    }
   }
-  // ── 🧥 무기별 고증 의상 (도트) — 앞 레이어(깃·장식·띠) ──
+  // ── 🧥 무기별 고증 의상 — 앞 레이어: 깃·단추·문장·띠 (몸 실루엣 안쪽으로만) ──
   function garbFront(p, t, right, bob, g) {
-    if (!g) return; const d = right ? 1 : -1, x = p.x, y = p.y + bob, st = g.style;
-    if (st === 'whitecoat') { F(x - 3, y - 15, 2, 12, g.trim); F(x + d * 2, y - 15, 3, 2, g.trim); F(x - 4, y - 16, 8, 2, g.shd); F(x - 1, y - 9, 2, 2, '#ffffff'); }
-    else if (st === 'darkcoat') { F(x - 3, y - 15, 2, 11, g.trim); F(x + d * 2, y - 14, 3, 2, g.trim); F(x - 4, y - 16, 8, 2, '#2a2040'); F(x, y - 8, 2, 2, g.trim); }
-    else if (st === 'guardplate') { F(x - 4, y - 15, 8, 2, g.cape); F(x - 3, y - 13, 6, 5, g.main); F(x - 2, y - 11, 4, 1.5, g.trim); F(x - 5, y - 7, 10, 1.5, g.shd); }
-    else if (st === 'scriptrobe') { F(x - 2, y - 15, 4, 12, g.trim); F(x - 3, y - 12, 6, 1, g.shd); F(x - 1, y - 8, 2, 2, g.trim); F(x - 4, y - 16, 8, 1.5, g.trim); }
-    else if (st === 'ironfist') { F(x + d * 2, y - 13, 5, 4, g.main); F(x - d * 3, y - 12, 4, 4, g.shd); F(x - 4, y - 15, 8, 2, g.cape); F(x + d * 3, y - 11, 3, 1, g.trim); }
-    else if (st === 'hoodcloak') { F(x - 5, y - 22, 10, 2, g.main); F(x - 6, y - 20, 2, 5, g.main); F(x + d * 1, y - 20, 4, 4, g.shd); F(x - 2, y - 14, 2, 9, g.trim); F(x + d * 2, y - 12, 3, 1, g.trim); }
-    else if (st === 'holyrobe') { F(x - 2, y - 15, 4, 12, g.trim); F(x - 4, y - 14, 8, 1.5, '#ffffff'); F(x - 1, y - 12, 2, 3, '#ffb347'); F(x - 4, y - 16, 8, 1.5, g.shd); }
-    else if (st === 'reaper') { F(x - 5, y - 22, 10, 2, g.main); F(x - 6, y - 20, 2, 5, g.main); F(x - 2, y - 14, 4, 2, g.trim); F(x - 1, y - 12, 2, 4, g.trim); F(x - 3, y - 7, 6, 1, g.trim); }
-    else if (st === 'goldarmor') { F(x - 4, y - 15, 8, 5, g.main); F(x - 3, y - 13, 6, 1.2, g.trim); F(x - 5, y - 20, 10, 1.5, g.trim); F(x - 1, y - 9, 2, 4, g.cape); F(x + d * 3, y - 12, 3, 2, g.trim); }
-    else if (st === 'gumcoat') { F(x - 4, y - 15, 8, 2, g.trim); F(x + d * 4, y - 14, 2, 5, g.trim); F(x - 3, y - 12, 1.5, 9, g.shd); F(x - 1, y - 9, 1, 1, g.trim); F(x - 1, y - 6, 1, 1, g.trim); }
-    else if (st === 'greatplate') { F(x - 4, y - 15, 8, 5, g.main); F(x - 5, y - 15, 2, 2, g.trim); F(x + 3, y - 15, 2, 2, g.trim); F(x - 4, y - 9, 8, 1.5, g.shd); F(x - 1, y - 8, 2, 3, g.trim); }
-    else if (st === 'chaincoat') { F(x - 4, y - 14, 1.5, 11, g.trim); F(x + d * 2, y - 13, 3, 1.4, g.trim); F(x - 4, y - 16, 8, 1.5, g.shd); F(x - 2, y - 12, 4, 0.8, g.shd); }
-    else if (st === 'aegisguard') { F(x - 4, y - 15, 8, 5, g.main); F(x + d * 2, y - 14, 3, 3, g.trim); F(x - 1, y - 13, 2, 1, '#ffffff'); F(x - 5, y - 9, 10, 1.5, g.shd); }
-    else if (st === 'kimo') { F(x - 2, y - 16, 2, 5, g.trim); F(x + d * 1, y - 16, 2, 5, g.trim); F(x - 4, y - 8, 8, 2, g.trim); F(x - 1, y - 5, 2, 2, g.shd); }
-    else if (st === 'judgeplate') { F(x - 4, y - 15, 8, 5, g.main); F(x - 1, y - 14, 2, 4, g.trim); F(x - 5, y - 15, 2, 3, g.trim); F(x + 3, y - 15, 2, 3, g.trim); F(x - 4, y - 8, 8, 2, g.cape); }
-    else if (st === 'mirrorrobe') { F(x - 5, y - 17, 10, 2, g.trim); F(x - 2, y - 15, 4, 10, '#f4f0ff'); F(x - 1, y - 13, 2, 4, g.trim); F(x - 4, y - 16, 8, 1, g.shd); }
+    if (!g) return; const d = right ? 1 : -1, x = p.x, y = p.y + bob, st = g.style, C = g.cape, S = g.shd, T = g.trim, M = g.main;
+    if (st === 'whitecoat') { F(x - 1, y - 14, 2, 8, '#eef4ff'); F(x + d * 1.4, y - 14, 2, 2, T); F(x - 4, y - 15, 8, 1.4, S); F(x - 3, y - 6, 1.2, 5, S); F(x + 2, y - 6, 1.2, 5, S); F(x - 0.6, y - 9, 1.2, 1.2, T); }
+    else if (st === 'darkcoat') { F(x - 1, y - 14, 2, 9, '#2a2040'); F(x + d * 1.4, y - 14, 2, 2, T); F(x - 4, y - 15, 8, 1.4, '#2a2040'); F(x - 1, y - 8, 2, 2, T); F(x - 3, y - 6, 1, 5, '#2a2040'); F(x + 2, y - 6, 1, 5, '#2a2040'); }
+    else if (st === 'guardplate') { F(x - 3, y - 15, 6, 1.6, C); F(x - 3, y - 13, 6, 4, M); F(x - 2, y - 11, 4, 1.2, T); F(x - 4, y - 8, 8, 1.2, S); F(x - 4, y - 15, 2, 3, T); }
+    else if (st === 'scriptrobe') { F(x - 1.2, y - 14, 2.4, 10, T); F(x - 2.6, y - 11, 5.2, 1, S); F(x - 1, y - 7, 2, 2, T); F(x - 4, y - 15, 8, 1.4, T); }
+    else if (st === 'ironfist') { F(x + d * 2, y - 13, 3.4, 3.2, M); F(x - d * 3, y - 13, 3.4, 3.2, S); F(x - 4, y - 15, 8, 1.6, C); F(x + d * 2, y - 11, 2.6, 1, T); F(x - 1, y - 8, 2, 1.2, T); }
+    else if (st === 'hoodcloak') { F(x - 4, y - 21, 8, 1.6, M); F(x - 5, y - 20, 1.6, 4, M); F(x + 3.4, y - 20, 1.6, 4, M); F(x - 1, y - 14, 2, 10, T); F(x + d * 1.4, y - 12, 2.4, 1.2, T); }
+    else if (st === 'holyrobe') { F(x - 1.2, y - 14, 2.4, 10, T); F(x - 3.4, y - 14, 6.8, 1.2, '#ffffff'); F(x - 1, y - 12, 2, 2.4, '#ffb347'); F(x - 4, y - 15, 8, 1.4, S); }
+    else if (st === 'reaper') { F(x - 4, y - 21, 8, 1.6, M); F(x - 5, y - 20, 1.6, 4, M); F(x + 3.4, y - 20, 1.6, 4, M); F(x - 1.4, y - 13, 2.8, 1.4, T); F(x - 1, y - 11, 2, 3, T); F(x - 2.5, y - 6, 5, 1, T); }
+    else if (st === 'goldarmor') { F(x - 3, y - 14, 6, 4, M); F(x - 2, y - 12, 4, 1, T); F(x - 4, y - 14, 8, 1.4, T); F(x - 1, y - 8, 2, 4, C); F(x + d * 2, y - 10, 2.4, 1.6, T); }
+    else if (st === 'gumcoat') { F(x - 4, y - 14, 8, 1.6, T); F(x + d * 3.4, y - 13, 1.6, 5, T); F(x - 2.4, y - 11, 1.2, 8, S); F(x - 0.4, y - 9, 1, 1, T); F(x - 0.4, y - 6, 1, 1, T); }
+    else if (st === 'greatplate') { F(x - 3, y - 14, 6, 4, M); F(x - 4, y - 14, 1.6, 1.6, T); F(x + 2.4, y - 14, 1.6, 1.6, T); F(x - 3, y - 9, 6, 1.2, S); F(x - 1, y - 8, 2, 3, T); }
+    else if (st === 'chaincoat') { F(x - 3.4, y - 13, 1.4, 11, T); F(x + d * 1.6, y - 13, 2.4, 1.2, T); F(x - 4, y - 15, 8, 1.4, S); F(x - 2, y - 11, 4, 0.8, S); }
+    else if (st === 'aegisguard') { F(x - 3, y - 14, 6, 4, M); F(x + d * 1.4, y - 13, 2.4, 2.6, T); F(x - 0.4, y - 12, 1.6, 1, '#ffffff'); F(x - 4, y - 8, 8, 1.2, S); }
+    else if (st === 'kimo') { F(x - 1.4, y - 15, 1.6, 4, T); F(x + d * 1, y - 15, 1.6, 4, T); F(x - 3.4, y - 8, 6.8, 1.6, T); F(x - 1, y - 5.5, 2, 1.6, S); }
+    else if (st === 'judgeplate') { F(x - 3, y - 14, 6, 4, M); F(x - 1, y - 13, 2, 3.4, T); F(x - 4, y - 14, 1.6, 2.6, T); F(x + 2.4, y - 14, 1.6, 2.6, T); F(x - 3, y - 8, 6, 1.6, C); }
+    else if (st === 'mirrorrobe') { F(x - 4, y - 15, 8, 1.4, T); F(x - 1.4, y - 14, 2.8, 9, '#f4f0ff'); F(x - 1, y - 12, 2, 3, T); F(x - 3, y - 14, 6, 1, S); }
+    else if (st === 'starfan') { F(x - 3, y - 15, 6, 1.4, T); F(x - 1, y - 13, 2, 9, T); }
   }
   // ── 🗡️ 손에 쥔 픽셀 무기 도트 (무기별 아트 · 조준 방향으로 기울어짐 · 단계가 오르면 살짝 커짐) ──
   function handWpn(p, t, right, bob, key, W, stage, aimX, aimY) {
@@ -75686,8 +75720,8 @@ function slotBarHTML() {
 function treeRe() { const sc = $('#panel').scrollTop; renderTree(); $('#panel').scrollTop = sc; }
 function slotMsg(t) { if (t) toast(t, 1500); }
 function renderTree() {
-  const sp = GM.spAvail(), s = G.save, J = GM.job();
-  let h = `<div class="ph"><b>📖 스킬 트리</b><span class="spb">스킬 포인트 <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
+  const sp = GM.spAvail(), s = G.save, J = GM.job(), incUI = isIncUI();
+  let h = `<div class="ph"><b>📖 ${incUI ? '성흔 기록' : '스킬 트리'}</b><span class="spb">${incUI ? '성흔 포인트' : '스킬 포인트'} <b>${sp}</b></span><button class="btn sm" data-guide="1">🗺️ 길잡이</button><button class="x" data-x="1" aria-label="닫기">✕</button></div>`;
   h += slotBarHTML();
   // 처음 배우는 스킬은 자기 직업 스승 곁에서만 — 지금 곁에 다른 스승이 있으면 그 이름으로 바르게 안내해요
   const TN = teachNow(), T1 = TN.T1, nearKey = TN.nearKey, okTeach = TN.ok;
@@ -75696,7 +75730,12 @@ function renderTree() {
     ? (isGam() ? '아는 기술은 <b>여기서 바로 강화</b>해요. 처음 배우는 기술은 마을 남쪽 노름 천막의 명월에게서.' : `아는 마법은 <b>여기서 바로 강화</b>해요. 처음 배우는 마법은 ${T1.who} 곁에서.`)
     : okTeach ? `${T1.who} 곁이에요 · 새 마법을 배울 수 있어요.`
     : `지금은 ${TEACHER_NAMES[nearKey] || '다른 스승'} 곁이에요 · 새 마법은 <b>${T1.who}</b> 곁에서 배워요.`;
-  h += `<div class="note">${noteTxt}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${mpWord()} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  if (incUI) {   // 🌠 화신 — 레벨·전직 대신 화신 위계 + 메인 시나리오 + 성흔 슬롯 (독자 성장)
+    const hi = GM.INC.hudInfo(s), I0 = s.inc || {}, nSt = Object.keys(I0.story || {}).length;
+    h += `<div class="note">아는 성흔은 <b>여기서 바로 강화</b>해요. 처음 배우는 성흔은 <b>별의 서기 세온</b> 곁에서.<br>🏅 <b class="gold">${esc(hi.gradeName)}</b> · 📜 메인 시나리오 <b class="gold">#${hi.scen}/${D.INC_SCEN_MAX}</b> · 🌟 성흔 슬롯 <b class="mp">${GM.INC.slotUsed(s)}/${GM.INC.slotMax(s)}칸</b> · 📖 설화 ${nSt}편 · ⚡ 개연성 <b>${Math.round(I0.plaus || 0)}%</b> · 🗡️ ${(I0.wpn && D.INC_WEAPONS[I0.wpn]) ? esc(D.INC_WEAPONS[I0.wpn].n) + ' ' + GM.INC.wpnStage(s) + '단계' : '전용 무기 미선택'}<br><span class="muted">성흔 포인트는 레벨이 아니라 <b>메인 시나리오 돌파 보상 · 성흔 각성석</b>으로만 얻어요.</span></div>`;
+  } else {
+    h += `<div class="note">${noteTxt}<br>${isPri() ? faithLine() + ' · ' : ''}레벨 <b class="gold">${s.lvl}</b> · ${isPri() ? '신성력' : '마나 그릇'} <b class="mp">${s.vl}레벨</b>(최대 ${mpWord()} ${GM.maxMP()}) · ${J ? `<b style="color:${J.c}">${J.ic} ${J.n}</b>` : `<span class="muted">전직 전(레벨 ${D.JOB_LVL})</span>`}</div>`;
+  }
   h += `<div class="ttabs">${D.CLS_COLS[s.cls || 'mage'].map(i => { const [n, c, ic] = D.COLS[i], th = tabHas(i), j = D.ALL_JOBS.find(x => D.JOBS[x].col === i); return `<button class="tt${treeTab === i ? ' on' : ''}" data-tab2="${i}" style="--tc:${c}"><span>${ic}</span><b>${n}${s.job === j ? '★' : ''}</b>${th.pts ? `<small>${th.pts}</small>` : ''}${th.can ? '<em>＋</em>' : ''}</button>`; }).join('')}</div>`;
   const col = D.SKILL_ORDER.filter(id => SK[id].col === treeTab).sort((a, b) => SK[a].row - SK[b].row);
   if (treeTab === 12) { for (let i = col.length - 1; i >= 0; i--) if (SK[col[i]].god && SK[col[i]].god !== s.god) col.splice(i, 1); }
@@ -75710,8 +75749,18 @@ function renderTree() {
   let muT = 0;     // 🥊 무투가: 1차 → 2차 펀쳐 → 3차 극경(극복) → 4차 극경(궁극)을 한 줄에 이어 붙여요
   col.forEach((id, n) => {
     const k = SK[id], st = nodeState(id), r = GM.lv(id) ? GM.profRank(id) : 0, other = !GM.lv(id) && D.isAdv(id) && !k.rune && (k.mu ? !(k.job4 ? s.job4 === k.job4 : k.job3 ? s.job3 === k.job3 : k.job2 ? s.job2 === k.job2 : s.job === 'mu') : s.job !== j), isRoot = id === root && !D.BASE_COL[treeTab];
+    // 🌠 화신 성흔 — 전직·레벨 머리글 대신 성좌 계약·위계 안내
+    if (incUI && (k.inc || k.job5 === 'incarnation')) {
+      const pv = n ? SK[col[n - 1]] : null;
+      if (k.job5 === 'incarnation') { if (!pv || pv.job5 !== 'incarnation') h += `<div class="jobline2 ult"><span>🌠 이계의 종막 — 화신 위계 <b>■■ 영원과 에필로그</b>(메인 시나리오 #10 + 설화 8편)에서 각성</span></div>`; else h += '<i class="tlink"></i>'; }
+      else if (k.row === 1 && k.inc === 1) { if (!n) h += `<div class="jobline2"><span>⭐ 별빛 궤적 탄환 — 전용 무기를 고르면 그 무기의 <b>고유 평타</b>로 변해요</span></div>`; }
+      else if (!pv || pv.inc !== k.inc || pv.row >= k.row) {
+        if (k.inc === 'savior') h += `<div class="jobline2 ult"><span>👑 『구원의 마왕 · 가장 오래된 꿈』 승격(설화 5편) 후 개방 · 🌟 스타 스트림 → 성좌 계약</span></div>`;
+        else { const C = D.INC_CONST[k.inc] || {}; h += `<div class="jobline2 ult"><span>${C.ic || '🌌'} 『${esc(C.full || k.inc)}』 계약 시 열려요 · 🌟 스타 스트림 → 성좌 계약</span></div>`; }
+      } else h += '<i class="tlink"></i>';
+    }
     // 🔮 룬술사: 1차가 2단 · 2차가 3단 · 3차(極)가 4단 · 4차(神)가 5단 — 다른 직업과 단 위치가 달라요
-    if (k.col >= 41 && k.col <= 44) {
+    else if (k.col >= 41 && k.col <= 44) {
       const tierOf = x => !x ? 0 : (x.runGate === 'ember' || x.runGate === 'ward' || x.runGate === 'awake') ? 1 : x.job2 ? 2 : (x.runGate === 3 || x.job3) ? 3 : (x.runGate === 4 || x.job4) ? 4 : 0;
       const T = tierOf(k);
       if (T && T !== runeT) {
@@ -75796,7 +75845,7 @@ function detailHTML(id) {
   const inSlot = G.save.slots.includes(id);
   let btns = '';
   if (!l && c.unlock) btns += `<button class="btn pri" data-unlock="1">🔓 ${c.unlock}포인트로 열기</button>`;
-  else if (!mx) btns += `<button class="btn pri" data-learn="1"${c.ok ? '' : ' disabled'}>${l ? '⬆ 강화' : '✨ 배우기'} · 1포인트</button>`;
+  else if (!mx) btns += `<button class="btn pri" data-learn="1"${c.ok ? '' : ' disabled'}>${l ? '⬆ 강화' : '✨ 배우기'} · ${isIncUI() ? '성흔 ' : ''}1포인트</button>`;
   if (l && !s.passive) btns += `<button class="btn" data-slotpick="1">${inSlot ? '슬롯 옮기기' : '슬롯에 넣기'}</button>`;
   const why = !c.ok && !mx ? c.why : '';
   return `<div class="dh"><img src="${icon(id)}" alt=""><div><b>${s.n}</b><span class="tag" style="color:${skCol(id)}">${s.el}${s.passive ? ' · 늘 켜짐' : s.eqp ? ' · 장착 패시브' : ''}</span><span class="lvl">강화 ${l}/${s.max}</span></div><button class="btn sm dtog" data-dtoggle="1">${detailOpen ? '접기 ▴' : '자세히 ▾'}</button></div>
