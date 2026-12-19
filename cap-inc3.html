@@ -79847,6 +79847,7 @@ window.__capInc3 = (function () {
   function closeAll() { try { document.getElementById('dlg').hidden = true; var p = document.querySelector('#panel'); p.hidden = true; p.innerHTML = ''; } catch (e) { } if (G()) G().paused = false; }
   function err(s) { (window.__errs = window.__errs || []).push(String(s)); }
   function clearFx() { try { window.__incfx.L.length = 0; G().words.length = 0; G().shots.length = 0; G().rings.length = 0; G().fx.length = 0; G().bolts.length = 0; G().beams.length = 0; } catch (e) { } }
+  function drain() { try { for (var z = 0; z < 140; z++) GM().update(0.05); } catch (e) { } try { clearFx(); } catch (e) { } }   // 이전 호출에서 예약된 연격·탄환 예약(INC_SCH)을 비워 다음 촬영이 깨끗하게
   function hideBanner() { try { var bn = document.getElementById('banner'); if (bn) { bn.classList.remove('on'); bn.style.opacity = '0'; bn.style.display = 'none'; } } catch (e) { } }
   function freshInc(o) {
     o = o || {};
@@ -79885,6 +79886,7 @@ window.__capInc3 = (function () {
   // ① A안 평상시 연출 — 등 장식 없는 깔끔한 고증 코트 + 손 무기 도트 + 별빛 티끌 + <개연성> 청백 스파크 (G.time을 스파크 피크에 맞춤)
   api.normal = function (wpn, rankOpt, timeOpt) {
     wpn = wpn || 'belief';
+    drain();
     var s = freshInc({ wpn: wpn, rank: rankOpt != null ? rankOpt : 1, scen: 4, storyN: 2, savior: 0, coins: 14400, sub: 312 });
     var gm = GM(), G0 = G();
     gm.enterFloor(12, 'cave', null); gm.update(1 / 60);
@@ -79905,6 +79907,7 @@ window.__capInc3 = (function () {
 
   // ② 흑천마도 — 칠흑(#0b0c18) + 은보라(#c9a8ff) 검기 연참 (초고속 2연타)
   api.heuk = function (t) {
+    drain();
     var s = freshInc({ wpn: 'heukcheon', rank: 2, scen: 7, storyN: 4, savior: 0, coins: 28460, sub: 640 });
     var gm = GM(), G0 = G();
     gm.enterFloor(47, 'cave', null); gm.update(1 / 60);
@@ -79919,11 +79922,13 @@ window.__capInc3 = (function () {
     while (acc < target - 0.0001) { var dt = Math.min(1 / 60, target - acc); step(dt); acc += dt; }
     G0.paused = true; settle(0);
     var L = (window.__incfx.L || []).filter(function (x) { return x.id === 'wAtk'; });
-    return JSON.stringify({ t: acc, fx: L.map(function (x) { return { wk: x.wk, col: x.col, col2: x.col2, t: Math.round(x.t * 1000) / 1000, life: x.life }; }), shots: G0.shots.length, errs: api.errs() });
+    var _fxSnap = L.map(function (x) { return { wk: x.wk, col: x.col, col2: x.col2, t: Math.round(x.t * 1000) / 1000, life: x.life }; });
+    var _res = { t: acc, fx: _fxSnap, shots: G0.shots.length, errs: api.errs() }; drain(); return JSON.stringify(_res);
   };
 
   // ③ 무기 콤보 — 나열한 전용 무기 평타를 실제로 차례로 시전해 잔상을 겹쳐 촬영
   api.combo = function (list, gap) {
+    drain();
     var s = freshInc({ wpn: list[0], rank: 3, scen: 10, storyN: 8, savior: 1, coins: 54280, sub: 1284 });
     var gm = GM(), G0 = G(), D0 = D();
     gm.enterFloor(47, 'cave', null); gm.update(1 / 60);
@@ -79948,7 +79953,8 @@ window.__capInc3 = (function () {
     }
     G0.paused = true; settle(0);
     var L = (window.__incfx.L || []);
-    return JSON.stringify({ log: log, fxs: L.map(function (x) { return x.wk || x.id; }), shots: (G0.shots || []).length, wpn: s.inc.wpn, errs: api.errs() });
+    var _res2 = { log: log, fxs: L.map(function (x) { return x.wk || x.id; }), shots: (G0.shots || []).length, wpn: s.inc.wpn, errs: api.errs() };
+    drain(); return JSON.stringify(_res2);
   };
 
   // ④ <스타 스트림> 전용 무기 탭 — 새 화신(미선택) 16종 카드
