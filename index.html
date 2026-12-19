@@ -28503,20 +28503,21 @@ function wbKill(m) {
   return { rank, gold, exp };
 }
 // ---- 실시간 방 ----
-const WB = { room: null, offs: [], myPeer: null, dmgAcc: 0, sendT: 0, stT: 0, posT: 0, peers: [], lead: null, isLead: true, bpT: 0, pk: '', idleT: 0 };
+const WB = { room: null, offs: [], myPeer: null, dmgAcc: 0, sendT: 0, stT: 0, posT: 0, peers: [], lead: null, isLead: true, bpT: 0, pk: '', idleT: 0, stK: '', stIdle: 0 };
 function wbRoomJoin(hourKey) {
   wbRoomLeave();
   if (typeof RT === 'undefined' || !RT || typeof RT.ok !== 'function' || !RT.ok()) return;
   const name = 'wb' + hourKey;
   Promise.race([RT.join(name), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 15000))]).then(rm => {
     if (!rm || !G.wb || G.wb.hourKey !== hourKey) { if (rm) { try { rm.leave(); } catch (e) { } } return; }
-    WB.room = rm; WB.myPeer = rm.myId; WB.dmgAcc = 0; WB.stT = 1; WB.pk = ''; WB.idleT = 0; WB.lead = null;
+    WB.room = rm; WB.myPeer = rm.myId; WB.dmgAcc = 0; WB.stT = 1; WB.pk = ''; WB.idleT = 0; WB.lead = null; WB.stK = ''; WB.stIdle = 0;
     WB.offs.push(rm.on('hit', msg => { if (!msg.sameTab) wbRemoteHit(msg.peer, msg.data); }));
     WB.offs.push(rm.on('st', msg => { if (!msg.sameTab) wbRemoteState(msg.peer, msg.data); }));
     WB.offs.push(rm.on('bp', msg => { if (!msg.sameTab) wbRemoteBoss(msg.peer, msg.data); }));
     WB.offs.push(rm.on('cast', msg => { if (!msg.sameTab) arenaCast(msg.peer, msg.data); }));
     WB.offs.push(rm.on('clear', msg => { if (!msg.sameTab) wbRemoteClear(msg.data); }));
-    try { if (rm.pos) rm.pos(arenaPres()); } catch (e) { }
+    try { if (rm.presence) rm.presence(arenaPres()).catch(() => { }); } catch (e) { }
+    try { if (rm.pos) rm.pos(arenaPres()); } catch (e) { }   // 입장 직후 한 번은 바로 알려요(같은 방에 있던 사람에게 바로 보이게)
   }).catch(() => { });
 }
 function wbRoomLeave() {
@@ -28544,31 +28545,39 @@ function wbNetTick(dt) {
   const m = G.bossM;
   WB.ticks = (WB.ticks || 0) + 1;
   if (!WB.room) return;
-  // 위치는 '바뀌었을 때만' 브로드캐스트해요(가만히 있으면 1.5초에 한 번) — 서버 메시지 한도를 아껴요
-  if ((WB.posT -= dt) <= 0) {
-    WB.posT = 1 / 6;
-    const pp = arenaPres(), pk = `${Math.round(pp.x)},${Math.round(pp.y)},${pp.f},${pp.mv},${pp.ct},${pp.hp},${pp.sh},${pp.dd},${pp.dr}`;
-    const idle = (WB.idleT = (WB.idleT || 0) + dt) >= 1.5;
-    if (pk !== WB.pk || idle) { WB.pk = pk; WB.idleT = 0; try { if (WB.room.pos) WB.room.pos(pp); else WB.room.presence(pp).catch(() => { }); } catch (e) { } }
-  }
-  if ((WB.sendT -= dt) <= 0 && WB.dmgAcc >= 1) {
-    WB.sendT = 0.15;
-    const d = Math.round(WB.dmgAcc); WB.dmgAcc -= d;
-    if (d > 0) { try { WB.room.emit('hit', { d, n: G.save.name, lv: G.save.lvl }); } catch (e) { } }
-  }
-  if ((WB.stT -= dt) <= 0) {
-    WB.stT = 2;
-    if (m && !m.dead) { try { WB.room.emit('st', { r: Math.round(1000 * Math.max(0, m.hp / m.mhp)), ph: m.wbPh || 1, d: Math.round(G.wb ? G.wb.dmg : 0), n: G.save.name, lv: G.save.lvl }); } catch (e) { } }
-  }
   const list = [];
   for (const pp of WB.room.peers()) {
     if (pp.sameTab || pp.kind !== 'viewer') continue;
     const pr = wbClean(pp.presence); if (!pr) continue;
     if (!pp.presence || pp.presence.loc !== 'wb') continue;
-    if (Date.now() - (pp.updatedAt || 0) > 5000) continue;
+    if (Date.now() - (pp.updatedAt || 0) > 7000) continue;
     list.push({ peer: pp.peer, pr });
   }
   WB.peers = list;
+  const alone = !list.length;   // 같은 방에 다른 참가자가 없으면 위치·피해·기여 신호를 아예 안 보내요
+  // 위치는 '바뀌었을 때만' 브로드캐스트해요(가만히 있으면 4초에 한 번) — 서버 메시지 한도를 아껴요
+  if (alone) { WB.pk = ''; WB.idleT = 0; WB.dmgAcc = 0; WB.stIdle = 0; }
+  else { WB.idleT = (WB.idleT || 0) + dt; WB.stIdle = (WB.stIdle || 0) + dt; }
+  if ((WB.posT -= dt) <= 0) {
+    WB.posT = 1 / 6;
+    if (!alone) {
+      const pp = arenaPres(), pk = JSON.stringify(pp, (k, v) => k === 'hb' ? undefined : v);
+      if (pk !== WB.pk || WB.idleT >= 4) { WB.pk = pk; WB.idleT = 0; try { if (WB.room.pos) WB.room.pos(pp); else WB.room.presence(pp).catch(() => { }); } catch (e) { } }
+    }
+  }
+  if (!alone && (WB.sendT -= dt) <= 0 && WB.dmgAcc >= 1) {
+    WB.sendT = 0.15;
+    const d = Math.round(WB.dmgAcc); WB.dmgAcc -= d;
+    if (d > 0) { try { WB.room.emit('hit', { d, n: G.save.name, lv: G.save.lvl }); } catch (e) { } }
+  }
+  // 기여 상태(st)는 값이 바뀌었을 때만, 가만히 있으면 8초에 한 번
+  if (!alone && (WB.stT -= dt) <= 0) {
+    WB.stT = 2;
+    if (m && !m.dead) {
+      const sd = Math.round(G.wb ? G.wb.dmg : 0), sk = `${Math.round(1000 * Math.max(0, m.hp / m.mhp))},${m.wbPh || 1},${sd}`;
+      if (sk !== WB.stK || WB.stIdle >= 8) { WB.stK = sk; WB.stIdle = 0; try { WB.room.emit('st', { r: Math.round(1000 * Math.max(0, m.hp / m.mhp)), ph: m.wbPh || 1, d: sd, n: G.save.name, lv: G.save.lvl }); } catch (e) { } }
+    }
+  }
   // 보스는 방에서 가장 앞선 사람(lead) 한 명이 움직이고, 나머지는 그 위치를 받아 따라가요 — 모두 같은 자리에서 보여요
   const ids = [WB.myPeer].concat(list.map(p => p.peer)).filter(Boolean).sort();
   const lead = ids.length ? ids[0] : null;
@@ -72529,6 +72538,7 @@ const RT = (() => {
     const lis = {}, connLis = [];
     let ws = null, ref = 0, joined = false, connected = false, closed = false, hbT = null, retryT = null, gen = 0, firstDone = null, joinedAt = 0, tries = 0, lastMsg = 0, msgN = 0;
     let myPres = {}, pres = new Map(), posAt = new Map();   // pres: 접속 정보 / posAt: 브로드캐스트로 받은 최신 위치
+    const POS_FRESH = 12000;   // 위치 브로드캐스트를 '살아 있음'으로 보는 시간(ms) — 가만히 있을 때 4초에 한 번 보내므로 넉넉히
     const myId = rid();
     const who = id => ({ peer: id, by: null, isMe: id === myId, sameTab: id === myId, kind: 'viewer', guest: false });
     const fire = (t, m) => (lis[t] || []).slice().forEach(f => { try { f(m); } catch (e) { } });
@@ -72538,19 +72548,23 @@ const RT = (() => {
       ref++;
       try { ws.send(JSON.stringify({ topic, event, payload, ref: String(ref), join_ref: '1' })); return true; } catch (e) { return false; }
     };
-    const track = () => raw('presence', { type: 'presence', event: 'track', payload: myPres });
+    // 프레즌스(track)는 참여자 상태가 실제로 바뀌었을 때만 보내요 — 같은 상태를 다시 쏘면 채널 전체에 diff 가 퍼져요
+    let presKey = '';
+    const track = force => { const k = JSON.stringify(myPres); if (!force && k === presKey) return false; presKey = k; return raw('presence', { type: 'presence', event: 'track', payload: myPres }); };
     function put(key, meta) {
       if (!key || key === undefined) return;
       const ms = meta && meta.metas;
       if (!ms || !ms.length) return;
       const pr = Object.assign({}, ms[ms.length - 1]); delete pr.phx_ref; delete pr.phx_ref_prev;
       pres.set(key, { presence: pr, updatedAt: Date.now() });
+      posAt.delete(key);   // 프레즌스가 새로 오면 옛 위치 캐시는 버려요 — 자리가 바뀔 때 옛 위치가 새 자리를 가리지 않게
     }
     function onPresenceState(p) { if (p && typeof p === 'object') { pres.clear(); for (const k in p) put(k, p[k]); } }
     function onPresenceDiff(p) {
       if (!p || typeof p !== 'object') return;
       for (const k in (p.joins || {})) put(k, p.joins[k]);
-      for (const k in (p.leaves || {})) pres.delete(k);
+      // 방을 떠난 사람은 최신 위치(posAt) 캐시도 바로 지워요 — 남겨 두면 최대 12초까지 유령처럼 남아요
+      for (const k in (p.leaves || {})) { if (p.joins && p.joins[k]) continue; pres.delete(k); posAt.delete(k); }
     }
     function onMsg(ev) {
       let m = null; try { m = JSON.parse(ev.data); } catch (e) { return; }
@@ -72559,7 +72573,7 @@ const RT = (() => {
       if (m.event === 'phx_reply') {
         const st = m.payload && m.payload.status;
         if (!joined && st === 'ok') {
-          joined = true; joinedAt = Date.now(); lastMsg = joinedAt; tries = 0; setConn(true); track(); done();
+          joined = true; joinedAt = Date.now(); lastMsg = joinedAt; tries = 0; setConn(true); presKey = ''; track(true); done();
           if (firstDone) { const f = firstDone; firstDone = null; f(room); }
         } else if (!joined && st === 'error') fail();
         return;
@@ -72637,8 +72651,9 @@ const RT = (() => {
         return Promise.resolve();
       },
       presence(patch) {
-        if (patch && typeof patch === 'object') for (const k in patch) { if (patch[k] === null || patch[k] === undefined) delete myPres[k]; else myPres[k] = patch[k]; }
-        if (connected) track();
+        // hb(호출마다 오르는 카운터)는 상태가 아니에요 — 빼고 비교해야 '안 바뀐 상태'를 다시 안 보내요
+        if (patch && typeof patch === 'object') for (const k in patch) { if (k === 'hb') continue; if (patch[k] === null || patch[k] === undefined) delete myPres[k]; else myPres[k] = patch[k]; }
+        if (connected) track(false);
         return Promise.resolve();
       },
       stale: () => !!joined && (Date.now() - (lastMsg || joinedAt) > 70000),
@@ -72653,7 +72668,7 @@ const RT = (() => {
         for (const id of posAt.keys()) if (id !== myId) ids.add(id);
         for (const id of ids) {
           const v = pres.get(id), pc = posAt.get(id);
-          const fresh = pc && Date.now() - pc.t < 9000;
+          const fresh = pc && Date.now() - pc.t < POS_FRESH;
           if (!v && !fresh) continue;
           out.push(Object.assign(who(id), { presence: Object.assign({}, v ? v.presence : null, fresh ? pc.d : null), updatedAt: fresh ? pc.t : (v ? v.updatedAt : 0) }));
         }
@@ -72686,9 +72701,9 @@ const RT = (() => {
 'use strict';
 const NET = (() => {
   let R = null, joining = false;
-  const A = { room: null, offs: [], name: '', conn: false, presT: 0 };   // 투기장
-  const P = { room: null, offs: [], code: '', conn: false, presT: 0, members: [], myPeer: null };   // 파티
-  const T = { room: null, conn: false, presT: 0, list: [], on: false, offs: [] };   // 마을·필드 공용 방
+  const A = { room: null, offs: [], name: '', conn: false, presT: 0, pk: '', idleT: 0, loc: null };   // 투기장
+  const P = { room: null, offs: [], code: '', conn: false, presT: 0, members: [], myPeer: null, pk: '', idleT: 0, loc: null };   // 파티
+  const T = { room: null, conn: false, presT: 0, list: [], on: false, offs: [], pk: '', idleT: 0, loc: null };   // 마을·필드 공용 방
   // 파티 초대·공개 파티는 마을 채널의 짧은 신호(브로드캐스트)로만 주고받아요.
   // 프레즌스(서버 5회/30초 제한)는 접속·자리 이동 때만 쓰고, 초대/목록은 여기로 보내요.
   let onTownEv = null;   // ui가 정해 줘요: (종류, 보낸 사람, 내용)
@@ -72738,7 +72753,7 @@ const NET = (() => {
     A.offs.push(rm.on('ref', m => { if (!m.sameTab && G.arena) GM.arenaReflect(m.peer, m.data); }));
     A.offs.push(rm.on('ko', m => GM.arenaKo(m.peer, m.data, m.sameTab)));
     A.offs.push(rm.onConnection(c => { A.conn = c; }));
-    G.ar.send = emitter(rm); G.ar.leave = leave; A.presT = 0;
+    G.ar.send = emitter(rm); G.ar.leave = leave; A.presT = 0; A.pk = ''; A.idleT = 0; A.loc = null;
     return true;
   }
   function leave() {
@@ -72760,7 +72775,7 @@ const NET = (() => {
     await new Promise(r => setTimeout(r, 900));
     const cnt = rm.peers().filter(p => p.kind === 'viewer').length;
     if (cnt > 4) { rm.leave().catch(() => { }); return { ok: 0, why: '파티가 가득 찼어요(4명)' }; }
-    P.room = rm; P.code = c; P.presT = 0;
+    P.room = rm; P.code = c; P.presT = 0; P.pk = ''; P.idleT = 0; P.loc = null;
     const G = GM.G;
     P.offs.push(rm.on('cast', m => { if (!m.sameTab && !G.arena) GM.arenaCast(m.peer, m.data); }));
     P.offs.push(rm.on('hit', m => { if (!m.sameTab) GM.partyHit(m.peer, m.data); }));
@@ -72777,7 +72792,7 @@ const NET = (() => {
   function partyLeave() {
     P.offs.forEach(f => { try { f(); } catch (e) { } }); P.offs = [];
     if (!T.room) townStart();
-    const r = P.room; P.room = null; P.conn = false; P.members = []; P.code = '';
+    const r = P.room; P.room = null; P.conn = false; P.members = []; P.code = ''; P.pk = ''; P.idleT = 0; P.loc = null;
     if (r) r.leave().catch(() => { });
     GM.setParty(false);
   }
@@ -72794,7 +72809,7 @@ const NET = (() => {
     for (const ev of ['pinv', 'pdec', 'pacc', 'pann', 'prq', 'gift', 'giftack', 'giftq', 'tr', 'twq', 'rdq']) T.offs.push(T.room.on(ev, m => { if (!m.sameTab && onTownEv) onTownEv(ev, m.peer, m.data); }));
     // 마을·항구·성도에서 같이 있는 사람의 기술도 내 화면에 보이게
     T.offs.push(T.room.on('cast', m => { if (!m.sameTab && GM.G.town && !GM.G.arena) GM.arenaCast(m.peer, m.data); }));
-    T.presT = 0; T.list = []; T.loc = null;
+    T.presT = 0; T.list = []; T.loc = null; T.pk = ''; T.idleT = 0;
     GM.setTown(true);
     return true;
   }
@@ -72810,7 +72825,8 @@ const NET = (() => {
     for (const p of T.room.peers()) {
       if (p.sameTab || p.kind !== 'viewer') continue;
       const pr = clean(p.presence); if (!pr) continue;
-      out.push({ peer: p.peer, n: pr.n, lv: pr.lv, loc: pr.loc, afk: Date.now() - (p.updatedAt || 0) > 6000, fc: pr.fc, cs: pr.cs, jb: pr.jb, dp: pr.dp });
+      // 같은 자리(loc)에 있을 때만 위치 알림이 끊긴 것으로 💤 표시해요 — 다른 자리(던전 등)에 있는 사람은 위치를 안 보내니 접속 중이면 그대로 보여요
+      out.push({ peer: p.peer, n: pr.n, lv: pr.lv, loc: pr.loc, afk: pr.loc === T.loc && Date.now() - (p.updatedAt || 0) > 8000, fc: pr.fc, cs: pr.cs, jb: pr.jb, dp: pr.dp });
     }
     return out.sort((a, b) => (a.afk ? 1 : 0) - (b.afk ? 1 : 0) || a.n.localeCompare(b.n));
   }
@@ -72819,6 +72835,9 @@ const NET = (() => {
     try { const list = T.room.peers(); const me = list.find(p => p.isMe && p.sameTab) || list.find(p => p.isMe); return me ? me.peer : (T.room.myPeer || T.room.myId || null); } catch (e) { return null; }
   }
   const tsend = (t, d) => { if (T.room) T.room.emit(t, d).catch(() => { }); };
+  // 위치·상태에서 '화면에 보이는 값'이 바뀌었는지 비교하는 열쇠 — hb(호출마다 오르는 카운터)만 빼요
+  const IDLE_S = 4;   // 가만히 있을 때 연결 유지용 위치 알림 간격(초) — RT 의 POS_FRESH(12초)보다 짧아야 보이는 사람이 안 사라져요
+  const posKey = p => JSON.stringify(p, (k, v) => k === 'hb' ? undefined : v);
   function tick(dt) {
     const G = GM.G;
     if (A.room && G.arena) {
@@ -72827,13 +72846,23 @@ const NET = (() => {
         if (p.isMe && p.sameTab) { G.ar.myPeer = p.peer; continue; }
         if (p.kind !== 'viewer') continue;
         const pr = clean(p.presence); if (!pr) continue;
-        if (Date.now() - (p.updatedAt || 0) > 3000) { pr.dd = 1; pr.afk = 1; }   // 창을 내려 둔 사람은 잠깐 빠져 있어요
+        if (Date.now() - (p.updatedAt || 0) > 8000) { pr.dd = 1; pr.afk = 1; }   // 창을 내려 둔 사람은 잠깐 빠져 있어요
         list.push({ peer: p.peer, pr });
       }
       GM.arenaSync(list);
       const meA = GM.locKey();
       if (A.loc !== meA) { A.loc = meA; A.room.presence(GM.arenaPres()).catch(() => { }); }
-      if ((A.presT -= dt) <= 0) { A.presT = 1 / 12; if (A.room.pos) A.room.pos(GM.arenaPres()); else A.room.presence(GM.arenaPres()).catch(() => { }); }
+      // 위치·상태는 '바뀌었을 때만' 초당 12번까지 — 가만히 있으면 4초에 한 번만(서버 메시지 한도 아껴요)
+      const other = list.some(x => !x.pr.afk);   // 같은 투기장 방에 실제로 보고 있는 상대가 있을 때만
+      A.idleT = other ? (A.idleT || 0) + dt : 0;
+      if ((A.presT -= dt) <= 0) {
+        A.presT = 1 / 12;
+        if (!other) A.pk = '';
+        else {
+          const pp = GM.arenaPres(), pk = posKey(pp);
+          if (pk !== A.pk || A.idleT >= IDLE_S) { A.pk = pk; A.idleT = 0; if (A.room.pos) A.room.pos(pp); else A.room.presence(pp).catch(() => { }); }
+        }
+      }
     }
     // 마을·필드: 파티·투기장이 아닐 때 같은 자리(loc)의 사람들을 보여 줘요
     // 🌌 월드보스 안에서는 이 채널로 유령을 만들지 않아요 — WB 방 하나로만 그려요(같은 사람이 둘로 보이지 않게)
@@ -72843,7 +72872,7 @@ const NET = (() => {
         if (p.isMe && p.sameTab) continue;
         if (p.kind !== 'viewer') continue;
         const pr = clean(p.presence); if (!pr) continue;
-        if (Date.now() - (p.updatedAt || 0) > 4000) continue;
+        if (Date.now() - (p.updatedAt || 0) > 8000) continue;
         if (pr.loc && pr.loc === me) list.push({ peer: p.peer, pr });
       }
       T.list = list;
@@ -72851,16 +72880,18 @@ const NET = (() => {
       const meT = GM.locKey();
       // 마을 자리에서는 내 기술을 이 채널로도 알려요(던전 안이면 안 보내요)
       if (G.wb) G.ar.send = null;   // 월드보스에서는 WB 방으로 기술을 보내요
-      else if (!G.arena) G.ar.send = (meT === 'v' || meT === 't2' || meT === 't3' || meT === 'tp' || meT === 'tp2' || meT === 'sh' || meT === 'hl') ? emitter(T.room) : null;
-      if (T.loc !== meT) { T.loc = meT; T.room.presence(GM.arenaPres()).catch(() => { }); }   // 프레즌스는 접속·자리 이동 때만(서버 5회/30초 제한)
-      // 위치는 브로드캐스트로 — 움직임·상태가 바뀔 때만 초당 8번까지, 가만히 있으면 2초에 한 번(서버 메시지 한도 아껴요)
+      else if (!G.arena) G.ar.send = (T.list.length && (meT === 'v' || meT === 't2' || meT === 't3' || meT === 'tp' || meT === 'tp2' || meT === 'sh' || meT === 'hl')) ? emitter(T.room) : null;   // 같은 자리에 보이는 사람이 있을 때만 기술도 알려요
+      if (T.loc !== meT) { T.loc = meT; T.room.presence(GM.arenaPres()).catch(() => { }); }   // 프레즌스는 접속·자리 이동 때만
+      // 위치는 브로드캐스트로 — 같은 자리에 다른 사람이 실제로 있을 때만, 바뀌면 초당 8번까지 · 가만히 있으면 4초에 한 번(서버 메시지 한도 아껴요)
+      const other = T.list.length > 0;   // 같은 자리(loc)에 보이는 사람이 있을 때만 (혼자 던전·마을이면 안 보내요)
+      T.idleT = other ? (T.idleT || 0) + dt : 0;
       if ((T.presT -= dt) <= 0) {
-        const pp = GM.arenaPres(), pk2 = `${Math.round(pp.x)},${Math.round(pp.y)},${pp.f},${pp.mv},${pp.ct},${pp.hp},${pp.sh},${pp.dd},${pp.loc}`;
-        const idle = (T.idleT = (T.idleT || 0) + dt) >= 2;
-        if (pk2 !== T.pk || idle) {
-          T.pk = pk2; T.idleT = 0; T.presT = 1 / 8;
-          if (T.room.pos) T.room.pos(pp); else T.room.presence(pp).catch(() => { });
-        } else T.presT = 1 / 8;
+        T.presT = 1 / 8;
+        if (!other) T.pk = '';
+        else {
+          const pp = GM.arenaPres(), pk2 = posKey(pp);
+          if (pk2 !== T.pk || T.idleT >= IDLE_S) { T.pk = pk2; T.idleT = 0; if (T.room.pos) T.room.pos(pp); else T.room.presence(pp).catch(() => { }); }
+        }
       }
     }
     // 파티: 같은 파티원은 층이 달라도 위치·자리(loc)를 다 나눠요 — 같은 자리에 있으면 화면에, 다른 층이면 HUD·미니맵에 보여요
@@ -72870,7 +72901,7 @@ const NET = (() => {
         if (p.isMe && p.sameTab) { P.myPeer = p.peer; continue; }
         if (p.kind !== 'viewer') continue;
         const pr = clean(p.presence); if (!pr) continue;
-        const afk = Date.now() - (p.updatedAt || 0) > 7000;
+        const afk = Date.now() - (p.updatedAt || 0) > 8500;
         mem.push({ peer: p.peer, pr, afk });
         if (pr.loc && pr.loc === me && !afk) list.push({ peer: p.peer, pr });
       }
@@ -72881,12 +72912,15 @@ const NET = (() => {
       else if (!G.arena) { G.ar.send = G.pt.send; GM.arenaSync(list); }
       const meP = GM.locKey();
       if (P.loc !== meP) { P.loc = meP; P.room.presence(GM.arenaPres()).catch(() => { }); }
-      // 위치는 브로드캐스트로 — 움직임·상태가 바뀔 때만 초당 8번까지, 가만히 있으면 1.5초에 한 번(서버 메시지 한도 아껴요)
+      // 위치는 브로드캐스트로 — 파티원이 있을 때만, 바뀌면 초당 8번까지 · 가만히 있으면 4초에 한 번(서버 메시지 한도 아껴요)
+      P.idleT = mem.length ? (P.idleT || 0) + dt : 0;
       if ((P.presT -= dt) <= 0) {
         P.presT = 1 / 8;
-        const pp = GM.arenaPres(), pk = `${Math.round(pp.x)},${Math.round(pp.y)},${pp.f},${pp.mv},${pp.ct},${pp.hp},${pp.sh},${pp.dd},${pp.dr},${pp.loc}`;
-        const idle = (P.idleT = (P.idleT || 0) + dt) >= 1.5;
-        if (pk !== P.pk || idle) { P.pk = pk; P.idleT = 0; if (P.room.pos) P.room.pos(pp); else P.room.presence(pp).catch(() => { }); }
+        if (!mem.length) P.pk = '';
+        else {
+          const pp = GM.arenaPres(), pk = posKey(pp);
+          if (pk !== P.pk || P.idleT >= IDLE_S) { P.pk = pk; P.idleT = 0; if (P.room.pos) P.room.pos(pp); else P.room.presence(pp).catch(() => { }); }
+        }
       }
     }
   }
