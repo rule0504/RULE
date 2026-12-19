@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>mobile cap</title>
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden}
+#box{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden}
+iframe#fr{width:390px;height:844px;border:0;display:block}
+#info{position:absolute;left:400px;top:0;color:#9f9;font:11px monospace;white-space:pre-wrap;width:680px}
+</style></head>
+<body>
+<div id="box"><iframe id="fr" src="cap-inc3.html"></iframe></div>
+<pre id="info"></pre>
+<script>
+window.capM = function (fn, args) { var w = document.getElementById('fr').contentWindow; try { return w.__capInc3[fn].apply(null, args || []); } catch (e) { return 'ERR ' + e.message; } };
+window.capRects = function () {
+  var w = document.getElementById('fr').contentWindow, d = w.document, o = {};
+  ['stat', 'tr', 'hudRow', 'hudBtns', 'hLoc', 'hGold', 'hQuest', 'mini', 'miniOff', 'hNext', 'hLv', 'hName', 'hHp', 'hMp', 'hXp', 'bFold'].forEach(function (i) {
+    var e = d.getElementById(i); if (!e) return; var r = e.getBoundingClientRect();
+    o[i] = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), (e.hidden ? 'H' : '')];
+  });
+  o.vw = w.innerWidth; o.vh = w.innerHeight; o.dpr = w.devicePixelRatio;
+  return JSON.stringify(o);
+};
+window.capEval = function (code) { var w = document.getElementById('fr').contentWindow; try { var r = w.eval(code); document.getElementById('info').textContent = String(r); return String(r); } catch (e) { return 'ERR ' + e.message; } };
+</script>
+</body></html>
