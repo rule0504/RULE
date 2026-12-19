@@ -34201,11 +34201,12 @@ function incIsStig(id) { const k = id && D.SKILLS[id]; return !!(k && id !== 'in
 // 🌠 화신 HUD — Lv 대신 화신 위계 + 메인 시나리오 달성도 · 코인 · 무기 단계
 function incHudInfo(s) {
   s = s || G.save; const I = (s && s.inc) || {}, scn = Math.max(0, I.scen | 0), gr = incTierOf(s);
+  const compact = (typeof window !== 'undefined' && window.innerWidth <= 820);   // 📱 모바일은 짧게(위계는 #hLv에 이미 표시)
   let pct = 100, lab;
-  if (scn < D.INC_SCEN_MAX) { const sc = D.INC_SCEN[scn]; let cur = 0; try { cur = Math.min(sc.need, incScenProg(s, sc)); } catch (e) { } pct = sc.need > 0 ? Math.max(0, Math.min(100, cur / sc.need * 100)) : 0; lab = `📜 #${sc.no} ${sc.n} ${cur}/${sc.need}`; }
-  else lab = '📜 메인 시나리오 완주 #10';
+  if (scn < D.INC_SCEN_MAX) { const sc = D.INC_SCEN[scn]; let cur = 0; try { cur = Math.min(sc.need, incScenProg(s, sc)); } catch (e) { } pct = sc.need > 0 ? Math.max(0, Math.min(100, cur / sc.need * 100)) : 0; lab = compact ? `📜 #${sc.no} ${cur}/${sc.need}` : `📜 #${sc.no} ${sc.n} ${cur}/${sc.need}`; }
+  else lab = compact ? '📜 완주 #10' : '📜 메인 시나리오 완주 #10';
   const W = I.wpn && D.INC_WEAPONS ? D.INC_WEAPONS[I.wpn] : null;
-  lab += ` · 🪙 ${(I.coins | 0).toLocaleString()} · 🏅 ${incGradeName(s)} · ${W ? W.ic + ' ' + W.n + ' ' + incWpnStage(s) + '단계' : '🗡️ 무기 미선택'}`;
+  lab += ` · 🪙 ${(I.coins | 0).toLocaleString()} · ` + (compact ? '' : `🏅 ${incGradeName(s)} · `) + `${W ? W.ic + ' ' + W.n + ' ' + incWpnStage(s) + '단계' : '🗡️ 무기 미선택'}`;
   return { grade: gr, gradeName: incGradeName(s), scen: Math.min(D.INC_SCEN_MAX, scn), pct: pct, label: lab };
 }
 function incWpnPick(k) {
